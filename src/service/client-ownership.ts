@@ -1,5 +1,9 @@
 import { exactFields } from "../checks/runner/envelope.js";
-import { HEX, ServiceUnavailableError } from "./protocol.js";
+import {
+  HEX,
+  ServiceUnavailableError,
+  throwFirstRejection,
+} from "./protocol.js";
 import type { ServiceState, StateLease } from "./state.js";
 import { stopProcessGroup } from "../checks/runner/process-group.js";
 
@@ -42,13 +46,11 @@ export class ClientOwnership {
             this.trees.delete(key);
           }),
         );
-        const failure = stopped.find((result) => result.status === "rejected");
-        if (failure?.status === "rejected") throw failure.reason;
+        throwFirstRejection(stopped);
         if (this.leases.has(id)) await this.releaseLease(id);
       }),
     );
-    const failure = failures.find((result) => result.status === "rejected");
-    if (failure?.status === "rejected") throw failure.reason;
+    throwFirstRejection(failures);
   }
   accept(value: Record<string, unknown>): Promise<void> {
     const operation = this.acceptEvent(value);
