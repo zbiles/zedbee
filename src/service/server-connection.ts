@@ -104,150 +104,12 @@ export function acceptServiceConnection(
     host.output,
     (value, release) => {
       if (phase < 2) {
-        try {
-          if (
-            phase === 0 &&
-            exactFields(value, ["type", "identity", "nonce"]) &&
-            value.type === "hello" &&
-            value.identity === host.identity &&
-            typeof value.nonce === "string" &&
-            HEX.test(value.nonce)
-          ) {
-            phase = 1;
-            clientNonce = value.nonce;
-            serverNonce = randomBytes(32).toString("hex");
-            void peer
-              .send({
-                type: "challenge",
-                nonce: serverNonce,
-                proof: proof(
-                  host.secret,
-                  "server",
-                  host.identity,
-                  clientNonce,
-                  serverNonce,
-                ),
-              })
-              .catch(() => peer.destroy());
-          } else if (
-            phase === 1 &&
-            exactFields(value, ["type", "proof"]) &&
-            value.type === "authenticate" &&
-            verifyProof(
-              value.proof,
-              host.secret,
-              "client",
-              host.identity,
-              clientNonce,
-              serverNonce,
-            )
-          ) {
-            phase = 2;
-            clearTimeout(handshake);
-            peer.authenticated();
-            void peer
-              .send({ type: "authenticated" })
-              .catch(() => peer.destroy());
-          } else peer.destroy();
-        } finally {
-          release();
-        }
+        authenticate(value);
+        release();
         return;
       }
-      let releaseDecoded: (() => void) | undefined;
-      let admittedId: number | undefined;
-      try {
-        if (
-          exactFields(value, ["id", "op", "eventId"]) &&
-          value.op === "ack" &&
-          typeof value.eventId === "string" &&
-          HEX.test(value.eventId) &&
-          Number.isSafeInteger(value.id) &&
-          (value.id as number) > lastId
-        ) {
-          lastId = value.id as number;
-          const exchange = exchanges.get(value.eventId);
-          if (!exchange) throw new ServiceUnavailableError();
-          exchanges.delete(value.eventId);
-          exchange.resolve();
-          void peer
-            .send({ id: value.id, ok: true, result: null })
-            .catch(() => peer.destroy());
-          release();
-          return;
-        }
-        if (
-          !exactFields(value, [
-            "id",
-            "op",
-            "sessionId",
-            "request",
-            "options",
-            "jobId",
-          ]) ||
-          !Number.isSafeInteger(value.id) ||
-          (value.id as number) <= lastId ||
-          typeof value.op !== "string"
-        )
-          throw new ServiceUnavailableError();
-        const id = value.id as number;
-        lastId = id;
-        admittedId = id;
-        if (pending >= 16 || host.operationsFull())
-          throw new AnalyzerCapacityError("job");
-        releaseDecoded = host.decoded.reserve(
-          analyzerRequestRetentionBytes(value),
-        );
-        pending++;
-        host.admitOperation();
-        const operation = operate(value);
-        inFlight.set(id, operation);
-        void operation
-          .then(
-            (result) =>
-              value.op === "stop" || value.op === "drain"
-                ? undefined
-                : peer.sendResult({ id, ok: true, result }).catch((error) => {
-                    if (!(error instanceof AnalyzerCapacityError)) throw error;
-                    return peer.send({
-                      id,
-                      ok: false,
-                      error: wireError(
-                        new CheckIncompleteError({
-                          code: "ANALYZER_RESULT_CAPACITY_EXCEEDED",
-                          message:
-                            "The analyzer result exceeds the background service's transfer capacity.",
-                          remediation:
-                            "Retry with --no-service, or scan a smaller set of projects.",
-                        }),
-                      ),
-                    });
-                  }),
-            (error) => peer.send({ id, ok: false, error: wireError(error) }),
-          )
-          .catch(() => peer.destroy())
-          .finally(() => {
-            inFlight.delete(id);
-            pending--;
-            host.releaseOperation();
-            releaseDecoded?.();
-            release();
-          });
-      } catch (error) {
-        releaseDecoded?.();
-        if (
-          error instanceof AnalyzerCapacityError &&
-          admittedId !== undefined
-        ) {
-          void peer
-            .send({ id: admittedId, ok: false, error: wireError(error) })
-            .catch(() => peer.destroy())
-            .finally(release);
-        } else {
-          release();
-          peer.destroy();
-        }
-      }
+      if (acknowledge(value, release)) return;
+      dispatch(value, release);
     },
     host.resultOutput,
   );
@@ -288,6 +150,150 @@ export function acceptServiceConnection(
       throw error;
     } finally {
       exchanges.delete(eventId);
+    }
+  }
+  function authenticate(value: unknown): void {
+    if (
+      phase === 0 &&
+      exactFields(value, ["type", "identity", "nonce"]) &&
+      value.type === "hello" &&
+      value.identity === host.identity &&
+      typeof value.nonce === "string" &&
+      HEX.test(value.nonce)
+    ) {
+      phase = 1;
+      clientNonce = value.nonce;
+      serverNonce = randomBytes(32).toString("hex");
+      void peer
+        .send({
+          type: "challenge",
+          nonce: serverNonce,
+          proof: proof(
+            host.secret,
+            "server",
+            host.identity,
+            clientNonce,
+            serverNonce,
+          ),
+        })
+        .catch(() => peer.destroy());
+    } else if (
+      phase === 1 &&
+      exactFields(value, ["type", "proof"]) &&
+      value.type === "authenticate" &&
+      verifyProof(
+        value.proof,
+        host.secret,
+        "client",
+        host.identity,
+        clientNonce,
+        serverNonce,
+      )
+    ) {
+      phase = 2;
+      clearTimeout(handshake);
+      peer.authenticated();
+      void peer.send({ type: "authenticated" }).catch(() => peer.destroy());
+    } else peer.destroy();
+  }
+  function acknowledge(value: unknown, release: () => void): boolean {
+    if (!(
+      exactFields(value, ["id", "op", "eventId"]) &&
+      value.op === "ack" &&
+      typeof value.eventId === "string" &&
+      HEX.test(value.eventId) &&
+      Number.isSafeInteger(value.id) &&
+      (value.id as number) > lastId
+    ))
+      return false;
+    try {
+      lastId = value.id as number;
+      const waiter = exchanges.get(value.eventId);
+      if (!waiter) throw new ServiceUnavailableError();
+      exchanges.delete(value.eventId);
+      waiter.resolve();
+      void peer
+        .send({ id: value.id, ok: true, result: null })
+        .catch(() => peer.destroy());
+      release();
+    } catch {
+      release();
+      peer.destroy();
+    }
+    return true;
+  }
+  function dispatch(value: unknown, release: () => void): void {
+    let releaseDecoded: (() => void) | undefined;
+    let admittedId: number | undefined;
+    try {
+      if (
+        !exactFields(value, [
+          "id",
+          "op",
+          "sessionId",
+          "request",
+          "options",
+          "jobId",
+        ]) ||
+        !Number.isSafeInteger(value.id) ||
+        (value.id as number) <= lastId ||
+        typeof value.op !== "string"
+      )
+        throw new ServiceUnavailableError();
+      const id = value.id as number;
+      lastId = id;
+      admittedId = id;
+      if (pending >= 16 || host.operationsFull())
+        throw new AnalyzerCapacityError("job");
+      releaseDecoded = host.decoded.reserve(
+        analyzerRequestRetentionBytes(value),
+      );
+      pending++;
+      host.admitOperation();
+      const operation = operate(value);
+      inFlight.set(id, operation);
+      void operation
+        .then(
+          (result) =>
+            value.op === "stop" || value.op === "drain"
+              ? undefined
+              : peer.sendResult({ id, ok: true, result }).catch((error) => {
+                  if (!(error instanceof AnalyzerCapacityError)) throw error;
+                  return peer.send({
+                    id,
+                    ok: false,
+                    error: wireError(
+                      new CheckIncompleteError({
+                        code: "ANALYZER_RESULT_CAPACITY_EXCEEDED",
+                        message:
+                          "The analyzer result exceeds the background service's transfer capacity.",
+                        remediation:
+                          "Retry with --no-service, or scan a smaller set of projects.",
+                      }),
+                    ),
+                  });
+                }),
+          (error) => peer.send({ id, ok: false, error: wireError(error) }),
+        )
+        .catch(() => peer.destroy())
+        .finally(() => {
+          inFlight.delete(id);
+          pending--;
+          host.releaseOperation();
+          releaseDecoded?.();
+          release();
+        });
+    } catch (error) {
+      releaseDecoded?.();
+      if (error instanceof AnalyzerCapacityError && admittedId !== undefined) {
+        void peer
+          .send({ id: admittedId, ok: false, error: wireError(error) })
+          .catch(() => peer.destroy())
+          .finally(release);
+      } else {
+        release();
+        peer.destroy();
+      }
     }
   }
   async function closeSession(id: string): Promise<void> {
