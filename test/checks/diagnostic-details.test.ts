@@ -355,3 +355,38 @@ it.each([
     expect(sourceFree.targetObservations[0]?.message).toContain("[source]");
   },
 );
+
+it("keeps a 4096-character cut valid when it lands on a space", async () => {
+  await withDiagnosticDetailSession(async () => {
+    const { recordDiagnosticDetail } =
+      await import("../../src/checks/diagnostic-details.js");
+    const root = "/tmp/diagnostic-test";
+    const prefix = "Cannot find name '";
+    const original = `${prefix}${"a".repeat(4095 - prefix.length)} b'.`;
+    const observation = {
+      check: "types",
+      rule: "typescript/TS2304",
+      identity: "name",
+      severity: "error" as const,
+      message: "Cannot find name '[source]'.",
+      location: { file: "value.ts", startLine: 1 },
+    };
+    const context = {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as unknown as Parameters<typeof captureDiagnosticDetails>[0];
+    const set = await captureDiagnosticDetails(context, () => {
+      recordDiagnosticDetail(observation, original, root, "export {};");
+      return Promise.resolve({
+        checkId: "types" as const,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      });
+    });
+    const message = set.diagnosticDetails?.[0]?.message ?? "";
+    expect(message.length).toBeGreaterThan(4000);
+    expect(message.endsWith(" ")).toBe(false);
+    expect(() => retainDiagnosticDetails(set)).not.toThrow();
+  });
+});

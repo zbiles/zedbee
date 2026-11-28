@@ -50,7 +50,8 @@ const safeText = (s: string) =>
     .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim()
-    .slice(0, 4096);
+    .slice(0, 4096)
+    .trimEnd();
 
 /** Raw upstream prose lives only inside a bounded collect scope, never in observations. */
 export function recordDiagnosticDetail(
