@@ -338,11 +338,6 @@ export async function captureDiagnosticDetails(
       let bytes = 0;
       let fallbackSourceBytes = 0;
       for (const item of list) {
-        if (
-          canonicalRoot(item.root) !==
-          canonicalRoot(context.snapshots.targetDir)
-        )
-          continue;
         const observation = target.get(key(item.observation));
         if (!observation) continue;
         context.signal.throwIfAborted();
