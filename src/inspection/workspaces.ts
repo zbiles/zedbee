@@ -15,6 +15,7 @@ import {
   type DependencySection,
 } from "./types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { isRecord } from "../core/is-record.js";
 
 const DEPENDENCY_SECTIONS = [
   "dependencies",
@@ -53,10 +54,6 @@ export interface DiscoveredWorkspace {
 export type ReadHooksResolver = (
   repositoryPath: string,
 ) => ContainedFileReadHooks | undefined;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function invalidData(path: string): RepositoryInspectionError {
   return new RepositoryInspectionError(

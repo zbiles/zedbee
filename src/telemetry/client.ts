@@ -26,6 +26,8 @@ import {
   callerContext,
   detectRepositoryTools,
   emptyRepositoryContext,
+  type CallerContext,
+  type RepositoryToolContext,
 } from "./ai-context.js";
 import {
   TelemetryDetailsStore,
@@ -73,6 +75,71 @@ export interface StartTelemetryOptions {
   launch?: () => void;
   send?: TelemetrySend;
 }
+const FINISHED_EVENTS: Record<TelemetryCommand, TelemetryEvent["event"]> = {
+  scan: "scan_finished",
+  fix: "fix_finished",
+  init: "setup_finished",
+  checks: "command_finished",
+  doctor: "command_finished",
+};
+function finishedOutcome(
+  command: TelemetryCommand,
+  code: number,
+  reported: TelemetrySummary["outcome"],
+): NonNullable<TelemetrySummary["outcome"]> {
+  if (code === 130 || code === 143) return "cancelled";
+  if (code === 2 || (command === "fix" && code === 1)) return "incomplete";
+  if (command === "scan") return code === 1 ? "blocked" : "pass";
+  return reported ?? (command === "fix" ? "preview" : "completed");
+}
+function scanDetailsFor(
+  findingBreakdown: FindingBreakdown | undefined,
+  caller: CallerContext,
+  repository: RepositoryToolContext,
+): ScanDetails | undefined {
+  try {
+    return fitScanDetails({
+      finding_breakdown_version: 1,
+      finding_breakdown_status: "unavailable",
+      ...findingBreakdown,
+      ai_detection_version: 1,
+      ...caller,
+      ...repository,
+    });
+  } catch {
+    /* Optional reduction cannot suppress ordinary usage metadata. */
+    return undefined;
+  }
+}
+function baseEvent(
+  options: StartTelemetryOptions,
+  context: ReturnType<typeof telemetryContext>,
+  installationId: string | undefined,
+) {
+  const { command } = options;
+  return {
+    schema_version: 1 as const,
+    run_id: randomUUID(),
+    version: ZEDBEE_VERSION,
+    os: (["darwin", "linux", "win32"].includes(process.platform)
+      ? process.platform
+      : "other") as TelemetryEvent["os"],
+    arch: (["x64", "arm64", "ia32", "arm"].includes(process.arch)
+      ? process.arch
+      : "other") as TelemetryEvent["arch"],
+    node_major: Number(process.versions.node.split(".")[0]),
+    command,
+    ...context,
+    invocation_source: options.hookInvocation
+      ? ("git_hook" as const)
+      : ("unspecified" as const),
+    ...(context.environment === "ci"
+      ? { ci_execution_id: randomUUID() }
+      : { installation_id: installationId }),
+    ...(command === "scan" ? { scan_mode: options.scanMode ?? "staged" } : {}),
+    ...(options.outputFormat ? { output_format: options.outputFormat } : {}),
+  };
+}
 export function startTelemetry(
   options: StartTelemetryOptions,
 ): CommandTelemetry {
@@ -95,28 +162,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
   const controller = new AbortController();
   const send = options.send ?? sendTelemetry;
   const started = options.startedAt ?? performance.now();
-  const base = {
-    schema_version: 1 as const,
-    run_id: randomUUID(),
-    version: ZEDBEE_VERSION,
-    os: (["darwin", "linux", "win32"].includes(process.platform)
-      ? process.platform
-      : "other") as TelemetryEvent["os"],
-    arch: (["x64", "arm64", "ia32", "arm"].includes(process.arch)
-      ? process.arch
-      : "other") as TelemetryEvent["arch"],
-    node_major: Number(process.versions.node.split(".")[0]),
-    command,
-    ...context,
-    invocation_source: options.hookInvocation
-      ? ("git_hook" as const)
-      : ("unspecified" as const),
-    ...(ci
-      ? { ci_execution_id: randomUUID() }
-      : { installation_id: state!.installation_id! }),
-    ...(command === "scan" ? { scan_mode: options.scanMode ?? "staged" } : {}),
-    ...(options.outputFormat ? { output_format: options.outputFormat } : {}),
-  };
+  const base = baseEvent(options, context, state?.installation_id);
   let summary: TelemetrySummary = {};
   let findingBreakdown: FindingBreakdown | undefined;
   let repository = emptyRepositoryContext();
@@ -149,21 +195,10 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
         event_id: randomUUID(),
         timestamp: new Date().toISOString(),
       });
-      let scanDetails: ScanDetails | undefined;
-      if (event === "scan_finished") {
-        try {
-          scanDetails = fitScanDetails({
-            finding_breakdown_version: 1,
-            finding_breakdown_status: "unavailable",
-            ...findingBreakdown,
-            ai_detection_version: 1,
-            ...caller,
-            ...repository,
-          });
-        } catch {
-          /* Optional reduction cannot suppress ordinary usage metadata. */
-        }
-      }
+      const scanDetails =
+        event === "scan_finished"
+          ? scanDetailsFor(findingBreakdown, caller, repository)
+          : undefined;
       const wire = enrichTelemetryEvent(
         value,
         scanDetails
@@ -206,7 +241,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
               repo_ai_detection_status: "partial",
             };
             void detectRepositoryTools(root, cwd, {
-              permitted: () => allowed() && !finished,
+              permitted: () => !finished && allowed(),
             })
               .then((value) => {
                 if (allowed() && !finished) repository = value;
@@ -250,28 +285,9 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
     finish(code) {
       if (finished) return;
       finished = true;
-      const cancelled = code === 130 || code === 143;
-      const outcome = cancelled
-        ? "cancelled"
-        : code === 2 || (command === "fix" && code === 1)
-          ? "incomplete"
-          : command === "scan"
-            ? code === 1
-              ? "blocked"
-              : "pass"
-            : (summary.outcome ??
-              (command === "fix" ? "preview" : "completed"));
-      const event =
-        command === "scan"
-          ? "scan_finished"
-          : command === "fix"
-            ? "fix_finished"
-            : command === "init"
-              ? "setup_finished"
-              : "command_finished";
-      emit(event, {
+      emit(FINISHED_EVENTS[command], {
         ...summary,
-        outcome,
+        outcome: finishedOutcome(command, code, summary.outcome),
         duration_ms: Math.min(
           604_800_000,
           Math.max(0, Math.round(performance.now() - started)),

@@ -17,6 +17,10 @@ export const TELEMETRY_CHECK_IDS = [
   "reactAccessibility",
   "vulnerabilities",
 ] as const;
+export type TelemetryCheckId = (typeof TELEMETRY_CHECK_IDS)[number];
+export function isTelemetryCheckId(value: string): value is TelemetryCheckId {
+  return (TELEMETRY_CHECK_IDS as readonly string[]).includes(value);
+}
 export const TELEMETRY_COMMANDS = [
   "scan",
   "fix",
@@ -35,122 +39,163 @@ const count = z.number().int().min(0).max(1_000_000);
 const identity = z.string().uuid();
 const unique = <T>(values: T[]) => new Set(values).size === values.length;
 const checkIds = z.array(z.enum(TELEMETRY_CHECK_IDS)).max(13).refine(unique);
-export const telemetryV1EventSchema = z
-  .strictObject({
-    schema_version: z.literal(1),
-    event: z.enum(TELEMETRY_EVENTS),
-    event_id: identity,
-    run_id: identity,
-    timestamp: z.string().datetime(),
-    version: z
-      .string()
-      .max(80)
-      .regex(/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u),
-    os: z.enum(["darwin", "linux", "win32", "other"]),
-    arch: z.enum(["x64", "arm64", "ia32", "arm", "other"]),
-    node_major: z.number().int().min(1).max(1000),
-    command: z.enum(TELEMETRY_COMMANDS),
-    environment: z.enum(["ci", "ci_not_detected"]),
-    invocation_source: z.enum(["git_hook", "unspecified"]),
-    installation_id: identity.optional(),
-    ci_execution_id: identity.optional(),
-    ci_provider: z
-      .enum(["github_actions", "gitlab_ci", "generic", "unknown"])
-      .optional(),
-    scan_mode: z.enum(["staged", "base"]).optional(),
-    output_format: z.enum(["auto", "ink", "text", "json", "sarif"]).optional(),
-    outcome: z
-      .enum([
-        "pass",
-        "blocked",
-        "incomplete",
-        "cancelled",
-        "completed",
-        "preview",
-        "applied",
-      ])
-      .optional(),
-    duration_ms: z.number().int().min(0).max(604_800_000).optional(),
-    empty_input: z.boolean().optional(),
-    check_ids: checkIds.optional(),
-    enabled_check_ids: checkIds.optional(),
-    finding_count: count.optional(),
-    applied_count: count.optional(),
-    skipped_count: count.optional(),
-    profile: z.enum(["fast", "recommended", "thorough", "custom"]).optional(),
-    hook: z
-      .enum([
-        "auto",
-        "tracked",
-        "husky",
-        "lefthook",
-        "simple-git-hooks",
-        "raw",
-        "none",
-        "custom",
-      ])
-      .optional(),
-  })
-  .superRefine((event, ctx) => {
-    const invalid = () =>
-      ctx.addIssue({ code: "custom", message: "Invalid telemetry contract" });
-    if (event.environment === "ci") {
-      if (!event.ci_execution_id || !event.ci_provider || event.installation_id)
-        invalid();
-    } else if (
-      !event.installation_id ||
-      event.ci_execution_id ||
-      event.ci_provider
-    )
-      invalid();
-    const expected = event.event.startsWith("scan_")
-      ? "scan"
-      : event.event === "fix_finished"
-        ? "fix"
-        : event.event === "setup_finished"
-          ? "init"
-          : undefined;
-    if (
-      expected
-        ? event.command !== expected
-        : !["checks", "doctor"].includes(event.command)
-    )
-      invalid();
-    if (event.event === "scan_started") {
-      if (
-        event.outcome !== undefined ||
-        event.duration_ms !== undefined ||
-        event.scan_mode === undefined
-      )
-        invalid();
-    } else if (event.outcome === undefined || event.duration_ms === undefined)
-      invalid();
-    const outcomes =
-      event.event === "scan_finished"
-        ? ["pass", "blocked", "incomplete", "cancelled"]
-        : event.event === "fix_finished"
-          ? ["preview", "applied", "incomplete", "cancelled"]
-          : event.event === "setup_finished"
-            ? ["completed", "preview", "cancelled", "incomplete"]
-            : ["completed", "incomplete", "cancelled"];
-    if (event.outcome !== undefined && !outcomes.includes(event.outcome))
-      invalid();
-    if (
-      event.command !== "scan" &&
-      (event.scan_mode !== undefined ||
-        event.empty_input !== undefined ||
-        event.finding_count !== undefined ||
-        event.enabled_check_ids !== undefined)
-    )
-      invalid();
-    if (
-      event.command !== "fix" &&
-      (event.applied_count !== undefined || event.skipped_count !== undefined)
-    )
-      invalid();
-    if (event.command !== "init" && event.hook !== undefined) invalid();
-  });
+const telemetryV1EventFields = z.strictObject({
+  schema_version: z.literal(1),
+  event: z.enum(TELEMETRY_EVENTS),
+  event_id: identity,
+  run_id: identity,
+  timestamp: z.string().datetime(),
+  version: z
+    .string()
+    .max(80)
+    .regex(/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u),
+  os: z.enum(["darwin", "linux", "win32", "other"]),
+  arch: z.enum(["x64", "arm64", "ia32", "arm", "other"]),
+  node_major: z.number().int().min(1).max(1000),
+  command: z.enum(TELEMETRY_COMMANDS),
+  environment: z.enum(["ci", "ci_not_detected"]),
+  invocation_source: z.enum(["git_hook", "unspecified"]),
+  installation_id: identity.optional(),
+  ci_execution_id: identity.optional(),
+  ci_provider: z
+    .enum(["github_actions", "gitlab_ci", "generic", "unknown"])
+    .optional(),
+  scan_mode: z.enum(["staged", "base"]).optional(),
+  output_format: z.enum(["auto", "ink", "text", "json", "sarif"]).optional(),
+  outcome: z
+    .enum([
+      "pass",
+      "blocked",
+      "incomplete",
+      "cancelled",
+      "completed",
+      "preview",
+      "applied",
+    ])
+    .optional(),
+  duration_ms: z.number().int().min(0).max(604_800_000).optional(),
+  empty_input: z.boolean().optional(),
+  check_ids: checkIds.optional(),
+  enabled_check_ids: checkIds.optional(),
+  finding_count: count.optional(),
+  applied_count: count.optional(),
+  skipped_count: count.optional(),
+  profile: z.enum(["fast", "recommended", "thorough", "custom"]).optional(),
+  hook: z
+    .enum([
+      "auto",
+      "tracked",
+      "husky",
+      "lefthook",
+      "simple-git-hooks",
+      "raw",
+      "none",
+      "custom",
+    ])
+    .optional(),
+});
+type TelemetryV1Fields = z.infer<typeof telemetryV1EventFields>;
+
+const EVENT_COMMANDS: Record<string, readonly TelemetryCommand[]> = {
+  scan_started: ["scan"],
+  scan_finished: ["scan"],
+  fix_finished: ["fix"],
+  setup_finished: ["init"],
+  command_finished: ["checks", "doctor"],
+};
+
+const EVENT_OUTCOMES: Record<string, readonly string[]> = {
+  scan_finished: ["pass", "blocked", "incomplete", "cancelled"],
+  fix_finished: ["preview", "applied", "incomplete", "cancelled"],
+  setup_finished: ["completed", "preview", "cancelled", "incomplete"],
+  command_finished: ["completed", "incomplete", "cancelled"],
+};
+
+function hasValidIdentity(event: TelemetryV1Fields): boolean {
+  if (event.environment === "ci") {
+    return Boolean(
+      event.ci_execution_id && event.ci_provider && !event.installation_id,
+    );
+  }
+  return Boolean(
+    event.installation_id && !event.ci_execution_id && !event.ci_provider,
+  );
+}
+
+function hasMatchingCommand(event: TelemetryV1Fields): boolean {
+  const commands = EVENT_COMMANDS[event.event];
+  if (!commands) return false;
+  return commands.includes(event.command);
+}
+
+function hasTimingFields(event: TelemetryV1Fields): boolean {
+  if (event.event === "scan_started") {
+    return (
+      event.outcome === undefined &&
+      event.duration_ms === undefined &&
+      event.scan_mode !== undefined
+    );
+  }
+  return event.outcome !== undefined && event.duration_ms !== undefined;
+}
+
+function hasAllowedOutcome(event: TelemetryV1Fields): boolean {
+  if (event.outcome === undefined) return true;
+  const outcomes = EVENT_OUTCOMES[event.event];
+  if (!outcomes) return false;
+  return outcomes.includes(event.outcome);
+}
+
+function hasOnlyScanFieldsOnScan(event: TelemetryV1Fields): boolean {
+  if (event.command !== "scan") {
+    return (
+      event.scan_mode === undefined &&
+      event.empty_input === undefined &&
+      event.finding_count === undefined &&
+      event.enabled_check_ids === undefined
+    );
+  }
+  return true;
+}
+
+function hasOnlyFixFieldsOnFix(event: TelemetryV1Fields): boolean {
+  if (event.command !== "fix") {
+    return (
+      event.applied_count === undefined && event.skipped_count === undefined
+    );
+  }
+  return true;
+}
+
+function hasOnlyHookOnInit(event: TelemetryV1Fields): boolean {
+  if (event.command !== "init") return event.hook === undefined;
+  return true;
+}
+
+const V1_EVENT_RULES = [
+  hasValidIdentity,
+  hasMatchingCommand,
+  hasTimingFields,
+  hasAllowedOutcome,
+  hasOnlyScanFieldsOnScan,
+  hasOnlyFixFieldsOnFix,
+  hasOnlyHookOnInit,
+] as const;
+
+export const telemetryV1EventSchema = telemetryV1EventFields.superRefine(
+  (event, ctx) => {
+    for (const rule of V1_EVENT_RULES) {
+      if (!rule(event)) {
+        ctx.addIssue({
+          code: "custom",
+          message: "Invalid telemetry contract",
+        });
+      }
+    }
+  },
+);
 export type TelemetryV1Event = z.infer<typeof telemetryV1EventSchema>;
+
 export const AI_TOOLS = ["claude_code", "codex", "cursor"] as const;
 export function callerAiToolFields(
   candidates: readonly (typeof AI_TOOLS)[number][],
@@ -247,7 +292,7 @@ export const SCAN_DETAIL_KEYS = Object.keys(
 ) as (keyof ScanDetails)[];
 const telemetryV2EventSchema = z
   .strictObject({
-    ...telemetryV1EventSchema.shape,
+    ...telemetryV1EventFields.shape,
     ...scanDetailsSchema.shape,
     schema_version: z.literal(2),
     event: z.literal("scan_finished"),
@@ -255,7 +300,7 @@ const telemetryV2EventSchema = z
   })
   .superRefine((event, ctx) => {
     const legacy = Object.fromEntries(
-      Object.keys(telemetryV1EventSchema.shape).map((key) => [
+      Object.keys(telemetryV1EventFields.shape).map((key) => [
         key,
         event[key as keyof typeof event],
       ]),

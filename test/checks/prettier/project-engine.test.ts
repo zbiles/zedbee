@@ -1,5 +1,13 @@
 import * as nativePrettier from "prettier";
-import { cp, lstat, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  cp,
+  lstat,
+  mkdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
@@ -37,6 +45,25 @@ export const printers = {
 `;
 
 describe("project Prettier engine", () => {
+  it("finishes concurrent requests on the same session in order", async () => {
+    const fixture = await createProjectPrettierFixture();
+    onTestFinished(() => fixture.dispose());
+    await fixture.write("value.ts", "const value = 1;\n");
+    await fixture.stage("value.ts");
+    const session = await fixture.open({ source: "index", trust: true });
+
+    const replies = await Promise.all([
+      session.classify("value.ts"),
+      session.format("value.ts", "const value=1"),
+      session.format("value.ts", "const value=2"),
+    ]);
+    expect(replies).toEqual([
+      { kind: "supported" },
+      { kind: "formatted", text: "const value = 1;\n" },
+      { kind: "formatted", text: "const value = 2;\n" },
+    ]);
+  });
+
   it("classifies supported and unsupported paths without source content", async () => {
     const fixture = await createProjectPrettierFixture();
     onTestFinished(() => fixture.dispose());
@@ -164,7 +191,9 @@ describe("project Prettier engine", () => {
     "bounds native EditorConfig lookup above the mirror with Prettier %s",
     async (prettierVersion) => {
       const fixture = await createProjectPrettierFixture({ prettierVersion });
-      const outer = await mkdtemp(join(tmpdir(), "zedbee-editorconfig-parent-"));
+      const outer = await mkdtemp(
+        join(tmpdir(), "zedbee-editorconfig-parent-"),
+      );
       onTestFinished(async () => {
         // Windows cannot remove the mirror while the formatter uses it as cwd.
         await fixture.dispose();
@@ -421,10 +450,7 @@ describe("project Prettier engine", () => {
       "web/package.json",
       '{"name":"web","devDependencies":{"prettier":"^3.0.0"}}',
     );
-    await fixture.write(
-      "web/.prettierrc.json",
-      '{"plugins":["./plugin.mjs"]}',
-    );
+    await fixture.write("web/.prettierrc.json", '{"plugins":["./plugin.mjs"]}');
     await fixture.write(
       "web/plugin.mjs",
       [

@@ -14,6 +14,7 @@ import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { RepositoryInspectionError } from "../inspection/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
 import { InitRollbackError } from "./write-config.js";
+import { sanitizeSourceLine } from "../reporting/source-line.js";
 import type { InitProposal } from "./types.js";
 
 export function publicProposal(proposal: InitProposal) {
@@ -106,6 +107,39 @@ function configChangeMessage(
     : `${verb} generated formatting settings in .zedbeerc.jsonc.`;
 }
 
+function eslintLines(proposal: InitProposal): string[] {
+  if (proposal.eslintEngine !== "project") return [];
+  return [
+    PROJECT_ESLINT_DISCLOSURE,
+    `Project diagnostic messages: ${proposal.projectEslintMessages ?? "redacted"}`,
+    ...(proposal.eslintConflicts ?? []).map(
+      (value) => `Configuration conflict: ${sanitizeSourceLine(value)}`,
+    ),
+  ];
+}
+
+function formattingLines(proposal: InitProposal): string[] {
+  const detection = proposal.formattingDetection ?? [];
+  if (detection.length === 0) {
+    if (proposal.formattingDetection === undefined) return [];
+    return [
+      "Prettier setup: none detected; Zedbee keeps its managed formatter.",
+    ];
+  }
+  return detection.map(
+    (entry) =>
+      `Prettier setup: ${
+        entry.projectRoot === "."
+          ? "repository root"
+          : sanitizeSourceLine(entry.projectRoot)
+      } — ${entry.status}${
+        entry.version === undefined
+          ? ""
+          : ` (Prettier ${sanitizeSourceLine(entry.version)})`
+      }${entry.executableConfig ? "; executable configuration" : ""}`,
+  );
+}
+
 export function renderText(proposal: InitProposal, applied: boolean): string {
   const lines = [
     applied
@@ -121,30 +155,11 @@ export function renderText(proposal: InitProposal, applied: boolean): string {
     `Detected: ${proposal.detectedEnvironments.join(", ") || "none"}`,
     `Recommended checks: ${proposal.recommendedChecks.join(", ") || "none"}`,
     `ESLint: ${proposal.eslintEngine === "project" ? "project (experimental)" : "built-in (default)"}`,
-    ...(proposal.eslintEngine === "project"
-      ? [
-          PROJECT_ESLINT_DISCLOSURE,
-          `Project diagnostic messages: ${proposal.projectEslintMessages ?? "redacted"}`,
-          ...(proposal.eslintConflicts ?? []).map(
-            (value) => `Configuration conflict: ${value}`,
-          ),
-        ]
-      : []),
+    ...eslintLines(proposal),
     `Managed diagnostic messages: ${proposal.diagnosticMessages ?? "contextual"}. Contextual local reports include source names with targeted redaction. For managed source-free messages, use --diagnostic-messages source-free (also omits source excerpts). Project ESLint message permissions are separate.`,
     `Formatting: ${proposal.formatting ?? "managed"}`,
-    `Formatting scope: ${proposal.formattingScope === "projects" ? proposal.formattingScopeRoots?.join(", ") || "repository" : "whole repository"}`,
-    ...(proposal.formattingDetection ?? []).map(
-      (entry) =>
-        `Prettier setup: ${
-          entry.projectRoot === "." ? "repository root" : entry.projectRoot
-        } — ${entry.status}${
-          entry.version === undefined ? "" : ` (Prettier ${entry.version})`
-        }${entry.executableConfig ? "; executable configuration" : ""}`,
-    ),
-    ...(proposal.formattingDetection !== undefined &&
-    proposal.formattingDetection.length === 0
-      ? ["Prettier setup: none detected; Zedbee keeps its managed formatter."]
-      : []),
+    `Formatting scope: ${proposal.formattingScope === "projects" ? proposal.formattingScopeRoots?.map(sanitizeSourceLine).join(", ") || "repository" : "whole repository"}`,
+    ...formattingLines(proposal),
     ...(proposal.vulnerabilityScanningAvailable
       ? [`OSV unavailable: ${proposal.osvUnavailable}`]
       : []),

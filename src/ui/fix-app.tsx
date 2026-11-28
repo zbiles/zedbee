@@ -3,7 +3,6 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   Box,
   Text,
-  render,
   useApp,
   useInput,
   useStdout,
@@ -30,9 +29,10 @@ import {
   TerminalViewport,
   type TerminalViewportMetrics,
 } from "./terminal-viewport.js";
-import { disableTerminalMouse, enableTerminalMouse } from "./terminal-mouse.js";
+import { enableTerminalMouse } from "./terminal-mouse.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
 import { alternateScreenRenderOptions } from "./alternate-screen-render.js";
+import { runAlternateScreenPrompt } from "./alternate-screen-prompt.js";
 
 const FIX_EVENT_MAX_FPS = 30;
 
@@ -624,39 +624,14 @@ export function FixApp(props: FixAppProps) {
   );
 }
 
-export async function runFixPrompt(
+export function runFixPrompt(
   plan: FixPlan,
   options: FixPromptOptions,
 ): Promise<boolean> {
-  options.signal?.throwIfAborted();
-  let decision = false;
-  let cleanupMouse = () => disableTerminalMouse(process.stdout);
-  let app: ReturnType<typeof render> | undefined;
-  const abort = (): void => {
-    app?.unmount();
-  };
-  options.signal?.addEventListener("abort", abort, { once: true });
-  try {
-    options.signal?.throwIfAborted();
-    app = render(
-      <FixApp
-        plan={plan}
-        {...options}
-        onDecision={(value) => {
-          decision = value;
-        }}
-        onMouseCleanupReady={(cleanup) => {
-          cleanupMouse = cleanup;
-        }}
-      />,
-      fixRenderOptions(),
-    );
-    if (options.signal?.aborted === true) abort();
-    await app.waitUntilExit();
-    options.signal?.throwIfAborted();
-    return decision;
-  } finally {
-    options.signal?.removeEventListener("abort", abort);
-    cleanupMouse();
-  }
+  return runAlternateScreenPrompt<boolean>(
+    false,
+    options.signal,
+    fixRenderOptions(),
+    (handlers) => <FixApp plan={plan} {...options} {...handlers} />,
+  );
 }

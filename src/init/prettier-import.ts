@@ -26,6 +26,7 @@ import {
   type ProjectPrettierDiscovery,
 } from "./prettier-discovery.js";
 import { editorConfigImport } from "./prettier-editorconfig.js";
+import { isRecord } from "../core/is-record.js";
 
 const CONFIG_MAX_BYTES = 1024 * 1024;
 const SUPPORTED_OPTION_KEYS = new Set(Object.keys(DEFAULT_FORMATTING_SETTINGS));
@@ -103,10 +104,6 @@ interface ParsedConfigData {
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];
   readonly limitations: readonly string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const configValueCache = new WeakMap<
@@ -599,6 +596,15 @@ async function importIgnoreFiles(
   return exclusions;
 }
 
+interface ConfigEntry {
+  readonly projectRoot: string;
+  readonly configPath: string;
+}
+
+interface SharedConfigEntry extends ConfigEntry {
+  readonly specifier: string;
+}
+
 export function orderedConfigEntries<
   T extends { projectRoot: string; configPath: string },
 >(entries: readonly T[]): readonly T[] {
@@ -616,39 +622,14 @@ export function orderedConfigEntries<
   );
 }
 
-export async function previewPrettierSettingsImport(
-  repositoryRoot: string,
-  evaluatedConfigs: ReadonlyMap<string, ImportableNativeConfig> = new Map(),
-): Promise<PrettierSettingsImportPreview> {
-  let canonicalRoot: string;
-  try {
-    canonicalRoot = await canonicalizeSnapshotRoot(repositoryRoot);
-  } catch {
-    return {
-      settings: {},
-      overrides: [],
-      limitations: [],
-      executableConfigs: [],
-      sharedConfigs: [],
-    };
-  }
-  const registry = await captureWorkingTreeRegistry(canonicalRoot);
-  const discoveries = await discoverProjectPrettier(repositoryRoot);
-
-  const limitations: string[] = [];
-  let settings: Partial<FormattingSettings> = {};
-  const overrides: ImportedFormattingOverride[] = [];
-  const configs = new Map<string, string>();
-  const executableConfigs: {
-    readonly projectRoot: string;
-    readonly configPath: string;
-  }[] = [];
-  const sharedConfigs: {
-    readonly projectRoot: string;
-    readonly configPath: string;
-    readonly specifier: string;
-  }[] = [];
-  const pathExclusions: PathExclusion[] = [];
+async function collectConfigPaths(
+  registry: SnapshotRegistry,
+  discoveries: readonly ProjectPrettierDiscovery[],
+  limitations: string[],
+  configs: Map<string, string>,
+  executableConfigs: ConfigEntry[],
+  sharedConfigs: SharedConfigEntry[],
+): Promise<void> {
   for (const discovery of discoveries) {
     for (const path of await selectedConfigPaths(
       registry,
@@ -676,6 +657,13 @@ export async function previewPrettierSettingsImport(
       }
     }
   }
+}
+
+async function collectIgnoreExclusions(
+  registry: SnapshotRegistry,
+  discoveries: readonly ProjectPrettierDiscovery[],
+  limitations: string[],
+): Promise<PathExclusion[]> {
   const ignoreRoots = new Set([
     ".",
     ...discoveries.map((entry) => entry.projectRoot),
@@ -687,10 +675,18 @@ export async function previewPrettierSettingsImport(
     )
       ignoreRoots.add(posix.dirname(entry.repositoryPath));
   }
+  const pathExclusions: PathExclusion[] = [];
   for (const root of [...ignoreRoots].sort())
     pathExclusions.push(
       ...(await importIgnoreFiles(registry, root, limitations)),
     );
+  return pathExclusions;
+}
+
+function orderedScopes(
+  registry: SnapshotRegistry,
+  configs: ReadonlyMap<string, string>,
+): string[] {
   const scopes = new Set(configs.keys());
   for (const entry of registry.entries()) {
     if (
@@ -699,33 +695,105 @@ export async function previewPrettierSettingsImport(
     )
       scopes.add(posix.dirname(entry.repositoryPath));
   }
-  const ordered = [...scopes].sort(
+  return [...scopes].sort(
     (a, b) => a.split("/").length - b.split("/").length || a.localeCompare(b),
   );
-  for (const scope of ordered) {
-    let owner = scope;
-    while (!configs.has(owner) && owner !== ".") owner = posix.dirname(owner);
-    const path = configs.get(owner);
-    const editor =
-      path === undefined
-        ? await editorConfigImport(registry, scope)
-        : undefined;
-    const loaded =
-      path === undefined
-        ? {
-            settings: editor!.settings,
-            overrides: editor!.overrides,
-            limitations: editor!.limitations,
-          }
-        : await loadProjectConfig(
-            registry,
-            path,
-            scope,
-            evaluatedConfigs.get(path),
-          );
+}
+
+async function loadScope(
+  registry: SnapshotRegistry,
+  configs: ReadonlyMap<string, string>,
+  evaluatedConfigs: ReadonlyMap<string, ImportableNativeConfig>,
+  scope: string,
+): Promise<ParsedConfigData> {
+  let owner = scope;
+  while (!configs.has(owner) && owner !== ".") owner = posix.dirname(owner);
+  const path = configs.get(owner);
+  if (path !== undefined)
+    return loadProjectConfig(registry, path, scope, evaluatedConfigs.get(path));
+  const editor = await editorConfigImport(registry, scope);
+  return {
+    settings: editor.settings,
+    overrides: editor.overrides,
+    limitations: editor.limitations,
+  };
+}
+
+function rebasedOverrideFiles(
+  scope: string,
+  pattern: string,
+  limitations: string[],
+): string | undefined {
+  if (scope === "." || pattern.startsWith(`${scope}/`)) return pattern;
+  if (pattern.startsWith("**/")) return `${scope}/${pattern}`;
+  const segments = pattern.split("/");
+  const wildcard = segments.findIndex(
+    (part) => part.includes("\\") || /[*?{}()[\]!]/u.test(part),
+  );
+  const staticRoot = segments.slice(0, wildcard < 0 ? -1 : wildcard).join("/");
+  // A path group outside this EditorConfig subtree cannot match here.
+  // Keep reporting intersecting complex globs we cannot narrow exactly.
+  if (
+    staticRoot !== "" &&
+    staticRoot !== "." &&
+    scope !== staticRoot &&
+    !scope.startsWith(`${staticRoot}/`) &&
+    !staticRoot.startsWith(`${scope}/`)
+  )
+    return undefined;
+  limitations.push(
+    `Prettier pattern ${pattern} cannot be copied into EditorConfig scope ${scope} exactly.`,
+  );
+  return pattern;
+}
+
+export async function previewPrettierSettingsImport(
+  repositoryRoot: string,
+  evaluatedConfigs: ReadonlyMap<string, ImportableNativeConfig> = new Map(),
+  discoveries?: readonly ProjectPrettierDiscovery[],
+): Promise<PrettierSettingsImportPreview> {
+  let canonicalRoot: string;
+  try {
+    canonicalRoot = await canonicalizeSnapshotRoot(repositoryRoot);
+  } catch {
+    return {
+      settings: {},
+      overrides: [],
+      limitations: [],
+      executableConfigs: [],
+      sharedConfigs: [],
+    };
+  }
+  const registry = await captureWorkingTreeRegistry(canonicalRoot);
+  const resolvedDiscoveries =
+    discoveries ?? (await discoverProjectPrettier(repositoryRoot));
+
+  const limitations: string[] = [];
+  let settings: Partial<FormattingSettings> = {};
+  const overrides: ImportedFormattingOverride[] = [];
+  const configs = new Map<string, string>();
+  const executableConfigs: ConfigEntry[] = [];
+  const sharedConfigs: SharedConfigEntry[] = [];
+  await collectConfigPaths(
+    registry,
+    resolvedDiscoveries,
+    limitations,
+    configs,
+    executableConfigs,
+    sharedConfigs,
+  );
+  const pathExclusions = await collectIgnoreExclusions(
+    registry,
+    resolvedDiscoveries,
+    limitations,
+  );
+
+  for (const scope of orderedScopes(registry, configs)) {
+    const loaded = await loadScope(registry, configs, evaluatedConfigs, scope);
     limitations.push(...loaded.limitations);
-    if (scope === ".") settings = loaded.settings;
-    else
+    if (scope === ".") {
+      settings = loaded.settings;
+    } else {
       overrides.push(
         Object.freeze({
           files: Object.freeze([`${scope}/**`]),
@@ -736,35 +804,11 @@ export async function previewPrettierSettingsImport(
           }),
         }),
       );
+    }
     for (const override of loaded.overrides) {
-      const files: string[] = [];
-      for (const pattern of override.files) {
-        if (scope === "." || pattern.startsWith(`${scope}/`))
-          files.push(pattern);
-        else if (pattern.startsWith("**/")) files.push(`${scope}/${pattern}`);
-        else {
-          const segments = pattern.split("/");
-          const wildcard = segments.findIndex(
-            (part) => part.includes("\\") || /[*?{}()[\]!]/u.test(part),
-          );
-          const staticRoot = segments
-            .slice(0, wildcard < 0 ? -1 : wildcard)
-            .join("/");
-          // A path group outside this EditorConfig subtree cannot match here.
-          // Keep reporting intersecting complex globs we cannot narrow exactly.
-          if (
-            staticRoot !== "" &&
-            staticRoot !== "." &&
-            scope !== staticRoot &&
-            !scope.startsWith(`${staticRoot}/`) &&
-            !staticRoot.startsWith(`${scope}/`)
-          )
-            continue;
-          limitations.push(
-            `Prettier pattern ${pattern} cannot be copied into EditorConfig scope ${scope} exactly.`,
-          );
-        }
-      }
+      const files = override.files
+        .map((pattern) => rebasedOverrideFiles(scope, pattern, limitations))
+        .filter((pattern): pattern is string => pattern !== undefined);
       if (files.length)
         overrides.push(
           Object.freeze({ ...override, files: Object.freeze(files) }),

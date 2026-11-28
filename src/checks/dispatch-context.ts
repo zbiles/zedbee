@@ -1,12 +1,12 @@
 import { changeSetFromMap } from "../git/change-set.js";
 import {
   CHECK_IDS,
-  type CheckId,
   type ResolvedCheckPolicy,
   type ResolvedCheckPolicyPatch,
   type ResolvedPolicyOverride,
   type ResolvedConfig,
 } from "../config/schema.js";
+import { isCheckId } from "../core/check-ids.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
 import {
   immutableConfigurationSnapshot,
@@ -29,8 +29,8 @@ export type DispatchContext = InspectionContext &
 export function immutablePolicy<
   T extends ResolvedCheckPolicy | ResolvedCheckPolicyPatch,
 >(checkId: string, policy: Readonly<T>): Readonly<T> {
-  return CHECK_IDS.includes(checkId as CheckId)
-    ? snapshotManagedPolicy(checkId as CheckId, policy)
+  return isCheckId(checkId)
+    ? snapshotManagedPolicy(checkId, policy)
     : immutableConfigurationSnapshot(policy);
 }
 
@@ -180,12 +180,13 @@ function snapshotInspection(
 }
 
 export function adapterBaseContext(context: DispatchContext): DispatchContext {
+  const config = snapshotConfig(context.config);
   return Object.freeze({
     repositoryRoot: context.repositoryRoot,
     ...(context.mergeComparison === true ? { mergeComparison: true } : {}),
     ...(context.baseComparison === true ? { baseComparison: true } : {}),
     changeSet: snapshotChangeSet(context.changeSet),
-    config: snapshotConfig(context.config),
+    config,
     snapshots: Object.freeze({
       baselineDir: context.snapshots.baselineDir,
       targetDir: context.snapshots.targetDir,
@@ -206,7 +207,7 @@ export function adapterBaseContext(context: DispatchContext): DispatchContext {
     targetInspection: snapshotInspection(context.targetInspection),
     signal: context.signal,
     policyForFile: context.policyForFile,
-    filePolicyConfig: snapshotConfig(context.config),
+    filePolicyConfig: config,
     ...(context.projectPrettierTrust === true
       ? { projectPrettierTrust: true }
       : {}),

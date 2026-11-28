@@ -64,7 +64,7 @@ export function resolveInspectionPolicy(
   return snapshotManagedPolicy(checkId, { ...root, severity, when });
 }
 
-function targetWorkspaces(
+export function targetWorkspaces(
   target: CheckTarget,
   inspection: RepositoryInspection,
 ): readonly WorkspaceInspection[] {

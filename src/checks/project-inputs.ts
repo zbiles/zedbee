@@ -1,4 +1,5 @@
 import { deadCodePolicyPath } from "./dead-code/entry-configuration.js";
+import { changedCompilerPaths } from "./compiler-paths.js";
 import {
   entryOwner,
   viteInputPathsForInspection,
@@ -29,17 +30,13 @@ const workspaceIndexes = new WeakMap<
 function changeIndex(changeSet: ChangeSet) {
   let index = changes.get(changeSet);
   if (index === undefined) {
-    const changed = new Set<string>();
     const deleted = new Set<string>();
     for (const file of changeSet.files.values()) {
-      const path = file.path;
-      changed.add(path);
-      if (file.previousPath !== undefined) changed.add(file.previousPath);
-      if (file.status === "deleted") deleted.add(path);
+      if (file.status === "deleted") deleted.add(file.path);
       if (file.status === "renamed" && file.previousPath !== undefined)
         deleted.add(file.previousPath);
     }
-    index = { changed, deleted };
+    index = { changed: changedCompilerPaths(changeSet), deleted };
     changes.set(changeSet, index);
   }
   return index;

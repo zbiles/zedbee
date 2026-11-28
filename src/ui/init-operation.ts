@@ -1,3 +1,5 @@
+import { terminalErrorText } from "./terminal-error-text.js";
+
 export type InitOperationState =
   | Readonly<{ status: "idle" }>
   | Readonly<{ status: "evaluating" }>
@@ -28,10 +30,10 @@ export class InitOperation<T> {
         if (!this.disposed && !active.cancelled) {
           this.publish({
             status: "error",
-            message:
-              cause instanceof Error
-                ? cause.message
-                : "Could not evaluate executable settings.",
+            message: terminalErrorText(
+              cause,
+              "Could not evaluate executable settings.",
+            ),
           });
           return;
         }

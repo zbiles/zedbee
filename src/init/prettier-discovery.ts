@@ -2,13 +2,15 @@ import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
 } from "../checks/prettier/project-version.js";
-import { lstat, readFile, realpath } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { compareCodeUnits } from "../core/compare.js";
 import {
   canonicalizeSnapshotRoot,
   isContainedPath,
+  openWithoutFollowing,
+  readBoundedBytes,
   readContainedFile,
   readJsonData,
 } from "../inspection/read-json.js";
@@ -18,7 +20,6 @@ import type { SnapshotRegistry } from "../inspection/snapshot-registry.js";
 
 const PRETTIER_PACKAGE_NAME = "prettier";
 const NODE_MODULES = "node_modules";
-const MANIFEST_MAX_BYTES = 1024 * 1024;
 const PRETTIER_MANIFEST_MAX_BYTES = 1024 * 1024;
 const CONFIG_MAX_BYTES = 1024 * 1024;
 
@@ -75,11 +76,25 @@ async function readBoundedFile(
   path: string,
   maxBytes: number,
 ): Promise<string> {
-  const metadata = await lstat(path, { bigint: true });
-  if (!metadata.isFile() || metadata.size > BigInt(maxBytes)) {
+  const entry = await lstat(path, { bigint: true });
+  if (!entry.isFile() || entry.size > BigInt(maxBytes)) {
     throw new Error("File is not a bounded regular file");
   }
-  return readFile(path, "utf8");
+  const handle = await openWithoutFollowing(path);
+  try {
+    const metadata = await handle.stat({ bigint: true });
+    if (
+      !metadata.isFile() ||
+      metadata.dev !== entry.dev ||
+      metadata.ino !== entry.ino ||
+      metadata.size > BigInt(maxBytes)
+    ) {
+      throw new Error("File is not a bounded regular file");
+    }
+    return (await readBoundedBytes(handle, path, maxBytes)).toString("utf8");
+  } finally {
+    await handle.close();
+  }
 }
 
 interface InstalledPrettier {
@@ -187,32 +202,26 @@ async function configPathsForProject(
     )
     .map((root) => `${root}/`);
   const names = new Set<string>(DATA_CONFIG_FILES);
-  const paths = registry
-    .entries()
-    .filter(
-      (entry) =>
-        entry.targetKind === "file" &&
-        entry.repositoryPath.startsWith(prefix) &&
-        !nestedRoots.some((root) => entry.repositoryPath.startsWith(root)) &&
-        names.has(posix.basename(entry.repositoryPath)),
-    )
-    .map((entry) => entry.repositoryPath);
+  const paths: string[] = [];
+  const packageYamlPaths: string[] = [];
   for (const entry of registry.entries()) {
     if (
       entry.targetKind !== "file" ||
-      posix.basename(entry.repositoryPath) !== "package.yaml" ||
       !entry.repositoryPath.startsWith(prefix) ||
       nestedRoots.some((root) => entry.repositoryPath.startsWith(root))
     )
       continue;
+    const name = posix.basename(entry.repositoryPath);
+    if (names.has(name)) paths.push(entry.repositoryPath);
+    else if (name === "package.yaml")
+      packageYamlPaths.push(entry.repositoryPath);
+  }
+  for (const path of packageYamlPaths) {
     try {
       const manifest = parseYaml(
-        await readContainedFile(registry, entry.repositoryPath, {
-          maxBytes: CONFIG_MAX_BYTES,
-        }),
+        await readContainedFile(registry, path, { maxBytes: CONFIG_MAX_BYTES }),
       ) as unknown;
-      if (manifestPrettierConfig(manifest) !== undefined)
-        paths.push(entry.repositoryPath);
+      if (manifestPrettierConfig(manifest) !== undefined) paths.push(path);
     } catch {
       // Native Prettier skips package manifests it cannot parse while searching.
     }
@@ -297,16 +306,28 @@ export async function discoverProjectPrettier(
   const workspaces = await discoverWorkspaces(registry);
   const projectRoots = workspaces.map((workspace) => workspace.relativeRoot);
   const results: ProjectPrettierDiscovery[] = [];
-  for (const workspace of workspaces) {
-    const discovery = await discoveryForProject(
-      registry,
-      canonicalRoot,
-      workspace.relativeRoot,
-      workspace.manifestPath,
-      workspace.manifest,
-      projectRoots,
+  // Retain parallel discovery while limiting simultaneous reads in monorepos.
+  // Join each batch before exposing a failure or starting more work.
+  const batchSize = 4;
+  for (let index = 0; index < workspaces.length; index += batchSize) {
+    const discovered = await Promise.allSettled(
+      workspaces
+        .slice(index, index + batchSize)
+        .map((workspace) =>
+          discoveryForProject(
+            registry,
+            canonicalRoot,
+            workspace.relativeRoot,
+            workspace.manifestPath,
+            workspace.manifest,
+            projectRoots,
+          ),
+        ),
     );
-    if (discovery !== undefined) results.push(discovery);
+    for (const discovery of discovered) {
+      if (discovery.status === "rejected") throw discovery.reason;
+      if (discovery.value !== undefined) results.push(discovery.value);
+    }
   }
   return Object.freeze(
     results.sort((left, right) =>

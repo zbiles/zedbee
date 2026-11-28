@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createOsvClient,
   osvQueryKey,
+  osvRetryDelay,
 } from "../../../../src/checks/vulnerabilities/osv/client.js";
 import {
   OsvAnalysisError,
@@ -29,10 +30,15 @@ function requestRecorder(
   handler: (request: RequestRecord) => Promise<Response> | Response,
 ): { readonly requests: RequestRecord[]; readonly fetch: typeof fetch } {
   const requests: RequestRecord[] = [];
-  const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
+  const fetch = (async (
+    input: string | URL | Request,
+    init: RequestInit = {},
+  ) => {
     const url = input instanceof Request ? input.url : String(input);
     const body =
-      typeof init.body === "string" ? (JSON.parse(init.body) as unknown) : undefined;
+      typeof init.body === "string"
+        ? (JSON.parse(init.body) as unknown)
+        : undefined;
     const request = { url, init, ...(body === undefined ? {} : { body }) };
     requests.push(request);
     return handler(request);
@@ -49,7 +55,8 @@ describe("OsvClient", () => {
     let maximumDetailActive = 0;
     const recorder = requestRecorder(async ({ url, body }) => {
       if (url.endsWith("/v1/querybatch")) {
-        const queries = (body as { queries: Array<{ page_token?: string }> }).queries;
+        const queries = (body as { queries: Array<{ page_token?: string }> })
+          .queries;
         if (queries[0]?.page_token === "page-2") {
           return json({ results: [{ vulns: [{ id: "OSV-C" }] }] });
         }
@@ -64,7 +71,10 @@ describe("OsvClient", () => {
       maximumDetailActive = Math.max(maximumDetailActive, detailActive);
       await Promise.resolve();
       detailActive -= 1;
-      return json({ id: decodeURIComponent(url.split("/").at(-1) ?? ""), affected: [] });
+      return json({
+        id: decodeURIComponent(url.split("/").at(-1) ?? ""),
+        affected: [],
+      });
     });
     const client = createOsvClient({
       fetch: recorder.fetch,
@@ -87,28 +97,39 @@ describe("OsvClient", () => {
       "OSV-B",
     ]);
     expect(maximumDetailActive).toBeLessThanOrEqual(2);
-    expect(recorder.requests.filter(({ url }) => url.endsWith("/v1/querybatch"))).toHaveLength(2);
+    expect(
+      recorder.requests.filter(({ url }) => url.endsWith("/v1/querybatch")),
+    ).toHaveLength(2);
   });
 
-  it.each([429, 500, 503])("classifies HTTP %i as temporary unavailability", async (status) => {
-    const recorder = requestRecorder(() => json({}, status));
-    const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
-    await expect(client.query([alpha], new AbortController().signal)).rejects.toBeInstanceOf(
-      OsvUnavailableError,
-    );
-  });
+  it.each([429, 500, 503])(
+    "classifies HTTP %i as temporary unavailability",
+    async (status) => {
+      const recorder = requestRecorder(() => json({}, status));
+      const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
+      await expect(
+        client.query([alpha], new AbortController().signal),
+      ).rejects.toBeInstanceOf(OsvUnavailableError);
+    },
+  );
 
-  it.each([400, 401, 404])("classifies HTTP %i as an analysis failure", async (status) => {
-    const recorder = requestRecorder(() => json({}, status));
-    const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
-    await expect(client.query([alpha], new AbortController().signal)).rejects.toBeInstanceOf(
-      OsvAnalysisError,
-    );
-  });
+  it.each([400, 401, 404])(
+    "classifies HTTP %i as an analysis failure",
+    async (status) => {
+      const recorder = requestRecorder(() => json({}, status));
+      const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
+      await expect(
+        client.query([alpha], new AbortController().signal),
+      ).rejects.toBeInstanceOf(OsvAnalysisError);
+    },
+  );
 
   it("rejects redirects, wrong content types, oversized bodies, invalid JSON, and invalid schemas", async () => {
     const responses = [
-      new Response(null, { status: 302, headers: { location: "https://evil.example" } }),
+      new Response(null, {
+        status: 302,
+        headers: { location: "https://evil.example" },
+      }),
       new Response("{}", { headers: { "content-type": "text/plain" } }),
       json({}, 200, { "content-length": "99999999" }),
       new Response("{", { headers: { "content-type": "application/json" } }),
@@ -117,9 +138,9 @@ describe("OsvClient", () => {
     for (const response of responses) {
       const recorder = requestRecorder(() => response);
       const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
-      await expect(client.query([alpha], new AbortController().signal)).rejects.toBeInstanceOf(
-        OsvAnalysisError,
-      );
+      await expect(
+        client.query([alpha], new AbortController().signal),
+      ).rejects.toBeInstanceOf(OsvAnalysisError);
     }
   });
 
@@ -132,28 +153,106 @@ describe("OsvClient", () => {
         [alpha],
         new AbortController().signal,
       ),
-    ).rejects.toMatchObject({ name: "OsvUnavailableError", code: "OSV_NETWORK_UNAVAILABLE" });
+    ).rejects.toMatchObject({
+      name: "OsvUnavailableError",
+      code: "OSV_NETWORK_UNAVAILABLE",
+    });
 
     const hanging = requestRecorder(
       ({ init }) =>
         new Promise<Response>((_resolve, reject) => {
-          init.signal?.addEventListener("abort", () => reject(new DOMException("raw timeout", "AbortError")));
+          init.signal?.addEventListener("abort", () =>
+            reject(new DOMException("raw timeout", "AbortError")),
+          );
         }),
     );
-    const timeoutClient = createOsvClient({ fetch: hanging.fetch, timeoutMs: 5, retries: 0 });
-    const rejection = timeoutClient.query([alpha], new AbortController().signal);
-    await expect(rejection).rejects.toMatchObject({ code: "OSV_REQUEST_TIMEOUT" });
+    const timeoutClient = createOsvClient({
+      fetch: hanging.fetch,
+      timeoutMs: 5,
+      retries: 0,
+    });
+    const rejection = timeoutClient.query(
+      [alpha],
+      new AbortController().signal,
+    );
+    await expect(rejection).rejects.toMatchObject({
+      code: "OSV_REQUEST_TIMEOUT",
+    });
     await expect(rejection).rejects.not.toHaveProperty("cause");
+  });
+
+  it("joins in-flight batch requests before reporting a failed batch", async () => {
+    const delayed = Promise.withResolvers<void>();
+    const started = Promise.withResolvers<void>();
+    let count = 0;
+    const recorder = requestRecorder(async () => {
+      const index = count++;
+      if (index === 0) return json({}, 400);
+      started.resolve();
+      await delayed.promise;
+      return json({ results: [{}] });
+    });
+    const client = createOsvClient({
+      fetch: recorder.fetch,
+      batchSize: 1,
+      retries: 0,
+    });
+    const packages = Array.from({ length: 6 }, (_, index) => ({
+      ...alpha,
+      name: `package-${index}`,
+    }));
+    let finished = false;
+    const result = client.query(packages, new AbortController().signal).then(
+      () => {
+        finished = true;
+      },
+      (error: unknown) => {
+        finished = true;
+        return error;
+      },
+    );
+    try {
+      await started.promise;
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(finished).toBe(false);
+    } finally {
+      delayed.resolve();
+      await result;
+    }
+    expect(await result).toBeInstanceOf(OsvAnalysisError);
+    expect(count).toBe(4);
   });
 
   it("rejects pagination cycles and page-limit exhaustion", async () => {
     const recorder = requestRecorder(() =>
       json({ results: [{ vulns: [], next_page_token: "same-token" }] }),
     );
-    const client = createOsvClient({ fetch: recorder.fetch, retries: 0, maxPages: 2 });
-    await expect(client.query([alpha], new AbortController().signal)).rejects.toMatchObject({
+    const client = createOsvClient({
+      fetch: recorder.fetch,
+      retries: 0,
+      maxPages: 2,
+    });
+    await expect(
+      client.query([alpha], new AbortController().signal),
+    ).rejects.toMatchObject({
       code: "OSV_PAGINATION_INVALID",
     });
+  });
+
+  it("waits longer before each later retry by default", async () => {
+    vi.useFakeTimers();
+    try {
+      let settled = false;
+      void osvRetryDelay(2).then(() => {
+        settled = true;
+      });
+      await vi.advanceTimersByTimeAsync(499);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(settled).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("probes with a constant synthetic query", async () => {
@@ -167,7 +266,10 @@ describe("OsvClient", () => {
     );
     expect(recorder.requests[0]?.body).toEqual({
       queries: [
-        { package: { name: "@zedbee/osv-connectivity-probe", ecosystem: "npm" }, version: "0.0.0" },
+        {
+          package: { name: "@zedbee/osv-connectivity-probe", ecosystem: "npm" },
+          version: "0.0.0",
+        },
       ],
     });
   });
