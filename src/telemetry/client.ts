@@ -90,6 +90,35 @@ function finishedOutcome(
   if (command === "scan") return code === 1 ? "blocked" : "pass";
   return reported ?? (command === "fix" ? "preview" : "completed");
 }
+function baseEvent(
+  options: StartTelemetryOptions,
+  context: ReturnType<typeof telemetryContext>,
+  installationId: string | undefined,
+) {
+  const { command } = options;
+  return {
+    schema_version: 1 as const,
+    run_id: randomUUID(),
+    version: ZEDBEE_VERSION,
+    os: (["darwin", "linux", "win32"].includes(process.platform)
+      ? process.platform
+      : "other") as TelemetryEvent["os"],
+    arch: (["x64", "arm64", "ia32", "arm"].includes(process.arch)
+      ? process.arch
+      : "other") as TelemetryEvent["arch"],
+    node_major: Number(process.versions.node.split(".")[0]),
+    command,
+    ...context,
+    invocation_source: options.hookInvocation
+      ? ("git_hook" as const)
+      : ("unspecified" as const),
+    ...(context.environment === "ci"
+      ? { ci_execution_id: randomUUID() }
+      : { installation_id: installationId }),
+    ...(command === "scan" ? { scan_mode: options.scanMode ?? "staged" } : {}),
+    ...(options.outputFormat ? { output_format: options.outputFormat } : {}),
+  };
+}
 export function startTelemetry(
   options: StartTelemetryOptions,
 ): CommandTelemetry {
@@ -112,28 +141,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
   const controller = new AbortController();
   const send = options.send ?? sendTelemetry;
   const started = options.startedAt ?? performance.now();
-  const base = {
-    schema_version: 1 as const,
-    run_id: randomUUID(),
-    version: ZEDBEE_VERSION,
-    os: (["darwin", "linux", "win32"].includes(process.platform)
-      ? process.platform
-      : "other") as TelemetryEvent["os"],
-    arch: (["x64", "arm64", "ia32", "arm"].includes(process.arch)
-      ? process.arch
-      : "other") as TelemetryEvent["arch"],
-    node_major: Number(process.versions.node.split(".")[0]),
-    command,
-    ...context,
-    invocation_source: options.hookInvocation
-      ? ("git_hook" as const)
-      : ("unspecified" as const),
-    ...(ci
-      ? { ci_execution_id: randomUUID() }
-      : { installation_id: state!.installation_id! }),
-    ...(command === "scan" ? { scan_mode: options.scanMode ?? "staged" } : {}),
-    ...(options.outputFormat ? { output_format: options.outputFormat } : {}),
-  };
+  const base = baseEvent(options, context, state?.installation_id);
   let summary: TelemetrySummary = {};
   let findingBreakdown: FindingBreakdown | undefined;
   let repository = emptyRepositoryContext();
