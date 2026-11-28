@@ -62,8 +62,10 @@ async function containedScope(
 ): Promise<{ root: string; cwd: string } | undefined> {
   if (contained(root, cwd)) return { root, cwd };
   try {
-    const physicalRoot = await realpath(root);
-    const physicalCwd = await realpath(cwd);
+    const [physicalRoot, physicalCwd] = await Promise.all([
+      realpath(root),
+      realpath(cwd),
+    ]);
     return contained(physicalRoot, physicalCwd)
       ? { root: physicalRoot, cwd: physicalCwd }
       : undefined;
