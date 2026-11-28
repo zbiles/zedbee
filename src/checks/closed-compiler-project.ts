@@ -52,46 +52,16 @@ async function proveClosedProject(
     if (registry.entries().some((entry) => entry.kind === "symlink"))
       return false;
     const errors: ParseError[] = [];
-    const config = parse(
+    const config: unknown = parse(
       await readContainedFile(registry, workspace.tsconfigPaths[0]!, {
         maxBytes: 64 * 1024,
       }),
       errors,
       { allowTrailingComma: true },
     );
-    if (
-      errors.length ||
-      !config ||
-      typeof config !== "object" ||
-      Object.keys(config).some(
-        (key) => !["compilerOptions", "include"].includes(key),
-      ) ||
-      JSON.stringify(config.include) !== '["src"]'
-    )
-      return false;
-    const options = config.compilerOptions;
+    if (errors.length > 0) return false;
     const ts = await import("typescript");
-    if (
-      !options ||
-      typeof options !== "object" ||
-      Array.isArray(options) ||
-      JSON.stringify(options.types) !== "[]" ||
-      Object.keys(options).some(
-        (key) =>
-          ![
-            "strict",
-            "types",
-            "target",
-            "module",
-            "lib",
-            "noEmit",
-            "skipLibCheck",
-          ].includes(key),
-      ) ||
-      ts.convertCompilerOptionsFromJson(options, inspection.snapshotRoot).errors
-        .length > 0
-    )
-      return false;
+    if (!isClosedTsconfig(ts, config, inspection.snapshotRoot)) return false;
     let bytes = 0;
     for (const path of workspace.sourceFiles) {
       if (
@@ -107,40 +77,80 @@ async function proveClosedProject(
         ),
       });
       bytes += source.length * 2;
-      if (source.length > 1024 * 1024 || bytes > 8 * 1024 * 1024) return false;
-      const pre = ts.preProcessFile(source, true, true);
-      if (
-        pre.importedFiles.length ||
-        pre.referencedFiles.length ||
-        pre.typeReferenceDirectives.length ||
-        pre.libReferenceDirectives.length
-      )
-        return false;
-      const tree = ts.createSourceFile(
-        path,
-        source,
-        ts.ScriptTarget.Latest,
-        true,
-      );
-      if (!ts.isExternalModule(tree)) return false;
-      let safe = true;
-      const visit = (node: Typescript.Node): void => {
-        if (
-          ts.isModuleDeclaration(node) ||
-          ts.isCallExpression(node) ||
-          ts.isImportTypeNode(node) ||
-          ts.isImportDeclaration(node) ||
-          ts.isImportEqualsDeclaration(node) ||
-          (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined)
-        )
-          safe = false;
-        if (safe) ts.forEachChild(node, visit);
-      };
-      visit(tree);
-      if (!safe) return false;
+      if (!isClosedSourceFile(ts, path, source)) return false;
     }
     return true;
   } catch {
     return false;
   }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+const CLOSED_COMPILER_OPTIONS: readonly string[] = [
+  "strict",
+  "types",
+  "target",
+  "module",
+  "lib",
+  "noEmit",
+  "skipLibCheck",
+];
+
+function isClosedTsconfig(
+  ts: typeof Typescript,
+  config: unknown,
+  snapshotRoot: string,
+): boolean {
+  if (
+    !isRecord(config) ||
+    Object.keys(config).some(
+      (key) => !["compilerOptions", "include"].includes(key),
+    ) ||
+    JSON.stringify(config.include) !== '["src"]'
+  )
+    return false;
+  const options = config.compilerOptions;
+  return (
+    isRecord(options) &&
+    JSON.stringify(options.types) === "[]" &&
+    Object.keys(options).every((key) =>
+      CLOSED_COMPILER_OPTIONS.includes(key),
+    ) &&
+    ts.convertCompilerOptionsFromJson(options, snapshotRoot).errors.length === 0
+  );
+}
+
+function isClosedSourceFile(
+  ts: typeof Typescript,
+  path: string,
+  source: string,
+): boolean {
+  const pre = ts.preProcessFile(source, true, true);
+  if (
+    pre.importedFiles.length > 0 ||
+    pre.referencedFiles.length > 0 ||
+    pre.typeReferenceDirectives.length > 0 ||
+    pre.libReferenceDirectives.length > 0
+  )
+    return false;
+  const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  if (!ts.isExternalModule(tree)) return false;
+  let safe = true;
+  const visit = (node: Typescript.Node): void => {
+    if (
+      ts.isModuleDeclaration(node) ||
+      ts.isCallExpression(node) ||
+      ts.isImportTypeNode(node) ||
+      ts.isImportDeclaration(node) ||
+      ts.isImportEqualsDeclaration(node) ||
+      (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined)
+    )
+      safe = false;
+    if (safe) ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return safe;
 }
