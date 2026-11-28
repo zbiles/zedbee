@@ -180,12 +180,13 @@ function snapshotInspection(
 }
 
 export function adapterBaseContext(context: DispatchContext): DispatchContext {
+  const config = snapshotConfig(context.config);
   return Object.freeze({
     repositoryRoot: context.repositoryRoot,
     ...(context.mergeComparison === true ? { mergeComparison: true } : {}),
     ...(context.baseComparison === true ? { baseComparison: true } : {}),
     changeSet: snapshotChangeSet(context.changeSet),
-    config: snapshotConfig(context.config),
+    config,
     snapshots: Object.freeze({
       baselineDir: context.snapshots.baselineDir,
       targetDir: context.snapshots.targetDir,
@@ -206,7 +207,7 @@ export function adapterBaseContext(context: DispatchContext): DispatchContext {
     targetInspection: snapshotInspection(context.targetInspection),
     signal: context.signal,
     policyForFile: context.policyForFile,
-    filePolicyConfig: snapshotConfig(context.config),
+    filePolicyConfig: config,
     ...(context.projectPrettierTrust === true
       ? { projectPrettierTrust: true }
       : {}),
