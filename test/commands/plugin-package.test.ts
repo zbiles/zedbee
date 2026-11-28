@@ -5,6 +5,7 @@ import {
   mkdtemp,
   readFile,
   readdir,
+  realpath,
   rm,
   symlink,
   writeFile,
@@ -134,6 +135,37 @@ describe("official Swarm plugin package", () => {
   });
 });
 describe("verified CLI download", () => {
+  it("keeps unexpected local download errors generic in CLI output", async () => {
+    const root = await fixture();
+    await rm(join(root, "plugins/swarm/references/cli-release.json"));
+    const result = await execa(
+      process.execPath,
+      [await realpath(join(root, "plugins/swarm/scripts/download-cli.mjs"))],
+      { reject: false },
+    );
+    expect(result.exitCode).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe(
+      "Swarm could not obtain the verified CLI release. No unverified artifact was retained.",
+    );
+  });
+  it("explains a package-owned download refusal in CLI output", async () => {
+    const root = await fixture();
+    await writeFile(
+      join(root, "plugins/swarm/references/cli-release.json"),
+      "{}",
+    );
+    const result = await execa(
+      process.execPath,
+      [await realpath(join(root, "plugins/swarm/scripts/download-cli.mjs"))],
+      { reject: false },
+    );
+    expect(result.exitCode).toBe(2);
+    expect(result.stdout).toBe("");
+    expect(result.stderr).toBe(
+      "Swarm could not obtain the verified CLI release. No unverified artifact was retained.\nCause: Invalid pinned CLI release.",
+    );
+  });
   it("returns only an exact checksum-verified private tarball", async () => {
     const root = await temp();
     const result = await downloadCli({

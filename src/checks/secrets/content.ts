@@ -15,10 +15,10 @@ import {
   type SnapshotRegistry,
 } from "../../inspection/snapshot-registry.js";
 import { capturedSourceRegistry } from "../../inspection/source-capture.js";
-import pLimit from "p-limit";
 import type { ChangedFile } from "../../git/change-set.js";
 
 export const MAX_SECRET_FILE_BYTES = 1024 * 1024;
+const SOURCE_PAIR_CONCURRENCY = 8;
 
 export type SecretContentErrorCode =
   "SECRET_FILE_INVALID_UTF8" | "SECRET_FILE_TOO_LARGE" | "SECRET_FILE_UNSAFE";
@@ -206,7 +206,7 @@ export async function collectSecretSourcePairs(
       rawBaseline === undefined
         ? undefined
         : normalizeRepositoryRelativePath(rawBaseline);
-    const [baseline, target] = await Promise.all([
+    const reads = [
       baselinePath === undefined
         ? undefined
         : readSelected(
@@ -221,20 +221,33 @@ export async function collectSecretSourcePairs(
         targetPath,
         targetBinaryPaths.has(targetPath),
       ),
-    ]);
+    ] as const;
+    const [baseline, target] = await Promise.all(reads).catch(
+      async (error: unknown) => {
+        // Keep the first read failure, but do not release the pair while its
+        // other read is still active.
+        await Promise.allSettled(reads);
+        throw error;
+      },
+    );
     if (baseline === undefined && target === undefined) return undefined;
     return Object.freeze({
       ...(baseline === undefined ? {} : { baseline }),
       ...(target === undefined ? {} : { target }),
     });
   };
-  const limit = pLimit(8);
-  const settled = await Promise.allSettled(
-    changed.map((file) => limit(() => readPair(file))),
-  );
-  for (const result of settled) {
-    if (result.status === "rejected") throw result.reason;
-    if (result.value !== undefined) pairs.push(result.value);
+  for (
+    let start = 0;
+    start < changed.length;
+    start += SOURCE_PAIR_CONCURRENCY
+  ) {
+    const settled = await Promise.allSettled(
+      changed.slice(start, start + SOURCE_PAIR_CONCURRENCY).map(readPair),
+    );
+    for (const result of settled) {
+      if (result.status === "rejected") throw result.reason;
+      if (result.value !== undefined) pairs.push(result.value);
+    }
   }
   return Object.freeze(pairs);
 }

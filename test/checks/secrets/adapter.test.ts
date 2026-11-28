@@ -1,5 +1,5 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SecretLintCoreResult } from "@secretlint/types";
 import { compareObservationSets } from "../../../src/attribution/compare.js";
 import type { CheckRunContext } from "../../../src/checks/adapter.js";
@@ -13,6 +13,7 @@ import {
   withAnalysisSourceCapture,
 } from "../../../src/inspection/source-capture.js";
 import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import * as readJson from "../../../src/inspection/read-json.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
@@ -464,5 +465,96 @@ describe("secretsAdapter", () => {
       message: "Secret analysis could not be completed safely.",
     });
     expect(JSON.stringify(error)).not.toContain("private analyzer output");
+  });
+
+  it("does not start further source groups after an ordinary read failure", async () => {
+    const files = Array.from({ length: 24 }, (_, index) => ({
+      path: `src/note-${String(index).padStart(2, "0")}.txt`,
+      status: "added" as const,
+      addedRanges: [{ start: 1, end: 1 }],
+    }));
+    const run = await context(files);
+    await Promise.all(
+      files.map(({ path }) =>
+        writeFile(`${run.snapshots.targetDir}/${path}`, "ordinary note"),
+      ),
+    );
+    const attempted: string[] = [];
+    const read = readJson.readContainedFile;
+    const spy = vi
+      .spyOn(readJson, "readContainedFile")
+      .mockImplementation(async (...args) => {
+        attempted.push(args[1]);
+        if (args[1] === "src/note-00.txt") {
+          throw Object.assign(new Error("Simulated I/O failure"), {
+            code: "EIO",
+          });
+        }
+        return read(...args);
+      });
+    try {
+      await expect(createSecretsAdapter().collect(run)).rejects.toMatchObject({
+        code: "SECRETLINT_ANALYSIS_FAILED",
+      });
+      expect(attempted).toContain("src/note-00.txt");
+      expect(attempted.length).toBeLessThanOrEqual(8);
+      expect(attempted).not.toContain("src/note-08.txt");
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  it("settles the paired read before returning an ordinary read failure", async () => {
+    const path = "src/note.txt";
+    const run = await context([
+      { path, status: "modified", addedRanges: [{ start: 1, end: 1 }] },
+    ]);
+    await Promise.all([
+      writeFile(`${run.snapshots.baselineDir}/${path}`, "old note"),
+      writeFile(`${run.snapshots.targetDir}/${path}`, "new note"),
+    ]);
+    let baselineFailed!: () => void;
+    const failed = new Promise<void>((resolve) => {
+      baselineFailed = resolve;
+    });
+    let targetStarted!: () => void;
+    const started = new Promise<void>((resolve) => {
+      targetStarted = resolve;
+    });
+    let releaseTarget!: () => void;
+    const released = new Promise<void>((resolve) => {
+      releaseTarget = resolve;
+    });
+    const read = readJson.readContainedFile;
+    const spy = vi
+      .spyOn(readJson, "readContainedFile")
+      .mockImplementation(async (...args) => {
+        if (args[0].snapshotRoot === run.baselineInspection.snapshotRoot) {
+          baselineFailed();
+          throw Object.assign(new Error("Simulated I/O failure"), {
+            code: "EIO",
+          });
+        }
+        targetStarted();
+        await released;
+        return read(...args);
+      });
+    let completed = false;
+    const pending = createSecretsAdapter()
+      .collect(run)
+      .catch((error: unknown) => {
+        completed = true;
+        return error;
+      });
+    try {
+      await Promise.all([failed, started]);
+      await new Promise<void>((resolve) => setImmediate(resolve));
+      expect(completed).toBe(false);
+    } finally {
+      releaseTarget();
+      await pending;
+      spy.mockRestore();
+    }
+    expect(await pending).toMatchObject({ code: "SECRETLINT_ANALYSIS_FAILED" });
   });
 });
