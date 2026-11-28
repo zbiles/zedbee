@@ -11,6 +11,7 @@ import type {
   WorkspaceInspection,
 } from "../../inspection/types.js";
 import { loadSnapshotProgramInput } from "./config.js";
+import { URL_SCHEME } from "../project/import-specifier.js";
 
 export interface ImportComment {
   readonly type: "Block" | "Line";
@@ -285,7 +286,7 @@ export async function loadSnapshotAliases(
       // captured absolute redirection back into a catch-all mapping.
       if (
         ts.isExternalModuleNameRelative(specifier) ||
-        /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(specifier)
+        URL_SCHEME.test(specifier)
       )
         return undefined;
       const mapping = selectedTypeScriptPathMapping(paths, specifier);

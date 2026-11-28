@@ -17,6 +17,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../inspection/types.js";
+import { URL_SCHEME } from "../project/import-specifier.js";
 
 const IGNORE = [
   "**/node_modules/**",
@@ -77,7 +78,7 @@ function workspacePath(workspace: WorkspaceInspection, path: string): string {
     path.length === 0 ||
     path.includes("\\") ||
     posix.isAbsolute(path) ||
-    /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(path)
+    URL_SCHEME.test(path)
   ) {
     throw new TypeError("Package entrypoint escaped the workspace");
   }
