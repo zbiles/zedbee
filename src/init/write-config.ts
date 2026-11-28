@@ -300,18 +300,24 @@ async function atomicReplace(
   }
 }
 
-export async function applyInitProposal(
+type ValidatedInitChange = {
+  readonly change: InitFileChange;
+  readonly path: string;
+  readonly before: string | null;
+  readonly mode: number;
+};
+
+interface InitUndoState {
+  readonly updatedFiles: string[];
+  readonly undo: Array<() => Promise<unknown>>;
+  readonly incompletePaths: Set<string>;
+}
+
+async function assertEslintTrustConfirmed(
+  root: string,
+  eslintRoots: readonly string[],
   proposal: InitProposal,
-  dependencies: ApplyInitDependencies = {},
-): Promise<ApplyResult> {
-  const signal = dependencies.signal;
-  signal?.throwIfAborted();
-  const root = await realpath(resolve(proposal.repositoryRoot)).catch(() => {
-    throw unsafeTarget();
-  });
-  if ((proposal.eslintConflicts?.length ?? 0) > 0)
-    throw new ProjectEslintSetupError(proposal.eslintConflicts!.join(" "));
-  const eslintRoots = proposal.projectEslintTrustRoots ?? [];
+): Promise<void> {
   if (eslintRoots.length > 0 && proposal.projectEslintTrustConfirmed !== true) {
     for (const projectRoot of eslintRoots) {
       if (!(await hasProjectEslintTrust(root, projectRoot, "execute")))
@@ -332,13 +338,23 @@ export async function applyInitProposal(
         );
     }
   }
-  const validated = [] as Array<{
-    readonly change: InitFileChange;
-    readonly path: string;
-    readonly before: string | null;
-    readonly mode: number;
-  }>;
-  const paths = new Set<string>();
+}
+
+async function assertProjectEslintPreflight(
+  root: string,
+  proposal: InitProposal,
+  eslintRoots: readonly string[],
+): Promise<void> {
+  const conflicts = proposal.eslintConflicts ?? [];
+  if (conflicts.length > 0)
+    throw new ProjectEslintSetupError(conflicts.join(" "));
+  await assertEslintTrustConfirmed(root, eslintRoots, proposal);
+}
+
+async function assertHooksPathFresh(
+  root: string,
+  proposal: InitProposal,
+): Promise<void> {
   if (proposal.hooksPathChange !== undefined) await validateGitConfig(root);
   if (
     proposal.hooksPathChange !== undefined &&
@@ -347,6 +363,183 @@ export async function applyInitProposal(
   ) {
     throw new Error("Zedbee initialization proposal is stale.");
   }
+}
+
+async function writeValidatedFiles(
+  root: string,
+  validated: readonly ValidatedInitChange[],
+  dependencies: ApplyInitDependencies,
+  state: InitUndoState,
+): Promise<void> {
+  const signal = dependencies.signal;
+  for (const [index, item] of validated.entries()) {
+    await dependencies.beforeWrite?.(index, item.change);
+    signal?.throwIfAborted();
+    const refreshed = await validateChange(root, item.change);
+    if (refreshed.path !== item.path) throw unsafeTarget();
+    const mode = item.change.relativePath.startsWith(".husky/_/")
+      ? item.change.mode
+      : refreshed.mode;
+    if (
+      (item.change.relativePath === ".zedbeerc.jsonc" ||
+        item.change.relativePath === ".husky/.gitattributes" ||
+        item.change.relativePath.startsWith(".husky/_/")) &&
+      refreshed.before === item.change.after &&
+      refreshed.mode === mode
+    )
+      continue;
+    signal?.throwIfAborted();
+    const written = await atomicReplace(item.path, item.change.after, mode);
+    state.updatedFiles.push(item.change.relativePath);
+    state.undo.push(async () => {
+      try {
+        if (refreshed.before === null) {
+          await assertOwned(item.path, written);
+          await unlink(item.path);
+        } else {
+          await atomicReplace(
+            item.path,
+            refreshed.before,
+            refreshed.mode,
+            written,
+          );
+        }
+      } catch (error) {
+        state.incompletePaths.add(item.change.relativePath);
+        throw error;
+      }
+    });
+  }
+}
+
+async function applyHooksPathChange(
+  root: string,
+  proposal: InitProposal,
+  signal: AbortSignal | undefined,
+  undo: Array<() => Promise<unknown>>,
+): Promise<void> {
+  const change = proposal.hooksPathChange;
+  if (change === undefined) return;
+  await validateGitConfig(root);
+  if ((await hooksPathValue(root)) !== change.before)
+    throw new Error("Git hook configuration changed during initialization.");
+  const git = new GitClient(root);
+  const previous = await git.tryRun([
+    "config",
+    "--local",
+    "--get",
+    "core.hooksPath",
+  ]);
+  if (previous.exitCode !== 0 && previous.exitCode !== 1)
+    throw new Error("Could not inspect local Git hook configuration.");
+  signal?.throwIfAborted();
+  await git.run(["config", "--local", "core.hooksPath", change.after]);
+  undo.push(() =>
+    git.run(
+      previous.exitCode === 1
+        ? ["config", "--local", "--unset", "core.hooksPath"]
+        : ["config", "--local", "core.hooksPath", previous.stdout],
+    ),
+  );
+}
+
+async function persistEslintCapabilities(
+  root: string,
+  proposal: InitProposal,
+  projectRoot: string,
+  signal: AbortSignal | undefined,
+  undo: Array<() => Promise<unknown>>,
+): Promise<void> {
+  for (const capability of ["execute", "messages"] as const) {
+    const confirmed =
+      capability === "execute"
+        ? proposal.projectEslintTrustConfirmed
+        : proposal.projectEslintMessagesConfirmed;
+    if (
+      confirmed === true &&
+      !(await hasProjectEslintTrust(root, projectRoot, capability))
+    ) {
+      signal?.throwIfAborted();
+      await persistProjectEslintTrust(root, projectRoot, capability);
+      undo.push(() =>
+        revokeProjectEslintCapability(root, projectRoot, capability),
+      );
+    }
+  }
+}
+
+async function persistTrustGrants(
+  root: string,
+  proposal: InitProposal,
+  eslintRoots: readonly string[],
+  signal: AbortSignal | undefined,
+  undo: Array<() => Promise<unknown>>,
+): Promise<void> {
+  if (
+    proposal.projectPrettierTrustRoots !== undefined &&
+    proposal.projectPrettierTrustRoots.length > 0
+  ) {
+    if (proposal.projectPrettierTrustConfirmed !== true) {
+      throw unsafeTarget();
+    }
+    for (const projectRoot of proposal.projectPrettierTrustRoots) {
+      signal?.throwIfAborted();
+      const previous = await persistProjectPrettierTrust(root, projectRoot);
+      undo.push(() => restoreProjectPrettierTrust(root, previous));
+    }
+  }
+  for (const projectRoot of eslintRoots) {
+    await persistEslintCapabilities(root, proposal, projectRoot, signal, undo);
+  }
+  if (
+    proposal.projectPrettierRevokeRoots !== undefined &&
+    proposal.projectPrettierRevokeRoots.length > 0
+  ) {
+    // Switching projects to managed/off withdraws their executable-code
+    // grants in the same transaction; a failure restores each previous value.
+    for (const projectRoot of proposal.projectPrettierRevokeRoots) {
+      signal?.throwIfAborted();
+      const revoked = await revokeProjectPrettierTrust(root, projectRoot);
+      // This revocation removes a group of Git keys. Reinsert those keys in
+      // their prior order when the undo stack is unwound.
+      for (const previous of revoked.toReversed())
+        undo.push(() => restoreProjectPrettierTrust(root, previous));
+    }
+  }
+}
+
+async function rollBack(
+  error: unknown,
+  state: InitUndoState,
+  signal: AbortSignal | undefined,
+): Promise<never> {
+  let incomplete = error instanceof ProjectPrettierTrustRollbackError;
+  for (const compensate of state.undo.reverse()) {
+    try {
+      await compensate();
+    } catch {
+      incomplete = true;
+    }
+  }
+  if (incomplete) throw new InitRollbackError([...state.incompletePaths]);
+  signal?.throwIfAborted();
+  throw new Error("Zedbee initialization failed and was rolled back.");
+}
+
+export async function applyInitProposal(
+  proposal: InitProposal,
+  dependencies: ApplyInitDependencies = {},
+): Promise<ApplyResult> {
+  const signal = dependencies.signal;
+  signal?.throwIfAborted();
+  const root = await realpath(resolve(proposal.repositoryRoot)).catch(() => {
+    throw unsafeTarget();
+  });
+  const eslintRoots = proposal.projectEslintTrustRoots ?? [];
+  await assertProjectEslintPreflight(root, proposal, eslintRoots);
+  const validated = [] as ValidatedInitChange[];
+  const paths = new Set<string>();
+  await assertHooksPathFresh(root, proposal);
   for (const change of proposal.files) {
     const state = await validateChange(root, change);
     if (paths.has(state.path)) throw unsafeTarget();
@@ -354,147 +547,28 @@ export async function applyInitProposal(
     validated.push({ change, ...state });
   }
 
-  const updatedFiles: string[] = [];
-  const undo: Array<() => Promise<unknown>> = [];
-  const incompletePaths = new Set<string>();
   if (proposal.executableEvaluatedConfigs !== undefined) {
     await verifyExecutableImportProvenance(
       root,
       proposal.executableEvaluatedConfigs,
     );
   }
+  const state: InitUndoState = {
+    updatedFiles: [],
+    undo: [],
+    incompletePaths: new Set(),
+  };
   try {
-    for (const [index, item] of validated.entries()) {
-      await dependencies.beforeWrite?.(index, item.change);
-      signal?.throwIfAborted();
-      const refreshed = await validateChange(root, item.change);
-      if (refreshed.path !== item.path) throw unsafeTarget();
-      const mode = item.change.relativePath.startsWith(".husky/_/")
-        ? item.change.mode
-        : refreshed.mode;
-      if (
-        (item.change.relativePath === ".zedbeerc.jsonc" ||
-          item.change.relativePath === ".husky/.gitattributes" ||
-          item.change.relativePath.startsWith(".husky/_/")) &&
-        refreshed.before === item.change.after &&
-        refreshed.mode === mode
-      )
-        continue;
-      signal?.throwIfAborted();
-      const written = await atomicReplace(item.path, item.change.after, mode);
-      updatedFiles.push(item.change.relativePath);
-      undo.push(async () => {
-        try {
-          if (refreshed.before === null) {
-            await assertOwned(item.path, written);
-            await unlink(item.path);
-          } else {
-            await atomicReplace(
-              item.path,
-              refreshed.before,
-              refreshed.mode,
-              written,
-            );
-          }
-        } catch (error) {
-          incompletePaths.add(item.change.relativePath);
-          throw error;
-        }
-      });
-    }
-    if (proposal.hooksPathChange !== undefined) {
-      await validateGitConfig(root);
-      if ((await hooksPathValue(root)) !== proposal.hooksPathChange.before)
-        throw new Error(
-          "Git hook configuration changed during initialization.",
-        );
-      const git = new GitClient(root);
-      const previous = await git.tryRun([
-        "config",
-        "--local",
-        "--get",
-        "core.hooksPath",
-      ]);
-      if (previous.exitCode !== 0 && previous.exitCode !== 1)
-        throw new Error("Could not inspect local Git hook configuration.");
-      signal?.throwIfAborted();
-      await git.run([
-        "config",
-        "--local",
-        "core.hooksPath",
-        proposal.hooksPathChange.after,
-      ]);
-      undo.push(() =>
-        git.run(
-          previous.exitCode === 1
-            ? ["config", "--local", "--unset", "core.hooksPath"]
-            : ["config", "--local", "core.hooksPath", previous.stdout],
-        ),
-      );
-    }
-    if (
-      proposal.projectPrettierTrustRoots !== undefined &&
-      proposal.projectPrettierTrustRoots.length > 0
-    ) {
-      if (proposal.projectPrettierTrustConfirmed !== true) {
-        throw unsafeTarget();
-      }
-      for (const projectRoot of proposal.projectPrettierTrustRoots) {
-        signal?.throwIfAborted();
-        const previous = await persistProjectPrettierTrust(root, projectRoot);
-        undo.push(() => restoreProjectPrettierTrust(root, previous));
-      }
-    }
-    for (const projectRoot of eslintRoots) {
-      for (const capability of ["execute", "messages"] as const) {
-        const confirmed =
-          capability === "execute"
-            ? proposal.projectEslintTrustConfirmed
-            : proposal.projectEslintMessagesConfirmed;
-        if (
-          confirmed === true &&
-          !(await hasProjectEslintTrust(root, projectRoot, capability))
-        ) {
-          signal?.throwIfAborted();
-          await persistProjectEslintTrust(root, projectRoot, capability);
-          undo.push(() =>
-            revokeProjectEslintCapability(root, projectRoot, capability),
-          );
-        }
-      }
-    }
-    if (
-      proposal.projectPrettierRevokeRoots !== undefined &&
-      proposal.projectPrettierRevokeRoots.length > 0
-    ) {
-      // Switching projects to managed/off withdraws their executable-code
-      // grants in the same transaction; a failure restores each previous value.
-      for (const projectRoot of proposal.projectPrettierRevokeRoots) {
-        signal?.throwIfAborted();
-        const revoked = await revokeProjectPrettierTrust(root, projectRoot);
-        // This revocation removes a group of Git keys. Reinsert those keys in
-        // their prior order when the undo stack is unwound.
-        for (const previous of revoked.toReversed())
-          undo.push(() => restoreProjectPrettierTrust(root, previous));
-      }
-    }
+    await writeValidatedFiles(root, validated, dependencies, state);
+    await applyHooksPathChange(root, proposal, signal, state.undo);
+    await persistTrustGrants(root, proposal, eslintRoots, signal, state.undo);
     signal?.throwIfAborted();
   } catch (error) {
-    let incomplete = error instanceof ProjectPrettierTrustRollbackError;
-    for (const compensate of undo.reverse()) {
-      try {
-        await compensate();
-      } catch {
-        incomplete = true;
-      }
-    }
-    if (incomplete) throw new InitRollbackError([...incompletePaths]);
-    signal?.throwIfAborted();
-    throw new Error("Zedbee initialization failed and was rolled back.");
+    return rollBack(error, state, signal);
   }
   return Object.freeze({
     applied: true,
-    files: Object.freeze(updatedFiles),
+    files: Object.freeze(state.updatedFiles),
     rolledBack: false,
   });
 }
