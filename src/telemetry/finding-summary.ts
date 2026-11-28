@@ -1,3 +1,4 @@
+import { compareCodeUnits } from "../core/compare.js";
 import type { ScanReport } from "../scan/report.js";
 import {
   TELEMETRY_CHECK_IDS,
@@ -73,7 +74,7 @@ export function fitScanDetails(details: ScanDetails): ScanDetails {
   value.finding_groups?.sort(
     (a, b) =>
       b.count - a.count ||
-      compare(
+      compareCodeUnits(
         [a.check_id, a.rule_id, a.severity].join("\0"),
         [b.check_id, b.rule_id, b.severity].join("\0"),
       ),
@@ -90,7 +91,4 @@ export function fitScanDetails(details: ScanDetails): ScanDetails {
     value.finding_breakdown_status = "truncated";
   }
   return value;
-}
-function compare(a: string, b: string): number {
-  return a < b ? -1 : a > b ? 1 : 0;
 }
