@@ -18,6 +18,7 @@ import { previewPrettierSettingsImport } from "./prettier-import.js";
 import {
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
+  type ProjectPrettierPermit,
 } from "../checks/prettier/project-trust.js";
 import {
   openProjectFormatter,
@@ -165,14 +166,25 @@ export async function evaluateExecutableProjectConfigs(
   const evaluatedConfigs: ExecutableEvaluatedConfig[] = [];
   if (targets.length === 0)
     return Object.freeze({ imported: base, evaluatedConfigs: [] });
-  // Establish every project grant before creating the single invocation capture.
-  for (const { projectRoot } of targets) {
-    signal.throwIfAborted();
-    await requireProjectPrettierTrust(repositoryRoot, projectRoot, true);
+  const groups = new Map<string, ExecutableConfigTarget["target"][]>();
+  for (const { projectRoot, target } of targets) {
+    const group = groups.get(projectRoot) ?? [];
+    group.push(target);
+    groups.set(projectRoot, group);
   }
+  // Establish every project grant before creating the single invocation capture.
+  const permits = new Map<string, ProjectPrettierPermit>();
+  for (const projectRoot of groups.keys()) {
+    signal.throwIfAborted();
+    permits.set(
+      projectRoot,
+      await requireProjectPrettierTrust(repositoryRoot, projectRoot, true),
+    );
+  }
+  const checkoutRoot = await realpath(repositoryRoot);
   const workspace = await createProjectWorkspace(
     {
-      repositoryRoot: await realpath(repositoryRoot),
+      repositoryRoot: checkoutRoot,
       snapshotRoot: repositoryRoot,
       projectRoot: ".",
       captureImportSources: true,
@@ -181,26 +193,17 @@ export async function evaluateExecutableProjectConfigs(
     signal,
   );
   try {
-    const groups = new Map<string, ExecutableConfigTarget["target"][]>();
-    for (const { projectRoot, target } of targets) {
-      const group = groups.get(projectRoot) ?? [];
-      group.push(target);
-      groups.set(projectRoot, group);
-    }
     for (const [projectRoot, group] of groups) {
       signal.throwIfAborted();
-      const permit = await requireProjectPrettierTrust(
-        repositoryRoot,
-        projectRoot,
-        true,
-      );
+      const permit = permits.get(projectRoot);
+      if (permit === undefined) throw new Error("Missing Prettier permit.");
       const installation = await resolveProjectPrettierInstallation(
         workspace.treeRoot,
         projectRoot,
         workspace.treeRoot,
       );
       const session = await openProjectFormatter({
-        checkoutRoot: await realpath(repositoryRoot),
+        checkoutRoot,
         snapshotRoot: workspace.treeRoot,
         projectRoot,
         installation,
