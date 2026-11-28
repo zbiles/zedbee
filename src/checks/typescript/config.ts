@@ -273,24 +273,33 @@ interface CachedSnapshotProgramFiles {
   readonly metadata: ReadonlyMap<string, string>;
 }
 
+const METADATA_BATCH = 32;
+
 async function metadataFor(
   registry: SnapshotRegistry,
 ): Promise<Map<string, string>> {
-  const metadata = new Map<string, string>();
-  for (const entry of registry.entries()) {
-    // Captured bytes/absence belong to their immutable source owner. Live
-    // directories and links still validate inventory and containment changes.
-    if (
-      entry.kind === "file" &&
-      capturedSourceInput(registry.snapshotRoot, entry.repositoryPath) !==
-        undefined
-    )
-      continue;
-    const value = await lstat(entry.absolutePath, { bigint: true });
-    metadata.set(
-      entry.absolutePath,
-      `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
+  // Captured bytes/absence belong to their immutable source owner. Live
+  // directories and links still validate inventory and containment changes.
+  const entries = registry
+    .entries()
+    .filter(
+      (entry) =>
+        entry.kind !== "file" ||
+        capturedSourceInput(registry.snapshotRoot, entry.repositoryPath) ===
+          undefined,
     );
+  const metadata = new Map<string, string>();
+  for (let start = 0; start < entries.length; start += METADATA_BATCH) {
+    const batch = await Promise.all(
+      entries.slice(start, start + METADATA_BATCH).map(async (entry) => {
+        const value = await lstat(entry.absolutePath, { bigint: true });
+        return [
+          entry.absolutePath,
+          `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
+        ] as const;
+      }),
+    );
+    for (const [path, value] of batch) metadata.set(path, value);
   }
   return metadata;
 }
