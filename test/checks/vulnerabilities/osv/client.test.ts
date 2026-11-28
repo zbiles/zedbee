@@ -182,8 +182,15 @@ describe("OsvClient", () => {
   });
 
   it("joins in-flight batch requests before reporting a failed batch", async () => {
-    const delayed = Promise.withResolvers<void>();
-    const started = Promise.withResolvers<void>();
+    const deferred = () => {
+      let resolve!: () => void;
+      const promise = new Promise<void>((complete) => {
+        resolve = complete;
+      });
+      return { promise, resolve };
+    };
+    const delayed = deferred();
+    const started = deferred();
     let count = 0;
     const recorder = requestRecorder(async () => {
       const index = count++;
