@@ -1,6 +1,6 @@
 import { exactFields } from "../checks/runner/envelope.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
-import { ServiceUnavailableError } from "./protocol.js";
+import { ServiceUnavailableError, isServiceConcurrency } from "./protocol.js";
 import { ServiceState, type StateLease } from "./state.js";
 import {
   serviceIdentity,
@@ -24,7 +24,7 @@ function validateOptions(options: ServiceOptions): void {
   const concurrency = options.concurrency;
   if (
     !exactFields(options, ["directory", "concurrency"]) ||
-    ![1, 2, 4].includes(concurrency ?? 2) ||
+    !isServiceConcurrency(concurrency ?? 2) ||
     (options.directory !== undefined && typeof options.directory !== "string")
   )
     throw new ServiceUnavailableError();
@@ -45,7 +45,7 @@ function decodeStatus(value: unknown): ServiceStatus {
     !Number.isSafeInteger(value.activeSessions) ||
     (value.activeSessions as number) < 0 ||
     (value.activeSessions as number) > 32 ||
-    ![1, 2, 4].includes(value.concurrency as number)
+    !isServiceConcurrency(value.concurrency)
   )
     throw new ServiceUnavailableError();
   return value as unknown as ServiceStatus;

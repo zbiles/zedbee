@@ -5,6 +5,12 @@ export const MAX_FRAME = 16 * 1024 * 1024;
 export const AUTH_FRAME = 4096;
 export const GLOBAL_BYTES = 64 * 1024 * 1024;
 export const HEX = /^[a-f0-9]{64}$/u;
+export type ServiceConcurrency = 1 | 2 | 4;
+export function isServiceConcurrency(
+  value: unknown,
+): value is ServiceConcurrency {
+  return value === 1 || value === 2 || value === 4;
+}
 export class ServiceUnavailableError extends Error {
   readonly code = "ANALYZER_SERVICE_UNAVAILABLE";
   constructor() {
