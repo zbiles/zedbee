@@ -4,7 +4,13 @@ import {
   PROJECT_ESLINT_DISCLOSURE,
 } from "./eslint-setup.js";
 import { createHash } from "node:crypto";
-import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
+import {
+  applyEdits,
+  modify,
+  parse,
+  type ModificationOptions,
+  type ParseError,
+} from "jsonc-parser";
 import {
   CHECK_IDS,
   PROFILE_IDS,
@@ -412,14 +418,111 @@ function configContents(
   return updated.endsWith("\n") ? updated : `${updated}\n`;
 }
 
-interface JsoncFormatOptions {
-  readonly formattingOptions: {
-    readonly insertSpaces: boolean;
-    readonly tabSize: number;
-    readonly eol: string;
+/** The state probed from the existing `checks.formatting` entry. */
+interface ExistingFormattingState {
+  readonly severity: "off" | "warn" | "error";
+  readonly when: "always" | "relevant" | undefined;
+  readonly generatedBySetup: boolean;
+  readonly object: Record<string, unknown> | undefined;
+}
+
+const SEVERITIES: readonly string[] = ["off", "warn", "error"];
+
+/** Read a severity string from `value`, then from `fallback.severity`. */
+function readSeverity(
+  value: unknown,
+  fallback: unknown,
+): "off" | "warn" | "error" {
+  if (typeof value === "string" && SEVERITIES.includes(value)) {
+    return value as "off" | "warn" | "error";
+  }
+  if (typeof fallback === "string" && SEVERITIES.includes(fallback)) {
+    return fallback as "off" | "warn" | "error";
+  }
+  return "error";
+}
+
+/** A plain object read from `value`, or `undefined` when it is not one. */
+function asObject(value: unknown): Record<string, unknown> | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  return value as Record<string, unknown>;
+}
+
+function existingFormattingState(
+  root: Record<string, unknown>,
+): ExistingFormattingState {
+  const checksObject = asObject(root.checks) ?? {};
+  const existing = checksObject.formatting;
+  const existingObject = asObject(existing);
+  const severity = readSeverity(existing, existingObject?.severity);
+  const whenValue = existingObject?.when;
+  const when =
+    whenValue === "always" || whenValue === "relevant" ? whenValue : undefined;
+  // Ownership of the settings block is proven only by the authorship marker
+  // a previous setup wrote; hand-written settings are never destroyed.
+  const generatedBySetup = existingObject?.generated === "prettier-copy";
+
+  return {
+    severity,
+    when,
+    generatedBySetup,
+    object: existingObject,
   };
 }
 
+function whenField(state: ExistingFormattingState): Record<string, unknown> {
+  return state.when === undefined ? {} : { when: state.when };
+}
+
+function managedFormattingValue(
+  state: ExistingFormattingState,
+  project: boolean,
+): unknown {
+  return state.generatedBySetup || state.object === undefined
+    ? {
+        severity: state.severity,
+        engine: project ? "project" : "managed",
+        ...whenField(state),
+      }
+    : { ...state.object, engine: project ? "project" : "managed" };
+}
+
+function offFormattingValue(state: ExistingFormattingState): unknown {
+  return state.generatedBySetup || state.object === undefined
+    ? state.when === undefined
+      ? "off"
+      : { severity: "off", when: state.when }
+    : { ...state.object, severity: "off" };
+}
+
+function projectFormattingValue(
+  state: ExistingFormattingState,
+  rootProject: boolean,
+): unknown {
+  return {
+    engine: rootProject ? "project" : "managed",
+    severity: state.severity,
+    ...whenField(state),
+  };
+}
+
+function copyFormattingValue(
+  state: ExistingFormattingState,
+  imported: FormattingConfigInput["imported"],
+): unknown {
+  return {
+    severity: state.severity,
+    ...whenField(state),
+    settings: imported?.settings ?? {},
+    generated: "prettier-copy",
+  };
+}
+
+/**
+ * Apply the formatting choice to the JSONC config string.
+ */
 function applyFormattingChoice(
   updated: string,
   parsed: unknown,
@@ -427,67 +530,35 @@ function applyFormattingChoice(
     readonly projectRoots: readonly string[];
     readonly rootProject: boolean;
   },
-  options: JsoncFormatOptions,
+  options: ModificationOptions,
 ): string {
   const root = parsed as Record<string, unknown>;
-  const checksValue = root.checks;
-  const checksObject =
-    typeof checksValue === "object" &&
-    checksValue !== null &&
-    !Array.isArray(checksValue)
-      ? (checksValue as Record<string, unknown>)
-      : {};
-  const existing = checksObject.formatting;
-  const existingObject =
-    typeof existing === "object" &&
-    existing !== null &&
-    !Array.isArray(existing)
-      ? (existing as Record<string, unknown>)
-      : undefined;
-  const existingSeverity =
-    existing === "off" || existing === "warn" || existing === "error"
-      ? existing
-      : existingObject?.severity === "off" ||
-          existingObject?.severity === "warn" ||
-          existingObject?.severity === "error"
-        ? existingObject.severity
-        : "error";
-  const existingWhen =
-    existingObject?.when === "always" || existingObject?.when === "relevant"
-      ? existingObject.when
-      : undefined;
-  // Ownership of the settings block is proven only by the authorship marker
-  // a previous setup wrote; hand-written settings are never destroyed.
-  const settingsOwnedBySetup = existingObject?.generated === "prettier-copy";
+  const state = existingFormattingState(root);
 
   let next = updated;
   let generatedEntries: readonly Record<string, unknown>[];
   if (formatting.choice === "managed") {
     // "Use Zedbee defaults" restores the bundled default policy: settings
     // Zedbee copied are removed, hand-written settings survive untouched.
-    const value =
-      settingsOwnedBySetup || existingObject === undefined
-        ? {
-            severity: existingSeverity,
-            engine: "managed",
-            ...(existingWhen === undefined ? {} : { when: existingWhen }),
-          }
-        : { ...existingObject, engine: "managed" };
     next = applyEdits(
       next,
-      modify(next, ["checks", "formatting"], value, options),
+      modify(
+        next,
+        ["checks", "formatting"],
+        managedFormattingValue(state, false),
+        options,
+      ),
     );
     generatedEntries = [];
   } else if (formatting.choice === "off") {
-    const value =
-      settingsOwnedBySetup || existingObject === undefined
-        ? existingWhen === undefined
-          ? "off"
-          : { severity: "off", when: existingWhen }
-        : { ...existingObject, severity: "off" };
     next = applyEdits(
       next,
-      modify(next, ["checks", "formatting"], value, options),
+      modify(
+        next,
+        ["checks", "formatting"],
+        offFormattingValue(state),
+        options,
+      ),
     );
     generatedEntries = [];
   } else if (formatting.choice === "project") {
@@ -498,11 +569,7 @@ function applyFormattingChoice(
       modify(
         next,
         ["checks", "formatting"],
-        {
-          engine: formatting.rootProject ? "project" : "managed",
-          severity: existingSeverity,
-          ...(existingWhen === undefined ? {} : { when: existingWhen }),
-        },
+        projectFormattingValue(state, formatting.rootProject),
         options,
       ),
     );
@@ -513,12 +580,7 @@ function applyFormattingChoice(
       modify(
         next,
         ["checks", "formatting"],
-        {
-          severity: existingSeverity,
-          ...(existingWhen === undefined ? {} : { when: existingWhen }),
-          settings: formatting.imported?.settings ?? {},
-          generated: "prettier-copy",
-        },
+        copyFormattingValue(state, formatting.imported),
         options,
       ),
     );
