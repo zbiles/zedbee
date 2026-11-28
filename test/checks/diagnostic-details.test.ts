@@ -82,6 +82,12 @@ it.each([
     true,
   ],
   [
+    "typescript/TS2305",
+    "Module '\"/Users/someone/project/src/account\"' has no exported member 'Account'.",
+    "export const x=1;",
+    true,
+  ],
+  [
     "typescript/TS2304",
     "Cannot find name 'aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z'.",
     'const AWS_SECRET_ACCESS_KEY = "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z";',
@@ -123,6 +129,8 @@ it.each([
     else expect(set.diagnosticDetails?.[0]?.message).not.toBe(original);
     if (original.includes("https://"))
       expect(set.diagnosticDetails?.[0]?.message).toContain("Account");
+    if (original.includes("/Users/"))
+      expect(set.diagnosticDetails?.[0]?.message).not.toContain("/Users/");
   },
 );
 

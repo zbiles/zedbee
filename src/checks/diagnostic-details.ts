@@ -311,7 +311,9 @@ async function reviewed(
   let moduleRedacted = false;
   const rendered = original.replace(/'([^']+)'/gu, (quoted, value: string) => {
     if (
-      /(?:[A-Za-z]:[\\/]|https?:\/\/|postgres(?:ql)?:\/\/|^\/)/u.test(value)
+      /^(?:[A-Za-z]:[\\/]|https?:\/\/|postgres(?:ql)?:\/\/|file:\/\/|"\/|"\\\\|\/|\\\\)/u.test(
+        value,
+      )
     ) {
       moduleRedacted = true;
       return "'[redacted module]'";
