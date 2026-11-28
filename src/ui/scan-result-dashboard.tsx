@@ -13,6 +13,7 @@ import {
   coverageLine,
   skippedCheckSummaries,
 } from "../reporting/check-coverage.js";
+import type { ReactNode } from "react";
 import { Box, Text } from "ink";
 import {
   buildReportCallouts,
@@ -419,6 +420,39 @@ function ReportWarningsPanel({
   );
 }
 
+const INIT_COMMAND = "zedbee init";
+
+/**
+ * The remediation is rendered verbatim — every notice is already a complete
+ * sentence, so nothing is sliced off it. `zedbee init` is bolded only where it
+ * actually appears; the rest of the text prints exactly as written.
+ */
+function HookRemediation({
+  remediation,
+  color,
+}: {
+  readonly remediation: string;
+  readonly color: ReturnType<typeof colorProp>;
+}) {
+  const parts = remediation.split(INIT_COMMAND);
+  return (
+    <Text wrap="wrap" {...color}>
+      {parts.flatMap((part, index) => {
+        const nodes: ReactNode[] = [];
+        if (part !== "") nodes.push(part);
+        if (index < parts.length - 1) {
+          nodes.push(
+            <Text bold key={`init-${index}`}>
+              {INIT_COMMAND}
+            </Text>,
+          );
+        }
+        return nodes;
+      })}
+    </Text>
+  );
+}
+
 export function ScanResultDashboard({
   report,
   presentation,
@@ -503,13 +537,10 @@ export function ScanResultDashboard({
               <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
                 {hookUpdate.message}
               </Text>
-              <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
-                Run{" "}
-                <Text bold {...colorProp(color, ZEDBEE_THEME.warning)}>
-                  zedbee init
-                </Text>
-                {hookUpdate.remediation.slice("Run zedbee init".length)}
-              </Text>
+              <HookRemediation
+                remediation={hookUpdate.remediation}
+                color={colorProp(color, ZEDBEE_THEME.primary)}
+              />
             </Box>
           </BrandedCommandPanel>
         )}
