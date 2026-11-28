@@ -14,7 +14,6 @@ export { PROJECT_PRETTIER_DISCLOSURE, InitActionButton } from "./init-view.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Text,
-  render,
   useApp,
   useInput,
   useStdout,
@@ -53,9 +52,10 @@ import {
   TerminalViewport,
   type TerminalViewportMetrics,
 } from "./terminal-viewport.js";
-import { disableTerminalMouse, enableTerminalMouse } from "./terminal-mouse.js";
+import { enableTerminalMouse } from "./terminal-mouse.js";
 import { InitOperation, type InitOperationState } from "./init-operation.js";
 import { alternateScreenRenderOptions } from "./alternate-screen-render.js";
+import { runAlternateScreenPrompt } from "./alternate-screen-prompt.js";
 
 export interface InitAppProps extends InitPromptOptions {
   readonly proposal: InitProposal;
@@ -575,7 +575,7 @@ export function InitApp({
   );
 }
 
-export async function runInitPrompt(
+export function runInitPrompt(
   proposal: InitProposal,
   options: InitPromptOptions,
   proposalForSelection: (selection: InitSelection) => InitProposal,
@@ -584,14 +584,11 @@ export async function runInitPrompt(
   ) => Promise<EvaluatedExecutableImports | undefined>,
   prepareReview?: (proposal: InitProposal) => Promise<InitProposal>,
 ): Promise<false | InitProposal> {
-  let decision: false | InitProposal = false;
-  let cleanupMouse = () => disableTerminalMouse(process.stdout);
-  let app: ReturnType<typeof render> | undefined;
-  const abort = () => app?.unmount();
-  options.signal?.throwIfAborted();
-  options.signal?.addEventListener("abort", abort, { once: true });
-  try {
-    app = render(
+  return runAlternateScreenPrompt<false | InitProposal>(
+    false,
+    options.signal,
+    initRenderOptions(),
+    (handlers) => (
       <InitApp
         proposal={proposal}
         proposalForSelection={proposalForSelection}
@@ -600,21 +597,8 @@ export async function runInitPrompt(
           : { evaluateExecutableImport })}
         {...options}
         {...(prepareReview === undefined ? {} : { prepareReview })}
-        onDecision={(value) => {
-          decision = value;
-        }}
-        onMouseCleanupReady={(cleanup) => {
-          cleanupMouse = cleanup;
-        }}
-      />,
-      initRenderOptions(),
-    );
-    if (options.signal?.aborted) abort();
-    await app.waitUntilExit();
-    options.signal?.throwIfAborted();
-    return decision;
-  } finally {
-    options.signal?.removeEventListener("abort", abort);
-    cleanupMouse();
-  }
+        {...handlers}
+      />
+    ),
+  );
 }
