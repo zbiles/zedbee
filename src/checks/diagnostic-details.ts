@@ -247,17 +247,17 @@ async function redactSecretValues(
       })();
       secretCache.set(secretKey, values);
     }
-    let redacted = false;
-    for (const value of await values)
-      if (rendered.includes(value)) {
-        rendered = rendered.replaceAll(value, "[redacted value]");
-        redacted = true;
-      }
+    const candidates: string[] = [];
+    candidates.push(...(await values));
     const direct = await detectDiagnosticSecrets(original, "diagnostic.txt");
     for (const range of direct) {
       if (!range) return { withheld: withheld(observation, "sensitive-value") };
       const value = original.slice(range[0], range[1]);
       if (!value) return { withheld: withheld(observation, "sensitive-value") };
+      candidates.push(value);
+    }
+    let redacted = false;
+    for (const value of candidates.sort((a, b) => b.length - a.length)) {
       if (rendered.includes(value)) {
         rendered = rendered.replaceAll(value, "[redacted value]");
         redacted = true;

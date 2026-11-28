@@ -300,6 +300,11 @@ it.each([
 it.each([
   ["process", "export const x = process.pid;", false],
   ["PrivateToken", "const api_key = 'PrivateToken';", true],
+  [
+    "aB3dlongerplainvalue",
+    'const password = "aB3d";\nconst token = "aB3dlongerplainvalue";',
+    true,
+  ],
   ["/private/absolute", "export {};", true],
   ["process\u001b[31m", "export {};", true],
 ] as const)(
@@ -333,8 +338,12 @@ it.each([
     expect(result.diagnosticDetails?.[0]?.redaction?.redacted === true).toBe(
       redacted,
     );
-    if (redacted)
+    if (redacted) {
       expect(result.diagnosticDetails?.[0]?.message).not.toContain(name);
+      expect(result.diagnosticDetails?.[0]?.message).not.toContain(
+        name.slice(4),
+      );
+    }
     const sourceFree = await captureDiagnosticDetails(
       {
         ...context,
