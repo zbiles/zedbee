@@ -36,6 +36,7 @@ import {
 import { FindingsList } from "./findings-list.js";
 import { networkDisclosureLine } from "./network-disclosure-line.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
+import { incompleteFieldTone, LabeledValue } from "./labeled-value.js";
 
 function calloutHeading(value: string): boolean {
   return (
@@ -239,36 +240,6 @@ function FindingPanel({
   );
 }
 
-function LabeledValue({
-  label,
-  value,
-  width,
-  color,
-  tone = ZEDBEE_THEME.primary,
-}: {
-  readonly label: string;
-  readonly value: string;
-  readonly width: number;
-  readonly color: boolean;
-  readonly tone?: string;
-}) {
-  const prefix = `${label}: `;
-  return (
-    <Box width={width}>
-      <Box width={prefix.length} flexShrink={0}>
-        <Text bold {...colorProp(color, tone)}>
-          {prefix}
-        </Text>
-      </Box>
-      <Box width={Math.max(1, width - prefix.length)} flexDirection="column">
-        <Text wrap="wrap" {...colorProp(color, tone)}>
-          {value}
-        </Text>
-      </Box>
-    </Box>
-  );
-}
-
 function DisclosuresPanel({
   disclosures,
   width,
@@ -343,16 +314,13 @@ function IncompleteChecksPanel({
               </Text>
               {fields.map(({ label, value }, fieldIndex) => (
                 <LabeledValue
+                  bold
                   key={fieldIndex}
                   label={label}
                   value={value}
                   width={contentWidth}
                   color={color}
-                  tone={
-                    label === "Issue" || label === "Fix"
-                      ? ZEDBEE_THEME.primary
-                      : ZEDBEE_THEME.secondary
-                  }
+                  tone={incompleteFieldTone(label)}
                 />
               ))}
             </Box>
@@ -398,6 +366,7 @@ function ReportWarningsPanel({
                 ! {warning.code.replaceAll("_", " ")}
               </Text>
               <LabeledValue
+                bold
                 label="Issue"
                 value={warning.message}
                 width={contentWidth}
@@ -405,6 +374,7 @@ function ReportWarningsPanel({
               />
               {warning.path === undefined ? null : (
                 <LabeledValue
+                  bold
                   label="Path"
                   value={opaqueTemporaryReportPath(warning.path)}
                   width={contentWidth}
