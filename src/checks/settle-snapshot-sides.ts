@@ -18,6 +18,7 @@ export async function settleSnapshotSides<T>(
   if (sequential) {
     const before = await settle(baseline);
     signal.throwIfAborted();
+    if (before.status === "rejected") throw before.reason;
     results = [before, await settle(target)];
   } else {
     // Retain the historical concurrency of direct injected adapter harnesses.
