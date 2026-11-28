@@ -5,6 +5,7 @@ export const MAX_FRAME = 16 * 1024 * 1024;
 export const AUTH_FRAME = 4096;
 export const GLOBAL_BYTES = 64 * 1024 * 1024;
 export const HEX = /^[a-f0-9]{64}$/u;
+const UTF8 = new TextDecoder("utf-8", { fatal: true });
 export type ServiceConcurrency = 1 | 2 | 4;
 export function isServiceConcurrency(
   value: unknown,
@@ -152,7 +153,7 @@ export function decodeJson(bytes: Buffer): unknown {
       if (++depth > 128) throw new ServiceUnavailableError();
     } else if (byte === 125 || byte === 93) depth--;
   }
-  return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
+  return JSON.parse(UTF8.decode(bytes));
 }
 export function encodeJsonFrame(json: string, limit = MAX_FRAME): Buffer {
   const length = Buffer.byteLength(json);
