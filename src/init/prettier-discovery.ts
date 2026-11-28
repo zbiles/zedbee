@@ -187,32 +187,26 @@ async function configPathsForProject(
     )
     .map((root) => `${root}/`);
   const names = new Set<string>(DATA_CONFIG_FILES);
-  const paths = registry
-    .entries()
-    .filter(
-      (entry) =>
-        entry.targetKind === "file" &&
-        entry.repositoryPath.startsWith(prefix) &&
-        !nestedRoots.some((root) => entry.repositoryPath.startsWith(root)) &&
-        names.has(posix.basename(entry.repositoryPath)),
-    )
-    .map((entry) => entry.repositoryPath);
+  const paths: string[] = [];
+  const packageYamlPaths: string[] = [];
   for (const entry of registry.entries()) {
     if (
       entry.targetKind !== "file" ||
-      posix.basename(entry.repositoryPath) !== "package.yaml" ||
       !entry.repositoryPath.startsWith(prefix) ||
       nestedRoots.some((root) => entry.repositoryPath.startsWith(root))
     )
       continue;
+    const name = posix.basename(entry.repositoryPath);
+    if (names.has(name)) paths.push(entry.repositoryPath);
+    else if (name === "package.yaml")
+      packageYamlPaths.push(entry.repositoryPath);
+  }
+  for (const path of packageYamlPaths) {
     try {
       const manifest = parseYaml(
-        await readContainedFile(registry, entry.repositoryPath, {
-          maxBytes: CONFIG_MAX_BYTES,
-        }),
+        await readContainedFile(registry, path, { maxBytes: CONFIG_MAX_BYTES }),
       ) as unknown;
-      if (manifestPrettierConfig(manifest) !== undefined)
-        paths.push(entry.repositoryPath);
+      if (manifestPrettierConfig(manifest) !== undefined) paths.push(path);
     } catch {
       // Native Prettier skips package manifests it cannot parse while searching.
     }
