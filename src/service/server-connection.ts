@@ -350,40 +350,8 @@ export function acceptServiceConnection(
       });
       return { state: "stopped" };
     }
-    if (value.op === "open" && exactFields(value, ["id", "op", "options"])) {
-      if (host.draining) throw new ServiceUnavailableError();
-      if (sessions.size + opening >= 4 || host.activeSessions >= 32)
-        throw new AnalyzerCapacityError("session");
-      if (!exactFields(value.options, ["sourceSelections"]))
-        throw new ServiceUnavailableError();
-      opening++;
-      host.reserveSession();
-      let retained = false;
-      const sessionId = randomBytes(32).toString("hex");
-      let lease: StateLease | undefined;
-      try {
-        lease = await host.state.lease(sessionId);
-        if (!lease.acquire()) throw new ServiceUnavailableError();
-        await exchange("io-acquire", { sessionId });
-        if (socket.destroyed || host.stopping)
-          throw new ServiceUnavailableError();
-        const session = await host.executor.openSession(value.options);
-        if (socket.destroyed || host.stopping) {
-          await session.close();
-          throw new ServiceUnavailableError();
-        }
-        host.ownSession(session, { sessionId, exchange });
-        sessions.set(sessionId, session);
-        leases.set(sessionId, lease);
-        retained = true;
-        return { sessionId };
-      } finally {
-        opening--;
-        if (!retained) {
-          await releaseReservation(sessionId, lease);
-        }
-      }
-    }
+    if (value.op === "open" && exactFields(value, ["id", "op", "options"]))
+      return await openSession(value.options);
     if (
       value.op === "cancel" &&
       exactFields(value, ["id", "op", "jobId"]) &&
@@ -392,6 +360,45 @@ export function acceptServiceConnection(
       jobs.get(value.jobId as number)?.abort();
       return null;
     }
+    return await operateSession(value);
+  }
+  async function openSession(options: unknown): Promise<{ sessionId: string }> {
+    if (host.draining) throw new ServiceUnavailableError();
+    if (sessions.size + opening >= 4 || host.activeSessions >= 32)
+      throw new AnalyzerCapacityError("session");
+    if (!exactFields(options, ["sourceSelections"]))
+      throw new ServiceUnavailableError();
+    opening++;
+    host.reserveSession();
+    let retained = false;
+    const sessionId = randomBytes(32).toString("hex");
+    let lease: StateLease | undefined;
+    try {
+      lease = await host.state.lease(sessionId);
+      if (!lease.acquire()) throw new ServiceUnavailableError();
+      await exchange("io-acquire", { sessionId });
+      if (socket.destroyed || host.stopping)
+        throw new ServiceUnavailableError();
+      const session = await host.executor.openSession(options);
+      if (socket.destroyed || host.stopping) {
+        await session.close();
+        throw new ServiceUnavailableError();
+      }
+      host.ownSession(session, { sessionId, exchange });
+      sessions.set(sessionId, session);
+      leases.set(sessionId, lease);
+      retained = true;
+      return { sessionId };
+    } finally {
+      opening--;
+      if (!retained) {
+        await releaseReservation(sessionId, lease);
+      }
+    }
+  }
+  async function operateSession(
+    value: Record<string, unknown>,
+  ): Promise<unknown> {
     if (typeof value.sessionId !== "string")
       throw new ServiceUnavailableError();
     const session = sessions.get(value.sessionId);
@@ -403,35 +410,40 @@ export function acceptServiceConnection(
     if (
       (value.op === "run" || value.op === "run-measured") &&
       exactFields(value, ["id", "op", "sessionId", "request"])
-    ) {
-      if (jobs.size >= 8) throw new AnalyzerCapacityError("job");
-      const id = value.id as number,
-        controller = new AbortController();
-      jobs.set(id, controller);
-      try {
-        const timings: {
-          kind: "queue" | "worker" | "result";
-          durationMs: number;
-        }[] = [];
-        const result = await session.run(value.request as AnalyzerRequest, {
-          signal: controller.signal,
-          ...(value.op === "run-measured"
-            ? {
-                onTiming: (
-                  kind: "queue" | "worker" | "result",
-                  durationMs: number,
-                ) => {
-                  timings.push({ kind, durationMs });
-                },
-              }
-            : {}),
-        });
-        return value.op === "run-measured" ? { result, timings } : result;
-      } finally {
-        jobs.delete(id);
-      }
-    }
+    )
+      return await runJob(value, session);
     throw new ServiceUnavailableError();
+  }
+  async function runJob(
+    value: Record<string, unknown>,
+    session: AnalyzerExecutionSession,
+  ): Promise<unknown> {
+    if (jobs.size >= 8) throw new AnalyzerCapacityError("job");
+    const id = value.id as number,
+      controller = new AbortController();
+    jobs.set(id, controller);
+    try {
+      const timings: {
+        kind: "queue" | "worker" | "result";
+        durationMs: number;
+      }[] = [];
+      const result = await session.run(value.request as AnalyzerRequest, {
+        signal: controller.signal,
+        ...(value.op === "run-measured"
+          ? {
+              onTiming: (
+                kind: "queue" | "worker" | "result",
+                durationMs: number,
+              ) => {
+                timings.push({ kind, durationMs });
+              },
+            }
+          : {}),
+      });
+      return value.op === "run-measured" ? { result, timings } : result;
+    } finally {
+      jobs.delete(id);
+    }
   }
   return peer;
 }
