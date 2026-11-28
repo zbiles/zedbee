@@ -362,6 +362,193 @@ async function runProjectFiles(
   return undefined;
 }
 
+interface ManagedFile {
+  readonly file: string;
+  readonly settings: Parameters<typeof prettierOptions>[0];
+}
+
+async function projectInventoryFiles(
+  context: CheckRunContext,
+): Promise<string[] | CheckResult> {
+  // The project engine decides support itself; the inventory is a
+  // bounded regular-file view independent of the managed allowlist.
+  const inventory = await collectProjectFormattingInventory(
+    context.snapshots.targetDir,
+  );
+  const combined = new Set(inventory.files);
+  let inventoryTruncated = inventory.truncated;
+  const capturedPaths = [
+    ...capturedSourcePaths(context.snapshots.targetDir),
+  ].sort(compareCodeUnits);
+  for (const file of capturedPaths) {
+    const captured = capturedSourceInput(context.snapshots.targetDir, file);
+    if (
+      combined.has(file) ||
+      isGeneratedLockfile(file) ||
+      captured?.entry?.kind !== "file"
+    ) {
+      continue;
+    }
+    if (combined.size === PROJECT_FORMATTING_INVENTORY_MAX_FILES) {
+      inventoryTruncated = true;
+      break;
+    }
+    combined.add(file);
+  }
+  if (inventoryTruncated) {
+    return incompleteResult({
+      checkId: "formatting",
+      durationMs: 0,
+      code: "PROJECT_PRETTIER_INVENTORY_LIMIT",
+      message:
+        "Project formatting found more files than it can safely inventory.",
+      remediation:
+        "Narrow formatting with path overrides or run formatting on a smaller project.",
+    });
+  }
+  return [...combined].sort(compareCodeUnits);
+}
+
+async function managedInventoryFiles(
+  context: CheckRunContext,
+): Promise<string[]> {
+  const files = await allSupportedFiles(context.snapshots.targetDir);
+  // The selected view augments, never replaces, the complete live inventory.
+  return [
+    ...new Set([...files, ...capturedSourcePaths(context.snapshots.targetDir)]),
+  ]
+    .filter((file) => {
+      const captured = capturedSourceInput(context.snapshots.targetDir, file);
+      return (
+        isSupportedPrettierPath(file) &&
+        (captured === undefined || captured.entry?.kind === "file")
+      );
+    })
+    .sort(compareCodeUnits);
+}
+
+async function candidateFiles(
+  context: CheckRunContext,
+  mayUseProject: boolean,
+): Promise<string[] | CheckResult> {
+  if (context.config.checks.formatting.when === "always") {
+    return mayUseProject
+      ? projectInventoryFiles(context)
+      : managedInventoryFiles(context);
+  }
+  if (mayUseProject) {
+    return [...context.changeSet.files.values()]
+      .filter((file) => file.status !== "deleted")
+      .map((file) => file.path)
+      .sort(compareCodeUnits);
+  }
+  return relevantFiles(context);
+}
+
+function targetFiles(context: CheckRunContext, candidates: string[]): string[] {
+  const unsupported = new Set(
+    context.snapshots.unsupportedEntries.map((entry) => entry.path),
+  );
+  return candidates.filter(
+    (file) =>
+      !isGeneratedLockfile(file) &&
+      (!unsupported.has(file) ||
+        context.policyForFile("formatting", file, "target").engine ===
+          "project"),
+  );
+}
+
+function splitFilesByEngine(
+  context: CheckRunContext,
+  files: string[],
+): { managedFiles: ManagedFile[]; projectFiles: string[] } {
+  const managedFiles: ManagedFile[] = [];
+  const projectFiles: string[] = [];
+  for (const file of files) {
+    const policy = context.policyForFile("formatting", file, "target");
+    if (policy.severity === "off") continue;
+    if (policy.engine === "project") projectFiles.push(file);
+    else if (isSupportedPrettierPath(file)) {
+      managedFiles.push({ file, settings: policy.settings });
+    }
+  }
+  return { managedFiles, projectFiles };
+}
+
+async function checkManagedFile(
+  context: CheckRunContext,
+  file: string,
+  settings: ManagedFile["settings"],
+  findings: Finding[],
+): Promise<number | CheckResult> {
+  try {
+    const source = await sourceForFile(context, file);
+    if (source === undefined) return 0;
+    const parser = prettierParserFor(file);
+    if (parser === undefined) return 0;
+    const formatted = await prettier.format(source, {
+      ...prettierOptions(settings),
+      filepath: file,
+      parser,
+    });
+    findings.push(
+      ...(await attribute(context, file, formatted, source, "managed")),
+    );
+    return 1;
+  } catch (error) {
+    if (context.signal.aborted) throw error;
+    if (error instanceof CheckIncompleteError) {
+      return incompleteResult({
+        checkId: "formatting",
+        durationMs: 0,
+        code: error.code,
+        message: `The formatting comparison for ${file} exceeded its time limit.`,
+        path: file,
+        remediation: error.remediation,
+      });
+    }
+    return incompleteResult({
+      checkId: "formatting",
+      durationMs: 0,
+      code: "PRETTIER_FAILED",
+      message: `Prettier could not analyze ${file}.`,
+      path: file,
+      remediation:
+        "Fix the parser or file-reading error, then stage the result.",
+    });
+  }
+}
+
+async function checkManagedFiles(
+  context: CheckRunContext,
+  managedFiles: readonly ManagedFile[],
+  findings: Finding[],
+): Promise<number | CheckResult> {
+  let managedChecked = 0;
+  for (const { file, settings } of managedFiles) {
+    if (context.signal.aborted) {
+      throw new Error("Formatting check aborted");
+    }
+    const checked = await checkManagedFile(context, file, settings, findings);
+    if (typeof checked !== "number") return checked;
+    managedChecked += checked;
+  }
+  return managedChecked;
+}
+
+function formattingCoverageOf(
+  checkedFiles: number,
+  ignored: readonly { readonly reason: string }[],
+) {
+  return Object.freeze({
+    checkedFiles,
+    ignoredFiles: ignored.filter((entry) => entry.reason !== "unsupported")
+      .length,
+    unsupportedFiles: ignored.filter((entry) => entry.reason === "unsupported")
+      .length,
+  });
+}
+
 function mayUseProjectEngine(
   context: Pick<CheckRunContext, "config"> | InspectionContext,
 ): boolean {
@@ -387,147 +574,25 @@ export const prettierAdapter: LegacyCheckResultAdapter = {
     inspectManagedCheck("formatting", context),
 
   async runLegacy(context) {
-    const rootEngine = context.config.checks.formatting.engine;
     const mayUseProject = mayUseProjectEngine(context);
 
-    let files: string[];
-    if (context.config.checks.formatting.when === "always") {
-      if (mayUseProject) {
-        // The project engine decides support itself; the inventory is a
-        // bounded regular-file view independent of the managed allowlist.
-        const inventory = await collectProjectFormattingInventory(
-          context.snapshots.targetDir,
-        );
-        const combined = new Set(inventory.files);
-        let inventoryTruncated = inventory.truncated;
-        for (const file of [
-          ...capturedSourcePaths(context.snapshots.targetDir),
-        ].sort(compareCodeUnits)) {
-          const captured = capturedSourceInput(
-            context.snapshots.targetDir,
-            file,
-          );
-          if (
-            combined.has(file) ||
-            isGeneratedLockfile(file) ||
-            captured?.entry?.kind !== "file"
-          ) {
-            continue;
-          }
-          if (combined.size === PROJECT_FORMATTING_INVENTORY_MAX_FILES) {
-            inventoryTruncated = true;
-            break;
-          }
-          combined.add(file);
-        }
-        if (inventoryTruncated) {
-          return incompleteResult({
-            checkId: "formatting",
-            durationMs: 0,
-            code: "PROJECT_PRETTIER_INVENTORY_LIMIT",
-            message:
-              "Project formatting found more files than it can safely inventory.",
-            remediation:
-              "Narrow formatting with path overrides or run formatting on a smaller project.",
-          });
-        }
-        files = [...combined].sort(compareCodeUnits);
-      } else {
-        files = await allSupportedFiles(context.snapshots.targetDir);
-        // The selected view augments, never replaces, the complete live inventory.
-        files = [
-          ...new Set([
-            ...files,
-            ...capturedSourcePaths(context.snapshots.targetDir),
-          ]),
-        ]
-          .filter((file) => {
-            const captured = capturedSourceInput(
-              context.snapshots.targetDir,
-              file,
-            );
-            return (
-              isSupportedPrettierPath(file) &&
-              (captured === undefined || captured.entry?.kind === "file")
-            );
-          })
-          .sort(compareCodeUnits);
-      }
-    } else if (mayUseProject) {
-      files = [...context.changeSet.files.values()]
-        .filter((file) => file.status !== "deleted")
-        .map((file) => file.path)
-        .sort(compareCodeUnits);
-    } else {
-      files = relevantFiles(context);
-    }
-    const unsupported = new Set(
-      context.snapshots.unsupportedEntries.map((entry) => entry.path),
-    );
-    files = files.filter(
-      (file) =>
-        !isGeneratedLockfile(file) &&
-        (!unsupported.has(file) ||
-          context.policyForFile("formatting", file, "target").engine ===
-            "project"),
-    );
+    const candidates = await candidateFiles(context, mayUseProject);
+    if (!Array.isArray(candidates)) return candidates;
+
+    const files = targetFiles(context, candidates);
     if (files.length === 0) {
       return skipped("No supported target files");
     }
 
     const findings: Finding[] = [];
-    const managedFiles: string[] = [];
-    const projectFiles: string[] = [];
-    for (const file of files) {
-      const policy = context.policyForFile("formatting", file, "target");
-      if (policy.severity === "off") continue;
-      if (policy.engine === "project") projectFiles.push(file);
-      else if (isSupportedPrettierPath(file)) managedFiles.push(file);
-    }
+    const { managedFiles, projectFiles } = splitFilesByEngine(context, files);
 
-    let managedChecked = 0;
-    for (const file of managedFiles) {
-      if (context.signal.aborted) {
-        throw new Error("Formatting check aborted");
-      }
-      try {
-        const source = await sourceForFile(context, file);
-        if (source === undefined) continue;
-        const parser = prettierParserFor(file);
-        if (parser === undefined) continue;
-        const policy = context.policyForFile("formatting", file, "target");
-        const formatted = await prettier.format(source, {
-          ...prettierOptions(policy.settings),
-          filepath: file,
-          parser,
-        });
-        managedChecked++;
-        findings.push(
-          ...(await attribute(context, file, formatted, source, "managed")),
-        );
-      } catch (error) {
-        if (context.signal.aborted) throw error;
-        if (error instanceof CheckIncompleteError) {
-          return incompleteResult({
-            checkId: "formatting",
-            durationMs: 0,
-            code: error.code,
-            message: `The formatting comparison for ${file} exceeded its time limit.`,
-            path: file,
-            remediation: error.remediation,
-          });
-        }
-        return incompleteResult({
-          checkId: "formatting",
-          durationMs: 0,
-          code: "PRETTIER_FAILED",
-          message: `Prettier could not analyze ${file}.`,
-          path: file,
-          remediation:
-            "Fix the parser or file-reading error, then stage the result.",
-        });
-      }
-    }
+    const managedChecked = await checkManagedFiles(
+      context,
+      managedFiles,
+      findings,
+    );
+    if (typeof managedChecked !== "number") return managedChecked;
 
     const provenance: FormattingProvenance[] = [];
     const ignored: { file: string; reason: string }[] = [];
@@ -544,14 +609,10 @@ export const prettierAdapter: LegacyCheckResultAdapter = {
       if (incomplete !== undefined) return incomplete;
     }
 
-    const formattingCoverage = Object.freeze({
-      checkedFiles: managedChecked + checked.size,
-      ignoredFiles: ignored.filter((entry) => entry.reason !== "unsupported")
-        .length,
-      unsupportedFiles: ignored.filter(
-        (entry) => entry.reason === "unsupported",
-      ).length,
-    });
+    const formattingCoverage = formattingCoverageOf(
+      managedChecked + checked.size,
+      ignored,
+    );
     // An all-ignored run must not be presented as having checked those files.
     if (
       projectFiles.length > 0 &&
