@@ -12,7 +12,10 @@ import { compilerPolicyInputPaths } from "./compiler-change-inputs.js";
 import { recordChangeCategory } from "../diagnostics/scan-performance.js";
 import { proveCompilerWorkspaceIndependence } from "./typescript/compiler-scope-graph.js";
 import { posix } from "node:path";
-import type { WorkspaceInspection } from "../inspection/types.js";
+import type {
+  RepositoryInspection,
+  WorkspaceInspection,
+} from "../inspection/types.js";
 import type { InspectionContext } from "./adapter.js";
 import { compilerConfigurationInputsForInspection } from "./typescript/configuration-paths.js";
 
@@ -42,17 +45,30 @@ const scopedDecisions: ScopedDecisions = new WeakMap();
 const scopedMergeDecisions: ScopedDecisions = new WeakMap();
 const scopedBaseDecisions: ScopedDecisions = new WeakMap();
 
-/** Metadata only. Known source/configuration membership takes precedence over
- * ordinary extensions. A possible input selects every compiler consumer: sibling
- * imports and configuration effects need no incomplete reverse import graph. */
-async function resolveRelevance(
-  context: InspectionContext,
-): Promise<CompilerInputRelevance> {
-  const paths = changedCompilerPaths(context.changeSet);
-  if (paths.size === 0) return { relevant: false, reason: "unrelated" };
-  if ([...compilerPolicyInputPaths(context)].some((path) => paths.has(path)))
+async function workspaceInputRelevance(
+  inspection: RepositoryInspection,
+  workspace: WorkspaceInspection,
+  paths: ReadonlySet<string>,
+  signal: InspectionContext["signal"],
+): Promise<CompilerInputRelevance | undefined> {
+  if (workspace.sourceFiles.some((path) => paths.has(path)))
+    return { relevant: true, reason: "source" };
+  if (paths.has(workspace.manifestPath))
+    return { relevant: true, reason: "dependency" };
+  const inputs = await compilerConfigurationInputsForInspection(
+    inspection,
+    workspace,
+    signal,
+  );
+  if ([...inputs.paths].some((path) => paths.has(path)))
     return { relevant: true, reason: "configuration" };
-  let complete = true;
+  return inputs.complete ? undefined : { relevant: true, reason: "unknown" };
+}
+
+async function workspaceRelevance(
+  context: InspectionContext,
+  paths: ReadonlySet<string>,
+): Promise<CompilerInputRelevance | undefined> {
   for (const inspection of new Set([
     context.baselineInspection,
     context.targetInspection,
@@ -63,36 +79,52 @@ async function resolveRelevance(
     if (inspection.lockfiles.some((path) => paths.has(path)))
       return { relevant: true, reason: "dependency" };
     for (const workspace of inspection.workspaces) {
-      if (workspace.sourceFiles.some((path) => paths.has(path)))
-        return { relevant: true, reason: "source" };
-      if (paths.has(workspace.manifestPath))
-        return { relevant: true, reason: "dependency" };
-      const inputs = await compilerConfigurationInputsForInspection(
+      const relevance = await workspaceInputRelevance(
         inspection,
         workspace,
+        paths,
         context.signal,
       );
-      if ([...inputs.paths].some((path) => paths.has(path)))
-        return { relevant: true, reason: "configuration" };
-      complete &&= inputs.complete;
-      if (!complete) return { relevant: true, reason: "unknown" };
+      if (relevance !== undefined) return relevance;
     }
   }
+  return undefined;
+}
+
+function pathRelevance(
+  path: string,
+  ordinaryDocs: ReadonlySet<string>,
+): CompilerInputRelevance | undefined {
+  const name = posix.basename(path);
+  if (COMPILER_SOURCE.test(path)) return { relevant: true, reason: "source" };
+  if (COMPILER_DEPENDENCY.test(name))
+    return { relevant: true, reason: "dependency" };
+  if (COMPILER_CONFIGURATION.test(name))
+    return { relevant: true, reason: "configuration" };
+  if (DATA.test(path)) return { relevant: true, reason: "data" };
+  if (!isOrdinaryCompilerPath(path) && !ordinaryDocs.has(path))
+    return { relevant: true, reason: "unknown" };
+  return undefined;
+}
+
+/** Metadata only. Known source/configuration membership takes precedence over
+ * ordinary extensions. A possible input selects every compiler consumer: sibling
+ * imports and configuration effects need no incomplete reverse import graph. */
+async function resolveRelevance(
+  context: InspectionContext,
+): Promise<CompilerInputRelevance> {
+  const paths = changedCompilerPaths(context.changeSet);
+  if (paths.size === 0) return { relevant: false, reason: "unrelated" };
+  if ([...compilerPolicyInputPaths(context)].some((path) => paths.has(path)))
+    return { relevant: true, reason: "configuration" };
+  const workspace = await workspaceRelevance(context, paths);
+  if (workspace !== undefined) return workspace;
   const ordinaryDocs = await ordinaryOpenApiEdits(context);
   for (const path of paths) {
-    const name = posix.basename(path);
-    if (COMPILER_SOURCE.test(path)) return { relevant: true, reason: "source" };
-    if (COMPILER_DEPENDENCY.test(name))
-      return { relevant: true, reason: "dependency" };
-    if (COMPILER_CONFIGURATION.test(name))
-      return { relevant: true, reason: "configuration" };
-    if (DATA.test(path)) return { relevant: true, reason: "data" };
-    if (!isOrdinaryCompilerPath(path) && !ordinaryDocs.has(path))
-      return { relevant: true, reason: "unknown" };
+    const relevance = pathRelevance(path, ordinaryDocs);
+    if (relevance !== undefined) return relevance;
   }
-  return complete
-    ? { relevant: false, reason: "unrelated" }
-    : { relevant: true, reason: "unknown" };
+  return { relevant: false, reason: "unrelated" };
 }
 
 const memoizedRelevance = memoizeCompilerDecision(resolveRelevance);
