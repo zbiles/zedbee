@@ -34,6 +34,7 @@ import {
   BrandedCommandPanel,
 } from "./branded-command-frame.js";
 import { FindingsList } from "./findings-list.js";
+import { networkDisclosureLine } from "./network-disclosure-line.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
 
 function calloutHeading(value: string): boolean {
@@ -293,8 +294,7 @@ function DisclosuresPanel({
               wrap="wrap"
               {...colorProp(color, ZEDBEE_THEME.secondary)}
             >
-              ↗ {disclosure.checkId} sent {disclosure.metadata.join(", ")} to{" "}
-              {disclosure.services.join(", ")}.
+              {networkDisclosureLine(disclosure)}
             </Text>
           ))}
         </Box>

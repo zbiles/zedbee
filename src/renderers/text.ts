@@ -11,6 +11,7 @@ import {
   skippedCheckSummaries,
 } from "../reporting/check-coverage.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
+import { networkDisclosureSentence } from "../reporting/network-disclosure.js";
 import {
   hookUpdateNotice,
   HOOK_UPDATE_TITLE,
@@ -290,11 +291,7 @@ function disclosureSentenceLines(
   width: number,
 ): string[] {
   return disclosures.flatMap((disclosure) =>
-    wrapWords(
-      `${disclosure.checkId} sent ${disclosure.metadata.join(", ")} to ${disclosure.services.join(", ")}.`,
-      width,
-      "  ",
-    ),
+    wrapWords(networkDisclosureSentence(disclosure), width, "  "),
   );
 }
 
