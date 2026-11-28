@@ -241,7 +241,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
               repo_ai_detection_status: "partial",
             };
             void detectRepositoryTools(root, cwd, {
-              permitted: () => allowed() && !finished,
+              permitted: () => !finished,
             })
               .then((value) => {
                 if (allowed() && !finished) repository = value;
