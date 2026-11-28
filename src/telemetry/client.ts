@@ -26,6 +26,8 @@ import {
   callerContext,
   detectRepositoryTools,
   emptyRepositoryContext,
+  type CallerContext,
+  type RepositoryToolContext,
 } from "./ai-context.js";
 import {
   TelemetryDetailsStore,
@@ -89,6 +91,25 @@ function finishedOutcome(
   if (code === 2 || (command === "fix" && code === 1)) return "incomplete";
   if (command === "scan") return code === 1 ? "blocked" : "pass";
   return reported ?? (command === "fix" ? "preview" : "completed");
+}
+function scanDetailsFor(
+  findingBreakdown: FindingBreakdown | undefined,
+  caller: CallerContext,
+  repository: RepositoryToolContext,
+): ScanDetails | undefined {
+  try {
+    return fitScanDetails({
+      finding_breakdown_version: 1,
+      finding_breakdown_status: "unavailable",
+      ...findingBreakdown,
+      ai_detection_version: 1,
+      ...caller,
+      ...repository,
+    });
+  } catch {
+    /* Optional reduction cannot suppress ordinary usage metadata. */
+    return undefined;
+  }
 }
 function baseEvent(
   options: StartTelemetryOptions,
@@ -174,21 +195,10 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
         event_id: randomUUID(),
         timestamp: new Date().toISOString(),
       });
-      let scanDetails: ScanDetails | undefined;
-      if (event === "scan_finished") {
-        try {
-          scanDetails = fitScanDetails({
-            finding_breakdown_version: 1,
-            finding_breakdown_status: "unavailable",
-            ...findingBreakdown,
-            ai_detection_version: 1,
-            ...caller,
-            ...repository,
-          });
-        } catch {
-          /* Optional reduction cannot suppress ordinary usage metadata. */
-        }
-      }
+      const scanDetails =
+        event === "scan_finished"
+          ? scanDetailsFor(findingBreakdown, caller, repository)
+          : undefined;
       const wire = enrichTelemetryEvent(
         value,
         scanDetails
