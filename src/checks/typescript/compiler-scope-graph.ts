@@ -24,6 +24,7 @@ import type {
 } from "../../inspection/types.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { isContainedPath } from "../../inspection/read-json.js";
 import { classifyCompilerChanges } from "../compiler-change-inputs.js";
 import { loadCompilerScopeInputs } from "./compiler-scope-inputs.js";
 export interface WorkspaceIndependenceProof {
@@ -47,13 +48,7 @@ function isPackageSpecifier(specifier: string): boolean {
     specifier.split("/").every((part) => part && part !== "." && part !== "..")
   );
 }
-function within(root: string, path: string) {
-  const part = relative(root, path);
-  return (
-    part === "" ||
-    (!isAbsolute(part) && part !== ".." && !part.startsWith(`..${sep}`))
-  );
-}
+const within = isContainedPath;
 async function captureWorkspaceSignature(
   inspection: RepositoryInspection,
   workspace: WorkspaceInspection,
