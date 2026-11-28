@@ -7,6 +7,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../inspection/types.js";
+import { isRecord } from "../core/is-record.js";
 const proofs = new WeakMap<
   RepositoryInspection,
   WeakMap<WorkspaceInspection, Promise<boolean>>
@@ -83,10 +84,6 @@ async function proveClosedProject(
   } catch {
     return false;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const CLOSED_COMPILER_OPTIONS: readonly string[] = [

@@ -26,6 +26,7 @@ import {
   type ProjectPrettierDiscovery,
 } from "./prettier-discovery.js";
 import { editorConfigImport } from "./prettier-editorconfig.js";
+import { isRecord } from "../core/is-record.js";
 
 const CONFIG_MAX_BYTES = 1024 * 1024;
 const SUPPORTED_OPTION_KEYS = new Set(Object.keys(DEFAULT_FORMATTING_SETTINGS));
@@ -103,10 +104,6 @@ interface ParsedConfigData {
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];
   readonly limitations: readonly string[];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const configValueCache = new WeakMap<
