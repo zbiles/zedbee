@@ -400,6 +400,23 @@ export interface PreparedSnapshotAliases {
   readonly sourceFiles: readonly string[];
 }
 
+const SOURCE_READ_BATCH = 16;
+
+/** Reads sources ahead in bounded batches, yielding them in input order. */
+async function* readSourcesInOrder(
+  registry: SnapshotRegistry,
+  sourcePaths: readonly string[],
+): AsyncGenerator<readonly [string, string]> {
+  for (let start = 0; start < sourcePaths.length; start += SOURCE_READ_BATCH) {
+    const batch = sourcePaths.slice(start, start + SOURCE_READ_BATCH);
+    const sources = await Promise.all(
+      batch.map((sourcePath) => readContainedFile(registry, sourcePath)),
+    );
+    for (const [index, sourcePath] of batch.entries())
+      yield [sourcePath, sources[index]!] as const;
+  }
+}
+
 /** Prepare the selected workspace and only statically reachable sibling scopes. */
 export async function prepareSnapshotAliases(
   snapshotRoot: string,
@@ -441,9 +458,11 @@ export async function prepareSnapshotAliases(
     );
     workspaces.set(workspace.relativeRoot, aliases);
     const mappings: Record<string, readonly string[]> = Object.create(null);
-    for (const sourcePath of workspace.sourceFiles) {
+    for await (const [sourcePath, source] of readSourcesInOrder(
+      registry,
+      workspace.sourceFiles,
+    )) {
       sourceFiles.add(sourcePath);
-      const source = await readContainedFile(registry, sourcePath);
       for (const specifier of sourceModuleSpecifiers(
         sourcePath,
         source,
