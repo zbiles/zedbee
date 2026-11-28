@@ -12,6 +12,7 @@ import { observationCheckResult } from "../../../src/checks/observation-result.j
 import { resolveConfig } from "../../../src/config/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import * as readJson from "../../../src/inspection/read-json.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
@@ -149,6 +150,44 @@ async function stagedFindings(context: CheckRunContext) {
 }
 
 describe("dependencyArchitectureAdapter", () => {
+  it("releases each workspace manifest before reading the next one", async () => {
+    const context = await edgeContext(
+      "export const changed = 2;\n",
+      async (fixture) => {
+        for (const name of ["alpha", "beta", "gamma"]) {
+          await fixture.writeJson(`packages/${name}/package.json`, { name });
+          await fixture.write(
+            `packages/${name}/index.js`,
+            "export const value = 1;\n",
+          );
+        }
+      },
+    );
+    expect(context.targetInspection.workspaces.length).toBeGreaterThan(1);
+    let active = 0;
+    let peak = 0;
+    const read = readJson.readJsonData;
+    const spy = vi
+      .spyOn(readJson, "readJsonData")
+      .mockImplementation(async (...args) => {
+        active += 1;
+        peak = Math.max(peak, active);
+        try {
+          await new Promise<void>((resolve) => setImmediate(resolve));
+          return await read(...args);
+        } finally {
+          active -= 1;
+        }
+      });
+    try {
+      await dependencyArchitectureAdapter.collect(context);
+      expect(peak).toBe(1);
+      expect(active).toBe(0);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("keeps an existing cycle as debt and attributes only a newly closed cycle", async () => {
     const context = await cycleContext();
     await expect(

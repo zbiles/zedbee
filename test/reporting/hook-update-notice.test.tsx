@@ -7,6 +7,7 @@ import { expect, it } from "vitest";
 import { createReport } from "../helpers/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { HOOK_UPDATE_NOTICE } from "../../src/hooks/update-notice.js";
+import { HUSKY_ACTIVATION_NOTICE } from "../../src/reporting/hook-update-notice.js";
 import { renderText } from "../../src/renderers/text.js";
 import { renderJson } from "../../src/renderers/json.js";
 import { renderSarif } from "../../src/renderers/sarif.js";
@@ -171,7 +172,12 @@ it.each([0, 1, 2] as const)(
       },
     );
     expect(result).toBe(exitCode);
-    expect(JSON.parse(stdout.join("")).hookUpdate).toEqual(HOOK_UPDATE_NOTICE);
+    expect(JSON.parse(stdout.join("")).hookUpdate).toMatchObject({
+      code: HOOK_UPDATE_NOTICE.code,
+      hook: "pre-commit",
+      reason: "outdated-command",
+      remediation: HOOK_UPDATE_NOTICE.remediation,
+    });
     expect(stderr).toEqual([]);
   },
 );
@@ -292,4 +298,21 @@ it("reports the same shared Husky update from scan and doctor in a linked worktr
     status: "warning",
     message: "The shared Husky pre-commit hook does not invoke Zedbee.",
   });
+});
+
+it("prints the Husky activation remediation verbatim in the dashboard", () => {
+  const report = Object.assign(createReport(), {
+    hookUpdate: HUSKY_ACTIVATION_NOTICE,
+  });
+  const output = renderToString(
+    createElement(ScanResultDashboard, {
+      report,
+      presentation,
+      width: 80,
+      color: false,
+    }),
+    { columns: 80 },
+  );
+  expect(output).not.toContain("zedbee initry");
+  expect(output).toContain("zedbee init");
 });

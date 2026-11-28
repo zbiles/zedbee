@@ -224,6 +224,10 @@ export function ScanApp(props: ScanAppProps) {
           ? "✕ Resolve the findings above, then scan the updated committed changes."
           : "✕ Resolve the findings above, then stage the result."
         : "✕ Restore the incomplete check, then scan again.";
+  const mode = props.report.mode;
+  const findings = (
+    props.presentation?.findings ?? props.report.summary.findings
+  ).map((finding) => repairFindingForMode(finding, mode));
   return (
     <Box flexDirection="column" width={props.width}>
       {projectEslintNotices(props.report).map((notice) => (
@@ -233,9 +237,7 @@ export function ScanApp(props: ScanAppProps) {
       ))}
       <OutcomeStrip
         report={props.report}
-        findings={(
-          props.presentation?.findings ?? props.report.summary.findings
-        ).map((finding) => repairFindingForMode(finding, props.report!.mode))}
+        findings={findings}
         width={props.width}
         color={props.color}
       />
@@ -246,9 +248,7 @@ export function ScanApp(props: ScanAppProps) {
         color={props.color}
       />
       <FindingsList
-        findings={(
-          props.presentation?.findings ?? props.report.summary.findings
-        ).map((finding) => repairFindingForMode(finding, props.report!.mode))}
+        findings={findings}
         width={props.width}
         color={props.color}
       />

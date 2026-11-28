@@ -2,9 +2,13 @@ import { createHash } from "node:crypto";
 import { mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stderr } from "node:process";
 import { pathToFileURL } from "node:url";
 
 export const MAX_RELEASE_BYTES = 64 * 1024 * 1024;
+// Only fixed messages created by this helper may be shown as failure causes.
+class CliDownloadError extends Error {}
+
 // Exported for release tooling and the standalone Action.
 export function exactVersion(value) {
   return (
@@ -25,7 +29,7 @@ export function validatePinnedRelease(metadata) {
       `https://registry.npmjs.org/zedbee/-/zedbee-${metadata.version}.tgz` ||
     !/^[a-f0-9]{64}$/.test(metadata.sha256)
   )
-    throw new Error("Invalid pinned CLI release.");
+    throw new CliDownloadError("Invalid pinned CLI release.");
 }
 export async function downloadCli({
   fetchRelease = fetch,
@@ -45,11 +49,11 @@ export async function downloadCli({
     signal: AbortSignal.timeout(60_000),
   });
   if (!response.ok || !response.body)
-    throw new Error("CLI release download failed.");
+    throw new CliDownloadError("CLI release download failed.");
   const announcedSize = Number(response.headers.get("content-length"));
   if (announcedSize > MAX_RELEASE_BYTES) {
     await response.body.cancel();
-    throw new Error("CLI release is too large.");
+    throw new CliDownloadError("CLI release is too large.");
   }
   const directory = await mkdtemp(
     join(temporaryRoot, "zedbee-plugin-release-"),
@@ -66,13 +70,13 @@ export async function downloadCli({
       for await (const chunk of response.body) {
         bytes += chunk.byteLength;
         if (bytes > MAX_RELEASE_BYTES)
-          throw new Error("CLI release is too large.");
+          throw new CliDownloadError("CLI release is too large.");
         hash.update(chunk);
         integrity.update(chunk);
         await handle.writeFile(chunk);
       }
       if (hash.digest("hex") !== metadata.sha256)
-        throw new Error("CLI release checksum did not match.");
+        throw new CliDownloadError("CLI release checksum did not match.");
       verifiedIntegrity = `sha512-${integrity.digest("base64")}`;
       await handle.sync();
     } finally {
@@ -97,10 +101,12 @@ if (
 ) {
   try {
     console.log(JSON.stringify(await downloadCli()));
-  } catch {
+  } catch (error) {
     console.error(
       "Swarm could not obtain the verified CLI release. No unverified artifact was retained.",
     );
+    if (error instanceof CliDownloadError)
+      stderr.write(`Cause: ${error.message}\n`);
     process.exitCode = 2;
   }
 }

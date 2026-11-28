@@ -5,7 +5,7 @@ import {
   lstatSync,
   mkdirSync,
   openSync,
-  readFileSync,
+  readSync,
   renameSync,
   unlinkSync,
   writeFileSync,
@@ -47,13 +47,39 @@ export function readUpdateCache(
 ): UpdateCache | undefined {
   let descriptor: number | undefined;
   try {
+    const entryStat = lstatSync(path);
+    if (!entryStat.isFile()) return undefined;
     descriptor = openSync(
       path,
-      constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0),
+      constants.O_RDONLY |
+        (constants.O_NOFOLLOW ?? 0) |
+        (constants.O_NONBLOCK ?? 0),
     );
     const stat = fstatSync(descriptor);
-    if (!stat.isFile() || stat.size > 4096) return undefined;
-    const entry = JSON.parse(readFileSync(descriptor, "utf8")) as Record<
+    if (
+      !stat.isFile() ||
+      stat.dev !== entryStat.dev ||
+      stat.ino === 0 ||
+      stat.ino !== entryStat.ino ||
+      stat.size > 4096 ||
+      (process.getuid !== undefined && stat.uid !== process.getuid())
+    )
+      return undefined;
+    const buffer = Buffer.alloc(4097);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const bytes = readSync(
+        descriptor,
+        buffer,
+        offset,
+        buffer.length - offset,
+        offset,
+      );
+      if (bytes === 0) break;
+      offset += bytes;
+    }
+    if (offset > 4096) return undefined;
+    const entry = JSON.parse(buffer.toString("utf8", 0, offset)) as Record<
       string,
       unknown
     > | null;

@@ -93,6 +93,17 @@ describe("repository tool markers", () => {
       (await detectRepositoryTools(root, outside)).repo_ai_detection_status,
     ).toBe("unavailable");
   });
+  it("honors consent withdrawn during a scope inspection", async () => {
+    const root = await fixture();
+    await mkdir(join(root, ".cursor"));
+    let calls = 0;
+    const value = await detectRepositoryTools(root, root, {
+      budgetMs: 1000,
+      permitted: () => ++calls === 1,
+    });
+    expect(value.detected_ai_tools).toEqual([]);
+    expect(value.repo_ai_detection_status).toBe("partial");
+  });
   it("does not interpret an exhausted probe budget as absence", async () => {
     const root = await fixture();
     expect(

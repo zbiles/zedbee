@@ -1,4 +1,3 @@
-import pLimit from "p-limit";
 import {
   validateExactVersion,
   validatePackageName,
@@ -12,6 +11,7 @@ import type { OsvAdvisory, OsvClient, OsvPackageQuery } from "./types.js";
 const OSV_ORIGIN = "https://api.osv.dev";
 const QUERY_BATCH_URL = `${OSV_ORIGIN}/v1/querybatch`;
 const DEFAULT_BATCH_SIZE = 1_000;
+const QUERY_BATCH_CONCURRENCY = 4;
 const MAX_QUERIES = 20_000;
 const PROBE_QUERY: OsvPackageQuery = Object.freeze({
   name: "@zedbee/osv-connectivity-probe",
@@ -68,11 +68,24 @@ function chunks<T>(
   values: readonly T[],
   size: number,
 ): readonly (readonly T[])[] {
+  if (!Number.isSafeInteger(size) || size < 1)
+    throw new TypeError("Invalid OSV batch size.");
   const result: T[][] = [];
   for (let index = 0; index < values.length; index += size) {
     result.push(values.slice(index, index + size));
   }
   return result;
+}
+
+async function settleBatch<T, R>(
+  values: readonly T[],
+  run: (value: T) => Promise<R>,
+): Promise<R[]> {
+  const settled = await Promise.allSettled(values.map((value) => run(value)));
+  return settled.map((result) => {
+    if (result.status === "rejected") throw result.reason;
+    return result.value;
+  });
 }
 
 function unavailableForStatus(status: number): OsvUnavailableError | undefined {
@@ -120,11 +133,17 @@ function safeRequestError(
   );
 }
 
+export function osvRetryDelay(attempt: number): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 250 * 2 ** (attempt - 1));
+  });
+}
+
 export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
   const fetchImpl = options.fetch ?? globalThis.fetch;
   const timeoutMs = options.timeoutMs ?? 15_000;
   const retries = options.retries ?? 2;
-  const retryDelay = options.retryDelay ?? (async () => Promise.resolve());
+  const retryDelay = options.retryDelay ?? osvRetryDelay;
   const batchSize = options.batchSize ?? DEFAULT_BATCH_SIZE;
   const detailConcurrency = options.detailConcurrency ?? 4;
   const maxPages = options.maxPages ?? 10;
@@ -232,18 +251,13 @@ export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
     ids: readonly string[],
     signal: AbortSignal,
   ): Promise<ReadonlyMap<string, OsvAdvisory>> => {
-    const limit = pLimit(detailConcurrency);
-    try {
-      const entries = await Promise.all(
-        ids.map((id) =>
-          limit(async () => [id, await fetchAdvisory(id, signal)] as const),
-        ),
-      );
-      return new Map(entries);
-    } catch (error) {
-      limit.clearQueue();
-      throw error;
+    const advisories = new Map<string, OsvAdvisory>();
+    for (const batch of chunks(ids, detailConcurrency)) {
+      await settleBatch(batch, async (id) => {
+        advisories.set(id, await fetchAdvisory(id, signal));
+      });
     }
+    return advisories;
   };
 
   const query = async (
@@ -273,27 +287,33 @@ export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
     }));
     while (pending.length > 0) {
       const next: QueryEntry[] = [];
-      for (const batch of chunks(pending, batchSize)) {
-        const results = await queryBatch(batch, signal);
-        results.forEach((result, index) => {
-          const entry = batch[index];
-          if (entry === undefined) return;
-          for (const vulnerability of result.vulns ?? []) {
-            idsByKey.get(entry.key)?.add(vulnerability.id);
-          }
-          const token = result.next_page_token;
-          if (token === undefined) return;
-          if (entry.seenTokens.has(token) || entry.pages >= maxPages) {
-            throw new OsvAnalysisError(
-              "OSV_PAGINATION_INVALID",
-              "OSV returned invalid or excessive pagination data.",
-            );
-          }
-          next.push({
-            ...entry,
-            pageToken: token,
-            pages: entry.pages + 1,
-            seenTokens: new Set([...entry.seenTokens, token]),
+      const batches = chunks(pending, batchSize);
+      for (const group of chunks(batches, QUERY_BATCH_CONCURRENCY)) {
+        const batchResults = await settleBatch(group, (batch) =>
+          queryBatch(batch, signal),
+        );
+        group.forEach((batch, batchIndex) => {
+          const results = batchResults[batchIndex] ?? [];
+          results.forEach((result, index) => {
+            const entry = batch[index];
+            if (entry === undefined) return;
+            for (const vulnerability of result.vulns ?? []) {
+              idsByKey.get(entry.key)?.add(vulnerability.id);
+            }
+            const token = result.next_page_token;
+            if (token === undefined) return;
+            if (entry.seenTokens.has(token) || entry.pages >= maxPages) {
+              throw new OsvAnalysisError(
+                "OSV_PAGINATION_INVALID",
+                "OSV returned invalid or excessive pagination data.",
+              );
+            }
+            next.push({
+              ...entry,
+              pageToken: token,
+              pages: entry.pages + 1,
+              seenTokens: new Set([...entry.seenTokens, token]),
+            });
           });
         });
       }

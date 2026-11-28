@@ -50,7 +50,8 @@ const safeText = (s: string) =>
     .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim()
-    .slice(0, 4096);
+    .slice(0, 4096)
+    .trimEnd();
 
 /** Raw upstream prose lives only inside a bounded collect scope, never in observations. */
 export function recordDiagnosticDetail(
@@ -210,6 +211,65 @@ const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
 function supported(rule: string, message: string): boolean {
   return CONTEXTUAL_TEMPLATES.get(rule)?.(message) === true;
 }
+interface SecretReviewContext {
+  readonly observation: Observation;
+  readonly original: string;
+  readonly source: string;
+  readonly secretCache: Map<string, Promise<readonly string[]>>;
+}
+
+type SecretReviewResult =
+  | { readonly rendered: string; readonly redacted: boolean }
+  | { readonly withheld: DiagnosticDetail };
+
+async function redactSecretValues(
+  context: SecretReviewContext,
+  rendered: string,
+): Promise<SecretReviewResult> {
+  const { observation, original, source, secretCache } = context;
+  const file = observation.location?.file;
+  try {
+    const { detectDiagnosticSecrets, diagnosticCredentialValues } =
+      await import("./diagnostic-secret-review.js");
+    const secretKey = (file ?? "") + "\0" + source;
+    let values = secretCache.get(secretKey);
+    if (values === undefined) {
+      values = (async () => {
+        const messages = await detectDiagnosticSecrets(
+          source,
+          file ?? "diagnostic.ts",
+        );
+        const found = messages.flatMap((range) =>
+          range ? [source.slice(range[0], range[1])] : [],
+        );
+        // Context-only credentials may not have an independently recognizable token shape.
+        found.push(...diagnosticCredentialValues(source));
+        return found.filter((value) => value.length > 0);
+      })();
+      secretCache.set(secretKey, values);
+    }
+    const candidates: string[] = [];
+    candidates.push(...(await values));
+    const direct = await detectDiagnosticSecrets(original, "diagnostic.txt");
+    for (const range of direct) {
+      if (!range) return { withheld: withheld(observation, "sensitive-value") };
+      const value = original.slice(range[0], range[1]);
+      if (!value) return { withheld: withheld(observation, "sensitive-value") };
+      candidates.push(value);
+    }
+    let redacted = false;
+    for (const value of candidates.sort((a, b) => b.length - a.length)) {
+      if (rendered.includes(value)) {
+        rendered = rendered.replaceAll(value, "[redacted value]");
+        redacted = true;
+      }
+    }
+    return { rendered, redacted };
+  } catch {
+    return { withheld: withheldForContext(observation) };
+  }
+}
+
 async function reviewed(
   item: Pending,
   source: string | undefined,
@@ -249,58 +309,32 @@ async function reviewed(
     )
   )
     return withheldForContext(observation);
-  let redacted = false;
-  let rendered = original.replace(/'([^']+)'/gu, (quoted, value: string) => {
+  let moduleRedacted = false;
+  const rendered = original.replace(/'([^']+)'/gu, (quoted, value: string) => {
     if (
-      /(?:[A-Za-z]:[\\/]|https?:\/\/|postgres(?:ql)?:\/\/|^\/)/u.test(value)
+      /(?:[A-Za-z]:[\\/]|https?:\/\/|postgres(?:ql)?:\/\/|file:\/\/|^"\/|^"\\\\|^\/|^\\\\)/u.test(
+        value,
+      )
     ) {
-      redacted = true;
+      moduleRedacted = true;
       return "'[redacted module]'";
     }
     return quoted;
   });
-  try {
-    const { detectDiagnosticSecrets, diagnosticCredentialValues } =
-      await import("./diagnostic-secret-review.js");
-    const secretKey = (observation.location?.file ?? "") + "\0" + source;
-    let values = secretCache.get(secretKey);
-    if (values === undefined) {
-      values = (async () => {
-        const messages = await detectDiagnosticSecrets(
-          source,
-          observation.location?.file ?? "diagnostic.ts",
-        );
-        const found = messages.flatMap((range) =>
-          range ? [source.slice(range[0], range[1])] : [],
-        );
-        // Context-only credentials may not have an independently recognizable token shape.
-        found.push(...diagnosticCredentialValues(source));
-        return found.filter((value) => value.length > 0);
-      })();
-      secretCache.set(secretKey, values);
-    }
-    for (const value of await values)
-      if (rendered.includes(value)) {
-        rendered = rendered.replaceAll(value, "[redacted value]");
-        redacted = true;
-      }
-    const direct = await detectDiagnosticSecrets(original, "diagnostic.txt");
-    for (const range of direct) {
-      if (!range) return withheld(observation, "sensitive-value");
-      const value = original.slice(range[0], range[1]);
-      if (!value) return withheld(observation, "sensitive-value");
-      if (rendered.includes(value)) {
-        rendered = rendered.replaceAll(value, "[redacted value]");
-        redacted = true;
-      }
-    }
-  } catch {
-    return withheldForContext(observation);
-  }
+  const review = await redactSecretValues(
+    {
+      observation,
+      original,
+      source,
+      secretCache,
+    },
+    rendered,
+  );
+  if ("withheld" in review) return review.withheld;
   return {
     findingId: fingerprintObservation(observation),
-    message: safeText(rendered),
-    ...(redacted
+    message: safeText(review.rendered),
+    ...(moduleRedacted || review.redacted
       ? {
           redaction: {
             redacted: true as const,
@@ -338,11 +372,6 @@ export async function captureDiagnosticDetails(
       let bytes = 0;
       let fallbackSourceBytes = 0;
       for (const item of list) {
-        if (
-          canonicalRoot(item.root) !==
-          canonicalRoot(context.snapshots.targetDir)
-        )
-          continue;
         const observation = target.get(key(item.observation));
         if (!observation) continue;
         context.signal.throwIfAborted();

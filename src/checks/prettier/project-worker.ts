@@ -45,7 +45,7 @@ class WorkerConfigError extends Error {
 }
 
 let state: WorkerState | undefined;
-let busy = false;
+let requestQueue: Promise<void> = Promise.resolve();
 
 interface ProjectIgnoreFiles {
   readonly prettierIgnore?: string;
@@ -577,6 +577,26 @@ async function handle(
   }
 }
 
+async function answer(message: unknown): Promise<void> {
+  try {
+    const request = parseProjectRequest(
+      (message as { request: unknown }).request,
+    );
+    send(await handle(request));
+  } catch {
+    const raw = (message as { request?: { id?: unknown } }).request;
+    const id = typeof raw?.id === "number" ? raw.id : -1;
+    send({
+      id,
+      operation: "error",
+      failure: failure(
+        "PROJECT_PRETTIER_PROTOCOL_INVALID",
+        "The project formatter received an invalid request.",
+      ),
+    });
+  }
+}
+
 process.on("disconnect", () => process.exit(0));
 process.on("message", (message: unknown) => {
   void (async () => {
@@ -608,27 +628,10 @@ process.on("message", (message: unknown) => {
       process.send?.({ type: "ready" });
       return;
     }
-    if (input?.type === "request" && state !== undefined && !busy) {
-      busy = true;
-      try {
-        const request = parseProjectRequest(
-          (message as { request: unknown }).request,
-        );
-        send(await handle(request));
-      } catch {
-        const raw = (message as { request?: { id?: unknown } }).request;
-        const id = typeof raw?.id === "number" ? raw.id : -1;
-        send({
-          id,
-          operation: "error",
-          failure: failure(
-            "PROJECT_PRETTIER_PROTOCOL_INVALID",
-            "The project formatter received an invalid request.",
-          ),
-        });
-      } finally {
-        busy = false;
-      }
+    if (input?.type === "request" && state !== undefined) {
+      const run = requestQueue.then(() => answer(message));
+      requestQueue = run.catch(() => undefined);
+      await run;
     }
   })();
 });

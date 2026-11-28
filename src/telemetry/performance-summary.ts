@@ -1,55 +1,55 @@
 import {
   performanceTelemetrySchema,
   INCOMPLETE_CODES,
-  TELEMETRY_CHECK_IDS,
+  isTelemetryCheckId,
   type ScanPerformanceTelemetry,
 } from "./schema.js";
 import type { ScanPerformanceSummary } from "../diagnostics/scan-performance.js";
 import type { ScanReport } from "../scan/report.js";
+type ChangedFileBucket = ScanPerformanceTelemetry["changed_file_count_bucket"];
+type IncompleteReason = ScanPerformanceTelemetry["incomplete_reasons"][number];
+function incompleteReasonKey(
+  checkId: string,
+  code: IncompleteReason["code"],
+): string {
+  return `${checkId}:${code}`;
+}
+function changedFileBucket(
+  count: number | null | undefined,
+): ChangedFileBucket {
+  if (count === undefined || count === null) return "unknown";
+  if (count === 0) return "0";
+  if (count === 1) return "1";
+  if (count <= 5) return "2-5";
+  if (count <= 20) return "6-20";
+  return count <= 100 ? "21-100" : "101+";
+}
+function isIncompleteCode(value: string): value is IncompleteReason["code"] {
+  return (INCOMPLETE_CODES as readonly string[]).includes(value);
+}
+function incompleteReasons(
+  checks: ScanReport["checks"],
+): Map<string, IncompleteReason> {
+  const reasons = new Map<string, IncompleteReason>();
+  for (const check of checks) {
+    if (check.status !== "incomplete") continue;
+    const check_id = isTelemetryCheckId(check.checkId)
+      ? check.checkId
+      : "zedbee";
+    const reported = check.error?.code ?? "";
+    const code = isIncompleteCode(reported) ? reported : "other";
+    const key = incompleteReasonKey(check_id, code);
+    const row = reasons.get(key) ?? { check_id, code, count: 0 };
+    row.count = Math.min(1000000, row.count + 1);
+    reasons.set(key, row);
+  }
+  return reasons;
+}
 export function summarizeScanPerformance(
   summary: ScanPerformanceSummary | undefined,
   report: Pick<ScanReport, "checks"> & { changedFileCount?: number | null },
 ): ScanPerformanceTelemetry {
-  const n = report.changedFileCount ?? undefined;
-  const bucket =
-    n === undefined
-      ? "unknown"
-      : n === 0
-        ? "0"
-        : n === 1
-          ? "1"
-          : n !== undefined && n <= 5
-            ? "2-5"
-            : n !== undefined && n <= 20
-              ? "6-20"
-              : n !== undefined && n <= 100
-                ? "21-100"
-                : "101+";
-  const reasons = new Map<
-    string,
-    {
-      check_id: (typeof TELEMETRY_CHECK_IDS)[number] | "zedbee";
-      code: (typeof INCOMPLETE_CODES)[number];
-      count: number;
-    }
-  >();
-  for (const check of report.checks) {
-    if (check.status !== "incomplete") continue;
-    const check_id = (TELEMETRY_CHECK_IDS as readonly string[]).includes(
-      check.checkId,
-    )
-      ? (check.checkId as (typeof TELEMETRY_CHECK_IDS)[number])
-      : "zedbee";
-    const code = (INCOMPLETE_CODES as readonly string[]).includes(
-      check.error?.code ?? "",
-    )
-      ? (check.error!.code as (typeof INCOMPLETE_CODES)[number])
-      : "other";
-    const key = `${check_id}:${code}`,
-      row = reasons.get(key) ?? { check_id, code, count: 0 };
-    row.count = Math.min(1000000, row.count + 1);
-    reasons.set(key, row);
-  }
+  const reasons = incompleteReasons(report.checks);
   return performanceTelemetrySchema.parse({
     performance_version: 1,
     performance_status: summary
@@ -57,16 +57,15 @@ export function summarizeScanPerformance(
         ? "partial"
         : "complete"
       : "unavailable",
-    changed_file_count_bucket: bucket,
+    changed_file_count_bucket: changedFileBucket(report.changedFileCount),
     change_category: summary?.changeCategory ?? "unknown",
     execution_mode: summary?.executionMode ?? "unknown",
     ...(summary?.workerCount === undefined
       ? {}
       : { worker_count: summary.workerCount }),
     check_performance:
-      summary?.checks.filter(({ check_id }) =>
-        (TELEMETRY_CHECK_IDS as readonly string[]).includes(check_id),
-      ) ?? [],
+      summary?.checks.filter(({ check_id }) => isTelemetryCheckId(check_id)) ??
+      [],
     incomplete_reasons: [...reasons.values()].slice(0, 26),
     incomplete_reasons_omitted: Math.max(0, reasons.size - 26),
   });

@@ -3,35 +3,7 @@ import { Box, Text } from "ink";
 import type { CheckResult } from "../core/types.js";
 import type { ScanReport } from "../scan/report.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
-
-function Field({
-  label,
-  value,
-  width,
-  color,
-  tone,
-}: {
-  label: string;
-  value: string;
-  width: number;
-  color: boolean;
-  tone: string;
-}) {
-  const prefix = `${label}: `;
-  const prefixWidth = Array.from(prefix).length;
-  return (
-    <Box width={width}>
-      <Box width={prefixWidth} flexShrink={0}>
-        <Text {...colorProp(color, tone)}>{prefix}</Text>
-      </Box>
-      <Box width={Math.max(1, width - prefixWidth)} flexDirection="column">
-        <Text wrap="wrap" {...colorProp(color, tone)}>
-          {value}
-        </Text>
-      </Box>
-    </Box>
-  );
-}
+import { incompleteFieldTone, LabeledValue } from "./labeled-value.js";
 
 export function IncompleteList({
   checks,
@@ -58,17 +30,13 @@ export function IncompleteList({
             {title}
           </Text>
           {fields.map(({ label, value }, fieldIndex) => (
-            <Field
+            <LabeledValue
               key={fieldIndex}
               label={label}
               value={value}
               width={width}
               color={color}
-              tone={
-                label === "Issue" || label === "Fix"
-                  ? ZEDBEE_THEME.primary
-                  : ZEDBEE_THEME.secondary
-              }
+              tone={incompleteFieldTone(label)}
             />
           ))}
         </Box>

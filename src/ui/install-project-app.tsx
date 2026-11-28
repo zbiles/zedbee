@@ -12,6 +12,7 @@ import { InitActionButton, initRenderOptions } from "./init-app.js";
 import { PlainWordmark } from "./pixel-wordmark.js";
 import { TerminalViewport } from "./terminal-viewport.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
+import { terminalErrorText } from "./terminal-error-text.js";
 
 export interface InstallProjectAppProps {
   readonly targets: readonly ProjectInstallTarget[];
@@ -88,9 +89,7 @@ export function InstallProjectApp({
             finish(false);
             return;
           }
-          setError(
-            cause instanceof Error ? cause.message : "Installation failed.",
-          );
+          setError(terminalErrorText(cause, "Installation failed."));
         })
         .finally(() => {
           operation.current = null;

@@ -82,6 +82,12 @@ it.each([
     true,
   ],
   [
+    "typescript/TS2305",
+    "Module '\"/Users/someone/project/src/account\"' has no exported member 'Account'.",
+    "export const x=1;",
+    true,
+  ],
+  [
     "typescript/TS2304",
     "Cannot find name 'aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z'.",
     'const AWS_SECRET_ACCESS_KEY = "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z";',
@@ -123,6 +129,8 @@ it.each([
     else expect(set.diagnosticDetails?.[0]?.message).not.toBe(original);
     if (original.includes("https://"))
       expect(set.diagnosticDetails?.[0]?.message).toContain("Account");
+    if (original.includes("/Users/"))
+      expect(set.diagnosticDetails?.[0]?.message).not.toContain("/Users/");
   },
 );
 
@@ -292,6 +300,11 @@ it.each([
 it.each([
   ["process", "export const x = process.pid;", false],
   ["PrivateToken", "const api_key = 'PrivateToken';", true],
+  [
+    "aB3dlongerplainvalue",
+    'const password = "aB3d";\nconst token = "aB3dlongerplainvalue";',
+    true,
+  ],
   ["/private/absolute", "export {};", true],
   ["process\u001b[31m", "export {};", true],
 ] as const)(
@@ -325,8 +338,12 @@ it.each([
     expect(result.diagnosticDetails?.[0]?.redaction?.redacted === true).toBe(
       redacted,
     );
-    if (redacted)
+    if (redacted) {
       expect(result.diagnosticDetails?.[0]?.message).not.toContain(name);
+      expect(result.diagnosticDetails?.[0]?.message).not.toContain(
+        name.slice(4),
+      );
+    }
     const sourceFree = await captureDiagnosticDetails(
       {
         ...context,
@@ -338,3 +355,38 @@ it.each([
     expect(sourceFree.targetObservations[0]?.message).toContain("[source]");
   },
 );
+
+it("keeps a 4096-character cut valid when it lands on a space", async () => {
+  await withDiagnosticDetailSession(async () => {
+    const { recordDiagnosticDetail } =
+      await import("../../src/checks/diagnostic-details.js");
+    const root = "/tmp/diagnostic-test";
+    const prefix = "Cannot find name '";
+    const original = `${prefix}${"a".repeat(4095 - prefix.length)} b'.`;
+    const observation = {
+      check: "types",
+      rule: "typescript/TS2304",
+      identity: "name",
+      severity: "error" as const,
+      message: "Cannot find name '[source]'.",
+      location: { file: "value.ts", startLine: 1 },
+    };
+    const context = {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as unknown as Parameters<typeof captureDiagnosticDetails>[0];
+    const set = await captureDiagnosticDetails(context, () => {
+      recordDiagnosticDetail(observation, original, root, "export {};");
+      return Promise.resolve({
+        checkId: "types" as const,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      });
+    });
+    const message = set.diagnosticDetails?.[0]?.message ?? "";
+    expect(message.length).toBeGreaterThan(4000);
+    expect(message.endsWith(" ")).toBe(false);
+    expect(() => retainDiagnosticDetails(set)).not.toThrow();
+  });
+});

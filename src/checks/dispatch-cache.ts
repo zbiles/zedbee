@@ -37,28 +37,23 @@ import type { AdapterSnapshot } from "./dispatch-adapter.js";
 import type { DispatchContext } from "./dispatch-context.js";
 import type { DispatchOptions } from "./dispatcher.js";
 import { COMPILER_SOURCE as REACT_COMPLEXITY_SOURCE_PATH } from "./compiler-paths.js";
+import { targetWorkspaces } from "./policy-scheduling.js";
 
 function cacheInspection(
   inspection: RepositoryInspection,
   target: CheckTarget,
 ): unknown {
-  const workspaces = inspection.workspaces
-    .filter(
-      (workspace) =>
-        target.kind === "repository" ||
-        workspace.relativeRoot === target.relativeRoot,
-    )
-    .map((workspace) => ({
-      name: workspace.name,
-      relativeRoot: workspace.relativeRoot,
-      manifestPath: workspace.manifestPath,
-      sourceFiles: workspace.sourceFiles,
-      tsconfigPaths: workspace.tsconfigPaths,
-      environments: workspace.environments,
-      dependencyDeclarations: workspace.dependencyDeclarations,
-      productionDependencies: workspace.productionDependencies,
-      developmentDependencies: workspace.developmentDependencies,
-    }));
+  const workspaces = targetWorkspaces(target, inspection).map((workspace) => ({
+    name: workspace.name,
+    relativeRoot: workspace.relativeRoot,
+    manifestPath: workspace.manifestPath,
+    sourceFiles: workspace.sourceFiles,
+    tsconfigPaths: workspace.tsconfigPaths,
+    environments: workspace.environments,
+    dependencyDeclarations: workspace.dependencyDeclarations,
+    productionDependencies: workspace.productionDependencies,
+    developmentDependencies: workspace.developmentDependencies,
+  }));
   return {
     packageManager: inspection.packageManager,
     lockfiles: inspection.lockfiles,
@@ -89,14 +84,9 @@ function cacheBehaviorPaths(
 ): readonly string[] {
   if (!FILE_BEHAVIOR_CHECKS.has(checkId)) return Object.freeze([]);
   const paths = [baseline, staged].flatMap((inspection) =>
-    inspection.workspaces
-      .filter(
-        ({ relativeRoot }) =>
-          target.kind === "repository" || relativeRoot === target.relativeRoot,
-      )
-      .flatMap(({ sourceFiles }) =>
-        sourceFiles.filter((path) => isFileBehaviorPath(checkId, path)),
-      ),
+    targetWorkspaces(target, inspection).flatMap(({ sourceFiles }) =>
+      sourceFiles.filter((path) => isFileBehaviorPath(checkId, path)),
+    ),
   );
   return Object.freeze([...new Set(paths)].sort(compareCodeUnits));
 }

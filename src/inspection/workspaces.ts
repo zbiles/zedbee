@@ -4,7 +4,7 @@ import picomatch from "picomatch";
 import { parse as parseYaml } from "yaml";
 import {
   normalizeRepositoryPath,
-  readContainedFile,
+  readBoundedRepositoryData,
   readJsonData,
   type ContainedFileReadHooks,
 } from "./read-json.js";
@@ -15,6 +15,7 @@ import {
   type DependencySection,
 } from "./types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { isRecord } from "../core/is-record.js";
 
 const DEPENDENCY_SECTIONS = [
   "dependencies",
@@ -54,10 +55,6 @@ export type ReadHooksResolver = (
   repositoryPath: string,
 ) => ContainedFileReadHooks | undefined;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function invalidData(path: string): RepositoryInspectionError {
   return new RepositoryInspectionError(
     "INVALID_SNAPSHOT_DATA",
@@ -69,7 +66,7 @@ function readStringArray(value: unknown, path: string): readonly string[] {
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
     throw invalidData(path);
   }
-  return value;
+  return Object.freeze([...value]);
 }
 
 export function parsePackageManifest(
@@ -194,11 +191,23 @@ function compileWorkspacePatterns(input: readonly string[]) {
   }
 }
 
+const compiledWorkspacePatterns = new WeakMap<
+  readonly string[],
+  ReturnType<typeof compileWorkspacePatterns>
+>();
+
 export function matchesWorkspacePattern(
   path: string,
   patterns: readonly string[],
 ): boolean {
-  return compileWorkspacePatterns(patterns).matches(path);
+  if (!Object.isFrozen(patterns))
+    return compileWorkspacePatterns(patterns).matches(path);
+  let compiled = compiledWorkspacePatterns.get(patterns);
+  if (compiled === undefined) {
+    compiled = compileWorkspacePatterns(patterns);
+    compiledWorkspacePatterns.set(patterns, compiled);
+  }
+  return compiled.matches(path);
 }
 
 function discoverSelectedWorkspaceManifests(
@@ -243,7 +252,7 @@ export async function readPnpmWorkspacePatterns(
   if (!pathExists(registry, repositoryPath)) {
     return [];
   }
-  const contents = await readContainedFile(
+  const contents = await readBoundedRepositoryData(
     registry,
     repositoryPath,
     readHooks(repositoryPath),

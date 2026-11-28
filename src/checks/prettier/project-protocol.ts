@@ -12,6 +12,7 @@ import {
   type FormattingSettings,
 } from "./settings.js";
 import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { isRecord } from "../../core/is-record.js";
 
 const KNOWN_FAILURE_CODES: ReadonlySet<string> = new Set(
   PROJECT_PRETTIER_ERROR_CODES,
@@ -24,10 +25,6 @@ const MAX_CONFIG_BYTES = 1024 * 1024;
 export const IMPORT_MAX_OVERRIDES = 256;
 export const IMPORT_MAX_LIMITATIONS = 64;
 export const IMPORT_MAX_LIMITATION_LENGTH = 1024;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function exactKeys(
   value: Record<string, unknown>,
