@@ -2,13 +2,15 @@ import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
 } from "../checks/prettier/project-version.js";
-import { lstat, readFile, realpath } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { compareCodeUnits } from "../core/compare.js";
 import {
   canonicalizeSnapshotRoot,
   isContainedPath,
+  openWithoutFollowing,
+  readBoundedBytes,
   readContainedFile,
   readJsonData,
 } from "../inspection/read-json.js";
@@ -18,7 +20,6 @@ import type { SnapshotRegistry } from "../inspection/snapshot-registry.js";
 
 const PRETTIER_PACKAGE_NAME = "prettier";
 const NODE_MODULES = "node_modules";
-const MANIFEST_MAX_BYTES = 1024 * 1024;
 const PRETTIER_MANIFEST_MAX_BYTES = 1024 * 1024;
 const CONFIG_MAX_BYTES = 1024 * 1024;
 
@@ -75,11 +76,16 @@ async function readBoundedFile(
   path: string,
   maxBytes: number,
 ): Promise<string> {
-  const metadata = await lstat(path, { bigint: true });
-  if (!metadata.isFile() || metadata.size > BigInt(maxBytes)) {
-    throw new Error("File is not a bounded regular file");
+  const handle = await openWithoutFollowing(path);
+  try {
+    const metadata = await handle.stat({ bigint: true });
+    if (!metadata.isFile() || metadata.size > BigInt(maxBytes)) {
+      throw new Error("File is not a bounded regular file");
+    }
+    return (await readBoundedBytes(handle, path, maxBytes)).toString("utf8");
+  } finally {
+    await handle.close();
   }
-  return readFile(path, "utf8");
 }
 
 interface InstalledPrettier {
