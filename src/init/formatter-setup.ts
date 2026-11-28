@@ -56,7 +56,11 @@ export async function resolveFormattingSetup(
     discoveries.find((entry) => entry.projectRoot === ".")?.projectRoot ??
     discoveries[0]?.projectRoot ??
     ".";
-  const preview = await previewPrettierSettingsImport(repositoryRoot);
+  const preview = await previewPrettierSettingsImport(
+    repositoryRoot,
+    new Map(),
+    discoveries,
+  );
   const sharedConfigs = new Map(
     preview.sharedConfigs.map(
       (entry) => [entry.projectRoot, entry.specifier] as const,
