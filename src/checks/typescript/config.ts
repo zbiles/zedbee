@@ -1,5 +1,8 @@
 import { configCandidates, referencedConfigPath } from "./config-candidates.js";
-import { containedRelativeRequest } from "./config-requests.js";
+import {
+  configExtensions,
+  containedRelativeRequest,
+} from "./config-requests.js";
 import { filterCapturedCompilerFiles } from "./captured-directory.js";
 import { posix, relative, resolve, sep } from "node:path";
 import { lstat } from "node:fs/promises";
@@ -162,6 +165,35 @@ export function configHost(
   };
 }
 
+async function readConfigRequests(
+  prepared: PreparedSnapshotProgramFiles,
+  configPath: string,
+  config: Record<string, unknown>,
+  seen: Set<string>,
+): Promise<void> {
+  const registry = prepared.registry;
+  const extensions = configExtensions(config) as string[];
+  const references = (config.references ?? []) as { path: string }[];
+  const requests = [
+    ...extensions.map((path) => ({ path, kind: "extends" as const })),
+    ...references.map(({ path }) => ({ path, kind: "reference" as const })),
+  ];
+  for (const { path, kind } of requests) {
+    const base = containedRepositoryPath(configPath, path);
+    const resolvedPath = configCandidates(base, kind).find(
+      (candidate) => registry.resolve(candidate)?.targetKind === "file",
+    );
+    if (resolvedPath === undefined)
+      throw new SnapshotConfigurationError(configPath, [5083]);
+    const configs =
+      kind === "reference"
+        ? prepared.referencedConfigs
+        : prepared.extendedConfigs;
+    configs.add(resolvedPath);
+    await readConfigGraph(prepared, resolvedPath, seen);
+  }
+}
+
 async function readConfigGraph(
   prepared: PreparedSnapshotProgramFiles,
   configPath: string,
@@ -200,34 +232,7 @@ async function readConfigGraph(
       configPath,
       optionErrors.map(({ code }) => code),
     );
-  const extensions =
-    config.extends === undefined
-      ? []
-      : Array.isArray(config.extends)
-        ? config.extends
-        : [config.extends];
-  const references = (config.references ?? []) as { path: string }[];
-  const requests = [
-    ...(extensions as string[]).map((path) => ({
-      path,
-      kind: "extends" as const,
-    })),
-    ...references.map(({ path }) => ({ path, kind: "reference" as const })),
-  ];
-  for (const { path, kind } of requests) {
-    const base = containedRepositoryPath(configPath, path);
-    const resolvedPath = configCandidates(base, kind).find(
-      (candidate) => registry.resolve(candidate)?.targetKind === "file",
-    );
-    if (resolvedPath === undefined)
-      throw new SnapshotConfigurationError(configPath, [5083]);
-    const configs =
-      kind === "reference"
-        ? prepared.referencedConfigs
-        : prepared.extendedConfigs;
-    configs.add(resolvedPath);
-    await readConfigGraph(prepared, resolvedPath, seen);
-  }
+  await readConfigRequests(prepared, configPath, config, seen);
   prepared.validatedConfigs.add(configPath);
 }
 
