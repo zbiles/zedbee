@@ -122,4 +122,18 @@ describe("InitOperation", () => {
       expect(states).toEqual([{ status: "evaluating" }]);
     },
   );
+
+  it("neutralizes terminal control sequences in error messages", async () => {
+    const states: InitOperationState[] = [];
+    const action = new InitOperation<string>((state) => states.push(state));
+    action.start(
+      () => Promise.reject(new Error("bad\u001b]52;c;ZXZpbA==\u0007 config")),
+      () => undefined,
+    );
+    await settle();
+    expect(states.at(-1)).toEqual({
+      status: "error",
+      message: "bad\uFFFD]52;c;ZXZpbA==\uFFFD config",
+    });
+  });
 });
