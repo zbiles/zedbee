@@ -13,7 +13,7 @@ import {
 } from "../config/schema.js";
 import type { Environment, RepositoryInspection } from "../inspection/types.js";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../reporting/agent-guidance.js";
-import { OSV_NETWORK_DISCLOSURE } from "./types.js";
+import { INIT_JSONC_EDIT_OPTIONS, OSV_NETWORK_DISCLOSURE } from "./types.js";
 import type {
   CreateInitProposalOptions,
   InitFileChange,
@@ -604,53 +604,192 @@ export function effectiveInitProfile(
   );
 }
 
-export function createInitProposal(
-  inspection: RepositoryInspection,
+/** Prior `.zedbeerc.jsonc` checks map, or `{}` when there is no config. */
+function existingCheckEntries(before: string | null): Record<string, unknown> {
+  if (before === null) return {};
+  const parsed: unknown = parse(before);
+  const checks: unknown =
+    typeof parsed === "object" && parsed !== null
+      ? (parsed as { checks?: unknown }).checks
+      : undefined;
+  if (typeof checks !== "object" || checks === null) return {};
+  return checks as Record<string, unknown>;
+}
+
+/** The prior severity for a check, whether it was written as a string or object. */
+function priorCheckSeverity(prior: unknown): unknown {
+  if (typeof prior === "string") return prior;
+  if (typeof prior === "object" && prior !== null) {
+    return (prior as Record<string, unknown>).severity;
+  }
+  return undefined;
+}
+
+/** The prior `onUnavailable` mode for the vulnerabilities check. */
+function priorOnUnavailable(
+  entries: Record<string, unknown>,
+): InitOsvUnavailable | undefined {
+  const prior: unknown = entries.vulnerabilities;
+  if (typeof prior !== "object" || prior === null) return undefined;
+  const onUnavailable: unknown = (prior as Record<string, unknown>)
+    .onUnavailable;
+  if (onUnavailable === "block" || onUnavailable === "warn")
+    return onUnavailable;
+  return undefined;
+}
+
+function selectChecksForInit(
   options: CreateInitProposalOptions,
-): InitProposal {
-  const detected = environments(inspection);
-  const before = options.configBefore ?? null;
-  const existingChecks = before === null ? {} : (parse(before)?.checks ?? {});
-  const profile = effectiveInitProfile(before, options.profile);
-  const recommended = recommendedChecks(inspection, detected, profile);
-  const selectedChecks = Object.freeze(
+  existingChecks: Record<string, unknown>,
+  recommended: readonly CheckId[],
+): readonly CheckId[] {
+  return Object.freeze(
     CHECK_IDS.filter((id) => {
       if (options.checks !== undefined) return options.checks.includes(id);
-      const prior = existingChecks[id];
-      const severity = typeof prior === "string" ? prior : prior?.severity;
+      const severity = priorCheckSeverity(existingChecks[id]);
       if (severity === "off") return false;
       return (
         severity === "warn" || severity === "error" || recommended.includes(id)
       );
     }),
   );
+}
+
+function formattingConfigForInit(
+  options: CreateInitProposalOptions,
+): FormattingConfigInput | undefined {
+  if (options.formatting === undefined) return undefined;
+  return {
+    choice: options.formatting,
+    ...(options.formattingImport === undefined
+      ? {}
+      : { imported: options.formattingImport }),
+    ...(options.formatting === "project"
+      ? {
+          projectRoots: options.formattingProjectRoots ?? [],
+          rootProject: options.formattingRootProject ?? true,
+        }
+      : {}),
+  };
+}
+
+function applyFormattingScopeEdits(
+  config: InitFileChange,
+  options: CreateInitProposalOptions,
+): InitFileChange {
+  if (options.formattingScope === undefined) return config;
+  const roots = options.formattingScopeRoots ?? [];
+  const after = reconcileGeneratedOverrides(
+    config.after,
+    (entry) =>
+      typeof entry === "object" &&
+      entry !== null &&
+      (entry as Record<string, unknown>).generated === "prettier-scope",
+    options.formattingScope === "projects" &&
+      roots.length > 0 &&
+      !roots.includes(".")
+      ? [
+          {
+            files: ["**"],
+            excludeFiles: roots.map((root) => `${root}/**`),
+            checks: { formatting: "off" },
+            generated: "prettier-scope",
+          },
+        ]
+      : [],
+    INIT_JSONC_EDIT_OPTIONS,
+  );
+  if (after === config.after) return config;
+  return initFileChange(config.relativePath, config.before, after, config.mode);
+}
+
+function applyDiagnosticMessageEdits(
+  config: InitFileChange,
+  options: CreateInitProposalOptions,
+): InitFileChange {
+  if (options.diagnosticMessages === undefined) return config;
+  let after = applyEdits(
+    config.after,
+    modify(
+      config.after,
+      ["reporting", "diagnosticMessages"],
+      options.diagnosticMessages,
+      INIT_JSONC_EDIT_OPTIONS,
+    ),
+  );
+  if (options.diagnosticMessages === "source-free")
+    after = applyEdits(
+      after,
+      modify(after, ["reporting", "sourceExcerpts"], "never", {
+        formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
+      }),
+    );
+  return initFileChange(config.relativePath, config.before, after, config.mode);
+}
+
+function initLimitations(
+  options: CreateInitProposalOptions,
+  hookActivation: InitHookActivation,
+  eslintSetup: {
+    engine: "managed" | "project";
+    conflicts: readonly string[];
+  },
+): readonly string[] {
+  return Object.freeze([
+    "Recommendations are based on inspected manifests, source extensions, workspaces, and lockfiles; review the exact proposal before applying it.",
+    "Setup writes are reviewed before applying; selecting an installation folder first uses that project’s package manager.",
+    "Commit checks and zedbee checks read staged configuration. Stage .zedbeerc.jsonc and other generated setup files before checking or committing.",
+    "Generated hooks use the project installation of Zedbee, which must remain installed. Existing hook commands are preserved; disable overlapping Zedbee checks if they are already handled by your hook.",
+    ...(hookActivation.status === "pending" &&
+    hookActivation.remediation !== undefined
+      ? [hookActivation.remediation]
+      : []),
+    ...(options.formattingImport?.limitations ?? []),
+    ...(eslintSetup.engine === "project"
+      ? [PROJECT_ESLINT_DISCLOSURE, ...eslintSetup.conflicts]
+      : []),
+  ]);
+}
+
+function initProposalFiles(
+  config: InitFileChange,
+  options: CreateInitProposalOptions,
+): readonly InitFileChange[] {
+  return Object.freeze([
+    config,
+    ...(options.hookChange === undefined ? [] : [options.hookChange]),
+    ...(options.hookChanges ?? []),
+    ...(options.workflow === "github" && options.workflowChange !== undefined
+      ? [options.workflowChange]
+      : []),
+  ]);
+}
+
+export function createInitProposal(
+  inspection: RepositoryInspection,
+  options: CreateInitProposalOptions,
+): InitProposal {
+  const detected = environments(inspection);
+  const before = options.configBefore ?? null;
+  const existingChecks = existingCheckEntries(before);
+  const profile = effectiveInitProfile(before, options.profile);
+  const recommended = recommendedChecks(inspection, detected, profile);
+  const selectedChecks = selectChecksForInit(
+    options,
+    existingChecks,
+    recommended,
+  );
   const vulnerabilityScanningAvailable = inspection.lockfiles.length > 0;
   const vulnerabilitiesEnabled =
     vulnerabilityScanningAvailable &&
     selectedChecks.includes("vulnerabilities");
   const osvUnavailable =
-    options.osvUnavailable ??
-    existingChecks.vulnerabilities?.onUnavailable ??
-    "block";
+    options.osvUnavailable ?? priorOnUnavailable(existingChecks) ?? "block";
   // Repeat init preserves an existing explicit engine choice unless the user
   // selects a different one, so the preview never misstates current policy.
   const formattingChoice: InitFormattingChoice =
     options.formatting ?? existingFormattingChoice(before);
-  const formattingConfig: FormattingConfigInput | undefined =
-    options.formatting === undefined
-      ? undefined
-      : {
-          choice: options.formatting,
-          ...(options.formattingImport === undefined
-            ? {}
-            : { imported: options.formattingImport }),
-          ...(options.formatting === "project"
-            ? {
-                projectRoots: options.formattingProjectRoots ?? [],
-                rootProject: options.formattingRootProject ?? true,
-              }
-            : {}),
-        };
+  const formattingConfig = formattingConfigForInit(options);
   let config = initFileChange(
     ".zedbeerc.jsonc",
     before,
@@ -667,37 +806,7 @@ export function createInitProposal(
     ),
     0o644,
   );
-  if (options.formattingScope !== undefined) {
-    const roots = options.formattingScopeRoots ?? [];
-    const after = reconcileGeneratedOverrides(
-      config.after,
-      (entry) =>
-        typeof entry === "object" &&
-        entry !== null &&
-        (entry as Record<string, unknown>).generated === "prettier-scope",
-      options.formattingScope === "projects" &&
-        roots.length > 0 &&
-        !roots.includes(".")
-        ? [
-            {
-              files: ["**"],
-              excludeFiles: roots.map((root) => `${root}/**`),
-              checks: { formatting: "off" },
-              generated: "prettier-scope",
-            },
-          ]
-        : [],
-      { formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" } },
-    );
-    if (after !== config.after) {
-      config = initFileChange(
-        config.relativePath,
-        config.before,
-        after,
-        config.mode,
-      );
-    }
-  }
+  config = applyFormattingScopeEdits(config, options);
   const eslintSetup = configureInitEslint(
     config.after,
     before,
@@ -712,30 +821,7 @@ export function createInitProposal(
       config.mode,
     );
   }
-  if (options.diagnosticMessages !== undefined) {
-    let after = applyEdits(
-      config.after,
-      modify(
-        config.after,
-        ["reporting", "diagnosticMessages"],
-        options.diagnosticMessages,
-        { formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" } },
-      ),
-    );
-    if (options.diagnosticMessages === "source-free")
-      after = applyEdits(
-        after,
-        modify(after, ["reporting", "sourceExcerpts"], "never", {
-          formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
-        }),
-      );
-    config = initFileChange(
-      config.relativePath,
-      config.before,
-      after,
-      config.mode,
-    );
-  }
+  config = applyDiagnosticMessageEdits(config, options);
   const diagnosticMessages =
     (
       parse(config.after) as {
@@ -749,14 +835,7 @@ export function createInitProposal(
         ? "husky"
         : options.hook;
   const hookActivation = options.hookActivation ?? defaultHookActivation(hook);
-  const files = [
-    config,
-    ...(options.hookChange === undefined ? [] : [options.hookChange]),
-    ...(options.hookChanges ?? []),
-    ...(options.workflow === "github" && options.workflowChange !== undefined
-      ? [options.workflowChange]
-      : []),
-  ];
+  const files = initProposalFiles(config, options);
   return Object.freeze({
     repositoryRoot: options.repositoryRoot,
     ...(options.workflow === undefined ? {} : { workflow: options.workflow }),
@@ -786,20 +865,7 @@ export function createInitProposal(
             disclosure: OSV_NETWORK_DISCLOSURE,
           }),
         ]),
-    limitations: Object.freeze([
-      "Recommendations are based on inspected manifests, source extensions, workspaces, and lockfiles; review the exact proposal before applying it.",
-      "Setup writes are reviewed before applying; selecting an installation folder first uses that project’s package manager.",
-      "Commit checks and zedbee checks read staged configuration. Stage .zedbeerc.jsonc and other generated setup files before checking or committing.",
-      "Generated hooks use the project installation of Zedbee, which must remain installed. Existing hook commands are preserved; disable overlapping Zedbee checks if they are already handled by your hook.",
-      ...(hookActivation.status === "pending" &&
-      hookActivation.remediation !== undefined
-        ? [hookActivation.remediation]
-        : []),
-      ...(options.formattingImport?.limitations ?? []),
-      ...(eslintSetup.engine === "project"
-        ? [PROJECT_ESLINT_DISCLOSURE, ...eslintSetup.conflicts]
-        : []),
-    ]),
+    limitations: initLimitations(options, hookActivation, eslintSetup),
     diagnosticMessages,
     eslintEngine: eslintSetup.engine,
     eslintConflicts: eslintSetup.conflicts,
@@ -853,6 +919,6 @@ export function createInitProposal(
             ...options.executableEvaluatedConfigs,
           ]),
         }),
-    files: Object.freeze(files),
+    files,
   });
 }
