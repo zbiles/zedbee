@@ -73,6 +73,23 @@ export interface StartTelemetryOptions {
   launch?: () => void;
   send?: TelemetrySend;
 }
+const FINISHED_EVENTS: Record<TelemetryCommand, TelemetryEvent["event"]> = {
+  scan: "scan_finished",
+  fix: "fix_finished",
+  init: "setup_finished",
+  checks: "command_finished",
+  doctor: "command_finished",
+};
+function finishedOutcome(
+  command: TelemetryCommand,
+  code: number,
+  reported: TelemetrySummary["outcome"],
+): NonNullable<TelemetrySummary["outcome"]> {
+  if (code === 130 || code === 143) return "cancelled";
+  if (code === 2 || (command === "fix" && code === 1)) return "incomplete";
+  if (command === "scan") return code === 1 ? "blocked" : "pass";
+  return reported ?? (command === "fix" ? "preview" : "completed");
+}
 export function startTelemetry(
   options: StartTelemetryOptions,
 ): CommandTelemetry {
@@ -250,28 +267,9 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
     finish(code) {
       if (finished) return;
       finished = true;
-      const cancelled = code === 130 || code === 143;
-      const outcome = cancelled
-        ? "cancelled"
-        : code === 2 || (command === "fix" && code === 1)
-          ? "incomplete"
-          : command === "scan"
-            ? code === 1
-              ? "blocked"
-              : "pass"
-            : (summary.outcome ??
-              (command === "fix" ? "preview" : "completed"));
-      const event =
-        command === "scan"
-          ? "scan_finished"
-          : command === "fix"
-            ? "fix_finished"
-            : command === "init"
-              ? "setup_finished"
-              : "command_finished";
-      emit(event, {
+      emit(FINISHED_EVENTS[command], {
         ...summary,
-        outcome,
+        outcome: finishedOutcome(command, code, summary.outcome),
         duration_ms: Math.min(
           604_800_000,
           Math.max(0, Math.round(performance.now() - started)),
