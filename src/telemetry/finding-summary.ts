@@ -3,6 +3,7 @@ import {
   TELEMETRY_CHECK_IDS,
   type FindingGroup,
   type ScanDetails,
+  isTelemetryCheckId,
 } from "./schema.js";
 import { allowedFindingRule } from "./finding-rules.js";
 
@@ -22,9 +23,10 @@ export function summarizeFindings(
   const groups = new Map<string, FindingGroup>();
   let unmapped = 0;
   for (const finding of report.summary.findings) {
+    const check = finding.check;
     if (
-      !TELEMETRY_CHECK_IDS.includes(finding.check as never) ||
-      !allowedFindingRule(finding.check, finding.rule) ||
+      !isTelemetryCheckId(check) ||
+      !allowedFindingRule(check, finding.rule) ||
       !["info", "warning", "error"].includes(finding.severity)
     ) {
       unmapped++;
@@ -35,7 +37,7 @@ export function summarizeFindings(
     if (existing) existing.count++;
     else
       groups.set(key, {
-        check_id: finding.check as FindingGroup["check_id"],
+        check_id: check,
         rule_id: finding.rule,
         severity: finding.severity,
         count: 1,

@@ -17,6 +17,10 @@ export const TELEMETRY_CHECK_IDS = [
   "reactAccessibility",
   "vulnerabilities",
 ] as const;
+export type TelemetryCheckId = (typeof TELEMETRY_CHECK_IDS)[number];
+export function isTelemetryCheckId(value: string): value is TelemetryCheckId {
+  return (TELEMETRY_CHECK_IDS as readonly string[]).includes(value);
+}
 export const TELEMETRY_COMMANDS = [
   "scan",
   "fix",
