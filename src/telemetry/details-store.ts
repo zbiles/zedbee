@@ -217,7 +217,7 @@ export class TelemetryDetailsStore {
               count >= TELEMETRY_MAX_QUEUED_EVENTS ||
               bytes + entry.stat.size > TELEMETRY_MAX_QUEUE_BYTES))
         ) {
-          unlinkSync(join(this.path, entry.name));
+          this.unlinkEntry(entry.name);
         } else if (!temporary) {
           count++;
           bytes += entry.stat.size;
