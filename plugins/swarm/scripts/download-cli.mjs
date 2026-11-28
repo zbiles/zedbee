@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { mkdtemp, open, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { stderr } from "node:process";
 import { pathToFileURL } from "node:url";
 
 export const MAX_RELEASE_BYTES = 64 * 1024 * 1024;
@@ -97,10 +98,11 @@ if (
 ) {
   try {
     console.log(JSON.stringify(await downloadCli()));
-  } catch {
+  } catch (error) {
     console.error(
       "Swarm could not obtain the verified CLI release. No unverified artifact was retained.",
     );
+    if (error instanceof Error) stderr.write(`Cause: ${error.message}\n`);
     process.exitCode = 2;
   }
 }
