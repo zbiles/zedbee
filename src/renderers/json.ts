@@ -1,8 +1,5 @@
 import { reportForComparisonRepairs } from "../reporting/comparison-repair.js";
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
-import { sanitizeComparisonContext } from "../checks/comparison-context.js";
-import { sanitizeEslintAnalysis } from "../checks/sanitize-result.js";
-import { sanitizeFormattingCoverage } from "../checks/sanitize-result.js";
 import { compareFindings } from "../core/summarize.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import type { ScanReport } from "../scan/report.js";
@@ -91,12 +88,10 @@ function serializeCheck(
   return {
     ...(check.eslintAnalysis === undefined
       ? {}
-      : { eslintAnalysis: sanitizeEslintAnalysis(check.eslintAnalysis) }),
+      : { eslintAnalysis: check.eslintAnalysis }),
     ...(check.comparisonContext === undefined
       ? {}
-      : {
-          comparisonContext: sanitizeComparisonContext(check.comparisonContext),
-        }),
+      : { comparisonContext: check.comparisonContext }),
     checkId: check.checkId,
     ...(check.target === undefined ? {} : { target: check.target }),
     status: check.status,
@@ -113,11 +108,7 @@ function serializeCheck(
       : { incompleteDisposition: check.incompleteDisposition }),
     ...(check.formattingCoverage === undefined
       ? {}
-      : {
-          formattingCoverage: sanitizeFormattingCoverage(
-            check.formattingCoverage,
-          ),
-        }),
+      : { formattingCoverage: check.formattingCoverage }),
     ...(check.formattingProvenance === undefined ||
     check.formattingProvenance.length === 0
       ? {}
