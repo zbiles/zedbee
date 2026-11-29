@@ -268,6 +268,82 @@ async function cleanupTemporary(
   }
 }
 
+async function verifyOpenedDirectory(
+  handle: FileHandle,
+  target: TargetState,
+): Promise<void> {
+  const openedDirectory = await handle.stat({ bigint: true });
+  const expectedDirectory = target.ancestors.at(-1);
+  if (
+    expectedDirectory === undefined ||
+    !openedDirectory.isDirectory() ||
+    !sameIdentity(identity(openedDirectory), expectedDirectory.identity)
+  ) {
+    throw changedFile();
+  }
+  await validateAncestors(target.ancestors);
+}
+
+async function writeTemporary(
+  handle: FileHandle,
+  request: WriteWorkingFileRequest,
+  mode: number,
+): Promise<void> {
+  const dependencies = request.dependencies;
+  if (dependencies?.write === undefined) {
+    await handle.writeFile(request.source, "utf8");
+  } else {
+    await dependencies.write(handle, request.source);
+  }
+  if (dependencies?.chmodTemporary === undefined) {
+    await handle.chmod(mode);
+  } else {
+    await dependencies.chmodTemporary(handle, mode);
+  }
+  if (dependencies?.syncTemporary === undefined) {
+    await handle.sync();
+  } else {
+    await dependencies.syncTemporary(handle);
+  }
+}
+
+async function verifyTargetUnchanged(
+  request: WriteWorkingFileRequest,
+  target: TargetState,
+): Promise<void> {
+  const current = await validateTarget(
+    request.repositoryRoot,
+    request.file,
+    request.expectedIdentity ?? target.identity,
+    target.ancestors,
+  );
+  if (current.mode !== target.mode) throw changedFile();
+  if (
+    request.expectedSha256 !== undefined &&
+    digest(await readWorkingBytes(current, request.file)) !==
+      request.expectedSha256
+  ) {
+    throw changedFile();
+  }
+}
+
+async function syncReplacedDirectory(
+  request: WriteWorkingFileRequest,
+  directory: string,
+  directoryHandle: FileHandle,
+): Promise<void> {
+  if (process.platform === "win32") return;
+  try {
+    if (request.dependencies?.syncDirectory === undefined) {
+      await directoryHandle.sync();
+    } else {
+      await request.dependencies.syncDirectory(directory);
+    }
+  } catch {
+    throw new CommittedWriteError(request.file);
+  }
+}
+
 /** Replaces one existing regular working file with a synced same-directory file. */
 export async function writeWorkingFile(
   request: WriteWorkingFileRequest,
@@ -292,67 +368,20 @@ export async function writeWorkingFile(
   let renamed = false;
   try {
     directoryHandle = await open(directory, constants.O_RDONLY);
-    const openedDirectory = await directoryHandle.stat({ bigint: true });
-    const expectedDirectory = target.ancestors.at(-1);
-    if (
-      expectedDirectory === undefined ||
-      !openedDirectory.isDirectory() ||
-      !sameIdentity(identity(openedDirectory), expectedDirectory.identity)
-    ) {
-      throw changedFile();
-    }
-    await validateAncestors(target.ancestors);
+    await verifyOpenedDirectory(directoryHandle, target);
     temporaryHandle = await open(
       temporary,
       constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
       target.mode,
     );
     temporaryIdentity = identity(await temporaryHandle.stat({ bigint: true }));
-    if (request.dependencies?.write === undefined) {
-      await temporaryHandle.writeFile(request.source, "utf8");
-    } else {
-      await request.dependencies.write(temporaryHandle, request.source);
-    }
-    if (request.dependencies?.chmodTemporary === undefined) {
-      await temporaryHandle.chmod(target.mode);
-    } else {
-      await request.dependencies.chmodTemporary(temporaryHandle, target.mode);
-    }
-    if (request.dependencies?.syncTemporary === undefined) {
-      await temporaryHandle.sync();
-    } else {
-      await request.dependencies.syncTemporary(temporaryHandle);
-    }
-
-    const current = await validateTarget(
-      request.repositoryRoot,
-      request.file,
-      request.expectedIdentity ?? target.identity,
-      target.ancestors,
-    );
-    if (current.mode !== target.mode) throw changedFile();
-    if (
-      request.expectedSha256 !== undefined &&
-      digest(await readWorkingBytes(current, request.file)) !==
-        request.expectedSha256
-    ) {
-      throw changedFile();
-    }
+    await writeTemporary(temporaryHandle, request, target.mode);
+    await verifyTargetUnchanged(request, target);
     await validatedTemporary(temporary, temporaryIdentity, target.ancestors);
     request.signal?.throwIfAborted();
     await rename(temporary, target.path);
     renamed = true;
-    if (process.platform !== "win32") {
-      try {
-        if (request.dependencies?.syncDirectory === undefined) {
-          await directoryHandle.sync();
-        } else {
-          await request.dependencies.syncDirectory(directory);
-        }
-      } catch {
-        throw new CommittedWriteError(request.file);
-      }
-    }
+    await syncReplacedDirectory(request, directory, directoryHandle);
   } finally {
     await temporaryHandle?.close().catch(() => undefined);
     await directoryHandle?.close().catch(() => undefined);
