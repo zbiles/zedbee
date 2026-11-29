@@ -1,3 +1,5 @@
+import { selectOutputFormat } from "./scan-output.js";
+
 export function useStaticDashboard(
   format: "auto" | "text" | "json",
   {
@@ -12,10 +14,7 @@ export function useStaticDashboard(
 ): boolean {
   return (
     format === "auto" &&
-    stdoutIsTTY &&
-    width >= 80 &&
-    env.TERM !== "dumb" &&
-    env.CI === undefined
+    selectOutputFormat("auto", false, stdoutIsTTY, width, env) === "ink"
   );
 }
 
