@@ -349,74 +349,82 @@ export class SupervisedWorkerSlot {
     code: number | null,
     signal: string | null,
   ): Promise<void> {
-    const slot = this;
-    if (slot.releasing && !slot.stopping)
-      slot.failure = new Error("Analyzer reset failed.");
-    try {
-      if (process.platform !== "win32" && slot.workerGroup !== undefined)
-        await stopProcessGroup(slot.workerGroup);
-      if (slot.windowsJob)
-        await (
-          await import("./windows-job.js")
-        ).stopWindowsJob(slot.windowsJob);
-    } catch {
-      try {
-        slot.windowsJob?.close();
-      } catch {
-        /* Preserve cleanup failure and best-effort kill-on-close. */
-      }
-      slot.failure = this.jobOrSlotFailure(
-        "cleanup",
-        "Analyzer cleanup failed.",
-      );
-      slot.cleanupFailure = slot.failure;
-      if (slot.session) slot.session.releaseFailure = slot.failure;
-    }
-    let ownershipLost = false;
-    try {
-      // A failed native stop/query is not a healthy release. The client must
-      // retain its independent group/Job witness for loss-time cleanup even
-      // though this retired slot reports a cleanup error to its session.
-      if (!slot.cleanupFailure) await slot.releaseOwnership();
-    } catch {
-      // Actual tree cleanup above is still required even if the client vanished.
-      slot.witnessOwner = undefined;
-      ownershipLost = true;
-    }
-    const job = slot.job;
-    if (job) {
-      let error = slot.failure;
-      if (!error && slot.response !== undefined) {
-        try {
-          const outcome = decodeWorkerResponse(job.request, slot.response);
-          if ("error" in outcome) error = outcome.error;
-        } catch {
-          /* Invalid response remains a failure below. */
-        }
-      }
-      error ??= jobFailure(
-        job.request,
-        code !== 0 || signal !== null ? "abnormal-exit" : "invalid-response",
-        code,
-        signal,
-      );
-      job.complete({ error });
-      slot.job = undefined;
-    }
-    const release = slot.releasing;
+    if (this.releasing && !this.stopping)
+      this.failure = new Error("Analyzer reset failed.");
+    await this.stopOwnedTree();
+    const ownershipLost = !(await this.releaseStoppedOwnership());
+    this.failStoppedJob(code, signal);
+    const release = this.releasing;
     const releaseFailure =
-      slot.cleanupFailure ?? (!ownershipLost ? slot.failure : undefined);
-    if (release && releaseFailure && slot.session)
-      slot.session.releaseFailure = releaseFailure;
-    slot.releasing = undefined;
-    slot.session = undefined;
+      this.cleanupFailure ?? (!ownershipLost ? this.failure : undefined);
+    if (release && releaseFailure && this.session)
+      this.session.releaseFailure = releaseFailure;
+    this.releasing = undefined;
+    this.session = undefined;
     this.onClosed();
-    slot.finish();
+    this.finish();
     if (release) {
       if (releaseFailure) release.reject(releaseFailure);
       else release.resolve();
     }
     this.onAvailable();
+  }
+  private async stopOwnedTree(): Promise<void> {
+    try {
+      if (process.platform !== "win32" && this.workerGroup !== undefined)
+        await stopProcessGroup(this.workerGroup);
+      if (this.windowsJob)
+        await (
+          await import("./windows-job.js")
+        ).stopWindowsJob(this.windowsJob);
+    } catch {
+      try {
+        this.windowsJob?.close();
+      } catch {
+        /* Preserve cleanup failure and best-effort kill-on-close. */
+      }
+      this.failure = this.jobOrSlotFailure(
+        "cleanup",
+        "Analyzer cleanup failed.",
+      );
+      this.cleanupFailure = this.failure;
+      if (this.session) this.session.releaseFailure = this.failure;
+    }
+  }
+  /** False when the ownership owner vanished before acknowledging release. */
+  private async releaseStoppedOwnership(): Promise<boolean> {
+    try {
+      // A failed native stop/query is not a healthy release. The client must
+      // retain its independent group/Job witness for loss-time cleanup even
+      // though this retired slot reports a cleanup error to its session.
+      if (!this.cleanupFailure) await this.releaseOwnership();
+      return true;
+    } catch {
+      // Actual tree cleanup above is still required even if the client vanished.
+      this.witnessOwner = undefined;
+      return false;
+    }
+  }
+  private failStoppedJob(code: number | null, signal: string | null): void {
+    const job = this.job;
+    if (!job) return;
+    let error = this.failure;
+    if (!error && this.response !== undefined) {
+      try {
+        const outcome = decodeWorkerResponse(job.request, this.response);
+        if ("error" in outcome) error = outcome.error;
+      } catch {
+        /* Invalid response remains a failure below. */
+      }
+    }
+    error ??= jobFailure(
+      job.request,
+      code !== 0 || signal !== null ? "abnormal-exit" : "invalid-response",
+      code,
+      signal,
+    );
+    job.complete({ error });
+    this.job = undefined;
   }
   release(): Promise<void> {
     const slot = this;
