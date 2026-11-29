@@ -13,6 +13,7 @@ import { fixCommandArguments } from "../reporting/fix-command.js";
 import { hookUpdateNotice } from "../reporting/hook-update-notice.js";
 import { checkErrorDetailFields } from "./check-error-fields.js";
 import { sourceIdentityFields } from "./source-identity-fields.js";
+import { serializeNetworkDisclosures } from "./network-disclosure-fields.js";
 
 function serializeFinding(
   finding: Finding,
@@ -162,12 +163,7 @@ export function renderJson(
     ...(report.appliedPathExclusions.length === 0
       ? {}
       : { appliedPathExclusions: report.appliedPathExclusions }),
-    networkDisclosures: report.networkDisclosures.map((disclosure) => ({
-      checkId: disclosure.checkId,
-      target: disclosure.target,
-      services: [...disclosure.services],
-      metadata: [...disclosure.metadata],
-    })),
+    networkDisclosures: serializeNetworkDisclosures(report.networkDisclosures),
     summary: {
       passed: report.summary.passed,
       warnings: report.summary.warnings,

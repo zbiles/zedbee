@@ -11,11 +11,12 @@ import type {
   SourceLocation,
 } from "../core/types.js";
 import { checkLabel } from "../reporting/check-label.js";
-import type { NetworkDisclosure, ScanReport } from "../scan/report.js";
+import type { ScanReport } from "../scan/report.js";
 import { sanitizeScanSourceIdentity } from "../scan/source-mode.js";
 import { hookUpdateNotice } from "../reporting/hook-update-notice.js";
 import { checkErrorDetailFields } from "./check-error-fields.js";
 import { sourceIdentityFields } from "./source-identity-fields.js";
+import { serializeNetworkDisclosures } from "./network-disclosure-fields.js";
 
 const SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json";
 const INFORMATION_URI = "https://github.com/zbiles/Zedbee";
@@ -32,13 +33,6 @@ interface SarifRule {
 interface IncompleteCheckWithError extends CheckResult {
   readonly status: "incomplete";
   readonly error: CheckError;
-}
-
-interface SerializedDisclosure {
-  readonly checkId: string;
-  readonly target: string;
-  readonly services: readonly string[];
-  readonly metadata: readonly string[];
 }
 
 function ruleId(finding: Pick<Finding, "check" | "rule">): string {
@@ -210,17 +204,6 @@ function createNotification(
   };
 }
 
-function serializeDisclosure(
-  disclosure: NetworkDisclosure,
-): SerializedDisclosure {
-  return {
-    checkId: disclosure.checkId,
-    target: disclosure.target,
-    services: [...disclosure.services].sort(compareCodeUnits),
-    metadata: [...disclosure.metadata].sort(compareCodeUnits),
-  };
-}
-
 function createInvocation(
   report: ScanReport,
   checks: readonly CheckResult[],
@@ -231,13 +214,7 @@ function createInvocation(
     .filter(isIncompleteCheckWithError)
     .sort(compareIncompleteChecks)
     .map(createNotification);
-  const disclosures = report.networkDisclosures
-    .map(serializeDisclosure)
-    .sort(
-      (left, right) =>
-        compareCodeUnits(left.checkId, right.checkId) ||
-        compareCodeUnits(left.target, right.target),
-    );
+  const disclosures = serializeNetworkDisclosures(report.networkDisclosures);
 
   return {
     executionSuccessful: report.outcome !== "incomplete",
