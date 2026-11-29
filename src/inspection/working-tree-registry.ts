@@ -1,14 +1,19 @@
 import { lstat, realpath } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join, relative } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
 import { GitClient } from "../git/client.js";
-import { isContainedPath } from "./read-json.js";
-import { RepositoryInspectionError } from "./types.js";
+import {
+  isContainedPath,
+  normalizeRepositoryPath,
+  unsafePath,
+} from "./paths.js";
 import {
   captureSnapshotRegistry,
-  IGNORED_DIRECTORY_NAMES,
+  hasIgnoredDirectorySegment,
   type SnapshotRegistry,
 } from "./snapshot-registry.js";
+
+const REALPATH_BATCH = 16;
 
 function missingPath(error: unknown): boolean {
   return ["ENOENT", "ENOTDIR"].includes(
@@ -24,6 +29,86 @@ async function hasGitMarker(directory: string): Promise<boolean> {
     if (missingPath(error)) return false;
     throw error;
   }
+}
+
+/** Whether a directory is a nested checkout; undefined when it is a link. */
+async function checkoutBoundary(
+  directory: string,
+): Promise<boolean | undefined> {
+  try {
+    const metadata = await lstat(directory);
+    // A link is not a nested repository boundary. Validate its real
+    // target below, including rejecting links outside the repository.
+    if (metadata.isSymbolicLink()) return undefined;
+    return metadata.isDirectory() && (await hasGitMarker(directory));
+  } catch (error) {
+    if (!missingPath(error)) throw error;
+    return false;
+  }
+}
+
+async function insideNestedCheckout(
+  canonicalRoot: string,
+  path: string,
+  boundaryCache: Map<string, boolean>,
+): Promise<boolean> {
+  const components = path.split("/");
+  // Include the final component: Git lists submodule/gitlink directories too.
+  for (let index = 1; index <= components.length; index += 1) {
+    const prefix = components.slice(0, index).join("/");
+    let boundary = boundaryCache.get(prefix);
+    if (boundary === undefined) {
+      boundary = await checkoutBoundary(join(canonicalRoot, prefix));
+      if (boundary === undefined) return false;
+      boundaryCache.set(prefix, boundary);
+    }
+    if (boundary) return true;
+  }
+  return false;
+}
+
+/** The path to keep for one resolved target, or undefined to skip it. */
+function keptPath(
+  canonicalRoot: string,
+  selectedPaths: ReadonlySet<string>,
+  result: PromiseSettledResult<{ path: string; target: string }>,
+): string | undefined {
+  if (result.status === "rejected") {
+    // Deleted index entries should not become live project candidates.
+    if (missingPath(result.reason)) return undefined;
+    throw result.reason;
+  }
+  const { path, target } = result.value;
+  if (!isContainedPath(canonicalRoot, target)) throw unsafePath();
+  const targetPath =
+    normalizeRepositoryPath(relative(canonicalRoot, target)) || ".";
+  return selectedPaths.has(targetPath) ? path : undefined;
+}
+
+/**
+ * Keep the paths whose real target is part of the selection. Targets resolve
+ * in batches, but results are checked in path order, so the first failing
+ * path still decides which error is thrown.
+ */
+async function containedSelection(
+  canonicalRoot: string,
+  paths: readonly string[],
+  selectedPaths: ReadonlySet<string>,
+): Promise<string[]> {
+  const containedPaths: string[] = [];
+  for (let start = 0; start < paths.length; start += REALPATH_BATCH) {
+    const settled = await Promise.allSettled(
+      paths.slice(start, start + REALPATH_BATCH).map(async (path) => ({
+        path,
+        target: await realpath(join(canonicalRoot, path)),
+      })),
+    );
+    for (const result of settled) {
+      const kept = keptPath(canonicalRoot, selectedPaths, result);
+      if (kept !== undefined) containedPaths.push(kept);
+    }
+  }
+  return containedPaths;
 }
 
 /** Inventory live repository files, excluding ignored files and nested checkouts. */
@@ -49,40 +134,11 @@ export async function captureWorkingTreeRegistry(
   for (const path of [...new Set(stdout.split("\0").filter(Boolean))].sort(
     compareCodeUnits,
   )) {
-    const components = path.split("/");
     if (
-      components.some((part) =>
-        IGNORED_DIRECTORY_NAMES.includes(
-          part as (typeof IGNORED_DIRECTORY_NAMES)[number],
-        ),
-      )
+      !hasIgnoredDirectorySegment(path) &&
+      !(await insideNestedCheckout(canonicalRoot, path, boundaryCache))
     )
-      continue;
-    let nested = false;
-    // Include the final component: Git lists submodule/gitlink directories too.
-    for (let index = 1; index <= components.length; index += 1) {
-      const prefix = components.slice(0, index).join("/");
-      let boundary = boundaryCache.get(prefix);
-      if (boundary === undefined) {
-        try {
-          const directory = join(canonicalRoot, prefix);
-          const metadata = await lstat(directory);
-          // A link is not a nested repository boundary. Validate its real
-          // target below, including rejecting links outside the repository.
-          if (metadata.isSymbolicLink()) break;
-          boundary = metadata.isDirectory() && (await hasGitMarker(directory));
-        } catch (error) {
-          if (!missingPath(error)) throw error;
-          boundary = false;
-        }
-        boundaryCache.set(prefix, boundary);
-      }
-      if (boundary) {
-        nested = true;
-        break;
-      }
-    }
-    if (!nested) paths.push(path);
+      paths.push(path);
   }
   // The snapshot registry also inventories symlink targets. Only let it see
   // links whose real target is part of this working-tree selection, otherwise
@@ -93,24 +149,8 @@ export async function captureWorkingTreeRegistry(
     for (let index = 1; index <= components.length; index += 1)
       selectedPaths.add(components.slice(0, index).join("/"));
   }
-  const containedPaths: string[] = [];
-  for (const path of paths) {
-    let target: string;
-    try {
-      target = await realpath(join(canonicalRoot, path));
-    } catch (error) {
-      // Deleted index entries should not become live project candidates.
-      if (missingPath(error)) continue;
-      throw error;
-    }
-    if (!isContainedPath(canonicalRoot, target))
-      throw new RepositoryInspectionError(
-        "UNSAFE_SNAPSHOT_PATH",
-        "Zedbee refused a path outside the snapshot.",
-      );
-    const targetPath =
-      relative(canonicalRoot, target).split(sep).join("/") || ".";
-    if (selectedPaths.has(targetPath)) containedPaths.push(path);
-  }
-  return captureSnapshotRegistry(canonicalRoot, containedPaths);
+  return captureSnapshotRegistry(
+    canonicalRoot,
+    await containedSelection(canonicalRoot, paths, selectedPaths),
+  );
 }
