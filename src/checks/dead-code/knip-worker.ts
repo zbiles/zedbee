@@ -27,6 +27,30 @@ const require = createRequire(import.meta.url);
 const globals = globalThis as unknown as Record<string, unknown>;
 const ISSUE_TYPES = new Set<string>(KNIP_ISSUE_TYPES);
 
+function issueFile(issue: Record<string, unknown>): string {
+  if (
+    typeof issue.filePath !== "string" ||
+    !issue.filePath.startsWith(`${VIRTUAL_ROOT}/`)
+  )
+    throw new TypeError("Knip issue escaped snapshot");
+  return posix.relative(VIRTUAL_ROOT, issue.filePath);
+}
+
+function convertIssue(issue: Record<string, unknown>) {
+  return {
+    name: issue.symbol,
+    line: issue.line,
+    col: issue.col,
+  };
+}
+
+function issueEntry(type: string, issue: Record<string, unknown>): unknown {
+  if (type !== "duplicates") return convertIssue(issue);
+  if (!Array.isArray(issue.symbols))
+    throw new TypeError("Invalid Knip duplicate symbols");
+  return issue.symbols.map(convertIssue);
+}
+
 function reportFor(result: {
   issues: Record<
     string,
@@ -34,28 +58,14 @@ function reportFor(result: {
   >;
 }) {
   const rows = new Map<string, Record<string, unknown>>();
-  const convert = (issue: Record<string, unknown>) => ({
-    name: issue.symbol,
-    line: issue.line,
-    col: issue.col,
-  });
   for (const [type, files] of Object.entries(result.issues)) {
     if (!ISSUE_TYPES.has(type)) continue;
     for (const issues of Object.values(files))
       for (const issue of Object.values(issues)) {
-        if (
-          typeof issue.filePath !== "string" ||
-          !issue.filePath.startsWith(`${VIRTUAL_ROOT}/`)
-        )
-          throw new TypeError("Knip issue escaped snapshot");
-        const file = posix.relative(VIRTUAL_ROOT, issue.filePath);
+        const file = issueFile(issue);
         const row = rows.get(file) ?? { file };
         const list = (row[type] ?? []) as unknown[];
-        if (type === "duplicates") {
-          if (!Array.isArray(issue.symbols))
-            throw new TypeError("Invalid Knip duplicate symbols");
-          list.push(issue.symbols.map(convert));
-        } else list.push(convert(issue));
+        list.push(issueEntry(type, issue));
         row[type] = list;
         rows.set(file, row);
       }
