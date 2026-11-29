@@ -383,12 +383,14 @@ class LocalExecutor implements AnalyzerExecutor {
         .map((slot) => slot.release()),
     );
     session.transport = undefined;
-    if (session.capture) {
-      await session.capture.close();
-      session.capture = undefined;
-      this.captureReservations--;
+    const capture = session.capture;
+    session.capture = undefined;
+    try {
+      await capture?.close();
+    } finally {
+      if (capture) this.captureReservations--;
+      this.sessions.delete(session);
     }
-    this.sessions.delete(session);
     const failure = outcomes.find((outcome) => outcome.status === "rejected");
     if (failure?.status === "rejected") throw failure.reason;
     if (session.releaseFailure) throw session.releaseFailure;
