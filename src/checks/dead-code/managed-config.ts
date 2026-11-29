@@ -1,12 +1,11 @@
 import { packageExportTargets } from "../package-export-targets.js";
 import { entryOwner, resolveViteEntrypoints } from "./vite-entrypoints.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
+import { prepareSnapshotAliases } from "../typescript/aliases.js";
 import {
-  prepareSnapshotAliases,
-  sourceModuleSpecifiers,
-} from "../typescript/aliases.js";
-import { createKnipImportValidator } from "./import-boundary.js";
-import { readContainedFile } from "../../inspection/read-json.js";
+  createKnipImportValidator,
+  validateWorkspaceImports,
+} from "./import-boundary.js";
 import { pinnedKnipModuleUrl } from "./managed-knip.js";
 import { posix } from "node:path";
 import { ISSUE_TYPES } from "./parse-report.js";
@@ -147,6 +146,24 @@ async function disabledPinnedPlugins(): Promise<
   );
 }
 
+function assertEntryPoints(
+  inspection: RepositoryInspection,
+  entryPoints: readonly string[],
+): void {
+  for (const path of entryPoints) {
+    if (
+      !path ||
+      /[\\:*?#[\]{}\p{Cc}]/u.test(path) ||
+      path.startsWith("/") ||
+      path.split("/").some((part) => !part || part === "." || part === "..") ||
+      entryOwner(inspection, path) === undefined
+    )
+      throw new TypeError(
+        "Invalid dead-code entry point: use an exact owned repository-relative path",
+      );
+  }
+}
+
 export async function createManagedKnipConfig(
   snapshotRoot: string,
   inspection: RepositoryInspection,
@@ -160,18 +177,7 @@ export async function createManagedKnipConfig(
     throw new TypeError("Inspection does not match Knip snapshot");
   }
   const registry = await captureSnapshotRegistry(snapshotRoot);
-  for (const path of entryPoints) {
-    if (
-      !path ||
-      /[\\:*?#[\]{}\p{Cc}]/u.test(path) ||
-      path.startsWith("/") ||
-      path.split("/").some((part) => !part || part === "." || part === "..") ||
-      entryOwner(inspection, path) === undefined
-    )
-      throw new TypeError(
-        "Invalid dead-code entry point: use an exact owned repository-relative path",
-      );
-  }
+  assertEntryPoints(inspection, entryPoints);
   const workspaces: Record<
     string,
     {
@@ -208,15 +214,12 @@ export async function createManagedKnipConfig(
         missing,
         (sourcePath, specifier) => aliases.resolve(sourcePath, specifier),
       );
-      for (const sourcePath of workspace.sourceFiles) {
-        const source = await readContainedFile(registry, sourcePath);
-        for (const specifier of sourceModuleSpecifiers(
-          sourcePath,
-          source,
-          collectCommentImports,
-        ))
-          await validateImport(sourcePath, specifier);
-      }
+      await validateWorkspaceImports(
+        registry,
+        workspace.sourceFiles,
+        collectCommentImports,
+        validateImport,
+      );
     }
     const manifest = record(
       await readJsonData(registry, workspace.manifestPath),
