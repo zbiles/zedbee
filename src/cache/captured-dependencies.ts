@@ -11,6 +11,7 @@ import {
   readdirSync,
   realpathSync,
   statSync,
+  type Stats,
 } from "node:fs";
 import { basename, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -71,6 +72,19 @@ function decode(buffer: Buffer): string {
     buffer[0] === 239 && buffer[1] === 187 && buffer[2] === 191 ? 3 : 0,
   );
 }
+function isMissingPathError(error: unknown): boolean {
+  const code = (error as NodeJS.ErrnoException).code;
+  return code === "ENOENT" || code === "ENOTDIR";
+}
+/** True only when lstat itself reports the path as missing. */
+function isLstatMissing(path: string): boolean {
+  try {
+    lstatSync(path);
+    return false;
+  } catch (error) {
+    return isMissingPathError(error);
+  }
+}
 
 /** One collect owns this view; callers may share it across sides and programs. */
 export class CapturedDependencies {
@@ -80,6 +94,8 @@ export class CapturedDependencies {
    * specificity. `aliases` never changes after construction, so the order
    * is computed once instead of per `identify()` call. */
   private readonly aliasesByLength: readonly (readonly [string, string])[];
+  /** Aliases then canonical roots, longest path first, for `supportedAbsence`. */
+  private readonly mappingsByLength: readonly (readonly [string, string])[];
   private readonly allowed: Readonly<Record<string, string | undefined>>;
   private readonly rootsIdentity: string;
   private readonly entries = new Map<string, Entry>();
@@ -150,6 +166,11 @@ export class CapturedDependencies {
         canonical(path) ?? path,
       ]),
     );
+    this.mappingsByLength = Object.freeze(
+      [...Object.entries(this.aliases), ...Object.entries(this.roots)].sort(
+        (a, b) => b[1].length - a[1].length,
+      ),
+    );
     this.allowed = snapshotOnly
       ? {
           baseline:
@@ -210,56 +231,46 @@ export class CapturedDependencies {
   private supportedAbsence(absolute: string): boolean {
     let parent = dirname(absolute);
     for (let depth = 0; depth < 128; depth++) {
-      try {
-        const real = realpathSync(parent);
-        const metadata = statSync(real);
-        if (!metadata.isDirectory() && !metadata.isFile()) return false;
-        const mappings = [
-          ...Object.entries(this.aliases),
-          ...Object.entries(this.roots),
-        ];
-        const mapping = mappings
-          .sort((a, b) => b[1].length - a[1].length)
-          .find(([, alias]) => contained(alias, parent));
-        if (
-          mapping !== undefined &&
-          real ===
-            resolve(this.roots[mapping[0]]!, relative(mapping[1], parent))
-        )
-          return true;
-        if (
-          mappings.some(
-            ([name, alias]) =>
-              contained(parent, alias) &&
-              resolve(real, relative(parent, alias)) === this.roots[name],
-          )
-        )
-          return true;
-        return this.allowedRoot(real) !== undefined;
-      } catch (error) {
-        if (
-          !["ENOENT", "ENOTDIR"].includes(
-            (error as NodeJS.ErrnoException).code ?? "",
-          )
-        )
-          return false;
-        try {
-          lstatSync(parent);
-          return false;
-        } catch (missing) {
-          if (
-            !["ENOENT", "ENOTDIR"].includes(
-              (missing as NodeJS.ErrnoException).code ?? "",
-            )
-          )
-            return false;
-        }
-      }
+      const verdict = this.existingAncestorVerdict(parent);
+      if (verdict !== undefined) return verdict;
       const next = dirname(parent);
       if (next === parent) return false;
       parent = next;
     }
     return false;
+  }
+
+  /** Decides from `parent` when it exists; undefined means try its parent. */
+  private existingAncestorVerdict(parent: string): boolean | undefined {
+    try {
+      const real = realpathSync(parent);
+      const metadata = statSync(real);
+      if (!metadata.isDirectory() && !metadata.isFile()) return false;
+      return this.isTrustedAncestor(parent, real);
+    } catch (error) {
+      if (!isMissingPathError(error)) return false;
+      return isLstatMissing(parent) ? undefined : false;
+    }
+  }
+
+  private isTrustedAncestor(parent: string, real: string): boolean {
+    const mapping = this.mappingsByLength.find(([, alias]) =>
+      contained(alias, parent),
+    );
+    if (
+      mapping !== undefined &&
+      real === resolve(this.roots[mapping[0]]!, relative(mapping[1], parent))
+    )
+      return true;
+    if (
+      this.mappingsByLength.some(
+        ([name, alias]) =>
+          contained(parent, alias) &&
+          resolve(real, relative(parent, alias)) === this.roots[name],
+      )
+    )
+      return true;
+    return this.allowedRoot(real) !== undefined;
   }
 
   private identify(path: string): string {
@@ -341,229 +352,15 @@ export class CapturedDependencies {
   }
 
   private captureUncached(absolute: string): Entry {
-    let identifier: string;
-    try {
-      identifier = this.identify(absolute);
-    } catch {
-      this.fail({ reason: "unsupported-scope" });
-      identifier = `unsupported:${absolute}`;
-    }
-    if (this.supported) {
-      try {
-        dependencyPathParts(identifier);
-      } catch {
-        this.fail({ reason: "invalid-manifest", lookup: identifier });
-        return {
-          probe: {
-            kind: "entry",
-            path: identifier,
-            entryType: "denied",
-            identity: digest("unsupported"),
-          },
-        };
-      }
-    }
+    const identifier = this.checkedIdentifier(absolute);
+    if (typeof identifier !== "string") return identifier;
     const previous = this.entries.get(identifier);
     if (previous !== undefined) return previous;
-    if (this.snapshotOnly && this.useCapturedSources) {
-      for (const name of ["baseline", "target"] as const) {
-        const root = this.roots[name];
-        if (root === undefined || !contained(root, absolute)) continue;
-        const input = capturedSourceInput(
-          root,
-          relative(root, absolute).split(sep).join("/"),
-        );
-        if (
-          input?.entry?.targetKind !== "file" ||
-          input.text === undefined ||
-          input.digest === undefined
-        )
-          continue;
-        const bytes = Buffer.from(input.text, "utf8");
-        if (digest(bytes) !== input.digest) {
-          this.fail({ reason: "inputs-changed" });
-          throw new RangeError("Unsupported captured snapshot bytes");
-        }
-        if (
-          bytes.length > DEPENDENCY_LIMITS.fileBytes ||
-          this.bytes + bytes.length > DEPENDENCY_LIMITS.bytes
-        ) {
-          this.capacity(
-            bytes.length > DEPENDENCY_LIMITS.fileBytes ? "fileBytes" : "bytes",
-            bytes.length > DEPENDENCY_LIMITS.fileBytes
-              ? bytes.length
-              : this.bytes + bytes.length,
-          );
-          throw new RangeError("Unsupported captured snapshot bytes");
-        }
-        const real = input.entry.canonicalPath;
-        if (!contained(root, real))
-          throw new TypeError("Invalid captured snapshot path");
-        const entry: Entry = {
-          probe: {
-            kind: "file",
-            path: identifier,
-            digest: input.digest,
-            realPath: `${name}:${relative(root, real).split(sep).join("/")}`,
-          },
-          text: input.text,
-          bytes,
-        };
-        this.bytes += bytes.length;
-        if (
-          !this.retain(
-            dependencyTextBytes(identifier) +
-              512 +
-              dependencyTextBytes(
-                `${name}:${relative(root, real).split(sep).join("/")}`,
-              ),
-          )
-        )
-          throw new RangeError("Snapshot capture capacity");
-        this.entries.set(identifier, entry);
-        return entry;
-      }
-    }
-    let entry: Entry;
-    let fallback: Entry | undefined;
-    try {
-      const link = lstatSync(absolute);
-      const real = realpathSync(absolute);
-      const metadata = statSync(real);
-      const allowed = this.allowedRoot(real);
-      if (metadata.isFile() && allowed !== undefined) {
-        fallback = {
-          probe: {
-            kind: "file",
-            path: identifier,
-            digest: digest("uncached"),
-            realPath: `${allowed[0]}:${relative(allowed[1]!, real).split(sep).join("/")}`,
-          },
-          passthrough: real,
-        };
-        if (
-          metadata.size > DEPENDENCY_LIMITS.fileBytes ||
-          this.bytes + metadata.size > DEPENDENCY_LIMITS.bytes
-        ) {
-          this.capacity(
-            metadata.size > DEPENDENCY_LIMITS.fileBytes ? "fileBytes" : "bytes",
-            metadata.size > DEPENDENCY_LIMITS.fileBytes
-              ? metadata.size
-              : this.bytes + metadata.size,
-          );
-          if (this.snapshotOnly)
-            throw new RangeError("Snapshot capture capacity");
-          // Leave exceptional large reads to the analyzer, without retaining them.
-          return fallback;
-        }
-        const fd = openSync(
-          real,
-          constants.O_RDONLY |
-            (constants.O_NONBLOCK ?? 0) |
-            (constants.O_NOFOLLOW ?? 0),
-        );
-        let buffer: Buffer;
-        try {
-          const before = fstatSync(fd);
-          if (
-            before.dev !== metadata.dev ||
-            before.ino !== metadata.ino ||
-            canonical(absolute) !== real
-          ) {
-            this.fail({ reason: "inputs-changed" });
-            throw new Error("Changed dependency path");
-          }
-          if (
-            !before.isFile() ||
-            before.size > DEPENDENCY_LIMITS.fileBytes ||
-            this.bytes + before.size > DEPENDENCY_LIMITS.bytes
-          )
-            throw new RangeError("Dependency capture bound");
-          buffer = Buffer.alloc(before.size);
-          let offset = 0;
-          while (offset < buffer.length) {
-            const count = readSync(
-              fd,
-              buffer,
-              offset,
-              buffer.length - offset,
-              offset,
-            );
-            if (count === 0) {
-              this.fail({ reason: "inputs-changed" });
-              throw new Error("Changed dependency input");
-            }
-            offset += count;
-          }
-          const after = fstatSync(fd);
-          if (
-            before.size !== after.size ||
-            before.mtimeMs !== after.mtimeMs ||
-            before.ctimeMs !== after.ctimeMs ||
-            canonical(absolute) !== real
-          )
-            this.fail({ reason: "inputs-changed" });
-        } finally {
-          closeSync(fd);
-        }
-        this.bytes += buffer.length;
-        entry = {
-          probe: {
-            kind: "file",
-            path: identifier,
-            digest: digest(buffer),
-            realPath: `${allowed[0]}:${relative(allowed[1]!, real).split(sep).join("/") || "."}`,
-          },
-          text: decode(this.snapshotOnly ? Buffer.from(buffer) : buffer),
-          ...(this.snapshotOnly ? { bytes: buffer } : {}),
-        };
-      } else {
-        entry = {
-          probe: {
-            kind: "entry",
-            path: identifier,
-            entryType: metadata.isDirectory() ? "directory" : "denied",
-            identity: digest(
-              `${this.snapshotOnly && contained(this.roots[identifier.split(":")[0]!] ?? "", real) ? this.identify(real) : real}:${link.isSymbolicLink()}:${metadata.isDirectory()}`,
-            ),
-          },
-        };
-      }
-    } catch (error) {
-      if (fallback !== undefined) {
-        if (canonical(absolute) !== fallback.passthrough)
-          this.fail({ reason: "inputs-changed" });
-        this.fail({ reason: "unreadable-input" });
-        if (this.snapshotOnly) throw error;
-        return fallback;
-      }
-      // A dangling symlink is present, and cannot be serialized as absence.
-      const code = (error as NodeJS.ErrnoException).code;
-      let absent = false;
-      if (code === "ENOENT" || code === "ENOTDIR") {
-        try {
-          lstatSync(absolute);
-        } catch (missing) {
-          absent =
-            ["ENOENT", "ENOTDIR"].includes(
-              (missing as NodeJS.ErrnoException).code ?? "",
-            ) && this.supportedAbsence(absolute);
-        }
-      }
-      if (absent) entry = { probe: { kind: "missing", path: identifier } };
-      else {
-        this.fail({ reason: "unreadable-input" });
-        entry = {
-          probe: {
-            kind: "entry",
-            path: identifier,
-            entryType: "denied",
-            identity: digest("unsupported"),
-          },
-          unavailable: !existsSync(absolute),
-        };
-      }
-    }
+    const captured = this.captureSnapshotSource(absolute, identifier);
+    if (captured !== undefined) return captured;
+    const entry = this.captureLive(absolute, identifier);
+    // Passthrough entries are never retained.
+    if (entry.passthrough !== undefined) return entry;
     if (
       this.retain(
         dependencyTextBytes(identifier) +
@@ -575,6 +372,276 @@ export class CapturedDependencies {
     )
       this.entries.set(identifier, entry);
     return entry;
+  }
+
+  /** The probe identifier, or the denied entry for an invalid one. */
+  private checkedIdentifier(absolute: string): string | Entry {
+    let identifier: string;
+    try {
+      identifier = this.identify(absolute);
+    } catch {
+      this.fail({ reason: "unsupported-scope" });
+      identifier = `unsupported:${absolute}`;
+    }
+    if (!this.supported) return identifier;
+    try {
+      dependencyPathParts(identifier);
+      return identifier;
+    } catch {
+      this.fail({ reason: "invalid-manifest", lookup: identifier });
+      return {
+        probe: {
+          kind: "entry",
+          path: identifier,
+          entryType: "denied",
+          identity: digest("unsupported"),
+        },
+      };
+    }
+  }
+
+  /** Records a capacity failure when one more file of `size` bytes does not fit. */
+  private exceedsByteBudget(size: number): boolean {
+    if (size > DEPENDENCY_LIMITS.fileBytes) {
+      this.capacity("fileBytes", size);
+      return true;
+    }
+    if (this.bytes + size > DEPENDENCY_LIMITS.bytes) {
+      this.capacity("bytes", this.bytes + size);
+      return true;
+    }
+    return false;
+  }
+
+  private captureSnapshotSource(
+    absolute: string,
+    identifier: string,
+  ): Entry | undefined {
+    if (!this.snapshotOnly || !this.useCapturedSources) return undefined;
+    for (const name of ["baseline", "target"] as const) {
+      const root = this.roots[name];
+      if (root === undefined || !contained(root, absolute)) continue;
+      const input = capturedSourceInput(
+        root,
+        relative(root, absolute).split(sep).join("/"),
+      );
+      if (
+        input?.entry?.targetKind !== "file" ||
+        input.text === undefined ||
+        input.digest === undefined
+      )
+        continue;
+      return this.retainSnapshotSource(
+        name,
+        root,
+        identifier,
+        input.text,
+        input.digest,
+        input.entry.canonicalPath,
+      );
+    }
+    return undefined;
+  }
+
+  private retainSnapshotSource(
+    name: "baseline" | "target",
+    root: string,
+    identifier: string,
+    text: string,
+    textDigest: string,
+    real: string,
+  ): Entry {
+    const bytes = Buffer.from(text, "utf8");
+    if (digest(bytes) !== textDigest) {
+      this.fail({ reason: "inputs-changed" });
+      throw new RangeError("Unsupported captured snapshot bytes");
+    }
+    if (this.exceedsByteBudget(bytes.length))
+      throw new RangeError("Unsupported captured snapshot bytes");
+    if (!contained(root, real))
+      throw new TypeError("Invalid captured snapshot path");
+    const realPath = `${name}:${relative(root, real).split(sep).join("/")}`;
+    const entry: Entry = {
+      probe: { kind: "file", path: identifier, digest: textDigest, realPath },
+      text,
+      bytes,
+    };
+    this.bytes += bytes.length;
+    if (
+      !this.retain(
+        dependencyTextBytes(identifier) + 512 + dependencyTextBytes(realPath),
+      )
+    )
+      throw new RangeError("Snapshot capture capacity");
+    this.entries.set(identifier, entry);
+    return entry;
+  }
+
+  private captureLive(absolute: string, identifier: string): Entry {
+    let fallback: Entry | undefined;
+    try {
+      const link = lstatSync(absolute);
+      const real = realpathSync(absolute);
+      const metadata = statSync(real);
+      const allowed = this.allowedRoot(real);
+      if (!metadata.isFile() || allowed === undefined)
+        return this.directoryOrDeniedEntry(
+          identifier,
+          real,
+          link.isSymbolicLink(),
+          metadata.isDirectory(),
+        );
+      const realPath = relative(allowed[1], real).split(sep).join("/");
+      fallback = {
+        probe: {
+          kind: "file",
+          path: identifier,
+          digest: digest("uncached"),
+          realPath: `${allowed[0]}:${realPath}`,
+        },
+        passthrough: real,
+      };
+      if (this.exceedsByteBudget(metadata.size)) {
+        if (this.snapshotOnly)
+          throw new RangeError("Snapshot capture capacity");
+        // Leave exceptional large reads to the analyzer, without retaining them.
+        return fallback;
+      }
+      const buffer = this.readLiveFile(absolute, real, metadata);
+      this.bytes += buffer.length;
+      return {
+        probe: {
+          kind: "file",
+          path: identifier,
+          digest: digest(buffer),
+          realPath: `${allowed[0]}:${realPath || "."}`,
+        },
+        text: decode(this.snapshotOnly ? Buffer.from(buffer) : buffer),
+        ...(this.snapshotOnly ? { bytes: buffer } : {}),
+      };
+    } catch (error) {
+      if (fallback === undefined)
+        return this.unreadableEntry(absolute, identifier, error);
+      this.recordPassthroughFailure(absolute, fallback);
+      if (this.snapshotOnly) throw error;
+      return fallback;
+    }
+  }
+
+  /** Reads `real` through a no-follow descriptor that must still be `metadata`. */
+  private readLiveFile(
+    absolute: string,
+    real: string,
+    metadata: Stats,
+  ): Buffer {
+    const fd = openSync(
+      real,
+      constants.O_RDONLY |
+        (constants.O_NONBLOCK ?? 0) |
+        (constants.O_NOFOLLOW ?? 0),
+    );
+    try {
+      const before = fstatSync(fd);
+      if (
+        before.dev !== metadata.dev ||
+        before.ino !== metadata.ino ||
+        canonical(absolute) !== real
+      ) {
+        this.fail({ reason: "inputs-changed" });
+        throw new Error("Changed dependency path");
+      }
+      if (
+        !before.isFile() ||
+        before.size > DEPENDENCY_LIMITS.fileBytes ||
+        this.bytes + before.size > DEPENDENCY_LIMITS.bytes
+      )
+        throw new RangeError("Dependency capture bound");
+      const buffer = this.readExactly(fd, before.size);
+      const after = fstatSync(fd);
+      if (
+        before.size !== after.size ||
+        before.mtimeMs !== after.mtimeMs ||
+        before.ctimeMs !== after.ctimeMs ||
+        canonical(absolute) !== real
+      )
+        this.fail({ reason: "inputs-changed" });
+      return buffer;
+    } finally {
+      closeSync(fd);
+    }
+  }
+
+  private readExactly(fd: number, size: number): Buffer {
+    const buffer = Buffer.alloc(size);
+    let offset = 0;
+    while (offset < buffer.length) {
+      const count = readSync(
+        fd,
+        buffer,
+        offset,
+        buffer.length - offset,
+        offset,
+      );
+      if (count === 0) {
+        this.fail({ reason: "inputs-changed" });
+        throw new Error("Changed dependency input");
+      }
+      offset += count;
+    }
+    return buffer;
+  }
+
+  private directoryOrDeniedEntry(
+    identifier: string,
+    real: string,
+    isLink: boolean,
+    isDirectory: boolean,
+  ): Entry {
+    const scopeRoot = this.roots[identifier.split(":")[0]!] ?? "";
+    const observed =
+      this.snapshotOnly && contained(scopeRoot, real)
+        ? this.identify(real)
+        : real;
+    return {
+      probe: {
+        kind: "entry",
+        path: identifier,
+        entryType: isDirectory ? "directory" : "denied",
+        identity: digest(
+          `${observed}:${String(isLink)}:${String(isDirectory)}`,
+        ),
+      },
+    };
+  }
+
+  private recordPassthroughFailure(absolute: string, fallback: Entry): void {
+    if (canonical(absolute) !== fallback.passthrough)
+      this.fail({ reason: "inputs-changed" });
+    this.fail({ reason: "unreadable-input" });
+  }
+
+  /** A dangling symlink is present, and cannot be serialized as absence. */
+  private unreadableEntry(
+    absolute: string,
+    identifier: string,
+    error: unknown,
+  ): Entry {
+    if (
+      isMissingPathError(error) &&
+      isLstatMissing(absolute) &&
+      this.supportedAbsence(absolute)
+    )
+      return { probe: { kind: "missing", path: identifier } };
+    this.fail({ reason: "unreadable-input" });
+    return {
+      probe: {
+        kind: "entry",
+        path: identifier,
+        entryType: "denied",
+        identity: digest("unsupported"),
+      },
+      unavailable: !existsSync(absolute),
+    };
   }
 
   fileExists(path: string): boolean {
