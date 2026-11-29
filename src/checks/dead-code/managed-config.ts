@@ -11,7 +11,10 @@ import { posix } from "node:path";
 import { ISSUE_TYPES } from "./parse-report.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import { readJsonData } from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import {
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../inspection/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -164,19 +167,31 @@ function assertEntryPoints(
   }
 }
 
+/** Per-run inputs for the managed Knip configuration. */
+export interface ManagedKnipConfigOptions {
+  /** Registry captured by the caller; a fresh one is taken when omitted. */
+  readonly registry?: SnapshotRegistry;
+  /** Per-run capture of watched entry inputs (spec §5.3). */
+  readonly sourceCapture?: (path: string) => void;
+  /** Whether explicit entry points may name files missing from the snapshot. */
+  readonly allowMissingExplicit?: boolean;
+}
+
 export async function createManagedKnipConfig(
   snapshotRoot: string,
   inspection: RepositoryInspection,
   selectedWorkspace?: WorkspaceInspection,
   missing?: (path: string) => Promise<void>,
   entryPoints: readonly string[] = [],
-  captureEntryInput?: (path: string) => void,
-  allowMissingExplicit = false,
+  options?: ManagedKnipConfigOptions,
 ): Promise<ManagedKnipConfig> {
   if (inspection.snapshotRoot !== snapshotRoot) {
     throw new TypeError("Inspection does not match Knip snapshot");
   }
-  const registry = await captureSnapshotRegistry(snapshotRoot);
+  // A caller-supplied registry is reused, but each default capture must be a
+  // fresh snapshot walk (spec §3.5).
+  const registry =
+    options?.registry ?? (await captureSnapshotRegistry(snapshotRoot));
   assertEntryPoints(inspection, entryPoints);
   const workspaces: Record<
     string,
@@ -199,6 +214,7 @@ export async function createManagedKnipConfig(
         inspection,
         workspace,
         collectCommentImports,
+        { registry },
       ),
     ),
   );
@@ -243,8 +259,8 @@ export async function createManagedKnipConfig(
             workspace,
             registry,
             entryPoints,
-            captureEntryInput,
-            allowMissingExplicit,
+            options?.sourceCapture,
+            options?.allowMissingExplicit === true,
           )
         : { entry: [], ignoreDependencies: [] };
     const entry = [

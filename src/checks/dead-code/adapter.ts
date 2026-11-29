@@ -8,7 +8,10 @@ import { projectInputsMayHaveChanged } from "../project-inputs.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
 import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import {
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../inspection/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -42,9 +45,11 @@ async function validateSnapshotInputs(
   workspace: WorkspaceInspection,
   signal: AbortSignal,
   capture?: CapturedDependencies,
+  suppliedRegistry?: SnapshotRegistry,
 ): Promise<void> {
-  const registry = await captureSnapshotRegistry(snapshotRoot);
-  const aliases = await loadSnapshotAliases(snapshotRoot, workspace);
+  const registry =
+    suppliedRegistry ?? (await captureSnapshotRegistry(snapshotRoot));
+  const aliases = await loadSnapshotAliases(snapshotRoot, workspace, registry);
   const { validateImport, collectCommentImports } =
     await createKnipImportValidator(
       registry,
@@ -88,7 +93,16 @@ async function collectSide(
       observations: Object.freeze([]),
       dependencyInputs: guards.manifest()!,
     };
-  await validateSnapshotInputs(canonicalRoot, workspace, signal, guards);
+  // One snapshot walk per side; the consumers below reuse this registry
+  // instead of re-capturing it.
+  const registry = await captureSnapshotRegistry(canonicalRoot);
+  await validateSnapshotInputs(
+    canonicalRoot,
+    workspace,
+    signal,
+    guards,
+    registry,
+  );
   const sourceCapture = exportCurrentAnalysisSourceCapture();
   const result = await runCapturedKnip(
     {
@@ -101,10 +115,13 @@ async function collectSide(
         workspace,
         async (path) => guards.assertMissing(path),
         entryPoints,
-        (path) => {
-          guards.fileExists(join(canonicalRoot, path));
+        {
+          registry,
+          allowMissingExplicit,
+          sourceCapture: (path) => {
+            guards.fileExists(join(canonicalRoot, path));
+          },
         },
-        allowMissingExplicit,
       ),
       ...(sourceCapture === undefined ? {} : { sourceCapture }),
     },
