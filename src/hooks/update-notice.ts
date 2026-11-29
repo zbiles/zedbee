@@ -12,6 +12,7 @@ import {
 import { detectHookChoice } from "./detect.js";
 import { readHookData } from "./read-hook-data.js";
 import { readHuskyHook, type HuskyHook } from "./husky-state.js";
+import type { ResolvedHookChoice } from "../init/types.js";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
@@ -76,12 +77,71 @@ function managedHuskyInvocation(source: string) {
   return undefined;
 }
 
+type HuskyAdvice = Pick<HookMaintenance, "hookUpdate" | "huskyPreCommit">;
+type StaleHook = { hook: ScanHookName; reason: ManagedHookUpdateReason };
+
+function unreachableHuskyNotice(
+  hook: HuskyHook,
+  shared: boolean,
+): HookUpdateNotice {
+  if (hook.verification === "custom") return HUSKY_CUSTOM_RUNTIME_NOTICE;
+  return shared ? SHARED_HUSKY_ACTIVATION_NOTICE : HUSKY_ACTIVATION_NOTICE;
+}
+
+function huskyHookConfigured(
+  name: ScanHookName,
+  source: string,
+  preCommitConfigured: boolean,
+): boolean {
+  return (
+    hasZedbeeScanCommand(source, name) ||
+    (name === "pre-merge-commit" &&
+      preCommitConfigured &&
+      delegatesToPreCommit(source))
+  );
+}
+
+function staleHook(
+  source: string,
+  command: string,
+  name: ScanHookName,
+): StaleHook | undefined {
+  const reason = managedUpdateReason(source, command, name);
+  return reason === undefined ? undefined : { hook: name, reason };
+}
+
+/** An unreachable configured hook wins over any stale or missing command. */
+function huskyHookUpdate(
+  hooks: ReadonlyMap<ScanHookName, HuskyHook>,
+  command: string | undefined,
+  shared: boolean,
+  preCommitConfigured: boolean,
+): HookUpdateNotice | undefined {
+  let stale: StaleHook | undefined;
+  let missingInstallation = false;
+  for (const [name, hook] of hooks) {
+    if (
+      hook.source === undefined ||
+      !huskyHookConfigured(name, hook.source, preCommitConfigured)
+    )
+      continue;
+    if (!hook.reachable) return unreachableHuskyNotice(hook, shared);
+    if (command === undefined)
+      missingInstallation ||= managedHuskyInvocation(hook.source) !== undefined;
+    else stale ??= staleHook(hook.source, command, name);
+  }
+  if (missingInstallation) return HUSKY_INSTALLATION_NOTICE;
+  return stale === undefined
+    ? undefined
+    : managedHookUpdateNotice(stale.hook, stale.reason, shared);
+}
+
 function resolveHuskyMaintenance(
   hooks: ReadonlyMap<ScanHookName, HuskyHook>,
   command: string | undefined,
   shared: boolean,
   optedOut: boolean,
-): Pick<HookMaintenance, "hookUpdate" | "huskyPreCommit"> {
+): HuskyAdvice {
   const preCommit = hooks.get("pre-commit");
   const preCommitConfigured = hasZedbeeScanCommand(
     preCommit?.source ?? "",
@@ -92,50 +152,167 @@ function resolveHuskyMaintenance(
     shared,
   };
   if (optedOut) return { huskyPreCommit };
-  let stale:
-    { hook: ScanHookName; reason: ManagedHookUpdateReason } | undefined;
-  let missingInstallation = false;
-  for (const [name, hook] of hooks) {
-    if (hook.source === undefined) continue;
-    const configured =
-      hasZedbeeScanCommand(hook.source, name) ||
-      (name === "pre-merge-commit" &&
-        preCommitConfigured &&
-        delegatesToPreCommit(hook.source));
-    if (!configured) continue;
-    if (!hook.reachable)
-      return {
-        huskyPreCommit,
-        hookUpdate:
-          hook.verification === "custom"
-            ? HUSKY_CUSTOM_RUNTIME_NOTICE
-            : shared
-              ? SHARED_HUSKY_ACTIVATION_NOTICE
-              : HUSKY_ACTIVATION_NOTICE,
-      };
-    const managed = managedHuskyInvocation(hook.source);
-    if (command === undefined) {
-      missingInstallation ||= managed !== undefined;
-    } else {
-      const reason = managedUpdateReason(hook.source, command, name);
-      if (stale === undefined && reason !== undefined)
-        stale = { hook: name, reason };
-    }
+  const hookUpdate = huskyHookUpdate(
+    hooks,
+    command,
+    shared,
+    preCommitConfigured,
+  );
+  return hookUpdate === undefined
+    ? { huskyPreCommit }
+    : { huskyPreCommit, hookUpdate };
+}
+
+const HOOK_NAMES = ["pre-commit", "pre-merge-commit"] as const;
+
+/** The main checkout when `root` is one of its linked worktrees. */
+async function sharedHookOwner(
+  root: string,
+  gitDirs: string,
+): Promise<{ common: string; sharedOwner: string | undefined }> {
+  const [commonPath, checkoutGitPath] = gitDirs.split(/\r?\n/u);
+  const common = await realpath(resolve(root, commonPath!));
+  const mainCheckout = dirname(common);
+  const sharedOwner =
+    basename(common) === ".git" &&
+    mainCheckout !== root &&
+    dirname(await realpath(resolve(root, checkoutGitPath!))) ===
+      join(common, "worktrees")
+      ? mainCheckout
+      : undefined;
+  return { common, sharedOwner };
+}
+
+async function huskyHooks(
+  owner: string,
+  paths: readonly string[],
+): Promise<Map<ScanHookName, HuskyHook>> {
+  const states = await Promise.all(
+    HOOK_NAMES.map((name, index) => readHuskyHook(owner, paths[index]!, name)),
+  );
+  const hooks = new Map<ScanHookName, HuskyHook>();
+  for (const [index, state] of states.entries())
+    if (state !== undefined) hooks.set(HOOK_NAMES[index]!, state);
+  return hooks;
+}
+
+/** True when .husky/pre-commit runs Zedbee but Git's effective hook does not. */
+async function huskyBodyUnreachable(
+  root: string,
+  effectivePath: string,
+  scripts: ReadonlySet<string>,
+): Promise<boolean> {
+  const preCommit = await readHookData(join(root, ".husky/pre-commit"));
+  const effectiveHook = scripts.has(effectivePath)
+    ? await readHookData(effectivePath, true)
+    : undefined;
+  return (
+    preCommit !== undefined &&
+    hasZedbeeScanCommand(preCommit, "pre-commit") &&
+    !hasZedbeeScanCommand(effectiveHook ?? "", "pre-commit")
+  );
+}
+
+async function managerSources(
+  root: string,
+  choice: ResolvedHookChoice,
+  managers: readonly (string | undefined)[],
+): Promise<readonly string[]> {
+  if (choice === "simple-git-hooks" && managers[0] !== undefined)
+    return managerCommands(managers[0], false);
+  if (choice !== "lefthook") return [];
+  // Match init's filename precedence, including an unreadable preferred file.
+  const source =
+    managers[(await lefthookFilename(root)) === "lefthook.yaml" ? 2 : 1];
+  return source === undefined ? [] : managerCommands(source, true);
+}
+
+function firstManagedUpdate(
+  candidates: readonly (readonly [string, boolean])[],
+  command: string,
+): HookUpdateNotice | undefined {
+  for (const [source, layout] of candidates) {
+    const hook = hasZedbeeScanCommand(source, "pre-merge-commit")
+      ? "pre-merge-commit"
+      : "pre-commit";
+    const reason = managedUpdateReason(source, command, hook, layout);
+    if (reason !== undefined) return managedHookUpdateNotice(hook, reason);
   }
-  return {
-    huskyPreCommit,
-    ...(missingInstallation
-      ? { hookUpdate: HUSKY_INSTALLATION_NOTICE }
-      : stale
-        ? {
-            hookUpdate: managedHookUpdateNotice(
-              stale.hook,
-              stale.reason,
-              shared,
-            ),
-          }
-        : {}),
-  };
+  return undefined;
+}
+
+/** Advice for repositories without a Husky layout at either Git hook path. */
+async function inspectManagedHooks(
+  root: string,
+  effectivePath: string,
+  scripts: ReadonlySet<string>,
+  command: string | undefined,
+  huskyOptedOut: boolean,
+): Promise<HuskyAdvice> {
+  const managers = await Promise.all(
+    ["package.json", "lefthook.yml", "lefthook.yaml"].map((name) =>
+      readHookData(join(root, name)),
+    ),
+  );
+  const choice = await detectHookChoice(root, {
+    manifest:
+      managers[0] === undefined ? undefined : record(JSON.parse(managers[0])),
+  });
+  if (choice === "none") return {};
+  if (
+    choice === "husky" &&
+    (await huskyBodyUnreachable(root, effectivePath, scripts))
+  )
+    return {
+      huskyPreCommit: { active: false, shared: false },
+      ...(huskyOptedOut ? {} : { hookUpdate: HUSKY_ACTIVATION_NOTICE }),
+    };
+  if (command === undefined) return {};
+  const sources = await Promise.all(
+    [...scripts].map((path) => readHookData(path)),
+  );
+  const candidates = [
+    ...sources
+      .filter((source): source is string => source !== undefined)
+      .map((source) => [source, true] as const),
+    ...(await managerSources(root, choice, managers)).map(
+      (source) => [source, choice !== "lefthook"] as const,
+    ),
+  ];
+  const hookUpdate = firstManagedUpdate(candidates, command);
+  return hookUpdate === undefined ? {} : { hookUpdate };
+}
+
+async function inspectHooks(
+  root: string,
+  command: string | undefined,
+  huskyOptedOut: boolean,
+): Promise<HuskyAdvice> {
+  const git = new GitClient(root);
+  const [gitDirs, ...hookResults] = await Promise.all([
+    git.run(["rev-parse", "--git-common-dir", "--absolute-git-dir"]),
+    ...HOOK_NAMES.map((name) =>
+      git.run(["rev-parse", "--git-path", `hooks/${name}`]),
+    ),
+  ]);
+  const { common, sharedOwner } = await sharedHookOwner(root, gitDirs.stdout);
+  const paths = hookResults.map((hook) => resolve(root, hook.stdout));
+  const scripts = new Set(
+    paths.filter(
+      (path) => contained(root, path) || contained(join(common, "hooks"), path),
+    ),
+  );
+  const [localHusky, sharedHusky] = await Promise.all([
+    huskyHooks(root, paths),
+    sharedOwner === undefined
+      ? new Map<ScanHookName, HuskyHook>()
+      : huskyHooks(sharedOwner, paths),
+  ]);
+  if (sharedHusky.size > 0)
+    return resolveHuskyMaintenance(sharedHusky, command, true, huskyOptedOut);
+  if (localHusky.size > 0)
+    return resolveHuskyMaintenance(localHusky, command, false, huskyOptedOut);
+  return inspectManagedHooks(root, paths[0]!, scripts, command, huskyOptedOut);
 }
 
 /** Share installation selection and bounded hook inspection across scan and doctor. */
@@ -155,105 +332,7 @@ export async function inspectHookMaintenance(
       installedCliCommand === undefined
         ? undefined
         : installedHookCommand(installedCliCommand[1]!);
-    const git = new GitClient(root);
-    const hookNames = ["pre-commit", "pre-merge-commit"] as const;
-    const [gitDirs, ...hookResults] = await Promise.all([
-      git.run(["rev-parse", "--git-common-dir", "--absolute-git-dir"]),
-      ...hookNames.map((name) =>
-        git.run(["rev-parse", "--git-path", `hooks/${name}`]),
-      ),
-    ]);
-    const [commonPath, checkoutGitPath] = gitDirs.stdout.split(/\r?\n/u);
-    const common = await realpath(resolve(root, commonPath!));
-    const mainCheckout = dirname(common);
-    const sharedOwner =
-      basename(common) === ".git" &&
-      mainCheckout !== root &&
-      dirname(await realpath(resolve(root, checkoutGitPath!))) ===
-        join(common, "worktrees")
-        ? mainCheckout
-        : undefined;
-    const scripts = new Set<string>();
-    const localHusky = new Map<ScanHookName, HuskyHook>();
-    const sharedHusky = new Map<ScanHookName, HuskyHook>();
-    for (const [index, hook] of hookResults.entries()) {
-      const name = hookNames[index]!;
-      const path = resolve(root, hook.stdout);
-      if (contained(root, path) || contained(join(common, "hooks"), path))
-        scripts.add(path);
-      const local = await readHuskyHook(root, path, name);
-      if (local !== undefined) localHusky.set(name, local);
-      if (sharedOwner !== undefined) {
-        const shared = await readHuskyHook(sharedOwner, path, name);
-        if (shared !== undefined) sharedHusky.set(name, shared);
-      }
-    }
-    if (sharedHusky.size > 0)
-      return {
-        ...result,
-        ...resolveHuskyMaintenance(sharedHusky, command, true, huskyOptedOut),
-      };
-    if (localHusky.size > 0)
-      return {
-        ...result,
-        ...resolveHuskyMaintenance(localHusky, command, false, huskyOptedOut),
-      };
-    const managers = await Promise.all(
-      ["package.json", "lefthook.yml", "lefthook.yaml"].map((name) =>
-        readHookData(join(root, name)),
-      ),
-    );
-    const choice = await detectHookChoice(root, {
-      manifest:
-        managers[0] === undefined ? undefined : record(JSON.parse(managers[0])),
-    });
-    if (choice === "none") return result;
-    if (choice === "husky") {
-      const preCommit = await readHookData(join(root, ".husky/pre-commit"));
-      const effectivePath = resolve(root, hookResults[0]!.stdout);
-      const effectiveHook = scripts.has(effectivePath)
-        ? await readHookData(effectivePath, true)
-        : undefined;
-      if (
-        preCommit !== undefined &&
-        hasZedbeeScanCommand(preCommit, "pre-commit") &&
-        !hasZedbeeScanCommand(effectiveHook ?? "", "pre-commit")
-      )
-        return {
-          ...result,
-          huskyPreCommit: { active: false, shared: false },
-          ...(huskyOptedOut ? {} : { hookUpdate: HUSKY_ACTIVATION_NOTICE }),
-        };
-    }
-    if (command === undefined) return result;
-    const sources = await Promise.all(
-      [...scripts].map((path) => readHookData(path)),
-    );
-    let managerSources: readonly string[] = [];
-    if (choice === "simple-git-hooks" && managers[0] !== undefined) {
-      managerSources = managerCommands(managers[0], false);
-    } else if (choice === "lefthook") {
-      // Match init's filename precedence, including an unreadable preferred file.
-      const source =
-        managers[(await lefthookFilename(root)) === "lefthook.yaml" ? 2 : 1];
-      if (source !== undefined) managerSources = managerCommands(source, true);
-    }
-    for (const [source, layout] of [
-      ...sources
-        .filter((source): source is string => source !== undefined)
-        .map((source) => [source, true] as const),
-      ...managerSources.map(
-        (source) => [source, choice !== "lefthook"] as const,
-      ),
-    ]) {
-      const hook = hasZedbeeScanCommand(source, "pre-merge-commit")
-        ? "pre-merge-commit"
-        : "pre-commit";
-      const reason = managedUpdateReason(source, command, hook, layout);
-      if (reason !== undefined)
-        return { ...result, hookUpdate: managedHookUpdateNotice(hook, reason) };
-    }
-    return result;
+    return { ...result, ...(await inspectHooks(root, command, huskyOptedOut)) };
   } catch {
     // Setup advice must never change analysis outcomes or prevent a scan.
     return result;
