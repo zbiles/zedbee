@@ -4,12 +4,15 @@ import {
   URL_SCHEME,
 } from "../project/import-specifier.js";
 import { pinnedKnipModuleUrl } from "./managed-knip.js";
-import type { CommentImports } from "../typescript/aliases.js";
+import {
+  sourceModuleSpecifiers,
+  type CommentImports,
+} from "../typescript/aliases.js";
 import { lstat } from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import { isRecord } from "../../core/is-record.js";
 import { dirname, join, posix } from "node:path";
-import { readJsonData } from "../../inspection/read-json.js";
+import { readContainedFile, readJsonData } from "../../inspection/read-json.js";
 import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
 
 const NODE_CONDITIONS = new Set(["require", "import", "node", "default"]);
@@ -333,4 +336,22 @@ export async function createKnipImportValidator(
     collectCommentImports:
       commentsModule.extractImportsFromComments as CommentImports,
   };
+}
+
+export async function validateWorkspaceImports(
+  registry: SnapshotRegistry,
+  sourceFiles: readonly string[],
+  collectCommentImports: CommentImports,
+  validateImport: (sourcePath: string, specifier: string) => Promise<void>,
+): Promise<void> {
+  for (const sourcePath of sourceFiles) {
+    const source = await readContainedFile(registry, sourcePath);
+    for (const specifier of sourceModuleSpecifiers(
+      sourcePath,
+      source,
+      collectCommentImports,
+    )) {
+      await validateImport(sourcePath, specifier);
+    }
+  }
 }

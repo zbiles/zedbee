@@ -2,18 +2,12 @@ import { findWorkspace } from "../../inspection/workspaces.js";
 import { snapshotEntryPoints } from "./entry-configuration.js";
 import { join } from "node:path";
 import { CheckIncompleteError } from "../incomplete-error.js";
-import {
-  loadSnapshotAliases,
-  sourceModuleSpecifiers,
-} from "../typescript/aliases.js";
+import { loadSnapshotAliases } from "../typescript/aliases.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { projectInputsMayHaveChanged } from "../project-inputs.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../inspection/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
 import type {
   RepositoryInspection,
@@ -37,7 +31,10 @@ import { exportCurrentAnalysisSourceCapture } from "../../inspection/source-capt
 import { runCapturedKnip } from "./executor.js";
 import { createManagedKnipConfig } from "./managed-config.js";
 import { parseKnipReport } from "./parse-report.js";
-import { createKnipImportValidator } from "./import-boundary.js";
+import {
+  createKnipImportValidator,
+  validateWorkspaceImports,
+} from "./import-boundary.js";
 import { INERT_TSCONFIG } from "./captured-filesystem.js";
 
 async function validateSnapshotInputs(
@@ -59,18 +56,12 @@ async function validateSnapshotInputs(
   if (registry.resolve(INERT_TSCONFIG) !== undefined) {
     throw new TypeError("Reserved managed Knip path is present");
   }
-  for (const sourcePath of workspace.sourceFiles) {
-    signal.throwIfAborted();
-    const source = await readContainedFile(registry, sourcePath);
-    for (const specifier of sourceModuleSpecifiers(
-      sourcePath,
-      source,
-      collectCommentImports,
-    )) {
-      signal.throwIfAborted();
-      await validateImport(sourcePath, specifier);
-    }
-  }
+  await validateWorkspaceImports(
+    registry,
+    workspace.sourceFiles,
+    collectCommentImports,
+    validateImport,
+  );
 }
 
 async function collectSide(
