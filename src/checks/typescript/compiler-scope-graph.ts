@@ -24,6 +24,7 @@ import type {
 } from "../../inspection/types.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { isContainedPath } from "../../inspection/read-json.js";
 import { classifyCompilerChanges } from "../compiler-change-inputs.js";
 import { loadCompilerScopeInputs } from "./compiler-scope-inputs.js";
 export interface WorkspaceIndependenceProof {
@@ -47,13 +48,7 @@ function isPackageSpecifier(specifier: string): boolean {
     specifier.split("/").every((part) => part && part !== "." && part !== "..")
   );
 }
-function within(root: string, path: string) {
-  const part = relative(root, path);
-  return (
-    part === "" ||
-    (!isAbsolute(part) && part !== ".." && !part.startsWith(`..${sep}`))
-  );
-}
+const within = isContainedPath;
 async function captureWorkspaceSignature(
   inspection: RepositoryInspection,
   workspace: WorkspaceInspection,
@@ -811,46 +806,54 @@ function mayNeedInstallation(
   );
 }
 
+/** Both sides hold the path as the same-mode regular file, never a link. */
+async function sameRegularFileMode(
+  context: InspectionContext,
+  path: string,
+): Promise<boolean> {
+  const modes: number[] = [];
+  for (const inspection of [
+    context.baselineInspection,
+    context.targetInspection,
+  ]) {
+    context.signal?.throwIfAborted();
+    if (inspection.fileSymlinkTargets?.includes(path) !== false) return false;
+    try {
+      const registry = await captureSnapshotRegistry(inspection.snapshotRoot, [
+        path,
+      ]);
+      if (
+        registry.entries().some((entry) => entry.kind === "symlink") ||
+        registry.exact(path)?.kind !== "file"
+      )
+        return false;
+      const stat = await lstat(resolve(inspection.snapshotRoot, path));
+      if (!stat.isFile()) return false;
+      modes.push(stat.mode);
+    } catch {
+      context.signal?.throwIfAborted();
+      return false;
+    }
+  }
+  return modes[0] === modes[1];
+}
+
 async function ordinaryCommittedDataEdits(
   context: InspectionContext,
   paths: ReadonlySet<string>,
 ): Promise<boolean> {
   if (paths.size > 128) return false;
+  const renamedFrom = new Set(
+    [...context.changeSet.files.values()].map((change) => change.previousPath),
+  );
   for (const path of paths) {
     if (
       !/\.json$/iu.test(path) ||
       context.changeSet.files.get(path)?.status !== "modified" ||
-      [...context.changeSet.files.values()].some(
-        (change) => change.previousPath === path,
-      )
+      renamedFrom.has(path)
     )
       return false;
-    const modes: number[] = [];
-    for (const inspection of [
-      context.baselineInspection,
-      context.targetInspection,
-    ]) {
-      context.signal?.throwIfAborted();
-      if (inspection.fileSymlinkTargets?.includes(path) !== false) return false;
-      try {
-        const registry = await captureSnapshotRegistry(
-          inspection.snapshotRoot,
-          [path],
-        );
-        if (
-          registry.entries().some((entry) => entry.kind === "symlink") ||
-          registry.exact(path)?.kind !== "file"
-        )
-          return false;
-        const stat = await lstat(resolve(inspection.snapshotRoot, path));
-        if (!stat.isFile()) return false;
-        modes.push(stat.mode);
-      } catch {
-        context.signal?.throwIfAborted();
-        return false;
-      }
-    }
-    if (modes[0] !== modes[1]) return false;
+    if (!(await sameRegularFileMode(context, path))) return false;
   }
   return true;
 }

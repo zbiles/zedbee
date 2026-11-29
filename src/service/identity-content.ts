@@ -15,6 +15,51 @@ import { basename, dirname, join, relative } from "node:path";
 import { ServiceUnavailableError } from "./protocol.js";
 import { hashFilesInWorkers } from "./identity-parallel.js";
 import { digest } from "./identity.js";
+/** Reserve before opening/reading. Failed acquisitions never reuse a budget. */
+function reserveBudget(
+  budget: BigInt64Array<SharedArrayBuffer>,
+  size: bigint,
+): void {
+  let used = Atomics.load(budget, 0);
+  while (true) {
+    if (used < 0n || used + size > 2n * 1024n ** 3n)
+      throw new ServiceUnavailableError();
+    const actual = Atomics.compareExchange(budget, 0, used, used + size);
+    if (actual === used) return;
+    used = actual;
+  }
+}
+function readReserved(
+  file: number,
+  size: bigint,
+  collect: boolean,
+): { hash: string; bytes: number; parts: Buffer[] } {
+  const hash = createHash("sha256"),
+    parts: Buffer[] = [];
+  let bytes = 0;
+  const buffer = Buffer.allocUnsafe(64 * 1024);
+  while (BigInt(bytes) < size) {
+    // A concurrent growth must not read beyond the reserved size; final
+    // descriptor/path observations still reject any observed mutation.
+    const length = Math.min(buffer.length, Number(size) - bytes);
+    const bytesRead = readSync(file, buffer, 0, length, null);
+    if (!bytesRead) break;
+    bytes += bytesRead;
+    if (BigInt(bytes) > size) throw new ServiceUnavailableError();
+    hash.update(buffer.subarray(0, bytesRead));
+    if (collect) parts.push(Buffer.from(buffer.subarray(0, bytesRead)));
+  }
+  return { hash: hash.digest("hex"), bytes, parts };
+}
+function sameFileState(before: BigIntStats, observed: BigIntStats): boolean {
+  return (
+    observed.dev === before.dev &&
+    observed.ino === before.ino &&
+    observed.size === before.size &&
+    observed.mtimeNs === before.mtimeNs &&
+    observed.ctimeNs === before.ctimeNs
+  );
+}
 function hashFile(
   path: string,
   collect = false,
@@ -22,63 +67,28 @@ function hashFile(
   budget?: BigInt64Array<SharedArrayBuffer>,
 ): { hash: string; text?: string; bytes: number } {
   const before = lstatSync(path, { bigint: true });
+  const limit = collect ? 1024 * 1024 : 256 * 1024 * 1024;
   if (
     !before.isFile() ||
     before.isSymbolicLink() ||
-    before.size > BigInt(collect ? 1024 * 1024 : 256 * 1024 * 1024)
+    before.size > BigInt(limit)
   )
     throw new ServiceUnavailableError();
-  // Reserve before opening/reading. Failed acquisitions never reuse a budget.
-  if (budget) {
-    let used = Atomics.load(budget, 0);
-    while (true) {
-      if (used < 0n || used + before.size > 2n * 1024n ** 3n)
-        throw new ServiceUnavailableError();
-      const actual = Atomics.compareExchange(
-        budget,
-        0,
-        used,
-        used + before.size,
-      );
-      if (actual === used) break;
-      used = actual;
-    }
-  }
+  if (budget) reserveBudget(budget, before.size);
   const file = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const opened = fstatSync(file, { bigint: true });
     if (opened.dev !== before.dev || opened.ino !== before.ino)
       throw new ServiceUnavailableError();
-    const hash = createHash("sha256"),
-      parts: Buffer[] = [];
-    let bytes = 0;
-    const buffer = Buffer.allocUnsafe(64 * 1024);
-    while (BigInt(bytes) < before.size) {
-      // A concurrent growth must not read beyond the reserved size; final
-      // descriptor/path observations still reject any observed mutation.
-      const length = Math.min(buffer.length, Number(before.size) - bytes);
-      const bytesRead = readSync(file, buffer, 0, length, null);
-      if (!bytesRead) break;
-      bytes += bytesRead;
-      if (BigInt(bytes) > before.size) throw new ServiceUnavailableError();
-      hash.update(buffer.subarray(0, bytesRead));
-      if (collect) parts.push(Buffer.from(buffer.subarray(0, bytesRead)));
-    }
+    const { hash, bytes, parts } = readReserved(file, before.size, collect);
     const after = lstatSync(path, { bigint: true }),
       final = fstatSync(file, { bigint: true });
-    for (const observed of [after, final])
-      if (
-        observed.dev !== before.dev ||
-        observed.ino !== before.ino ||
-        observed.size !== before.size ||
-        observed.mtimeNs !== before.mtimeNs ||
-        observed.ctimeNs !== before.ctimeNs
-      )
-        throw new ServiceUnavailableError();
+    if (!sameFileState(before, after) || !sameFileState(before, final))
+      throw new ServiceUnavailableError();
     if (BigInt(bytes) !== before.size) throw new ServiceUnavailableError();
     observed?.set(path, before);
     return {
-      hash: hash.digest("hex"),
+      hash,
       bytes,
       ...(collect ? { text: Buffer.concat(parts).toString("utf8") } : {}),
     };

@@ -81,6 +81,28 @@ function validateProjectSpecifier(sourcePath: string, specifier: string): void {
   }
 }
 
+const validatedSpecifierRecords = new WeakSet<
+  Readonly<Record<string, string>>
+>();
+
+/** Rejects unsafe relative specifiers; a frozen record is checked only once. */
+function validateProjectSpecifiers(
+  files: Readonly<Record<string, string>>,
+): void {
+  if (validatedSpecifierRecords.has(files)) return;
+  for (const [path, source] of Object.entries(files)) {
+    const preprocessed = ts.preProcessFile(source, true, true);
+    for (const reference of preprocessed.importedFiles) {
+      validateProjectSpecifier(path, reference.fileName);
+    }
+    for (const reference of preprocessed.referencedFiles) {
+      validateProjectSpecifier(path, reference.fileName);
+    }
+  }
+  // A mutable record could gain an unsafe specifier later; only cache frozen ones.
+  if (Object.isFrozen(files)) validatedSpecifierRecords.add(files);
+}
+
 export function createSnapshotProgram(
   input: SnapshotProgramInput,
 ): SnapshotProgram {
@@ -147,15 +169,7 @@ function createFreshSnapshotProgram(
       directory = parent;
     }
   }
-  for (const [path, source] of Object.entries(input.files)) {
-    const preprocessed = ts.preProcessFile(source, true, true);
-    for (const reference of preprocessed.importedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-    for (const reference of preprocessed.referencedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-  }
+  validateProjectSpecifiers(input.files);
   const localReads = new Set<string>();
   const packageReads = new Set<string>();
   const writes: string[] = [];

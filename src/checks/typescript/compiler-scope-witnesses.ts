@@ -102,6 +102,7 @@ async function witnessHolds(
   signal?.throwIfAborted();
   return proofDigest(text) === witness.digest;
 }
+const WITNESS_BATCH = 16;
 async function rootWitnessesHold(
   root: string,
   witnesses: readonly Witness[],
@@ -114,8 +115,13 @@ async function rootWitnessesHold(
   );
   signal?.throwIfAborted();
   if (registry.entries().some((e) => e.kind === "symlink")) return false;
-  for (const witness of witnesses) {
-    if (!(await witnessHolds(registry, witness, signal))) return false;
+  for (let start = 0; start < witnesses.length; start += WITNESS_BATCH) {
+    const held = await Promise.all(
+      witnesses
+        .slice(start, start + WITNESS_BATCH)
+        .map((witness) => witnessHolds(registry, witness, signal)),
+    );
+    if (held.includes(false)) return false;
   }
   return true;
 }

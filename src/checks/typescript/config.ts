@@ -1,5 +1,8 @@
 import { configCandidates, referencedConfigPath } from "./config-candidates.js";
-import { containedRelativeRequest } from "./config-requests.js";
+import {
+  configExtensions,
+  containedRelativeRequest,
+} from "./config-requests.js";
 import { filterCapturedCompilerFiles } from "./captured-directory.js";
 import { posix, relative, resolve, sep } from "node:path";
 import { lstat } from "node:fs/promises";
@@ -162,6 +165,35 @@ export function configHost(
   };
 }
 
+async function readConfigRequests(
+  prepared: PreparedSnapshotProgramFiles,
+  configPath: string,
+  config: Record<string, unknown>,
+  seen: Set<string>,
+): Promise<void> {
+  const registry = prepared.registry;
+  const extensions = configExtensions(config) as string[];
+  const references = (config.references ?? []) as { path: string }[];
+  const requests = [
+    ...extensions.map((path) => ({ path, kind: "extends" as const })),
+    ...references.map(({ path }) => ({ path, kind: "reference" as const })),
+  ];
+  for (const { path, kind } of requests) {
+    const base = containedRepositoryPath(configPath, path);
+    const resolvedPath = configCandidates(base, kind).find(
+      (candidate) => registry.resolve(candidate)?.targetKind === "file",
+    );
+    if (resolvedPath === undefined)
+      throw new SnapshotConfigurationError(configPath, [5083]);
+    const configs =
+      kind === "reference"
+        ? prepared.referencedConfigs
+        : prepared.extendedConfigs;
+    configs.add(resolvedPath);
+    await readConfigGraph(prepared, resolvedPath, seen);
+  }
+}
+
 async function readConfigGraph(
   prepared: PreparedSnapshotProgramFiles,
   configPath: string,
@@ -200,34 +232,7 @@ async function readConfigGraph(
       configPath,
       optionErrors.map(({ code }) => code),
     );
-  const extensions =
-    config.extends === undefined
-      ? []
-      : Array.isArray(config.extends)
-        ? config.extends
-        : [config.extends];
-  const references = (config.references ?? []) as { path: string }[];
-  const requests = [
-    ...(extensions as string[]).map((path) => ({
-      path,
-      kind: "extends" as const,
-    })),
-    ...references.map(({ path }) => ({ path, kind: "reference" as const })),
-  ];
-  for (const { path, kind } of requests) {
-    const base = containedRepositoryPath(configPath, path);
-    const resolvedPath = configCandidates(base, kind).find(
-      (candidate) => registry.resolve(candidate)?.targetKind === "file",
-    );
-    if (resolvedPath === undefined)
-      throw new SnapshotConfigurationError(configPath, [5083]);
-    const configs =
-      kind === "reference"
-        ? prepared.referencedConfigs
-        : prepared.extendedConfigs;
-    configs.add(resolvedPath);
-    await readConfigGraph(prepared, resolvedPath, seen);
-  }
+  await readConfigRequests(prepared, configPath, config, seen);
   prepared.validatedConfigs.add(configPath);
 }
 
@@ -273,24 +278,33 @@ interface CachedSnapshotProgramFiles {
   readonly metadata: ReadonlyMap<string, string>;
 }
 
+const METADATA_BATCH = 32;
+
 async function metadataFor(
   registry: SnapshotRegistry,
 ): Promise<Map<string, string>> {
-  const metadata = new Map<string, string>();
-  for (const entry of registry.entries()) {
-    // Captured bytes/absence belong to their immutable source owner. Live
-    // directories and links still validate inventory and containment changes.
-    if (
-      entry.kind === "file" &&
-      capturedSourceInput(registry.snapshotRoot, entry.repositoryPath) !==
-        undefined
-    )
-      continue;
-    const value = await lstat(entry.absolutePath, { bigint: true });
-    metadata.set(
-      entry.absolutePath,
-      `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
+  // Captured bytes/absence belong to their immutable source owner. Live
+  // directories and links still validate inventory and containment changes.
+  const entries = registry
+    .entries()
+    .filter(
+      (entry) =>
+        entry.kind !== "file" ||
+        capturedSourceInput(registry.snapshotRoot, entry.repositoryPath) ===
+          undefined,
     );
+  const metadata = new Map<string, string>();
+  for (let start = 0; start < entries.length; start += METADATA_BATCH) {
+    const batch = await Promise.all(
+      entries.slice(start, start + METADATA_BATCH).map(async (entry) => {
+        const value = await lstat(entry.absolutePath, { bigint: true });
+        return [
+          entry.absolutePath,
+          `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
+        ] as const;
+      }),
+    );
+    for (const [path, value] of batch) metadata.set(path, value);
   }
   return metadata;
 }
@@ -366,30 +380,40 @@ async function prepareSnapshotProgramFiles(
   }
 }
 
-async function acquireSnapshotProgramFiles(
+const READ_BATCH = 16;
+
+async function readLoadableFiles(
+  registry: SnapshotRegistry,
   canonicalRoot: string,
-  reusable: boolean,
-  workspace: WorkspaceInspection,
-): Promise<{
-  readonly prepared: PreparedSnapshotProgramFiles;
-  readonly metadata: ReadonlyMap<string, string> | undefined;
-  readonly bytes: number;
-}> {
-  const registry = await captureSnapshotRegistry(canonicalRoot);
-  const before = reusable ? await metadataFor(registry) : undefined;
-  const files = new Map<string, string>();
-  for (const entry of registry.entries()) {
+): Promise<Map<string, string>> {
+  const entries = registry.entries().filter((entry) => {
     if (entry.targetKind !== "file" || !LOADABLE.test(entry.repositoryPath))
-      continue;
+      return false;
     const captured = capturedSourceInput(canonicalRoot, entry.repositoryPath);
-    if (captured !== undefined && captured.text === undefined) continue;
-    files.set(
-      entry.absolutePath,
-      await readContainedFile(registry, entry.repositoryPath),
+    return captured === undefined || captured.text !== undefined;
+  });
+  const files = new Map<string, string>();
+  for (let start = 0; start < entries.length; start += READ_BATCH) {
+    const batch = await Promise.all(
+      entries
+        .slice(start, start + READ_BATCH)
+        .map(
+          async (entry) =>
+            [
+              entry.absolutePath,
+              await readContainedFile(registry, entry.repositoryPath),
+            ] as const,
+        ),
     );
+    for (const [path, text] of batch) files.set(path, text);
   }
-  // Keep the complete live inventory for unselected/config inputs. Selected
-  // source files remain part of their explicit view even if removed on disk.
+  return files;
+}
+
+function overlayCapturedSources(
+  files: Map<string, string>,
+  canonicalRoot: string,
+): void {
   for (const path of capturedSourcePaths(canonicalRoot)) {
     if (
       !SOURCE.test(path) ||
@@ -405,46 +429,78 @@ async function acquireSnapshotProgramFiles(
     if (captured.text === undefined) files.delete(absolutePath);
     else files.set(absolutePath, captured.text);
   }
-  // The registry indexes physical paths without traversing directory links.
-  // A declared linked workspace's compiler sees the same contained files under
-  // its lexical config directory; do not implicitly expose unrelated aliases.
-  if (workspace.canonicalRelativeRoot !== undefined) {
-    const prefix =
-      workspace.canonicalRelativeRoot === "."
-        ? ""
-        : `${workspace.canonicalRelativeRoot}/`;
-    for (const entry of registry.entries()) {
-      if (
-        entry.targetKind !== "file" ||
-        !LOADABLE.test(entry.repositoryPath) ||
-        !entry.repositoryPath.startsWith(prefix)
-      )
-        continue;
-      const alias = posix.join(
-        workspace.relativeRoot,
-        entry.repositoryPath.slice(prefix.length),
-      );
-      const absolute = resolve(canonicalRoot, alias);
-      const captured = capturedSourceInput(canonicalRoot, alias);
-      if (captured !== undefined) {
-        if (captured.text !== undefined) files.set(absolute, captured.text);
-        continue;
-      }
-      if (registry.resolve(alias)?.canonicalPath !== entry.canonicalPath)
-        continue;
-      files.set(absolute, await readContainedFile(registry, alias));
+}
+
+async function addWorkspaceAliasFiles(
+  files: Map<string, string>,
+  registry: SnapshotRegistry,
+  canonicalRoot: string,
+  workspace: WorkspaceInspection,
+): Promise<void> {
+  if (workspace.canonicalRelativeRoot === undefined) return;
+  const prefix =
+    workspace.canonicalRelativeRoot === "."
+      ? ""
+      : `${workspace.canonicalRelativeRoot}/`;
+  for (const entry of registry.entries()) {
+    if (
+      entry.targetKind !== "file" ||
+      !LOADABLE.test(entry.repositoryPath) ||
+      !entry.repositoryPath.startsWith(prefix)
+    )
+      continue;
+    const alias = posix.join(
+      workspace.relativeRoot,
+      entry.repositoryPath.slice(prefix.length),
+    );
+    const absolute = resolve(canonicalRoot, alias);
+    const captured = capturedSourceInput(canonicalRoot, alias);
+    if (captured !== undefined) {
+      if (captured.text !== undefined) files.set(absolute, captured.text);
+      continue;
     }
+    if (registry.resolve(alias)?.canonicalPath !== entry.canonicalPath)
+      continue;
+    files.set(absolute, await readContainedFile(registry, alias));
   }
+}
+
+function sourceRecord(
+  files: ReadonlyMap<string, string>,
+  canonicalRoot: string,
+): Readonly<Record<string, string>> {
   const sources: Record<string, string> = {};
   for (const [absolute, source] of files) {
     const path = normalize(relative(canonicalRoot, absolute));
     if (path !== ".." && !path.startsWith("../")) sources[path] = source;
   }
+  return Object.freeze(sources);
+}
+
+async function acquireSnapshotProgramFiles(
+  canonicalRoot: string,
+  reusable: boolean,
+  workspace: WorkspaceInspection,
+): Promise<{
+  readonly prepared: PreparedSnapshotProgramFiles;
+  readonly metadata: ReadonlyMap<string, string> | undefined;
+  readonly bytes: number;
+}> {
+  const registry = await captureSnapshotRegistry(canonicalRoot);
+  const before = reusable ? await metadataFor(registry) : undefined;
+  const files = await readLoadableFiles(registry, canonicalRoot);
+  // Keep the complete live inventory for unselected/config inputs. Selected
+  // source files remain part of their explicit view even if removed on disk.
+  overlayCapturedSources(files, canonicalRoot);
+  // The registry indexes physical paths without traversing directory links.
+  // A declared linked workspace's compiler sees the same contained files under
+  // its lexical config directory; do not implicitly expose unrelated aliases.
+  await addWorkspaceAliasFiles(files, registry, canonicalRoot, workspace);
   const prepared = {
     canonicalRoot,
     registry,
     files,
-    sources: Object.freeze(sources),
+    sources: sourceRecord(files, canonicalRoot),
     parsedConfigs: new Map<string, Promise<ts.ParsedCommandLine>>(),
     extendedConfigs: new Set<string>(),
     explicitProjects: new Set<string>(),
