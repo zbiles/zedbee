@@ -49,6 +49,7 @@ import type {
   FixIssue,
   FixResult,
   FixableCheckId,
+  FormatFileFixCandidate,
   PreparedFixPlan,
 } from "./types.js";
 
@@ -414,17 +415,38 @@ export async function applyFixPlan(
   return result!;
 }
 
-async function applyWithinSession(
-  plan: PreparedFixPlan,
-  dependencies: ApplyFixPlanDependencies,
-  formatting: ProjectFixFormattingOwner,
+interface ApplyContext {
+  readonly plan: PreparedFixPlan;
+  readonly dependencies: ApplyFixPlanDependencies;
+  readonly formatting: ProjectFixFormattingOwner;
+  readonly progress: ApplyFixProgress;
+  readonly observe: typeof observeWorkingFile;
+  readonly write: (request: WriteWorkingFileRequest) => Promise<void>;
+  readonly format: typeof formatWorkingSource;
+}
+
+interface ObservedWorkingFile {
+  readonly working: string;
+  readonly identity: WorkingFileIdentity;
+  readonly workingDigest: string;
+}
+
+function leaveUnchanged(
   progress: ApplyFixProgress,
-): Promise<FixResult> {
-  dependencies.signal?.throwIfAborted();
-  const { changedFiles, unchangedFiles, issues } = progress;
+  file: string,
+  fileIssue?: FixIssue,
+): void {
+  progress.unchangedFiles.push(file);
+  if (fileIssue !== undefined) progress.issues.push(fileIssue);
+}
+
+function recordSkippedPlan(
+  plan: PreparedFixPlan,
+  progress: ApplyFixProgress,
+): void {
   for (const item of plan.publicPlan.items) {
     if (item.status !== "skipped") continue;
-    issues.push(
+    progress.issues.push(
       issue(
         "conflict",
         item.file,
@@ -436,223 +458,314 @@ async function applyWithinSession(
   }
   for (const file of plan.publicPlan.files) {
     if ((file.skippedFixes ?? 0) > 0 && (file.applicableFixes ?? 0) === 0) {
-      unchangedFiles.push(file.path);
+      progress.unchangedFiles.push(file.path);
     }
   }
-  const observe = dependencies.observeWorkingFile ?? observeWorkingFile;
-  const write = dependencies.writeWorkingFile ?? writeWorkingFile;
-  const format = dependencies.formatWorkingSource ?? formatWorkingSource;
+}
 
-  for (const group of groupCandidates(plan.candidates)) {
-    dependencies.signal?.throwIfAborted();
-    const preview = plan.workingFiles.get(group.file);
-    const ids = checkIds(group.candidates);
-    if (preview === undefined) {
-      unchangedFiles.push(group.file);
-      issues.push(
-        issue(
-          "write",
-          group.file,
-          ids,
-          "Zedbee could not find the working-file preview.",
-          "Build a fresh fix plan and try again.",
-        ),
-      );
-      continue;
-    }
-    let working: string;
-    let identity: WorkingFileIdentity;
-    let workingDigest: string;
-    try {
-      const observed = await observe(plan.repositoryRoot, group.file);
-      workingDigest = digest(observed.bytes);
-      // Check the raw identity before attempting to decode new bytes.
-      working =
-        workingDigest === preview.sha256
-          ? decodeLosslessUtf8(observed.bytes)
-          : "";
-      identity = observed.identity;
-    } catch {
-      dependencies.signal?.throwIfAborted();
-      unchangedFiles.push(group.file);
-      issues.push(
-        issue(
-          "write",
-          group.file,
-          ids,
-          "Zedbee could not safely read the working file.",
-          "Inspect the file path and build a fresh fix plan.",
-        ),
-      );
-      continue;
-    }
-    if (workingDigest !== preview.sha256) {
-      unchangedFiles.push(group.file);
-      issues.push(
-        issue(
-          "stale",
-          group.file,
-          ids,
-          "The working file changed after Zedbee previewed it.",
-          "Build a fresh fix plan and try again.",
-        ),
-      );
-      continue;
-    }
-    const exact = exactEdits(group.candidates);
-    if (exact.invalid) {
-      unchangedFiles.push(group.file);
-      issues.push(
-        issue(
-          "conflict",
-          group.file,
-          ids,
-          "Zedbee found overlapping or incompatible exact fixes.",
-          "Resolve the findings and build a fresh fix plan.",
-        ),
-      );
-      continue;
-    }
-    let next = working;
-    if (exact.baseSource !== undefined) {
-      const composed = composeExactFixes(
-        exact.baseSource,
-        working,
-        exact.edits,
-      );
-      if (composed === undefined) {
-        unchangedFiles.push(group.file);
-        issues.push(
-          issue(
-            "conflict",
-            group.file,
-            ids,
-            "Working changes overlap a managed exact fix.",
-            "Resolve the overlapping edit and build a fresh fix plan.",
-          ),
-        );
-        continue;
-      }
-      next = composed;
-    }
-    const formatCandidate = group.candidates.find(
-      (candidate) => candidate.kind === "format-file",
+async function observeGroup(
+  context: ApplyContext,
+  group: FileCandidates,
+  ids: readonly FixableCheckId[],
+): Promise<ObservedWorkingFile | undefined> {
+  const { plan, dependencies, progress } = context;
+  const preview = plan.workingFiles.get(group.file);
+  if (preview === undefined) {
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "write",
+        group.file,
+        ids,
+        "Zedbee could not find the working-file preview.",
+        "Build a fresh fix plan and try again.",
+      ),
     );
-    if (formatCandidate?.kind === "format-file") {
-      try {
-        if (formatCandidate.selection?.engine === "project") {
-          next = await formatProjectWorkingFile(
-            {
-              repositoryRoot: plan.repositoryRoot,
-              file: group.file,
-              source: next,
-              selection: formatCandidate.selection,
-              ...(dependencies.signal === undefined
-                ? {}
-                : { signal: dependencies.signal }),
-              ...(dependencies.projectPrettierTrust === true
-                ? { projectPrettierTrust: true }
-                : {}),
-            },
-            formatting,
-          );
-        } else {
-          next = await format(
-            {
-              file: group.file,
-              source: next,
-              settings: formatCandidate.settings,
-            },
-            dependencies.signal === undefined
-              ? {}
-              : { signal: dependencies.signal },
-          );
-        }
-      } catch (error) {
-        formatting.primaryFailure ??= error;
-        dependencies.signal?.throwIfAborted();
-        if (
-          error instanceof AnalyzerJobError &&
-          error.diagnostic.category === "cancellation"
-        )
-          throw error;
-        unchangedFiles.push(group.file);
-        if (error instanceof FixPlanStaleError) {
-          issues.push(
-            issue(
-              "stale",
-              group.file,
-              ids,
-              "The selected formatting engine or snapshot changed after the plan was built.",
-              "Build a fresh fix plan and re-approve the changes.",
-            ),
-          );
-        } else if (error instanceof FixPlanIgnoredError) {
-          continue;
-        } else {
-          issues.push(
-            issue(
-              "format",
-              group.file,
-              ids,
-              "Zedbee could not format the complete working file.",
-              "Fix the formatting error and build a fresh fix plan.",
-              error instanceof AnalyzerJobError ? error.diagnostic : undefined,
-            ),
-          );
-        }
-        continue;
-      }
-    }
+    return undefined;
+  }
+  let working: string;
+  let identity: WorkingFileIdentity;
+  let workingDigest: string;
+  try {
+    const observed = await context.observe(plan.repositoryRoot, group.file);
+    workingDigest = digest(observed.bytes);
+    // Check the raw identity before attempting to decode new bytes.
+    working =
+      workingDigest === preview.sha256
+        ? decodeLosslessUtf8(observed.bytes)
+        : "";
+    identity = observed.identity;
+  } catch {
     dependencies.signal?.throwIfAborted();
-    if (next === working) {
-      unchangedFiles.push(group.file);
-      continue;
-    }
-    try {
-      await write({
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "write",
+        group.file,
+        ids,
+        "Zedbee could not safely read the working file.",
+        "Inspect the file path and build a fresh fix plan.",
+      ),
+    );
+    return undefined;
+  }
+  if (workingDigest !== preview.sha256) {
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "stale",
+        group.file,
+        ids,
+        "The working file changed after Zedbee previewed it.",
+        "Build a fresh fix plan and try again.",
+      ),
+    );
+    return undefined;
+  }
+  return { working, identity, workingDigest };
+}
+
+function composeGroup(
+  progress: ApplyFixProgress,
+  group: FileCandidates,
+  ids: readonly FixableCheckId[],
+  working: string,
+): { readonly next: string; readonly editCount: number } | undefined {
+  const exact = exactEdits(group.candidates);
+  if (exact.invalid) {
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "conflict",
+        group.file,
+        ids,
+        "Zedbee found overlapping or incompatible exact fixes.",
+        "Resolve the findings and build a fresh fix plan.",
+      ),
+    );
+    return undefined;
+  }
+  if (exact.baseSource === undefined) {
+    return { next: working, editCount: exact.edits.length };
+  }
+  const composed = composeExactFixes(exact.baseSource, working, exact.edits);
+  if (composed === undefined) {
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "conflict",
+        group.file,
+        ids,
+        "Working changes overlap a managed exact fix.",
+        "Resolve the overlapping edit and build a fresh fix plan.",
+      ),
+    );
+    return undefined;
+  }
+  return { next: composed, editCount: exact.edits.length };
+}
+
+function formatGroup(
+  context: ApplyContext,
+  group: FileCandidates,
+  formatCandidate: FormatFileFixCandidate,
+  source: string,
+): Promise<string> {
+  const { plan, dependencies } = context;
+  if (formatCandidate.selection?.engine === "project") {
+    return formatProjectWorkingFile(
+      {
         repositoryRoot: plan.repositoryRoot,
         file: group.file,
-        source: next,
-        expectedIdentity: identity,
-        expectedSha256: workingDigest,
+        source,
+        selection: formatCandidate.selection,
         ...(dependencies.signal === undefined
           ? {}
           : { signal: dependencies.signal }),
-      });
-      changedFiles.push(group.file);
-      progress.appliedFixes +=
-        exact.edits.length + (formatCandidate === undefined ? 0 : 1);
-    } catch (error) {
-      if (error instanceof CommittedWriteError) {
-        changedFiles.push(group.file);
-        progress.appliedFixes +=
-          exact.edits.length + (formatCandidate === undefined ? 0 : 1);
-        issues.push(
-          issue(
-            "write",
-            group.file,
-            ids,
-            "The working file was replaced, but Zedbee could not confirm directory durability.",
-            "Do not retry automatically; inspect the file and filesystem durability before continuing.",
-          ),
-        );
-        continue;
-      }
-      dependencies.signal?.throwIfAborted();
-      unchangedFiles.push(group.file);
-      issues.push(
+        ...(dependencies.projectPrettierTrust === true
+          ? { projectPrettierTrust: true }
+          : {}),
+      },
+      context.formatting,
+    );
+  }
+  return context.format(
+    {
+      file: group.file,
+      source,
+      settings: formatCandidate.settings,
+    },
+    dependencies.signal === undefined ? {} : { signal: dependencies.signal },
+  );
+}
+
+function recordFormatFailure(
+  context: ApplyContext,
+  group: FileCandidates,
+  ids: readonly FixableCheckId[],
+  error: unknown,
+): void {
+  const { dependencies, formatting, progress } = context;
+  if (!(error instanceof FixPlanIgnoredError)) {
+    formatting.primaryFailure ??= error;
+  }
+  dependencies.signal?.throwIfAborted();
+  if (
+    error instanceof AnalyzerJobError &&
+    error.diagnostic.category === "cancellation"
+  )
+    throw error;
+  if (error instanceof FixPlanIgnoredError) {
+    leaveUnchanged(progress, group.file);
+    return;
+  }
+  if (error instanceof FixPlanStaleError) {
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "stale",
+        group.file,
+        ids,
+        "The selected formatting engine or snapshot changed after the plan was built.",
+        "Build a fresh fix plan and re-approve the changes.",
+      ),
+    );
+    return;
+  }
+  leaveUnchanged(
+    progress,
+    group.file,
+    issue(
+      "format",
+      group.file,
+      ids,
+      "Zedbee could not format the complete working file.",
+      "Fix the formatting error and build a fresh fix plan.",
+      error instanceof AnalyzerJobError ? error.diagnostic : undefined,
+    ),
+  );
+}
+
+async function writeGroup(
+  context: ApplyContext,
+  group: FileCandidates,
+  ids: readonly FixableCheckId[],
+  next: string,
+  observed: ObservedWorkingFile,
+  fixes: number,
+): Promise<void> {
+  const { plan, dependencies, progress } = context;
+  try {
+    await context.write({
+      repositoryRoot: plan.repositoryRoot,
+      file: group.file,
+      source: next,
+      expectedIdentity: observed.identity,
+      expectedSha256: observed.workingDigest,
+      ...(dependencies.signal === undefined
+        ? {}
+        : { signal: dependencies.signal }),
+    });
+    progress.changedFiles.push(group.file);
+    progress.appliedFixes += fixes;
+  } catch (error) {
+    if (error instanceof CommittedWriteError) {
+      progress.changedFiles.push(group.file);
+      progress.appliedFixes += fixes;
+      progress.issues.push(
         issue(
           "write",
           group.file,
           ids,
-          "Zedbee could not safely write the working file.",
-          "Inspect the file and build a fresh fix plan.",
+          "The working file was replaced, but Zedbee could not confirm directory durability.",
+          "Do not retry automatically; inspect the file and filesystem durability before continuing.",
         ),
       );
+      return;
+    }
+    dependencies.signal?.throwIfAborted();
+    leaveUnchanged(
+      progress,
+      group.file,
+      issue(
+        "write",
+        group.file,
+        ids,
+        "Zedbee could not safely write the working file.",
+        "Inspect the file and build a fresh fix plan.",
+      ),
+    );
+  }
+}
+
+async function applyGroup(
+  context: ApplyContext,
+  group: FileCandidates,
+): Promise<void> {
+  const { dependencies, progress } = context;
+  dependencies.signal?.throwIfAborted();
+  const ids = checkIds(group.candidates);
+  const observed = await observeGroup(context, group, ids);
+  if (observed === undefined) return;
+  const composed = composeGroup(progress, group, ids, observed.working);
+  if (composed === undefined) return;
+  let next = composed.next;
+  const formatCandidate = group.candidates.find(
+    (candidate): candidate is FormatFileFixCandidate =>
+      candidate.kind === "format-file",
+  );
+  if (formatCandidate !== undefined) {
+    try {
+      next = await formatGroup(context, group, formatCandidate, next);
+    } catch (error) {
+      recordFormatFailure(context, group, ids, error);
+      return;
     }
   }
+  dependencies.signal?.throwIfAborted();
+  if (next === observed.working) {
+    leaveUnchanged(progress, group.file);
+    return;
+  }
+  await writeGroup(
+    context,
+    group,
+    ids,
+    next,
+    observed,
+    composed.editCount + (formatCandidate === undefined ? 0 : 1),
+  );
+}
 
+async function applyWithinSession(
+  plan: PreparedFixPlan,
+  dependencies: ApplyFixPlanDependencies,
+  formatting: ProjectFixFormattingOwner,
+  progress: ApplyFixProgress,
+): Promise<FixResult> {
+  dependencies.signal?.throwIfAborted();
+  recordSkippedPlan(plan, progress);
+  const context: ApplyContext = {
+    plan,
+    dependencies,
+    formatting,
+    progress,
+    observe: dependencies.observeWorkingFile ?? observeWorkingFile,
+    write: (request) =>
+      dependencies.writeWorkingFile === undefined
+        ? writeWorkingFile(request)
+        : dependencies.writeWorkingFile(request),
+    format: dependencies.formatWorkingSource ?? formatWorkingSource,
+  };
+  for (const group of groupCandidates(plan.candidates)) {
+    await applyGroup(context, group);
+  }
   dependencies.signal?.throwIfAborted();
   return completedFixResult(progress);
 }
