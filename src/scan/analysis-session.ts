@@ -80,6 +80,7 @@ import type { ActiveScanPhase } from "./analysis-failure.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 import { unsupportedEntryFailures } from "./unsupported-inputs.js";
 import { announceScanPhase } from "./progress.js";
+import pLimit from "p-limit";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
@@ -545,13 +546,17 @@ async function addSplitLineRanges(
           options.signal,
         );
   if (wholeFilePaths.length === 0) return ranged;
+  const limit = pLimit(8);
+  const counts = await joinSnapshotReaders(
+    wholeFilePaths.map((path) =>
+      limit(() =>
+        countSnapshotFileLines(snapshots.targetDir, path, options.signal),
+      ),
+    ),
+  );
   const lineCounts = new Map<string, number>();
-  for (const path of wholeFilePaths) {
-    const count = await countSnapshotFileLines(
-      snapshots.targetDir,
-      path,
-      options.signal,
-    );
+  for (const [index, path] of wholeFilePaths.entries()) {
+    const count = counts[index];
     if (count !== undefined) lineCounts.set(path, count);
   }
   return addWholeFileLineRanges(ranged, lineCounts);
