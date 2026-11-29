@@ -5,6 +5,7 @@ import ts from "typescript";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
 import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { isRecord } from "../../core/is-record.js";
 import type {
   JscpdClone,
   JscpdFileFragment,
@@ -17,10 +18,10 @@ import type {
 const SHA256_HEX = /^[a-f0-9]{64}$/u;
 
 function object(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError(`Expected ${field} to be an object`);
   }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 function positiveInteger(value: unknown, field: string): number {
@@ -65,52 +66,68 @@ function normalizedTokenHash(fragment: string): string {
   return createHash("sha256").update(tokens.join(","), "utf8").digest("hex");
 }
 
-function reportedPath(
-  name: unknown,
+function portableRelative(from: string, to: string): string {
+  return relative(from, to).split(sep).join("/");
+}
+
+/** The source file that is the same inode as `name`, if any. */
+function sameInodeSource(
+  name: string,
   snapshotRoot: string,
+  sourceFiles: readonly string[],
+): string | undefined {
+  try {
+    const reportedMetadata = statSync(name);
+    const reportedBasename = basename(name).toLowerCase();
+    for (const sourceFile of sourceFiles) {
+      if (posix.basename(sourceFile).toLowerCase() !== reportedBasename) {
+        continue;
+      }
+      const sourceMetadata = statSync(resolve(snapshotRoot, sourceFile));
+      if (
+        reportedMetadata.ino !== 0 &&
+        reportedMetadata.dev === sourceMetadata.dev &&
+        reportedMetadata.ino === sourceMetadata.ino
+      ) {
+        return sourceFile;
+      }
+    }
+  } catch {
+    // Invalid or missing paths still fail with the original boundary error.
+  }
+  return undefined;
+}
+
+function absoluteReportedPath(
+  name: string,
+  snapshotRoot: string,
+  sourceFiles: readonly string[],
+): string {
+  try {
+    return normalizeRepositoryRelativePath(
+      portableRelative(snapshotRoot, name),
+    );
+  } catch (directError) {
+    try {
+      return normalizeRepositoryRelativePath(
+        portableRelative(realpathSync(snapshotRoot), realpathSync(name)),
+      );
+    } catch {
+      const sourceFile = sameInodeSource(name, snapshotRoot, sourceFiles);
+      if (sourceFile !== undefined) return sourceFile;
+      throw directError;
+    }
+  }
+}
+
+function workspaceReportedPath(
+  name: string,
   workspaceRoot: string,
   sourceFiles: readonly string[],
 ): string {
-  if (typeof name !== "string" || name.length === 0) {
-    throw new TypeError("Expected a jscpd fragment path");
-  }
-  const portable = name.replaceAll("\\", "/");
-  if (isAbsolute(name)) {
-    const direct = relative(snapshotRoot, name).split(sep).join("/");
-    try {
-      return normalizeRepositoryRelativePath(direct);
-    } catch (directError) {
-      try {
-        return normalizeRepositoryRelativePath(
-          relative(realpathSync(snapshotRoot), realpathSync(name))
-            .split(sep)
-            .join("/"),
-        );
-      } catch {
-        try {
-          const reportedMetadata = statSync(name);
-          const reportedBasename = basename(name).toLowerCase();
-          for (const sourceFile of sourceFiles) {
-            if (posix.basename(sourceFile).toLowerCase() !== reportedBasename) {
-              continue;
-            }
-            const sourceMetadata = statSync(resolve(snapshotRoot, sourceFile));
-            if (
-              reportedMetadata.ino !== 0 &&
-              reportedMetadata.dev === sourceMetadata.dev &&
-              reportedMetadata.ino === sourceMetadata.ino
-            ) {
-              return sourceFile;
-            }
-          }
-        } catch {
-          // Invalid or missing paths still fail with the original boundary error.
-        }
-        throw directError;
-      }
-    }
-  }
-  const workspaceRelative = normalizeRepositoryRelativePath(portable);
+  const workspaceRelative = normalizeRepositoryRelativePath(
+    name.replaceAll("\\", "/"),
+  );
   const direct = normalizeRepositoryRelativePath(
     workspaceRoot === "."
       ? workspaceRelative
@@ -122,6 +139,20 @@ function reportedPath(
       file === workspaceRelative || file.endsWith(`/${workspaceRelative}`),
   );
   return matches.length === 1 ? matches[0]! : direct;
+}
+
+function reportedPath(
+  name: unknown,
+  snapshotRoot: string,
+  workspaceRoot: string,
+  sourceFiles: readonly string[],
+): string {
+  if (typeof name !== "string" || name.length === 0) {
+    throw new TypeError("Expected a jscpd fragment path");
+  }
+  return isAbsolute(name)
+    ? absoluteReportedPath(name, snapshotRoot, sourceFiles)
+    : workspaceReportedPath(name, workspaceRoot, sourceFiles);
 }
 
 export function normalizeCloneFragment(
