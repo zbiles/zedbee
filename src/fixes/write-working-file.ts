@@ -69,7 +69,8 @@ function duplicateTarget(): Error {
   return new Error("Zedbee refused a duplicate in-flight working-file target.");
 }
 
-function digest(source: Buffer): string {
+/** The sha256 that working-file previews record and writes re-check. */
+export function workingFileDigest(source: Buffer): string {
   return createHash("sha256").update(source).digest("hex");
 }
 
@@ -320,7 +321,7 @@ async function verifyTargetUnchanged(
   if (current.mode !== target.mode) throw changedFile();
   if (
     request.expectedSha256 !== undefined &&
-    digest(await readWorkingBytes(current, request.file)) !==
+    workingFileDigest(await readWorkingBytes(current, request.file)) !==
       request.expectedSha256
   ) {
     throw changedFile();
