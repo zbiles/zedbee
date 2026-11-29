@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, type BigIntStats } from "node:fs";
 import { lstat, open, rename, unlink, type FileHandle } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, resolve } from "node:path";
 import {
   openWithoutFollowing,
   readBoundedBytes,
 } from "../inspection/read-json.js";
+import { isContainedPath } from "../inspection/paths.js";
 import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
 
 export interface WorkingFileIdentity {
@@ -83,36 +84,34 @@ function sameIdentity(
   return left.device === right.device && left.inode === right.inode;
 }
 
-function contained(root: string, candidate: string): boolean {
-  const fromRoot = relative(root, candidate);
-  return (
-    fromRoot !== ".." &&
-    !fromRoot.startsWith(`..${sep}`) &&
-    !isAbsolute(fromRoot)
-  );
+async function directoryState(path: string): Promise<DirectoryState> {
+  let state;
+  try {
+    state = await lstat(path, { bigint: true });
+  } catch {
+    throw unsafePath();
+  }
+  if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
+  return { path, identity: identity(state) };
 }
 
 async function validateAncestors(
   ancestors: readonly DirectoryState[],
 ): Promise<void> {
   for (const ancestor of ancestors) {
-    let state;
-    try {
-      state = await lstat(ancestor.path, { bigint: true });
-    } catch {
-      throw unsafePath();
-    }
-    if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-    if (!sameIdentity(identity(state), ancestor.identity)) throw changedFile();
+    const state = await directoryState(ancestor.path);
+    if (!sameIdentity(state.identity, ancestor.identity)) throw changedFile();
   }
 }
 
-async function validateTarget(
+function normalizedTarget(
   repositoryRoot: string,
   file: string,
-  expectedIdentity: WorkingFileIdentity | undefined,
-  expectedAncestors: readonly DirectoryState[] | undefined,
-): Promise<TargetState> {
+): {
+  readonly root: string;
+  readonly normalized: string;
+  readonly target: string;
+} {
   let normalized: string;
   try {
     normalized = normalizeRepositoryRelativePath(file);
@@ -121,39 +120,38 @@ async function validateTarget(
   }
   const root = resolve(repositoryRoot);
   const target = resolve(root, normalized);
-  if (!contained(root, target)) throw unsafePath();
+  if (!isContainedPath(root, target)) throw unsafePath();
+  return { root, normalized, target };
+}
 
+function ancestorPaths(root: string, normalized: string): string[] {
   const paths = [root];
   let current = root;
   for (const ancestor of normalized.split("/").slice(0, -1)) {
     current = resolve(current, ancestor);
     paths.push(current);
   }
-  const ancestors: DirectoryState[] = [];
-  for (const path of paths) {
-    let state;
-    try {
-      state = await lstat(path, { bigint: true });
-    } catch {
-      throw unsafePath();
-    }
-    if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-    ancestors.push({ path, identity: identity(state) });
-  }
-  if (expectedAncestors !== undefined) {
-    if (expectedAncestors.length !== ancestors.length) throw changedFile();
-    for (const [index, ancestor] of ancestors.entries()) {
-      const expected = expectedAncestors[index];
-      if (
-        expected === undefined ||
-        expected.path !== ancestor.path ||
-        !sameIdentity(expected.identity, ancestor.identity)
-      ) {
-        throw changedFile();
-      }
-    }
-  }
+  return paths;
+}
 
+function requireSameAncestors(
+  expected: readonly DirectoryState[],
+  actual: readonly DirectoryState[],
+): void {
+  if (expected.length !== actual.length) throw changedFile();
+  for (const [index, ancestor] of actual.entries()) {
+    const expectedAncestor = expected[index];
+    if (
+      expectedAncestor === undefined ||
+      expectedAncestor.path !== ancestor.path ||
+      !sameIdentity(expectedAncestor.identity, ancestor.identity)
+    ) {
+      throw changedFile();
+    }
+  }
+}
+
+async function regularFileState(target: string): Promise<BigIntStats> {
   let state;
   try {
     state = await lstat(target, { bigint: true });
@@ -161,6 +159,24 @@ async function validateTarget(
     throw unsafePath();
   }
   if (state.isSymbolicLink() || !state.isFile()) throw unsafePath();
+  return state;
+}
+
+async function validateTarget(
+  repositoryRoot: string,
+  file: string,
+  expectedIdentity: WorkingFileIdentity | undefined,
+  expectedAncestors: readonly DirectoryState[] | undefined,
+): Promise<TargetState> {
+  const { root, normalized, target } = normalizedTarget(repositoryRoot, file);
+  const ancestors: DirectoryState[] = [];
+  for (const path of ancestorPaths(root, normalized)) {
+    ancestors.push(await directoryState(path));
+  }
+  if (expectedAncestors !== undefined) {
+    requireSameAncestors(expectedAncestors, ancestors);
+  }
+  const state = await regularFileState(target);
   const targetIdentity = identity(state);
   if (
     expectedIdentity !== undefined &&
