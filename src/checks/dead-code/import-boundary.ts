@@ -7,6 +7,7 @@ import { pinnedKnipModuleUrl } from "./managed-knip.js";
 import type { CommentImports } from "../typescript/aliases.js";
 import { lstat } from "node:fs/promises";
 import { isBuiltin } from "node:module";
+import { isRecord } from "../../core/is-record.js";
 import { dirname, join, posix } from "node:path";
 import { readJsonData } from "../../inspection/read-json.js";
 import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
@@ -55,10 +56,6 @@ async function validatePackage(
     if (parent === directory) return;
     directory = parent;
   }
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
 interface Mapping {
@@ -134,6 +131,27 @@ function validateTargetPath(target: string): void {
     unsafeImport();
 }
 
+function substituteCapture(
+  key: string,
+  target: string,
+  capture: string,
+): string {
+  return key.endsWith("/") && target.endsWith("/") && !target.includes("*")
+    ? target + capture
+    : target.replaceAll("*", () => capture);
+}
+
+/** Values of a conditions object whose condition is active, in key order. */
+function conditionValues(
+  value: unknown,
+  conditions: ReadonlySet<string>,
+): readonly unknown[] {
+  if (!isRecord(value)) return [];
+  return Object.entries(value)
+    .filter(([condition]) => conditions.has(condition))
+    .map(([, item]) => item);
+}
+
 interface Selection {
   readonly path: string;
   readonly imports?: Record<string, unknown>;
@@ -182,11 +200,11 @@ export async function createKnipImportValidator(
           const path = posix.join(directory, "package.json");
           if (registry.resolve(path) !== undefined) {
             const manifest = await readJsonData(registry, path);
-            if (!record(manifest))
+            if (!isRecord(manifest))
               throw new TypeError("Invalid package manifest");
             return {
               path,
-              ...(record(manifest.imports)
+              ...(isRecord(manifest.imports)
                 ? { imports: manifest.imports }
                 : {}),
             };
@@ -228,7 +246,7 @@ export async function createKnipImportValidator(
     // Pinned Oxc uses main for local directory resolution. Follow it only through
     // inventoried paths; ../ is valid here when it remains inside the snapshot.
     if (
-      record(manifest) &&
+      isRecord(manifest) &&
       typeof manifest.main === "string" &&
       manifest.main
     ) {
@@ -272,6 +290,21 @@ export async function createKnipImportValidator(
     const mapping = selectMapping(scope.imports, specifier);
     if (!mapping) return;
 
+    const visitTarget = async (value: string): Promise<string | undefined> => {
+      let target = targetPath(value);
+      if (mapping.capture !== undefined)
+        target = substituteCapture(mapping.key, target, mapping.capture);
+      validateTargetPath(target);
+      if (target.startsWith("./")) {
+        const localPath = posix.join(posix.dirname(scope.path), target);
+        await validateLocalTarget(localPath);
+        return localPath;
+      }
+      // An alias target is resolved as a package, even when named "fs" or "#x".
+      // It is NOT a new source import to which builtin/# exclusions apply.
+      await validatePackage(registry.snapshotRoot, scope.path, target, missing);
+      return undefined; // Every install is absent: Oxc can try an array fallback.
+    };
     const visit = async (
       value: unknown,
       conditions: ReadonlySet<string>,
@@ -279,43 +312,13 @@ export async function createKnipImportValidator(
     ): Promise<string | undefined> => {
       if (depth > MAX_TARGET_DEPTH)
         throw new TypeError("Package import aliases are too deeply nested");
-      if (typeof value === "string") {
-        let target = targetPath(value);
-        if (mapping.capture !== undefined) {
-          target =
-            mapping.key.endsWith("/") &&
-            target.endsWith("/") &&
-            !target.includes("*")
-              ? target + mapping.capture
-              : target.replaceAll("*", () => mapping.capture!);
-        }
-        validateTargetPath(target);
-        if (target.startsWith("./")) {
-          const localPath = posix.join(posix.dirname(scope.path), target);
-          await validateLocalTarget(localPath);
-          return localPath;
-        }
-        // An alias target is resolved as a package, even when named "fs" or "#x".
-        // It is NOT a new source import to which builtin/# exclusions apply.
-        await validatePackage(
-          registry.snapshotRoot,
-          scope.path,
-          target,
-          missing,
-        );
-        return undefined; // Every install is absent: Oxc can try an array fallback.
-      }
-      if (Array.isArray(value)) {
-        for (const item of value) {
-          const target = await visit(item, conditions, depth + 1);
-          if (target !== undefined) return target;
-        }
-      } else if (record(value)) {
-        for (const [condition, item] of Object.entries(value)) {
-          if (!conditions.has(condition)) continue;
-          const target = await visit(item, conditions, depth + 1);
-          if (target !== undefined) return target;
-        }
+      if (typeof value === "string") return visitTarget(value);
+      const items: readonly unknown[] = Array.isArray(value)
+        ? value
+        : conditionValues(value, conditions);
+      for (const item of items) {
+        const target = await visit(item, conditions, depth + 1);
+        if (target !== undefined) return target;
       }
       return undefined;
     };
