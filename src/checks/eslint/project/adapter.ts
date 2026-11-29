@@ -4,7 +4,7 @@ import { resolveConfig } from "../../../config/profiles.js";
 import { resolveWorkspaceLintPolicy } from "../../../config/target-policy.js";
 import { normalizeRepositoryRelativePath } from "../../../attribution/fingerprint.js";
 import { relative } from "node:path";
-import { access, readFile } from "node:fs/promises";
+import { access } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { realpath } from "node:fs/promises";
 import type { CheckObservationSet, CheckRunContext } from "../../adapter.js";
@@ -18,11 +18,13 @@ import {
 } from "./trust.js";
 import { ProjectEslintFailureError } from "./types.js";
 import { ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
+import { readBoundedJsonObject } from "./installation.js";
 import type { Observation } from "../../../core/types.js";
 import { renamedPaths } from "../../../attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
 import {
   canonicalizeSnapshotRoot,
+  isContainedPath,
   readContainedFile,
 } from "../../../inspection/read-json.js";
 import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
@@ -121,6 +123,10 @@ export async function pairingSources(
   return { baseline, target };
 }
 
+function declaresEslintConfig(manifest: Record<string, unknown>): boolean {
+  return Object.hasOwn(manifest, "eslintConfig");
+}
+
 async function hasConfiguration(
   root: string,
   project: string,
@@ -136,19 +142,16 @@ async function hasConfiguration(
       ),
     );
     if (present.includes(true)) return true;
-    const manifest = await readFile(
+    const manifest = await readBoundedJsonObject(
       join(directory, "package.json"),
-      "utf8",
-    ).catch(() => "");
-    try {
-      if (Object.hasOwn(JSON.parse(manifest), "eslintConfig")) return true;
-    } catch {
-      /* Not configuration presence. */
-    }
-    if (directory === root || dirname(directory) === directory) return false;
-    directory = dirname(directory);
+    ).catch(() => undefined);
+    if (manifest !== undefined && declaresEslintConfig(manifest)) return true;
+    const parent = dirname(directory);
+    if (!isContainedPath(root, parent)) return false;
+    directory = parent;
   }
 }
+
 export async function collectProjectEslint(
   context: CheckRunContext,
 ): Promise<CheckObservationSet> {

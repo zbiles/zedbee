@@ -14,7 +14,7 @@ import {
   type ProjectEslintInstallation,
 } from "./types.js";
 
-async function json(
+export async function readBoundedJsonObject(
   path: string,
   maxBytes = 1024 * 1024,
 ): Promise<Record<string, unknown>> {
@@ -62,7 +62,9 @@ async function installed(
     try {
       const packageRoot = await realpath(candidate);
       return {
-        manifest: await json(join(packageRoot, "package.json")),
+        manifest: await readBoundedJsonObject(
+          join(packageRoot, "package.json"),
+        ),
         packageRoot,
         link: relative(root, candidate).split(sep).join("/"),
       };
@@ -78,7 +80,7 @@ async function installed(
 async function inspectInstallation(checkoutRoot: string, snapshotRoot: string) {
   const root = await realpath(checkoutRoot),
     snapshot = await realpath(snapshotRoot);
-  const lock = await json(
+  const lock = await readBoundedJsonObject(
     join(snapshot, "package-lock.json"),
     16 * 1024 * 1024,
   );
