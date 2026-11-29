@@ -81,6 +81,59 @@ function affinity(request: AnalyzerRequest): string {
     ? "syntax"
     : request.checkId;
 }
+/** Prefer the job's own session, then the same affinity, then any free slot. */
+function idleSlotFor(
+  idle: readonly SupervisedWorkerSlot[],
+  job: Job,
+  entry: string,
+): SupervisedWorkerSlot | undefined {
+  const wanted = affinity(job.request);
+  const free = idle.filter((slot) => slot.entry === entry);
+  return (
+    free.find(
+      (slot) => slot.session === job.session && slot.affinity === wanted,
+    ) ??
+    free.find((slot) => slot.session === job.session) ??
+    free.find(
+      (slot) => slot.session === undefined && slot.affinity === wanted,
+    ) ??
+    free.find((slot) => slot.session === undefined)
+  );
+}
+async function evictIdleSlot(
+  victim: SupervisedWorkerSlot,
+  entry: string,
+): Promise<void> {
+  if (victim.entry !== entry) {
+    victim.stop();
+    await victim.closed;
+    return;
+  }
+  try {
+    await victim.release();
+  } catch {
+    /* The released session records reset failure; this queued job has not started. */
+  }
+}
+async function dispatchToSlot(
+  slot: SupervisedWorkerSlot,
+  job: Job,
+): Promise<void> {
+  slot.job = job;
+  slot.affinity = affinity(job.request);
+  const binding = slot.session === undefined;
+  slot.session = job.session;
+  await slot.dispatch({
+    version: 1,
+    type: "job",
+    sessionId: job.sessionId,
+    jobId: job.jobId,
+    request: job.request,
+    ...(binding && job.session.transport
+      ? { capture: job.session.transport }
+      : {}),
+  });
+}
 class Session implements AnalyzerExecutionSession {
   readonly executionMode = "local" as const;
   get workerCount(): 1 | 2 | 4 {
@@ -263,90 +316,8 @@ class LocalExecutor implements AnalyzerExecutor {
     this.pumping = true;
     void (async () => {
       try {
-        while (!this.closed) {
-          const networkBusy = [...this.slots].some(
-            (slot) =>
-              slot.job &&
-              executionClassFor(slot.job.request.checkId) === "network",
-          );
-          const index = this.queue.findIndex(
-            (job) =>
-              !networkBusy ||
-              executionClassFor(job.request.checkId) !== "network",
-          );
-          if (index < 0) break;
-          const job = this.queue[index]!;
-          const entry = job.options.workerEntry ?? defaultWorkerEntry;
-          const idle = [...this.slots].filter(
-            (slot) => !slot.job && !slot.releasing && !slot.stopping,
-          );
-          let slot =
-            idle.find(
-              (slot) =>
-                slot.entry === entry &&
-                slot.session === job.session &&
-                slot.affinity === affinity(job.request),
-            ) ??
-            idle.find(
-              (slot) => slot.entry === entry && slot.session === job.session,
-            ) ??
-            idle.find(
-              (slot) =>
-                slot.entry === entry &&
-                slot.session === undefined &&
-                slot.affinity === affinity(job.request),
-            ) ??
-            idle.find(
-              (slot) => slot.entry === entry && slot.session === undefined,
-            );
-          if (!slot && this.slots.size < this.concurrency)
-            slot = this.newSlot(entry);
-          if (!slot) {
-            const victim = idle[0];
-            if (!victim) break;
-            if (victim.entry !== entry) {
-              victim.stop();
-              await victim.closed;
-            } else {
-              try {
-                await victim.release();
-              } catch {
-                /* The released session records reset failure; this queued job has not started. */
-              }
-            }
-            continue;
-          }
-          this.queue.splice(index, 1);
-          if (job.options.signal?.aborted || job.session.closed) {
-            this.settle(job, {
-              error: jobFailure(job.request, "cancellation"),
-            });
-            continue;
-          }
-          reportJobTiming(job.options, "queue", job.queuedAt);
-          // Observers may synchronously abort or close their owning session.
-          if (job.options.signal?.aborted || job.session.closed) {
-            this.settle(job, {
-              error: jobFailure(job.request, "cancellation"),
-            });
-            continue;
-          }
-          slot.job = job;
-          slot.affinity = affinity(job.request);
-          const binding = slot.session === undefined;
-          slot.session = job.session;
-          const envelope = {
-            version: 1,
-            type: "job",
-            sessionId: job.sessionId,
-            jobId: job.jobId,
-            request: job.request,
-            ...(binding && job.session.transport
-              ? { capture: job.session.transport }
-              : {}),
-          };
-          await slot.dispatch(envelope);
-        }
+        let more = true;
+        while (more && !this.closed) more = await this.pumpOnce();
       } finally {
         this.pumping = false;
       }
@@ -359,6 +330,46 @@ class LocalExecutor implements AnalyzerExecutor {
               : new Error("Analyzer scheduling failed."),
         });
     });
+  }
+  /** One scheduling step; false when nothing more can be scheduled now. */
+  async pumpOnce(): Promise<boolean> {
+    const networkBusy = [...this.slots].some(
+      (slot) =>
+        slot.job && executionClassFor(slot.job.request.checkId) === "network",
+    );
+    const index = this.queue.findIndex(
+      (job) =>
+        !networkBusy || executionClassFor(job.request.checkId) !== "network",
+    );
+    if (index < 0) return false;
+    const job = this.queue[index]!;
+    const entry = job.options.workerEntry ?? defaultWorkerEntry;
+    const idle = [...this.slots].filter(
+      (slot) => !slot.job && !slot.releasing && !slot.stopping,
+    );
+    let slot = idleSlotFor(idle, job, entry);
+    if (!slot && this.slots.size < this.concurrency) slot = this.newSlot(entry);
+    if (!slot) {
+      const victim = idle[0];
+      if (!victim) return false;
+      await evictIdleSlot(victim, entry);
+      return true;
+    }
+    this.queue.splice(index, 1);
+    if (this.cancelledBeforeDispatch(job)) return true;
+    reportJobTiming(job.options, "queue", job.queuedAt);
+    // Observers may synchronously abort or close their owning session.
+    if (this.cancelledBeforeDispatch(job)) return true;
+    await dispatchToSlot(slot, job);
+    return true;
+  }
+  /** Settle a dequeued job whose signal aborted or whose session closed. */
+  cancelledBeforeDispatch(job: Job): boolean {
+    if (!job.options.signal?.aborted && !job.session.closed) return false;
+    this.settle(job, {
+      error: jobFailure(job.request, "cancellation"),
+    });
+    return true;
   }
   newSlot(entry: string): SupervisedWorkerSlot {
     const slot = new SupervisedWorkerSlot(
