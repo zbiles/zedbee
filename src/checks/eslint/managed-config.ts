@@ -65,6 +65,10 @@ export interface FileRuleGroup {
 
 const frozenRuleValueFingerprints = new WeakMap<object, string>();
 
+// Deep-frozen rule maps built by groupFilesByRules, keyed to the check that
+// validated them. managedConfig reuses them instead of validating again.
+const validatedRuleGroups = new WeakMap<object, RuleCheckId>();
+
 function stableRuleValue(value: unknown): string {
   const frozen =
     typeof value === "object" && value !== null && Object.isFrozen(value);
@@ -122,6 +126,7 @@ export function groupFilesByRules(
           ),
         ),
       );
+      validatedRuleGroups.set(rules, checkId);
       // Resolved rule maps are frozen. A caller-supplied mutable policy must
       // still be validated on every visit.
       if (Object.isFrozen(policy.rules))
@@ -210,6 +215,122 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
   }
 }
 
+function lintPresetLanguageOptions(
+  presetConfig: Linter.Config,
+  typedProject: ManagedConfigOptions["typedProject"],
+): NonNullable<Linter.Config["languageOptions"]> {
+  const languageOptions = {
+    ...presetConfig.languageOptions,
+    parser: reuseTypescriptParser,
+  };
+  if (typedProject === undefined) return languageOptions;
+  const parserOptions = presetConfig.languageOptions?.parserOptions;
+  return {
+    ...languageOptions,
+    parserOptions: {
+      ...(typeof parserOptions === "object" && parserOptions !== null
+        ? parserOptions
+        : {}),
+      programs: [...typedProject.programs],
+    },
+  };
+}
+
+function lintPresetConfigs(options: ManagedConfigOptions): Linter.Config[] {
+  const presets =
+    options.typedProject !== undefined
+      ? tseslint.configs.recommendedTypeChecked
+      : options.typeInformation === "basic"
+        ? tseslint.configs.recommended
+        : [];
+  return presets.map((entry) => {
+    const presetConfig = entry as Linter.Config;
+    return {
+      ...presetConfig,
+      files: TYPESCRIPT_FILES,
+      languageOptions: lintPresetLanguageOptions(
+        presetConfig,
+        options.typedProject,
+      ),
+      ...(presetConfig.rules === undefined
+        ? {}
+        : { rules: { ...presetConfig.rules } }),
+      ...(presetConfig.plugins === undefined
+        ? {}
+        : {
+            plugins: {
+              ...presetConfig.plugins,
+              "@typescript-eslint": managedTypescriptPlugin,
+            },
+          }),
+    };
+  });
+}
+
+/** Basic lint has no type information, so type-aware rules are dropped. */
+function basicLintRules(
+  rules: Readonly<Record<string, EslintRuleConfiguration>>,
+): Readonly<Record<string, EslintRuleConfiguration>> {
+  const plugin = tseslint.plugin as unknown as {
+    rules?: Record<string, unknown>;
+  };
+  return Object.freeze(
+    Object.fromEntries(
+      Object.entries(rules).filter(([ruleId]) => {
+        if (!ruleId.startsWith("@typescript-eslint/")) return true;
+        const name = ruleId.slice("@typescript-eslint/".length);
+        const rule = plugin.rules?.[name] as
+          { meta?: { docs?: { requiresTypeChecking?: boolean } } } | undefined;
+        return rule?.meta?.docs?.requiresTypeChecking !== true;
+      }),
+    ),
+  );
+}
+
+function ruleOverrideConfig(
+  options: ManagedConfigOptions,
+): Linter.Config | undefined {
+  if (options.ruleOverrides === undefined) return undefined;
+  const checkId = ruleCheckId(options.mode);
+  if (checkId === undefined) {
+    throw new TypeError("Managed complexity does not accept rule overrides.");
+  }
+  let rules =
+    validatedRuleGroups.get(options.ruleOverrides) === checkId
+      ? options.ruleOverrides
+      : validateManagedRuleConfiguration(checkId, options.ruleOverrides);
+  if (options.mode === "lint" && options.typeInformation === "basic")
+    rules = basicLintRules(rules);
+  if (Object.keys(rules).length === 0) return undefined;
+  return {
+    files: SOURCE_FILES,
+    rules: rules as Linter.RulesRecord,
+  };
+}
+
+const RESETTABLE_REACT_HOOKS_RULES = [
+  "react-hooks/rules-of-hooks",
+  "react-hooks/exhaustive-deps",
+];
+
+function enablesUnresettableHooksRule(
+  config: readonly Linter.Config[],
+): boolean {
+  const effective = Object.assign(
+    {},
+    ...config.map((entry) => entry.rules ?? {}),
+  ) as Linter.RulesRecord;
+  return Object.entries(effective).some(([name, setting]) => {
+    if (
+      !name.startsWith("react-hooks/") ||
+      RESETTABLE_REACT_HOOKS_RULES.includes(name)
+    )
+      return false;
+    const severity = Array.isArray(setting) ? setting[0] : setting;
+    return severity !== "off" && severity !== 0;
+  });
+}
+
 export function managedConfig(
   options: ManagedConfigOptions,
 ): readonly Linter.Config[] {
@@ -239,102 +360,16 @@ export function managedConfig(
       files: JAVASCRIPT_FILES,
       rules: { ...js.configs.recommended.rules },
     });
-    const presets =
-      options.typedProject !== undefined
-        ? tseslint.configs.recommendedTypeChecked
-        : options.typeInformation === "basic"
-          ? tseslint.configs.recommended
-          : [];
-    for (const preset of presets) {
-      const presetConfig = preset as Linter.Config;
-      const parserOptions = presetConfig.languageOptions?.parserOptions;
-      config.push({
-        ...presetConfig,
-        files: TYPESCRIPT_FILES,
-        languageOptions: {
-          ...presetConfig.languageOptions,
-          parser: reuseTypescriptParser,
-          ...(options.typedProject === undefined
-            ? {}
-            : {
-                parserOptions: {
-                  ...(typeof parserOptions === "object" &&
-                  parserOptions !== null
-                    ? parserOptions
-                    : {}),
-                  programs: [...options.typedProject.programs],
-                },
-              }),
-        },
-        ...(presetConfig.rules === undefined
-          ? {}
-          : { rules: { ...presetConfig.rules } }),
-        ...(presetConfig.plugins === undefined
-          ? {}
-          : {
-              plugins: {
-                ...presetConfig.plugins,
-                "@typescript-eslint": managedTypescriptPlugin,
-              },
-            }),
-      });
-    }
+    config.push(...lintPresetConfigs(options));
   }
   const plugins = modePlugins(options);
   if (plugins !== undefined) config.push(plugins);
-  if (options.ruleOverrides !== undefined) {
-    const checkId = ruleCheckId(options.mode);
-    if (checkId === undefined) {
-      throw new TypeError("Managed complexity does not accept rule overrides.");
-    }
-    let rules = validateManagedRuleConfiguration(
-      checkId,
-      options.ruleOverrides,
-    );
-    if (options.mode === "lint" && options.typeInformation === "basic") {
-      rules = Object.freeze(
-        Object.fromEntries(
-          Object.entries(rules).filter(([ruleId]) => {
-            if (!ruleId.startsWith("@typescript-eslint/")) return true;
-            const name = ruleId.slice("@typescript-eslint/".length);
-            const plugin = tseslint.plugin as unknown as {
-              rules?: Record<string, unknown>;
-            };
-            const rule = plugin.rules?.[name] as
-              | { meta?: { docs?: { requiresTypeChecking?: boolean } } }
-              | undefined;
-            return rule?.meta?.docs?.requiresTypeChecking !== true;
-          }),
-        ),
-      );
-    }
-    if (Object.keys(rules).length > 0) {
-      config.push({
-        files: SOURCE_FILES,
-        rules: rules as Linter.RulesRecord,
-      });
-    }
-  }
-  if (options.mode === "react-correctness") {
-    const effective = Object.assign(
-      {},
-      ...config.map((entry) => entry.rules ?? {}),
-    ) as Linter.RulesRecord;
-    if (
-      Object.entries(effective).some(([name, setting]) => {
-        if (
-          !name.startsWith("react-hooks/") ||
-          [
-            "react-hooks/rules-of-hooks",
-            "react-hooks/exhaustive-deps",
-          ].includes(name)
-        )
-          return false;
-        const severity = Array.isArray(setting) ? setting[0] : setting;
-        return severity !== "off" && severity !== 0;
-      })
-    )
-      markUnresettableAnalyzerState();
-  }
+  const overrides = ruleOverrideConfig(options);
+  if (overrides !== undefined) config.push(overrides);
+  if (
+    options.mode === "react-correctness" &&
+    enablesUnresettableHooksRule(config)
+  )
+    markUnresettableAnalyzerState();
   return config;
 }
