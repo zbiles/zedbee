@@ -2,7 +2,10 @@ import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { isAbsolute, resolve } from "node:path";
-import { isContainedPath } from "../../inspection/paths.js";
+import {
+  hasEmptyOrDotSegment,
+  isContainedPath,
+} from "../../inspection/paths.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
 import { ManagedEslintFailure } from "./failure.js";
 import { analysisKey, analysisStore } from "../analysis-reuse.js";
@@ -39,9 +42,7 @@ async function assertInspectorPath(
     path.includes("\\") ||
     isAbsolute(path) ||
     windowsDrivePath.test(path) ||
-    segments.some(
-      (segment) => segment === "" || segment === "." || segment === "..",
-    ) ||
+    hasEmptyOrDotSegment(path) ||
     !isContainedPath(cwd, target) ||
     !MANAGED_SOURCE_PATH.test(path)
   ) {
@@ -72,6 +73,26 @@ async function assertInspectorPath(
   }
 }
 
+const INSPECTOR_PATH_BATCH = 16;
+
+/** Checks paths in parallel batches; the earliest bad path decides the error. */
+async function assertInspectorPaths(
+  cwd: string,
+  paths: readonly string[],
+): Promise<void> {
+  let rootPromise: Promise<string> | undefined;
+  const canonicalRoot = (): Promise<string> => (rootPromise ??= realpath(cwd));
+  for (let start = 0; start < paths.length; start += INSPECTOR_PATH_BATCH) {
+    const settled = await Promise.allSettled(
+      paths
+        .slice(start, start + INSPECTOR_PATH_BATCH)
+        .map((path) => assertInspectorPath(cwd, path, canonicalRoot)),
+    );
+    for (const result of settled)
+      if (result.status === "rejected") throw result.reason;
+  }
+}
+
 const rawComplexity = Symbol("common complexity traversal");
 
 class ManagedEslint extends ESLint {
@@ -94,11 +115,7 @@ class ManagedEslint extends ESLint {
     patterns: string | string[],
   ): Promise<ESLint.LintResult[]> {
     const paths = typeof patterns === "string" ? [patterns] : patterns;
-    let rootPromise: Promise<string> | undefined;
-    const canonicalRoot = (): Promise<string> =>
-      (rootPromise ??= realpath(this.#cwd));
-    for (const path of paths)
-      await assertInspectorPath(this.#cwd, path, canonicalRoot);
+    await assertInspectorPaths(this.#cwd, paths);
     const store = analysisStore<Promise<ESLint.LintResult[]>>(rawComplexity);
     if (store === undefined && !hasAnalysisSourceCapture())
       return super.lintFiles(patterns);
