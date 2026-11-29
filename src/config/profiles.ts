@@ -73,6 +73,13 @@ type MutableCheckPolicies = {
   -readonly [K in keyof ResolvedCheckPolicies]: ResolvedCheckPolicies[K];
 };
 
+/** Working copy in which every check key holds the broad union. */
+type MutableAllCheckPolicies = Record<CheckId, ResolvedCheckPolicy>;
+
+type MutableCheckPathOrigins = {
+  -readonly [K in keyof ResolvedCheckPolicies]: Record<string, SettingOrigin>;
+};
+
 function baseChecks(profile: ProfileId): MutableCheckPolicies {
   const enabled = PROFILE_ENABLED_CHECKS[profile];
   const common = (checkId: CheckId) => ({
@@ -206,9 +213,9 @@ function freezeDuplicationSettings(
 function resolvePolicy(
   checkId: CheckId,
   base: ResolvedCheckPolicy,
-  override: CheckPolicyInput | undefined,
+  patchInput: ResolvedCheckPolicyPatch | undefined,
 ): ResolvedCheckPolicy {
-  const patch = override === undefined ? {} : policyPatch(checkId, override);
+  const patch = patchInput ?? {};
   switch (checkId) {
     case "formatting": {
       const basePolicy = base as ResolvedCheckPolicies["formatting"];
@@ -311,14 +318,14 @@ function assertFormattingEngineConsistency(file: ConfigFile | undefined): void {
   }
 }
 
-function emptyOrigins(): Record<CheckId, Record<string, SettingOrigin>> {
+function emptyOrigins(): MutableCheckPathOrigins {
   return Object.fromEntries(
     CHECK_IDS.map((checkId) => [checkId, {}]),
-  ) as Record<CheckId, Record<string, SettingOrigin>>;
+  ) as MutableCheckPathOrigins;
 }
 
 function freezeOrigins(
-  origins: Record<CheckId, Record<string, SettingOrigin>>,
+  origins: MutableCheckPathOrigins,
 ): ResolvedConfigurationOrigins {
   return Object.freeze(
     Object.fromEntries(
@@ -331,7 +338,7 @@ function freezeOrigins(
 }
 
 function recordOrigin(
-  origins: Record<CheckId, Record<string, SettingOrigin>>,
+  origins: MutableCheckPathOrigins,
   checkId: CheckId,
   key: string,
   origin: SettingOrigin,
@@ -439,46 +446,91 @@ function resolvePathExclusions(
   });
 }
 
-export function resolveConfig(
-  file: ConfigFile | undefined,
-  configPath?: string,
-): ResolvedConfig {
-  assertFormattingEngineConsistency(file);
-  const profile = file?.profile ?? "recommended";
-  const checks = baseChecks(profile);
-  const mutableOrigins = emptyOrigins();
+function profileOrigins(
+  checks: ResolvedCheckPolicies,
+  profile: ProfileId,
+): MutableCheckPathOrigins {
+  const origins = emptyOrigins();
   const profileOrigin: SettingOrigin = Object.freeze({
     kind: "profile",
     profile,
   });
   for (const checkId of CHECK_IDS) {
     for (const key of policyOriginKeys(checkId, checks[checkId])) {
-      recordOrigin(mutableOrigins, checkId, key, profileOrigin);
+      recordOrigin(origins, checkId, key, profileOrigin);
     }
   }
+  return origins;
+}
 
-  const repositoryOrigin = originForRepository(configPath);
-  const mutableChecks = checks as unknown as Record<
-    CheckId,
-    ResolvedCheckPolicy
-  >;
+function applyRepositoryPolicies(
+  file: ConfigFile | undefined,
+  checks: MutableAllCheckPolicies,
+  origins: MutableCheckPathOrigins,
+  repositoryOrigin: SettingOrigin,
+): void {
   for (const checkId of CHECK_IDS) {
     const input =
       file?.checks === undefined
         ? undefined
         : policyInput(file.checks, checkId);
-    mutableChecks[checkId] = resolvePolicy(
-      checkId,
-      mutableChecks[checkId],
-      input,
-    );
-    recordPatchOrigins(
-      mutableOrigins,
-      checkId,
-      input === undefined ? undefined : policyPatch(checkId, input),
-      repositoryOrigin,
-    );
+    const patch = input === undefined ? undefined : policyPatch(checkId, input);
+    checks[checkId] = resolvePolicy(checkId, checks[checkId], patch);
+    recordPatchOrigins(origins, checkId, patch, repositoryOrigin);
   }
+}
+
+function resolveReporting(
+  file: ConfigFile | undefined,
+): ResolvedConfig["reporting"] {
+  const reporting = file?.reporting;
+  return Object.freeze({
+    diagnosticMessages: reporting?.diagnosticMessages ?? "contextual",
+    projectEslintMessages: reporting?.projectEslintMessages ?? "redacted",
+    sourceExcerpts: reporting?.sourceExcerpts ?? "interactive",
+    terminalFindingLimit: reporting?.terminalFindingLimit ?? 25,
+    temporaryReportMaxAge: reporting?.temporaryReportMaxAge ?? "24h",
+    agentGuidance: normalizeAgentGuidance(reporting?.agentGuidance),
+  });
+}
+
+function resolveResources(
+  file: ConfigFile | undefined,
+): ResolvedConfig["resources"] {
+  const git = file?.resources?.git;
+  return Object.freeze({
+    ...(git?.softTimeout === undefined
+      ? {}
+      : { gitSoftTimeout: git.softTimeout }),
+    ...(git?.hardTimeout === undefined
+      ? {}
+      : { gitHardTimeout: git.hardTimeout }),
+    ...(git?.outputLimitBytes === undefined
+      ? {}
+      : { gitOutputLimitBytes: git.outputLimitBytes }),
+  });
+}
+
+export function resolveConfig(
+  file: ConfigFile | undefined,
+  configPath?: string,
+): ResolvedConfig {
+  assertFormattingEngineConsistency(file);
+
+  const profile = file?.profile ?? "recommended";
+  const checks = baseChecks(profile);
+  const configurationOrigins = profileOrigins(checks, profile);
+
+  const mutableChecks = checks as unknown as Record<
+    CheckId,
+    ResolvedCheckPolicy
+  >;
+  applyRepositoryPolicies(
+    file,
+    mutableChecks,
+    configurationOrigins,
+    originForRepository(configPath),
+  );
 
   const resolved: ResolvedConfig = {
     schemaVersion: 1,
@@ -486,27 +538,9 @@ export function resolveConfig(
     checks: Object.freeze(checks),
     overrides: resolveOverrides(file),
     pathExclusions: resolvePathExclusions(file),
-    reporting: Object.freeze({
-      diagnosticMessages: file?.reporting?.diagnosticMessages ?? "contextual",
-      projectEslintMessages:
-        file?.reporting?.projectEslintMessages ?? "redacted",
-      sourceExcerpts: file?.reporting?.sourceExcerpts ?? "interactive",
-      terminalFindingLimit: file?.reporting?.terminalFindingLimit ?? 25,
-      temporaryReportMaxAge: file?.reporting?.temporaryReportMaxAge ?? "24h",
-      agentGuidance: normalizeAgentGuidance(file?.reporting?.agentGuidance),
-    }),
-    resources: Object.freeze({
-      ...(file?.resources?.git?.softTimeout === undefined
-        ? {}
-        : { gitSoftTimeout: file.resources.git.softTimeout }),
-      ...(file?.resources?.git?.hardTimeout === undefined
-        ? {}
-        : { gitHardTimeout: file.resources.git.hardTimeout }),
-      ...(file?.resources?.git?.outputLimitBytes === undefined
-        ? {}
-        : { gitOutputLimitBytes: file.resources.git.outputLimitBytes }),
-    }),
-    configurationOrigins: freezeOrigins(mutableOrigins),
+    reporting: resolveReporting(file),
+    resources: resolveResources(file),
+    configurationOrigins: freezeOrigins(configurationOrigins),
     failOnIncomplete: file?.failOnIncomplete ?? true,
   };
 
