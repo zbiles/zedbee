@@ -5,6 +5,12 @@ export function normalizeRepositoryPath(path: string): string {
   return path.split(sep).join("/");
 }
 
+export function hasEmptyOrDotSegment(path: string): boolean {
+  return path
+    .split("/")
+    .some((part) => part === "" || part === "." || part === "..");
+}
+
 export function isContainedPath(root: string, candidate: string): boolean {
   const pathFromRoot = relative(root, candidate);
   return (

@@ -14,6 +14,7 @@ import {
   type SnapshotRegistry,
   type SnapshotRegistryEntry,
 } from "./snapshot-registry.js";
+import { hasEmptyOrDotSegment } from "./paths.js";
 
 export interface AnalysisSourceCapture {
   close(): Promise<void>;
@@ -309,9 +310,7 @@ function validateSourceTransport(
     return (
       (item.repositoryPath === "." ||
         (!item.repositoryPath.includes("\\") &&
-          item.repositoryPath
-            .split("/")
-            .every((part) => part !== "" && part !== "." && part !== ".."))) &&
+          !hasEmptyOrDotSegment(item.repositoryPath))) &&
       ["directory", "file", "symlink"].includes(item.kind as string) &&
       ["directory", "file"].includes(item.targetKind as string) &&
       identity(item.lexicalIdentity) &&
@@ -372,11 +371,7 @@ function validateSourceTransport(
       if (
         path.length === 0 ||
         path.includes("\\") ||
-        path
-          .split("/")
-          .some(
-            (part: string) => part === "" || part === "." || part === "..",
-          ) ||
+        hasEmptyOrDotSegment(path) ||
         !isContainedPath(root.snapshotRoot, resolve(root.snapshotRoot, path))
       )
         return invalid();

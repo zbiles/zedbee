@@ -13,6 +13,7 @@ import {
 import { RepositoryInspectionError } from "./types.js";
 import { compareCodeUnits } from "../core/compare.js";
 import {
+  hasEmptyOrDotSegment,
   isContainedPath,
   normalizeRepositoryPath,
   unsafePath,
@@ -195,9 +196,7 @@ export async function captureSnapshotRegistry(
       path.includes("\\") ||
       isAbsolute(path) ||
       /^[A-Za-z]:/u.test(path) ||
-      path
-        .split("/")
-        .some((part) => part === "" || part === "." || part === "..")
+      hasEmptyOrDotSegment(path)
     )
       throw unsafePath();
     const components = path.split("/");
