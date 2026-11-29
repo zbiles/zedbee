@@ -181,16 +181,15 @@ async function migrateLegacyState(
   parsed: LegacyReportLifecycleState,
   nowMs: number,
 ): Promise<ReportLifecycleState> {
-  const reports: ReportLifecycleState["reports"][number][] = [];
-  for (const report of parsed.reports) {
-    reports.push({
+  const reports = await Promise.all(
+    parsed.reports.map(async (report) => ({
       fileName: report.fileName,
       createdAtMs: await legacyReportCreatedAtMs(
         trackedReportPath(repositoryDirectory, report.fileName),
         nowMs,
       ),
-    });
-  }
+    })),
+  );
   return { schemaVersion: 2, reports };
 }
 
