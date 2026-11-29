@@ -1,3 +1,13 @@
+import {
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { pairingSources } from "../../../../src/checks/eslint/project/adapter.js";
 import { pairLocationObservations } from "../../../../src/attribution/pair-locations.js";
@@ -54,4 +64,32 @@ it("reads only files needed to pair shifted existing diagnostics", async () => {
     await pairingSources({ ...input, targetObservations: [] }, read),
   ).toEqual({ baseline: {}, target: {} });
   expect(read).not.toHaveBeenCalled();
+});
+
+it("refuses a pairing source that links out of the snapshot", async () => {
+  const base = await realpath(await mkdtemp(join(tmpdir(), "zedbee-pairing-")));
+  const changeSet: ChangeSet = {
+    files: new Map(),
+    isEmpty: true,
+    containsAddedLine: () => false,
+  };
+  try {
+    const snapshot = join(base, "snapshot");
+    await mkdir(snapshot);
+    await writeFile(join(base, "outside.js"), "use(x);\n");
+    await symlink(join(base, "outside.js"), join(snapshot, "a.js"));
+    await expect(
+      pairingSources({
+        baselineDir: snapshot,
+        targetDir: snapshot,
+        baselineFiles: ["a.js"],
+        targetFiles: ["a.js"],
+        baselineObservations: [diagnostic("a.js", 1)],
+        targetObservations: [diagnostic("a.js", 1)],
+        changeSet,
+      }),
+    ).rejects.toThrow();
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
 });

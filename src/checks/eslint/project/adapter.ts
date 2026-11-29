@@ -21,18 +21,33 @@ import { ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
 import type { Observation } from "../../../core/types.js";
 import { renamedPaths } from "../../../attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
+import {
+  canonicalizeSnapshotRoot,
+  readContainedFile,
+} from "../../../inspection/read-json.js";
+import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
+
+async function readSources(
+  root: string,
+  files: readonly string[],
+): Promise<Record<string, string>> {
+  const sources: Record<string, string> = {};
+  if (files.length === 0) return sources;
+  const registry = await captureSnapshotRegistry(
+    await canonicalizeSnapshotRoot(root),
+    files,
+  );
+  const reads = await Promise.all(
+    files.map(async (file) => ({
+      file,
+      text: await readContainedFile(registry, file),
+    })),
+  );
+  for (const { file, text } of reads) sources[file] = text;
+  return sources;
+}
 
 const LINTABLE_SOURCE = MANAGED_SOURCE_PATH;
-
-const readSources = async (root: string, files: readonly string[]) =>
-  Object.fromEntries(
-    await Promise.all(
-      files.map(async (file) => [
-        file,
-        await readFile(join(root, file), "utf8"),
-      ]),
-    ),
-  );
 
 const PROJECT_ESLINT_REMEDIATION = `Verify the selected project's ESLint ${SUPPORTED_PROJECT_ESLINT_VERSION} installation, npm lockfile, supported flat configuration, and explicit ESLint trust. Run zedbee doctor for setup details. No managed fallback was used.`;
 
