@@ -15,17 +15,11 @@ import {
 } from "./fingerprint.js";
 import { NO_ATTRIBUTION } from "./range.js";
 import { entityIdentityPrefix } from "./source-identity.js";
+import { requireObject } from "../core/is-record.js";
 
 export interface MetricDeltaPolicy {
   readonly limit: number;
   readonly blockWorsening: boolean;
-}
-
-function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    throw new TypeError(`Expected ${field} to be an object`);
-  }
-  return value as Record<string, unknown>;
 }
 
 /** One `kind=encoded-name` owner segment of a qualified entity identity. */
@@ -75,7 +69,7 @@ function normalizeChangedEntities(
     throw new TypeError("Expected changed entities to be an array");
   const result = new Map<string, ChangedEntity>();
   for (const candidate of entities) {
-    const input = record(candidate, "changed entity");
+    const input = requireObject(candidate, "changed entity");
     const kind = canonicalText(input.kind, "changed entity kind");
     const name = canonicalText(input.name, "changed entity name");
     const file = normalizeRepositoryRelativePath(input.file as string);
@@ -115,7 +109,7 @@ function normalizeChangedEntities(
 }
 
 function normalizePolicy(policy: MetricDeltaPolicy): MetricDeltaPolicy {
-  const input = record(policy, "metric delta policy");
+  const input = requireObject(policy, "metric delta policy");
   const limit = input.limit;
   const blockWorsening = input.blockWorsening;
   if (typeof limit !== "number" || !Number.isFinite(limit)) {

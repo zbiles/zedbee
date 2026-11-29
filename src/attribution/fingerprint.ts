@@ -10,6 +10,7 @@ import type {
   SourceLocation,
 } from "../core/types.js";
 import { displayLabel, displayProse } from "../core/display-text.js";
+import { requireObject } from "../core/is-record.js";
 
 const WINDOWS_DRIVE = /^[A-Za-z]:/;
 const UNSAFE_PATH_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
@@ -214,17 +215,10 @@ function coordinate(value: unknown, field: string): number | undefined {
   return value;
 }
 
-function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    throw new TypeError(`Expected ${field} to be an object`);
-  }
-  return value as Record<string, unknown>;
-}
-
 export function normalizeSourceLocation(
   location: SourceLocation,
 ): SourceLocation {
-  const input = record(location, "location");
+  const input = requireObject(location, "location");
   const file = input.file;
   const startLineValue = input.startLine;
   const startColumnValue = input.startColumn;
@@ -244,7 +238,7 @@ export function normalizeSourceLocation(
 }
 
 function normalizeEntity(value: unknown): ObservationEntity {
-  const input = record(value, "entity");
+  const input = requireObject(value, "entity");
   const kind = input.kind;
   const name = input.name;
   const file = input.file;
@@ -263,7 +257,7 @@ function finiteNumber(value: unknown, field: string): number {
 }
 
 function normalizeMetric(value: unknown): ObservationMetric {
-  const input = record(value, "metric");
+  const input = requireObject(value, "metric");
   const name = input.name;
   const metricValue = input.value;
   const limitValue = input.limit;
@@ -295,7 +289,7 @@ function prose(value: unknown, field: string): string {
  * read exactly once.
  */
 export function normalizeObservation(observation: Observation): Observation {
-  const input = record(observation, "observation");
+  const input = requireObject(observation, "observation");
   const checkValue = input.check;
   const ruleValue = input.rule;
   const identityValue = input.identity;
