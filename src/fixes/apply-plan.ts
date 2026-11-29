@@ -15,6 +15,7 @@ import { GitClient } from "../git/client.js";
 import {
   buildSnapshotPair,
   SnapshotConstructionCleanupError,
+  type SnapshotError,
   type SnapshotPair,
 } from "../git/snapshot.js";
 import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
@@ -117,10 +118,10 @@ class ProjectFixFormattingOwner {
   temporaryPath: string | undefined;
   primaryFailure?: unknown;
   cleanupCause?: unknown;
+  snapshotFailure?: SnapshotError;
 
   async stagedSnapshot(repositoryRoot: string, signal?: AbortSignal) {
-    if (this.cleanupFailed && this.snapshot === undefined)
-      throw this.primaryFailure;
+    if (this.snapshotFailure !== undefined) throw this.snapshotFailure;
     if (this.snapshot === undefined) {
       try {
         this.snapshot = await buildSnapshotPair(
@@ -133,6 +134,7 @@ class ProjectFixFormattingOwner {
         if (error instanceof SnapshotConstructionCleanupError) {
           this.cleanupFailed = true;
           this.temporaryPath = error.temporaryPath;
+          this.snapshotFailure = error.constructionError;
           this.primaryFailure ??= error.constructionError;
           throw error.constructionError;
         }
