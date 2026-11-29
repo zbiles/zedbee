@@ -15,6 +15,7 @@ import {
   type AnalyzerResult,
 } from "./protocol.js";
 import { types } from "node:util";
+import { MAX_DIAGNOSTIC_DURATION_MS } from "../../diagnostics/scan-performance.js";
 import type { AnalyzerJobOptions } from "./run-job.js";
 
 const arrayBufferBytes = Object.getOwnPropertyDescriptor(
@@ -222,19 +223,36 @@ export function decodeWorkerResponse<R extends AnalyzerRequest>(
         : new CheckIncompleteError({ ...incomplete, diagnostic }),
   };
 }
+/** Timing values are bounded safe integers, in milliseconds. */
+export function isJobTimingMs(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= MAX_DIAGNOSTIC_DURATION_MS
+  );
+}
 /** Report elapsed time to an observer; observer failures never affect a job. */
+export function deliverJobTiming(
+  options: AnalyzerJobOptions,
+  kind: "queue" | "worker" | "result",
+  durationMs: number,
+): void {
+  try {
+    options.onTiming?.(kind, durationMs);
+  } catch {}
+}
 export function reportJobTiming(
   options: AnalyzerJobOptions,
   kind: "queue" | "result",
   startedAt: number,
 ): void {
-  try {
-    options.onTiming?.(
-      kind,
-      Math.min(
-        604800000,
-        Math.max(0, Math.round(performance.now() - startedAt)),
-      ),
-    );
-  } catch {}
+  deliverJobTiming(
+    options,
+    kind,
+    Math.min(
+      MAX_DIAGNOSTIC_DURATION_MS,
+      Math.max(0, Math.round(performance.now() - startedAt)),
+    ),
+  );
 }

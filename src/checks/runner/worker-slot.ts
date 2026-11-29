@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { dirname } from "node:path";
 import {
   decodeWorkerResponse,
+  deliverJobTiming,
+  isJobTimingMs,
   exactFields,
   jobFailure,
   matchingIdentity,
@@ -216,109 +218,96 @@ export class SupervisedWorkerSlot {
     });
   }
   private message(value: unknown): void {
-    const slot = this;
-    if (slot.stopping) {
+    if (this.stopping) {
       if (exactFields(value, ["type", "response"]) && value.type === "result")
-        slot.response = value.response;
+        this.response = value.response;
       return;
     }
-    const invalid = () =>
-      this.stop(
-        this.jobOrSlotFailure("invalid-response", "Invalid analyzer response."),
-      );
-    if (
-      exactFields(value, ["type", "pid"]) &&
-      value.type === "worker-owned" &&
-      Number.isSafeInteger(value.pid) &&
-      (value.pid as number) > 0 &&
-      slot.workerGroup === undefined
-    ) {
-      slot.workerGroup = value.pid as number;
-      void slot
-        .acquireOwnership()
-        .then(() => {
-          if (!slot.stopping)
-            slot.child!.send({ type: "ownership-ack" }, () => {});
-        })
-        .catch(() => invalid());
-      return;
-    }
+    if (this.acceptWorkerOwned(value)) return;
     if (exactFields(value, ["type", "response"]) && value.type === "result") {
-      slot.response = value.response;
+      this.response = value.response;
       return;
     }
     if (
       !exactFields(value, ["type", "message"]) ||
       value.type !== "worker-message"
     ) {
-      invalid();
+      this.invalidResponse();
       return;
     }
-    const event = value.message;
-    if (slot.releasing) {
-      if (
-        slot.acknowledgingRelease ||
-        !exactFields(event, ["version", "type", "sessionId", "retire"]) ||
-        event.version !== 1 ||
-        event.type !== "released" ||
-        event.sessionId !== slot.releasing.sessionId ||
-        typeof event.retire !== "boolean"
-      ) {
-        invalid();
-        return;
-      }
-      if (event.retire) {
-        this.stop();
-        return;
-      }
-      slot.acknowledgingRelease = true;
-      void slot
-        .releaseOwnership()
-        .then(() => {
-          if (slot.stopping) return;
-          slot.session = undefined;
-          const release = slot.releasing!;
-          slot.releasing = undefined;
-          slot.acknowledgingRelease = false;
-          slot.child!.unref();
-          slot.child!.channel?.unref();
-          release.resolve();
-          this.onAvailable();
-        })
-        // Lost ownership ACK forbids reuse, but retirement with proven OS
-        // cleanup is not itself a source-cleanup failure for another session.
-        .catch(() => this.stop());
+    if (this.releasing) this.acceptReleased(this.releasing, value.message);
+    else this.acceptJobEvent(value.message);
+  }
+  private invalidResponse(): void {
+    this.stop(
+      this.jobOrSlotFailure("invalid-response", "Invalid analyzer response."),
+    );
+  }
+  private acceptWorkerOwned(value: unknown): boolean {
+    if (
+      !exactFields(value, ["type", "pid"]) ||
+      value.type !== "worker-owned" ||
+      !Number.isSafeInteger(value.pid) ||
+      (value.pid as number) <= 0 ||
+      this.workerGroup !== undefined
+    )
+      return false;
+    this.workerGroup = value.pid as number;
+    void this.acquireOwnership()
+      .then(() => {
+        if (!this.stopping)
+          this.child!.send({ type: "ownership-ack" }, () => {});
+      })
+      .catch(() => this.invalidResponse());
+    return true;
+  }
+  private acceptReleased(
+    releasing: { readonly sessionId: string },
+    event: unknown,
+  ): void {
+    if (
+      this.acknowledgingRelease ||
+      !exactFields(event, ["version", "type", "sessionId", "retire"]) ||
+      event.version !== 1 ||
+      event.type !== "released" ||
+      event.sessionId !== releasing.sessionId ||
+      typeof event.retire !== "boolean"
+    ) {
+      this.invalidResponse();
       return;
     }
-    const job = slot.job;
+    if (event.retire) {
+      this.stop();
+      return;
+    }
+    this.acknowledgingRelease = true;
+    void this.releaseOwnership()
+      .then(() => {
+        if (this.stopping) return;
+        this.session = undefined;
+        const release = this.releasing!;
+        this.releasing = undefined;
+        this.acknowledgingRelease = false;
+        this.child!.unref();
+        this.child!.channel?.unref();
+        release.resolve();
+        this.onAvailable();
+      })
+      // Lost ownership ACK forbids reuse, but retirement with proven OS
+      // cleanup is not itself a source-cleanup failure for another session.
+      .catch(() => this.stop());
+  }
+  private acceptJobEvent(event: unknown): void {
+    const job = this.job;
     if (!job) {
-      invalid();
+      this.invalidResponse();
       return;
     }
     if (
       matchingIdentity(event, job, "result", ["response", "workerMs"]) &&
       job.provisional === undefined
     ) {
-      try {
-        if (event.workerMs !== undefined) {
-          if (
-            typeof event.workerMs !== "number" ||
-            !Number.isSafeInteger(event.workerMs) ||
-            event.workerMs < 0 ||
-            event.workerMs > 604800000
-          )
-            throw Error("Invalid timing");
-          try {
-            job.options.onTiming?.("worker", event.workerMs);
-          } catch {}
-        }
-        const processingStarted = performance.now();
-        job.provisional = decodeWorkerResponse(job.request, event.response);
-        reportJobTiming(job.options, "result", processingStarted);
-        if ("error" in job.provisional) this.stop(job.provisional.error);
-      } catch {
-        invalid();
-      }
+      this.acceptResult(job, event);
       return;
     }
     if (
@@ -326,12 +315,26 @@ export class SupervisedWorkerSlot {
       job.provisional !== undefined
     ) {
       const outcome = job.provisional;
-      slot.job = undefined;
+      this.job = undefined;
       job.complete(outcome);
       this.onAvailable();
       return;
     }
-    invalid();
+    this.invalidResponse();
+  }
+  private acceptResult(job: WorkerJob, event: Record<string, unknown>): void {
+    try {
+      if (event.workerMs !== undefined) {
+        if (!isJobTimingMs(event.workerMs)) throw Error("Invalid timing");
+        deliverJobTiming(job.options, "worker", event.workerMs);
+      }
+      const processingStarted = performance.now();
+      job.provisional = decodeWorkerResponse(job.request, event.response);
+      reportJobTiming(job.options, "result", processingStarted);
+      if ("error" in job.provisional) this.stop(job.provisional.error);
+    } catch {
+      this.invalidResponse();
+    }
   }
   stop(failure?: Error, cancelled = false): void {
     const slot = this;
