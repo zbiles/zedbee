@@ -5,6 +5,8 @@ type PathOperations = Pick<
   "resolve" | "relative" | "isAbsolute" | "extname" | "sep"
 >;
 
+export const CONFIG_FILENAME = ".zedbeerc.jsonc";
+
 /** The same containment policy is used by commands and selected-source loaders. */
 export function repositoryConfigPath(
   repositoryRoot: string,

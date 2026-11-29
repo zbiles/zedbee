@@ -1,4 +1,4 @@
-import { repositoryConfigPath } from "./selection-path.js";
+import { CONFIG_FILENAME, repositoryConfigPath } from "./selection-path.js";
 import { constants } from "node:fs";
 import { access, open } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -14,7 +14,6 @@ import {
 import { isCheckId } from "../core/check-ids.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
 
-const CONFIG_FILENAME = ".zedbeerc.jsonc";
 const UNSUPPORTED_CONFIG_FILENAMES = [
   ".zedbeerc.js",
   ".zedbeerc.cjs",
