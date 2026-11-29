@@ -63,11 +63,15 @@ export async function runProjectEslint(
     )
   )
     throw new ProjectEslintFailureError("PROJECT_ESLINT_PROTOCOL_INVALID");
-  const installation = await resolveProjectEslintInstallation(
-    checkoutRoot,
-    projectRoot,
-    input.installationSnapshotRoot ?? input.snapshotRoot,
-  );
+  const resolveInstallation =
+    input.resolveInstallation ??
+    ((root: string) =>
+      resolveProjectEslintInstallation(
+        checkoutRoot,
+        root,
+        input.installationSnapshotRoot ?? input.snapshotRoot,
+      ));
+  const installation = await resolveInstallation(projectRoot);
   if (input.signal.aborted)
     throw new ProjectEslintFailureError("PROJECT_ESLINT_CANCELLED");
   const { workspace, configFile } = await createProjectEslintWorkspace({
