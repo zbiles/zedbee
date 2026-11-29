@@ -202,23 +202,50 @@ function structuralFunctionDeclaration(
   return { kind: "function", name, node };
 }
 
-function entityDeclaration(
+function named(
+  kind: ChangedEntity["kind"],
+  name: string | undefined,
+  node: ts.Node,
+): EntityDeclaration | undefined {
+  return name === undefined ? undefined : { kind, name, node };
+}
+
+function namedOrDefault(
+  node: ts.FunctionDeclaration | ts.ClassDeclaration,
+): string | undefined {
+  return (
+    declarationName(node.name) ??
+    (hasDefaultModifier(node) ? "default" : undefined)
+  );
+}
+
+function isFunctionValue(node: ts.Node | undefined): boolean {
+  return (
+    node !== undefined &&
+    (ts.isArrowFunction(node) || ts.isFunctionExpression(node))
+  );
+}
+
+/** Declarations whose entity does not depend on their syntax path. */
+function standaloneDeclaration(node: ts.Node): EntityDeclaration | undefined {
+  if (ts.isFunctionDeclaration(node))
+    return node.body === undefined
+      ? undefined
+      : named("function", namedOrDefault(node), node);
+  if (ts.isClassDeclaration(node))
+    return named("class", namedOrDefault(node), node);
+  if (ts.isVariableDeclaration(node) && isFunctionValue(node.initializer))
+    return named("function", declarationName(node.name), node);
+  if (ts.isExportAssignment(node) && isFunctionValue(node.expression))
+    return { kind: "function", name: "default", node };
+  return undefined;
+}
+
+/** Members and inline functions, which are qualified by their syntax path. */
+function positionalDeclaration(
   node: ts.Node,
   syntaxPath: readonly number[],
 ): EntityDeclaration | undefined {
-  if (ts.isFunctionDeclaration(node)) {
-    if (node.body === undefined) return undefined;
-    const name =
-      declarationName(node.name) ??
-      (hasDefaultModifier(node) ? "default" : undefined);
-    return name === undefined ? undefined : { kind: "function", name, node };
-  }
-  if (ts.isClassDeclaration(node)) {
-    const name =
-      declarationName(node.name) ??
-      (hasDefaultModifier(node) ? "default" : undefined);
-    return name === undefined ? undefined : { kind: "class", name, node };
-  }
   if (ts.isMethodDeclaration(node))
     return memberDeclaration(node, "method", syntaxPath);
   if (ts.isGetAccessorDeclaration(node))
@@ -226,30 +253,19 @@ function entityDeclaration(
   if (ts.isSetAccessorDeclaration(node))
     return memberDeclaration(node, "set", syntaxPath);
   if (ts.isConstructorDeclaration(node)) return constructorDeclaration(node);
-  if (ts.isPropertyDeclaration(node))
+  if (ts.isPropertyDeclaration(node) || ts.isPropertyAssignment(node))
     return propertyCodeUnitDeclaration(node, syntaxPath);
-  if (ts.isPropertyAssignment(node))
-    return propertyCodeUnitDeclaration(node, syntaxPath);
-  if (
-    ts.isVariableDeclaration(node) &&
-    node.initializer !== undefined &&
-    (ts.isArrowFunction(node.initializer) ||
-      ts.isFunctionExpression(node.initializer))
-  ) {
-    const name = declarationName(node.name);
-    return name === undefined ? undefined : { kind: "function", name, node };
-  }
-  if (
-    ts.isExportAssignment(node) &&
-    (ts.isArrowFunction(node.expression) ||
-      ts.isFunctionExpression(node.expression))
-  ) {
-    return { kind: "function", name: "default", node };
-  }
-  if (ts.isArrowFunction(node) || ts.isFunctionExpression(node)) {
+  if (ts.isArrowFunction(node) || ts.isFunctionExpression(node))
     return structuralFunctionDeclaration(node, syntaxPath);
-  }
   return undefined;
+}
+
+// The two groups test disjoint node kinds, so at most one of them can match.
+function entityDeclaration(
+  node: ts.Node,
+  syntaxPath: readonly number[],
+): EntityDeclaration | undefined {
+  return standaloneDeclaration(node) ?? positionalDeclaration(node, syntaxPath);
 }
 
 function structuralOwner(
@@ -345,6 +361,35 @@ function intersects(
   return ranges.some(
     (range) => startLine <= range.end && endLine >= range.start,
   );
+}
+
+/** Qualifies each repeated identity with its occurrence ordinal, in visit order. */
+function qualifyRepeatedIdentities(
+  entities: ChangedEntity[],
+  spans: MetricEntitySpan[],
+): void {
+  const byIdentity = new Map<string, number>();
+  const replacements = new Map<ChangedEntity, ChangedEntity>();
+  for (const entity of entities) {
+    const ordinal = (byIdentity.get(entity.identity) ?? 0) + 1;
+    byIdentity.set(entity.identity, ordinal);
+    if (ordinal === 1) continue;
+    const prefix = entityIdentityPrefix(entity.kind, entity.file);
+    const payload = entity.identity.slice(prefix.length);
+    const qualified =
+      payload === entity.name
+        ? `${entity.kind}=${encodeURIComponent(entity.name)}`
+        : payload;
+    const identity = `${prefix}occurrence=${ordinal}/${qualified}`;
+    replacements.set(entity, Object.freeze({ ...entity, identity }));
+  }
+  for (const [index, entity] of entities.entries()) {
+    entities[index] = replacements.get(entity) ?? entity;
+  }
+  for (const [index, span] of spans.entries()) {
+    const entity = replacements.get(span.entity);
+    if (entity !== undefined) spans[index] = Object.freeze({ ...span, entity });
+  }
 }
 
 interface ValidatedEntities {
@@ -462,28 +507,7 @@ function collectValidatedEntities(
   }
   visit(parsedSourceFile, [], [], { nextOrdinal: 0 });
 
-  const byIdentity = new Map<string, number>();
-  const replacements = new Map<ChangedEntity, ChangedEntity>();
-  for (const entity of entities) {
-    const ordinal = (byIdentity.get(entity.identity) ?? 0) + 1;
-    byIdentity.set(entity.identity, ordinal);
-    if (ordinal === 1) continue;
-    const prefix = entityIdentityPrefix(entity.kind, entity.file);
-    const payload = entity.identity.slice(prefix.length);
-    const qualified =
-      payload === entity.name
-        ? `${entity.kind}=${encodeURIComponent(entity.name)}`
-        : payload;
-    const identity = `${prefix}occurrence=${ordinal}/${qualified}`;
-    replacements.set(entity, Object.freeze({ ...entity, identity }));
-  }
-  for (const [index, entity] of entities.entries()) {
-    entities[index] = replacements.get(entity) ?? entity;
-  }
-  for (const [index, span] of spans.entries()) {
-    const entity = replacements.get(span.entity);
-    if (entity !== undefined) spans[index] = Object.freeze({ ...span, entity });
-  }
+  qualifyRepeatedIdentities(entities, spans);
 
   entities.sort(
     (left, right) =>
