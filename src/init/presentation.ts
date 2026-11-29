@@ -15,6 +15,7 @@ import { RepositoryInspectionError } from "../inspection/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
 import { InitRollbackError } from "./write-config.js";
 import { sanitizeSourceLine } from "../reporting/source-line.js";
+import { CONFIG_FILENAME } from "../config/selection-path.js";
 import type { InitProposal } from "./types.js";
 
 export function publicProposal(proposal: InitProposal) {
@@ -76,7 +77,7 @@ function configChangeMessage(
   applied: boolean,
 ): string | undefined {
   const config = proposal.files.find(
-    ({ relativePath }) => relativePath === ".zedbeerc.jsonc",
+    ({ relativePath }) => relativePath === CONFIG_FILENAME,
   );
   if (config === undefined || config.before === config.after) return undefined;
   function generated(source: string | null): unknown {

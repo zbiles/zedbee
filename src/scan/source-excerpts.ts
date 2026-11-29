@@ -34,6 +34,30 @@ function cachedPathNormalizer(): (file: string) => string | undefined {
   };
 }
 
+function secretRange(
+  finding: Finding,
+): { readonly file: string; readonly range: SecretRange } | undefined {
+  const location = finding.location;
+  const startLine = location?.startLine;
+  if (
+    location === undefined ||
+    startLine === undefined ||
+    !Number.isSafeInteger(startLine) ||
+    startLine < 1
+  ) {
+    return undefined;
+  }
+  const file = normalizedPath(location.file);
+  if (file === undefined) return undefined;
+  const endLine =
+    Number.isSafeInteger(location.endLine) &&
+    location.endLine !== undefined &&
+    location.endLine >= startLine
+      ? location.endLine
+      : startLine;
+  return { file, range: { startLine, endLine } };
+}
+
 function secretRangeIndex(
   checks: readonly CheckResult[],
 ): ReadonlyMap<string, readonly SecretRange[]> {
@@ -41,27 +65,11 @@ function secretRangeIndex(
   for (const check of checks) {
     for (const finding of check.findings) {
       if (finding.check !== "secrets") continue;
-      const location = finding.location;
-      const startLine = location?.startLine;
-      if (
-        location === undefined ||
-        startLine === undefined ||
-        !Number.isSafeInteger(startLine) ||
-        startLine < 1
-      ) {
-        continue;
-      }
-      const file = normalizedPath(location.file);
-      if (file === undefined) continue;
-      const endLine =
-        Number.isSafeInteger(location.endLine) &&
-        location.endLine !== undefined &&
-        location.endLine >= startLine
-          ? location.endLine
-          : startLine;
-      const fileRanges = ranges.get(file) ?? [];
-      fileRanges.push({ startLine, endLine });
-      ranges.set(file, fileRanges);
+      const secret = secretRange(finding);
+      if (secret === undefined) continue;
+      const fileRanges = ranges.get(secret.file) ?? [];
+      fileRanges.push(secret.range);
+      ranges.set(secret.file, fileRanges);
     }
   }
   return ranges;

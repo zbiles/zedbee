@@ -1,4 +1,5 @@
 import pLimit from "p-limit";
+import { requireObject } from "../core/is-record.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
 import { sourceMoves, workspaceOwns } from "./source-moves.js";
 import {
@@ -53,13 +54,6 @@ import type {
 } from "./adapter.js";
 import { sameCheckTarget, sanitizeCheckTarget } from "./sanitize-target.js";
 
-function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    throw new TypeError(`Expected ${field} to be an object`);
-  }
-  return value as Record<string, unknown>;
-}
-
 function observations(value: unknown, checkId: string): readonly Observation[] {
   if (!Array.isArray(value)) {
     throw new TypeError("Expected analyzer observations to be an array");
@@ -85,7 +79,7 @@ function snapshotSet(
   readonly target: readonly Observation[];
   readonly projectDelta: boolean;
 } {
-  const input = record(value, "observation set");
+  const input = requireObject(value, "observation set");
   const returnedCheckId = input.checkId;
   const returnedTarget = sanitizeCheckTarget(input.target as CheckTarget);
   const baseline = observations(input.baselineObservations, checkId);
@@ -328,9 +322,31 @@ export async function observationCheckResult(
   context: CheckRunContext,
   requiresBaseline: boolean,
 ): Promise<CheckResult> {
-  const comparison = rawSet.comparisonContext === undefined ? undefined : sanitizeComparisonContext(rawSet.comparisonContext);
-  if (rawSet.projectDelta === true && (checkId === "types" || checkId === "lint") && rawSet.eslintAnalysis === undefined && comparison === undefined) throw new CheckIncompleteError({ code: "COMPARISON_INPUTS_UNVERIFIED", message: "Analysis did not provide validated snapshot comparison evidence.", remediation: "Rerun with an updated managed analyzer and a stable workspace installation." });
-  if (comparison !== undefined && comparison.status !== "comparable") throw new CheckIncompleteError({ code: "COMPARISON_INPUTS_UNVERIFIED", message: "Analysis could not verify that the snapshot comparison used stable required inputs.", remediation: "Ensure dependencies are installed and unchanged while scanning, then rerun." });
+  const comparison =
+    rawSet.comparisonContext === undefined
+      ? undefined
+      : sanitizeComparisonContext(rawSet.comparisonContext);
+  if (
+    rawSet.projectDelta === true &&
+    (checkId === "types" || checkId === "lint") &&
+    rawSet.eslintAnalysis === undefined &&
+    comparison === undefined
+  )
+    throw new CheckIncompleteError({
+      code: "COMPARISON_INPUTS_UNVERIFIED",
+      message:
+        "Analysis did not provide validated snapshot comparison evidence.",
+      remediation:
+        "Rerun with an updated managed analyzer and a stable workspace installation.",
+    });
+  if (comparison !== undefined && comparison.status !== "comparable")
+    throw new CheckIncompleteError({
+      code: "COMPARISON_INPUTS_UNVERIFIED",
+      message:
+        "Analysis could not verify that the snapshot comparison used stable required inputs.",
+      remediation:
+        "Ensure dependencies are installed and unchanged while scanning, then rerun.",
+    });
   let set = snapshotSet(rawSet, checkId, context.target, requiresBaseline);
   const hasMetrics = [...set.baseline, ...set.target].some(
     (observation) => observation.metric !== undefined,
@@ -340,9 +356,13 @@ export async function observationCheckResult(
     : undefined;
   assertUniqueMetricFingerprints("baseline", set.baseline);
   assertUniqueMetricFingerprints("target", set.target);
-  const supportsMoves = [...set.baseline, ...set.target].some(observation =>
-    ((checkId === "cyclomaticComplexity" || checkId === "readabilityComplexity") && observation.metric !== undefined) ||
-    (checkId === "reactCorrectness" && observation.rule === "react/no-unescaped-entities")
+  const supportsMoves = [...set.baseline, ...set.target].some(
+    (observation) =>
+      ((checkId === "cyclomaticComplexity" ||
+        checkId === "readabilityComplexity") &&
+        observation.metric !== undefined) ||
+      (checkId === "reactCorrectness" &&
+        observation.rule === "react/no-unescaped-entities"),
   );
   const moves = supportsMoves
     ? await sourceMoves(context, checkId as CheckId, {

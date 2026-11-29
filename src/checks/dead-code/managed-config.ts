@@ -1,18 +1,20 @@
 import { packageExportTargets } from "../package-export-targets.js";
 import { entryOwner, resolveViteEntrypoints } from "./vite-entrypoints.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
+import { prepareSnapshotAliases } from "../typescript/aliases.js";
 import {
-  prepareSnapshotAliases,
-  sourceModuleSpecifiers,
-} from "../typescript/aliases.js";
-import { createKnipImportValidator } from "./import-boundary.js";
-import { readContainedFile } from "../../inspection/read-json.js";
+  createKnipImportValidator,
+  validateWorkspaceImports,
+} from "./import-boundary.js";
 import { pinnedKnipModuleUrl } from "./managed-knip.js";
 import { posix } from "node:path";
 import { ISSUE_TYPES } from "./parse-report.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import { readJsonData } from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import {
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../inspection/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -147,19 +149,10 @@ async function disabledPinnedPlugins(): Promise<
   );
 }
 
-export async function createManagedKnipConfig(
-  snapshotRoot: string,
+function assertEntryPoints(
   inspection: RepositoryInspection,
-  selectedWorkspace?: WorkspaceInspection,
-  missing?: (path: string) => Promise<void>,
-  entryPoints: readonly string[] = [],
-  captureEntryInput?: (path: string) => void,
-  allowMissingExplicit = false,
-): Promise<ManagedKnipConfig> {
-  if (inspection.snapshotRoot !== snapshotRoot) {
-    throw new TypeError("Inspection does not match Knip snapshot");
-  }
-  const registry = await captureSnapshotRegistry(snapshotRoot);
+  entryPoints: readonly string[],
+): void {
   for (const path of entryPoints) {
     if (
       !path ||
@@ -172,6 +165,34 @@ export async function createManagedKnipConfig(
         "Invalid dead-code entry point: use an exact owned repository-relative path",
       );
   }
+}
+
+/** Per-run inputs for the managed Knip configuration. */
+export interface ManagedKnipConfigOptions {
+  /** Registry captured by the caller; a fresh one is taken when omitted. */
+  readonly registry?: SnapshotRegistry;
+  /** Per-run capture of watched entry inputs (spec §5.3). */
+  readonly sourceCapture?: (path: string) => void;
+  /** Whether explicit entry points may name files missing from the snapshot. */
+  readonly allowMissingExplicit?: boolean;
+}
+
+export async function createManagedKnipConfig(
+  snapshotRoot: string,
+  inspection: RepositoryInspection,
+  selectedWorkspace?: WorkspaceInspection,
+  missing?: (path: string) => Promise<void>,
+  entryPoints: readonly string[] = [],
+  options?: ManagedKnipConfigOptions,
+): Promise<ManagedKnipConfig> {
+  if (inspection.snapshotRoot !== snapshotRoot) {
+    throw new TypeError("Inspection does not match Knip snapshot");
+  }
+  // A caller-supplied registry is reused, but each default capture must be a
+  // fresh snapshot walk (spec §3.5).
+  const registry =
+    options?.registry ?? (await captureSnapshotRegistry(snapshotRoot));
+  assertEntryPoints(inspection, entryPoints);
   const workspaces: Record<
     string,
     {
@@ -193,6 +214,7 @@ export async function createManagedKnipConfig(
         inspection,
         workspace,
         collectCommentImports,
+        { registry },
       ),
     ),
   );
@@ -208,15 +230,12 @@ export async function createManagedKnipConfig(
         missing,
         (sourcePath, specifier) => aliases.resolve(sourcePath, specifier),
       );
-      for (const sourcePath of workspace.sourceFiles) {
-        const source = await readContainedFile(registry, sourcePath);
-        for (const specifier of sourceModuleSpecifiers(
-          sourcePath,
-          source,
-          collectCommentImports,
-        ))
-          await validateImport(sourcePath, specifier);
-      }
+      await validateWorkspaceImports(
+        registry,
+        workspace.sourceFiles,
+        collectCommentImports,
+        validateImport,
+      );
     }
     const manifest = record(
       await readJsonData(registry, workspace.manifestPath),
@@ -240,8 +259,8 @@ export async function createManagedKnipConfig(
             workspace,
             registry,
             entryPoints,
-            captureEntryInput,
-            allowMissingExplicit,
+            options?.sourceCapture,
+            options?.allowMissingExplicit === true,
           )
         : { entry: [], ignoreDependencies: [] };
     const entry = [

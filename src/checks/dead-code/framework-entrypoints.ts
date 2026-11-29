@@ -7,6 +7,41 @@ export interface FrameworkEntrypoints {
   readonly ignoreDependencies: readonly string[];
 }
 
+const NEXT_ROOT_ENTRIES: readonly RegExp[] = [
+  /^next\.config\.(?:js|mjs|cjs|ts|mts)$/u,
+  /^(?:src\/)?(?:instrumentation|instrumentation-client|middleware|proxy)\.(?:js|jsx|ts|tsx)$/u,
+];
+const NEXT_APP_ENTRIES: readonly RegExp[] = [
+  /(?:^|\/)(?:page|layout|route|template|default|error|loading|not-found|forbidden|unauthorized)\.(?:js|jsx|ts|tsx)$/u,
+  /^(?:global-error|global-not-found)\.(?:js|jsx|ts|tsx)$/u,
+  /^(?:\([^/]+\)\/)?(?:manifest|robots)\.(?:js|ts)$/u,
+  /(?:^|\/)sitemap\.(?:js|ts)$/u,
+  /(?:^|\/)(?:icon|apple-icon|opengraph-image|twitter-image)\.(?:js|jsx|ts|tsx)$/u,
+];
+
+/** An app-router route file, outside any private `_folder`. */
+function isNextAppEntry(route: string): boolean {
+  return (
+    !route
+      .split("/")
+      .slice(0, -1)
+      .some((part) => part.startsWith("_")) &&
+    NEXT_APP_ENTRIES.some((pattern) => pattern.test(route))
+  );
+}
+
+/** A workspace-relative path Next.js loads by convention. */
+function isNextEntry(path: string, app: string, pages: string): boolean {
+  if (
+    path === "next-env.d.ts" ||
+    NEXT_ROOT_ENTRIES.some((pattern) => pattern.test(path))
+  )
+    return true;
+  if (/\.d\.[cm]?ts$/u.test(path)) return false;
+  if (path.startsWith(pages) && /\.(?:js|jsx|ts|tsx)$/u.test(path)) return true;
+  return path.startsWith(app) && isNextAppEntry(path.slice(app.length));
+}
+
 /** Default framework conventions, derived exclusively from captured owned files. */
 export function resolveFrameworkEntrypoints(
   workspace: WorkspaceInspection,
@@ -27,34 +62,7 @@ export function resolveFrameworkEntrypoints(
     if (!source.startsWith(prefix)) continue;
     const path = source.slice(prefix.length);
     if (registry.resolve(source)?.targetKind !== "file") continue;
-    let supported =
-      /^next\.config\.(?:js|mjs|cjs|ts|mts)$/u.test(path) ||
-      /^(?:src\/)?(?:instrumentation|instrumentation-client|middleware|proxy)\.(?:js|jsx|ts|tsx)$/u.test(
-        path,
-      );
-    if (!/\.d\.[cm]?ts$/u.test(path)) {
-      if (path.startsWith(pages) && /\.(?:js|jsx|ts|tsx)$/u.test(path))
-        supported = true;
-      if (path.startsWith(app)) {
-        const route = path.slice(app.length);
-        const parts = route.split("/");
-        if (!parts.slice(0, -1).some((part) => part.startsWith("_"))) {
-          supported ||=
-            /(?:^|\/)(?:page|layout|route|template|default|error|loading|not-found|forbidden|unauthorized)\.(?:js|jsx|ts|tsx)$/u.test(
-              route,
-            ) ||
-            /^(?:global-error|global-not-found)\.(?:js|jsx|ts|tsx)$/u.test(
-              route,
-            ) ||
-            /^(?:\([^/]+\)\/)?(?:manifest|robots)\.(?:js|ts)$/u.test(route) ||
-            /(?:^|\/)sitemap\.(?:js|ts)$/u.test(route) ||
-            /(?:^|\/)(?:icon|apple-icon|opengraph-image|twitter-image)\.(?:js|jsx|ts|tsx)$/u.test(
-              route,
-            );
-        }
-      }
-    }
-    if (supported || path === "next-env.d.ts") entry.push(path);
+    if (isNextEntry(path, app, pages)) entry.push(path);
   }
   return {
     entry: [...new Set(entry)].sort(compareCodeUnits),

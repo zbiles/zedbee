@@ -11,6 +11,7 @@ import {
   dependencyPathParts,
   isInstalledDependencyPath,
   type DependencyInputManifest,
+  type DependencyProbe,
 } from "./dependency-inputs.js";
 import pLimit from "p-limit";
 import type { CheckTarget } from "../checks/adapter.js";
@@ -241,6 +242,87 @@ async function snapshotIdentity(
   };
 }
 
+type SnapshotIdentityPair = readonly [
+  SnapshotCacheIdentity,
+  SnapshotCacheIdentity,
+];
+
+/** Rewrites the longest symlinked prefix of `path`; undefined when none is a link. */
+function expandLongestLink(
+  path: string,
+  snapshot: SnapshotCacheIdentity,
+): string | undefined {
+  const parts = path.split("/");
+  for (let length = parts.length; length > 0; length--) {
+    const prefix = parts.slice(0, length).join("/");
+    const entry = snapshot.entriesByPath.get(prefix);
+    if (entry?.kind !== "symlink") continue;
+    const target = isAbsolute(entry.target)
+      ? relative(snapshot.root, entry.target).split(sep).join("/")
+      : posix.join(posix.dirname(prefix), entry.target);
+    return posix.join(target, ...parts.slice(length));
+  }
+  return undefined;
+}
+
+/** Follows snapshot links; undefined when the path leaves the snapshot or loops. */
+function canonicalSnapshotPath(
+  path: string,
+  snapshot: SnapshotCacheIdentity,
+): string | undefined {
+  let current = path;
+  for (let depth = 0; depth < 32; depth++) {
+    const expanded = expandLongestLink(current, snapshot);
+    if (expanded === undefined) return current;
+    if (expanded === ".." || expanded.startsWith("../")) return undefined;
+    current = expanded;
+  }
+  return undefined;
+}
+
+/** Installed manifest reads are checked afresh by validateDependencyInputs;
+ * they are deliberately not part of the source snapshot inventory. */
+function isInstalledManifestProbe(
+  scope: string,
+  path: string,
+  realScope: string,
+  realPath: string,
+): boolean {
+  const installedLookup =
+    scope === "packages" ||
+    (scope === "repository" && isInstalledDependencyPath(path));
+  return (
+    installedLookup &&
+    path.endsWith("/package.json") &&
+    realScope === "repository" &&
+    isInstalledDependencyPath(realPath) &&
+    realPath.endsWith("/package.json")
+  );
+}
+
+function fileProbeMatches(
+  probe: Extract<DependencyProbe, { kind: "file" }>,
+  snapshots: SnapshotIdentityPair,
+): boolean {
+  const [scope, path] = dependencyPathParts(probe.path);
+  const [realScope, realPath] = dependencyPathParts(probe.realPath);
+  if (isInstalledManifestProbe(scope, path, realScope, realPath)) return true;
+  const snapshot =
+    scope === "baseline"
+      ? snapshots[0]
+      : scope === "target"
+        ? snapshots[1]
+        : undefined;
+  if (
+    snapshot === undefined ||
+    scope !== realScope ||
+    canonicalSnapshotPath(path, snapshot) !== realPath
+  )
+    return false;
+  const entry = snapshot.entriesByPath.get(realPath);
+  return entry?.kind === "file" && entry.digest === probe.digest;
+}
+
 export async function createObservationCacheKey(
   input: ObservationCacheKeyInput,
 ): Promise<string> {
@@ -292,54 +374,10 @@ export function createObservationCacheKeyBuilder(
     ): Promise<boolean> {
       if (manifest === undefined || identities === undefined) return false;
       try {
-        const snapshots = await identities;
-        const roots = snapshots.map((snapshot) => snapshot.root);
-        const maps = snapshots.map((snapshot) => snapshot.entriesByPath);
-        const canonical = (path: string, index: number): string | undefined => {
-          for (let depth = 0; depth < 32; depth++) {
-            const parts = path.split("/");
-            let changed = false;
-            for (let length = parts.length; length > 0; length--) {
-              const prefix = parts.slice(0, length).join("/");
-              const entry = maps[index]!.get(prefix);
-              if (entry?.kind !== "symlink") continue;
-              const target = isAbsolute(entry.target)
-                ? relative(roots[index]!, entry.target).split(sep).join("/")
-                : posix.join(posix.dirname(prefix), entry.target);
-              path = posix.join(target, ...parts.slice(length));
-              if (path === ".." || path.startsWith("../")) return undefined;
-              changed = true;
-              break;
-            }
-            if (!changed) return path;
-          }
-          return undefined;
-        };
+        const snapshots: SnapshotIdentityPair = await identities;
         for (const probe of manifest.probes) {
           if (probe.kind !== "file") continue;
-          const [scope, path] = dependencyPathParts(probe.path);
-          const [realScope, realPath] = dependencyPathParts(probe.realPath);
-          // Installed manifest reads are checked afresh by validateDependencyInputs;
-          // they are deliberately not part of the source snapshot inventory.
-          if (
-            (scope === "packages" ||
-              (scope === "repository" && isInstalledDependencyPath(path))) &&
-            path.endsWith("/package.json") &&
-            realScope === "repository" &&
-            isInstalledDependencyPath(realPath) &&
-            realPath.endsWith("/package.json")
-          )
-            continue;
-          const index = scope === "baseline" ? 0 : scope === "target" ? 1 : -1;
-          if (
-            index < 0 ||
-            scope !== realScope ||
-            canonical(path, index) !== realPath
-          )
-            return false;
-          const entry = maps[index]!.get(realPath);
-          if (entry?.kind !== "file" || entry.digest !== probe.digest)
-            return false;
+          if (!fileProbeMatches(probe, snapshots)) return false;
         }
         return true;
       } catch {

@@ -131,11 +131,9 @@ const MANAGED_OVERLAP_REASON = "Managed exact fixes overlap each other.";
 const INCOMPATIBLE_BASE_REASON =
   "Managed exact fixes use incompatible staged sources.";
 
-export function planCandidates(
+function exactCandidatesByFile(
   candidates: readonly CheckFixCandidate[],
-  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
-): PlannedCandidates {
-  const reasons = new Map<ExactFixEdit, string>();
+): Map<string, ExactFileFixCandidate[]> {
   const exactByFile = new Map<string, ExactFileFixCandidate[]>();
   for (const candidate of candidates) {
     if (candidate.kind !== "exact-file") continue;
@@ -143,40 +141,71 @@ export function planCandidates(
     if (existing === undefined) exactByFile.set(candidate.file, [candidate]);
     else existing.push(candidate);
   }
+  return exactByFile;
+}
 
-  for (const [file, exactCandidates] of exactByFile) {
-    const baseSource = exactCandidates[0]!.baseSource;
-    const entries = exactCandidates.flatMap((candidate) =>
-      candidate.edits.map((edit) => ({ candidate, edit })),
-    );
-    if (
-      exactCandidates.some((candidate) => candidate.baseSource !== baseSource)
-    ) {
-      for (const { edit } of entries)
-        reasons.set(edit, INCOMPATIBLE_BASE_REASON);
-      continue;
-    }
-    for (const edit of overlappingExactEdits(entries.map(({ edit }) => edit))) {
-      reasons.set(edit, MANAGED_OVERLAP_REASON);
-    }
-    const preview = workingFiles.get(file);
-    const mapping =
-      preview === undefined
-        ? undefined
-        : createExactEditMapping(baseSource, preview.content);
-    for (const { edit } of entries) {
-      if (reasons.has(edit)) continue;
-      if (mapping?.mapEdit(edit) === undefined) {
-        reasons.set(
-          edit,
-          preview !== undefined && mapping === undefined
-            ? MAPPING_LIMIT_REASON
-            : WORKING_OVERLAP_REASON,
-        );
-      }
+function markFileReasons(
+  exactCandidates: readonly ExactFileFixCandidate[],
+  preview: WorkingFilePreview | undefined,
+  reasons: Map<ExactFixEdit, string>,
+): void {
+  const baseSource = exactCandidates[0]!.baseSource;
+  const edits = exactCandidates.flatMap((candidate) => candidate.edits);
+  if (
+    exactCandidates.some((candidate) => candidate.baseSource !== baseSource)
+  ) {
+    for (const edit of edits) reasons.set(edit, INCOMPATIBLE_BASE_REASON);
+    return;
+  }
+  for (const edit of overlappingExactEdits(edits)) {
+    reasons.set(edit, MANAGED_OVERLAP_REASON);
+  }
+  const mapping =
+    preview === undefined
+      ? undefined
+      : createExactEditMapping(baseSource, preview.content);
+  const unmappedReason =
+    preview !== undefined && mapping === undefined
+      ? MAPPING_LIMIT_REASON
+      : WORKING_OVERLAP_REASON;
+  for (const edit of edits) {
+    if (reasons.has(edit)) continue;
+    if (mapping?.mapEdit(edit) === undefined) {
+      reasons.set(edit, unmappedReason);
     }
   }
+}
 
+function exactEditReasons(
+  candidates: readonly CheckFixCandidate[],
+  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+): ReadonlyMap<ExactFixEdit, string> {
+  const reasons = new Map<ExactFixEdit, string>();
+  for (const [file, exactCandidates] of exactCandidatesByFile(candidates)) {
+    markFileReasons(exactCandidates, workingFiles.get(file), reasons);
+  }
+  return reasons;
+}
+
+function partitionByReason(
+  edits: readonly ExactFixEdit[],
+  reasons: ReadonlyMap<ExactFixEdit, string>,
+): Map<string | undefined, ExactFixEdit[]> {
+  const partitions = new Map<string | undefined, ExactFixEdit[]>();
+  for (const edit of edits) {
+    const reason = reasons.get(edit);
+    const partition = partitions.get(reason);
+    if (partition === undefined) partitions.set(reason, [edit]);
+    else partition.push(edit);
+  }
+  return partitions;
+}
+
+export function planCandidates(
+  candidates: readonly CheckFixCandidate[],
+  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+): PlannedCandidates {
+  const reasons = exactEditReasons(candidates, workingFiles);
   const itemDrafts: FixPlanItemDraft[] = [];
   const applicable: CheckFixCandidate[] = [];
   for (const candidate of candidates) {
@@ -185,17 +214,13 @@ export function planCandidates(
       applicable.push(candidate);
       continue;
     }
-    const edits = candidate.edits.filter((edit) => !reasons.has(edit));
-    const partitions = new Map<string | undefined, ExactFixEdit[]>();
-    for (const edit of candidate.edits) {
-      const reason = reasons.get(edit);
-      const partition = partitions.get(reason);
-      if (partition === undefined) partitions.set(reason, [edit]);
-      else partition.push(edit);
-    }
-    for (const [reason, partition] of partitions) {
+    for (const [reason, partition] of partitionByReason(
+      candidate.edits,
+      reasons,
+    )) {
       itemDrafts.push(itemForExact(candidate, partition, reason));
     }
+    const edits = candidate.edits.filter((edit) => !reasons.has(edit));
     if (edits.length > 0) {
       applicable.push(
         Object.freeze({ ...candidate, edits: Object.freeze(edits) }),

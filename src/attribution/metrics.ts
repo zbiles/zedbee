@@ -14,19 +14,53 @@ import {
   normalizeRepositoryRelativePath,
 } from "./fingerprint.js";
 import { NO_ATTRIBUTION } from "./range.js";
+import { entityIdentityPrefix } from "./source-identity.js";
+import { requireObject } from "../core/is-record.js";
 
 export interface MetricDeltaPolicy {
   readonly limit: number;
   readonly blockWorsening: boolean;
 }
 
-function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    throw new TypeError(`Expected ${field} to be an object`);
+/** One `kind=encoded-name` owner segment of a qualified entity identity. */
+function qualifiedSegmentIsValid(
+  segment: string,
+  kind: string,
+  name: string,
+  isLast: boolean,
+): boolean {
+  const separator = segment.indexOf("=");
+  if (separator < 1 || separator === segment.length - 1) return false;
+  const ownerKind = segment.slice(0, separator);
+  let ownerName: string;
+  try {
+    ownerName = decodeURIComponent(segment.slice(separator + 1));
+  } catch {
+    return false;
   }
-  return value as Record<string, unknown>;
+  canonicalText(ownerKind, "changed entity owner kind");
+  canonicalText(ownerName, "changed entity owner name");
+  return (
+    segment === `${ownerKind}=${encodeURIComponent(ownerName)}` &&
+    (!isLast || (ownerKind === kind && ownerName === name))
+  );
 }
 
+/** True when every owner segment is canonical and the last one names this entity. */
+function qualifiedIdentityIsValid(
+  identity: string,
+  kind: string,
+  file: string,
+  name: string,
+): boolean {
+  const identityPrefix = entityIdentityPrefix(kind, file);
+  if (!identity.startsWith(identityPrefix)) return false;
+  const segments = identity.slice(identityPrefix.length).split("/");
+  if (segments.length < 2) return false;
+  return segments.every((segment, index) =>
+    qualifiedSegmentIsValid(segment, kind, name, index === segments.length - 1),
+  );
+}
 
 function normalizeChangedEntities(
   entities: readonly ChangedEntity[],
@@ -35,7 +69,7 @@ function normalizeChangedEntities(
     throw new TypeError("Expected changed entities to be an array");
   const result = new Map<string, ChangedEntity>();
   for (const candidate of entities) {
-    const input = record(candidate, "changed entity");
+    const input = requireObject(candidate, "changed entity");
     const kind = canonicalText(input.kind, "changed entity kind");
     const name = canonicalText(input.name, "changed entity name");
     const file = normalizeRepositoryRelativePath(input.file as string);
@@ -60,39 +94,11 @@ function normalizeChangedEntities(
       endLine,
       identity,
     });
-    const identityPrefix = `${kind}:${file}:`;
-    const payload = identity.slice(identityPrefix.length);
-    const qualifiedSegments = payload.split("/");
-    let qualifiedIdentityIsValid =
-      identity.startsWith(identityPrefix) && qualifiedSegments.length > 1;
-    for (const [index, segment] of qualifiedSegments.entries()) {
-      if (!qualifiedIdentityIsValid) break;
-      const separator = segment.indexOf("=");
-      if (separator < 1 || separator === segment.length - 1) {
-        qualifiedIdentityIsValid = false;
-        break;
-      }
-      const ownerKind = segment.slice(0, separator);
-      let ownerName: string;
-      try {
-        ownerName = decodeURIComponent(segment.slice(separator + 1));
-      } catch {
-        qualifiedIdentityIsValid = false;
-        break;
-      }
-      canonicalText(ownerKind, "changed entity owner kind");
-      canonicalText(ownerName, "changed entity owner name");
-      if (segment !== `${ownerKind}=${encodeURIComponent(ownerName)}`) {
-        qualifiedIdentityIsValid = false;
-      }
-      if (
-        index === qualifiedSegments.length - 1 &&
-        (ownerKind !== kind || ownerName !== name)
-      ) {
-        qualifiedIdentityIsValid = false;
-      }
-    }
-    if (identity !== `${kind}:${file}:${name}` && !qualifiedIdentityIsValid) {
+    const qualifiedValid = qualifiedIdentityIsValid(identity, kind, file, name);
+    if (
+      identity !== entityIdentityPrefix(kind, file) + name &&
+      !qualifiedValid
+    ) {
       throw new TypeError(
         "Expected changed entity identity to match its canonical fields",
       );
@@ -103,7 +109,7 @@ function normalizeChangedEntities(
 }
 
 function normalizePolicy(policy: MetricDeltaPolicy): MetricDeltaPolicy {
-  const input = record(policy, "metric delta policy");
+  const input = requireObject(policy, "metric delta policy");
   const limit = input.limit;
   const blockWorsening = input.blockWorsening;
   if (typeof limit !== "number" || !Number.isFinite(limit)) {

@@ -35,6 +35,38 @@ function comparisonIdentity(
     .digest("hex");
 }
 
+interface UnchangedLineSpan {
+  readonly baselineStart: number;
+  readonly targetStart: number;
+  readonly count: number;
+}
+
+/** Line runs that `diffLines` reports as unchanged between two snapshots. */
+function unchangedLineSpans(
+  before: string,
+  after: string,
+): readonly UnchangedLineSpan[] {
+  const components = diffLines(before, after, { timeout: 2_000 });
+  if (components === undefined)
+    throw new Error("Diagnostic comparison timed out.");
+  const mapped: UnchangedLineSpan[] = [];
+  let baselineLine = 1;
+  let targetLine = 1;
+  for (const component of components) {
+    const count = component.count ?? 0;
+    if (!component.added && !component.removed) {
+      mapped.push({
+        baselineStart: baselineLine,
+        targetStart: targetLine,
+        count,
+      });
+    }
+    if (!component.added) baselineLine += count;
+    if (!component.removed) targetLine += count;
+  }
+  return mapped;
+}
+
 /** Pair existing diagnostics across unchanged source spans and Git file renames. */
 export function pairLocationObservations(
   baseline: SnapshotLocationObservations,
@@ -45,14 +77,19 @@ export function pairLocationObservations(
   readonly targetObservations: readonly Observation[];
 } {
   const renames = renamedPaths(changeSet.files);
-  const lineMaps = new Map<
-    string,
-    readonly {
-      baselineStart: number;
-      targetStart: number;
-      count: number;
-    }[]
-  >();
+  const lineMaps = new Map<string, readonly UnchangedLineSpan[]>();
+  const spansFor = (
+    file: string,
+    before: string,
+    after: string,
+  ): readonly UnchangedLineSpan[] => {
+    let spans = lineMaps.get(file);
+    if (spans === undefined) {
+      spans = unchangedLineSpans(before, after);
+      lineMaps.set(file, spans);
+    }
+    return spans;
+  };
   const targetLocation = (
     location: SourceLocation,
     anchor: boolean,
@@ -62,54 +99,23 @@ export function pairLocationObservations(
     const before = baseline.files[location.file];
     const after = target.files[targetPath];
     if (before !== undefined && before === after) return unchangedPosition;
-    if (
-      before === undefined ||
-      after === undefined ||
-      location.startLine === undefined
-    )
-      return anchor ? undefined : unchangedPosition;
-    let lines = lineMaps.get(location.file);
-    if (lines === undefined) {
-      const components = diffLines(before, after, { timeout: 2_000 });
-      if (components === undefined)
-        throw new Error("Diagnostic comparison timed out.");
-      const mapped: {
-        baselineStart: number;
-        targetStart: number;
-        count: number;
-      }[] = [];
-      let baselineLine = 1;
-      let targetLine = 1;
-      for (const component of components) {
-        const count = component.count ?? 0;
-        if (!component.added && !component.removed) {
-          mapped.push({
-            baselineStart: baselineLine,
-            targetStart: targetLine,
-            count,
-          });
-        }
-        if (!component.added) baselineLine += count;
-        if (!component.removed) targetLine += count;
-      }
-      lines = mapped;
-      lineMaps.set(location.file, lines);
-    }
-    const oldEnd = anchor
-      ? location.startLine
-      : (location.endLine ?? location.startLine);
+    const fallback = anchor ? undefined : unchangedPosition;
+    const startLine = location.startLine;
+    if (before === undefined || after === undefined || startLine === undefined)
+      return fallback;
+    const oldEnd = anchor ? startLine : (location.endLine ?? startLine);
     // Every line in a multiline diagnostic must still belong to the same unchanged span.
-    const span = lines.find(
+    const span = spansFor(location.file, before, after).find(
       (range) =>
-        range.baselineStart <= location.startLine! &&
+        range.baselineStart <= startLine &&
         oldEnd < range.baselineStart + range.count,
     );
     // Harmless edits may change a whole line while leaving the diagnostic itself identical.
-    if (span === undefined) return anchor ? undefined : unchangedPosition;
+    if (span === undefined) return fallback;
     const offset = span.targetStart - span.baselineStart;
     return {
       ...unchangedPosition,
-      startLine: location.startLine + offset,
+      startLine: startLine + offset,
       ...(location.endLine === undefined
         ? {}
         : { endLine: location.endLine + offset }),

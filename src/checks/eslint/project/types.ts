@@ -81,6 +81,10 @@ export interface ProjectEslintInput {
   readonly allowSourceMessages: boolean;
   /** Both attribution sides use the target's selected installed environment. */
   readonly installationSnapshotRoot?: string;
+  /** Shares one installation inspection across the runs of one invocation. */
+  readonly resolveInstallation?: (
+    projectRoot: string,
+  ) => Promise<ProjectEslintInstallation>;
 }
 export interface ProjectEslintInstallation {
   readonly entry: string;

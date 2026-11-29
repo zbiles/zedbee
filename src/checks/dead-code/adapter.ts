@@ -2,19 +2,16 @@ import { findWorkspace } from "../../inspection/workspaces.js";
 import { snapshotEntryPoints } from "./entry-configuration.js";
 import { join } from "node:path";
 import { CheckIncompleteError } from "../incomplete-error.js";
-import {
-  loadSnapshotAliases,
-  sourceModuleSpecifiers,
-} from "../typescript/aliases.js";
+import { loadSnapshotAliases } from "../typescript/aliases.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { projectInputsMayHaveChanged } from "../project-inputs.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
+import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
 import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../inspection/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -37,7 +34,10 @@ import { exportCurrentAnalysisSourceCapture } from "../../inspection/source-capt
 import { runCapturedKnip } from "./executor.js";
 import { createManagedKnipConfig } from "./managed-config.js";
 import { parseKnipReport } from "./parse-report.js";
-import { createKnipImportValidator } from "./import-boundary.js";
+import {
+  createKnipImportValidator,
+  validateWorkspaceImports,
+} from "./import-boundary.js";
 import { INERT_TSCONFIG } from "./captured-filesystem.js";
 
 async function validateSnapshotInputs(
@@ -45,9 +45,11 @@ async function validateSnapshotInputs(
   workspace: WorkspaceInspection,
   signal: AbortSignal,
   capture?: CapturedDependencies,
+  suppliedRegistry?: SnapshotRegistry,
 ): Promise<void> {
-  const registry = await captureSnapshotRegistry(snapshotRoot);
-  const aliases = await loadSnapshotAliases(snapshotRoot, workspace);
+  const registry =
+    suppliedRegistry ?? (await captureSnapshotRegistry(snapshotRoot));
+  const aliases = await loadSnapshotAliases(snapshotRoot, workspace, registry);
   const { validateImport, collectCommentImports } =
     await createKnipImportValidator(
       registry,
@@ -59,18 +61,12 @@ async function validateSnapshotInputs(
   if (registry.resolve(INERT_TSCONFIG) !== undefined) {
     throw new TypeError("Reserved managed Knip path is present");
   }
-  for (const sourcePath of workspace.sourceFiles) {
-    signal.throwIfAborted();
-    const source = await readContainedFile(registry, sourcePath);
-    for (const specifier of sourceModuleSpecifiers(
-      sourcePath,
-      source,
-      collectCommentImports,
-    )) {
-      signal.throwIfAborted();
-      await validateImport(sourcePath, specifier);
-    }
-  }
+  await validateWorkspaceImports(
+    registry,
+    workspace.sourceFiles,
+    collectCommentImports,
+    validateImport,
+  );
 }
 
 async function collectSide(
@@ -97,7 +93,16 @@ async function collectSide(
       observations: Object.freeze([]),
       dependencyInputs: guards.manifest()!,
     };
-  await validateSnapshotInputs(canonicalRoot, workspace, signal, guards);
+  // One snapshot walk per side; the consumers below reuse this registry
+  // instead of re-capturing it.
+  const registry = await captureSnapshotRegistry(canonicalRoot);
+  await validateSnapshotInputs(
+    canonicalRoot,
+    workspace,
+    signal,
+    guards,
+    registry,
+  );
   const sourceCapture = exportCurrentAnalysisSourceCapture();
   const result = await runCapturedKnip(
     {
@@ -110,10 +115,13 @@ async function collectSide(
         workspace,
         async (path) => guards.assertMissing(path),
         entryPoints,
-        (path) => {
-          guards.fileExists(join(canonicalRoot, path));
+        {
+          registry,
+          allowMissingExplicit,
+          sourceCapture: (path) => {
+            guards.fileExists(join(canonicalRoot, path));
+          },
         },
-        allowMissingExplicit,
       ),
       ...(sourceCapture === undefined ? {} : { sourceCapture }),
     },
@@ -130,6 +138,43 @@ async function collectSide(
       ? {}
       : { dependencyInputs: result.dependencyInputs }),
   };
+}
+
+/** One manifest for both sides; undefined when a side is uncached or they disagree. */
+function mergeDependencyInputs(
+  manifests: (DependencyInputManifest | undefined)[],
+): DependencyInputManifest | undefined {
+  const complete = manifests.filter(
+    (item): item is DependencyInputManifest => item !== undefined,
+  );
+  if (complete.length !== manifests.length) return undefined;
+  const roots = complete[0]!.roots;
+  const probes = new Map<string, DependencyInputManifest["probes"][number]>();
+  for (const manifest of complete) {
+    if (manifest.roots !== roots) return undefined;
+    for (const probe of manifest.probes) {
+      const key = `${probe.path}:${probe.kind === "directory" ? "listing" : "entry"}`;
+      const previous = probes.get(key);
+      if (
+        previous !== undefined &&
+        JSON.stringify(previous) !== JSON.stringify(probe)
+      )
+        return undefined;
+      probes.set(key, probe);
+    }
+  }
+  try {
+    return sanitizeDependencyInputManifest({
+      version: 1,
+      roots,
+      probes: [...probes.values()].sort((a, b) =>
+        compareCodeUnits(`${a.path}:${a.kind}`, `${b.path}:${b.kind}`),
+      ),
+    });
+  } catch {
+    /* Bounded unsupported metadata remains uncached. */
+    return undefined;
+  }
 }
 
 export const deadCodeAdapter: ObservationCheckAdapter = {
@@ -186,49 +231,11 @@ export const deadCodeAdapter: ObservationCheckAdapter = {
           },
         ),
       );
-      const manifests = [
+      const dependencyInputs = mergeDependencyInputs([
         guards.manifest(),
         baseline.dependencyInputs,
         target.dependencyInputs,
-      ];
-      let dependencyInputs: DependencyInputManifest | undefined;
-      if (
-        manifests.every(
-          (item): item is DependencyInputManifest => item !== undefined,
-        )
-      ) {
-        const probes = new Map<
-          string,
-          DependencyInputManifest["probes"][number]
-        >();
-        let consistent = true;
-        for (const manifest of manifests) {
-          if (manifest.roots !== manifests[0]!.roots) consistent = false;
-          for (const probe of manifest.probes) {
-            const key = `${probe.path}:${probe.kind === "directory" ? "listing" : "entry"}`;
-            const previous = probes.get(key);
-            if (
-              previous !== undefined &&
-              JSON.stringify(previous) !== JSON.stringify(probe)
-            )
-              consistent = false;
-            probes.set(key, probe);
-          }
-        }
-        if (consistent) {
-          try {
-            dependencyInputs = sanitizeDependencyInputManifest({
-              version: 1,
-              roots: manifests[0]!.roots,
-              probes: [...probes.values()].sort((a, b) =>
-                compareCodeUnits(`${a.path}:${a.kind}`, `${b.path}:${b.kind}`),
-              ),
-            });
-          } catch {
-            /* Bounded unsupported metadata remains uncached. */
-          }
-        }
-      }
+      ]);
       return {
         checkId: "deadCode",
         target: context.target,

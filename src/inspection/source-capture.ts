@@ -14,6 +14,7 @@ import {
   type SnapshotRegistry,
   type SnapshotRegistryEntry,
 } from "./snapshot-registry.js";
+import { hasEmptyOrDotSegment } from "./paths.js";
 
 export interface AnalysisSourceCapture {
   close(): Promise<void>;
@@ -256,165 +257,246 @@ export function exportAnalysisSourceCapture(
   return value;
 }
 
-function validateSourceTransport(
-  value: unknown,
-): asserts value is AnalysisSourceCaptureTransport {
-  const invalid = () => {
-    throw new TypeError("Invalid source capture transport.");
-  };
-  if (
-    !fields(value, ["version", "roots"]) ||
-    value.version !== 1 ||
-    !Array.isArray(value.roots)
-  )
-    return invalid();
-  let metadataUnits = 0,
-    rawBytes = 0,
-    selections = 0,
-    entries = 0;
-  const string = (item: unknown): item is string => {
-    if (typeof item !== "string" || item.includes("\0")) return false;
-    metadataUnits += item.length;
-    if (metadataUnits > 16 * 1024 * 1024)
-      throw new RangeError("Source transport capacity.");
-    return true;
-  };
-  const identity = (item: unknown) =>
+const ENTRY_FIELDS = [
+  "repositoryPath",
+  "absolutePath",
+  "canonicalPath",
+  "kind",
+  "targetKind",
+  "lexicalIdentity",
+  "targetIdentity",
+] as const;
+const FILE_FIELDS = [
+  "entry",
+  "text",
+  "byteLength",
+  "digest",
+  "validUtf8",
+] as const;
+const ROOT_FIELDS = ["aliases", "snapshotRoot", "entries", "files"] as const;
+
+/** Running totals shared by every check of one transport value. */
+interface TransportBudget {
+  metadataUnits: number;
+  rawBytes: number;
+  selections: number;
+  entries: number;
+}
+
+function invalidTransport(): never {
+  throw new TypeError("Invalid source capture transport.");
+}
+
+function transportCapacity(): never {
+  throw new RangeError("Source transport capacity.");
+}
+
+function transportString(
+  budget: TransportBudget,
+  item: unknown,
+): item is string {
+  if (typeof item !== "string" || item.includes("\0")) return false;
+  budget.metadataUnits += item.length;
+  if (budget.metadataUnits > 16 * 1024 * 1024) transportCapacity();
+  return true;
+}
+
+function transportIdentity(item: unknown): boolean {
+  return (
     fields(item, ["device", "inode"]) &&
     typeof item.device === "bigint" &&
     typeof item.inode === "bigint" &&
     item.device >= 0n &&
     item.device <= 0xffffffffffffffffn &&
     item.inode >= 0n &&
-    item.inode <= 0xffffffffffffffffn;
-  const entry = (
-    item: unknown,
-    root: string,
-  ): item is SnapshotRegistryEntry => {
+    item.inode <= 0xffffffffffffffffn
+  );
+}
+
+function transportEntry(
+  budget: TransportBudget,
+  item: unknown,
+  root: string,
+): item is SnapshotRegistryEntry {
+  if (
+    !fields(item, ENTRY_FIELDS) ||
+    !transportString(budget, item.repositoryPath) ||
+    !transportString(budget, item.absolutePath) ||
+    !transportString(budget, item.canonicalPath)
+  )
+    return false;
+  return (
+    (item.repositoryPath === "." ||
+      (!item.repositoryPath.includes("\\") &&
+        !hasEmptyOrDotSegment(item.repositoryPath))) &&
+    ["directory", "file", "symlink"].includes(item.kind as string) &&
+    ["directory", "file"].includes(item.targetKind as string) &&
+    transportIdentity(item.lexicalIdentity) &&
+    transportIdentity(item.targetIdentity) &&
+    isAbsolute(item.absolutePath) &&
+    isAbsolute(item.canonicalPath) &&
+    isContainedPath(root, item.absolutePath) &&
+    isContainedPath(root, item.canonicalPath) &&
+    resolve(root, item.repositoryPath) === item.absolutePath
+  );
+}
+
+function isTransportFilePath(path: string, root: string): boolean {
+  return (
+    path.length !== 0 &&
+    !path.includes("\\") &&
+    !hasEmptyOrDotSegment(path) &&
+    isContainedPath(root, resolve(root, path))
+  );
+}
+
+function isTransportByteLength(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 8 * 1024 * 1024
+  );
+}
+
+function validateTransportContent(
+  file: Record<string, unknown>,
+  byteLength: number,
+  isFile: boolean,
+): void {
+  if (!isFile) {
     if (
-      !fields(item, [
-        "repositoryPath",
-        "absolutePath",
-        "canonicalPath",
-        "kind",
-        "targetKind",
-        "lexicalIdentity",
-        "targetIdentity",
-      ]) ||
-      !string(item.repositoryPath) ||
-      !string(item.absolutePath) ||
-      !string(item.canonicalPath)
+      file.validUtf8 !== undefined ||
+      file.text !== undefined ||
+      file.digest !== undefined ||
+      byteLength !== 0
     )
-      return false;
-    return (
-      (item.repositoryPath === "." ||
-        (!item.repositoryPath.includes("\\") &&
-          item.repositoryPath
-            .split("/")
-            .every((part) => part !== "" && part !== "." && part !== ".."))) &&
-      ["directory", "file", "symlink"].includes(item.kind as string) &&
-      ["directory", "file"].includes(item.targetKind as string) &&
-      identity(item.lexicalIdentity) &&
-      identity(item.targetIdentity) &&
-      isAbsolute(item.absolutePath) &&
-      isAbsolute(item.canonicalPath) &&
-      isContainedPath(root, item.absolutePath) &&
-      isContainedPath(root, item.canonicalPath) &&
-      resolve(root, item.repositoryPath) === item.absolutePath
-    );
-  };
-  if (value.roots.length > 20_000)
-    throw new RangeError("Source transport capacity.");
-  const aliases = new Set<string>();
-  for (const root of value.roots) {
-    if (
-      !fields(root, ["aliases", "snapshotRoot", "entries", "files"]) ||
-      !string(root.snapshotRoot) ||
-      !isAbsolute(root.snapshotRoot) ||
-      !Array.isArray(root.aliases) ||
-      !Array.isArray(root.entries) ||
-      !Array.isArray(root.files)
-    )
-      return invalid();
-    if (
-      root.aliases.length > 20_000 ||
-      (entries += root.entries.length) > 40_000 ||
-      (selections += root.files.length) > 20_000
-    )
-      throw new RangeError("Source transport capacity.");
-    for (const alias of root.aliases) {
-      if (!string(alias) || !isAbsolute(alias) || aliases.has(alias))
-        return invalid();
-      aliases.add(alias);
-    }
-    if (!root.aliases.includes(root.snapshotRoot)) return invalid();
-    const paths = new Set<string>();
-    const entryPaths = new Set<string>();
-    for (const item of root.entries) {
-      if (
-        !entry(item, root.snapshotRoot) ||
-        entryPaths.has(item.repositoryPath)
-      )
-        return invalid();
-      entryPaths.add(item.repositoryPath);
-    }
-    if (!entryPaths.has(".")) return invalid();
-    for (const pair of root.files) {
-      if (
-        !Array.isArray(pair) ||
-        pair.length !== 2 ||
-        !string(pair[0]) ||
-        paths.has(pair[0]) ||
-        !fields(pair[1], ["entry", "text", "byteLength", "digest", "validUtf8"])
-      )
-        return invalid();
-      const [path, file] = pair;
-      if (
-        path.length === 0 ||
-        path.includes("\\") ||
-        path
-          .split("/")
-          .some(
-            (part: string) => part === "" || part === "." || part === "..",
-          ) ||
-        !isContainedPath(root.snapshotRoot, resolve(root.snapshotRoot, path))
-      )
-        return invalid();
-      paths.add(path);
-      if (
-        typeof file.byteLength !== "number" ||
-        !Number.isSafeInteger(file.byteLength) ||
-        file.byteLength < 0 ||
-        file.byteLength > 8 * 1024 * 1024
-      )
-        return invalid();
-      rawBytes += file.byteLength;
-      if (rawBytes > 32 * 1024 * 1024)
-        throw new RangeError("Source transport capacity.");
-      if (
-        file.entry !== undefined &&
-        (!entry(file.entry, root.snapshotRoot) ||
-          file.entry.repositoryPath !== path)
-      )
-        return invalid();
-      if (file.entry?.targetKind === "file") {
-        if (
-          typeof file.validUtf8 !== "boolean" ||
-          typeof file.text !== "string" ||
-          file.text.length > file.byteLength ||
-          typeof file.digest !== "string" ||
-          !/^[a-f0-9]{64}$/u.test(file.digest)
-        )
-          return invalid();
-      } else if (
-        file.validUtf8 !== undefined ||
-        file.text !== undefined ||
-        file.digest !== undefined ||
-        file.byteLength !== 0
-      )
-        return invalid();
-    }
+      invalidTransport();
+    return;
   }
+  if (
+    typeof file.validUtf8 !== "boolean" ||
+    typeof file.text !== "string" ||
+    file.text.length > byteLength ||
+    typeof file.digest !== "string" ||
+    !/^[a-f0-9]{64}$/u.test(file.digest)
+  )
+    invalidTransport();
+}
+
+function validateTransportFile(
+  budget: TransportBudget,
+  pair: unknown,
+  root: string,
+  paths: Set<string>,
+): void {
+  if (!Array.isArray(pair) || pair.length !== 2) return invalidTransport();
+  const path: unknown = pair[0];
+  const file: unknown = pair[1];
+  if (
+    !transportString(budget, path) ||
+    paths.has(path) ||
+    !fields(file, FILE_FIELDS)
+  )
+    return invalidTransport();
+  if (!isTransportFilePath(path, root)) return invalidTransport();
+  paths.add(path);
+  const byteLength = file.byteLength;
+  if (!isTransportByteLength(byteLength)) return invalidTransport();
+  budget.rawBytes += byteLength;
+  if (budget.rawBytes > 32 * 1024 * 1024) transportCapacity();
+  const entry = file.entry;
+  if (entry === undefined)
+    return validateTransportContent(file, byteLength, false);
+  if (!transportEntry(budget, entry, root) || entry.repositoryPath !== path)
+    return invalidTransport();
+  validateTransportContent(file, byteLength, entry.targetKind === "file");
+}
+
+function validateTransportAliases(
+  budget: TransportBudget,
+  rootAliases: readonly unknown[],
+  aliases: Set<string>,
+): void {
+  for (const alias of rootAliases) {
+    if (
+      !transportString(budget, alias) ||
+      !isAbsolute(alias) ||
+      aliases.has(alias)
+    )
+      return invalidTransport();
+    aliases.add(alias);
+  }
+}
+
+function validateTransportEntries(
+  budget: TransportBudget,
+  rootEntries: readonly unknown[],
+  snapshotRoot: string,
+): void {
+  const entryPaths = new Set<string>();
+  for (const item of rootEntries) {
+    if (
+      !transportEntry(budget, item, snapshotRoot) ||
+      entryPaths.has(item.repositoryPath)
+    )
+      return invalidTransport();
+    entryPaths.add(item.repositoryPath);
+  }
+  if (!entryPaths.has(".")) return invalidTransport();
+}
+
+function validateTransportRoot(
+  budget: TransportBudget,
+  root: unknown,
+  aliases: Set<string>,
+): void {
+  if (
+    !fields(root, ROOT_FIELDS) ||
+    !transportString(budget, root.snapshotRoot) ||
+    !isAbsolute(root.snapshotRoot) ||
+    !Array.isArray(root.aliases) ||
+    !Array.isArray(root.entries) ||
+    !Array.isArray(root.files)
+  )
+    return invalidTransport();
+  const snapshotRoot: string = root.snapshotRoot;
+  const rootAliases: unknown[] = root.aliases;
+  const rootEntries: unknown[] = root.entries;
+  const rootFiles: unknown[] = root.files;
+  if (
+    rootAliases.length > 20_000 ||
+    (budget.entries += rootEntries.length) > 40_000 ||
+    (budget.selections += rootFiles.length) > 20_000
+  )
+    transportCapacity();
+  validateTransportAliases(budget, rootAliases, aliases);
+  if (!rootAliases.includes(snapshotRoot)) return invalidTransport();
+  validateTransportEntries(budget, rootEntries, snapshotRoot);
+  const paths = new Set<string>();
+  for (const pair of rootFiles)
+    validateTransportFile(budget, pair, snapshotRoot, paths);
+}
+
+function validateSourceTransport(
+  value: unknown,
+): asserts value is AnalysisSourceCaptureTransport {
+  if (
+    !fields(value, ["version", "roots"]) ||
+    value.version !== 1 ||
+    !Array.isArray(value.roots)
+  )
+    return invalidTransport();
+  const roots: unknown[] = value.roots;
+  const budget: TransportBudget = {
+    metadataUnits: 0,
+    rawBytes: 0,
+    selections: 0,
+    entries: 0,
+  };
+  if (roots.length > 20_000) transportCapacity();
+  const aliases = new Set<string>();
+  for (const root of roots) validateTransportRoot(budget, root, aliases);
 }
 
 export function importAnalysisSourceCapture(

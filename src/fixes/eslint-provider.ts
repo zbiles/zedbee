@@ -12,7 +12,7 @@ import {
 import { captureSnapshotRegistry } from "../inspection/snapshot-registry.js";
 import { capturedSourceRegistry } from "../inspection/source-capture.js";
 import { sanitizeFixCandidatesOfKind } from "./sanitize.js";
-import type { ExactFileFixCandidate } from "./types.js";
+import type { ExactFileFixCandidate, ExactFixEdit } from "./types.js";
 
 export interface ManagedEslintFixInput {
   readonly context: CheckRunContext;
@@ -87,6 +87,34 @@ function selectedFindings(
   return selected;
 }
 
+function plannedEdit(
+  message: Linter.LintMessage,
+  file: string,
+  source: string,
+  canonicalRoot: string,
+  checkId: ManagedEslintFixInput["checkId"],
+  reported: ReadonlyMap<string, Finding>,
+): ExactFixEdit | undefined {
+  const observation = convertEslintMessage(
+    file,
+    message,
+    canonicalRoot,
+    checkId,
+  );
+  const findingId = fingerprintObservation(observation);
+  const finding = reported.get(findingId);
+  if (
+    finding === undefined ||
+    finding.rule !== observation.rule ||
+    (finding.severity !== "warning" && finding.severity !== "error")
+  ) {
+    return undefined;
+  }
+  const fix = exactFix(message, source.length);
+  if (fix === undefined) return undefined;
+  return { findingId, severity: finding.severity, ...fix };
+}
+
 /**
  * Re-runs a managed ESLint group against only the target snapshot and preserves
  * only exact official ESLint fixes that correlate to current attributed findings.
@@ -120,16 +148,7 @@ export async function planManagedEslintFixes(
   };
   const edits = new Map<
     string,
-    {
-      readonly source: string;
-      readonly edits: {
-        readonly findingId: string;
-        readonly severity: "warning" | "error";
-        readonly start: number;
-        readonly end: number;
-        readonly replacement: string;
-      }[];
-    }
+    { readonly source: string; readonly edits: ExactFixEdit[] }
   >();
   const engine = input.createEngine(Object.freeze(files));
   const results = await engine.lintFiles(files);
@@ -141,42 +160,18 @@ export async function planManagedEslintFixes(
     }
     const source = await sourceFor(file);
     for (const message of result.messages) {
-      const observation = convertEslintMessage(
-        file,
+      const edit = plannedEdit(
         message,
+        file,
+        source,
         canonicalRoot,
         checkId,
+        reported,
       );
-      const findingId = fingerprintObservation(observation);
-      const finding = reported.get(findingId);
-      if (
-        finding === undefined ||
-        finding.rule !== observation.rule ||
-        (finding.severity !== "warning" && finding.severity !== "error")
-      ) {
-        continue;
-      }
-      const fix = exactFix(message, source.length);
-      if (fix === undefined) continue;
+      if (edit === undefined) continue;
       const candidate = edits.get(file);
-      if (candidate === undefined) {
-        edits.set(file, {
-          source,
-          edits: [
-            {
-              findingId,
-              severity: finding.severity,
-              ...fix,
-            },
-          ],
-        });
-      } else {
-        candidate.edits.push({
-          findingId,
-          severity: finding.severity,
-          ...fix,
-        });
-      }
+      if (candidate === undefined) edits.set(file, { source, edits: [edit] });
+      else candidate.edits.push(edit);
     }
   }
   return sanitizeFixCandidatesOfKind(
