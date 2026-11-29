@@ -116,54 +116,73 @@ function attribute(node: HtmlNode, name: string): string | undefined {
     attr?.value
   );
 }
-async function htmlSources(
-  text: string,
-  path: string,
-  explicitSources: boolean,
-): Promise<readonly string[]> {
+async function parseHtml(text: string, path: string): Promise<HtmlNode> {
   if (Buffer.byteLength(text) > MAX_HTML_BYTES)
     unsupported(path, "HTML exceeds the 256 KiB parser budget");
-  let root: HtmlNode;
   try {
     const { parsers } = await import("prettier/plugins/html");
-    root = (await parsers.html.parse(
+    return (await parsers.html.parse(
       text,
       {} as Parameters<typeof parsers.html.parse>[1],
     )) as HtmlNode;
   } catch {
     return unsupported(path, "HTML is malformed or exceeds parser limits");
   }
-  const pending: HtmlNode[] = [root];
+}
+/** The src of one module script, or undefined when explicit entries skip it. */
+function moduleScriptSource(
+  node: HtmlNode,
+  path: string,
+  explicitSources: boolean,
+): string | undefined {
+  if (attribute(node, "vite-ignore") !== undefined) {
+    if (explicitSources) return undefined;
+    unsupported(path, "vite-ignore modules require explicit source entries");
+  }
+  const src = attribute(node, "src")?.trim();
+  if (!src) {
+    if (explicitSources) return undefined;
+    unsupported(
+      path,
+      "inline or empty module scripts require explicit source entries",
+    );
+  }
+  return src;
+}
+/** What the walk does after one node: descend into it, skip it, or stop. */
+function visitHtmlNode(
+  node: HtmlNode,
+  path: string,
+  explicitSources: boolean,
+  sources: string[],
+): "descend" | "skip" | "stop" {
+  const name = node.name?.toLowerCase();
+  if (name === "template" || name === "noscript") return "skip";
+  if (name === "base" && attribute(node, "href") !== undefined) {
+    if (explicitSources) return "stop";
+    unsupported(path, "HTML base URLs require explicit source entries");
+  }
+  if (name !== "script" || attribute(node, "type") !== "module")
+    return "descend";
+  const src = moduleScriptSource(node, path, explicitSources);
+  if (src === undefined) return "skip";
+  sources.push(src);
+  return "descend";
+}
+async function htmlSources(
+  text: string,
+  path: string,
+  explicitSources: boolean,
+): Promise<readonly string[]> {
+  const pending: HtmlNode[] = [await parseHtml(text, path)];
   const sources: string[] = [];
   let count = 0;
   while (pending.length) {
     const node = pending.pop()!;
     if (++count > MAX_NODES) unsupported(path, "HTML exceeds the node budget");
-    const name = node.name?.toLowerCase();
-    if (name === "template" || name === "noscript") continue;
-    if (name === "base" && attribute(node, "href") !== undefined) {
-      if (explicitSources) return [];
-      unsupported(path, "HTML base URLs require explicit source entries");
-    }
-    if (name === "script" && attribute(node, "type") === "module") {
-      if (attribute(node, "vite-ignore") !== undefined) {
-        if (explicitSources) continue;
-        unsupported(
-          path,
-          "vite-ignore modules require explicit source entries",
-        );
-      }
-      const src = attribute(node, "src")?.trim();
-      if (!src) {
-        if (explicitSources) continue;
-        unsupported(
-          path,
-          "inline or empty module scripts require explicit source entries",
-        );
-      }
-      sources.push(src);
-    }
-    pending.push(...(node.children ?? []));
+    const step = visitHtmlNode(node, path, explicitSources, sources);
+    if (step === "stop") return [];
+    if (step === "descend") pending.push(...(node.children ?? []));
   }
   return sources;
 }
