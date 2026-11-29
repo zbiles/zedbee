@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import type { Observation } from "../core/types.js";
+import type { Observation, ObservationEntity } from "../core/types.js";
 
 /** Hash parsed names before they can become attribution or persisted metadata. */
 export function sourceEntityName(name: string): string {
@@ -16,27 +16,41 @@ export function entityIdentityPrefix(kind: string, file: string): string {
 const OPAQUE_NAME = /^name-[a-f0-9]{64}$/u;
 const SYNTAX_NAME =
   /^(?:name-[a-f0-9]{64}(?:@\d+(?:\.\d+)*)?|anonymous@\d+(?:\.\d+)*|default|constructor)$/u;
+const OCCURRENCE_ORDINAL = /^(?:[2-9]|[1-9][0-9]+)$/u;
+/** The safe name shape for each owner kind a qualified identity may contain. */
+const SEGMENT_NAMES: ReadonlyMap<string, RegExp> = new Map([
+  ["function", SYNTAX_NAME],
+  ["method", SYNTAX_NAME],
+  ["class", SYNTAX_NAME],
+  ["variable", SYNTAX_NAME],
+  ["class-scope", /^class@\d+$/u],
+  ["object-scope", /^object@\d+(?:\.\d+)*$/u],
+  ["field-scope", /^field@\d+(?:\.\d+)*$/u],
+  ["member-scope", /^(?:static|instance)$/u],
+  ["member-role", /^(?:method|get|set|constructor|field|property)$/u],
+]);
 
-/** Custom caches must obey the same source-safe representation as producers. */
-export function assertSourceSafeEntityObservation(
+function safeSegmentName(kind: string, name: string, index: number): boolean {
+  if (kind === "occurrence")
+    return index === 0 && OCCURRENCE_ORDINAL.test(name);
+  return SEGMENT_NAMES.get(kind)?.test(name) ?? false;
+}
+
+function assertOpaqueAnalyzerEntity(
   observation: Observation,
+  entity: ObservationEntity,
 ): void {
-  const syntax =
-    observation.check === "cyclomaticComplexity" ||
-    observation.check === "readabilityComplexity";
-  if (!syntax && observation.check !== "deadCode") return;
-  const entity = observation.entity;
-  if (entity === undefined || observation.comparisonIdentity !== undefined)
-    throw new TypeError("Expected source-safe entity metadata");
-  if (!syntax) {
-    if (
-      !OPAQUE_NAME.test(entity.name) ||
-      observation.identity !==
-        `${observation.rule}:${entity.file}:${entity.name}`
-    )
-      throw new TypeError("Expected opaque analyzer entity metadata");
-    return;
-  }
+  if (
+    !OPAQUE_NAME.test(entity.name) ||
+    observation.identity !== `${observation.rule}:${entity.file}:${entity.name}`
+  )
+    throw new TypeError("Expected opaque analyzer entity metadata");
+}
+
+function assertSyntaxEntity(
+  observation: Observation,
+  entity: ObservationEntity,
+): void {
   if (
     !["function", "method", "class"].includes(entity.kind) ||
     !SYNTAX_NAME.test(entity.name)
@@ -53,25 +67,8 @@ export function assertSourceSafeEntityObservation(
     const kind = segment.slice(0, separator);
     const encoded = segment.slice(separator + 1);
     const name = decodeURIComponent(encoded);
-    const safe =
-      kind === "occurrence"
-        ? index === 0 && /^(?:[2-9]|[1-9][0-9]+)$/u.test(name)
-        : ["function", "method", "class", "variable"].includes(kind)
-          ? SYNTAX_NAME.test(name)
-          : kind === "class-scope"
-            ? /^class@\d+$/u.test(name)
-            : kind === "object-scope"
-              ? /^object@\d+(?:\.\d+)*$/u.test(name)
-              : kind === "field-scope"
-                ? /^field@\d+(?:\.\d+)*$/u.test(name)
-                : kind === "member-scope"
-                  ? /^(?:static|instance)$/u.test(name)
-                  : kind === "member-role" &&
-                    /^(?:method|get|set|constructor|field|property)$/u.test(
-                      name,
-                    );
     if (
-      !safe ||
+      !safeSegmentName(kind, name, index) ||
       encoded !== encodeURIComponent(name) ||
       (index === segments.length - 1 &&
         (kind !== entity.kind || name !== entity.name))
@@ -80,4 +77,19 @@ export function assertSourceSafeEntityObservation(
         "Expected source-safe canonical syntax entity identity",
       );
   }
+}
+
+/** Custom caches must obey the same source-safe representation as producers. */
+export function assertSourceSafeEntityObservation(
+  observation: Observation,
+): void {
+  const syntax =
+    observation.check === "cyclomaticComplexity" ||
+    observation.check === "readabilityComplexity";
+  if (!syntax && observation.check !== "deadCode") return;
+  const entity = observation.entity;
+  if (entity === undefined || observation.comparisonIdentity !== undefined)
+    throw new TypeError("Expected source-safe entity metadata");
+  if (syntax) assertSyntaxEntity(observation, entity);
+  else assertOpaqueAnalyzerEntity(observation, entity);
 }
