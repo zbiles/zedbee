@@ -138,6 +138,25 @@ function isRuleCheckId(checkId: CheckId): checkId is RuleCheckId {
   return isConfigurableRuleCheckId(checkId);
 }
 
+function settingsPatch(
+  checkId: CheckId,
+  settings: NonNullable<ResolvedCheckPolicyPatch["settings"]>,
+): ResolvedCheckPolicyPatch["settings"] {
+  return checkId === "reactAccessibility"
+    ? validateAccessibilitySettings(settings)
+    : Object.freeze({ ...settings });
+}
+
+function rulesPatch(
+  checkId: CheckId,
+  rules: NonNullable<ResolvedCheckPolicyPatch["rules"]>,
+): ResolvedCheckPolicyPatch["rules"] {
+  if (!isRuleCheckId(checkId)) {
+    throw new TypeError(`${checkId} does not support managed rule overrides`);
+  }
+  return validateManagedRuleConfiguration(checkId, rules);
+}
+
 function policyPatch(
   checkId: CheckId,
   input: CheckPolicyInput,
@@ -169,16 +188,10 @@ function policyPatch(
     patch.threshold = objectInput.threshold;
   if (objectInput.engine !== undefined) patch.engine = objectInput.engine;
   if (objectInput.settings !== undefined) {
-    patch.settings =
-      checkId === "reactAccessibility"
-        ? validateAccessibilitySettings(objectInput.settings)
-        : Object.freeze({ ...objectInput.settings });
+    patch.settings = settingsPatch(checkId, objectInput.settings);
   }
   if (objectInput.rules !== undefined) {
-    if (!isRuleCheckId(checkId)) {
-      throw new TypeError(`${checkId} does not support managed rule overrides`);
-    }
-    patch.rules = validateManagedRuleConfiguration(checkId, objectInput.rules);
+    patch.rules = rulesPatch(checkId, objectInput.rules);
   }
   if (objectInput.blockWorsening !== undefined) {
     patch.blockWorsening = objectInput.blockWorsening;
