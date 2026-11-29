@@ -12,53 +12,108 @@ import { ProjectEslintFailureError, type ProjectEslintInput } from "./types.js";
 // The reused formatter mirror omits larger files. ESLint rules may inspect any
 // captured data file, so omission must instead make this check incomplete.
 const MAX_MIRROR_FILE_BYTES = 32 * 1024 * 1024;
+const DIGEST_BATCH = 8;
+
+interface PendingDigest {
+  readonly name: string;
+  readonly path: string;
+  readonly size: number;
+  /** Identity prefix: `file:<size>` or `symlink:<target path>`. */
+  readonly kind: string;
+}
+
+interface InventoryWalk {
+  readonly root: string;
+  readonly signal: AbortSignal;
+  readonly installedDependencies: boolean;
+  readonly files: Map<string, string>;
+  readonly pending: PendingDigest[];
+}
+
+function repositoryPathOf(root: string, path: string): string {
+  return relative(root, path).split(sep).join("/");
+}
+
+async function digestFile(
+  path: string,
+  size: number,
+  signal: AbortSignal,
+): Promise<string> {
+  if (size > MAX_MIRROR_FILE_BYTES) throw new Error("Oversized input");
+  const bytes = await readFile(path, { signal });
+  if (bytes.length !== size) throw new Error("Input changed during capture");
+  return createHash("sha256").update(bytes).digest("hex");
+}
+
+async function linkDigest(
+  root: string,
+  name: string,
+  path: string,
+): Promise<PendingDigest> {
+  const target = await realpath(path);
+  if (!isContainedPath(root, target)) throw new Error("External link");
+  const metadata = await lstat(target);
+  if (!metadata.isFile()) throw new Error("Unsupported link");
+  return {
+    name,
+    path: target,
+    size: metadata.size,
+    kind: `symlink:${repositoryPathOf(root, target)}`,
+  };
+}
+
+async function walkCaptured(
+  walk: InventoryWalk,
+  directory: string,
+): Promise<void> {
+  walk.signal.throwIfAborted();
+  for (const entry of await readdir(directory, { withFileTypes: true })) {
+    if (entry.name === "node_modules") {
+      if (walk.installedDependencies) continue;
+      throw new Error("Captured dependencies cannot be omitted");
+    }
+    const path = join(directory, entry.name);
+    const metadata = await lstat(path);
+    const name = repositoryPathOf(walk.root, path);
+    if (metadata.isDirectory()) {
+      walk.files.set(name, "directory");
+      await walkCaptured(walk, path);
+    } else if (metadata.isFile())
+      walk.pending.push({
+        name,
+        path,
+        size: metadata.size,
+        kind: `file:${metadata.size}`,
+      });
+    else if (metadata.isSymbolicLink())
+      walk.pending.push(await linkDigest(walk.root, name, path));
+    else throw new Error("Unsupported captured input");
+  }
+}
 
 async function inventory(
   root: string,
   signal: AbortSignal,
   installedDependencies: boolean,
 ): Promise<ReadonlyMap<string, string>> {
-  const files = new Map<string, string>();
-  const relativePath = (path: string): string =>
-    relative(root, path).split(sep).join("/");
-  const digest = async (path: string, size: number): Promise<string> => {
-    if (size > MAX_MIRROR_FILE_BYTES) throw new Error("Oversized input");
-    const bytes = await readFile(path, { signal });
-    if (bytes.length !== size) throw new Error("Input changed during capture");
-    return createHash("sha256").update(bytes).digest("hex");
+  const walk: InventoryWalk = {
+    root,
+    signal,
+    installedDependencies,
+    files: new Map<string, string>(),
+    pending: [],
   };
-  const walk = async (directory: string): Promise<void> => {
+  await walkCaptured(walk, root);
+  for (let start = 0; start < walk.pending.length; start += DIGEST_BATCH) {
     signal.throwIfAborted();
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (entry.name === "node_modules") {
-        if (installedDependencies) continue;
-        throw new Error("Captured dependencies cannot be omitted");
-      }
-      const path = join(directory, entry.name);
-      const metadata = await lstat(path);
-      const name = relativePath(path);
-      if (metadata.isDirectory()) {
-        files.set(name, "directory");
-        await walk(path);
-      } else if (metadata.isFile()) {
-        files.set(
-          name,
-          `file:${metadata.size}:${await digest(path, metadata.size)}`,
-        );
-      } else if (metadata.isSymbolicLink()) {
-        const target = await realpath(path);
-        if (!isContainedPath(root, target)) throw new Error("External link");
-        const targetMetadata = await lstat(target);
-        if (!targetMetadata.isFile()) throw new Error("Unsupported link");
-        files.set(
-          name,
-          `symlink:${relativePath(target)}:${await digest(target, targetMetadata.size)}`,
-        );
-      } else throw new Error("Unsupported captured input");
-    }
-  };
-  await walk(root);
-  return files;
+    await Promise.all(
+      walk.pending.slice(start, start + DIGEST_BATCH).map(async (file) => {
+        const digest = await digestFile(file.path, file.size, signal);
+        walk.files.set(file.name, `${file.kind}:${digest}`);
+      }),
+    );
+  }
+  return walk.files;
 }
 
 export async function createProjectEslintWorkspace(
