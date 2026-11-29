@@ -62,18 +62,20 @@ async function installed(
     )
       throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");
     const candidate = join(context, "node_modules", name);
-    try {
-      const packageRoot = await realpath(candidate);
+    // Only an absent candidate falls through to the next hoisted level.
+    const packageRoot = await realpath(candidate).catch(() => undefined);
+    if (packageRoot !== undefined)
       return {
         manifest: await readBoundedJsonObject(
           join(packageRoot, "package.json"),
-        ),
+        ).catch(() => {
+          throw new ProjectEslintFailureError(
+            "PROJECT_ESLINT_INSTALL_INCONSISTENT",
+          );
+        }),
         packageRoot,
         link: relative(root, candidate).split(sep).join("/"),
       };
-    } catch {
-      /* Try only the next hoisted level inside the checkout. */
-    }
     if (context === root) break;
     context = dirname(context);
   }
