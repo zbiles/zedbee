@@ -79,7 +79,13 @@ To create a GitHub PR workflow, select **Add GitHub pull-request workflow** duri
 
 The checkout needs enough Git history to find where the branches split. On GitHub Actions, set `actions/checkout` to `fetch-depth: 0`. This mode checks committed code and reads configuration from the checked-out commit.
 
-The commit hooks do not cover ordinary `git rebase` or `git cherry-pick` operations. Run a committed branch scan after either operation, or use a required CI check to validate the resulting branch before merging.
+The commit hooks do not cover ordinary `git rebase` or `git cherry-pick` operations. `scan --base origin/main` validates the aggregate changes from the unique merge base to committed HEAD; it does not inspect staged or unstaged edits. To check each replayed commit in a linear stack, first ensure the worktree is clean and the installed CLI is available, then run:
+
+```bash
+git rebase --reschedule-failed-exec --exec 'node ./node_modules/zedbee/dist/cli.js scan --base HEAD^' origin/main
+```
+
+Each scan compares that commit with its parent and leaves HEAD and the index unchanged. A blocking or incomplete scan stops the rebase; inspect the report, fix the commit (for example with `git commit --amend`), and use `git rebase --continue`; `--reschedule-failed-exec` runs the scan again after the amendment. This recipe is for linear stacks with a parent for each replayed commit; use a required CI check and an aggregate scan as well. See the [rebase and hook guide](docs/cli-reference.md#rebases-and-stash-free-formatting).
 
 A scan returns `0` for no blocking findings, `1` for findings that block under your policy, or `2` when Zedbee cannot complete a required check. Treat an incomplete result as unknown, not a pass.
 

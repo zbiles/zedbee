@@ -2,6 +2,7 @@ import { render } from "ink";
 import type { InkRenderOptions, InkSession } from "../commands/scan.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ScanReport } from "../scan/report.js";
+import { validateTemporaryReportPath } from "../reporting/report-path.js";
 import { CURSOR_HOME } from "./alternate-screen-render.js";
 import { createScanProgress, updateScanProgress } from "./live-dashboard.js";
 import { renderStaticInk } from "./render-static.js";
@@ -140,6 +141,15 @@ export async function openInkSession(
           />,
           {
             width: viewOptions.width,
+            ...(presentation.automatic &&
+            presentation.reportStatus === "available" &&
+            presentation.reportPath !== undefined
+              ? {
+                  trailingLine: validateTemporaryReportPath(
+                    presentation.reportPath,
+                  ),
+                }
+              : {}),
             ...(viewOptions.signal === undefined
               ? {}
               : { signal: viewOptions.signal }),

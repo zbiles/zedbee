@@ -87,13 +87,23 @@ export function recordDiagnosticDetail(
 function key(observation: Observation) {
   return fingerprintObservation(observation);
 }
+const WITHHELD_EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
+  "react/prop-types": "A component prop is missing validation.",
+  "react-hooks/set-state-in-effect":
+    "An effect synchronously triggers a state update.",
+  "jsx-a11y/no-autofocus": "An element uses autofocus.",
+  "@typescript-eslint/no-redundant-type-constituents":
+    "A type constituent is redundant in a union or intersection.",
+});
 function withheld(
   observation: Observation,
   reason: DiagnosticRedactionReason,
 ): DiagnosticDetail {
   return {
     findingId: fingerprintObservation(observation),
-    message: observation.message.replaceAll("[source]", "[redacted detail]"),
+    message:
+      WITHHELD_EXPLANATIONS[observation.rule] ??
+      observation.message.replaceAll("[source]", "[redacted detail]"),
     redaction: { redacted: true, reasons: [reason] },
   };
 }
@@ -129,6 +139,11 @@ function reviewedReactEntityMessage(message: string): string | undefined {
 // Type representations and arbitrary compiler prose can embed source literals.
 const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
   new Map<string, (message: string) => boolean>([
+    [
+      "react/prop-types",
+      (message) =>
+        /^'[^'\r\n]+' is missing in props validation$/u.test(message),
+    ],
     [
       "@typescript-eslint/require-await",
       (message) =>
@@ -473,7 +488,8 @@ export function retainDiagnosticDetails(set: CheckObservationSet): void {
   for (const [id, observation] of targets)
     if (store.size < 4096)
       store.set(id, {
-        ...(observation.message.includes("[source]")
+        ...(observation.message.includes("[source]") ||
+        WITHHELD_EXPLANATIONS[observation.rule] !== undefined
           ? withheldForContext(observation)
           : { findingId: id, message: observation.message }),
         sourceFreeMessage: observation.message,

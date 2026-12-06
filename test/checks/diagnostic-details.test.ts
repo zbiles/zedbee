@@ -390,3 +390,90 @@ it("keeps a 4096-character cut valid when it lands on a space", async () => {
     expect(() => retainDiagnosticDetails(set)).not.toThrow();
   });
 });
+
+it.each([
+  [
+    "reactCorrectness",
+    "react/prop-types",
+    "A component prop is missing validation.",
+  ],
+  [
+    "reactCorrectness",
+    "react-hooks/set-state-in-effect",
+    "An effect synchronously triggers a state update.",
+  ],
+  ["reactAccessibility", "jsx-a11y/no-autofocus", "An element uses autofocus."],
+  [
+    "lint",
+    "@typescript-eslint/no-redundant-type-constituents",
+    "A type constituent is redundant in a union or intersection.",
+  ],
+])("explains withheld %s %s diagnostics", async (check, rule, message) => {
+  const { recordDiagnosticDetail } =
+    await import("../../src/checks/diagnostic-details.js");
+  const root = "/tmp/diagnostic-test";
+  const observation = {
+    check,
+    rule,
+    identity: rule,
+    severity: "error" as const,
+    message: "Problem with [source].",
+    location: { file: "value.ts", startLine: 1 },
+  };
+  const set = await captureDiagnosticDetails(
+    {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as any,
+    async () => {
+      recordDiagnosticDetail(
+        observation,
+        "Unreviewed analyzer output",
+        root,
+        "export {};",
+      );
+      return {
+        checkId: check,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      };
+    },
+  );
+  expect(set.diagnosticDetails?.[0]?.message).toBe(message);
+  expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
+});
+
+it("retains a useful source-free fallback when an unsupported diagnostic is reused", async () => {
+  const { retainDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  const { fingerprintObservation } =
+    await import("../../src/attribution/fingerprint.js");
+  const observation = {
+    check: "reactCorrectness",
+    rule: "react-hooks/set-state-in-effect",
+    identity: "effect",
+    severity: "error" as const,
+    message: "The analyzer reported a diagnostic.",
+  };
+  const finding = {
+    ...observation,
+    id: fingerprintObservation(observation),
+    attribution: { kind: "none", staged: false, evidence: [] },
+  } as any;
+  await withDiagnosticDetailSession(async () => {
+    retainDiagnosticDetails({
+      checkId: observation.check,
+      target: { id: ".", kind: "workspace", relativeRoot: "." },
+      baselineObservations: [],
+      targetObservations: [observation],
+    });
+    const report = {
+      checks: [{ findings: [finding] }],
+      summary: { findings: [finding] },
+    } as any;
+    expect(
+      applyDiagnosticDetails(report, "contextual").summary.findings[0].message,
+    ).toBe("An effect synchronously triggers a state update.");
+  });
+});

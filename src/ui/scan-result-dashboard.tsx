@@ -26,7 +26,6 @@ import {
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
-import { chunkTerminalCells } from "../renderers/terminal-cells.js";
 import type { ScanReport } from "../scan/report.js";
 import {
   brandedCommandContentWidth,
@@ -59,7 +58,6 @@ function Callouts({
   readonly paddingX?: number;
 }) {
   if (lines.length === 0) return null;
-  const contentWidth = Math.max(1, width - paddingX * 2);
   return (
     <Box flexDirection="column" width={width} paddingX={paddingX} marginY={1}>
       {lines.flatMap((line, index) =>
@@ -79,17 +77,7 @@ function Callouts({
                 {line.value === "" ? " " : line.value}
               </Text>,
             ]
-          : chunkTerminalCells(
-              opaqueTemporaryReportPath(line.path),
-              contentWidth,
-            ).map((pathLine, pathIndex) => (
-              <Text
-                key={`path:${index}:${pathIndex}`}
-                {...colorProp(color, ZEDBEE_THEME.primary)}
-              >
-                {pathLine}
-              </Text>
-            )),
+          : [],
       )}
     </Box>
   );

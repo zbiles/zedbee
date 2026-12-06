@@ -403,7 +403,7 @@ describe("runInkScan", () => {
         findings: [],
         totalFindingCount: 0,
         abbreviated: false,
-        reportPath: "/tmp/zedbee-reports/hash/complete.json",
+        reportPath: "/tmp/temporary reports/long-directory-name/complete.json",
         maximumAge: "24h",
         warnings: [],
       };
@@ -436,6 +436,14 @@ describe("runInkScan", () => {
     expect(resultWrites[0]).toContain("▀▀▀▀█ █▀▀▀▀");
     expect(resultWrites[0]).toContain("COMPLETE REPORT");
     const rendered = output.join("");
+    expect(
+      rendered
+        .split("\n")
+        .filter(
+          (line) =>
+            line === "/tmp/temporary reports/long-directory-name/complete.json",
+        ),
+    ).toHaveLength(1);
     const temporaryScreenStart = rendered.indexOf("\u001b[?1049h");
     const temporaryScreenEnd = rendered.indexOf("\u001b[?1049l");
     const cursorHome = rendered.indexOf("\u001b[H", temporaryScreenStart);

@@ -35,7 +35,10 @@ import {
   managedFixGuidanceLines,
   nextStepsLines,
 } from "../reporting/next-steps.js";
-import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
+import {
+  opaqueTemporaryReportPath,
+  validateTemporaryReportPath,
+} from "../reporting/report-path.js";
 import {
   buildReportCallouts,
   type ReportCalloutLine,
@@ -364,7 +367,7 @@ function calloutLines(
         : []),
       ...(line.kind === "text"
         ? wrapWords(line.value, width)
-        : chunkTerminalCells(opaqueTemporaryReportPath(line.path), width)),
+        : [validateTemporaryReportPath(line.path)]),
     ]),
     ...(hasCompleteReport
       ? []

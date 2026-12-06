@@ -211,7 +211,9 @@ function renderAutomaticInk(
       }),
     );
     try {
-      terminal.writeStdout(`${app.lastFrame() ?? ""}\n`);
+      terminal.writeStdout(
+        `${app.lastFrame() ?? ""}\n${presentation.reportPath ?? ""}\n`,
+      );
     } finally {
       app.unmount();
     }
@@ -400,8 +402,8 @@ describe("executeScanCommand", () => {
       const output = terminal.stdout.join("");
       expect(exitCode).toBe(0);
       expect(output).toContain("COMMIT ALLOWED");
-      expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(2);
-      expect(output.match(/complete\.json/gu)).toHaveLength(2);
+      expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(1);
+      expect(output.match(/complete\.json/gu)).toHaveLength(1);
       if (selectedFormat === "ink") {
         expect(output).toContain("▀▀▀▀█ █▀▀▀▀");
       } else {
@@ -587,7 +589,7 @@ describe("executeScanCommand", () => {
       expect(exitCode).toBe(0);
       expect(output).toContain("AGENT GUIDANCE");
       expect(output).toContain("AGENT NEXT STEP");
-      expect(output.match(/complete\.json/gu)).toHaveLength(2);
+      expect(output.match(/complete\.json/gu)).toHaveLength(1);
       expect(output).toContain("REPORT WARNINGS");
       expect(output).toContain("expired.json");
       if (selectedFormat === "ink") {

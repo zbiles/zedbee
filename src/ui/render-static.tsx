@@ -6,6 +6,7 @@ export interface StaticInkOptions {
   readonly width: number;
   readonly stdout?: NodeJS.WriteStream;
   readonly signal?: AbortSignal;
+  readonly trailingLine?: string;
 }
 
 function writeOnce(stdout: NodeJS.WriteStream, output: string): Promise<void> {
@@ -50,5 +51,9 @@ export async function renderStaticInk(
   }
 
   options.signal?.throwIfAborted();
-  await writeOnce(stdout, Buffer.concat(chunks).toString("utf8"));
+  await writeOnce(
+    stdout,
+    Buffer.concat(chunks).toString("utf8") +
+      (options.trailingLine === undefined ? "" : `${options.trailingLine}\n`),
+  );
 }

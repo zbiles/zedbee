@@ -380,7 +380,7 @@ describe("partially staged reporting", () => {
     expect(exitCode).toBe(1);
     expect(stderr).toEqual([]);
     expect(automaticOutput).toContain("SCAN RESULT");
-    expect(automaticOutput.match(/COMPLETE REPORT/gu)).toHaveLength(2);
+    expect(automaticOutput.match(/COMPLETE REPORT/gu)).toHaveLength(1);
     expect(automaticOutput).not.toContain(stagedSecret);
     expect(automaticOutput).not.toContain("BASELINE");
     expect(automaticOutput).not.toContain("WORKTREE-ONLY");
