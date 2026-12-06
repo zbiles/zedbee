@@ -325,7 +325,8 @@ describe("executeScanCommand", () => {
         onEvent?.({ ...scan, type: "merge-parent", parent: 1, total: 2 });
         onEvent?.({ ...check, type: "check-running" });
         await vi.advanceTimersByTimeAsync(30_000);
-        onEvent?.({ ...check, type: "parent-check-settled" });
+        onEvent?.({ ...check, type: "parent-check-settled", status: "PASS" });
+        await vi.advanceTimersByTimeAsync(30_000);
         onEvent?.({ ...scan, type: "merge-parent", parent: 2, total: 2 });
         onEvent?.({ ...scan, type: "scan-phase", phase: "cleanup" });
         await vi.advanceTimersByTimeAsync(30_000);
@@ -340,11 +341,12 @@ describe("executeScanCommand", () => {
       ).toBe(2);
       expect(terminal.stderr).toEqual([
         expect.stringContaining("parent 1 of 2 · TypeScript (web)"),
+        expect.stringContaining("parent 1 of 2 · 1 pass"),
         expect.stringContaining("parent 2 of 2 · Cleaning up scan resources"),
         "Zedbee could not complete the scan.\n",
       ]);
       await vi.advanceTimersByTimeAsync(60_000);
-      expect(terminal.stderr).toHaveLength(3);
+      expect(terminal.stderr).toHaveLength(4);
     } finally {
       vi.useRealTimers();
     }

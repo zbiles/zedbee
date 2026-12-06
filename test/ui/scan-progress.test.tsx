@@ -8,6 +8,62 @@ import {
 import { createFinding } from "../helpers/scan-report.js";
 
 describe("bounded live progress", () => {
+  it("keeps parent results visible and switches to the reconciled merge tally", () => {
+    const progress = createScanProgress();
+    const check = { checkId: "types", target: ".", timestamp: 1 };
+    updateScanProgress(progress, {
+      ...check,
+      type: "merge-parent",
+      parent: 1,
+      total: 2,
+    });
+    updateScanProgress(progress, {
+      ...check,
+      type: "parent-check-settled",
+      status: "FAIL",
+    });
+    expect([...progress.states.values()].map((s) => s.status)).toEqual([
+      "FAIL",
+    ]);
+    const frame = () =>
+      render(
+        <LiveDashboard
+          progress={progress}
+          elapsedMs={50}
+          width={120}
+          color={false}
+          animations={false}
+        />,
+      ).lastFrame()!;
+    expect(frame()).toContain("Parent 1 of 2");
+    updateScanProgress(progress, {
+      ...check,
+      type: "merge-parent",
+      parent: 2,
+      total: 2,
+    });
+    updateScanProgress(progress, {
+      ...check,
+      type: "parent-check-settled",
+      status: "PASS",
+    });
+    expect(frame()).toContain("Parent 2 of 2");
+    updateScanProgress(progress, {
+      ...check,
+      type: "check-completed",
+      result: {
+        checkId: "types",
+        durationMs: 0,
+        status: "completed",
+        findings: [],
+      },
+    });
+    expect(frame()).not.toContain("Parent 2 of 2");
+    expect([...progress.states.values()].map((s) => s.status)).toEqual([
+      "PASS",
+    ]);
+  });
+
   it("shows startup immediately before any scan events arrive", () => {
     const progress = createScanProgress();
     const frame = render(

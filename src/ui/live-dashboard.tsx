@@ -1,7 +1,10 @@
 import { Box, Text } from "ink";
-import type { ScanEvent, ScanPhase } from "../checks/events.js";
+import {
+  checkProgressStatus,
+  type ScanEvent,
+  type ScanPhase,
+} from "../checks/events.js";
 import { SCAN_PHASE_LABELS } from "../reporting/scan-phase-labels.js";
-import type { CheckResult } from "../core/types.js";
 import { PixelBee, pixelBeeWidth } from "./pixel-bee.js";
 import {
   PixelClock,
@@ -35,6 +38,7 @@ interface CheckState {
 export interface ScanProgress {
   readonly states: Map<string, CheckState>;
   readonly activity: { key: string; text: string; color: string }[];
+  parent?: { number: number; total: number };
   phase?: { name: ScanPhase; startedAt: number };
 }
 
@@ -58,16 +62,6 @@ const SPINNER_FRAMES = [
   "⠇",
   "⠏",
 ] as const;
-
-function resultStatus(result: CheckResult): LiveStatus {
-  if (result.status === "skipped") return "SKIPPED";
-  if (result.status === "incomplete") return "INCOMPLETE";
-  if (result.findings.some((finding) => finding.severity === "error")) {
-    return "FAIL";
-  }
-  if (result.findings.length > 0) return "WARN";
-  return "PASS";
-}
 
 function stateLabel(checkId: string, target: string): string {
   const humanCheck = checkLabel(checkId);
@@ -100,12 +94,23 @@ export function updateScanProgress(
   }
   const key = `${event.checkId}\u0000${event.target}`;
   if (event.type === "merge-parent") {
+    progress.parent = { number: event.parent, total: event.total };
+    delete progress.phase;
     states.clear();
     return;
   }
   if (event.type === "parent-check-settled") {
-    states.delete(key);
+    states.set(key, {
+      id: stateLabel(event.checkId, event.target),
+      status: event.status,
+    });
     return;
+  }
+  if (event.type === "check-completed" && progress.parent !== undefined) {
+    // The aggregate stream starts after all parent comparisons settle.
+    states.clear();
+    delete progress.parent;
+    delete progress.phase;
   }
   const existing = states.get(key);
   if (event.type === "check-queued") {
@@ -122,7 +127,7 @@ export function updateScanProgress(
   } else {
     states.set(key, {
       id: existing?.id ?? stateLabel(event.checkId, event.target),
-      status: resultStatus(event.result),
+      status: checkProgressStatus(event.result),
     });
   }
 }
@@ -187,7 +192,7 @@ function activityText(event: ScanEvent): string | undefined {
   if (event.type === "check-running") {
     return `${label}: checking…`;
   }
-  const status = resultStatus(event.result);
+  const status = checkProgressStatus(event.result);
   if (status === "PASS") return `${label}: passed`;
   if (status === "SKIPPED") return `${label}: skipped`;
   if (status === "INCOMPLETE") return `${label}: incomplete`;
@@ -208,7 +213,7 @@ function activityColor(event: ScanEvent): string {
   if (event.type === "git-soft-timeout") return ZEDBEE_THEME.warning;
   if (event.type === "check-running") return ZEDBEE_THEME.pass;
   if (event.type === "check-completed") {
-    return statusColor(resultStatus(event.result));
+    return statusColor(checkProgressStatus(event.result));
   }
   return ZEDBEE_THEME.muted;
 }
@@ -265,6 +270,7 @@ function SummaryChip({
 function CheckPanel({
   states,
   phase,
+  parent,
   now,
   elapsedMs,
   animations,
@@ -272,6 +278,7 @@ function CheckPanel({
   width,
 }: {
   states: readonly CheckState[];
+  parent: ScanProgress["parent"];
   phase: { label: string; elapsedMs: number; finalizing: boolean } | undefined;
   now: number;
   elapsedMs: number;
@@ -284,10 +291,23 @@ function CheckPanel({
   const heading = width >= fullHeading.length + 6 ? fullHeading : "CHECKS";
   return (
     <BrandedCommandPanel title={heading} width={width} color={color}>
+      {parent && (
+        <Box paddingX={2}>
+          <Text>
+            Parent {parent.number} of {parent.total}
+          </Text>
+        </Box>
+      )}
       {phase === undefined ? null : (
         <Box flexDirection="column" paddingX={2}>
           <Text {...colorProp(color, ZEDBEE_THEME.primary)}>
-            {phase.finalizing ? "Finalizing scan" : "Preparing scan"}
+            {parent
+              ? phase.finalizing
+                ? "Finishing parent comparison"
+                : "Preparing parent comparison"
+              : phase.finalizing
+                ? "Finalizing scan"
+                : "Preparing scan"}
           </Text>
           <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
             <Text {...colorProp(color, ZEDBEE_THEME.pass)}>
@@ -376,10 +396,12 @@ function ActivityPanel({
 }
 
 function SummaryPanel({
+  parent,
   states,
   color,
   width,
 }: {
+  parent: ScanProgress["parent"];
   states: readonly CheckState[];
   color: boolean;
   width: number;
@@ -416,7 +438,11 @@ function SummaryPanel({
           ? ZEDBEE_THEME.muted
           : ZEDBEE_THEME.pass;
   return (
-    <BrandedCommandPanel title="SUMMARY" width={width} color={color}>
+    <BrandedCommandPanel
+      title={parent ? "PARENT SUMMARY" : "SUMMARY"}
+      width={width}
+      color={color}
+    >
       <Box flexDirection="column" paddingX={2}>
         <Box marginBottom={1}>
           <Text>
@@ -521,6 +547,7 @@ export function LiveDashboard({
     <CheckPanel
       states={states}
       phase={phase}
+      parent={progress.parent}
       now={now}
       elapsedMs={elapsedMs}
       animations={animations}
@@ -547,7 +574,12 @@ export function LiveDashboard({
     />
   );
   const summary = (
-    <SummaryPanel states={states} color={color} width={activitySummaryWidth} />
+    <SummaryPanel
+      parent={progress.parent}
+      states={states}
+      color={color}
+      width={activitySummaryWidth}
+    />
   );
   const dashboard = (
     <Box width={frameWidth} {...(color ? { backgroundColor: "#000000" } : {})}>

@@ -233,6 +233,29 @@ describe("installed pre-merge-commit hooks", () => {
     },
   );
 
+  it("skips Swarm for a clean pull merge while preserving other hook steps", async () => {
+    const { repository, git, commitFixture, observedHooks } = await fixture();
+    await git(["switch", "incoming"]);
+    await repository.write("upstream.ts", "export const upstream = 1;\n");
+    await commitFixture("upstream change");
+    await git(["switch", "main"]);
+    await repository.write("local.ts", "export const local = 1;\n");
+    await commitFixture("local change");
+    const pulled = await git([
+      "pull",
+      "--no-rebase",
+      "--no-edit",
+      ".",
+      "incoming",
+    ]);
+    expect(pulled.exitCode, pulled.stdout + pulled.stderr).toBe(0);
+    expect(pulled.stderr).toContain("Swarm skipped the automatic pull merge");
+    expect(
+      (await git(["rev-list", "--parents", "-1", "HEAD"])).stdout.split(" "),
+    ).toHaveLength(3);
+    expect(await observedHooks()).toBe("pre-merge-commit:MERGE_HEAD=absent\n");
+  });
+
   it("blocks a caller/export incompatibility created by an automatic merge", async () => {
     const setup = await fixture();
     const { repository, git, commitFixture } = setup;
@@ -279,7 +302,13 @@ describe("installed pre-merge-commit hooks", () => {
     await repository.write("resolution.ts", "export const resolution = 2;\n");
     await commitFixture("main resolution");
     const head = (await git(["rev-parse", "HEAD"])).stdout;
-    const conflicted = await git(["merge", "--no-edit", "--no-ff", "incoming"]);
+    const conflicted = await git([
+      "pull",
+      "--no-rebase",
+      "--no-edit",
+      ".",
+      "incoming",
+    ]);
     expect(conflicted.exitCode).not.toBe(0);
     await repository.write(
       "resolution.ts",

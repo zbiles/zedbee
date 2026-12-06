@@ -10,6 +10,7 @@ export function createTextScanProgress(write: (line: string) => void) {
   const active = new Map<string, string>();
   let phase: ScanPhase | undefined;
   let parent: string | undefined;
+  const comparisons = new Map<string, string>();
   return {
     update(event: ScanEvent): void {
       const key = JSON.stringify([event.checkId, event.target]);
@@ -19,6 +20,7 @@ export function createTextScanProgress(write: (line: string) => void) {
         parent = `parent ${event.parent} of ${event.total}`;
         phase = undefined;
         active.clear();
+        comparisons.clear();
       } else if (event.type === "check-running") {
         const check = displayLabel(checkLabel(event.checkId), "check");
         const target = displayLabel(event.target, "check target");
@@ -28,6 +30,12 @@ export function createTextScanProgress(write: (line: string) => void) {
         event.type === "parent-check-settled"
       ) {
         active.delete(key);
+        if (event.type === "parent-check-settled")
+          comparisons.set(key, event.status);
+        else if (parent !== undefined) {
+          parent = undefined;
+          comparisons.clear();
+        }
       }
     },
     start(): () => void {
@@ -44,6 +52,16 @@ export function createTextScanProgress(write: (line: string) => void) {
             : [...active.values()].slice(0, 2).join(", ") +
               (active.size > 2 ? ` +${active.size - 2} more` : ""),
         ];
+        if (parent !== undefined && comparisons.size > 0) {
+          const totals = new Map<string, number>();
+          for (const status of comparisons.values())
+            totals.set(status, (totals.get(status) ?? 0) + 1);
+          details.push(
+            [...totals]
+              .map(([status, count]) => `${count} ${status.toLowerCase()}`)
+              .join(", "),
+          );
+        }
         try {
           write(
             details.filter((detail) => detail !== undefined).join(" · ") + "\n",

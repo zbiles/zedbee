@@ -54,8 +54,17 @@ export interface MergeParentEvent extends CheckEventBase {
   total: number;
 }
 
+export function checkProgressStatus(result: CheckResult) {
+  if (result.status === "skipped") return "SKIPPED";
+  if (result.status === "incomplete") return "INCOMPLETE";
+  if (result.findings.some((finding) => finding.severity === "error"))
+    return "FAIL";
+  return result.findings.length ? "WARN" : "PASS";
+}
+
 export interface ParentCheckSettledEvent extends CheckEventBase {
   type: "parent-check-settled";
+  status: ReturnType<typeof checkProgressStatus>;
 }
 
 export type ScanEvent =

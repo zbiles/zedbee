@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isGitObjectId } from "./git/base-ref.js";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { Argument, Command, CommanderError, Option } from "commander";
@@ -137,11 +138,30 @@ export async function runCli(
   let telemetry: CommandTelemetry | undefined;
   let initStartedAt: number | undefined;
   let executionCompleted = false;
+  let skipAutomaticPull = false;
   let updateNotice: UpdateNotice | undefined;
   let updateColor = false;
   let updateIndented = false;
   program.hook("preAction", async (_program, action) => {
     const options = action.opts();
+    // Git provides GITHEAD_<oid> inside the automatic merge hook. A later
+    // commit of a user's conflict resolution uses MERGE_HEAD instead.
+    if (
+      action.name() === "scan" &&
+      options.hookInvocation === true &&
+      options.base === undefined &&
+      options.format !== "json" &&
+      options.format !== "sarif" &&
+      /^pull(?: |$)/u.test(process.env.GIT_REFLOG_ACTION ?? "") &&
+      Object.keys(process.env).some(
+        (key) =>
+          key.startsWith("GITHEAD_") &&
+          isGitObjectId(key.slice("GITHEAD_".length)),
+      )
+    ) {
+      skipAutomaticPull = true;
+      return;
+    }
     if (action.parent === program && action.name() === "init")
       initStartedAt = performance.now();
     if (
@@ -508,6 +528,10 @@ export async function runCli(
     .option("--no-color", "disable color")
     .option("--no-animations", "disable animations")
     .action(async (options: CommanderScanOptions) => {
+      if (skipAutomaticPull) {
+        process.stderr.write("Swarm skipped the automatic pull merge.\n");
+        return;
+      }
       exitCode = await (
         dependencies.executeScanCommand ??
         (await import("./commands/scan.js")).executeScanCommand

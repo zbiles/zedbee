@@ -19,6 +19,7 @@ import {
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
 import { PRECONFIGURATION_PRESENTATION_POLICY } from "./report.js";
+import { checkProgressStatus } from "../checks/events.js";
 import { resultForProgress } from "../checks/progress-result.js";
 import { announceScanPhase } from "./progress.js";
 import {
@@ -342,6 +343,7 @@ export async function runMergeScan(
               const { checkId, target, timestamp } = event;
               options.onEvent?.({
                 type: "parent-check-settled",
+                status: checkProgressStatus(event.result),
                 checkId,
                 target,
                 timestamp,

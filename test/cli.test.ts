@@ -23,6 +23,72 @@ it.each(["--version", "-V"])(
   },
 );
 
+it("also skips a pull when the merge hook delegates to the generated pre-commit command", async () => {
+  vi.stubEnv("GIT_REFLOG_ACTION", "pull");
+  vi.stubEnv(`GITHEAD_${"a".repeat(40)}`, "incoming");
+  const stderr = vi
+    .spyOn(process.stderr, "write")
+    .mockImplementation(() => true);
+  try {
+    const executeScanCommand = vi.fn(async () => 1 as const);
+    const startTelemetry = vi.fn();
+    const result = await runCli(
+      ["node", "zedbee", "scan", "--hook-invocation"],
+      { executeScanCommand, startTelemetry },
+    );
+    expect(result).toBe(0);
+    expect(executeScanCommand).not.toHaveBeenCalled();
+    expect(startTelemetry).not.toHaveBeenCalled();
+    expect(stderr).toHaveBeenCalledWith(
+      "Swarm skipped the automatic pull merge.\n",
+    );
+  } finally {
+    stderr.mockRestore();
+    vi.unstubAllEnvs();
+  }
+});
+
+it.each([
+  { flags: ["--merge"], action: "pull origin develop", oid: "c".repeat(40) },
+  {
+    flags: ["--hook-invocation", "--merge"],
+    action: "merge incoming",
+    oid: "c".repeat(40),
+  },
+  {
+    flags: ["--hook-invocation"],
+    action: "pull origin develop",
+    oid: "invalid",
+  },
+  {
+    flags: ["--hook-invocation", "--base", "main"],
+    action: "pull origin develop",
+    oid: "c".repeat(40),
+  },
+  {
+    flags: ["--hook-invocation", "--format", "json"],
+    action: "pull origin develop",
+    oid: "c".repeat(40),
+  },
+])(
+  "runs an explicitly requested comparison or a hook without automatic pull evidence: $flags $action $oid",
+  async ({ flags, action, oid }) => {
+    vi.stubEnv("GIT_REFLOG_ACTION", action);
+    vi.stubEnv(`GITHEAD_${oid}`, "incoming");
+    try {
+      const executeScanCommand = vi.fn(async () => 0 as const);
+      expect(
+        await runCli(["node", "zedbee", "scan", ...flags], {
+          executeScanCommand,
+        }),
+      ).toBe(0);
+      expect(executeScanCommand).toHaveBeenCalledOnce();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  },
+);
+
 describe("scanTimeoutOverrides", () => {
   it.each(["scan", "fix"] as const)(
     "accepts --no-service for %s without changing output options",
