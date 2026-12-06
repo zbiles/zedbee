@@ -221,6 +221,11 @@ describe("captured dependency view", () => {
     ).toBe(false);
     expect(
       view.fileExists(
+        join(live.root, "node_modules/x/index.d.ts/nested/package.json"),
+      ),
+    ).toBe(false);
+    expect(
+      view.fileExists(
         join(live.root, "../node_modules/absent-fixture-package/package.json"),
       ),
     ).toBe(false);

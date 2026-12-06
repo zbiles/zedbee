@@ -51,6 +51,15 @@ type Entry = {
 };
 const digest = (value: string | Buffer): string =>
   createHash("sha256").update(value).digest("hex");
+function hasDependencyEntry(path: string): boolean {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+  } catch (error) {
+    // lstat still throws ENOTDIR when an earlier path component is a file.
+    if ((error as NodeJS.ErrnoException).code === "ENOTDIR") return false;
+    throw error;
+  }
+}
 function canonical(path: string): string | undefined {
   try {
     return realpathSync(path);
@@ -218,7 +227,7 @@ export class CapturedDependencies {
       try {
         // Ordinary compiler misses often have several missing parent parts.
         // Only the first existing entry can have a target to canonicalize.
-        if (lstatSync(parent, { throwIfNoEntry: false }) === undefined) {
+        if (!hasDependencyEntry(parent)) {
           const next = dirname(parent);
           if (next === parent) return false;
           parent = next;
