@@ -307,6 +307,39 @@ function createFreshSnapshotProgram(
       realpath: (path) => absolutePath(path),
     };
 
+    // Keep snapshot and installed-package lookups separate. A host belongs to a
+    // single immutable program; resolution caches must never outlive it or be
+    // shared with another snapshot or compiler-options object.
+    const resolutionCaches = new WeakMap<
+      ts.CompilerOptions,
+      {
+        snapshot: ts.ModuleResolutionCache;
+        installed: ts.ModuleResolutionCache;
+      }
+    >();
+    const cachesFor = (resolutionOptions: ts.CompilerOptions) => {
+      let caches = resolutionCaches.get(resolutionOptions);
+      if (caches === undefined) {
+        const canonical = ts.sys.useCaseSensitiveFileNames
+          ? (name: string) => name
+          : (name: string) => name.toLowerCase();
+        caches = {
+          snapshot: ts.createModuleResolutionCache(
+            lookupDirectory,
+            canonical,
+            resolutionOptions,
+          ),
+          installed: ts.createModuleResolutionCache(
+            lookupDirectory,
+            canonical,
+            resolutionOptions,
+          ),
+        };
+        resolutionCaches.set(resolutionOptions, caches);
+      }
+      return caches;
+    };
+
     const host: ts.CompilerHost = {
       ...defaultHost,
       getCurrentDirectory: () => lookupDirectory,
@@ -365,14 +398,14 @@ function createFreshSnapshotProgram(
             literal,
             resolutionOptions,
           );
+          const caches = cachesFor(resolutionOptions);
+          const fromSnapshot = files.has(absolutePath(containingFile));
           const localResolution = ts.resolveModuleName(
             specifier,
             containingFile,
             resolutionOptions,
-            files.has(absolutePath(containingFile))
-              ? snapshotModuleHost
-              : moduleHost,
-            undefined,
+            fromSnapshot ? snapshotModuleHost : moduleHost,
+            fromSnapshot ? caches.snapshot : caches.installed,
             redirectedReference,
             mode,
           );
@@ -390,7 +423,7 @@ function createFreshSnapshotProgram(
             syntheticContaining,
             resolutionOptions,
             moduleHost,
-            undefined,
+            caches.installed,
             redirectedReference,
             mode,
           );

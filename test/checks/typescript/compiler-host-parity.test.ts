@@ -347,3 +347,70 @@ describe("snapshot compiler parity with native TypeScript", () => {
     },
   );
 });
+
+it("reuses repeated package resolutions within a program", async () => {
+  const { CapturedDependencies } =
+    await import("../../../src/cache/captured-dependencies.js");
+  const { vi } = await import("vitest");
+  const fixture = await createInspectionFixture();
+  await fixture.write(
+    "node_modules/sample/package.json",
+    '{"types":"index.d.ts"}',
+  );
+  await fixture.write(
+    "node_modules/sample/index.d.ts",
+    "export declare const value: number;",
+  );
+  const files = Object.fromEntries(
+    Array.from({ length: 20 }, (_, index) => [
+      `src/f${index}.ts`,
+      'import { value } from "sample"; export { value };',
+    ]),
+  );
+  const dependencies = new CapturedDependencies({
+    repositoryRoot: fixture.root,
+  });
+  const probes = vi.spyOn(dependencies, "fileExists");
+  const result = createSnapshotProgram({
+    repositoryRoot: fixture.root,
+    snapshotRoot: path.join(fixture.root, "snapshot"),
+    files,
+    rootNames: Object.keys(files),
+    options,
+    dependencies,
+  });
+  expect(diagnostics(result.program)).toEqual([]);
+  const relevant = probes.mock.calls.filter(([name]) =>
+    String(name).includes("sample"),
+  );
+  expect(relevant.length).toBeLessThan(20);
+});
+
+it("does not reuse module resolutions after an installed package changes", async () => {
+  const fixture = await createInspectionFixture();
+  const packageFile = "node_modules/sample/package.json";
+  await fixture.write(packageFile, '{"types":"number.d.ts"}');
+  await fixture.write(
+    "node_modules/sample/number.d.ts",
+    "export declare const value: number;",
+  );
+  await fixture.write(
+    "node_modules/sample/string.d.ts",
+    "export declare const value: string;",
+  );
+  const files = {
+    "main.ts":
+      'import { value } from "sample"; export const result: number = value;',
+  };
+  const create = () =>
+    createSnapshotProgram({
+      repositoryRoot: fixture.root,
+      snapshotRoot: path.join(fixture.root, "snapshot"),
+      files,
+      rootNames: ["main.ts"],
+      options,
+    });
+  expect(diagnostics(create().program)).toEqual([]);
+  await fixture.write(packageFile, '{"types":"string.d.ts"}');
+  expect(diagnostics(create().program).map(({ code }) => code)).toEqual([2322]);
+});
