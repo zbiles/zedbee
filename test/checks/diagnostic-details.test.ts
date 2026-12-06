@@ -477,3 +477,50 @@ it("retains a useful source-free fallback when an unsupported diagnostic is reus
     ).toBe("An effect synchronously triggers a state update.");
   });
 });
+
+it.each([
+  ["displayName", "export const displayName = 1;", false],
+  [
+    "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z",
+    'const AWS_SECRET_ACCESS_KEY = "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z";',
+    true,
+  ],
+])(
+  "reviews prop validation names without exposing secrets",
+  async (name, source, redacted) => {
+    const { recordDiagnosticDetail } =
+      await import("../../src/checks/diagnostic-details.js");
+    const root = "/tmp/diagnostic-test";
+    const observation = {
+      check: "reactCorrectness",
+      rule: "react/prop-types",
+      identity: "props",
+      severity: "error" as const,
+      message: "'[source]' is missing in props validation",
+      location: { file: "value.jsx", startLine: 1 },
+    };
+    const set = await captureDiagnosticDetails(
+      {
+        snapshots: { targetDir: root },
+        signal: new AbortController().signal,
+      } as any,
+      async () => {
+        recordDiagnosticDetail(
+          observation,
+          `'${name}' is missing in props validation`,
+          root,
+          source,
+        );
+        return {
+          checkId: observation.check,
+          target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+          baselineObservations: [],
+          targetObservations: [observation],
+        };
+      },
+    );
+    const detail = set.diagnosticDetails?.[0];
+    expect(detail?.message.includes(name)).toBe(!redacted);
+    expect(detail?.redaction?.redacted === true).toBe(redacted);
+  },
+);
