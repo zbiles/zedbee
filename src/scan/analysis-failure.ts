@@ -188,113 +188,140 @@ function sourcePhaseFailure(
   return PHASE_FAILURES[phase];
 }
 
+const SYMLINK_FAILURE_DETAILS = {
+  "external-symlink": "A required symbolic link points outside the snapshot.",
+  "excluded-symlink":
+    "A required symbolic link points into an excluded snapshot directory.",
+  "unresolved-symlink":
+    "A required symbolic link has no resolvable target in the snapshot.",
+} as const;
+
+function inspectionPhaseFailure(
+  error: unknown,
+  phase: ActiveScanPhase,
+  mode: ScanMode,
+): ScanFailureInput | undefined {
+  const sizeFailure = metadataSizeFailure(error);
+  if (sizeFailure !== undefined) {
+    return { ...sourcePhaseFailure(phase, mode), ...sizeFailure };
+  }
+  if (
+    !(error instanceof RepositoryInspectionError) ||
+    error.path === undefined ||
+    error.reason === undefined
+  )
+    return undefined;
+  try {
+    const path = normalizeRepositoryRelativePath(error.path);
+    const failure = sourcePhaseFailure(phase, mode);
+    return {
+      ...failure,
+      path,
+      message: `${failure.message} ${SYMLINK_FAILURE_DETAILS[error.reason]}`,
+      remediation:
+        "Provide a regular file or a link to a tracked target inside the repository at this path, or remove the link from the selected change, then retry.",
+    };
+  } catch {
+    return sourcePhaseFailure(phase, mode);
+  }
+}
+
+function gitCommandFailure(
+  error: GitCommandError,
+): ScanFailureInput | undefined {
+  if (error.code === "GIT_OUTPUT_LIMIT_EXCEEDED") {
+    return {
+      code: error.code,
+      message:
+        "Zedbee stopped a Git command after it exceeded the configured output limit.",
+      remediation:
+        "Increase resources.git.outputLimitBytes and run the scan again.",
+    };
+  }
+  if (error.code === "GIT_HARD_TIMEOUT") {
+    return {
+      code: error.code,
+      message:
+        "Zedbee stopped a Git command after it exceeded the configured hard timeout.",
+      remediation:
+        "Increase resources.git.hardTimeout or run zedbee scan with --no-timeout.",
+    };
+  }
+  return undefined;
+}
+
+function configPhaseFailure(error: ConfigError): ScanFailureInput {
+  return error.code === "CONFIG_UNSUPPORTED"
+    ? {
+        code: error.code,
+        message: "Zedbee found an unsupported configuration file.",
+        remediation: "Replace it with .zedbeerc.jsonc and run the scan again.",
+      }
+    : {
+        code: error.code,
+        message: "Zedbee could not load a valid configuration.",
+        remediation: "Fix the Zedbee configuration and run the scan again.",
+      };
+}
+
+function snapshotPhaseFailure(
+  error: SnapshotError,
+  mode: ScanMode,
+): ScanFailureInput {
+  if (error.code === "UNRESOLVED_INDEX" && mode === "index") {
+    return {
+      code: error.code,
+      message: "Zedbee cannot scan an index with unresolved entries.",
+      remediation: "Resolve the staged merge entries and run the scan again.",
+    };
+  }
+  if (error.code === "INVALID_INDEX_PATH") {
+    return mode === "index"
+      ? {
+          code: error.code,
+          message: "Zedbee refused an invalid staged repository path.",
+          remediation:
+            "Repair or remove the invalid Git index entry and run the scan again.",
+        }
+      : {
+          code: error.code,
+          message: "Zedbee refused an invalid committed repository path.",
+          remediation:
+            "Choose a committed target without the invalid repository path, then retry.",
+        };
+  }
+  if (error.code === "INVALID_TEMP_PATH") {
+    return {
+      code: error.code,
+      message: "Zedbee refused an unsafe temporary snapshot path.",
+      remediation:
+        "Verify the system temporary directory and run the scan again.",
+    };
+  }
+  return sourcePhaseFailure("snapshot-construction", mode);
+}
+
 export function phaseFailure(
   error: unknown,
   phase: ActiveScanPhase,
   mode: ScanMode,
 ): ScanFailureInput {
   if (phase === "baseline-inspection" || phase === "target-inspection") {
-    const sizeFailure = metadataSizeFailure(error);
-    if (sizeFailure !== undefined) {
-      return { ...sourcePhaseFailure(phase, mode), ...sizeFailure };
-    }
-  }
-  if (
-    (phase === "baseline-inspection" || phase === "target-inspection") &&
-    error instanceof RepositoryInspectionError &&
-    error.path !== undefined &&
-    (error.reason === "unresolved-symlink" ||
-      error.reason === "excluded-symlink" ||
-      error.reason === "external-symlink")
-  ) {
-    try {
-      const path = normalizeRepositoryRelativePath(error.path);
-      const failure = sourcePhaseFailure(phase, mode);
-      return {
-        ...failure,
-        path,
-        message:
-          error.reason === "external-symlink"
-            ? `${failure.message} A required symbolic link points outside the snapshot.`
-            : error.reason === "excluded-symlink"
-              ? `${failure.message} A required symbolic link points into an excluded snapshot directory.`
-              : `${failure.message} A required symbolic link has no resolvable target in the snapshot.`,
-        remediation:
-          "Provide a regular file or a link to a tracked target inside the repository at this path, or remove the link from the selected change, then retry.",
-      };
-    } catch {
-      return sourcePhaseFailure(phase, mode);
-    }
+    const failure = inspectionPhaseFailure(error, phase, mode);
+    if (failure !== undefined) return failure;
   }
   if (error instanceof BaseComparisonError) {
     return BASE_COMPARISON_FAILURES[error.code];
   }
   if (error instanceof GitCommandError) {
-    if (error.code === "GIT_OUTPUT_LIMIT_EXCEEDED") {
-      return {
-        code: error.code,
-        message:
-          "Zedbee stopped a Git command after it exceeded the configured output limit.",
-        remediation:
-          "Increase resources.git.outputLimitBytes and run the scan again.",
-      };
-    }
-    if (error.code === "GIT_HARD_TIMEOUT") {
-      return {
-        code: error.code,
-        message:
-          "Zedbee stopped a Git command after it exceeded the configured hard timeout.",
-        remediation:
-          "Increase resources.git.hardTimeout or run zedbee scan with --no-timeout.",
-      };
-    }
+    const failure = gitCommandFailure(error);
+    if (failure !== undefined) return failure;
   }
   if (phase === "configuration" && error instanceof ConfigError) {
-    return error.code === "CONFIG_UNSUPPORTED"
-      ? {
-          code: error.code,
-          message: "Zedbee found an unsupported configuration file.",
-          remediation:
-            "Replace it with .zedbeerc.jsonc and run the scan again.",
-        }
-      : {
-          code: error.code,
-          message: "Zedbee could not load a valid configuration.",
-          remediation: "Fix the Zedbee configuration and run the scan again.",
-        };
+    return configPhaseFailure(error);
   }
   if (phase === "snapshot-construction" && error instanceof SnapshotError) {
-    if (error.code === "UNRESOLVED_INDEX" && mode === "index") {
-      return {
-        code: error.code,
-        message: "Zedbee cannot scan an index with unresolved entries.",
-        remediation: "Resolve the staged merge entries and run the scan again.",
-      };
-    }
-    if (error.code === "INVALID_INDEX_PATH") {
-      return mode === "index"
-        ? {
-            code: error.code,
-            message: "Zedbee refused an invalid staged repository path.",
-            remediation:
-              "Repair or remove the invalid Git index entry and run the scan again.",
-          }
-        : {
-            code: error.code,
-            message: "Zedbee refused an invalid committed repository path.",
-            remediation:
-              "Choose a committed target without the invalid repository path, then retry.",
-          };
-    }
-    if (error.code === "INVALID_TEMP_PATH") {
-      return {
-        code: error.code,
-        message: "Zedbee refused an unsafe temporary snapshot path.",
-        remediation:
-          "Verify the system temporary directory and run the scan again.",
-      };
-    }
-    return sourcePhaseFailure(phase, mode);
+    return snapshotPhaseFailure(error, mode);
   }
   return sourcePhaseFailure(phase, mode);
 }

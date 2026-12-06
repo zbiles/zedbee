@@ -13,11 +13,6 @@ export function configExtensions(config: Record<string, unknown>): unknown[] {
       : [config.extends];
 }
 
-/** The paths TypeScript tries, in order, for a relative extends/reference. */
-export function tsconfigCandidates(base: string): string[] {
-  return [base, `${base}.json`, posix.join(base, "tsconfig.json")];
-}
-
 /**
  * Shared safety + containment check for relative TypeScript requests, used
  * by both configuration parsing and compiler host resolution. A request is

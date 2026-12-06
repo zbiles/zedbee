@@ -1,3 +1,5 @@
+import { isRecord } from "../core/is-record.js";
+
 /** Private cache/worker metadata. Never include source bytes or absolute paths. */
 export type DependencyProbe =
   | {
@@ -55,9 +57,7 @@ export function isInstalledDependencyPath(path: string): boolean {
   );
 }
 
-export function dependencyPathParts(
-  value: unknown,
-): readonly [string, string] {
+export function dependencyPathParts(value: unknown): readonly [string, string] {
   if (typeof value !== "string" || value.length > 4096)
     throw new TypeError("Invalid dependency path");
   const separator = value.indexOf(":");
@@ -92,9 +92,8 @@ export function dependencyPathParts(
 }
 
 function record(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new TypeError("Invalid dependency manifest");
-  return value as Record<string, unknown>;
+  if (!isRecord(value)) throw new TypeError("Invalid dependency manifest");
+  return value;
 }
 function keys(
   value: Record<string, unknown>,
@@ -117,6 +116,152 @@ export function dependencyTextBytes(value: string): number {
   return Buffer.byteLength(JSON.stringify(value));
 }
 
+interface ManifestBudget {
+  readonly charge: (text: string) => void;
+  readonly countNames: (count: number) => void;
+}
+
+function manifestBudget(): ManifestBudget {
+  let names = 0;
+  let metadataBytes = 128;
+  return {
+    charge: (text) => {
+      metadataBytes += dependencyTextBytes(text) + 256;
+      if (metadataBytes > DEPENDENCY_LIMITS.metadataBytes)
+        throw new TypeError("Oversized dependency metadata");
+    },
+    countNames: (count) => {
+      names += count;
+      if (names > DEPENDENCY_LIMITS.names)
+        throw new TypeError("Oversized dependency directory");
+    },
+  };
+}
+
+const CANONICAL_ROOTS = new Set([
+  "packages",
+  "typescript",
+  "baseline",
+  "target",
+]);
+
+function isAllowedCanonicalPath(root: string, path: string): boolean {
+  if (path.split("/").includes("..")) return false;
+  return (
+    CANONICAL_ROOTS.has(root) ||
+    (root === "repository" && isInstalledDependencyPath(path))
+  );
+}
+
+function sanitizeFileProbe(
+  probe: Record<string, unknown>,
+  path: string,
+  budget: ManifestBudget,
+): DependencyProbe {
+  keys(probe, ["kind", "path", "digest", "realPath"]);
+  const [canonicalRoot, canonicalPath] = dependencyPathParts(probe.realPath);
+  budget.charge(probe.realPath as string);
+  if (!isAllowedCanonicalPath(canonicalRoot, canonicalPath))
+    throw new TypeError("Invalid canonical dependency path");
+  return Object.freeze({
+    kind: "file",
+    path,
+    digest: hash(probe.digest),
+    realPath: probe.realPath as string,
+  });
+}
+
+function sanitizeEntryProbe(
+  probe: Record<string, unknown>,
+  path: string,
+): DependencyProbe {
+  keys(probe, ["kind", "path", "identity", "entryType"]);
+  if (probe.entryType !== "directory" && probe.entryType !== "denied")
+    throw new TypeError("Invalid dependency entry");
+  return Object.freeze({
+    kind: "entry",
+    path,
+    identity: hash(probe.identity),
+    entryType: probe.entryType,
+  });
+}
+
+type DirectoryName = Extract<
+  DependencyProbe,
+  { kind: "directory" }
+>["names"][number];
+
+function sanitizeDirectoryName(
+  rawName: unknown,
+  unique: Set<string>,
+  budget: ManifestBudget,
+): DirectoryName {
+  const entry = record(rawName);
+  keys(entry, ["name", "type"]);
+  if (
+    typeof entry.name !== "string" ||
+    !entry.name ||
+    entry.name.length > 255 ||
+    /[\\/\0]/u.test(entry.name) ||
+    entry.name === "." ||
+    entry.name === ".." ||
+    unique.has(entry.name)
+  )
+    throw new TypeError("Invalid dependency entry name");
+  unique.add(entry.name);
+  budget.charge(entry.name);
+  if (
+    entry.type !== "file" &&
+    entry.type !== "directory" &&
+    entry.type !== "symlink" &&
+    entry.type !== "other"
+  )
+    throw new TypeError("Invalid dependency entry type");
+  return Object.freeze({ name: entry.name, type: entry.type });
+}
+
+function sanitizeDirectoryProbe(
+  probe: Record<string, unknown>,
+  path: string,
+  budget: ManifestBudget,
+): DependencyProbe {
+  if (probe.kind !== "directory" || !Array.isArray(probe.names))
+    throw new TypeError("Invalid dependency probe");
+  keys(probe, ["kind", "path", "identity", "names"]);
+  budget.countNames(probe.names.length);
+  const unique = new Set<string>();
+  const entries = probe.names.map((rawName: unknown) =>
+    sanitizeDirectoryName(rawName, unique, budget),
+  );
+  return Object.freeze({
+    kind: "directory",
+    path,
+    identity: hash(probe.identity),
+    names: Object.freeze(entries),
+  });
+}
+
+function sanitizeProbe(
+  raw: unknown,
+  seen: Set<string>,
+  budget: ManifestBudget,
+): DependencyProbe {
+  const probe = record(raw);
+  dependencyPathParts(probe.path);
+  const path = probe.path as string;
+  budget.charge(path);
+  const key = `${probe.kind === "directory" ? "listing" : "entry"}:${path}`;
+  if (seen.has(key)) throw new TypeError("Duplicate dependency probe");
+  seen.add(key);
+  if (probe.kind === "missing") {
+    keys(probe, ["kind", "path"]);
+    return Object.freeze({ kind: "missing", path });
+  }
+  if (probe.kind === "file") return sanitizeFileProbe(probe, path, budget);
+  if (probe.kind === "entry") return sanitizeEntryProbe(probe, path);
+  return sanitizeDirectoryProbe(probe, path, budget);
+}
+
 export function sanitizeDependencyInputManifest(
   value: unknown,
 ): DependencyInputManifest {
@@ -129,98 +274,10 @@ export function sanitizeDependencyInputManifest(
   )
     throw new TypeError("Invalid dependency manifest");
   const seen = new Set<string>();
-  let names = 0;
-  let metadataBytes = 128;
-  const charge = (text: string): void => {
-    metadataBytes += dependencyTextBytes(text) + 256;
-    if (metadataBytes > DEPENDENCY_LIMITS.metadataBytes)
-      throw new TypeError("Oversized dependency metadata");
-  };
-  const probes = input.probes.map((raw): DependencyProbe => {
-    const probe = record(raw);
-    dependencyPathParts(probe.path);
-    const path = probe.path as string;
-    charge(path);
-    const key = `${probe.kind === "directory" ? "listing" : "entry"}:${path}`;
-    if (seen.has(key)) throw new TypeError("Duplicate dependency probe");
-    seen.add(key);
-    if (probe.kind === "missing") {
-      keys(probe, ["kind", "path"]);
-      return Object.freeze({ kind: "missing", path });
-    }
-    if (probe.kind === "file") {
-      keys(probe, ["kind", "path", "digest", "realPath"]);
-      const [canonicalRoot, canonicalPath] = dependencyPathParts(
-        probe.realPath,
-      );
-      charge(probe.realPath as string);
-      if (
-        !(
-          ["packages", "typescript", "baseline", "target"].includes(
-            canonicalRoot,
-          ) ||
-          (canonicalRoot === "repository" &&
-            isInstalledDependencyPath(canonicalPath))
-        ) ||
-        canonicalPath.split("/").includes("..")
-      )
-        throw new TypeError("Invalid canonical dependency path");
-      return Object.freeze({
-        kind: "file",
-        path,
-        digest: hash(probe.digest),
-        realPath: probe.realPath as string,
-      });
-    }
-    if (probe.kind === "entry") {
-      keys(probe, ["kind", "path", "identity", "entryType"]);
-      if (probe.entryType !== "directory" && probe.entryType !== "denied")
-        throw new TypeError("Invalid dependency entry");
-      return Object.freeze({
-        kind: "entry",
-        path,
-        identity: hash(probe.identity),
-        entryType: probe.entryType,
-      });
-    }
-    if (probe.kind !== "directory" || !Array.isArray(probe.names))
-      throw new TypeError("Invalid dependency probe");
-    keys(probe, ["kind", "path", "identity", "names"]);
-    names += probe.names.length;
-    if (names > DEPENDENCY_LIMITS.names)
-      throw new TypeError("Oversized dependency directory");
-    const unique = new Set<string>();
-    const entries = probe.names.map((rawName) => {
-      const entry = record(rawName);
-      keys(entry, ["name", "type"]);
-      if (
-        typeof entry.name !== "string" ||
-        !entry.name ||
-        entry.name.length > 255 ||
-        /[\\/\0]/u.test(entry.name) ||
-        entry.name === "." ||
-        entry.name === ".." ||
-        unique.has(entry.name)
-      )
-        throw new TypeError("Invalid dependency entry name");
-      unique.add(entry.name);
-      charge(entry.name);
-      if (
-        entry.type !== "file" &&
-        entry.type !== "directory" &&
-        entry.type !== "symlink" &&
-        entry.type !== "other"
-      )
-        throw new TypeError("Invalid dependency entry type");
-      return Object.freeze({ name: entry.name, type: entry.type });
-    });
-    return Object.freeze({
-      kind: "directory",
-      path,
-      identity: hash(probe.identity),
-      names: Object.freeze(entries),
-    });
-  });
+  const budget = manifestBudget();
+  const probes = input.probes.map((raw: unknown) =>
+    sanitizeProbe(raw, seen, budget),
+  );
   return Object.freeze({
     version: 1,
     roots: hash(input.roots),

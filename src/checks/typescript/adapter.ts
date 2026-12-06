@@ -212,7 +212,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
     } catch (error) {
       context.signal.throwIfAborted();
       if (error instanceof CheckIncompleteError) throw error;
-      throw new Error("TypeScript analysis failed.");
+      throw new Error("TypeScript analysis failed.", { cause: error });
     }
   },
 };

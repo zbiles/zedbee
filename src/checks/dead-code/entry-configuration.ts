@@ -1,6 +1,9 @@
 import { parse, type ParseError } from "jsonc-parser";
 import { configFileSchema, type ResolvedConfig } from "../../config/schema.js";
-import { repositoryConfigPath } from "../../config/selection-path.js";
+import {
+  CONFIG_FILENAME,
+  repositoryConfigPath,
+} from "../../config/selection-path.js";
 import { readContainedFile } from "../../inspection/read-json.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
 import type { RepositoryInspection } from "../../inspection/types.js";
@@ -10,7 +13,7 @@ export function deadCodePolicyPath(
   repositoryRoot: string,
   config: ResolvedConfig,
 ): string {
-  if (config.configPath === undefined) return ".zedbeerc.jsonc";
+  if (config.configPath === undefined) return CONFIG_FILENAME;
   const path = repositoryConfigPath(repositoryRoot, config.configPath);
   if (path === undefined)
     throw new TypeError(

@@ -3,6 +3,7 @@ import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import type { ScanHookName } from "./command.js";
 import { GitClient } from "../git/client.js";
+import { isRecord } from "../core/is-record.js";
 import { initFileChange } from "../init/recommend.js";
 import type {
   InitFileChange,
@@ -303,6 +304,343 @@ async function changedFile(
   );
 }
 
+type HookCommands = Readonly<Record<ScanHookName, string>>;
+
+const TRACKED_PREPARE = "node .husky/install.mjs";
+
+/** package.json with the tracked installer appended to its prepare script. */
+function withTrackedPrepare(contents: string): string {
+  const data: unknown = JSON.parse(contents);
+  if (!isRecord(data))
+    throw new Error(
+      "Zedbee could not inspect package.json for hook integration.",
+    );
+  const scripts = data.scripts ?? {};
+  if (!isRecord(scripts)) throw new Error("Invalid package scripts.");
+  const prepare = scripts.prepare;
+  if (prepare !== undefined && typeof prepare !== "string")
+    throw new Error("Invalid prepare script.");
+  scripts.prepare = prepare
+    ? `${prepare} && ${TRACKED_PREPARE}`
+    : TRACKED_PREPARE;
+  data.scripts = scripts;
+  return `${JSON.stringify(data, null, 2)}\n`;
+}
+
+async function trackedHookIntegration(
+  repositoryRoot: string,
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  const beforePath = await hooksPathValue(repositoryRoot);
+  if (beforePath !== null)
+    throw new Error("Zedbee will not replace an existing hook integration.");
+  const manifest = await existingFile(repositoryRoot, "package.json");
+  if (manifest === undefined)
+    throw new Error("Tracked hook setup requires package.json.");
+  const manifestAfter = withTrackedPrepare(manifest.contents);
+  const installer = await hookFile(repositoryRoot, ".husky/install.mjs");
+  if (installer !== undefined && installer.contents !== TRACKED_INSTALL_SCRIPT)
+    throw new Error("Existing hook installer must be preserved.");
+  const changes = [
+    initFileChange(
+      "package.json",
+      manifest.contents,
+      manifestAfter,
+      manifest.mode,
+    ),
+    initFileChange(
+      ".husky/install.mjs",
+      installer?.contents ?? null,
+      TRACKED_INSTALL_SCRIPT,
+      0o644,
+    ),
+  ];
+  await validateLocalHookMigration(
+    repositoryRoot,
+    commands["pre-commit"],
+    commands["pre-merge-commit"],
+  );
+  for (const name of ["pre-commit", "pre-merge-commit"] as const) {
+    changes.push(
+      await changedFile(
+        repositoryRoot,
+        `.husky/${name}`,
+        (before) =>
+          updateHuskyHook(
+            before?.replaceAll("\r\n", "\n"),
+            commands[name],
+            name,
+          ),
+        0o755,
+      ),
+    );
+  }
+  const runtime = await trackedRuntimeChanges(repositoryRoot);
+  if (runtime === undefined)
+    throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+  changes.push(await huskyLineEndingChange(repositoryRoot), ...runtime);
+  return Object.freeze({
+    hook: "husky",
+    changes,
+    hooksPathChange: { before: beforePath, after: ".husky/_" as const },
+    activation: {
+      status: "active" as const,
+      message:
+        "Applying this proposal activates the tracked pre-commit and pre-merge-commit hooks for this checkout.",
+      runtimeTracking: "tracked" as const,
+      remediation: `${TRACKED_HUSKY_STAGING} Commit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+    },
+  });
+}
+
+/** Explicit tracked setup may only replace no hooks path or the tracked one. */
+async function assertTrackedHuskyTarget(
+  repositoryRoot: string,
+  existingPath: string | null,
+  commands: HookCommands,
+): Promise<void> {
+  if (existingPath !== null && existingPath !== ".husky/_")
+    throw new Error("Zedbee will not replace an existing hook integration.");
+  if (existingPath === null)
+    await validateLocalHookMigration(
+      repositoryRoot,
+      commands["pre-commit"],
+      commands["pre-merge-commit"],
+    );
+}
+
+function huskyHookChanges(
+  repositoryRoot: string,
+  normalizeLineEndings: boolean,
+  commands: HookCommands,
+): Promise<InitFileChange[]> {
+  return Promise.all(
+    (["pre-commit", "pre-merge-commit"] as const).map((name) =>
+      changedFile(
+        repositoryRoot,
+        `.husky/${name}`,
+        (before) =>
+          updateHuskyHook(
+            normalizeLineEndings ? before?.replaceAll("\r\n", "\n") : before,
+            commands[name],
+            name,
+          ),
+        0o755,
+      ),
+    ),
+  );
+}
+
+function huskyUpdateNotices(
+  changes: readonly InitFileChange[],
+  command: string,
+): string[] {
+  return changes.flatMap((change, index) => {
+    if (change.before === null) return [];
+    const name = index === 0 ? "pre-commit" : "pre-merge-commit";
+    const reason = managedUpdateReason(change.before, command, name);
+    return reason === undefined
+      ? []
+      : [managedHookUpdateNotice(name, reason).message];
+  });
+}
+
+function ordinaryHuskyActivation(
+  activation: InitHookActivation,
+  policy: "untracked" | "partial" | "tracked",
+  notices: readonly string[],
+): InitHookActivation {
+  const advice =
+    policy === "partial"
+      ? " The Husky runtime is partially tracked; ordinary refresh preserves it. Choose --hook tracked to complete tracking."
+      : policy === "untracked"
+        ? " Run the repository's normal Husky setup in each fresh checkout."
+        : "";
+  return {
+    ...activation,
+    runtimeTracking: policy === "untracked" ? "ordinary" : policy,
+    message: [`${activation.message}${advice}`, ...notices].join(" "),
+  };
+}
+
+function trackedHuskyActivation(
+  activation: InitHookActivation,
+  settled: boolean,
+  stageRuntime: boolean,
+  notices: readonly string[],
+): InitHookActivation {
+  const message = [
+    "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules so fresh worktrees can dispatch before their first Husky installation." +
+      (settled ? "" : ` ${activation.message}`),
+    ...notices,
+  ].join(" ");
+  if (settled)
+    return {
+      status: "active",
+      runtimeTracking: "tracked",
+      message,
+      ...(stageRuntime ? { remediation: TRACKED_HUSKY_STAGING } : {}),
+    };
+  return {
+    status: activation.status,
+    runtimeTracking: "tracked",
+    message,
+    ...(activation.remediation === undefined
+      ? {}
+      : { remediation: activation.remediation }),
+    ...(stageRuntime ? { staging: TRACKED_HUSKY_STAGING } : {}),
+  };
+}
+
+async function huskyHookIntegration(
+  repositoryRoot: string,
+  explicitTracked: boolean,
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  const existingPath = await hooksPathValue(repositoryRoot);
+  const policy = await trackedRuntimePolicy(repositoryRoot);
+  if (explicitTracked)
+    await assertTrackedHuskyTarget(repositoryRoot, existingPath, commands);
+  const runtime =
+    explicitTracked || policy === "tracked"
+      ? await trackedRuntimeChanges(repositoryRoot).catch(() => undefined)
+      : undefined;
+  if (explicitTracked && runtime === undefined)
+    throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+  const activation = await huskyActivation(repositoryRoot);
+  const stageRuntime =
+    runtime !== undefined && (await trackedRuntimeNeedsStaging(repositoryRoot));
+  const changes = await huskyHookChanges(
+    repositoryRoot,
+    runtime !== undefined,
+    commands,
+  );
+  const notices = huskyUpdateNotices(changes, commands["pre-commit"]);
+  return Object.freeze({
+    hook: "husky",
+    activation:
+      runtime === undefined
+        ? ordinaryHuskyActivation(activation, policy, notices)
+        : trackedHuskyActivation(
+            activation,
+            explicitTracked || existingPath === ".husky/_",
+            stageRuntime,
+            notices,
+          ),
+    ...(explicitTracked && existingPath === null
+      ? { hooksPathChange: { before: null, after: ".husky/_" as const } }
+      : {}),
+    change: changes[0]!,
+    changes: [
+      ...changes.slice(1),
+      ...(runtime === undefined
+        ? []
+        : [await huskyLineEndingChange(repositoryRoot), ...runtime]),
+    ],
+  });
+}
+
+async function directHookIntegration(
+  repositoryRoot: string,
+  hook: "custom" | "raw",
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  const changes = await Promise.all(
+    (["pre-commit", "pre-merge-commit"] as const).map(async (name) => {
+      const absolutePath =
+        hook === "raw"
+          ? await rawGitHookPath(repositoryRoot, name)
+          : await customGitHookPath(repositoryRoot, name);
+      if (absolutePath === undefined)
+        throw new Error("No tracked Git hooks path is configured.");
+      const relativePath =
+        hook === "raw"
+          ? `.git/hooks/${name}`
+          : relative(repositoryRoot, absolutePath).split(sep).join("/");
+      const file = await existingAbsoluteFile(absolutePath);
+      return initFileChange(
+        relativePath,
+        file?.contents ?? null,
+        updateRawGitHook(
+          file?.contents,
+          commands[name],
+          name,
+          hook === "raw"
+            ? ".git/hooks/pre-commit"
+            : relativePath.replace(/pre-merge-commit$/u, "pre-commit"),
+        ),
+        file?.mode ?? 0o755,
+        absolutePath,
+      );
+    }),
+  );
+  const disabled = changes.filter(
+    (change) => !hasHookExecutePermission(change.mode),
+  );
+  return Object.freeze({
+    hook,
+    change: changes[0]!,
+    changes: changes.slice(1),
+    activation:
+      disabled.length === 0
+        ? ACTIVE_DIRECT(hook)
+        : {
+            status: "pending" as const,
+            message: "One or more configured hooks need executable permission.",
+            remediation: `Make ${disabled.map((change) => change.relativePath).join(" and ")} executable to activate both hooks.`,
+          },
+  });
+}
+
+async function lefthookIntegration(
+  repositoryRoot: string,
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  const relativePath = await lefthookFilename(repositoryRoot);
+  return Object.freeze({
+    hook: "lefthook",
+    activation: await managerActivation(repositoryRoot, "lefthook", commands),
+    change: await changedFile(
+      repositoryRoot,
+      relativePath,
+      (before) =>
+        updateLefthookConfig(
+          updateLefthookConfig(before, commands["pre-commit"]),
+          commands["pre-merge-commit"],
+          "pre-merge-commit",
+        ),
+      0o644,
+    ),
+  });
+}
+
+async function simpleGitHooksIntegration(
+  repositoryRoot: string,
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  const file = await existingFile(repositoryRoot, "package.json");
+  if (file === undefined)
+    throw new Error("simple-git-hooks integration requires package.json.");
+  return Object.freeze({
+    hook: "simple-git-hooks",
+    activation: await managerActivation(
+      repositoryRoot,
+      "simple-git-hooks",
+      commands,
+    ),
+    change: initFileChange(
+      "package.json",
+      file.contents,
+      updateSimpleGitHooksManifest(
+        updateSimpleGitHooksManifest(file.contents, commands["pre-commit"]),
+        commands["pre-merge-commit"],
+        "pre-merge-commit",
+      ),
+      file.mode,
+    ),
+  });
+}
+
 export async function detectHookIntegration(
   repositoryRoot: string,
   requested: InitHookChoice,
@@ -310,103 +648,26 @@ export async function detectHookIntegration(
   mergeCommand = mergeHookCommand(command),
 ): Promise<DetectedHookIntegration> {
   repositoryRoot = await realpath(repositoryRoot);
-  const explicitTracked = requested === "tracked";
-  const existing = explicitTracked
-    ? await detectHookChoice(repositoryRoot)
-    : undefined;
-  if (explicitTracked && existing !== "husky") {
-    if (existing !== undefined && existing !== "raw" && existing !== "none")
+  const commands: HookCommands = {
+    "pre-commit": command,
+    "pre-merge-commit": mergeCommand,
+  };
+  if (requested === "tracked") {
+    const existing = await detectHookChoice(repositoryRoot);
+    if (existing === "raw" || existing === "none")
+      return trackedHookIntegration(repositoryRoot, commands);
+    if (existing !== "husky")
       return detectHookIntegration(
         repositoryRoot,
         existing,
         command,
         mergeCommand,
       );
-    const beforePath = await hooksPathValue(repositoryRoot);
-    if (beforePath !== null)
-      throw new Error("Zedbee will not replace an existing hook integration.");
-    const manifest = await existingFile(repositoryRoot, "package.json");
-    if (manifest === undefined)
-      throw new Error("Tracked hook setup requires package.json.");
-    const data = JSON.parse(manifest.contents) as Record<string, unknown>;
-    const scripts = data.scripts ?? {};
-    if (
-      typeof scripts !== "object" ||
-      scripts === null ||
-      Array.isArray(scripts)
-    )
-      throw new Error("Invalid package scripts.");
-    const values = scripts as Record<string, unknown>;
-    const prepare = values.prepare;
-    if (prepare !== undefined && typeof prepare !== "string")
-      throw new Error("Invalid prepare script.");
-    values.prepare = prepare
-      ? `${prepare} && node .husky/install.mjs`
-      : "node .husky/install.mjs";
-    data.scripts = values;
-    const installer = await hookFile(repositoryRoot, ".husky/install.mjs");
-    if (
-      installer !== undefined &&
-      installer.contents !== TRACKED_INSTALL_SCRIPT
-    )
-      throw new Error("Existing hook installer must be preserved.");
-    const changes = [
-      initFileChange(
-        "package.json",
-        manifest.contents,
-        `${JSON.stringify(data, null, 2)}\n`,
-        manifest.mode,
-      ),
-      initFileChange(
-        ".husky/install.mjs",
-        installer?.contents ?? null,
-        TRACKED_INSTALL_SCRIPT,
-        0o644,
-      ),
-    ];
-    await validateLocalHookMigration(repositoryRoot, command, mergeCommand);
-    for (const [name, hookCommand] of [
-      ["pre-commit", command],
-      ["pre-merge-commit", mergeCommand],
-    ] as const) {
-      changes.push(
-        await changedFile(
-          repositoryRoot,
-          `.husky/${name}`,
-          (before) =>
-            updateHuskyHook(
-              before?.replaceAll("\r\n", "\n"),
-              hookCommand,
-              name,
-            ),
-          0o755,
-        ),
-      );
-    }
-    const runtime = await trackedRuntimeChanges(repositoryRoot);
-    if (runtime === undefined)
-      throw new Error("Zedbee will not replace a customized Husky dispatcher.");
-    changes.push(await huskyLineEndingChange(repositoryRoot), ...runtime);
-    return Object.freeze({
-      hook: "husky",
-      changes,
-      hooksPathChange: { before: beforePath, after: ".husky/_" as const },
-      activation: {
-        status: "active" as const,
-        message:
-          "Applying this proposal activates the tracked pre-commit and pre-merge-commit hooks for this checkout.",
-        runtimeTracking: "tracked" as const,
-        remediation: `${TRACKED_HUSKY_STAGING} Commit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
-      },
-    });
+    return huskyHookIntegration(repositoryRoot, true, commands);
   }
   const hook =
-    requested === "auto"
-      ? await detectHookChoice(repositoryRoot)
-      : explicitTracked
-        ? "husky"
-        : requested;
-  if (hook === "none") {
+    requested === "auto" ? await detectHookChoice(repositoryRoot) : requested;
+  if (hook === "none")
     return Object.freeze({
       hook,
       activation: Object.freeze({
@@ -414,182 +675,10 @@ export async function detectHookIntegration(
         message: "No commit hook integration was requested.",
       }),
     });
-  }
-  if (hook === "husky") {
-    const existingPath = await hooksPathValue(repositoryRoot);
-    const policy = await trackedRuntimePolicy(repositoryRoot);
-    if (explicitTracked && existingPath !== null && existingPath !== ".husky/_")
-      throw new Error("Zedbee will not replace an existing hook integration.");
-    if (explicitTracked && existingPath === null)
-      await validateLocalHookMigration(repositoryRoot, command, mergeCommand);
-    const maintainRuntime = explicitTracked || policy === "tracked";
-    const runtime = maintainRuntime
-      ? await trackedRuntimeChanges(repositoryRoot).catch(() => undefined)
-      : undefined;
-    if (explicitTracked && runtime === undefined)
-      throw new Error("Zedbee will not replace a customized Husky dispatcher.");
-    const activation = await huskyActivation(repositoryRoot);
-    const stageRuntime =
-      runtime !== undefined &&
-      (await trackedRuntimeNeedsStaging(repositoryRoot));
-    const changes = await Promise.all(
-      (["pre-commit", "pre-merge-commit"] as const).map((name) =>
-        changedFile(
-          repositoryRoot,
-          `.husky/${name}`,
-          (before) =>
-            updateHuskyHook(
-              runtime === undefined ? before : before?.replaceAll("\r\n", "\n"),
-              name === "pre-commit" ? command : mergeCommand,
-              name,
-            ),
-          0o755,
-        ),
-      ),
-    );
-    const updateMessages = changes.flatMap((change, index) => {
-      if (change.before === null) return [];
-      const name = index === 0 ? "pre-commit" : "pre-merge-commit";
-      const reason = managedUpdateReason(change.before, command, name);
-      return reason === undefined
-        ? []
-        : [managedHookUpdateNotice(name, reason).message];
-    });
-    const describe = (message: string) =>
-      [message, ...updateMessages].join(" ");
-    return Object.freeze({
-      hook,
-      activation:
-        runtime === undefined
-          ? {
-              ...activation,
-              runtimeTracking:
-                policy === "untracked" ? ("ordinary" as const) : policy,
-              message: describe(
-                policy === "partial"
-                  ? `${activation.message} The Husky runtime is partially tracked; ordinary refresh preserves it. Choose --hook tracked to complete tracking.`
-                  : policy === "untracked"
-                    ? `${activation.message} Run the repository's normal Husky setup in each fresh checkout.`
-                    : activation.message,
-              ),
-            }
-          : {
-              status:
-                explicitTracked || existingPath === ".husky/_"
-                  ? ("active" as const)
-                  : activation.status,
-              runtimeTracking: "tracked" as const,
-              message: describe(
-                "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules so fresh worktrees can dispatch before their first Husky installation." +
-                  (explicitTracked || existingPath === ".husky/_"
-                    ? ""
-                    : ` ${activation.message}`),
-              ),
-              ...(explicitTracked || existingPath === ".husky/_"
-                ? stageRuntime
-                  ? { remediation: TRACKED_HUSKY_STAGING }
-                  : {}
-                : {
-                    ...(activation.remediation === undefined
-                      ? {}
-                      : { remediation: activation.remediation }),
-                    ...(stageRuntime ? { staging: TRACKED_HUSKY_STAGING } : {}),
-                  }),
-            },
-      ...(explicitTracked && existingPath === null
-        ? { hooksPathChange: { before: null, after: ".husky/_" as const } }
-        : {}),
-      change: changes[0]!,
-      changes: [
-        ...changes.slice(1),
-        ...(runtime === undefined
-          ? []
-          : [await huskyLineEndingChange(repositoryRoot), ...runtime]),
-      ],
-    });
-  }
-  if (hook === "custom" || hook === "raw") {
-    const changes = await Promise.all(
-      (["pre-commit", "pre-merge-commit"] as const).map(async (name) => {
-        const absolutePath =
-          hook === "raw"
-            ? await rawGitHookPath(repositoryRoot, name)
-            : await customGitHookPath(repositoryRoot, name);
-        if (absolutePath === undefined)
-          throw new Error("No tracked Git hooks path is configured.");
-        const relativePath =
-          hook === "raw"
-            ? `.git/hooks/${name}`
-            : relative(repositoryRoot, absolutePath).split(sep).join("/");
-        const file = await existingAbsoluteFile(absolutePath);
-        return initFileChange(
-          relativePath,
-          file?.contents ?? null,
-          updateRawGitHook(
-            file?.contents,
-            name === "pre-commit" ? command : mergeCommand,
-            name,
-            hook === "raw"
-              ? ".git/hooks/pre-commit"
-              : relativePath.replace(/pre-merge-commit$/u, "pre-commit"),
-          ),
-          file?.mode ?? 0o755,
-          absolutePath,
-        );
-      }),
-    );
-    const disabled = changes.filter(
-      (change) => !hasHookExecutePermission(change.mode),
-    );
-    return Object.freeze({
-      hook,
-      change: changes[0]!,
-      changes: changes.slice(1),
-      activation:
-        disabled.length === 0
-          ? ACTIVE_DIRECT(hook)
-          : {
-              status: "pending" as const,
-              message:
-                "One or more configured hooks need executable permission.",
-              remediation: `Make ${disabled.map((change) => change.relativePath).join(" and ")} executable to activate both hooks.`,
-            },
-    });
-  }
-  const commands = { "pre-commit": command, "pre-merge-commit": mergeCommand };
-  if (hook === "lefthook") {
-    const relativePath = await lefthookFilename(repositoryRoot);
-    return Object.freeze({
-      hook,
-      activation: await managerActivation(repositoryRoot, hook, commands),
-      change: await changedFile(
-        repositoryRoot,
-        relativePath,
-        (before) =>
-          updateLefthookConfig(
-            updateLefthookConfig(before, command),
-            mergeCommand,
-            "pre-merge-commit",
-          ),
-        0o644,
-      ),
-    });
-  }
-  const file = await existingFile(repositoryRoot, "package.json");
-  if (file === undefined)
-    throw new Error("simple-git-hooks integration requires package.json.");
-  return Object.freeze({
-    hook,
-    activation: await managerActivation(repositoryRoot, hook, commands),
-    change: initFileChange(
-      "package.json",
-      file.contents,
-      updateSimpleGitHooksManifest(
-        updateSimpleGitHooksManifest(file.contents, command),
-        mergeCommand,
-        "pre-merge-commit",
-      ),
-      file.mode,
-    ),
-  });
+  if (hook === "husky")
+    return huskyHookIntegration(repositoryRoot, false, commands);
+  if (hook === "custom" || hook === "raw")
+    return directHookIntegration(repositoryRoot, hook, commands);
+  if (hook === "lefthook") return lefthookIntegration(repositoryRoot, commands);
+  return simpleGitHooksIntegration(repositoryRoot, commands);
 }

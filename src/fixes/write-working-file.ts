@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { constants } from "node:fs";
+import { constants, type BigIntStats } from "node:fs";
 import { lstat, open, rename, unlink, type FileHandle } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, resolve } from "node:path";
 import {
   openWithoutFollowing,
   readBoundedBytes,
 } from "../inspection/read-json.js";
+import { isContainedPath } from "../inspection/paths.js";
 import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
 
 export interface WorkingFileIdentity {
@@ -68,7 +69,8 @@ function duplicateTarget(): Error {
   return new Error("Zedbee refused a duplicate in-flight working-file target.");
 }
 
-function digest(source: Buffer): string {
+/** The sha256 that working-file previews record and writes re-check. */
+export function workingFileDigest(source: Buffer): string {
   return createHash("sha256").update(source).digest("hex");
 }
 
@@ -83,36 +85,34 @@ function sameIdentity(
   return left.device === right.device && left.inode === right.inode;
 }
 
-function contained(root: string, candidate: string): boolean {
-  const fromRoot = relative(root, candidate);
-  return (
-    fromRoot !== ".." &&
-    !fromRoot.startsWith(`..${sep}`) &&
-    !isAbsolute(fromRoot)
-  );
+async function directoryState(path: string): Promise<DirectoryState> {
+  let state;
+  try {
+    state = await lstat(path, { bigint: true });
+  } catch {
+    throw unsafePath();
+  }
+  if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
+  return { path, identity: identity(state) };
 }
 
 async function validateAncestors(
   ancestors: readonly DirectoryState[],
 ): Promise<void> {
   for (const ancestor of ancestors) {
-    let state;
-    try {
-      state = await lstat(ancestor.path, { bigint: true });
-    } catch {
-      throw unsafePath();
-    }
-    if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-    if (!sameIdentity(identity(state), ancestor.identity)) throw changedFile();
+    const state = await directoryState(ancestor.path);
+    if (!sameIdentity(state.identity, ancestor.identity)) throw changedFile();
   }
 }
 
-async function validateTarget(
+function normalizedTarget(
   repositoryRoot: string,
   file: string,
-  expectedIdentity: WorkingFileIdentity | undefined,
-  expectedAncestors: readonly DirectoryState[] | undefined,
-): Promise<TargetState> {
+): {
+  readonly root: string;
+  readonly normalized: string;
+  readonly target: string;
+} {
   let normalized: string;
   try {
     normalized = normalizeRepositoryRelativePath(file);
@@ -121,39 +121,38 @@ async function validateTarget(
   }
   const root = resolve(repositoryRoot);
   const target = resolve(root, normalized);
-  if (!contained(root, target)) throw unsafePath();
+  if (!isContainedPath(root, target)) throw unsafePath();
+  return { root, normalized, target };
+}
 
+function ancestorPaths(root: string, normalized: string): string[] {
   const paths = [root];
   let current = root;
   for (const ancestor of normalized.split("/").slice(0, -1)) {
     current = resolve(current, ancestor);
     paths.push(current);
   }
-  const ancestors: DirectoryState[] = [];
-  for (const path of paths) {
-    let state;
-    try {
-      state = await lstat(path, { bigint: true });
-    } catch {
-      throw unsafePath();
-    }
-    if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-    ancestors.push({ path, identity: identity(state) });
-  }
-  if (expectedAncestors !== undefined) {
-    if (expectedAncestors.length !== ancestors.length) throw changedFile();
-    for (const [index, ancestor] of ancestors.entries()) {
-      const expected = expectedAncestors[index];
-      if (
-        expected === undefined ||
-        expected.path !== ancestor.path ||
-        !sameIdentity(expected.identity, ancestor.identity)
-      ) {
-        throw changedFile();
-      }
-    }
-  }
+  return paths;
+}
 
+function requireSameAncestors(
+  expected: readonly DirectoryState[],
+  actual: readonly DirectoryState[],
+): void {
+  if (expected.length !== actual.length) throw changedFile();
+  for (const [index, ancestor] of actual.entries()) {
+    const expectedAncestor = expected[index];
+    if (
+      expectedAncestor === undefined ||
+      expectedAncestor.path !== ancestor.path ||
+      !sameIdentity(expectedAncestor.identity, ancestor.identity)
+    ) {
+      throw changedFile();
+    }
+  }
+}
+
+async function regularFileState(target: string): Promise<BigIntStats> {
   let state;
   try {
     state = await lstat(target, { bigint: true });
@@ -161,6 +160,24 @@ async function validateTarget(
     throw unsafePath();
   }
   if (state.isSymbolicLink() || !state.isFile()) throw unsafePath();
+  return state;
+}
+
+async function validateTarget(
+  repositoryRoot: string,
+  file: string,
+  expectedIdentity: WorkingFileIdentity | undefined,
+  expectedAncestors: readonly DirectoryState[] | undefined,
+): Promise<TargetState> {
+  const { root, normalized, target } = normalizedTarget(repositoryRoot, file);
+  const ancestors: DirectoryState[] = [];
+  for (const path of ancestorPaths(root, normalized)) {
+    ancestors.push(await directoryState(path));
+  }
+  if (expectedAncestors !== undefined) {
+    requireSameAncestors(expectedAncestors, ancestors);
+  }
+  const state = await regularFileState(target);
   const targetIdentity = identity(state);
   if (
     expectedIdentity !== undefined &&
@@ -252,6 +269,82 @@ async function cleanupTemporary(
   }
 }
 
+async function verifyOpenedDirectory(
+  handle: FileHandle,
+  target: TargetState,
+): Promise<void> {
+  const openedDirectory = await handle.stat({ bigint: true });
+  const expectedDirectory = target.ancestors.at(-1);
+  if (
+    expectedDirectory === undefined ||
+    !openedDirectory.isDirectory() ||
+    !sameIdentity(identity(openedDirectory), expectedDirectory.identity)
+  ) {
+    throw changedFile();
+  }
+  await validateAncestors(target.ancestors);
+}
+
+async function writeTemporary(
+  handle: FileHandle,
+  request: WriteWorkingFileRequest,
+  mode: number,
+): Promise<void> {
+  const dependencies = request.dependencies;
+  if (dependencies?.write === undefined) {
+    await handle.writeFile(request.source, "utf8");
+  } else {
+    await dependencies.write(handle, request.source);
+  }
+  if (dependencies?.chmodTemporary === undefined) {
+    await handle.chmod(mode);
+  } else {
+    await dependencies.chmodTemporary(handle, mode);
+  }
+  if (dependencies?.syncTemporary === undefined) {
+    await handle.sync();
+  } else {
+    await dependencies.syncTemporary(handle);
+  }
+}
+
+async function verifyTargetUnchanged(
+  request: WriteWorkingFileRequest,
+  target: TargetState,
+): Promise<void> {
+  const current = await validateTarget(
+    request.repositoryRoot,
+    request.file,
+    request.expectedIdentity ?? target.identity,
+    target.ancestors,
+  );
+  if (current.mode !== target.mode) throw changedFile();
+  if (
+    request.expectedSha256 !== undefined &&
+    workingFileDigest(await readWorkingBytes(current, request.file)) !==
+      request.expectedSha256
+  ) {
+    throw changedFile();
+  }
+}
+
+async function syncReplacedDirectory(
+  request: WriteWorkingFileRequest,
+  directory: string,
+  directoryHandle: FileHandle,
+): Promise<void> {
+  if (process.platform === "win32") return;
+  try {
+    if (request.dependencies?.syncDirectory === undefined) {
+      await directoryHandle.sync();
+    } else {
+      await request.dependencies.syncDirectory(directory);
+    }
+  } catch {
+    throw new CommittedWriteError(request.file);
+  }
+}
+
 /** Replaces one existing regular working file with a synced same-directory file. */
 export async function writeWorkingFile(
   request: WriteWorkingFileRequest,
@@ -276,67 +369,20 @@ export async function writeWorkingFile(
   let renamed = false;
   try {
     directoryHandle = await open(directory, constants.O_RDONLY);
-    const openedDirectory = await directoryHandle.stat({ bigint: true });
-    const expectedDirectory = target.ancestors.at(-1);
-    if (
-      expectedDirectory === undefined ||
-      !openedDirectory.isDirectory() ||
-      !sameIdentity(identity(openedDirectory), expectedDirectory.identity)
-    ) {
-      throw changedFile();
-    }
-    await validateAncestors(target.ancestors);
+    await verifyOpenedDirectory(directoryHandle, target);
     temporaryHandle = await open(
       temporary,
       constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
       target.mode,
     );
     temporaryIdentity = identity(await temporaryHandle.stat({ bigint: true }));
-    if (request.dependencies?.write === undefined) {
-      await temporaryHandle.writeFile(request.source, "utf8");
-    } else {
-      await request.dependencies.write(temporaryHandle, request.source);
-    }
-    if (request.dependencies?.chmodTemporary === undefined) {
-      await temporaryHandle.chmod(target.mode);
-    } else {
-      await request.dependencies.chmodTemporary(temporaryHandle, target.mode);
-    }
-    if (request.dependencies?.syncTemporary === undefined) {
-      await temporaryHandle.sync();
-    } else {
-      await request.dependencies.syncTemporary(temporaryHandle);
-    }
-
-    const current = await validateTarget(
-      request.repositoryRoot,
-      request.file,
-      request.expectedIdentity ?? target.identity,
-      target.ancestors,
-    );
-    if (current.mode !== target.mode) throw changedFile();
-    if (
-      request.expectedSha256 !== undefined &&
-      digest(await readWorkingBytes(current, request.file)) !==
-        request.expectedSha256
-    ) {
-      throw changedFile();
-    }
+    await writeTemporary(temporaryHandle, request, target.mode);
+    await verifyTargetUnchanged(request, target);
     await validatedTemporary(temporary, temporaryIdentity, target.ancestors);
     request.signal?.throwIfAborted();
     await rename(temporary, target.path);
     renamed = true;
-    if (process.platform !== "win32") {
-      try {
-        if (request.dependencies?.syncDirectory === undefined) {
-          await directoryHandle.sync();
-        } else {
-          await request.dependencies.syncDirectory(directory);
-        }
-      } catch {
-        throw new CommittedWriteError(request.file);
-      }
-    }
+    await syncReplacedDirectory(request, directory, directoryHandle);
   } finally {
     await temporaryHandle?.close().catch(() => undefined);
     await directoryHandle?.close().catch(() => undefined);

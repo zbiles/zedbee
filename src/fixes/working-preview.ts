@@ -8,7 +8,10 @@ import {
   canonicalizeSnapshotRoot,
   readContainedBytes,
 } from "../inspection/read-json.js";
-import { MAX_WORKING_FILE_BYTES } from "./write-working-file.js";
+import {
+  MAX_WORKING_FILE_BYTES,
+  workingFileDigest,
+} from "./write-working-file.js";
 import { decodeLosslessUtf8 } from "../core/utf8.js";
 import type { CheckFixCandidate, WorkingFilePreview } from "./types.js";
 
@@ -187,7 +190,7 @@ export async function workingFilePreviews(
     signal.throwIfAborted();
     const preview: WorkingFilePreview = Object.freeze({
       path: file,
-      sha256: createHash("sha256").update(bytes).digest("hex"),
+      sha256: workingFileDigest(bytes),
       content,
       mode: metadata.mode & 0o777,
       hasUnstagedChanges:

@@ -35,6 +35,7 @@ import {
 import type { TelemetrySummary } from "../telemetry/client.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
+import { CONFIG_FILENAME } from "../config/selection-path.js";
 import { readWorkingTreeConfig } from "../config/load-config.js";
 import { resolveGitRepositoryRoot } from "./repository-root.js";
 import {
@@ -164,7 +165,7 @@ const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
 };
 
 async function existingConfig(repositoryRoot: string): Promise<string | null> {
-  const path = join(repositoryRoot, ".zedbeerc.jsonc");
+  const path = join(repositoryRoot, CONFIG_FILENAME);
   try {
     const state = await lstat(path);
     if (state.isSymbolicLink() || !state.isFile()) {

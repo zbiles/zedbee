@@ -47,10 +47,11 @@ import type {
   InitFileChange,
   InitProposal,
 } from "./types.js";
+import { CONFIG_FILENAME } from "../config/selection-path.js";
 
 const EXACT_TARGETS = new Set([
   ".github/workflows/zedbee.yml",
-  ".zedbeerc.jsonc",
+  CONFIG_FILENAME,
   "lefthook.yml",
   "lefthook.yaml",
   "package.json",

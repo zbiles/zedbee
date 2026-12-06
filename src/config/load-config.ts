@@ -1,4 +1,4 @@
-import { repositoryConfigPath } from "./selection-path.js";
+import { CONFIG_FILENAME, repositoryConfigPath } from "./selection-path.js";
 import { constants } from "node:fs";
 import { access, open } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -14,7 +14,6 @@ import {
 import { isCheckId } from "../core/check-ids.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
 
-const CONFIG_FILENAME = ".zedbeerc.jsonc";
 const UNSUPPORTED_CONFIG_FILENAMES = [
   ".zedbeerc.js",
   ".zedbeerc.cjs",
@@ -375,6 +374,34 @@ function literalPathspec(path: string): string {
   return `:(literal)${path}`;
 }
 
+type GitConfigLocation = "the Git index" | "the target Git commit";
+
+function gitCandidatePaths(
+  repositoryPath: string,
+  explicitConfigPath: string | undefined,
+): readonly string[] {
+  return explicitConfigPath === undefined
+    ? [CONFIG_FILENAME, ...UNSUPPORTED_CONFIG_FILENAMES]
+    : [repositoryPath];
+}
+
+function missingGitConfig(
+  repositoryRoot: string,
+  configPath: string,
+  explicitConfigPath: string | undefined,
+  location: GitConfigLocation,
+  isPresent: (filename: string) => boolean,
+): ResolvedConfig {
+  if (explicitConfigPath !== undefined) {
+    throw missingExplicitGitConfig(configPath, location);
+  }
+  const unsupported = UNSUPPORTED_CONFIG_FILENAMES.find(isPresent);
+  if (unsupported !== undefined) {
+    throw unsupportedGitConfig(repositoryRoot, unsupported);
+  }
+  return resolveConfig(undefined);
+}
+
 async function indexedEntries(
   git: GitClient,
   paths: readonly string[],
@@ -524,7 +551,7 @@ async function readGitConfigBlob(
   git: GitClient,
   objectId: string,
   configPath: string,
-  location: "the Git index" | "the target Git commit",
+  location: GitConfigLocation,
   signal?: AbortSignal,
 ): Promise<ResolvedConfig> {
   let source: Awaited<ReturnType<GitClient["run"]>>;
@@ -546,7 +573,7 @@ async function readGitConfigBlob(
 
 function unreadableGitConfig(
   configPath: string,
-  location: "the Git index" | "the target Git commit",
+  location: GitConfigLocation,
 ): ConfigError {
   return new ConfigError(
     "CONFIG_INVALID",
@@ -557,7 +584,7 @@ function unreadableGitConfig(
 
 function missingExplicitGitConfig(
   configPath: string,
-  location: "the Git index" | "the target Git commit",
+  location: GitConfigLocation,
 ): ConfigError {
   return new ConfigError(
     "CONFIG_INVALID",
@@ -587,10 +614,7 @@ export async function loadConfigFromIndex(
     repositoryRoot,
     explicitConfigPath,
   );
-  const candidatePaths =
-    explicitConfigPath === undefined
-      ? [CONFIG_FILENAME, ...UNSUPPORTED_CONFIG_FILENAMES]
-      : [repositoryPath];
+  const candidatePaths = gitCandidatePaths(repositoryPath, explicitConfigPath);
   let entries: ReadonlyMap<string, readonly IndexEntry[]>;
   try {
     entries = await indexedEntries(git, candidatePaths, configPath, signal);
@@ -606,15 +630,13 @@ export async function loadConfigFromIndex(
   }
   const selectedEntries = entries.get(repositoryPath) ?? [];
   if (selectedEntries.length === 0) {
-    if (explicitConfigPath !== undefined) {
-      throw missingExplicitGitConfig(configPath, "the Git index");
-    }
-    for (const filename of UNSUPPORTED_CONFIG_FILENAMES) {
-      if ((entries.get(filename) ?? []).length > 0) {
-        throw unsupportedGitConfig(repositoryRoot, filename);
-      }
-    }
-    return resolveConfig(undefined);
+    return missingGitConfig(
+      repositoryRoot,
+      configPath,
+      explicitConfigPath,
+      "the Git index",
+      (filename) => (entries.get(filename) ?? []).length > 0,
+    );
   }
 
   const entry = singleRegularEntry(selectedEntries, configPath);
@@ -639,10 +661,7 @@ export async function loadConfigFromCommit(
     explicitConfigPath,
   );
 
-  const candidatePaths =
-    explicitConfigPath === undefined
-      ? [CONFIG_FILENAME, ...UNSUPPORTED_CONFIG_FILENAMES]
-      : [repositoryPath];
+  const candidatePaths = gitCandidatePaths(repositoryPath, explicitConfigPath);
   const entries = await targetTreeEntries(
     git,
     targetCommit,
@@ -652,16 +671,13 @@ export async function loadConfigFromCommit(
   );
   const entry = entries.get(repositoryPath);
   if (entry === undefined) {
-    if (explicitConfigPath !== undefined) {
-      throw missingExplicitGitConfig(configPath, "the target Git commit");
-    }
-    const unsupported = UNSUPPORTED_CONFIG_FILENAMES.find((filename) =>
-      entries.has(filename),
+    return missingGitConfig(
+      repositoryRoot,
+      configPath,
+      explicitConfigPath,
+      "the target Git commit",
+      (filename) => entries.has(filename),
     );
-    if (unsupported !== undefined) {
-      throw unsupportedGitConfig(repositoryRoot, unsupported);
-    }
-    return resolveConfig(undefined);
   }
 
   const regularEntry = singleRegularTreeEntry(entry, configPath);

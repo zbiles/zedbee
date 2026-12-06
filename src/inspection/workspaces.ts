@@ -69,6 +69,54 @@ function readStringArray(value: unknown, path: string): readonly string[] {
   return Object.freeze([...value]);
 }
 
+function optionalString(value: unknown, path: string): string | undefined {
+  if (value === undefined || typeof value === "string") return value;
+  throw invalidData(path);
+}
+
+function readWorkspacePatterns(
+  value: Record<string, unknown>,
+  path: string,
+): readonly string[] {
+  const workspaces = value.workspaces;
+  if (workspaces === undefined) return [];
+  if (Array.isArray(workspaces)) return readStringArray(workspaces, path);
+  if (isRecord(workspaces) && workspaces.packages !== undefined)
+    return readStringArray(workspaces.packages, path);
+  throw invalidData(path);
+}
+
+interface DependencySets {
+  readonly names: Set<string>;
+  readonly production: Set<string>;
+  readonly development: Set<string>;
+  readonly declarations: DependencyDeclaration[];
+}
+
+function readDependencySection(
+  value: Record<string, unknown>,
+  section: DependencySection,
+  path: string,
+  sets: DependencySets,
+): void {
+  const dependencies = value[section];
+  if (dependencies === undefined) return;
+  if (!isRecord(dependencies)) throw invalidData(path);
+  const bucket =
+    section === "devDependencies" ? sets.development : sets.production;
+  for (const dependencyName of Object.keys(dependencies).sort(
+    compareCodeUnits,
+  )) {
+    const specifier = dependencies[dependencyName];
+    if (typeof specifier !== "string") throw invalidData(path);
+    sets.names.add(dependencyName);
+    bucket.add(dependencyName);
+    sets.declarations.push(
+      Object.freeze({ name: dependencyName, specifier, section }),
+    );
+  }
+}
+
 export function parsePackageManifest(
   value: unknown,
   path: string,
@@ -76,71 +124,26 @@ export function parsePackageManifest(
   if (!isRecord(value)) {
     throw invalidData(path);
   }
-  if (value.name !== undefined && typeof value.name !== "string") {
-    throw invalidData(path);
-  }
-  if (
-    value.packageManager !== undefined &&
-    typeof value.packageManager !== "string"
-  ) {
-    throw invalidData(path);
-  }
-
-  let workspacePatterns: readonly string[] = [];
-  if (value.workspaces !== undefined) {
-    if (Array.isArray(value.workspaces)) {
-      workspacePatterns = readStringArray(value.workspaces, path);
-    } else if (
-      isRecord(value.workspaces) &&
-      value.workspaces.packages !== undefined
-    ) {
-      workspacePatterns = readStringArray(value.workspaces.packages, path);
-    } else {
-      throw invalidData(path);
-    }
-  }
-
-  const dependencyNames = new Set<string>();
-  const productionDependencyNames = new Set<string>();
-  const developmentDependencyNames = new Set<string>();
-  const dependencyDeclarations: DependencyDeclaration[] = [];
-  for (const section of DEPENDENCY_SECTIONS) {
-    const dependencies = value[section];
-    if (dependencies === undefined) {
-      continue;
-    }
-    if (!isRecord(dependencies)) {
-      throw invalidData(path);
-    }
-    for (const dependencyName of Object.keys(dependencies).sort(
-      compareCodeUnits,
-    )) {
-      const specifier = dependencies[dependencyName];
-      if (typeof specifier !== "string") {
-        throw invalidData(path);
-      }
-      dependencyNames.add(dependencyName);
-      if (section === "devDependencies") {
-        developmentDependencyNames.add(dependencyName);
-      } else {
-        productionDependencyNames.add(dependencyName);
-      }
-      dependencyDeclarations.push(
-        Object.freeze({ name: dependencyName, specifier, section }),
-      );
-    }
-  }
+  const name = optionalString(value.name, path);
+  const packageManager = optionalString(value.packageManager, path);
+  const workspacePatterns = readWorkspacePatterns(value, path);
+  const sets: DependencySets = {
+    names: new Set(),
+    production: new Set(),
+    development: new Set(),
+    declarations: [],
+  };
+  for (const section of DEPENDENCY_SECTIONS)
+    readDependencySection(value, section, path, sets);
 
   return {
-    ...(value.name === undefined ? {} : { name: value.name as string }),
-    ...(value.packageManager === undefined
-      ? {}
-      : { packageManager: value.packageManager as string }),
+    ...(name === undefined ? {} : { name }),
+    ...(packageManager === undefined ? {} : { packageManager }),
     workspacePatterns,
-    dependencyNames,
-    productionDependencyNames,
-    developmentDependencyNames,
-    dependencyDeclarations: Object.freeze(dependencyDeclarations),
+    dependencyNames: sets.names,
+    productionDependencyNames: sets.production,
+    developmentDependencyNames: sets.development,
+    dependencyDeclarations: Object.freeze(sets.declarations),
   };
 }
 
@@ -298,22 +301,173 @@ function validateWorkspaceSearchLinks(
   }
 }
 
+const ROOT_MANIFEST_PATH = "package.json";
+
+type CompiledPatterns = ReturnType<typeof compileWorkspacePatterns>;
+
+/** Shared state while nested workspaces are discovered, shallowest first. */
+interface DiscoveryContext {
+  readonly registry: SnapshotRegistry;
+  readonly readHooks: ReadHooksResolver;
+  /** No explicit workspace patterns: independent projects may live anywhere. */
+  readonly independent: boolean;
+  readonly workspaces: DiscoveredWorkspace[];
+  readonly patternsByRoot: Map<string, CompiledPatterns>;
+}
+
+async function readRootManifest(
+  registry: SnapshotRegistry,
+  readHooks: ReadHooksResolver,
+): Promise<PackageManifest | undefined> {
+  if (!pathExists(registry, ROOT_MANIFEST_PATH)) return undefined;
+  return parsePackageManifest(
+    await readJsonData(
+      registry,
+      ROOT_MANIFEST_PATH,
+      readHooks(ROOT_MANIFEST_PATH),
+    ),
+    ROOT_MANIFEST_PATH,
+  );
+}
+
+function allPackageManifests(registry: SnapshotRegistry): readonly string[] {
+  return registry
+    .entries()
+    .filter(
+      (entry) =>
+        entry.targetKind === "file" &&
+        posix.basename(entry.repositoryPath) === "package.json",
+    )
+    .map((entry) => entry.repositoryPath);
+}
+
+/** Unique non-root manifests, shallowest first, then by code unit. */
+function nestedManifestOrder(paths: readonly string[]): readonly string[] {
+  return [...new Set(paths.map(normalizeRepositoryPath))]
+    .filter((path) => path !== ROOT_MANIFEST_PATH)
+    .sort(
+      (left, right) =>
+        left.split("/").length - right.split("/").length ||
+        compareCodeUnits(left, right),
+    );
+}
+
+/**
+ * For an independent project: true when its nearest declaring parent selects
+ * it, false when no parent declares patterns, undefined when a parent's
+ * patterns exclude it.
+ */
+function independentSelection(
+  context: DiscoveryContext,
+  relativeRoot: string,
+): boolean | undefined {
+  const declaredParent = context.workspaces
+    .filter(
+      (workspace) =>
+        relativeRoot.startsWith(`${workspace.relativeRoot}/`) &&
+        (context.patternsByRoot.get(workspace.relativeRoot)?.length ?? 0) > 0,
+    )
+    .sort(
+      (left, right) => right.relativeRoot.length - left.relativeRoot.length,
+    )[0];
+  if (declaredParent === undefined) return false;
+  const patterns = context.patternsByRoot.get(declaredParent.relativeRoot);
+  return patterns?.matches(
+    posix.relative(declaredParent.relativeRoot, relativeRoot),
+  ) === true
+    ? true
+    : undefined;
+}
+
+function canonicalRelativeRootOf(
+  registry: SnapshotRegistry,
+  manifestPath: string,
+  relativeRoot: string,
+): string {
+  const registeredManifest = registry.resolve(manifestPath);
+  if (registeredManifest?.targetKind !== "file") {
+    throw invalidData(manifestPath);
+  }
+  const registeredWorkspace = registry.resolve(relativeRoot);
+  if (registeredWorkspace?.targetKind !== "directory") {
+    throw invalidData(manifestPath);
+  }
+  const canonicalRelativeRoot =
+    registeredWorkspace.canonicalPath !== registeredWorkspace.absolutePath
+      ? normalizeRepositoryPath(
+          relative(registry.snapshotRoot, registeredWorkspace.canonicalPath),
+        )
+      : relativeRoot;
+  return canonicalRelativeRoot === "" ? "." : canonicalRelativeRoot;
+}
+
+/** A nested package.json that only scopes module resolution under a project. */
+function scopesResolutionOnly(
+  manifestValue: unknown,
+  relativeRoot: string,
+  workspaces: readonly DiscoveredWorkspace[],
+): boolean {
+  return (
+    workspaces.some(
+      (workspace) =>
+        workspace.relativeRoot === "." ||
+        relativeRoot.startsWith(`${workspace.relativeRoot}/`),
+    ) &&
+    isRecord(manifestValue) &&
+    Object.keys(manifestValue).length > 0 &&
+    Object.keys(manifestValue).every((key) => MODULE_RESOLUTION_FIELDS.has(key))
+  );
+}
+
+async function discoverWorkspace(
+  context: DiscoveryContext,
+  manifestPath: string,
+): Promise<DiscoveredWorkspace | undefined> {
+  const { registry, readHooks, independent } = context;
+  const relativeRoot = posix.dirname(manifestPath);
+  const explicitlySelected = independent
+    ? independentSelection(context, relativeRoot)
+    : true;
+  if (explicitlySelected === undefined) return undefined;
+  const canonicalRelativeRoot = canonicalRelativeRootOf(
+    registry,
+    manifestPath,
+    relativeRoot,
+  );
+  const manifestValue = await readJsonData(
+    registry,
+    manifestPath,
+    readHooks(manifestPath),
+  );
+  const manifest = parsePackageManifest(manifestValue, manifestPath);
+  const pnpmWorkspacePatterns = independent
+    ? await readPnpmWorkspacePatterns(registry, readHooks, relativeRoot)
+    : [];
+  if (
+    !explicitlySelected &&
+    pnpmWorkspacePatterns.length === 0 &&
+    scopesResolutionOnly(manifestValue, relativeRoot, context.workspaces)
+  ) {
+    // A nested package.json can scope module resolution without defining a
+    // separate project; its sources retain their existing project owner.
+    return undefined;
+  }
+  if (independent) {
+    const patterns = compileWorkspacePatterns([
+      ...manifest.workspacePatterns,
+      ...pnpmWorkspacePatterns,
+    ]);
+    validateWorkspaceSearchLinks(registry, patterns, relativeRoot);
+    context.patternsByRoot.set(relativeRoot, patterns);
+  }
+  return { relativeRoot, canonicalRelativeRoot, manifestPath, manifest };
+}
+
 export async function discoverWorkspaces(
   registry: SnapshotRegistry,
   readHooks: ReadHooksResolver = () => undefined,
 ): Promise<readonly DiscoveredWorkspace[]> {
-  const rootManifestPath = "package.json";
-  const hasRootManifest = pathExists(registry, rootManifestPath);
-  const rootManifest = hasRootManifest
-    ? parsePackageManifest(
-        await readJsonData(
-          registry,
-          rootManifestPath,
-          readHooks(rootManifestPath),
-        ),
-        rootManifestPath,
-      )
-    : undefined;
+  const rootManifest = await readRootManifest(registry, readHooks);
   const workspacePatterns = compileWorkspacePatterns([
     ...(rootManifest?.workspacePatterns ?? []),
     ...(await readPnpmWorkspacePatterns(registry, readHooks)),
@@ -321,121 +475,32 @@ export async function discoverWorkspaces(
   validateWorkspaceSearchLinks(registry, workspacePatterns);
   // Explicit workspace patterns remain authoritative. Otherwise, independent
   // projects may live below a non-JavaScript repository root.
-  const discoverIndependentProjects = workspacePatterns.length === 0;
-  const matchedManifests = discoverIndependentProjects
-    ? registry
-        .entries()
-        .filter(
-          (entry) =>
-            entry.targetKind === "file" &&
-            posix.basename(entry.repositoryPath) === "package.json",
-        )
-        .map((entry) => entry.repositoryPath)
-    : discoverSelectedWorkspaceManifests(registry, workspacePatterns);
-
-  const selectedManifestPaths = [
-    ...new Set(matchedManifests.map(normalizeRepositoryPath)),
-  ]
-    .filter((path) => path !== rootManifestPath)
-    .sort(
-      (left, right) =>
-        left.split("/").length - right.split("/").length ||
-        compareCodeUnits(left, right),
-    );
-  const workspaces: DiscoveredWorkspace[] = [];
-  const independentWorkspacePatterns = new Map<
-    string,
-    ReturnType<typeof compileWorkspacePatterns>
-  >();
+  const independent = workspacePatterns.length === 0;
+  const selectedManifestPaths = nestedManifestOrder(
+    independent
+      ? allPackageManifests(registry)
+      : discoverSelectedWorkspaceManifests(registry, workspacePatterns),
+  );
+  const context: DiscoveryContext = {
+    registry,
+    readHooks,
+    independent,
+    workspaces: [],
+    patternsByRoot: new Map(),
+  };
   if (rootManifest !== undefined) {
-    workspaces.push({
+    context.workspaces.push({
       relativeRoot: ".",
       canonicalRelativeRoot: ".",
-      manifestPath: rootManifestPath,
+      manifestPath: ROOT_MANIFEST_PATH,
       manifest: rootManifest,
     });
   }
   for (const manifestPath of selectedManifestPaths) {
-    const relativeRoot = posix.dirname(manifestPath);
-    let explicitlySelected = !discoverIndependentProjects;
-    if (discoverIndependentProjects) {
-      const declaredParent = workspaces
-        .filter(
-          (workspace) =>
-            relativeRoot.startsWith(`${workspace.relativeRoot}/`) &&
-            (independentWorkspacePatterns.get(workspace.relativeRoot)?.length ??
-              0) > 0,
-        )
-        .sort(
-          (left, right) => right.relativeRoot.length - left.relativeRoot.length,
-        )[0];
-      if (
-        declaredParent !== undefined &&
-        !independentWorkspacePatterns
-          .get(declaredParent.relativeRoot)!
-          .matches(posix.relative(declaredParent.relativeRoot, relativeRoot))
-      )
-        continue;
-      explicitlySelected = declaredParent !== undefined;
-    }
-    const registeredManifest = registry.resolve(manifestPath);
-    if (registeredManifest?.targetKind !== "file") {
-      throw invalidData(manifestPath);
-    }
-    const registeredWorkspace = registry.resolve(relativeRoot);
-    if (registeredWorkspace?.targetKind !== "directory") {
-      throw invalidData(manifestPath);
-    }
-    const canonicalRelativeRoot =
-      registeredWorkspace.canonicalPath !== registeredWorkspace.absolutePath
-        ? normalizeRepositoryPath(
-            relative(registry.snapshotRoot, registeredWorkspace.canonicalPath),
-          )
-        : relativeRoot;
-    const manifestValue = await readJsonData(
-      registry,
-      manifestPath,
-      readHooks(manifestPath),
-    );
-    const manifest = parsePackageManifest(manifestValue, manifestPath);
-    const pnpmWorkspacePatterns = discoverIndependentProjects
-      ? await readPnpmWorkspacePatterns(registry, readHooks, relativeRoot)
-      : [];
-    if (
-      !explicitlySelected &&
-      pnpmWorkspacePatterns.length === 0 &&
-      workspaces.some(
-        (workspace) =>
-          workspace.relativeRoot === "." ||
-          relativeRoot.startsWith(`${workspace.relativeRoot}/`),
-      ) &&
-      isRecord(manifestValue) &&
-      Object.keys(manifestValue).length > 0 &&
-      Object.keys(manifestValue).every((key) =>
-        MODULE_RESOLUTION_FIELDS.has(key),
-      )
-    ) {
-      // A nested package.json can scope module resolution without defining a
-      // separate project; its sources retain their existing project owner.
-      continue;
-    }
-    if (discoverIndependentProjects) {
-      const patterns = compileWorkspacePatterns([
-        ...manifest.workspacePatterns,
-        ...pnpmWorkspacePatterns,
-      ]);
-      validateWorkspaceSearchLinks(registry, patterns, relativeRoot);
-      independentWorkspacePatterns.set(relativeRoot, patterns);
-    }
-    workspaces.push({
-      relativeRoot,
-      canonicalRelativeRoot:
-        canonicalRelativeRoot === "" ? "." : canonicalRelativeRoot,
-      manifestPath,
-      manifest,
-    });
+    const workspace = await discoverWorkspace(context, manifestPath);
+    if (workspace !== undefined) context.workspaces.push(workspace);
   }
-  return workspaces.sort((left, right) =>
+  return context.workspaces.sort((left, right) =>
     compareCodeUnits(left.relativeRoot, right.relativeRoot),
   );
 }

@@ -12,7 +12,7 @@ import { isChangedSourceLintScope } from "./scope.js";
 import { compilerInputRelevance } from "../compiler-inputs.js";
 import { InvalidEslintBatch, validatedBatchResults } from "./batch-results.js";
 import type * as ts from "typescript";
-import type { ESLint } from "eslint";
+import type { ESLint, Linter } from "eslint";
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -35,7 +35,11 @@ import { convertEslintMessage } from "./convert-message.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
 import { analyzerDiagnostic, type AnalyzerOperation } from "../diagnostics.js";
 import { createManagedEslint } from "./load-engine.js";
-import { eslintFailureDetails, ManagedEslintFailure } from "./failure.js";
+import {
+  eslintFailureDetails,
+  ManagedEslintFailure,
+  type EslintFailureDetails,
+} from "./failure.js";
 import { planManagedEslintFixes } from "../../fixes/eslint-provider.js";
 import { captureAnalysisDependencies } from "../typescript/reuse-inputs.js";
 import {
@@ -64,10 +68,22 @@ interface PreparedLintSide {
   readonly projectPaths?: readonly string[];
 }
 
+type LintBatch = Readonly<{ files: readonly string[]; basic: boolean }>;
+
+/** Where a lint batch failure is reported; shared by collect and planFixes. */
+interface LintBatchScope {
+  readonly side: SnapshotSide;
+  readonly ref: string | null | undefined;
+  readonly projectPaths: readonly string[] | undefined;
+  readonly operation: AnalyzerOperation;
+}
+
+const SOURCE_READ_BATCH = 16;
+
 function lintBatches(
   prepared: PreparedLintSide,
   files: readonly string[],
-): readonly Readonly<{ files: readonly string[]; basic: boolean }>[] {
+): readonly LintBatch[] {
   const covered = prepared.coveredTypeScript ?? new Set<string>();
   const typedFiles = files.filter(
     (path) => !MANAGED_TYPESCRIPT_PATH.test(path) || covered.has(path),
@@ -97,7 +113,7 @@ function snapshotLabel(side: SnapshotSide, ref?: string | null): string {
 function lintEngineOptions(
   prepared: PreparedLintSide,
   group: PreparedLintSide["groups"][number],
-  batch: Readonly<{ files: readonly string[]; basic: boolean }>,
+  batch: LintBatch,
 ): ManagedEslintOptions {
   return {
     cwd: prepared.canonicalRoot,
@@ -110,6 +126,32 @@ function lintEngineOptions(
         ? {}
         : { typedProject: prepared.typedProject }),
   };
+}
+
+function typedFailureExplanation(
+  reason: "parser" | "execution" | "invalid-response",
+  failedPath: string | undefined,
+): string {
+  if (reason === "parser")
+    return "The TypeScript parser rejected a requested file without a source location.";
+  if (reason === "invalid-response")
+    return "ESLint returned incomplete or unexpected file coverage for the requested batch.";
+  return failedPath === undefined
+    ? "ESLint failed while analyzing the requested batch; the failing file is unknown."
+    : "ESLint failed while analyzing the identified file; the remaining batch was not completed.";
+}
+
+function typedFailureDetails(
+  failure: EslintFailureDetails | undefined,
+): string {
+  if (failure === undefined) return "";
+  return [
+    failure.type === undefined ? "" : ` Error type: ${failure.type}.`,
+    failure.ruleId === undefined ? "" : ` Managed rule: ${failure.ruleId}.`,
+    failure.reason === undefined
+      ? ""
+      : " Known engine error: Cannot read properties of undefined (reading 'some'). The promise rule received an unexpected TypeScript type shape.",
+  ].join("");
 }
 
 function typedFailure(options: {
@@ -133,26 +175,8 @@ function typedFailure(options: {
       ? options.error.path
       : undefined;
   const files = failedPath === undefined ? options.files : [failedPath];
-  const explanation =
-    options.reason === "parser"
-      ? "The TypeScript parser rejected a requested file without a source location."
-      : options.reason === "invalid-response"
-        ? "ESLint returned incomplete or unexpected file coverage for the requested batch."
-        : failedPath === undefined
-          ? "ESLint failed while analyzing the requested batch; the failing file is unknown."
-          : "ESLint failed while analyzing the identified file; the remaining batch was not completed.";
-  const details =
-    failure === undefined
-      ? ""
-      : [
-          failure.type === undefined ? "" : ` Error type: ${failure.type}.`,
-          failure.ruleId === undefined
-            ? ""
-            : ` Managed rule: ${failure.ruleId}.`,
-          failure.reason === undefined
-            ? ""
-            : " Known engine error: Cannot read properties of undefined (reading 'some'). The promise rule received an unexpected TypeScript type shape.",
-        ].join("");
+  const explanation = typedFailureExplanation(options.reason, failedPath);
+  const details = typedFailureDetails(failure);
   return new CheckIncompleteError({
     code: "TYPED_LINT_ANALYSIS_FAILED",
     message: `Typed lint could not complete for the ${snapshotLabel(options.side, options.ref)}. ${explanation}${details}`,
@@ -173,6 +197,28 @@ function typedFailure(options: {
       snapshot: options.side,
       ...(failure === undefined ? {} : { failure }),
     },
+  });
+}
+
+/** One failure shape for collect and planFixes; a typed batch names its files. */
+function lintBatchFailure(
+  error: unknown,
+  files: readonly string[],
+  scope: LintBatchScope,
+  reason: "execution" | "invalid-response",
+  untypedMessage: string,
+): Error {
+  if (error instanceof CheckIncompleteError) return error;
+  if (!files.some((path) => MANAGED_TYPESCRIPT_PATH.test(path)))
+    return new Error(untypedMessage);
+  return typedFailure({
+    side: scope.side,
+    ref: scope.ref,
+    files,
+    projectPaths: scope.projectPaths,
+    reason,
+    error,
+    operation: scope.operation,
   });
 }
 
@@ -289,6 +335,101 @@ async function prepareSide(
   }
 }
 
+function isLocationlessFatal(message: Linter.LintMessage): boolean {
+  return (
+    message.fatal === true &&
+    (!Number.isSafeInteger(message.line) || message.line < 1)
+  );
+}
+
+async function lintBatchObservations(
+  prepared: PreparedLintSide,
+  group: PreparedLintSide["groups"][number],
+  batch: LintBatch,
+  engineFactory: LintEslintEngineFactory,
+  signal: AbortSignal,
+  scope: LintBatchScope,
+): Promise<Observation[]> {
+  try {
+    const engine = engineFactory(lintEngineOptions(prepared, group, batch));
+    const results = await engine.lintFiles([...batch.files]);
+    signal.throwIfAborted();
+    const observations: Observation[] = [];
+    for (const { file: path, result } of validatedBatchResults(
+      prepared.canonicalRoot,
+      batch.files,
+      results,
+    )) {
+      if (
+        MANAGED_TYPESCRIPT_PATH.test(path) &&
+        result.messages.some(isLocationlessFatal)
+      ) {
+        throw typedFailure({
+          side: scope.side,
+          ref: scope.ref,
+          files: [path],
+          projectPaths: scope.projectPaths,
+          reason: "parser",
+        });
+      }
+      observations.push(
+        ...result.messages.map((message) =>
+          convertEslintMessage(path, message, prepared.canonicalRoot),
+        ),
+      );
+    }
+    return observations;
+  } catch (error) {
+    signal.throwIfAborted();
+    throw lintBatchFailure(
+      error,
+      batch.files,
+      scope,
+      error instanceof InvalidEslintBatch ? "invalid-response" : "execution",
+      "Managed lint analysis failed.",
+    );
+  }
+}
+
+/** Reads each observed file once, in bounded batches, sharing one registry. */
+async function observedSourceFiles(
+  prepared: PreparedLintSide,
+  observations: readonly Observation[],
+  signal: AbortSignal,
+): Promise<Record<string, string>> {
+  const paths = [
+    ...new Set(
+      observations.flatMap((observation) =>
+        observation.location === undefined ? [] : [observation.location.file],
+      ),
+    ),
+  ];
+  const unread = paths.filter((path) => prepared.files?.[path] === undefined);
+  const read = new Map<string, string>();
+  if (unread.length > 0) {
+    signal.throwIfAborted();
+    const registry = await captureSnapshotRegistry(prepared.canonicalRoot);
+    for (let start = 0; start < unread.length; start += SOURCE_READ_BATCH) {
+      signal.throwIfAborted();
+      const batch = unread.slice(start, start + SOURCE_READ_BATCH);
+      const settled = await Promise.allSettled(
+        batch.map((path) => readContainedFile(registry, path)),
+      );
+      // The earliest failing path in observation order decides the error.
+      for (const [index, result] of settled.entries()) {
+        if (result.status === "rejected") throw result.reason;
+        read.set(batch[index]!, result.value);
+      }
+    }
+  }
+  return Object.fromEntries(
+    paths.map((path): [string, string] => [
+      path,
+      prepared.files?.[path] ?? read.get(path)!,
+    ]),
+  );
+}
+
 async function collectSide(
   snapshotRoot: string,
   inspection: RepositoryInspection,
@@ -315,77 +456,29 @@ async function collectSide(
   );
   if (prepared === undefined)
     return { observations: Object.freeze([]), files: {} };
+  const scope: LintBatchScope = {
+    side,
+    ref: snapshotRef,
+    projectPaths: prepared.projectPaths,
+    operation: "collect",
+  };
   const observations: Observation[] = [];
   for (const group of prepared.groups) {
     signal.throwIfAborted();
     for (const batch of lintBatches(prepared, group.files)) {
-      const groupHasTypescript = batch.files.some((path) =>
-        MANAGED_TYPESCRIPT_PATH.test(path),
+      observations.push(
+        ...(await lintBatchObservations(
+          prepared,
+          group,
+          batch,
+          engineFactory,
+          signal,
+          scope,
+        )),
       );
-      try {
-        const engine = engineFactory(lintEngineOptions(prepared, group, batch));
-        const results = await engine.lintFiles([...batch.files]);
-        signal.throwIfAborted();
-        for (const { file: path, result } of validatedBatchResults(
-          prepared.canonicalRoot,
-          batch.files,
-          results,
-        )) {
-          if (
-            MANAGED_TYPESCRIPT_PATH.test(path) &&
-            result.messages.some(
-              (message) =>
-                message.fatal === true &&
-                (!Number.isSafeInteger(message.line) || message.line < 1),
-            )
-          ) {
-            throw typedFailure({
-              side,
-              ref: snapshotRef,
-              files: [path],
-              projectPaths: prepared.projectPaths,
-              reason: "parser",
-            });
-          }
-          observations.push(
-            ...result.messages.map((message) =>
-              convertEslintMessage(path, message, prepared.canonicalRoot),
-            ),
-          );
-        }
-      } catch (error) {
-        signal.throwIfAborted();
-        if (error instanceof CheckIncompleteError) throw error;
-        if (groupHasTypescript) {
-          throw typedFailure({
-            side,
-            ref: snapshotRef,
-            files: batch.files,
-            projectPaths: prepared.projectPaths,
-            reason:
-              error instanceof InvalidEslintBatch
-                ? "invalid-response"
-                : "execution",
-            error,
-          });
-        }
-        throw new Error("Managed lint analysis failed.");
-      }
     }
   }
-  const files: Record<string, string> = {};
-  let registry: Awaited<ReturnType<typeof captureSnapshotRegistry>> | undefined;
-  for (const observation of observations) {
-    const path = observation.location?.file;
-    if (path === undefined || files[path] !== undefined) continue;
-    signal.throwIfAborted();
-    files[path] =
-      prepared.files?.[path] ??
-      (await readContainedFile(
-        (registry ??= await captureSnapshotRegistry(prepared.canonicalRoot)),
-        path,
-      ));
-  }
+  const files = await observedSourceFiles(prepared, observations, signal);
   return {
     observations: Object.freeze(
       observations.sort(
@@ -423,13 +516,16 @@ export function createLintAdapter(
         "planFixes",
       );
       if (prepared === undefined) return Object.freeze([]);
+      const scope: LintBatchScope = {
+        side: "target",
+        ref: context.snapshots.targetRef,
+        projectPaths: prepared.projectPaths,
+        operation: "planFixes",
+      };
       const candidates = [];
       for (const group of prepared.groups) {
         context.signal.throwIfAborted();
         for (const batch of lintBatches(prepared, group.files)) {
-          const groupHasTypescript = batch.files.some((path) =>
-            MANAGED_TYPESCRIPT_PATH.test(path),
-          );
           try {
             candidates.push(
               ...(await planManagedEslintFixes(
@@ -445,19 +541,13 @@ export function createLintAdapter(
             );
           } catch (error) {
             context.signal.throwIfAborted();
-            if (error instanceof CheckIncompleteError) throw error;
-            if (groupHasTypescript) {
-              throw typedFailure({
-                side: "target",
-                ref: context.snapshots.targetRef,
-                files: batch.files,
-                projectPaths: prepared.projectPaths,
-                reason: "execution",
-                error,
-                operation: "planFixes",
-              });
-            }
-            throw new Error("Managed lint fix planning failed.");
+            throw lintBatchFailure(
+              error,
+              batch.files,
+              scope,
+              "execution",
+              "Managed lint fix planning failed.",
+            );
           }
         }
       }

@@ -14,7 +14,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
-import { isContainedPath } from "../inspection/paths.js";
+import { hasEmptyOrDotSegment, isContainedPath } from "../inspection/paths.js";
 import type { GitBlobStream } from "./batch-object-stream.js";
 import type { GitClient } from "./client.js";
 import { GitCommandError } from "./errors.js";
@@ -250,8 +250,7 @@ function containedPath(
   ) {
     return undefined;
   }
-  const parts = repositoryPath.split("/");
-  if (parts.some((part) => part === "" || part === "." || part === "..")) {
+  if (hasEmptyOrDotSegment(repositoryPath)) {
     return undefined;
   }
   const candidate = resolve(root, repositoryPath);

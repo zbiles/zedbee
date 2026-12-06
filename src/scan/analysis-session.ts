@@ -19,6 +19,7 @@ import {
   prepareCheckDispatch,
   executePreparedCheckDispatch,
   type DispatchOptions,
+  type PreparedCheckDispatch,
 } from "../checks/dispatcher.js";
 import type { ScanEvent, ScanPhase } from "../checks/events.js";
 import {
@@ -30,6 +31,7 @@ import {
   type FilePolicyResolver,
 } from "../config/file-policy.js";
 import { MANAGED_SOURCE_PATH } from "../inspection/source-paths.js";
+import { isCheckId } from "../core/check-ids.js";
 import type {
   CheckId,
   ResolvedConfig,
@@ -78,6 +80,7 @@ import type { ActiveScanPhase } from "./analysis-failure.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 import { unsupportedEntryFailures } from "./unsupported-inputs.js";
 import { announceScanPhase } from "./progress.js";
+import pLimit from "p-limit";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
@@ -243,19 +246,50 @@ function safeCleanupFailure(path: string | undefined): AnalysisCleanupFailure {
   }
 }
 
-/** A fresh, callback-scoped analysis. Workers settle before this owner removes snapshots. */
-export async function withAnalysisSession<T>(
+type BaseComparison = Awaited<ReturnType<typeof resolveBaseComparison>>;
+
+type SessionCompletion<T> =
+  { completed: true; value: T } | { completed: false; error: unknown };
+
+interface SessionResources {
+  snapshots: SnapshotPair | undefined;
+  selectedComparison: SelectedIndexComparison | undefined;
+  executor: AnalyzerExecutor | undefined;
+  execution: AnalyzerExecutionSession | undefined;
+  executionCleanupProved: boolean;
+  cleanupFailure: AnalysisCleanupFailure | undefined;
+}
+
+interface SessionRun {
+  readonly options: AnalysisSessionOptions;
+  readonly dependencies: AnalysisSessionDependencies;
+  readonly signal: AbortSignal;
+  readonly state: AnalysisSessionState;
+  readonly resources: SessionResources;
+  readonly announcePhase: (phase: ScanPhase) => void;
+  readonly enterPhase: (phase: ActiveScanPhase) => void;
+}
+
+interface AnalyzeInput {
+  readonly git: GitClient;
+  readonly config: ResolvedConfig;
+  readonly policyForFile: FilePolicyResolver;
+  readonly snapshots: SnapshotPair;
+  readonly changeSet: ChangeSet;
+}
+
+const FILE_LOCAL_CHECKS: ReadonlySet<string> = new Set([
+  "secrets",
+  "structuralSecurity",
+  "cyclomaticComplexity",
+  "readabilityComplexity",
+]);
+
+function initialSessionState(
   options: AnalysisSessionOptions,
-  consume: (
-    session: AnalysisSession,
-    state: AnalysisSessionState,
-  ) => Promise<T>,
-): Promise<AnalysisSessionOutcome<T>> {
-  const dependencies =
-    options.dependencies ?? DEFAULT_ANALYSIS_SESSION_DEPENDENCIES;
-  const signal = options.signal ?? new AbortController().signal;
+): AnalysisSessionState {
   const requestedBase = safeRequestedBase(options.baseRef);
-  const state: AnalysisSessionState = {
+  return {
     phase: "configuration",
     source:
       options.baseRef === undefined
@@ -270,442 +304,667 @@ export async function withAnalysisSession<T>(
     configuredPathExclusions: [],
     appliedPathExclusions: [],
   };
-  const announcePhase = (phase: ScanPhase) => {
-    announceScanPhase(options.onEvent, phase, dependencies.clock);
-  };
-  const enterPhase = (phase: ActiveScanPhase) => {
-    state.phase = phase;
-    announcePhase(phase);
-  };
-  let snapshots: SnapshotPair | undefined;
-  let selectedComparison: SelectedIndexComparison | undefined =
-    options.selectedComparison;
-  let executor: AnalyzerExecutor | undefined;
-  let execution: AnalyzerExecutionSession | undefined;
-  let executionCleanupProved = true;
-  let cleanupFailure: AnalysisCleanupFailure | undefined;
-  let completion:
-    { completed: true; value: T } | { completed: false; error: unknown };
-  try {
-    signal.throwIfAborted();
-    enterPhase("configuration");
-    const bootstrapResourcePolicy = bootstrapGitPolicy(options);
-    let bootstrapGit = dependencies.createGitClient(options.repositoryRoot, {
-      resourcePolicy: bootstrapResourcePolicy,
-    });
-    if (
-      options.baseRef === undefined &&
-      selectedComparison === undefined &&
-      dependencies.captureIndexComparison !== undefined
-    ) {
-      selectedComparison = await dependencies.captureIndexComparison(
-        bootstrapGit,
-        options.signal,
-      );
-    }
-    if (selectedComparison !== undefined)
-      bootstrapGit = selectedComparison.bind(bootstrapGit);
-    let baseComparison:
-      Awaited<ReturnType<typeof resolveBaseComparison>> | undefined;
-    let config: ResolvedConfig;
-    if (options.baseRef === undefined) {
-      config = await dependencies.loadIndexConfig(
-        options.repositoryRoot,
-        bootstrapGit,
-        options.configPath,
-        options.signal,
-      );
-    } else {
-      enterPhase("baseline-resolution");
-      baseComparison = await dependencies.resolveBaseComparison(
-        bootstrapGit,
-        options.baseRef,
-        options.signal,
-      );
-      state.source = sanitizeScanSourceIdentity({
-        mode: "base",
-        baseline: baseComparison.baselineCommit,
-        target: baseComparison.targetCommit,
-        requestedBase: baseComparison.requestedBase,
-      });
-      enterPhase("configuration");
-      config = await dependencies.loadCommitConfig(
-        options.repositoryRoot,
-        bootstrapGit,
-        baseComparison.targetCommit,
-        options.configPath,
-        options.signal,
-      );
-    }
-    if (options.diagnosticMessages !== undefined) {
-      if (!["contextual", "source-free"].includes(options.diagnosticMessages))
-        throw new TypeError("Invalid diagnostic message policy");
-      config = Object.freeze({
-        ...config,
-        reporting: Object.freeze({
-          ...config.reporting,
-          diagnosticMessages: options.diagnosticMessages,
-        }),
-      });
-    }
-    state.configuredPathExclusions = config.pathExclusions;
-    const resourcePolicy = resolveScanResourcePolicy(config.resources, {
-      ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
-      ...(options.noTimeout ? { noTimeout: true } : {}),
-    });
-    options.onConfiguration?.(config);
-    signal.throwIfAborted();
-    enterPhase("change-discovery");
-    let git = dependencies.createGitClient(options.repositoryRoot, {
-      resourcePolicy,
-      onSoftTimeout: () =>
-        options.onEvent?.({
-          type: "git-soft-timeout",
-          checkId: "zedbee",
-          target: ".",
-          timestamp: dependencies.clock(),
-        }),
-    });
-    if (selectedComparison !== undefined) git = selectedComparison.bind(git);
-    const splitChangeDiscovery =
-      baseComparison === undefined
-        ? dependencies.discoverIndexChangeSet !== undefined &&
-          dependencies.addIndexLineRanges !== undefined
-        : dependencies.discoverCommitChangeSet !== undefined &&
-          dependencies.addCommitLineRanges !== undefined;
-    let changeSet =
-      splitChangeDiscovery && baseComparison === undefined
-        ? await dependencies.discoverIndexChangeSet!(git, options.signal)
-        : splitChangeDiscovery
-          ? await dependencies.discoverCommitChangeSet!(
-              git,
-              baseComparison!.baselineCommit,
-              baseComparison!.targetCommit,
-              options.signal,
-            )
-          : baseComparison === undefined
-            ? await dependencies.readIndexChangeSet(git, options.signal)
-            : await dependencies.readCommitChangeSet(
-                git,
-                baseComparison.baselineCommit,
-                baseComparison.targetCommit,
-                options.signal,
-              );
-    const policyForFile = createFilePolicyResolver(config, changeSet);
-    state.appliedPathExclusions = appliedPathExclusionsForConfig(
-      changeSet,
-      policyForFile,
+}
+
+async function bootstrapGitClient(run: SessionRun): Promise<GitClient> {
+  const { options, dependencies, resources } = run;
+  const bootstrapResourcePolicy = bootstrapGitPolicy(options);
+  let bootstrapGit = dependencies.createGitClient(options.repositoryRoot, {
+    resourcePolicy: bootstrapResourcePolicy,
+  });
+  if (
+    options.baseRef === undefined &&
+    resources.selectedComparison === undefined &&
+    dependencies.captureIndexComparison !== undefined
+  ) {
+    resources.selectedComparison = await dependencies.captureIndexComparison(
+      bootstrapGit,
+      options.signal,
     );
-    state.changedFileCount = changeSet.files.size;
-    state.changeSummary = summarizeChanges(changeSet);
-    signal.throwIfAborted();
-    let session: AnalysisSession;
-    if (changeSet.isEmpty) {
-      if (
-        baseComparison === undefined &&
-        options.resolveEmptyBaseline !== false
-      ) {
-        enterPhase("baseline-resolution");
-        state.source = {
-          mode: "index",
-          baseline: await dependencies.baselineForEmptyChange(
-            git,
-            options.signal,
-          ),
-          target: "index",
-        };
-      }
-      session = { kind: "empty", config, git, signal, changeSet };
-    } else {
-      enterPhase("snapshot-construction");
-      snapshots =
-        baseComparison === undefined
-          ? await dependencies.buildIndexSnapshots(
-              options.repositoryRoot,
-              git,
-              options.signal,
-            )
-          : await dependencies.buildCommitSnapshots(
-              options.repositoryRoot,
-              git,
-              baseComparison.baselineCommit,
-              baseComparison.targetCommit,
-              options.signal,
-            );
-      if (baseComparison === undefined) {
-        state.source = {
-          mode: "index",
-          baseline: snapshots.baselineRef,
-          target: snapshots.targetRef,
-        };
-      }
-      signal.throwIfAborted();
-      const failures = unsupportedEntryFailures(
-        snapshots.unsupportedEntries,
-        new Set(changeSet.files.keys()),
-        policyForFile,
-        state.source.mode,
-        options.preflightCheckIds,
+  }
+  if (resources.selectedComparison !== undefined)
+    bootstrapGit = resources.selectedComparison.bind(bootstrapGit);
+  return bootstrapGit;
+}
+
+function withDiagnosticPolicy(
+  config: ResolvedConfig,
+  options: AnalysisSessionOptions,
+): ResolvedConfig {
+  if (options.diagnosticMessages === undefined) return config;
+  if (!["contextual", "source-free"].includes(options.diagnosticMessages))
+    throw new TypeError("Invalid diagnostic message policy");
+  return Object.freeze({
+    ...config,
+    reporting: Object.freeze({
+      ...config.reporting,
+      diagnosticMessages: options.diagnosticMessages,
+    }),
+  });
+}
+
+async function loadSessionConfig(
+  run: SessionRun,
+  bootstrapGit: GitClient,
+): Promise<{
+  readonly config: ResolvedConfig;
+  readonly baseComparison: BaseComparison | undefined;
+}> {
+  const { options, dependencies, state } = run;
+  if (options.baseRef === undefined) {
+    const config = await dependencies.loadIndexConfig(
+      options.repositoryRoot,
+      bootstrapGit,
+      options.configPath,
+      options.signal,
+    );
+    return {
+      config: withDiagnosticPolicy(config, options),
+      baseComparison: undefined,
+    };
+  }
+  run.enterPhase("baseline-resolution");
+  const baseComparison = await dependencies.resolveBaseComparison(
+    bootstrapGit,
+    options.baseRef,
+    options.signal,
+  );
+  state.source = sanitizeScanSourceIdentity({
+    mode: "base",
+    baseline: baseComparison.baselineCommit,
+    target: baseComparison.targetCommit,
+    requestedBase: baseComparison.requestedBase,
+  });
+  run.enterPhase("configuration");
+  const config = await dependencies.loadCommitConfig(
+    options.repositoryRoot,
+    bootstrapGit,
+    baseComparison.targetCommit,
+    options.configPath,
+    options.signal,
+  );
+  return { config: withDiagnosticPolicy(config, options), baseComparison };
+}
+
+function createSessionGit(run: SessionRun, config: ResolvedConfig): GitClient {
+  const { options, dependencies, resources } = run;
+  const resourcePolicy = resolveScanResourcePolicy(config.resources, {
+    ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
+    ...(options.noTimeout ? { noTimeout: true } : {}),
+  });
+  options.onConfiguration?.(config);
+  run.signal.throwIfAborted();
+  run.enterPhase("change-discovery");
+  const git = dependencies.createGitClient(options.repositoryRoot, {
+    resourcePolicy,
+    onSoftTimeout: () =>
+      options.onEvent?.({
+        type: "git-soft-timeout",
+        checkId: "zedbee",
+        target: ".",
+        timestamp: dependencies.clock(),
+      }),
+  });
+  return resources.selectedComparison === undefined
+    ? git
+    : resources.selectedComparison.bind(git);
+}
+
+function usesSplitChangeDiscovery(
+  dependencies: AnalysisSessionDependencies,
+  baseComparison: BaseComparison | undefined,
+): boolean {
+  return baseComparison === undefined
+    ? dependencies.discoverIndexChangeSet !== undefined &&
+        dependencies.addIndexLineRanges !== undefined
+    : dependencies.discoverCommitChangeSet !== undefined &&
+        dependencies.addCommitLineRanges !== undefined;
+}
+
+function readSessionChangeSet(
+  run: SessionRun,
+  git: GitClient,
+  baseComparison: BaseComparison | undefined,
+  split: boolean,
+): Promise<ChangeSet> {
+  const { options, dependencies } = run;
+  if (baseComparison === undefined) {
+    return split
+      ? dependencies.discoverIndexChangeSet!(git, options.signal)
+      : dependencies.readIndexChangeSet(git, options.signal);
+  }
+  return split
+    ? dependencies.discoverCommitChangeSet!(
+        git,
+        baseComparison.baselineCommit,
+        baseComparison.targetCommit,
+        options.signal,
+      )
+    : dependencies.readCommitChangeSet(
+        git,
+        baseComparison.baselineCommit,
+        baseComparison.targetCommit,
+        options.signal,
       );
-      if (failures.length > 0) {
-        session = {
-          kind: "unsupported",
-          config,
-          git,
-          signal,
-          changeSet,
-          failures,
-        };
-      } else {
-        if (splitChangeDiscovery) {
-          enterPhase("change-discovery");
-          const excludedPaths = new Set(
-            snapshots.unsupportedEntries.map((entry) => entry.path),
-          );
-          for (const path of snapshots.symlinkPaths ?? []) {
-            excludedPaths.add(path);
-          }
-          const baselineUnsupportedPaths = new Set(
-            (snapshots.baselineUnsupportedEntries ?? []).map(
-              (entry) => entry.path,
-            ),
-          );
-          for (const path of snapshots.baselineSymlinkPaths ?? []) {
-            baselineUnsupportedPaths.add(path);
-          }
-          const wholeFilePaths = [...changeSet.files.values()]
-            .filter((file) => {
-              const baselinePath = file.previousPath ?? file.path;
-              return (
-                file.status !== "deleted" &&
-                !excludedPaths.has(file.path) &&
-                baselineUnsupportedPaths.has(baselinePath)
-              );
-            })
-            .map((file) => file.path);
-          for (const path of wholeFilePaths) excludedPaths.add(path);
-          changeSet =
-            baseComparison === undefined
-              ? await dependencies.addIndexLineRanges!(
-                  git,
-                  changeSet,
-                  excludedPaths,
-                  options.signal,
-                )
-              : await dependencies.addCommitLineRanges!(
-                  git,
-                  changeSet,
-                  excludedPaths,
-                  baseComparison.baselineCommit,
-                  baseComparison.targetCommit,
-                  options.signal,
-                );
-          if (wholeFilePaths.length > 0) {
-            const lineCounts = new Map<string, number>();
-            for (const path of wholeFilePaths) {
-              const count = await countSnapshotFileLines(
-                snapshots.targetDir,
-                path,
-                options.signal,
-              );
-              if (count !== undefined) lineCounts.set(path, count);
-            }
-            changeSet = addWholeFileLineRanges(changeSet, lineCounts);
-          }
-        }
+}
 
-        signal.throwIfAborted();
-        state.phase = "baseline-inspection";
-        announcePhase("project-inspection");
-        const [baselineInspection, targetInspection] = await settleSnapshotWork(
-          () => dependencies.inspectRepository(snapshots!.baselineDir),
-          () => dependencies.inspectRepository(snapshots!.targetDir),
-          {
-            signal,
-            onFailure(side) {
-              state.phase =
-                side === "baseline"
-                  ? "baseline-inspection"
-                  : "target-inspection";
-            },
-          },
+async function emptySession(
+  run: SessionRun,
+  git: GitClient,
+  config: ResolvedConfig,
+  changeSet: ChangeSet,
+  baseComparison: BaseComparison | undefined,
+): Promise<AnalysisSession> {
+  const { options, dependencies, state } = run;
+  if (baseComparison === undefined && options.resolveEmptyBaseline !== false) {
+    run.enterPhase("baseline-resolution");
+    state.source = {
+      mode: "index",
+      baseline: await dependencies.baselineForEmptyChange(git, options.signal),
+      target: "index",
+    };
+  }
+  return { kind: "empty", config, git, signal: run.signal, changeSet };
+}
+
+async function buildSessionSnapshots(
+  run: SessionRun,
+  git: GitClient,
+  baseComparison: BaseComparison | undefined,
+): Promise<SnapshotPair> {
+  const { options, dependencies, resources, state } = run;
+  run.enterPhase("snapshot-construction");
+  resources.snapshots =
+    baseComparison === undefined
+      ? await dependencies.buildIndexSnapshots(
+          options.repositoryRoot,
+          git,
+          options.signal,
+        )
+      : await dependencies.buildCommitSnapshots(
+          options.repositoryRoot,
+          git,
+          baseComparison.baselineCommit,
+          baseComparison.targetCommit,
+          options.signal,
         );
-        signal.throwIfAborted();
-        const dispatchContext = {
-          ...(state.source.mode === "base" ? { baseComparison: true } : {}),
-          ...(options.mergeComparison === true
-            ? { mergeComparison: true }
-            : {}),
-          repositoryRoot: options.repositoryRoot,
-          changeSet,
-          config,
-          snapshots: snapshots!,
-          baselineInspection,
-          targetInspection,
-          signal,
-          policyForFile,
-          ...(options.projectPrettierTrust === true
-            ? { projectPrettierTrust: true }
-            : {}),
-        };
-        const dispatchOptions = options.dispatchOptions?.();
-        state.phase = "dispatch";
-        const dispatchOverride = dependencies.dispatch;
-        const prepared =
-          dispatchOverride === undefined
-            ? await prepareCheckDispatch(
-                dependencies.adapters,
-                dispatchContext,
-                dispatchOptions,
-              )
-            : undefined;
-        if (prepared === undefined || prepared.hasJobs) {
-          announcePhase("source-capture");
-          options.executor?.prepare?.();
-          executor = options.executor ?? createLocalAnalyzerExecutor();
-          executionCleanupProved = false;
-          const fileLocalChecks = new Set<string>([
-            "secrets",
-            "structuralSecurity",
-            "cyclomaticComplexity",
-            "readabilityComplexity",
-          ]);
-          const localChecks =
-            prepared !== undefined &&
-            prepared.scheduledTargets.every(({ checkId }) =>
-              fileLocalChecks.has(checkId),
-            )
-              ? [
-                  ...new Set(
-                    prepared.scheduledTargets.map(
-                      ({ checkId }) => checkId as CheckId,
-                    ),
-                  ),
-                ]
-              : undefined;
-          const entryCaptureInputs = prepared?.scheduledTargets.some(
-            ({ checkId }) => checkId === "deadCode",
-          )
-            ? await joinSnapshotReaders(
-                [baselineInspection, targetInspection].map(
-                  async (inspection, side) => {
-                    const entries = await snapshotEntryPoints(
-                      inspection,
-                      config,
-                      options.repositoryRoot,
-                      side === 0,
-                    ).catch(() => []); // The adapter reports unsupported policy per check.
+  const snapshots = resources.snapshots;
+  if (baseComparison === undefined) {
+    state.source = {
+      mode: "index",
+      baseline: snapshots.baselineRef,
+      target: snapshots.targetRef,
+    };
+  }
+  return snapshots;
+}
 
-                    return [
-                      deadCodePolicyPath(options.repositoryRoot, config),
-                      ...(
-                        await joinSnapshotReaders(
-                          inspection.workspaces.map((workspace) =>
-                            viteInputPathsForInspection(
-                              inspection,
-                              workspace,
-                              entries,
-                            ),
-                          ),
-                        )
-                      ).flat(),
-                    ];
-                  },
-                ),
-              )
-            : [[], []];
-          execution = await executor.openSession({
-            sourceSelections: [baselineInspection, targetInspection].map(
-              (inspection, side) => ({
-                snapshotRoot: inspection.snapshotRoot,
-                paths:
-                  localChecks !== undefined
-                    ? [
-                        ...new Set(
-                          localChecks.flatMap((checkId) => {
-                            const snapshotSide =
-                              side === 0 ? "baseline" : "target";
-                            const comparison = projectWorkspaceComparison(
-                              dispatchContext,
-                              checkId,
-                            );
-                            const changed = [
-                              ...selectedChangedPaths(
-                                {
-                                  ...comparison,
-                                  target: {
-                                    id: ".",
-                                    kind: "repository",
-                                    relativeRoot: ".",
-                                  },
-                                },
-                                checkId,
-                                snapshotSide,
-                              ),
-                            ];
-                            if (checkId === "secrets") return changed;
-                            const sources = inspection.workspaces.flatMap(
-                              (workspace) => workspace.sourceFiles,
-                            );
-                            const sourceSet = new Set(sources);
-                            return [
-                              ...changed.filter(
-                                (path) =>
-                                  MANAGED_SOURCE_PATH.test(path) &&
-                                  sourceSet.has(path),
-                              ),
-                              ...sources.filter((path) => {
-                                const policy = comparison.policyForFile(
-                                  checkId,
-                                  path,
-                                  snapshotSide,
-                                );
-                                return (
-                                  policy.severity !== "off" &&
-                                  policy.when === "always"
-                                );
-                              }),
-                            ];
-                          }),
-                        ),
-                      ]
-                    : [
-                        ...new Set([
-                          ...inspection.workspaces.flatMap(
-                            (workspace) => workspace.sourceFiles,
-                          ),
-                          ...(entryCaptureInputs[side] ?? []),
-                        ]),
-                      ],
-              }),
-            ),
-          });
-        }
-        enterPhase("dispatch");
-        const dispatch = () =>
-          prepared === undefined
-            ? dispatchOverride!(
-                dependencies.adapters,
-                dispatchContext,
-                dispatchOptions,
-              )
-            : executePreparedCheckDispatch(prepared);
-        const executions = await (execution === undefined
-          ? dispatch()
-          : withAnalyzerExecutionSession(execution, dispatch));
-        signal.throwIfAborted();
-        session = {
-          kind: "analyzed",
-          config,
+async function addSplitLineRanges(
+  run: SessionRun,
+  git: GitClient,
+  changeSet: ChangeSet,
+  snapshots: SnapshotPair,
+  baseComparison: BaseComparison | undefined,
+): Promise<ChangeSet> {
+  const { options, dependencies } = run;
+  run.enterPhase("change-discovery");
+  const excludedPaths = new Set(
+    snapshots.unsupportedEntries.map((entry) => entry.path),
+  );
+  for (const path of snapshots.symlinkPaths ?? []) excludedPaths.add(path);
+  const baselineUnsupportedPaths = new Set(
+    (snapshots.baselineUnsupportedEntries ?? []).map((entry) => entry.path),
+  );
+  for (const path of snapshots.baselineSymlinkPaths ?? []) {
+    baselineUnsupportedPaths.add(path);
+  }
+  const wholeFilePaths = [...changeSet.files.values()]
+    .filter((file) => {
+      const baselinePath = file.previousPath ?? file.path;
+      return (
+        file.status !== "deleted" &&
+        !excludedPaths.has(file.path) &&
+        baselineUnsupportedPaths.has(baselinePath)
+      );
+    })
+    .map((file) => file.path);
+  for (const path of wholeFilePaths) excludedPaths.add(path);
+  const ranged =
+    baseComparison === undefined
+      ? await dependencies.addIndexLineRanges!(
           git,
-          signal,
           changeSet,
-          executions,
-          targetInspection,
-        };
-      }
+          excludedPaths,
+          options.signal,
+        )
+      : await dependencies.addCommitLineRanges!(
+          git,
+          changeSet,
+          excludedPaths,
+          baseComparison.baselineCommit,
+          baseComparison.targetCommit,
+          options.signal,
+        );
+  if (wholeFilePaths.length === 0) return ranged;
+  const limit = pLimit(8);
+  const counts = await joinSnapshotReaders(
+    wholeFilePaths.map((path) =>
+      limit(() =>
+        countSnapshotFileLines(snapshots.targetDir, path, options.signal),
+      ),
+    ),
+  );
+  const lineCounts = new Map<string, number>();
+  for (const [index, path] of wholeFilePaths.entries()) {
+    const count = counts[index];
+    if (count !== undefined) lineCounts.set(path, count);
+  }
+  return addWholeFileLineRanges(ranged, lineCounts);
+}
+
+function inspectSnapshots(run: SessionRun, snapshots: SnapshotPair) {
+  const { dependencies, signal, state } = run;
+  state.phase = "baseline-inspection";
+  run.announcePhase("project-inspection");
+  return settleSnapshotWork(
+    () => dependencies.inspectRepository(snapshots.baselineDir),
+    () => dependencies.inspectRepository(snapshots.targetDir),
+    {
+      signal,
+      onFailure(side) {
+        state.phase =
+          side === "baseline" ? "baseline-inspection" : "target-inspection";
+      },
+    },
+  );
+}
+
+function buildDispatchContext(
+  run: SessionRun,
+  input: AnalyzeInput,
+  baselineInspection: RepositoryInspection,
+  targetInspection: RepositoryInspection,
+) {
+  const { options, state, signal } = run;
+  return {
+    ...(state.source.mode === "base" ? { baseComparison: true } : {}),
+    ...(options.mergeComparison === true ? { mergeComparison: true } : {}),
+    repositoryRoot: options.repositoryRoot,
+    changeSet: input.changeSet,
+    config: input.config,
+    snapshots: input.snapshots,
+    baselineInspection,
+    targetInspection,
+    signal,
+    policyForFile: input.policyForFile,
+    ...(options.projectPrettierTrust === true
+      ? { projectPrettierTrust: true }
+      : {}),
+  };
+}
+
+type SessionDispatchContext = ReturnType<typeof buildDispatchContext>;
+
+function fileLocalChecks(
+  prepared: PreparedCheckDispatch | undefined,
+): readonly CheckId[] | undefined {
+  if (
+    prepared === undefined ||
+    !prepared.scheduledTargets.every(({ checkId }) =>
+      FILE_LOCAL_CHECKS.has(checkId),
+    )
+  )
+    return undefined;
+  return [
+    ...new Set(
+      prepared.scheduledTargets.map(({ checkId }) => checkId).filter(isCheckId),
+    ),
+  ];
+}
+
+async function entryCaptureInputs(
+  run: SessionRun,
+  dispatchContext: SessionDispatchContext,
+  prepared: PreparedCheckDispatch | undefined,
+): Promise<readonly (readonly string[])[]> {
+  if (!prepared?.scheduledTargets.some(({ checkId }) => checkId === "deadCode"))
+    return [[], []];
+  const { repositoryRoot } = run.options;
+  const { config } = dispatchContext;
+  return joinSnapshotReaders(
+    [dispatchContext.baselineInspection, dispatchContext.targetInspection].map(
+      async (inspection, side) => {
+        const entries = await snapshotEntryPoints(
+          inspection,
+          config,
+          repositoryRoot,
+          side === 0,
+        ).catch(() => []); // The adapter reports unsupported policy per check.
+
+        return [
+          deadCodePolicyPath(repositoryRoot, config),
+          ...(
+            await joinSnapshotReaders(
+              inspection.workspaces.map((workspace) =>
+                viteInputPathsForInspection(inspection, workspace, entries),
+              ),
+            )
+          ).flat(),
+        ];
+      },
+    ),
+  );
+}
+
+function allSourcePaths(
+  inspection: RepositoryInspection,
+  entryInputs: readonly string[],
+): string[] {
+  return [
+    ...new Set([
+      ...inspection.workspaces.flatMap((workspace) => workspace.sourceFiles),
+      ...entryInputs,
+    ]),
+  ];
+}
+
+function localSourcePaths(
+  dispatchContext: SessionDispatchContext,
+  inspection: RepositoryInspection,
+  localChecks: readonly CheckId[],
+  snapshotSide: "baseline" | "target",
+): string[] {
+  const sources = inspection.workspaces.flatMap(
+    (workspace) => workspace.sourceFiles,
+  );
+  const sourceSet = new Set(sources);
+  return [
+    ...new Set(
+      localChecks.flatMap((checkId) => {
+        const comparison = projectWorkspaceComparison(dispatchContext, checkId);
+        const changed = [
+          ...selectedChangedPaths(
+            {
+              ...comparison,
+              target: {
+                id: ".",
+                kind: "repository",
+                relativeRoot: ".",
+              },
+            },
+            checkId,
+            snapshotSide,
+          ),
+        ];
+        if (checkId === "secrets") return changed;
+        return [
+          ...changed.filter(
+            (path) => MANAGED_SOURCE_PATH.test(path) && sourceSet.has(path),
+          ),
+          ...sources.filter((path) => {
+            const policy = comparison.policyForFile(
+              checkId,
+              path,
+              snapshotSide,
+            );
+            return policy.severity !== "off" && policy.when === "always";
+          }),
+        ];
+      }),
+    ),
+  ];
+}
+
+async function openSessionExecution(
+  run: SessionRun,
+  dispatchContext: SessionDispatchContext,
+  prepared: PreparedCheckDispatch | undefined,
+): Promise<void> {
+  const { options, resources } = run;
+  run.announcePhase("source-capture");
+  options.executor?.prepare?.();
+  const executor = options.executor ?? createLocalAnalyzerExecutor();
+  resources.executor = executor;
+  resources.executionCleanupProved = false;
+  const localChecks = fileLocalChecks(prepared);
+  const entryInputs = await entryCaptureInputs(run, dispatchContext, prepared);
+  resources.execution = await executor.openSession({
+    sourceSelections: [
+      dispatchContext.baselineInspection,
+      dispatchContext.targetInspection,
+    ].map((inspection, side) => ({
+      snapshotRoot: inspection.snapshotRoot,
+      paths:
+        localChecks === undefined
+          ? allSourcePaths(inspection, entryInputs[side] ?? [])
+          : localSourcePaths(
+              dispatchContext,
+              inspection,
+              localChecks,
+              side === 0 ? "baseline" : "target",
+            ),
+    })),
+  });
+}
+
+async function analyzeSession(
+  run: SessionRun,
+  input: AnalyzeInput,
+): Promise<AnalysisSession> {
+  const { options, dependencies, signal } = run;
+  signal.throwIfAborted();
+  const [baselineInspection, targetInspection] = await inspectSnapshots(
+    run,
+    input.snapshots,
+  );
+  signal.throwIfAborted();
+  const dispatchContext = buildDispatchContext(
+    run,
+    input,
+    baselineInspection,
+    targetInspection,
+  );
+  const dispatchOptions = options.dispatchOptions?.();
+  run.state.phase = "dispatch";
+  const dispatchOverride = dependencies.dispatch;
+  const prepared =
+    dispatchOverride === undefined
+      ? await prepareCheckDispatch(
+          dependencies.adapters,
+          dispatchContext,
+          dispatchOptions,
+        )
+      : undefined;
+  if (prepared === undefined || prepared.hasJobs) {
+    await openSessionExecution(run, dispatchContext, prepared);
+  }
+  run.enterPhase("dispatch");
+  const dispatch = () =>
+    prepared === undefined
+      ? dispatchOverride!(
+          dependencies.adapters,
+          dispatchContext,
+          dispatchOptions,
+        )
+      : executePreparedCheckDispatch(prepared);
+  const execution = run.resources.execution;
+  const executions = await (execution === undefined
+    ? dispatch()
+    : withAnalyzerExecutionSession(execution, dispatch));
+  signal.throwIfAborted();
+  return {
+    kind: "analyzed",
+    config: input.config,
+    git: input.git,
+    signal,
+    changeSet: input.changeSet,
+    executions,
+    targetInspection,
+  };
+}
+
+async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
+  const { options, dependencies, signal, state } = run;
+  signal.throwIfAborted();
+  run.enterPhase("configuration");
+  const bootstrapGit = await bootstrapGitClient(run);
+  const { config, baseComparison } = await loadSessionConfig(run, bootstrapGit);
+  state.configuredPathExclusions = config.pathExclusions;
+  const git = createSessionGit(run, config);
+  const split = usesSplitChangeDiscovery(dependencies, baseComparison);
+  const changeSet = await readSessionChangeSet(run, git, baseComparison, split);
+  const policyForFile = createFilePolicyResolver(config, changeSet);
+  state.appliedPathExclusions = appliedPathExclusionsForConfig(
+    changeSet,
+    policyForFile,
+  );
+  state.changedFileCount = changeSet.files.size;
+  state.changeSummary = summarizeChanges(changeSet);
+  signal.throwIfAborted();
+  if (changeSet.isEmpty) {
+    return emptySession(run, git, config, changeSet, baseComparison);
+  }
+  const snapshots = await buildSessionSnapshots(run, git, baseComparison);
+  signal.throwIfAborted();
+  const failures = unsupportedEntryFailures(
+    snapshots.unsupportedEntries,
+    new Set(changeSet.files.keys()),
+    policyForFile,
+    state.source.mode,
+    options.preflightCheckIds,
+  );
+  if (failures.length > 0) {
+    return { kind: "unsupported", config, git, signal, changeSet, failures };
+  }
+  return analyzeSession(run, {
+    git,
+    config,
+    policyForFile,
+    snapshots,
+    changeSet: split
+      ? await addSplitLineRanges(run, git, changeSet, snapshots, baseComparison)
+      : changeSet,
+  });
+}
+
+function failedCompletion(
+  resources: SessionResources,
+  caught: unknown,
+): { completed: false; error: unknown } {
+  let error = caught;
+  if (error instanceof SelectedIndexCleanupError) {
+    resources.cleanupFailure = safeCleanupFailure(undefined);
+    error = error.originalError;
+  }
+  if (error instanceof SnapshotConstructionCleanupError) {
+    resources.cleanupFailure = safeCleanupFailure(error.temporaryPath);
+    return { completed: false, error: error.constructionError };
+  }
+  return { completed: false, error };
+}
+
+async function closeSessionExecution(
+  resources: SessionResources,
+  ownsExecutor: boolean,
+): Promise<void> {
+  try {
+    if (resources.execution !== undefined) {
+      await resources.execution.close();
+      resources.executionCleanupProved = true;
     }
-    if (session.kind === "analyzed") enterPhase("policy-evaluation");
+  } catch {
+    resources.executionCleanupProved = false;
+  }
+  if (resources.executor !== undefined && ownsExecutor) {
+    try {
+      await resources.executor.close();
+      // Local executor close also proves cleanup after a failed open.
+      if (resources.execution === undefined)
+        resources.executionCleanupProved = true;
+    } catch {
+      resources.executionCleanupProved = false;
+    }
+  }
+}
+
+async function cleanupSessionSnapshots(
+  resources: SessionResources,
+): Promise<void> {
+  const { snapshots } = resources;
+  try {
+    if (!resources.executionCleanupProved)
+      throw new Error("Unproved execution cleanup");
+    await snapshots?.cleanup();
+  } catch {
+    resources.cleanupFailure = safeCleanupFailure(
+      snapshots === undefined
+        ? undefined
+        : dirname(
+            resources.executionCleanupProved
+              ? snapshots.baselineDir
+              : snapshots.targetDir,
+          ),
+    );
+  }
+}
+
+async function releaseSessionResources(run: SessionRun): Promise<void> {
+  const { options, resources } = run;
+  if (
+    resources.execution !== undefined ||
+    resources.executor !== undefined ||
+    resources.snapshots !== undefined
+  ) {
+    run.announcePhase("cleanup");
+  }
+  await closeSessionExecution(resources, options.executor === undefined);
+  await cleanupSessionSnapshots(resources);
+  try {
+    await resources.selectedComparison?.cleanup();
+  } catch {
+    resources.cleanupFailure ??= safeCleanupFailure(undefined);
+  }
+}
+
+/** A fresh, callback-scoped analysis. Workers settle before this owner removes snapshots. */
+export async function withAnalysisSession<T>(
+  options: AnalysisSessionOptions,
+  consume: (
+    session: AnalysisSession,
+    state: AnalysisSessionState,
+  ) => Promise<T>,
+): Promise<AnalysisSessionOutcome<T>> {
+  const dependencies =
+    options.dependencies ?? DEFAULT_ANALYSIS_SESSION_DEPENDENCIES;
+  const signal = options.signal ?? new AbortController().signal;
+  const state = initialSessionState(options);
+  const announcePhase = (phase: ScanPhase) => {
+    announceScanPhase(options.onEvent, phase, () => dependencies.clock());
+  };
+  const run: SessionRun = {
+    options,
+    dependencies,
+    signal,
+    state,
+    resources: {
+      snapshots: undefined,
+      selectedComparison: options.selectedComparison,
+      executor: undefined,
+      execution: undefined,
+      executionCleanupProved: true,
+      cleanupFailure: undefined,
+    },
+    announcePhase,
+    enterPhase: (phase: ActiveScanPhase) => {
+      state.phase = phase;
+      announcePhase(phase);
+    },
+  };
+  let completion: SessionCompletion<T>;
+  try {
+    const session = await prepareSession(run);
+    if (session.kind === "analyzed") run.enterPhase("policy-evaluation");
+    const execution = run.resources.execution;
     completion = {
       completed: true,
       value: await (execution === undefined
@@ -715,63 +974,13 @@ export async function withAnalysisSession<T>(
           )),
     };
   } catch (error) {
-    if (error instanceof SelectedIndexCleanupError) {
-      cleanupFailure = safeCleanupFailure(undefined);
-      error = error.originalError;
-    }
-    if (error instanceof SnapshotConstructionCleanupError) {
-      cleanupFailure = safeCleanupFailure(error.temporaryPath);
-      completion = { completed: false, error: error.constructionError };
-    } else {
-      completion = { completed: false, error };
-    }
+    completion = failedCompletion(run.resources, error);
   }
-  if (
-    execution !== undefined ||
-    executor !== undefined ||
-    snapshots !== undefined
-  ) {
-    announcePhase("cleanup");
-  }
-  try {
-    if (execution !== undefined) {
-      await execution.close();
-      executionCleanupProved = true;
-    }
-  } catch {
-    executionCleanupProved = false;
-  }
-  if (executor !== undefined && options.executor === undefined) {
-    try {
-      await executor.close();
-      // Local executor close also proves cleanup after a failed open.
-      if (execution === undefined) executionCleanupProved = true;
-    } catch {
-      executionCleanupProved = false;
-    }
-  }
-  try {
-    if (!executionCleanupProved) throw new Error("Unproved execution cleanup");
-    await snapshots?.cleanup();
-  } catch {
-    cleanupFailure = safeCleanupFailure(
-      snapshots === undefined
-        ? undefined
-        : dirname(
-            executionCleanupProved
-              ? snapshots.baselineDir
-              : snapshots.targetDir,
-          ),
-    );
-  }
-  try {
-    await selectedComparison?.cleanup();
-  } catch {
-    cleanupFailure ??= safeCleanupFailure(undefined);
-  }
+  await releaseSessionResources(run);
   if (completion.completed && signal.aborted) {
     completion = { completed: false, error: signal.reason };
   }
+  const { cleanupFailure } = run.resources;
   return {
     ...completion,
     state,

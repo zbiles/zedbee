@@ -1,5 +1,5 @@
 import { posix, relative, sep } from "node:path";
-import type { Expression, Node } from "typescript";
+import type * as Typescript from "typescript";
 import { compareCodeUnits } from "../../core/compare.js";
 import {
   ContainedFileSizeError,
@@ -116,54 +116,73 @@ function attribute(node: HtmlNode, name: string): string | undefined {
     attr?.value
   );
 }
-async function htmlSources(
-  text: string,
-  path: string,
-  explicitSources: boolean,
-): Promise<readonly string[]> {
+async function parseHtml(text: string, path: string): Promise<HtmlNode> {
   if (Buffer.byteLength(text) > MAX_HTML_BYTES)
     unsupported(path, "HTML exceeds the 256 KiB parser budget");
-  let root: HtmlNode;
   try {
     const { parsers } = await import("prettier/plugins/html");
-    root = (await parsers.html.parse(
+    return (await parsers.html.parse(
       text,
       {} as Parameters<typeof parsers.html.parse>[1],
     )) as HtmlNode;
   } catch {
     return unsupported(path, "HTML is malformed or exceeds parser limits");
   }
-  const pending: HtmlNode[] = [root];
+}
+/** The src of one module script, or undefined when explicit entries skip it. */
+function moduleScriptSource(
+  node: HtmlNode,
+  path: string,
+  explicitSources: boolean,
+): string | undefined {
+  if (attribute(node, "vite-ignore") !== undefined) {
+    if (explicitSources) return undefined;
+    unsupported(path, "vite-ignore modules require explicit source entries");
+  }
+  const src = attribute(node, "src")?.trim();
+  if (!src) {
+    if (explicitSources) return undefined;
+    unsupported(
+      path,
+      "inline or empty module scripts require explicit source entries",
+    );
+  }
+  return src;
+}
+/** What the walk does after one node: descend into it, skip it, or stop. */
+function visitHtmlNode(
+  node: HtmlNode,
+  path: string,
+  explicitSources: boolean,
+  sources: string[],
+): "descend" | "skip" | "stop" {
+  const name = node.name?.toLowerCase();
+  if (name === "template" || name === "noscript") return "skip";
+  if (name === "base" && attribute(node, "href") !== undefined) {
+    if (explicitSources) return "stop";
+    unsupported(path, "HTML base URLs require explicit source entries");
+  }
+  if (name !== "script" || attribute(node, "type") !== "module")
+    return "descend";
+  const src = moduleScriptSource(node, path, explicitSources);
+  if (src === undefined) return "skip";
+  sources.push(src);
+  return "descend";
+}
+async function htmlSources(
+  text: string,
+  path: string,
+  explicitSources: boolean,
+): Promise<readonly string[]> {
+  const pending: HtmlNode[] = [await parseHtml(text, path)];
   const sources: string[] = [];
   let count = 0;
   while (pending.length) {
     const node = pending.pop()!;
     if (++count > MAX_NODES) unsupported(path, "HTML exceeds the node budget");
-    const name = node.name?.toLowerCase();
-    if (name === "template" || name === "noscript") continue;
-    if (name === "base" && attribute(node, "href") !== undefined) {
-      if (explicitSources) return [];
-      unsupported(path, "HTML base URLs require explicit source entries");
-    }
-    if (name === "script" && attribute(node, "type") === "module") {
-      if (attribute(node, "vite-ignore") !== undefined) {
-        if (explicitSources) continue;
-        unsupported(
-          path,
-          "vite-ignore modules require explicit source entries",
-        );
-      }
-      const src = attribute(node, "src")?.trim();
-      if (!src) {
-        if (explicitSources) continue;
-        unsupported(
-          path,
-          "inline or empty module scripts require explicit source entries",
-        );
-      }
-      sources.push(src);
-    }
-    pending.push(...(node.children ?? []));
+    const step = visitHtmlNode(node, path, explicitSources, sources);
+    if (step === "stop") return [];
+    if (step === "descend") pending.push(...(node.children ?? []));
   }
   return sources;
 }
@@ -203,6 +222,204 @@ function sourcePath(
       ? `${prefix(workspace)}${decoded.slice(1)}`
       : posix.join(posix.dirname(html), decoded),
   );
+}
+
+const CUSTOM_CONFIG_KEYS: readonly string[] = [
+  "root",
+  "rollupOptions",
+  "rolldownOptions",
+  "lib",
+];
+function supportedViteExport(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+  expression: Typescript.Expression,
+): boolean {
+  if (ts.isParenthesizedExpression(expression))
+    return supportedViteExport(ts, ast, expression.expression);
+  if (ts.isObjectLiteralExpression(expression)) return true;
+  if (
+    !ts.isCallExpression(expression) ||
+    expression.expression.getText(ast) !== "defineConfig" ||
+    expression.arguments.length !== 1
+  )
+    return false;
+  const value = expression.arguments[0]!;
+  if (ts.isArrowFunction(value) && !ts.isBlock(value.body))
+    return supportedViteExport(ts, ast, value.body);
+  return supportedViteExport(ts, ast, value);
+}
+function exportedPath(
+  ts: typeof Typescript,
+  node: Typescript.Expression,
+): string | undefined {
+  if (ts.isIdentifier(node)) return node.text;
+  if (ts.isPropertyAccessExpression(node)) {
+    const owner = exportedPath(ts, node.expression);
+    return owner === undefined ? undefined : `${owner}.${node.name.text}`;
+  }
+  if (!ts.isElementAccessExpression(node)) return undefined;
+  const owner = exportedPath(ts, node.expression);
+  if (owner === undefined) return undefined;
+  const key = ts.isStringLiteral(node.argumentExpression)
+    ? node.argumentExpression.text
+    : "[computed]";
+  return `${owner}.${key}`;
+}
+function marksCustomKey(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+  node: Typescript.Node,
+): boolean {
+  return (
+    (ts.isPropertyAssignment(node) || ts.isShorthandPropertyAssignment(node)) &&
+    CUSTOM_CONFIG_KEYS.includes(
+      ts.isComputedPropertyName(node.name) &&
+        ts.isStringLiteral(node.name.expression)
+        ? node.name.expression.text
+        : node.name.getText(ast).replace(/['"]/gu, ""),
+    )
+  );
+}
+function marksOpaqueBuild(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+  node: Typescript.Node,
+): boolean {
+  return (
+    (ts.isShorthandPropertyAssignment(node) && node.name.text === "build") ||
+    (ts.isPropertyAssignment(node) &&
+      node.name.getText(ast).replace(/['"]/gu, "") === "build" &&
+      !ts.isObjectLiteralExpression(node.initializer))
+  );
+}
+function marksOpaqueExport(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+  node: Typescript.Node,
+): boolean {
+  // Spreads/re-exports and opaque exports can hide custom roots or build
+  // inputs. Refuse inference without evaluating the configuration.
+  if (
+    ts.isSpreadAssignment(node) ||
+    (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined)
+  )
+    return true;
+  return (
+    ts.isExportAssignment(node) &&
+    !supportedViteExport(ts, ast, node.expression)
+  );
+}
+function marksOpaqueAssignment(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+  node: Typescript.Node,
+): boolean {
+  if (
+    !ts.isBinaryExpression(node) ||
+    node.operatorToken.kind < ts.SyntaxKind.FirstAssignment ||
+    node.operatorToken.kind > ts.SyntaxKind.LastAssignment
+  )
+    return false;
+  const path = exportedPath(ts, node.left);
+  if (path === "module.exports" || path === "exports.default")
+    return (
+      node.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
+      !supportedViteExport(ts, ast, node.right)
+    );
+  return (
+    path !== undefined &&
+    (path.startsWith("module.exports.") || path.startsWith("exports."))
+  );
+}
+/** True when a Vite config may set a custom root or build input. */
+function isCustomViteConfig(
+  ts: typeof Typescript,
+  ast: Typescript.SourceFile,
+): boolean {
+  let custom = false;
+  const visit = (node: Typescript.Node): void => {
+    if (
+      marksCustomKey(ts, ast, node) ||
+      marksOpaqueBuild(ts, ast, node) ||
+      marksOpaqueExport(ts, ast, node) ||
+      marksOpaqueAssignment(ts, ast, node)
+    )
+      custom = true;
+    ts.forEachChild(node, visit);
+  };
+  visit(ast);
+  return custom;
+}
+async function viteConfigIsCustom(
+  registry: SnapshotRegistry,
+  path: string,
+): Promise<boolean> {
+  const text = await readContainedFile(registry, path);
+  const ts = await import("typescript");
+  const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  return isCustomViteConfig(ts, ast);
+}
+/** Roots the first present Vite config; true when it is custom or opaque. */
+async function addViteConfig(
+  workspace: WorkspaceInspection,
+  registry: SnapshotRegistry,
+  selected: readonly string[],
+  addSource: (path: string, origin: string) => void,
+  capture?: (path: string) => void,
+): Promise<boolean> {
+  let custom: boolean | undefined;
+  for (const config of CONFIGS) {
+    const path = `${prefix(workspace)}${config}`;
+    capture?.(path);
+    if (custom !== undefined || registry.resolve(path)?.targetKind !== "file")
+      continue;
+    addSource(path, path);
+    custom = await viteConfigIsCustom(registry, path);
+    if (custom && !selected.some((entry) => !/\.html$/iu.test(entry)))
+      unsupported(
+        path,
+        "custom or opaque Vite configuration requires explicit source entries",
+      );
+  }
+  return custom === true;
+}
+async function readHtml(
+  registry: SnapshotRegistry,
+  html: string,
+): Promise<string> {
+  try {
+    return await readContainedFile(registry, html, {
+      maxBytes: MAX_HTML_BYTES,
+    });
+  } catch (error) {
+    if (error instanceof ContainedFileSizeError)
+      unsupported(html, "HTML exceeds the 256 KiB parser budget");
+    throw error;
+  }
+}
+/** Roots each module script of one HTML entry; returns how many it rooted. */
+async function addHtmlEntries(
+  registry: SnapshotRegistry,
+  workspace: WorkspaceInspection,
+  html: string,
+  explicitSources: boolean,
+  owned: (path: string) => boolean,
+  addSource: (path: string, origin: string) => void,
+  capture?: (path: string) => void,
+): Promise<number> {
+  capture?.(html);
+  if (!owned(html))
+    unsupported(html, "HTML entry is missing or owned by another workspace");
+  const text = await readHtml(registry, html);
+  let count = 0;
+  for (const src of await htmlSources(text, html, explicitSources)) {
+    const path = sourcePath(html, src, workspace, explicitSources);
+    if (path === undefined) continue;
+    addSource(path, html);
+    count++;
+  }
+  return count;
 }
 export async function resolveViteEntrypoints(
   inspection: RepositoryInspection,
@@ -272,148 +489,29 @@ export async function resolveViteEntrypoints(
       );
     });
   const isVite = declaresVite(workspace);
-  let customConfiguration = false;
-  let selectedConfig = false;
   const htmlPaths = new Set(selected.filter((path) => /\.html$/iu.test(path)));
+  const customConfiguration = isVite
+    ? await addViteConfig(workspace, registry, selected, addSource, capture)
+    : false;
   if (isVite) {
-    for (const config of CONFIGS) {
-      const path = `${prefix(workspace)}${config}`;
-      capture?.(path);
-      if (registry.resolve(path)?.targetKind !== "file" || selectedConfig)
-        continue;
-      selectedConfig = true;
-      addSource(path, path);
-      const text = await readContainedFile(registry, path);
-      const ts = (await import("typescript")).default;
-      const ast = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
-      let custom = false;
-      const supported = (expression: Expression): boolean => {
-        if (ts.isParenthesizedExpression(expression))
-          return supported(expression.expression);
-        if (ts.isObjectLiteralExpression(expression)) return true;
-        if (
-          ts.isCallExpression(expression) &&
-          expression.expression.getText(ast) === "defineConfig" &&
-          expression.arguments.length === 1
-        ) {
-          const value = expression.arguments[0]!;
-          if (ts.isArrowFunction(value) && !ts.isBlock(value.body))
-            return supported(value.body);
-          return supported(value);
-        }
-        return false;
-      };
-      const exportedPath = (node: Expression): string | undefined => {
-        if (ts.isIdentifier(node)) return node.text;
-        if (ts.isPropertyAccessExpression(node)) {
-          const owner = exportedPath(node.expression);
-          return owner === undefined ? undefined : `${owner}.${node.name.text}`;
-        }
-        if (ts.isElementAccessExpression(node)) {
-          const owner = exportedPath(node.expression);
-          return owner === undefined
-            ? undefined
-            : `${owner}.${ts.isStringLiteral(node.argumentExpression) ? node.argumentExpression.text : "[computed]"}`;
-        }
-        return undefined;
-      };
-      const visit = (node: Node): void => {
-        if (
-          (ts.isPropertyAssignment(node) ||
-            ts.isShorthandPropertyAssignment(node)) &&
-          ["root", "rollupOptions", "rolldownOptions", "lib"].includes(
-            ts.isComputedPropertyName(node.name) &&
-              ts.isStringLiteral(node.name.expression)
-              ? node.name.expression.text
-              : node.name.getText(ast).replace(/['"]/gu, ""),
-          )
-        )
-          custom = true;
-        if (
-          (ts.isShorthandPropertyAssignment(node) &&
-            node.name.text === "build") ||
-          (ts.isPropertyAssignment(node) &&
-            node.name.getText(ast).replace(/['"]/gu, "") === "build" &&
-            !ts.isObjectLiteralExpression(node.initializer))
-        )
-          custom = true;
-        // Spreads/re-exports and opaque exports can hide custom roots or build
-        // inputs. Refuse inference without evaluating the configuration.
-        if (
-          ts.isSpreadAssignment(node) ||
-          (ts.isExportDeclaration(node) && node.moduleSpecifier !== undefined)
-        )
-          custom = true;
-        if (ts.isExportAssignment(node)) {
-          if (!supported(node.expression)) custom = true;
-        }
-        if (
-          ts.isBinaryExpression(node) &&
-          node.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-          node.operatorToken.kind <= ts.SyntaxKind.LastAssignment
-        ) {
-          const path = exportedPath(node.left);
-          if (path === "module.exports" || path === "exports.default") {
-            if (
-              node.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
-              !supported(node.right)
-            )
-              custom = true;
-          } else if (
-            path?.startsWith("module.exports.") ||
-            path?.startsWith("exports.")
-          ) {
-            custom = true;
-          }
-        }
-        ts.forEachChild(node, visit);
-      };
-      visit(ast);
-      customConfiguration ||= custom;
-      if (custom && !selected.some((path) => !/\.html$/iu.test(path)))
-        unsupported(
-          path,
-          "custom or opaque Vite configuration requires explicit source entries",
-        );
-    }
     const path = `${prefix(workspace)}index.html`;
     capture?.(path);
     if (!customConfiguration && registry.resolve(path)?.targetKind === "file")
       htmlPaths.add(path);
   }
   for (const path of selected) if (!htmlPaths.has(path)) addSource(path, path);
+  const explicitSources = selected.some((path) => SOURCE.test(path));
   let moduleEntries = 0;
-  for (const html of htmlPaths) {
-    capture?.(html);
-    if (!owned(html))
-      unsupported(html, "HTML entry is missing or owned by another workspace");
-    let text: string;
-    try {
-      text = await readContainedFile(registry, html, {
-        maxBytes: MAX_HTML_BYTES,
-      });
-    } catch (error) {
-      if (error instanceof ContainedFileSizeError)
-        unsupported(html, "HTML exceeds the 256 KiB parser budget");
-      throw error;
-    }
-    for (const src of await htmlSources(
-      text,
+  for (const html of htmlPaths)
+    moduleEntries += await addHtmlEntries(
+      registry,
+      workspace,
       html,
-      selected.some((path) => SOURCE.test(path)),
-    )) {
-      const path = sourcePath(
-        html,
-        src,
-        workspace,
-        selected.some((path) => SOURCE.test(path)),
-      );
-      if (path !== undefined) {
-        addSource(path, html);
-        moduleEntries++;
-      }
-    }
-  }
+      explicitSources,
+      owned,
+      addSource,
+      capture,
+    );
   return {
     entry: [...entries].sort(compareCodeUnits),
     ignoreDependencies: isVite && moduleEntries > 0 ? ["vite"] : [],

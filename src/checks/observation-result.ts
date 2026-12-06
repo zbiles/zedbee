@@ -1,5 +1,6 @@
 import { sanitizeScopeReason } from "./scope-reason.js";
 import pLimit from "p-limit";
+import { requireObject } from "../core/is-record.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
 import { sourceMoves, workspaceOwns } from "./source-moves.js";
 import {
@@ -54,13 +55,6 @@ import type {
 } from "./adapter.js";
 import { sameCheckTarget, sanitizeCheckTarget } from "./sanitize-target.js";
 
-function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null) {
-    throw new TypeError(`Expected ${field} to be an object`);
-  }
-  return value as Record<string, unknown>;
-}
-
 function observations(value: unknown, checkId: string): readonly Observation[] {
   if (!Array.isArray(value)) {
     throw new TypeError("Expected analyzer observations to be an array");
@@ -86,7 +80,7 @@ function snapshotSet(
   readonly target: readonly Observation[];
   readonly projectDelta: boolean;
 } {
-  const input = record(value, "observation set");
+  const input = requireObject(value, "observation set");
   const returnedCheckId = input.checkId;
   const returnedTarget = sanitizeCheckTarget(input.target as CheckTarget);
   const baseline = observations(input.baselineObservations, checkId);

@@ -11,6 +11,8 @@ import {
   previousInstalledHookCommand,
 } from "./installed-command.js";
 import { updateRawGitHook } from "./raw-git.js";
+import { resolveRawGitHookPath } from "./raw-hook-path.js";
+import type { ScanHookName } from "./command.js";
 
 export const TRACKED_HOOK_NAMES = Object.freeze([
   "pre-commit",
@@ -229,60 +231,67 @@ export async function huskyLineEndingChange(
   return initFileChange(path, before, after, file?.mode ?? 0o644);
 }
 
+/** Exact stock scripts Zedbee generated for one of its hooks, old and new. */
+function stockHookScripts(hookName: ScanHookName, command: string): string[] {
+  const stock = [
+    updateRawGitHook(
+      null,
+      hookName === "pre-commit"
+        ? ZEDBEE_COMMAND
+        : mergeHookCommand(ZEDBEE_COMMAND),
+      hookName,
+    ),
+    updateRawGitHook(null, command, hookName),
+    hookName === "pre-commit"
+      ? "#!/bin/sh\nnpx --no-install zedbee scan\n"
+      : "#!/bin/sh\nnpx --no-install zedbee scan --merge\n",
+  ];
+  const previous = previousInstalledHookCommand(command);
+  if (previous === undefined) return stock;
+  stock.push(updateRawGitHook(null, previous, hookName));
+  const invocation = guardedHookInvocation(command);
+  if (invocation !== undefined)
+    stock.push(
+      `#!/bin/sh\n${installedHookPreflight(invocation.cliPath, hookName)}\n${command} || exit $?\n`,
+    );
+  return stock;
+}
+
+/** Only an unmodified Zedbee pre-commit or pre-merge-commit hook may be replaced. */
+function isReplaceableLocalHook(
+  name: string,
+  contents: string,
+  command: string,
+  mergeCommand: string,
+): boolean {
+  if (name !== "pre-commit" && name !== "pre-merge-commit") return false;
+  return stockHookScripts(
+    name,
+    name === "pre-commit" ? command : mergeCommand,
+  ).some(
+    (script) =>
+      contents === script || contents === script.replaceAll(" || exit $?", ""),
+  );
+}
+
 export async function validateLocalHookMigration(
   root: string,
   command = ZEDBEE_COMMAND,
   mergeCommand = mergeHookCommand(command),
 ): Promise<void> {
-  const { rawGitHookPath } = await import("./detect.js");
-  const directory = dirname(await rawGitHookPath(root));
+  const directory = dirname(
+    await resolveRawGitHookPath(root, "pre-commit", false),
+  );
   for (const name of await readdir(directory)) {
     if (name.endsWith(".sample")) continue;
     const original = await hookFile(directory, name);
     if (original === undefined || !hasHookExecutePermission(original.mode))
       continue;
     // Recognize the exact stock template shipped before hook attribution too.
-    const hookName =
-      name === "pre-commit" || name === "pre-merge-commit" ? name : undefined;
-    const stock =
-      hookName === undefined
-        ? []
-        : [
-            updateRawGitHook(
-              null,
-              hookName === "pre-commit"
-                ? ZEDBEE_COMMAND
-                : mergeHookCommand(ZEDBEE_COMMAND),
-              hookName,
-            ),
-            updateRawGitHook(
-              null,
-              hookName === "pre-commit" ? command : mergeCommand,
-              hookName,
-            ),
-            hookName === "pre-commit"
-              ? "#!/bin/sh\nnpx --no-install zedbee scan\n"
-              : "#!/bin/sh\nnpx --no-install zedbee scan --merge\n",
-          ];
-    const currentCommand = hookName === "pre-commit" ? command : mergeCommand;
-    const previous = previousInstalledHookCommand(currentCommand);
-    if (hookName !== undefined && previous !== undefined) {
-      stock.push(updateRawGitHook(null, previous, hookName));
-      const invocation = guardedHookInvocation(currentCommand);
-      if (invocation !== undefined)
-        stock.push(
-          `#!/bin/sh\n${installedHookPreflight(invocation.cliPath, hookName)}\n${currentCommand} || exit $?\n`,
-        );
-    }
-    const recognized = stock.flatMap((script) => [
-      script,
-      script.replaceAll(" || exit $?", ""),
-    ]);
-    if (!recognized.includes(original.contents)) {
+    if (!isReplaceableLocalHook(name, original.contents, command, mergeCommand))
       throw new Error(
         "Tracked setup cannot preserve custom local hook execution. Keep the local integration or migrate those hooks manually first.",
       );
-    }
   }
 }
 

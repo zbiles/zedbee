@@ -1,3 +1,4 @@
+import { joinSnapshotReaders } from "../../git/snapshot-work.js";
 import ts from "typescript";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import { readContainedFile } from "../../inspection/read-json.js";
@@ -11,6 +12,7 @@ import type {
   WorkspaceInspection,
 } from "../../inspection/types.js";
 import { loadSnapshotProgramInput } from "./config.js";
+import { URL_SCHEME } from "../project/import-specifier.js";
 
 export interface ImportComment {
   readonly type: "Block" | "Line";
@@ -25,10 +27,7 @@ export type CommentImports = (
   addImport: (specifier: string) => void,
 ) => void;
 
-function staticModuleSpecifier(
-  node: ts.Node,
-  hasNodeModuleImport: boolean,
-): string | undefined {
+function declarationSpecifier(node: ts.Node): string | undefined {
   if (
     (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
     node.moduleSpecifier !== undefined &&
@@ -51,47 +50,74 @@ function staticModuleSpecifier(
   ) {
     return node.argument.literal.text;
   }
+  return undefined;
+}
+
+/** `require.resolve(...)` or `import.meta.resolve(...)`. */
+function isResolveCall(expression: ts.Expression): boolean {
+  return (
+    ts.isPropertyAccessExpression(expression) &&
+    ((ts.isIdentifier(expression.expression) &&
+      expression.expression.text === "require") ||
+      (ts.isMetaProperty(expression.expression) &&
+        expression.expression.keywordToken === ts.SyntaxKind.ImportKeyword)) &&
+    expression.name.text === "resolve"
+  );
+}
+
+function loaderCallSpecifier(node: ts.Node): string | undefined {
+  if (!ts.isCallExpression(node)) return undefined;
+  const first = node.arguments[0];
+  if (first === undefined || !ts.isStringLiteralLike(first)) return undefined;
   if (
-    ts.isCallExpression(node) &&
-    node.arguments.length >= 1 &&
-    ts.isStringLiteralLike(node.arguments[0]!) &&
-    (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-      (ts.isIdentifier(node.expression) &&
-        node.expression.text === "require" &&
-        node.arguments.length === 1) ||
-      (ts.isPropertyAccessExpression(node.expression) &&
-        ((ts.isIdentifier(node.expression.expression) &&
-          node.expression.expression.text === "require") ||
-          (ts.isMetaProperty(node.expression.expression) &&
-            node.expression.expression.keywordToken ===
-              ts.SyntaxKind.ImportKeyword)) &&
-        node.expression.name.text === "resolve"))
+    node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+    (ts.isIdentifier(node.expression) &&
+      node.expression.text === "require" &&
+      node.arguments.length === 1) ||
+    isResolveCall(node.expression)
   ) {
-    return node.arguments[0]!.text;
-  }
-  if (
-    hasNodeModuleImport &&
-    ts.isCallExpression(node) &&
-    node.arguments[0] &&
-    ts.isStringLiteralLike(node.arguments[0]) &&
-    ((ts.isIdentifier(node.expression) &&
-      node.expression.text === "register") ||
-      (ts.isPropertyAccessExpression(node.expression) &&
-        ts.isIdentifier(node.expression.expression) &&
-        node.expression.expression.text === "module" &&
-        node.expression.name.text === "register"))
-  ) {
-    const base = node.arguments[1];
-    if (
-      !node.arguments[0].text.startsWith(".") ||
-      (base &&
-        ts.isPropertyAccessExpression(base) &&
-        ts.isMetaProperty(base.expression) &&
-        base.name.text === "url")
-    )
-      return node.arguments[0].text;
+    return first.text;
   }
   return undefined;
+}
+
+function registerCallSpecifier(
+  node: ts.Node,
+  hasNodeModuleImport: boolean,
+): string | undefined {
+  if (!hasNodeModuleImport || !ts.isCallExpression(node)) return undefined;
+  const first = node.arguments[0];
+  const base = node.arguments[1];
+  if (first === undefined || !ts.isStringLiteralLike(first)) return undefined;
+  const callee = node.expression;
+  const isRegister =
+    (ts.isIdentifier(callee) && callee.text === "register") ||
+    (ts.isPropertyAccessExpression(callee) &&
+      ts.isIdentifier(callee.expression) &&
+      callee.expression.text === "module" &&
+      callee.name.text === "register");
+  if (!isRegister) return undefined;
+  if (
+    !first.text.startsWith(".") ||
+    (base !== undefined &&
+      ts.isPropertyAccessExpression(base) &&
+      ts.isMetaProperty(base.expression) &&
+      base.name.text === "url")
+  ) {
+    return first.text;
+  }
+  return undefined;
+}
+
+function staticModuleSpecifier(
+  node: ts.Node,
+  hasNodeModuleImport: boolean,
+): string | undefined {
+  return (
+    declarationSpecifier(node) ??
+    loaderCallSpecifier(node) ??
+    registerCallSpecifier(node, hasNodeModuleImport)
+  );
 }
 
 /** Static spellings shared by prevalidation and managed resolver configuration. */
@@ -261,7 +287,7 @@ export async function loadSnapshotAliases(
       // captured absolute redirection back into a catch-all mapping.
       if (
         ts.isExternalModuleNameRelative(specifier) ||
-        /^[A-Za-z][A-Za-z0-9+.-]*:/u.test(specifier)
+        URL_SCHEME.test(specifier)
       )
         return undefined;
       const mapping = selectedTypeScriptPathMapping(paths, specifier);
@@ -376,6 +402,23 @@ export interface PreparedSnapshotAliases {
   readonly sourceFiles: readonly string[];
 }
 
+const SOURCE_READ_BATCH = 16;
+
+/** Reads sources ahead in bounded batches, yielding them in input order. */
+async function* readSourcesInOrder(
+  registry: SnapshotRegistry,
+  sourcePaths: readonly string[],
+): AsyncGenerator<readonly [string, string]> {
+  for (let start = 0; start < sourcePaths.length; start += SOURCE_READ_BATCH) {
+    const batch = sourcePaths.slice(start, start + SOURCE_READ_BATCH);
+    const sources = await joinSnapshotReaders(
+      batch.map((sourcePath) => readContainedFile(registry, sourcePath)),
+    );
+    for (const [index, sourcePath] of batch.entries())
+      yield [sourcePath, sources[index]!] as const;
+  }
+}
+
 /** Prepare the selected workspace and only statically reachable sibling scopes. */
 export async function prepareSnapshotAliases(
   snapshotRoot: string,
@@ -417,9 +460,11 @@ export async function prepareSnapshotAliases(
     );
     workspaces.set(workspace.relativeRoot, aliases);
     const mappings: Record<string, readonly string[]> = Object.create(null);
-    for (const sourcePath of workspace.sourceFiles) {
+    for await (const [sourcePath, source] of readSourcesInOrder(
+      registry,
+      workspace.sourceFiles,
+    )) {
       sourceFiles.add(sourcePath);
-      const source = await readContainedFile(registry, sourcePath);
       for (const specifier of sourceModuleSpecifiers(
         sourcePath,
         source,

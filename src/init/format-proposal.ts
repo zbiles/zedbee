@@ -3,6 +3,7 @@ import { applyEdits, modify, parse } from "jsonc-parser";
 import { configFileSchema } from "../config/schema.js";
 import { resolveConfig } from "../config/profiles.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
+import { CONFIG_FILENAME } from "../config/selection-path.js";
 import { prettierOptions } from "../checks/prettier/settings.js";
 import { initFileChange } from "./recommend.js";
 import { INIT_JSONC_EDIT_OPTIONS } from "./types.js";
@@ -17,7 +18,7 @@ export async function formatInitProposal(
   if ((proposal.eslintConflicts?.length ?? 0) > 0) return proposal;
   const files = await Promise.all(
     proposal.files.map(async (file) => {
-      if (file.relativePath !== ".zedbeerc.jsonc") return file;
+      if (file.relativePath !== CONFIG_FILENAME) return file;
       const config = resolveConfig(configFileSchema.parse(parse(file.after)));
       const policy = createFilePolicyResolver(config, {
         files: new Map(),

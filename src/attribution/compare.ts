@@ -2,6 +2,7 @@ import type {
   Attribution,
   Finding,
   FindingIdentity,
+  FindingIdentityScope,
   Observation,
   SourceLocation,
 } from "../core/types.js";
@@ -108,6 +109,56 @@ function baselineCounts(
   return counts;
 }
 
+function locationEvidence(
+  scope: Extract<FindingIdentityScope, { kind: "location" }>,
+  changedPaths: ReadonlySet<string>,
+  addedRanges: ReadonlyMap<string, readonly { start: number; end: number }[]>,
+): string | undefined {
+  const startLine = scope.startLine;
+  if (startLine === undefined) {
+    return changedPaths.has(scope.file)
+      ? `changed-path:${scope.file}`
+      : undefined;
+  }
+  const endLine = scope.endLine ?? startLine;
+  const overlap = (addedRanges.get(scope.file) ?? []).find(
+    (range) => startLine <= range.end && endLine >= range.start,
+  );
+  return overlap === undefined
+    ? undefined
+    : `staged-range:${scope.file}:${overlap.start}-${overlap.end}`;
+}
+
+function scopeEvidence(
+  target: NormalizedTarget,
+  changedPaths: ReadonlySet<string>,
+  changedEntityIdentities: ReadonlySet<string>,
+  repositoryDelta: boolean,
+  addedRanges: ReadonlyMap<string, readonly { start: number; end: number }[]>,
+): string | undefined {
+  const scope = target.identity.scope;
+  if (scope.kind === "location")
+    return locationEvidence(scope, changedPaths, addedRanges);
+  if (scope.kind === "entity") {
+    const identity = target.observation.identity;
+    return changedEntityIdentities.has(identity)
+      ? `changed-entity:${identity}`
+      : undefined;
+  }
+  return repositoryDelta ? "repository-delta" : undefined;
+}
+
+function attributionKind(
+  scopeKind: FindingIdentityScope["kind"],
+  reason: string,
+  syntaxOwnership: boolean,
+): Attribution["kind"] {
+  if (scopeKind === "location" && reason.startsWith("staged-range:"))
+    return "range-overlap";
+  if (scopeKind === "entity" && syntaxOwnership) return "syntax-ownership";
+  return "baseline-comparison";
+}
+
 function comparisonAttribution(
   target: NormalizedTarget,
   changedPaths: ReadonlySet<string>,
@@ -117,50 +168,19 @@ function comparisonAttribution(
   syntaxOwnership: boolean,
   projectDelta: boolean,
 ): Attribution {
-  const evidence: string[] = [];
-  const scope = target.identity.scope;
-  if (scope.kind === "location") {
-    const ranges = addedRanges.get(scope.file) ?? [];
-    const startLine = scope.startLine;
-    const endLine = scope.endLine ?? startLine;
-    const overlap =
-      startLine === undefined
-        ? undefined
-        : ranges.find(
-            (range) =>
-              startLine <= range.end && (endLine ?? startLine) >= range.start,
-          );
-    if (overlap !== undefined) {
-      evidence.push(
-        `staged-range:${scope.file}:${overlap.start}-${overlap.end}`,
-      );
-    } else if (startLine === undefined && changedPaths.has(scope.file)) {
-      evidence.push(`changed-path:${scope.file}`);
-    }
-  } else if (
-    scope.kind === "entity" &&
-    changedEntityIdentities.has(target.observation.identity)
-  ) {
-    evidence.push(`changed-entity:${target.observation.identity}`);
-  } else if (scope.kind === "repository" && repositoryDelta) {
-    evidence.push("repository-delta");
-  }
-  if (evidence.length === 0 && projectDelta) {
-    evidence.push("project-delta");
-  }
-  if (evidence.length === 0) return NO_ATTRIBUTION;
-
-  evidence.sort(compareCodeUnits);
-  evidence.push(`target-only:${target.fingerprint}`);
+  const reason =
+    scopeEvidence(
+      target,
+      changedPaths,
+      changedEntityIdentities,
+      repositoryDelta,
+      addedRanges,
+    ) ?? (projectDelta ? "project-delta" : undefined);
+  if (reason === undefined) return NO_ATTRIBUTION;
   return {
-    kind:
-      scope.kind === "location" && evidence[0]?.startsWith("staged-range:")
-        ? "range-overlap"
-        : scope.kind === "entity" && syntaxOwnership
-          ? "syntax-ownership"
-          : "baseline-comparison",
+    kind: attributionKind(target.identity.scope.kind, reason, syntaxOwnership),
     staged: true,
-    evidence,
+    evidence: [reason, `target-only:${target.fingerprint}`],
   };
 }
 
