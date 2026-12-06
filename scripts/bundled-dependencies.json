@@ -1599,6 +1599,7 @@
       "version": "2.0.1",
       "integrity": "sha512-RRECPsj7iu/xb5oKYcsFHSppFNnsj/52OVTRKb4zP5onXwVF3zVmmToNcOfGC+CRDpfK/U584fMg38ZHCaElKQ==",
       "files": [
+        "CHANGELOG.md",
         "LICENSE",
         "README.md",
         "conversions.js",
@@ -2170,6 +2171,7 @@
       "version": "1.50.0",
       "integrity": "sha512-OyZKhUVvEep9ITEiwHn8GKnMRQIVqoSIX7WnRbkWgJkllCujilqP2rD0u979tkl8wqyc8ICwlc1UBVv/Sl1G6w==",
       "files": [
+        "CHANGELOG.md",
         "LICENSE",
         "README.md",
         "array.d.ts",
@@ -6118,6 +6120,10 @@
         "server.js",
         "set.d.ts",
         "set.js",
+        "src/compat/_internal/Equals.d.ts",
+        "src/compat/_internal/IsWritable.d.ts",
+        "src/compat/_internal/MutableList.d.ts",
+        "src/compat/_internal/RejectReadonly.d.ts",
         "string.d.ts",
         "string.js",
         "types.d.ts",
@@ -6736,8 +6742,8 @@
     {
       "path": "node_modules/minimatch",
       "name": "minimatch",
-      "version": "11.0.9",
-      "integrity": "sha512-KCFkfyjqerNlSstjlhIGNXIKZGA/6O4V4RlhZ+Dsr621SPPw0mzlypE9D9ZOoPiVefHID+j7/XuMMlqfD/F60Q==",
+      "version": "11.0.10",
+      "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
       "files": [
         "LICENSE.md",
         "README.md",
@@ -7092,6 +7098,7 @@
       "version": "0.8.0",
       "integrity": "sha512-/vxpCXddiX8NGfGO/mTafwjq4aFa/71pvamip0++IQk3zG8cbCj0fifNPrjjF1XMXUne91jL9OoxmdykoEtifQ==",
       "files": [
+        "CHANGELOG.md",
         "LICENSE",
         "README.md",
         "index.js",
@@ -8283,8 +8290,8 @@
     {
       "path": "node_modules/ws",
       "name": "ws",
-      "version": "8.21.3",
-      "integrity": "sha512-201TZ/kPWxoPr/OKWjquZR1SWKXcvxdH+e1xrx89b3YbmzLMFCLfnaG1HFIgWzJOEWZ7MvpK++odZufgYR50Rw==",
+      "version": "8.23.1",
+      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
       "files": [
         "LICENSE",
         "README.md",
