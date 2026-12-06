@@ -87,13 +87,24 @@ export function recordDiagnosticDetail(
 function key(observation: Observation) {
   return fingerprintObservation(observation);
 }
+const WITHHELD_EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
+  "react/prop-types": "A component prop is missing validation.",
+  "react-hooks/set-state-in-effect":
+    "Calling setState synchronously within an effect can trigger cascading renders.",
+  "jsx-a11y/no-autofocus":
+    "The autoFocus prop should not be used, as it can reduce usability and accessibility for users.",
+  "@typescript-eslint/no-redundant-type-constituents":
+    "A type constituent is redundant in a union or intersection.",
+});
 function withheld(
   observation: Observation,
   reason: DiagnosticRedactionReason,
 ): DiagnosticDetail {
   return {
     findingId: fingerprintObservation(observation),
-    message: observation.message.replaceAll("[source]", "[redacted detail]"),
+    message:
+      WITHHELD_EXPLANATIONS[observation.rule] ??
+      observation.message.replaceAll("[source]", "[redacted detail]"),
     redaction: { redacted: true, reasons: [reason] },
   };
 }
@@ -129,6 +140,11 @@ function reviewedReactEntityMessage(message: string): string | undefined {
 // Type representations and arbitrary compiler prose can embed source literals.
 const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
   new Map<string, (message: string) => boolean>([
+    [
+      "react/prop-types",
+      (message) =>
+        /^'[^'\r\n]+' is missing in props validation$/u.test(message),
+    ],
     [
       "@typescript-eslint/require-await",
       (message) =>
@@ -281,6 +297,20 @@ async function reviewed(
       findingId: fingerprintObservation(observation),
       message: observation.message,
     };
+  if (
+    observation.rule === "@typescript-eslint/no-redundant-type-constituents"
+  ) {
+    const match =
+      /^.+ is overridden by (string|number|boolean|bigint|symbol|unknown|any) in this union type\.$/u.exec(
+        original,
+      );
+    if (match)
+      return {
+        findingId: fingerprintObservation(observation),
+        message: `A union constituent is overridden by ${match[1]}.`,
+        redaction: { redacted: true, reasons: ["unsupported-template"] },
+      };
+  }
   if (!supported(observation.rule, original))
     return withheld(observation, "unsupported-template");
   // Pure upstream function-category vocabulary does not require source access.
@@ -473,7 +503,8 @@ export function retainDiagnosticDetails(set: CheckObservationSet): void {
   for (const [id, observation] of targets)
     if (store.size < 4096)
       store.set(id, {
-        ...(observation.message.includes("[source]")
+        ...(observation.message.includes("[source]") ||
+        WITHHELD_EXPLANATIONS[observation.rule] !== undefined
           ? withheldForContext(observation)
           : { findingId: id, message: observation.message }),
         sourceFreeMessage: observation.message,
@@ -546,12 +577,40 @@ export const hasDiagnosticDetailSession = () =>
   sessions.getStore() !== undefined;
 
 function supportsContextualRule(rule: string): boolean {
-  return CONTEXTUAL_TEMPLATES.has(rule);
+  return (
+    CONTEXTUAL_TEMPLATES.has(rule) ||
+    rule === "@typescript-eslint/no-redundant-type-constituents"
+  );
 }
 export function needsContextualDiagnosticDetails(
   set: CheckObservationSet,
+  allowPaired = true,
 ): boolean {
-  return set.targetObservations.some(
-    (o) => supportsContextualRule(o.rule) && o.message.includes("[source]"),
-  );
+  const needsDetail = (o: Observation) =>
+    supportsContextualRule(o.rule) && o.message.includes("[source]");
+  if (!set.targetObservations.some(needsDetail)) return false;
+  if (!allowPaired || !["types", "lint"].includes(set.checkId)) return true;
+  const key = (o: Observation): string | undefined =>
+    o.comparisonIdentity === undefined
+      ? undefined
+      : JSON.stringify([o.check, o.rule, o.comparisonIdentity]);
+  const counts = (items: readonly Observation[]) => {
+    const result = new Map<string, number>();
+    for (const item of items) {
+      const identity = key(item);
+      if (identity !== undefined)
+        result.set(identity, (result.get(identity) ?? 0) + 1);
+    }
+    return result;
+  };
+  const baseline = counts(set.baselineObservations);
+  const target = counts(set.targetObservations);
+  return set.targetObservations.some((o) => {
+    if (!needsDetail(o)) return false;
+    const identity = key(o);
+    return (
+      identity === undefined ||
+      (target.get(identity) ?? 0) > (baseline.get(identity) ?? 0)
+    );
+  });
 }

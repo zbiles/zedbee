@@ -1,6 +1,6 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/config/schema.js";
@@ -168,10 +168,14 @@ it("prints both local installation problems from a piped automatic merge hook", 
     for (const folder of ["e2e", "extension"]) {
       expect(output).toContain(`npm --prefix ${folder} ci`);
     }
-    const reportPath = output
-      .match(/"([^"]+zedbee-scan-report-[^"]+\.json)"/u)?.[1]
-      ?.replaceAll(/\r?\n/gu, "");
-    expect(reportPath).toBeDefined();
+    const reportPaths = output
+      .split(/\r?\n/u)
+      .filter(
+        (line) =>
+          isAbsolute(line) && /zedbee-scan-report-[^/\\]+\.json$/u.test(line),
+      );
+    expect(reportPaths).toHaveLength(1);
+    const reportPath = reportPaths[0];
     const report = JSON.parse(await readFile(reportPath!, "utf8"));
     expect(report.exitCode).toBe(2);
     const incomplete = report.checks.filter(

@@ -30,11 +30,6 @@ describe("buildReportCallouts", () => {
         { kind: "text", value: "AGENT GUIDANCE" },
         { kind: "text", value: "Read the complete report." },
         { kind: "text", value: "" },
-        { kind: "text", value: "COMPLETE REPORT" },
-        {
-          kind: "report-path",
-          path: "/private/tmp/zedbee-reports/complete.json",
-        },
       ],
       closing: [
         { kind: "text", value: "AGENT NEXT STEP" },
@@ -49,7 +44,7 @@ describe("buildReportCallouts", () => {
     });
   });
 
-  it("keeps both report-path callouts when either configured message is blank", () => {
+  it("keeps one report-path callout when either configured message is blank", () => {
     const openingBlank = buildReportCallouts(presentation(), {
       opening: "",
       nextStep: "Resolve blocking findings.",
@@ -66,12 +61,7 @@ describe("buildReportCallouts", () => {
     for (const callouts of [openingBlank, nextStepBlank, bothBlank]) {
       expect(
         callouts.opening.filter((line) => line.kind === "report-path"),
-      ).toEqual([
-        {
-          kind: "report-path",
-          path: "/private/tmp/zedbee-reports/complete.json",
-        },
-      ]);
+      ).toEqual([]);
       expect(
         callouts.closing.filter((line) => line.kind === "report-path"),
       ).toEqual([

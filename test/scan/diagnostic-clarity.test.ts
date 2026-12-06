@@ -264,3 +264,29 @@ it("delivers TS2591 Node hints through cold/warm local and service scans without
     await rm(scratch, { recursive: true, force: true });
   }
 });
+
+it("reuses cached checks when supported contextual diagnostics are entirely pre-existing", async () => {
+  const repo = await fixture();
+  await repo.commitAll("existing diagnostic");
+  await repo.write("src/account.ts", "export const existing = 2;\n");
+  await repo.git(["add", "src/account.ts"]);
+  const root = await mkdtemp(join(tmpdir(), "zedbee-paired-cache-"));
+  const cache = new ObservationCacheStore({ root });
+  try {
+    const first = await runScan({ repositoryRoot: repo.root, cache });
+    const summaries: import("../../src/diagnostics/scan-performance.js").ScanPerformanceSummary[] =
+      [];
+    const second = await runScan({
+      repositoryRoot: repo.root,
+      cache,
+      onPerformanceSummary: (summary) => summaries.push(summary),
+    });
+    expect(second.summary.findings).toEqual(first.summary.findings);
+    expect(
+      summaries[0]?.checks.find(({ check_id }) => check_id === "types")
+        ?.cache_hits,
+    ).toBeGreaterThan(0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

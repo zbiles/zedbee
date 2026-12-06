@@ -130,7 +130,7 @@ describe("public documentation claims", () => {
       /explicit text \(`--format text`\), JSON \(`--format json`\), and SARIF \(`--format sarif`\)[^.]*complete/i,
     );
     expect(reporting).toMatch(
-      /path[^.]*printed only after[^.]*complete report[^.]*exists/i,
+      /path[^.]*once[^.]*own logical line[^.]*only after[^.]*complete report[^.]*exists/i,
     );
     expect(reporting).toMatch(/fixing only[^.]*preview[^.]*insufficient/i);
     expect(reporting).toMatch(
@@ -183,7 +183,7 @@ describe("public documentation claims", () => {
     );
     expect(publicDocs).toMatch(/pass[^.]*zero findings[^.]*report/i);
     expect(publicDocs).toMatch(
-      /complete report path[^.]*before[^.]*final output/i,
+      /complete report path[^.]*once[^.]*own logical line[^.]*after[^.]*final result/i,
     );
     expect(publicDocs).toMatch(
       /wide[^.]*TTY[^.]*branded[^.]*narrow[^.]*linear[^.]*ANSI-free/i,

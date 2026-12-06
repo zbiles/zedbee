@@ -4,7 +4,7 @@ export type ComplexityMetricName =
   "cyclomatic-complexity" | "readability-complexity";
 
 export function parseReadabilityScore(text: string): number | undefined {
-  const match = /^zedbee-readability:(\d+)$/u.exec(text);
+  const match = /^zedbee-readability:(\d+)(?::\d+:\d+)?$/u.exec(text);
   return match === null ? undefined : Number(match[1]);
 }
 

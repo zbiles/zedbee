@@ -156,7 +156,6 @@ describe("renderText", () => {
 
     const headings = [
       "AGENT GUIDANCE",
-      "COMPLETE REPORT",
       "BLOCKING FINDINGS",
       "WARNINGS",
       "DISCLOSURES",
@@ -203,7 +202,7 @@ describe("renderText", () => {
 
     expect(output).not.toContain("AGENT GUIDANCE");
     expect(output).not.toContain("AGENT NEXT STEP");
-    expect(output.match(/COMPLETE REPORT/g)).toHaveLength(2);
+    expect(output.match(/COMPLETE REPORT/g)).toHaveLength(1);
     expect(output).toContain("SCAN RESULT");
   });
 
@@ -449,7 +448,7 @@ describe("renderText", () => {
 
     expect(output).not.toContain("NEXT STEPS");
     expect(output.match(/Showing 1 of 2 findings\./gu)).toHaveLength(1);
-    expect(output.match(/complete\.json/gu)).toHaveLength(2);
+    expect(output.match(/complete\.json/gu)).toHaveLength(1);
     expect(output.match(/npx --no-install zedbee fix lint/gu)).toHaveLength(1);
     expect(output.indexOf("AGENT NEXT STEP")).toBeLessThan(
       output.indexOf("npx --no-install zedbee fix lint"),
@@ -712,12 +711,8 @@ describe("renderText", () => {
     });
 
     expect(output).not.toMatch(/\u001B\[[0-9;]*m/u);
-    expect(output.replaceAll("\n", "")).toContain(
-      JSON.stringify(reportPath).replaceAll(" ", "\\u0020"),
-    );
-    expect(
-      Math.max(...output.split("\n").map(fixtureTerminalWidth)),
-    ).toBeLessThanOrEqual(20);
+    expect(output.split("\n").filter((line) => line === reportPath)).toHaveLength(1);
+    expect(Math.max(...output.split("\n").filter((line) => line !== reportPath).map(fixtureTerminalWidth))).toBeLessThanOrEqual(20);
   });
 
   it.each([

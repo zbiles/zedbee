@@ -299,11 +299,10 @@ describe("ScanResultDashboard", () => {
     expect(output).toContain("COMMIT ALLOWED");
     expect(output).toContain("▀▀▀▀█ █▀▀▀▀");
     expect(output).toContain("█");
-    expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(2);
-    expect(output.match(/complete\.json/gu)).toHaveLength(2);
+    expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(1);
+    expect(output).not.toContain("complete.json");
     expectOrder(output, [
       "AGENT GUIDANCE",
-      "COMPLETE REPORT",
       "SCAN RESULT",
       "NEXT STEPS",
       "AGENT NEXT STEP",
@@ -372,7 +371,6 @@ describe("ScanResultDashboard", () => {
           );
           expectOrder(output, [
             "AGENT GUIDANCE",
-            "COMPLETE REPORT",
             "SCAN RESULT",
             "NEXT STEPS",
             "AGENT NEXT STEP",
@@ -398,11 +396,9 @@ describe("ScanResultDashboard", () => {
           expect(content.slice(0, reportLabel).join(" ")).toContain(
             "Apply the configured next step after reviewing this result.",
           );
-          expect(content.slice(reportLabel + 1).join("")).toBe(
-            JSON.stringify(path).replaceAll(" ", "\\u0020"),
-          );
+          expect(content.slice(reportLabel + 1).join("")).toBe("");
           expect(output.match(/AGENT NEXT STEP/gu)).toHaveLength(1);
-          expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(2);
+          expect(output.match(/COMPLETE REPORT/gu)).toHaveLength(1);
           const frameBottom = lines.findIndex(
             (line, index) => index > bottom && /^ █+ *$/u.test(line),
           );
@@ -595,7 +591,7 @@ describe("ScanResultDashboard", () => {
     expect(output).toContain("REPORT WARNINGS");
     expect(output).toContain("Path:");
     expect(output).toContain("expired-report.json");
-    expect(output.match(/complete\.json/gu)).toHaveLength(2);
+    expect(output).not.toContain("complete.json");
   });
 
   it("shows every selected finding when the report is unavailable without inventing a path", () => {
@@ -679,8 +675,8 @@ describe("ScanResultDashboard", () => {
       "NEXT STEPS",
       "COMPLETE REPORT",
     ]);
-    expect(openingBlank.match(/COMPLETE REPORT/gu)).toHaveLength(2);
-    expect(nextStepBlank.match(/COMPLETE REPORT/gu)).toHaveLength(2);
+    expect(openingBlank.match(/COMPLETE REPORT/gu)).toHaveLength(1);
+    expect(nextStepBlank.match(/COMPLETE REPORT/gu)).toHaveLength(1);
   });
 
   it("omits empty panels and remains meaningful without color at narrow width", () => {

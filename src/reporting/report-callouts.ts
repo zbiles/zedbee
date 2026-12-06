@@ -30,7 +30,7 @@ const UNAVAILABLE_CALLOUTS: ReportCallouts = Object.freeze({
 function availableCallout(
   heading: "AGENT GUIDANCE" | "AGENT NEXT STEP",
   guidance: string,
-  path: string,
+  path?: string,
 ): readonly ReportCalloutLine[] {
   return Object.freeze([
     ...(guidance === ""
@@ -40,8 +40,12 @@ function availableCallout(
           Object.freeze({ kind: "text" as const, value: guidance }),
           Object.freeze({ kind: "text" as const, value: "" }),
         ]),
-    Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),
-    Object.freeze({ kind: "report-path" as const, path }),
+    ...(path === undefined
+      ? []
+      : [
+          Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),
+          Object.freeze({ kind: "report-path" as const, path }),
+        ]),
   ]);
 }
 
@@ -64,11 +68,7 @@ export function buildReportCallouts(
     throw new TypeError("An available report requires a report path");
   }
   return Object.freeze({
-    opening: availableCallout(
-      "AGENT GUIDANCE",
-      guidance.opening,
-      presentation.reportPath,
-    ),
+    opening: availableCallout("AGENT GUIDANCE", guidance.opening),
     closing: availableCallout(
       "AGENT NEXT STEP",
       report === undefined

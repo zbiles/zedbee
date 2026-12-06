@@ -27,7 +27,6 @@ function record(value: unknown, field: string): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
-
 function normalizeChangedEntities(
   entities: readonly ChangedEntity[],
 ): ReadonlyMap<string, ChangedEntity> {
@@ -178,7 +177,7 @@ function toFinding(
     message:
       target.metric?.name === "cyclomatic-complexity" ||
       target.metric?.name === "readability-complexity"
-        ? `${target.metric.name === "cyclomatic-complexity" ? "Cyclomatic" : "Readability"} complexity ${target.metric.value} (limit ${policy.limit}${baseline?.metric !== undefined && target.metric.value > baseline.metric.value ? `; baseline ${baseline.metric.value}` : ""}).`
+        ? `${target.metric.name === "cyclomatic-complexity" ? "Cyclomatic" : "Readability"} complexity ${target.metric.value} (limit ${policy.limit}${baseline?.metric !== undefined && target.metric.value > baseline.metric.value ? `; baseline ${baseline.metric.value}` : ""}).${target.message.match(/ Largest (?:branch|decision) at line \d+ \(\+\d+\)\.$/u)?.[0] ?? ""}`
         : target.message,
     ...(target.location === undefined
       ? { location: Object.freeze({ file: entity.file }) }

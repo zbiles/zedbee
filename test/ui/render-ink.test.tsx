@@ -347,7 +347,11 @@ describe("runInkScan", () => {
           animations: false,
           width: 120,
         },
-        { preparePresentation, store, interactive: true },
+        {
+          preparePresentation,
+          store,
+          interactive: true,
+        },
       );
     } finally {
       stdout.mockRestore();
@@ -403,7 +407,7 @@ describe("runInkScan", () => {
         findings: [],
         totalFindingCount: 0,
         abbreviated: false,
-        reportPath: "/tmp/zedbee-reports/hash/complete.json",
+        reportPath: "/tmp/temporary reports/long-directory-name/complete.json",
         maximumAge: "24h",
         warnings: [],
       };
@@ -418,7 +422,36 @@ describe("runInkScan", () => {
           animations: false,
           width: 120,
         },
-        { preparePresentation, store, interactive: true },
+        {
+          preparePresentation,
+          store,
+          interactive: true,
+          runScan: async () =>
+            createReport({
+              checks: [
+                {
+                  checkId: "secrets",
+                  status: "completed",
+                  durationMs: 1,
+                  findings: [],
+                },
+                {
+                  checkId: "types",
+                  status: "skipped",
+                  durationMs: 0,
+                  findings: [],
+                  skipReason: "No supported changed TypeScript source files",
+                },
+                {
+                  checkId: "lint",
+                  status: "skipped",
+                  durationMs: 0,
+                  findings: [],
+                  skipReason: "Disabled by policy",
+                },
+              ],
+            }),
+        },
       );
     } finally {
       stdout.mockRestore();
@@ -435,7 +468,19 @@ describe("runInkScan", () => {
     expect(resultWrites).toHaveLength(1);
     expect(resultWrites[0]).toContain("▀▀▀▀█ █▀▀▀▀");
     expect(resultWrites[0]).toContain("COMPLETE REPORT");
+    expect(resultWrites[0]).toContain(
+      "No supported changed TypeScript source files",
+    );
+    expect(resultWrites[0]).toContain("Disabled by policy");
     const rendered = output.join("");
+    expect(
+      rendered
+        .split("\n")
+        .filter(
+          (line) =>
+            line === "/tmp/temporary reports/long-directory-name/complete.json",
+        ),
+    ).toHaveLength(1);
     const temporaryScreenStart = rendered.indexOf("\u001b[?1049h");
     const temporaryScreenEnd = rendered.indexOf("\u001b[?1049l");
     const cursorHome = rendered.indexOf("\u001b[H", temporaryScreenStart);

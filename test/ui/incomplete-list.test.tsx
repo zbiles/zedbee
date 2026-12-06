@@ -254,5 +254,6 @@ it("groups matching installation failures in the final Ink dashboard", async () 
   expect(frame).toContain("npm --prefix e2e ci");
   expect(frame).toContain("npm --prefix extension ci");
   expect(frame).toContain("4 incomplete");
-  expect(frame).toContain("/private/tmp/zedbee-reports/complete.json");
+  expect(frame).toContain("COMPLETE REPORT");
+  expect(frame).not.toContain("/private/tmp/zedbee-reports/complete.json");
 });

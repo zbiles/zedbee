@@ -97,7 +97,7 @@ describe("controller-owned scan rendering", () => {
       expect(final.match(/COMPLETE REPORT/gu)).toHaveLength(1);
       expect(final).toContain("Use the configured next step.");
       expect(final).toContain(
-        '"/private/tmp/zedbee-reports/synthetic-session/complete.json"',
+        "/private/tmp/zedbee-reports/synthetic-session/complete.json",
       );
       const bottom = final
         .split("\n")
@@ -109,10 +109,10 @@ describe("controller-owned scan rendering", () => {
           .slice(bottom + 1)
           .join("")
           .trim(),
-      ).toBe("");
+      ).toBe("/private/tmp/zedbee-reports/synthetic-session/complete.json");
       expect(
         stripVTControlCharacters(afterClose).match(/COMPLETE REPORT/gu),
-      ).toHaveLength(2);
+      ).toHaveLength(1);
     } finally {
       stdout.mockRestore();
     }

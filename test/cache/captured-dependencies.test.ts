@@ -114,6 +114,28 @@ describe("captured dependency view", () => {
     expect(view.readFile(path)).toBe("export const x: number;");
   });
 
+  it("resolves only the existing ancestor of a missing dependency path", async () => {
+    const fixture = await createInspectionFixture();
+    await fixture.write("node_modules/example/package.json", "{}");
+    const missing = "node_modules/example/missing/nested/types.d.ts";
+    const view = new CapturedDependencies({ repositoryRoot: fixture.root });
+    const resolvePath = vi.spyOn(fs, "realpathSync");
+    syncBuiltinESMExports();
+    try {
+      expect(view.fileExists(join(fixture.root, missing))).toBe(false);
+      expect(resolvePath.mock.calls.map(([path]) => String(path))).not.toContain(
+        join(fixture.root, "node_modules/example/missing/nested"),
+      );
+    } finally {
+      resolvePath.mockRestore();
+      syncBuiltinESMExports();
+    }
+    const manifest = view.manifest()!;
+    expect(view.validate(manifest)).toBe(true);
+    await fixture.write(missing, "export {};");
+    expect(view.validate(manifest)).toBe(false);
+  });
+
   it("keeps missing probes and directory listings immutable", async () => {
     const live = await createInspectionFixture();
     await live.write("node_modules/@types/first/index.d.ts", "export {};");
@@ -195,6 +217,11 @@ describe("captured dependency view", () => {
     expect(
       view.fileExists(
         join(live.root, "node_modules/x/index.d.ts/package.json"),
+      ),
+    ).toBe(false);
+    expect(
+      view.fileExists(
+        join(live.root, "node_modules/x/index.d.ts/nested/package.json"),
       ),
     ).toBe(false);
     expect(
