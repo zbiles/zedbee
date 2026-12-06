@@ -16,6 +16,7 @@ import type { EslintRuleConfiguration } from "../../config/settings-definition.j
 import type { CheckId } from "../../config/schema.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import { markUnresettableAnalyzerState } from "../runner/session.js";
+import { cyclomaticHotspotRule } from "../complexity/cyclomatic-hotspot-rule.js";
 import { readabilityComplexityRule } from "../complexity/readability-rule.js";
 import {
   managedReactAccessibilityConfig,
@@ -33,6 +34,7 @@ const SOURCE_FILES = ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 export const readabilityComplexityPlugin: ESLint.Plugin = Object.freeze({
   rules: Object.freeze({
     "readability-complexity": readabilityComplexityRule,
+    "cyclomatic-hotspot": cyclomaticHotspotRule,
   }),
 });
 
@@ -205,6 +207,7 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
         rules: {
           complexity: ["error", { max: 0 }],
           "zedbee/readability-complexity": "error",
+          "zedbee/cyclomatic-hotspot": "error",
         },
       };
   }

@@ -90,8 +90,9 @@ function key(observation: Observation) {
 const WITHHELD_EXPLANATIONS: Readonly<Record<string, string>> = Object.freeze({
   "react/prop-types": "A component prop is missing validation.",
   "react-hooks/set-state-in-effect":
-    "An effect synchronously triggers a state update.",
-  "jsx-a11y/no-autofocus": "An element uses autofocus.",
+    "Calling setState synchronously within an effect can trigger cascading renders.",
+  "jsx-a11y/no-autofocus":
+    "The autoFocus prop should not be used, as it can reduce usability and accessibility for users.",
   "@typescript-eslint/no-redundant-type-constituents":
     "A type constituent is redundant in a union or intersection.",
 });
@@ -296,6 +297,20 @@ async function reviewed(
       findingId: fingerprintObservation(observation),
       message: observation.message,
     };
+  if (
+    observation.rule === "@typescript-eslint/no-redundant-type-constituents"
+  ) {
+    const match =
+      /^.+ is overridden by (string|number|boolean|bigint|symbol|unknown|any) in this union type\.$/u.exec(
+        original,
+      );
+    if (match)
+      return {
+        findingId: fingerprintObservation(observation),
+        message: `A union constituent is overridden by ${match[1]}.`,
+        redaction: { redacted: true, reasons: ["unsupported-template"] },
+      };
+  }
   if (!supported(observation.rule, original))
     return withheld(observation, "unsupported-template");
   // Pure upstream function-category vocabulary does not require source access.

@@ -24,6 +24,8 @@ interface Frame {
   readonly node: Rule.Node;
   score: number;
   nesting: number;
+  line: number;
+  cost: number;
 }
 
 function isFunction(node: Rule.Node): boolean {
@@ -34,7 +36,7 @@ export const readabilityComplexityRule: Rule.RuleModule = {
   meta: {
     type: "suggestion",
     schema: [],
-    messages: { metric: "zedbee-readability:{{score}}" },
+    messages: { metric: "zedbee-readability:{{score}}:{{line}}:{{cost}}" },
   },
   create(context) {
     const frames: Frame[] = [];
@@ -47,8 +49,13 @@ export const readabilityComplexityRule: Rule.RuleModule = {
         node.type === "IfStatement" &&
         node.parent?.type === "IfStatement" &&
         node.parent.alternate === node;
-      frame.score +=
+      const cost =
         1 + (isElseIf ? Math.max(0, frame.nesting - 1) : frame.nesting);
+      frame.score += cost;
+      if (cost > frame.cost) {
+        frame.cost = cost;
+        frame.line = node.loc?.start.line ?? 0;
+      }
       if (addsNesting && !isElseIf) {
         frame.nesting += 1;
         nested.add(node);
@@ -66,12 +73,17 @@ export const readabilityComplexityRule: Rule.RuleModule = {
         node.parent.operator !== node.operator
       ) {
         frame.score += 1;
+        if (frame.cost < 1) {
+          frame.cost = 1;
+          frame.line = node.loc?.start.line ?? 0;
+        }
       }
     };
 
     const listeners: Rule.RuleListener = {
       onCodePathStart(_codePath, node) {
-        if (isFunction(node)) frames.push({ node, score: 0, nesting: 0 });
+        if (isFunction(node))
+          frames.push({ node, score: 0, nesting: 0, line: 0, cost: 0 });
       },
       onCodePathEnd(_codePath, node) {
         if (!isFunction(node)) return;
@@ -82,7 +94,7 @@ export const readabilityComplexityRule: Rule.RuleModule = {
         context.report({
           node,
           messageId: "metric",
-          data: { score: frame.score },
+          data: { score: frame.score, line: frame.line, cost: frame.cost },
         });
       },
       LogicalExpression: logical,

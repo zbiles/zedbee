@@ -400,9 +400,13 @@ it.each([
   [
     "reactCorrectness",
     "react-hooks/set-state-in-effect",
-    "An effect synchronously triggers a state update.",
+    "Calling setState synchronously within an effect can trigger cascading renders.",
   ],
-  ["reactAccessibility", "jsx-a11y/no-autofocus", "An element uses autofocus."],
+  [
+    "reactAccessibility",
+    "jsx-a11y/no-autofocus",
+    "The autoFocus prop should not be used, as it can reduce usability and accessibility for users.",
+  ],
   [
     "lint",
     "@typescript-eslint/no-redundant-type-constituents",
@@ -474,7 +478,9 @@ it("retains a useful source-free fallback when an unsupported diagnostic is reus
     } as any;
     expect(
       applyDiagnosticDetails(report, "contextual").summary.findings[0].message,
-    ).toBe("An effect synchronously triggers a state update.");
+    ).toBe(
+      "Calling setState synchronously within an effect can trigger cascading renders.",
+    );
   });
 });
 
@@ -524,3 +530,41 @@ it.each([
     expect(detail?.redaction?.redacted === true).toBe(redacted);
   },
 );
+
+it("retains a reviewed primitive while withholding a redundant union literal", async () => {
+  const { recordDiagnosticDetail } =
+    await import("../../src/checks/diagnostic-details.js");
+  const root = "/tmp/diagnostic-test";
+  const observation = {
+    check: "lint",
+    rule: "@typescript-eslint/no-redundant-type-constituents",
+    identity: "union",
+    severity: "error" as const,
+    message: "[source] is overridden by [source] in this union type.",
+    location: { file: "value.ts", startLine: 1 },
+  };
+  const set = await captureDiagnosticDetails(
+    {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as any,
+    async () => {
+      recordDiagnosticDetail(
+        observation,
+        '"sensitive" is overridden by string in this union type.',
+        root,
+        'type T = "sensitive" | string;',
+      );
+      return {
+        checkId: observation.check,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      };
+    },
+  );
+  expect(set.diagnosticDetails?.[0]?.message).toBe(
+    "A union constituent is overridden by string.",
+  );
+  expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
+});
