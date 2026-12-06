@@ -567,6 +567,9 @@ it("retains a reviewed primitive while withholding a redundant union literal", a
     "A union constituent is overridden by string.",
   );
   expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
+  const { needsContextualDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  expect(needsContextualDiagnosticDetails(set)).toBe(true);
 });
 
 it("only skips contextual reruns when every supported target is explicitly paired", async () => {

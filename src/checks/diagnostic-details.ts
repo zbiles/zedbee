@@ -577,7 +577,10 @@ export const hasDiagnosticDetailSession = () =>
   sessions.getStore() !== undefined;
 
 function supportsContextualRule(rule: string): boolean {
-  return CONTEXTUAL_TEMPLATES.has(rule);
+  return (
+    CONTEXTUAL_TEMPLATES.has(rule) ||
+    rule === "@typescript-eslint/no-redundant-type-constituents"
+  );
 }
 export function needsContextualDiagnosticDetails(
   set: CheckObservationSet,
