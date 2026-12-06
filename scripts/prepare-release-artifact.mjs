@@ -18,6 +18,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { commandInvocation } from "./command-invocation.mjs";
+import { refreshPackManifests } from "./release-pack-manifests.mjs";
+import { assertCanonicalPackedContents } from "./check-package-contents.mjs";
 
 import { smokeConsumerUpgrades } from "./smoke-consumer-upgrade.mjs";
 
@@ -397,6 +399,7 @@ export function prepareReleaseArtifact(
         label: "Release package contents",
       },
     );
+    refreshPackManifests(root);
     const output = run(
       "npm",
       ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
@@ -406,6 +409,7 @@ export function prepareReleaseArtifact(
         label: "Release artifact packing",
       },
     );
+    assertCanonicalPackedContents(root, output);
     const filename = releaseArtifactFilename(output, manifest);
     const archive = join(scratch, filename);
     if (!lstatSync(archive).isFile())
