@@ -1516,7 +1516,10 @@ describe("dispatchChecks", () => {
     const executions = await dispatchChecks([adapter], context);
 
     expect(runs).toBe(1);
-    expect(executions[0]?.policy?.severity).toBe("off");
+    expect(
+      executions.find(({ result }) => result.status === "completed")?.policy
+        ?.severity,
+    ).toBe("off");
   });
 
   it("does not schedule file-scoped lint when only the changed relevant path is off", async () => {

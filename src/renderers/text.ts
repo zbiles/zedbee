@@ -4,6 +4,7 @@ import {
 } from "../reporting/comparison-repair.js";
 import {
   blockedFindingLines,
+  broadScopeSummaries,
   coverageLine,
   scanOutcomeDetail,
   scanOutcomeHeading,
@@ -210,6 +211,7 @@ function headline(
       ...resultIdentityLines(report),
       scanResultCountLine(report, report.outcome !== "pass"),
       coverageLine(report),
+      ...broadScopeSummaries(report.checks),
     ].flatMap((line) => wrapWords(line, width)),
   ];
 }
@@ -427,6 +429,7 @@ function automaticHeadline(
       ...resultIdentityLines(report),
       automaticCountLine(report),
       coverageLine(report),
+      ...broadScopeSummaries(report.checks),
       ...previewLine,
     ].flatMap((line) => wrapWords(line, width)),
   ];

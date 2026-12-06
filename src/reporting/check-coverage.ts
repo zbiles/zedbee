@@ -1,3 +1,4 @@
+import { SCOPE_REASONS } from "../checks/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import {
@@ -149,4 +150,16 @@ export function scanResultCountLine(
 ): string {
   const { passed, warnings, failed } = report.summary;
   return `${passed} passed · ${warnings} ${warnings === 1 ? "warning" : "warnings"}${includeFailed ? ` · ${failed} failed` : ""}`;
+}
+
+export function broadScopeSummaries(
+  checks: readonly CheckResult[],
+): readonly string[] {
+  return checks.flatMap((check) =>
+    check.scopeReason === undefined
+      ? []
+      : [
+          `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
+        ],
+  );
 }

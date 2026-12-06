@@ -98,6 +98,9 @@ function serializeCheck(
         }),
     checkId: check.checkId,
     ...(check.target === undefined ? {} : { target: check.target }),
+    ...(check.scopeReason === undefined
+      ? {}
+      : { scopeReason: check.scopeReason }),
     status: check.status,
     durationMs: check.durationMs,
     findings: [...check.findings]

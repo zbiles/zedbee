@@ -277,7 +277,12 @@ it("skips provably closed sibling compiler projects but keeps importing projects
     const result = await inspectManagedCheck(check, context);
     if (!result.applies) throw new Error("Expected compiler targets");
     expect(result.targets?.map((t) => t.relativeRoot)).toContain("web");
-    expect(result.targets?.map((t) => t.relativeRoot)).toContain("importing");
+    if (check === "types")
+      expect(result.targets?.map((t) => t.relativeRoot)).toContain("importing");
+    else
+      expect(result.targets?.map((t) => t.relativeRoot)).not.toContain(
+        "importing",
+      );
     expect(result.targets?.map((t) => t.relativeRoot)).not.toContain(
       "isolated",
     );

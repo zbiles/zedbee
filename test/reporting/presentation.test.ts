@@ -605,6 +605,7 @@ it.each([false, true])(
     });
     // Exhaustiveness makes a newly introduced CheckResult field require an explicit parity expectation.
     const check = {
+      scopeReason: "global",
       checkId: "formatting",
       target: ".",
       status: "incomplete",

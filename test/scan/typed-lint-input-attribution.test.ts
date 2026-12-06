@@ -85,7 +85,7 @@ describe("typed-lint project input attribution", () => {
     },
   );
 
-  it("checks an unchanged consumer of a changed sibling's return type", async () => {
+  it("skips lint rules on an unchanged consumer of a changed sibling", async () => {
     const config = JSON.stringify({
       compilerOptions: options,
       include: ["src/**/*.ts"],
@@ -108,21 +108,12 @@ describe("typed-lint project input attribution", () => {
 
     const report = await scan(repo.root);
 
-    expect(report.outcome, JSON.stringify(report)).toBe("blocked");
+    expect(report.outcome, JSON.stringify(report)).toBe("pass");
     expect(report.checks).toContainEqual(
       expect.objectContaining({
         checkId: "lint",
         target: "packages/b",
-        status: "completed",
-        findings: expect.arrayContaining([
-          expect.objectContaining({
-            rule: "@typescript-eslint/no-floating-promises",
-            location: expect.objectContaining({
-              file: "packages/b/src/index.ts",
-            }),
-            attribution: expect.objectContaining({ staged: true }),
-          }),
-        ]),
+        status: "skipped",
       }),
     );
   });
@@ -204,9 +195,16 @@ describe("typed-lint project input attribution", () => {
       expect(report.outcome, JSON.stringify(report)).toBe(
         introduceDebt ? "blocked" : "pass",
       );
-      expect(report.checks.every((check) => check.status === "completed")).toBe(
-        true,
+      expect(report.checks).toContainEqual(
+        expect.objectContaining({
+          checkId,
+          target: "packages/b",
+          status: "completed",
+        }),
       );
+      expect(
+        report.checks.every((check) => check.status !== "incomplete"),
+      ).toBe(true);
       const findings = report.checks.flatMap((check) => check.findings);
       expect(findings).toHaveLength(introduceDebt ? 1 : 0);
       expect(

@@ -1,3 +1,4 @@
+import { sanitizeScopeReason } from "../scope-reason.js";
 import { FIXABLE_CHECK_IDS } from "../../fixes/types.js";
 import { sanitizeComparisonContext } from "../comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../diagnostic-details.js";
@@ -188,6 +189,9 @@ export function validateAnalyzerResult<R extends AnalyzerRequest>(
               input.diagnosticDetails,
             ),
           }),
+      ...(input.scopeReason === undefined
+        ? {}
+        : { scopeReason: sanitizeScopeReason(input.scopeReason) }),
       checkId: input.checkId,
       target,
       baselineObservations: input.baselineObservations.map(normalize),

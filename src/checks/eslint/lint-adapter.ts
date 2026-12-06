@@ -7,6 +7,8 @@ import { verifyComparisonInputs } from "../comparison-context.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { collectRenamedBaselines } from "../renamed-baselines.js";
+import { selectedChangedPaths } from "../changed-file-paths.js";
+import { isChangedSourceLintScope } from "./scope.js";
 import { compilerInputRelevance } from "../compiler-inputs.js";
 import { InvalidEslintBatch, validatedBatchResults } from "./batch-results.js";
 import type * as ts from "typescript";
@@ -471,6 +473,7 @@ export function createLintAdapter(
         "lint",
         dependencies,
       );
+      const narrow = await isChangedSourceLintScope(context);
       const [baseline, target] = await settleSnapshotSides(
         () =>
           collectRenamedBaselines(context, (baselineTarget, paths) =>
@@ -484,7 +487,10 @@ export function createLintAdapter(
               context.signal,
               coverage,
               context.snapshots.baselineRef,
-              paths,
+              paths ??
+                (narrow
+                  ? selectedChangedPaths(context, "lint", "baseline")
+                  : undefined),
             ),
           ),
         () =>
@@ -498,6 +504,9 @@ export function createLintAdapter(
             context.signal,
             coverage,
             context.snapshots.targetRef,
+            narrow
+              ? selectedChangedPaths(context, "lint", "target")
+              : undefined,
           ),
         context.signal,
         isAnalyzerWorker(),
@@ -513,6 +522,16 @@ export function createLintAdapter(
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "lint",
+        ...(!narrow && !context.changeSet.isEmpty
+          ? {
+              scopeReason:
+                context.policy.when === "always"
+                  ? ("policy" as const)
+                  : context.mergeComparison
+                    ? ("merge" as const)
+                    : ("inputs" as const),
+            }
+          : {}),
         target: context.target,
         ...pairLocationObservations(baseline, target, context.changeSet),
         projectDelta:

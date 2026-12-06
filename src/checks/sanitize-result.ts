@@ -1,3 +1,4 @@
+import { sanitizeScopeReason } from "./scope-reason.js";
 import { isGitObjectId } from "../git/base-ref.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./eslint/project/supported-version.js";
 import { sanitizeStructuralParseFailures } from "./structural-security/parse-failures.js";
@@ -73,6 +74,7 @@ function sanitizeAttributionKind(value: unknown): Attribution["kind"] {
 // These exhaustive registries deliberately make a public result-contract change
 // fail typechecking until this trusted-boundary copier is updated as well.
 export const PUBLIC_CHECK_RESULT_FIELDS = {
+  scopeReason: true,
   comparisonContext: true,
   eslintAnalysis: true,
   checkId: true,
@@ -438,6 +440,9 @@ export function sanitizeCheckResult(
     ...(result.eslintAnalysis === undefined
       ? {}
       : { eslintAnalysis: sanitizeEslintAnalysis(result.eslintAnalysis) }),
+    ...(result.scopeReason === undefined
+      ? {}
+      : { scopeReason: sanitizeScopeReason(result.scopeReason) }),
     checkId: displayLabel(
       overrides.checkId ?? result.checkId,
       "result check id",

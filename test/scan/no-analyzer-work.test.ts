@@ -211,3 +211,46 @@ it("keeps YAML formatting active for a modified OpenAPI document", async () => {
     );
   }
 });
+
+it("skips lint in an unchanged workspace even when it imports a changed sibling", async () => {
+  const repo = await createGitRepository();
+  await repo.write(
+    "package.json",
+    JSON.stringify({ name: "root", private: true, workspaces: ["packages/*"] }),
+  );
+  await repo.write(
+    ".zedbeerc.jsonc",
+    JSON.stringify({
+      schemaVersion: 1,
+      checks: Object.fromEntries(
+        CHECK_IDS.map((id) => [id, id === "lint" ? "error" : "off"]),
+      ),
+    }),
+  );
+  for (const name of ["web", "extension"]) {
+    await repo.write(
+      `packages/${name}/package.json`,
+      JSON.stringify({ name, private: true }),
+    );
+    await repo.write(
+      `packages/${name}/tsconfig.json`,
+      JSON.stringify({ compilerOptions: { types: [] }, include: ["src"] }),
+    );
+  }
+  await repo.write("packages/web/src/index.ts", "export const value = 1;\n");
+  await repo.write(
+    "packages/extension/src/index.ts",
+    'import { value } from "../../web/src/index"; export { value };\n',
+  );
+  await repo.commitAll("baseline");
+  await repo.write("packages/web/src/index.ts", "export const value = 2;\n");
+  await repo.git(["add", "packages/web/src/index.ts"]);
+  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  expect(report.checks).toContainEqual(
+    expect.objectContaining({
+      checkId: "lint",
+      target: "packages/extension",
+      status: "skipped",
+    }),
+  );
+});

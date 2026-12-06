@@ -21,6 +21,8 @@ import { ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
 import type { Observation } from "../../../core/types.js";
 import { renamedPaths } from "../../../attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
+import { selectedChangedPaths } from "../../changed-file-paths.js";
+import { projectLintScopeIsNarrow } from "./scope.js";
 
 const LINTABLE_SOURCE = MANAGED_SOURCE_PATH;
 
@@ -146,7 +148,11 @@ export async function collectProjectEslint(
     const full =
       context.config.reporting.projectEslintMessages === "full" &&
       projectEslintSourceMessagesAllowed(permit);
+    const narrow = await projectLintScopeIsNarrow(context);
     const filesFor = (side: "baseline" | "target") => {
+      const selected = narrow
+        ? selectedChangedPaths(context, "lint", side)
+        : undefined;
       const inspection =
         side === "baseline"
           ? context.baselineInspection
@@ -155,6 +161,7 @@ export async function collectProjectEslint(
         workspaceIn(inspection)?.sourceFiles.filter(
           (file) =>
             LINTABLE_SOURCE.test(file) &&
+            (selected === undefined || selected.has(file)) &&
             context.policyForFile("lint", file, side).severity !== "off",
         ) ?? []
       );
@@ -213,13 +220,65 @@ export async function collectProjectEslint(
       baseline?.diagnostics.map((diagnostic) =>
         convertProjectEslintDiagnostic(diagnostic, full),
       ) ?? [];
+    const baselineFiles = [...before];
+    const targetFiles = new Set(after);
+    const oldPaths = new Set(
+      [...context.changeSet.files.values()].flatMap((file) =>
+        file.status === "renamed" &&
+        file.previousPath !== undefined &&
+        targetFiles.has(file.path)
+          ? [file.previousPath]
+          : [],
+      ),
+    );
+    let compared = baseline !== undefined;
+    for (const oldWorkspace of context.baselineInspection.workspaces) {
+      if (oldWorkspace.relativeRoot === projectRoot) continue;
+      const files = oldWorkspace.sourceFiles.filter(
+        (file) =>
+          oldPaths.has(file) &&
+          context.policyForFile("lint", file, "baseline").severity !== "off",
+      );
+      if (files.length === 0) continue;
+      const policy = resolveWorkspaceLintPolicy(baselineConfig, oldWorkspace);
+      if (
+        policy.engine !== "project" ||
+        policy.severity === "off" ||
+        !(await hasConfiguration(
+          context.snapshots.baselineDir,
+          oldWorkspace.relativeRoot,
+        ))
+      )
+        continue;
+      const oldPermit = await requireProjectEslintTrust(
+        checkoutRoot,
+        oldWorkspace.relativeRoot,
+      );
+      const oldFull = full && projectEslintSourceMessagesAllowed(oldPermit);
+      const old = await runProjectEslint({
+        ...input,
+        messages: oldFull ? "full" : "redacted",
+        allowSourceMessages: oldFull,
+        projectRoot: oldWorkspace.relativeRoot,
+        permit: oldPermit,
+        snapshotRoot: context.snapshots.baselineDir,
+        files,
+      });
+      baselineFiles.push(...files);
+      baselineObservations.push(
+        ...old.diagnostics.map((diagnostic) =>
+          convertProjectEslintDiagnostic(diagnostic, oldFull),
+        ),
+      );
+      compared = true;
+    }
     const targetObservations = target.diagnostics.map((diagnostic) =>
       convertProjectEslintDiagnostic(diagnostic, full),
     );
     const sources = await pairingSources({
       baselineDir: context.snapshots.baselineDir,
       targetDir: context.snapshots.targetDir,
-      baselineFiles: before,
+      baselineFiles,
       targetFiles: after,
       baselineObservations,
       targetObservations,
@@ -238,18 +297,32 @@ export async function collectProjectEslint(
     );
     return {
       checkId: "lint",
+      ...(!narrow && !context.changeSet.isEmpty
+        ? {
+            scopeReason:
+              context.policy.when === "always"
+                ? ("policy" as const)
+                : context.mergeComparison
+                  ? ("merge" as const)
+                  : ("projectConfig" as const),
+          }
+        : {}),
       target: context.target,
       ...paired,
       projectDelta: true,
       eslintAnalysis: {
         version: SUPPORTED_PROJECT_ESLINT_VERSION,
         excludedFiles:
-          (workspaceIn(context.targetInspection)?.sourceFiles.filter((file) =>
-            LINTABLE_SOURCE.test(file),
-          ).length ?? 0) - after.length,
+          workspaceIn(context.targetInspection)
+            ?.sourceFiles.filter((file) => LINTABLE_SOURCE.test(file))
+            .filter(
+              (file) =>
+                context.policyForFile("lint", file, "target").severity ===
+                "off",
+            ).length ?? 0,
         checkedFiles: target.checkedFiles.length,
         ignoredFiles: target.ignoredFiles.length,
-        baseline: baseline === undefined ? "new-coverage" : "compared",
+        baseline: compared ? "compared" : "new-coverage",
         messages: target.messages,
         ...(context.config.reporting.projectEslintMessages === "full" && !full
           ? { messageNotice: "permission-required" as const }

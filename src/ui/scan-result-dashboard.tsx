@@ -12,6 +12,7 @@ import {
   blockedFindingLines,
   coverageLine,
   skippedCheckSummaries,
+  broadScopeSummaries,
 } from "../reporting/check-coverage.js";
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
@@ -168,6 +169,15 @@ function ResultContent({
         {" · "}
         {coverageLine(report)}
       </Text>
+      {broadScopeSummaries(report.checks).map((line) => (
+        <Text
+          key={line}
+          wrap="wrap"
+          {...colorProp(color, ZEDBEE_THEME.secondary)}
+        >
+          {line}
+        </Text>
+      ))}
       {skipped.length === 0 ? null : (
         <Box flexDirection="column" marginTop={1}>
           <Text bold {...colorProp(color, ZEDBEE_THEME.secondary)}>

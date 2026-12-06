@@ -24,6 +24,16 @@ import {
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
 
+const resolvedDependencies = new WeakMap<
+  ts.Program,
+  ReadonlyMap<string, ReadonlySet<string>>
+>();
+export function programResolvedDependencies(
+  program: ts.Program,
+): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+  return resolvedDependencies.get(program);
+}
+
 export type CompilerProgramPurpose = "types" | "lint" | "standalone";
 
 export interface SnapshotProgramInput {
@@ -59,6 +69,13 @@ function repositoryPath(
   if (!isContainedPath(snapshotRoot, absolute)) return undefined;
   const result = normalizeRepositoryPath(relative(snapshotRoot, absolute));
   return result.length === 0 ? "." : result;
+}
+
+export function compilerNodeIdentity(
+  snapshotRoot: string,
+  path: string,
+): string {
+  return repositoryPath(snapshotRoot, path) ?? resolve(path);
 }
 
 function isBareSpecifier(specifier: string): boolean {
@@ -239,6 +256,7 @@ function createFreshSnapshotProgram(
     return prepared;
   };
 
+  const edges = new Map<string, Set<string>>();
   const createHost = (projectOptions: ts.CompilerOptions): ts.CompilerHost => {
     const configDirectory =
       typeof projectOptions.configFilePath === "string"
@@ -409,8 +427,17 @@ function createFreshSnapshotProgram(
             redirectedReference,
             mode,
           );
-          if (localResolution.resolvedModule !== undefined)
+          const remember = (resolvedFileName: string) => {
+            const from = compilerNodeIdentity(snapshotRoot, containingFile);
+            const to = compilerNodeIdentity(snapshotRoot, resolvedFileName);
+            const targets = edges.get(from) ?? new Set<string>();
+            targets.add(to);
+            edges.set(from, targets);
+          };
+          if (localResolution.resolvedModule !== undefined) {
+            remember(localResolution.resolvedModule.resolvedFileName);
             return localResolution;
+          }
           if (!isBareSpecifier(specifier)) return localResolution;
           const syntheticContaining = dependencyResolutionContainingFile(
             repositoryRoot,
@@ -435,6 +462,7 @@ function createFreshSnapshotProgram(
           ) {
             return { resolvedModule: undefined };
           }
+          remember(resolved.resolvedModule.resolvedFileName);
           return resolved;
         });
       },
@@ -496,6 +524,7 @@ function createFreshSnapshotProgram(
     }
   };
   addReferencedPrograms(program.getResolvedProjectReferences());
+  for (const item of programs) resolvedDependencies.set(item, edges);
   return {
     program,
     programs: Object.freeze(programs),

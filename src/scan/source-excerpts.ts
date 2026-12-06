@@ -151,6 +151,9 @@ function copyCheck(
     ...(check.eslintAnalysis === undefined
       ? {}
       : { eslintAnalysis: sanitizeEslintAnalysis(check.eslintAnalysis) }),
+    ...(check.scopeReason === undefined
+      ? {}
+      : { scopeReason: check.scopeReason }),
     checkId: check.checkId,
     ...(check.target === undefined ? {} : { target: check.target }),
     status: check.status,
