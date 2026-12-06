@@ -568,3 +568,43 @@ it("retains a reviewed primitive while withholding a redundant union literal", a
   );
   expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
 });
+
+it("only skips contextual reruns when every supported target is explicitly paired", async () => {
+  const { needsContextualDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  const item = {
+    check: "types",
+    rule: "typescript/TS2305",
+    identity: "one",
+    comparisonIdentity: "same",
+    severity: "error" as const,
+    message: "Module '[source]' has no exported member '[source]'.",
+  };
+  const set = {
+    checkId: "types",
+    target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+    baselineObservations: [item],
+    targetObservations: [item],
+  };
+  expect(needsContextualDiagnosticDetails(set)).toBe(false);
+  expect(needsContextualDiagnosticDetails(set, false)).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({
+      ...set,
+      targetObservations: [item, item],
+    }),
+  ).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({ ...set, baselineObservations: [] }),
+  ).toBe(true);
+  const { comparisonIdentity: _identity, ...unpaired } = item;
+  expect(
+    needsContextualDiagnosticDetails({
+      ...set,
+      targetObservations: [unpaired],
+    }),
+  ).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({ ...set, checkId: "reactCorrectness" }),
+  ).toBe(true);
+});

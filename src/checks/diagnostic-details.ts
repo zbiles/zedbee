@@ -581,8 +581,33 @@ function supportsContextualRule(rule: string): boolean {
 }
 export function needsContextualDiagnosticDetails(
   set: CheckObservationSet,
+  allowPaired = true,
 ): boolean {
-  return set.targetObservations.some(
-    (o) => supportsContextualRule(o.rule) && o.message.includes("[source]"),
-  );
+  const needsDetail = (o: Observation) =>
+    supportsContextualRule(o.rule) && o.message.includes("[source]");
+  if (!set.targetObservations.some(needsDetail)) return false;
+  if (!allowPaired || !["types", "lint"].includes(set.checkId)) return true;
+  const key = (o: Observation): string | undefined =>
+    o.comparisonIdentity === undefined
+      ? undefined
+      : JSON.stringify([o.check, o.rule, o.comparisonIdentity]);
+  const counts = (items: readonly Observation[]) => {
+    const result = new Map<string, number>();
+    for (const item of items) {
+      const identity = key(item);
+      if (identity !== undefined)
+        result.set(identity, (result.get(identity) ?? 0) + 1);
+    }
+    return result;
+  };
+  const baseline = counts(set.baselineObservations);
+  const target = counts(set.targetObservations);
+  return set.targetObservations.some((o) => {
+    if (!needsDetail(o)) return false;
+    const identity = key(o);
+    return (
+      identity === undefined ||
+      (target.get(identity) ?? 0) > (baseline.get(identity) ?? 0)
+    );
+  });
 }

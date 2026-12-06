@@ -254,7 +254,10 @@ export function createDispatchObservationCollector(
             hasDiagnosticDetailSession() &&
             runContext.config.reporting.diagnosticMessages === "contextual" &&
             cached !== undefined &&
-            needsContextualDiagnosticDetails(cached) &&
+            needsContextualDiagnosticDetails(
+              cached,
+              runContext.mergeComparison !== true,
+            ) &&
             [
               "types",
               "lint",
