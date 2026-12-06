@@ -80,6 +80,7 @@ export class CapturedDependencies {
    * specificity. `aliases` never changes after construction, so the order
    * is computed once instead of per `identify()` call. */
   private readonly aliasesByLength: readonly (readonly [string, string])[];
+  private readonly absenceMappings: readonly (readonly [string, string])[];
   private readonly allowed: Readonly<Record<string, string | undefined>>;
   private readonly rootsIdentity: string;
   private readonly entries = new Map<string, Entry>();
@@ -150,6 +151,10 @@ export class CapturedDependencies {
         canonical(path) ?? path,
       ]),
     );
+    this.absenceMappings = [
+      ...Object.entries(this.aliases),
+      ...Object.entries(this.roots),
+    ].sort((a, b) => b[1].length - a[1].length);
     this.allowed = snapshotOnly
       ? {
           baseline:
@@ -211,24 +216,27 @@ export class CapturedDependencies {
     let parent = dirname(absolute);
     for (let depth = 0; depth < 128; depth++) {
       try {
+        // Ordinary compiler misses often have several missing parent parts.
+        // Only the first existing entry can have a target to canonicalize.
+        if (lstatSync(parent, { throwIfNoEntry: false }) === undefined) {
+          const next = dirname(parent);
+          if (next === parent) return false;
+          parent = next;
+          continue;
+        }
         const real = realpathSync(parent);
         const metadata = statSync(real);
         if (!metadata.isDirectory() && !metadata.isFile()) return false;
-        const mappings = [
-          ...Object.entries(this.aliases),
-          ...Object.entries(this.roots),
-        ];
-        const mapping = mappings
-          .sort((a, b) => b[1].length - a[1].length)
-          .find(([, alias]) => contained(alias, parent));
+        const mapping = this.absenceMappings.find(([, alias]) =>
+          contained(alias, parent),
+        );
         if (
           mapping !== undefined &&
-          real ===
-            resolve(this.roots[mapping[0]]!, relative(mapping[1], parent))
+          real === resolve(this.roots[mapping[0]]!, relative(mapping[1], parent))
         )
           return true;
         if (
-          mappings.some(
+          this.absenceMappings.some(
             ([name, alias]) =>
               contained(parent, alias) &&
               resolve(real, relative(parent, alias)) === this.roots[name],
@@ -236,28 +244,10 @@ export class CapturedDependencies {
         )
           return true;
         return this.allowedRoot(real) !== undefined;
-      } catch (error) {
-        if (
-          !["ENOENT", "ENOTDIR"].includes(
-            (error as NodeJS.ErrnoException).code ?? "",
-          )
-        )
-          return false;
-        try {
-          lstatSync(parent);
-          return false;
-        } catch (missing) {
-          if (
-            !["ENOENT", "ENOTDIR"].includes(
-              (missing as NodeJS.ErrnoException).code ?? "",
-            )
-          )
-            return false;
-        }
+      } catch {
+        // Includes inaccessible or dangling links and changes during inspection.
+        return false;
       }
-      const next = dirname(parent);
-      if (next === parent) return false;
-      parent = next;
     }
     return false;
   }
