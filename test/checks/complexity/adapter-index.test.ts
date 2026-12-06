@@ -132,7 +132,7 @@ describe("complexity source indexing", () => {
 
   it("does not rescan line offsets as the number of metrics grows", async () => {
     const allMessages = messages();
-    expect(allMessages).toHaveLength(4);
+    expect(allMessages).toHaveLength(6);
     const verify = vi
       .spyOn(Linter.prototype, "verify")
       .mockReturnValue(allMessages.slice(0, 1));
@@ -183,7 +183,7 @@ describe("complexity source indexing", () => {
         rule: "cyclomatic-complexity",
         identity: syntaxIdentity("function:src/lines.ts:first"),
         severity: "error",
-        message: "Cyclomatic complexity metric.",
+        message: "Cyclomatic complexity metric. Largest branch at line 2 (+1).",
         entity: { kind: "function", name: sourceEntityName("first"), file },
         metric: { name: "cyclomatic-complexity", value: 2, limit: 5 },
         location: { file, startLine: 1, endLine: 3 },
@@ -193,7 +193,8 @@ describe("complexity source indexing", () => {
         rule: "readability-complexity",
         identity: syntaxIdentity("function:src/lines.ts:first"),
         severity: "error",
-        message: "Readability complexity metric.",
+        message:
+          "Readability complexity metric. Largest decision at line 2 (+1).",
         entity: { kind: "function", name: sourceEntityName("first"), file },
         metric: { name: "readability-complexity", value: 1, limit: 5 },
         location: { file, startLine: 1, endLine: 3 },
@@ -203,7 +204,7 @@ describe("complexity source indexing", () => {
         rule: "cyclomatic-complexity",
         identity: syntaxIdentity("function:src/lines.ts:last"),
         severity: "error",
-        message: "Cyclomatic complexity metric.",
+        message: "Cyclomatic complexity metric. Largest branch at line 6 (+1).",
         entity: { kind: "function", name: sourceEntityName("last"), file },
         metric: { name: "cyclomatic-complexity", value: 2, limit: 5 },
         location: { file, startLine: 5, endLine: 8 },
@@ -213,7 +214,8 @@ describe("complexity source indexing", () => {
         rule: "readability-complexity",
         identity: syntaxIdentity("function:src/lines.ts:last"),
         severity: "error",
-        message: "Readability complexity metric.",
+        message:
+          "Readability complexity metric. Largest decision at line 6 (+1).",
         entity: { kind: "function", name: sourceEntityName("last"), file },
         metric: { name: "readability-complexity", value: 1, limit: 5 },
         location: { file, startLine: 5, endLine: 8 },

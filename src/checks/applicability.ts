@@ -1,3 +1,5 @@
+import { isChangedSourceLintScope } from "./eslint/scope.js";
+import { projectLintScopeIsNarrow } from "./eslint/project/scope.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
@@ -107,9 +109,47 @@ async function selectCompilerWorkspaces(
   always: boolean,
   projectEngine: (workspace: WorkspaceInspection) => boolean,
 ) {
+  const endpoints = new Set(
+    [...context.changeSet.files.values()].flatMap(({ path, previousPath }) =>
+      previousPath ? [path, previousPath] : [path],
+    ),
+  );
+  const knownSources = new Set(
+    [
+      ...context.baselineInspection.workspaces,
+      ...context.targetInspection.workspaces,
+    ].flatMap(({ sourceFiles }) => sourceFiles),
+  );
+  const unknownSource = [...endpoints].some(
+    (path) => MANAGED_SOURCE_PATH.test(path) && !knownSources.has(path),
+  );
   return joinSnapshotReaders(
     workspaces.map(async (workspace) => {
       const supportsTypes = hasTypeScriptInputs(workspace);
+      const baselineFiles =
+        context.baselineInspection.workspaces.find(
+          ({ relativeRoot }) => relativeRoot === workspace.relativeRoot,
+        )?.sourceFiles ?? [];
+      const ownsEndpoint = [...workspace.sourceFiles, ...baselineFiles].some(
+        (path) => endpoints.has(path),
+      );
+      if (checkId === "lint" && !always && !ownsEndpoint && !unknownSource) {
+        const policy = resolveWorkspaceLintPolicy(
+          context.filePolicyConfig ?? context.config,
+          workspace,
+        );
+        const scoped = { ...context, policy, target: targetFor(workspace) };
+        const narrow = projectEngine(workspace)
+          ? await projectLintScopeIsNarrow(scoped)
+          : await isChangedSourceLintScope(scoped);
+        if (narrow)
+          return {
+            workspace,
+            relevant: false,
+            independent: false,
+            unchangedLint: true,
+          };
+      }
       const forced =
         always ||
         (checkId === "lint" &&
@@ -130,6 +170,7 @@ async function selectCompilerWorkspaces(
           hasInputs &&
           (forced || changedSource || relevance?.relevant === true),
         independent: relevance?.reason === "independent",
+        unchangedLint: false,
       };
     }),
   );
@@ -146,12 +187,14 @@ async function inspectManagedCheckTargets(
   );
   const always = context.config.checks[checkId].when === "always";
   let independentTargets: readonly CheckTarget[] | undefined;
+  let unchangedLintTargets: readonly CheckTarget[] | undefined;
   const applicable = (targets: readonly CheckTarget[]): CheckApplicability => ({
     applies: true,
     executionClass: executionClassFor(checkId),
     requiresBaseline: checkId !== "formatting",
     targets,
     ...(independentTargets === undefined ? {} : { independentTargets }),
+    ...(unchangedLintTargets === undefined ? {} : { unchangedLintTargets }),
   });
   if (checkId === "formatting") {
     const policyForFile = createFilePolicyResolver(
@@ -236,6 +279,9 @@ async function inspectManagedCheckTargets(
       always,
       projectEngine,
     );
+    unchangedLintTargets = selected
+      .filter(({ unchangedLint }) => unchangedLint)
+      .map(({ workspace }) => targetFor(workspace));
     independentTargets = selected
       .filter(({ independent }) => independent)
       .map(({ workspace }) => targetFor(workspace));
@@ -274,6 +320,7 @@ async function inspectManagedCheckTargets(
     : {
         applies: false,
         ...(independentTargets === undefined ? {} : { independentTargets }),
+        ...(unchangedLintTargets === undefined ? {} : { unchangedLintTargets }),
         reason:
           checkId === "types"
             ? "No supported changed TypeScript source files"

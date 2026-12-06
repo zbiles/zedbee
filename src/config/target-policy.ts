@@ -56,6 +56,28 @@ function workspaceCandidates(
       ];
 }
 
+const policyCandidateCache = new WeakMap<
+  RepositoryInspection,
+  Map<string, readonly string[]>
+>();
+
+function cachedPolicyCandidates(
+  target: CheckTarget,
+  inspection: RepositoryInspection,
+): readonly string[] {
+  let byTarget = policyCandidateCache.get(inspection);
+  if (byTarget === undefined) {
+    byTarget = new Map();
+    policyCandidateCache.set(inspection, byTarget);
+  }
+  const key = `${target.kind}\0${target.relativeRoot}`;
+  const cached = byTarget.get(key);
+  if (cached !== undefined) return cached;
+  const candidates = policyCandidates(target, inspection);
+  byTarget.set(key, candidates);
+  return candidates;
+}
+
 /**
  * Validates the effective formatting engine/settings combination after ordered
  * per-file override merging. Root-level and same-object conflicts are rejected
@@ -149,7 +171,7 @@ export function resolveTargetPolicy(
 ): ResolvedCheckPolicy {
   assertProjectEslintConfigurationOnce(config, inspection);
   let policy: ResolvedCheckPolicy = { ...config.checks[checkId] };
-  const candidates = policyCandidates(target, inspection);
+  const candidates = cachedPolicyCandidates(target, inspection);
 
   const matched: ResolvedCheckPolicyPatch[] = [];
   for (const override of config.overrides) {

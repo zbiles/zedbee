@@ -5,6 +5,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
 import { validateReportableSnapshotPath } from "../../src/git/snapshot-path.js";
 import { renderJson } from "../../src/renderers/json.js";
+import { serializeNetworkDisclosures } from "../../src/renderers/network-disclosure-fields.js";
 import { EMPTY_AGENT_GUIDANCE } from "../../src/reporting/agent-guidance.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
 
@@ -522,4 +523,53 @@ it("preserves validated formatting coverage in machine reports", () => {
       formattingCoverage: { ...coverage, ignoredFiles: -1 },
     }),
   ).toThrow();
+});
+
+it("sorts network disclosures by checkId then target", () => {
+  const report = createReport({
+    networkDisclosures: [
+      {
+        checkId: "zed:connect",
+        target: "https://b.example/api",
+        services: ["zed-connect"],
+        metadata: ["zed:connect"],
+      },
+      {
+        checkId: "network-disclosure",
+        target: "https://b.example/api",
+        services: ["example"],
+        metadata: ["network-disclosure"],
+      },
+      {
+        checkId: "network-disclosure",
+        target: "https://a.example/api",
+        services: ["example"],
+        metadata: ["network-disclosure"],
+      },
+      {
+        checkId: "zed:connect",
+        target: "https://a.example/api",
+        services: ["zed-connect"],
+        metadata: ["zed:connect"],
+      },
+    ],
+  });
+  expect(serializeNetworkDisclosures(report.networkDisclosures)).toEqual([
+    expect.objectContaining({
+      checkId: "network-disclosure",
+      target: "https://a.example/api",
+    }),
+    expect.objectContaining({
+      checkId: "network-disclosure",
+      target: "https://b.example/api",
+    }),
+    expect.objectContaining({
+      checkId: "zed:connect",
+      target: "https://a.example/api",
+    }),
+    expect.objectContaining({
+      checkId: "zed:connect",
+      target: "https://b.example/api",
+    }),
+  ]);
 });

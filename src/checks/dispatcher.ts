@@ -5,10 +5,7 @@ import {
 } from "./typescript/compiler-scope-graph.js";
 import { recordPerformance } from "../diagnostics/scan-performance.js";
 import pLimit from "p-limit";
-import {
-  type CheckId,
-  type ResolvedCheckPolicy,
-} from "../config/schema.js";
+import { type CheckId, type ResolvedCheckPolicy } from "../config/schema.js";
 import { isCheckId } from "../core/check-ids.js";
 import type {
   CheckAdapter,
@@ -275,8 +272,31 @@ export async function prepareCheckDispatch(
       );
     }
 
+    for (const target of applicability.unchangedLintTargets ?? []) {
+      scheduled.push(
+        Promise.resolve(
+          executionResult(
+            {
+              checkId: adapter.id,
+              target: target.id,
+              status: "skipped",
+              durationMs: 0,
+              findings: [],
+              skipReason:
+                "No changed source files require lint in this workspace",
+            },
+            inspectExecutionPolicy,
+          ),
+        ),
+      );
+    }
+
     if (!applicability.applies) {
-      if (applicability.independentTargets?.length || uncoveredPaths.length > 0)
+      if (
+        applicability.independentTargets?.length ||
+        applicability.unchangedLintTargets?.length ||
+        uncoveredPaths.length > 0
+      )
         continue;
       scheduled.push(
         Promise.resolve(

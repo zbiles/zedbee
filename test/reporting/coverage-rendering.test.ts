@@ -13,9 +13,9 @@ it("explains skips in the default text display", () => {
       },
     ],
   });
-  expect(
-    renderText(report, { width: 120, color: false }),
-  ).toContain("No supported changed TypeScript source files — TypeScript");
+  expect(renderText(report, { width: 120, color: false })).toContain(
+    "No supported changed TypeScript source files — TypeScript",
+  );
 });
 it.each([40, 80, 120])(
   "adapts saved generated guidance in automatic text at %i columns",
@@ -50,3 +50,23 @@ it.each([40, 80, 120])(
     expect(output).toMatch(/action\.\n\nCOMPLETE REPORT/);
   },
 );
+
+it("prints one complete report path on its own logical line at narrow widths", () => {
+  const path =
+    "/tmp/temporary reports/" + "directory/".repeat(8) + "complete.json";
+  const output = renderText(createReport(), {
+    width: 40,
+    color: false,
+    presentation: {
+      automatic: true,
+      reportStatus: "available",
+      reportPath: path,
+      findings: [],
+      totalFindingCount: 0,
+      abbreviated: false,
+      warnings: [],
+    },
+  });
+  const encoded = path;
+  expect(output.split("\n").filter((line) => line === encoded)).toHaveLength(1);
+});

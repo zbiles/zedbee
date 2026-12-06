@@ -3,12 +3,14 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { commandInvocation } from "./command-invocation.mjs";
+import { refreshPackManifests } from "./release-pack-manifests.mjs";
 
 // This is an explicit dependency-update step, never part of build or package
 // checks. Review the resulting exact file inventory before accepting it.
 const root = process.cwd();
 const temporaryRoot = mkdtempSync(join(tmpdir(), "zedbee-bundled-inventory-"));
 try {
+  refreshPackManifests(root);
   const invocation = commandInvocation("npm", [
     "pack",
     root,

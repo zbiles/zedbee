@@ -53,6 +53,7 @@ describe("relevant TypeScript project inputs", () => {
         {
           checkId: "types",
           status: "completed",
+          scopeReason: "inputs",
           findings: [
             { rule: "typescript/TS7006", location: { file: "main.ts" } },
           ],

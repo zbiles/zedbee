@@ -1,7 +1,8 @@
-import { readFile, realpath, stat } from "node:fs/promises";
+import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
-import { isContainedPath } from "../inspection/read-json.js";
+import { isRecord } from "../core/is-record.js";
+import { isContainedPath, readBoundedBytes } from "../inspection/read-json.js";
 import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
 import { discoverWorkspaces } from "../inspection/workspaces.js";
 
@@ -23,42 +24,75 @@ export class HookInstallationError extends Error {
   }
 }
 
+const MAX_MANIFEST_BYTES = 1024 * 1024;
+
+type InstalledCommand = {
+  command: string;
+  packageRoot: string;
+  cliPath: string;
+};
+
+/** The bound applies to the bytes read, not only to an earlier stat. */
+async function readInstalledManifest(manifestPath: string): Promise<unknown> {
+  const handle = await open(manifestPath, "r");
+  try {
+    const metadata = await handle.stat();
+    if (!metadata.isFile() || metadata.size > MAX_MANIFEST_BYTES)
+      throw new RangeError("Unsupported Zedbee package manifest");
+    const bytes = await readBoundedBytes(
+      handle,
+      manifestPath,
+      MAX_MANIFEST_BYTES,
+    );
+    return JSON.parse(bytes.toString("utf8"));
+  } finally {
+    await handle.close();
+  }
+}
+
+function manifestBin(manifest: unknown): string | undefined {
+  if (!isRecord(manifest) || manifest.name !== "zedbee") return undefined;
+  const bin = isRecord(manifest.bin) ? manifest.bin.zedbee : manifest.bin;
+  return typeof bin === "string" ? bin : undefined;
+}
+
+async function installationAt(
+  repositoryRoot: string,
+  packageRoot: string,
+  hookName: ScanHookName,
+): Promise<InstalledCommand | undefined> {
+  const bin = manifestBin(
+    await readInstalledManifest(join(packageRoot, "package.json")),
+  );
+  if (bin === undefined) return undefined;
+  const path = resolve(packageRoot, bin);
+  if (!isContainedPath(packageRoot, path) || !(await stat(path)).isFile())
+    return undefined;
+  if (!isContainedPath(await realpath(packageRoot), await realpath(path)))
+    return undefined;
+  const repositoryPath = `./${relative(repositoryRoot, path).split(sep).join("/")}`;
+  if (/[\r\n\0]/u.test(repositoryPath)) return undefined;
+  return {
+    command: installedHookCommand(repositoryPath, hookName),
+    packageRoot,
+    cliPath: repositoryPath,
+  };
+}
+
 /** Read installed package metadata only; never execute packages during setup. */
 async function installedCommand(
   repositoryRoot: string,
   projectRoot: string,
   hookName: ScanHookName = "pre-commit",
-): Promise<
-  { command: string; packageRoot: string; cliPath: string } | undefined
-> {
+): Promise<InstalledCommand | undefined> {
   let directory = resolve(repositoryRoot, projectRoot);
   while (isContainedPath(repositoryRoot, directory)) {
-    const packageRoot = join(directory, "node_modules", "zedbee");
     try {
-      const manifestPath = join(packageRoot, "package.json");
-      const metadata = await stat(manifestPath);
-      if (!metadata.isFile() || metadata.size > 1024 * 1024) return undefined;
-      const manifest = JSON.parse(await readFile(manifestPath, "utf8")) as {
-        name?: unknown;
-        bin?: string | { zedbee?: unknown };
-      };
-      const bin =
-        typeof manifest.bin === "string" ? manifest.bin : manifest.bin?.zedbee;
-      if (manifest.name !== "zedbee" || typeof bin !== "string")
-        return undefined;
-      const path = resolve(packageRoot, bin);
-      if (!isContainedPath(packageRoot, path) || !(await stat(path)).isFile())
-        return undefined;
-      const canonicalPackage = await realpath(packageRoot);
-      if (!isContainedPath(canonicalPackage, await realpath(path)))
-        return undefined;
-      const repositoryPath = `./${relative(repositoryRoot, path).split(sep).join("/")}`;
-      if (/[\r\n\0]/u.test(repositoryPath)) return undefined;
-      return {
-        command: installedHookCommand(repositoryPath, hookName),
-        packageRoot,
-        cliPath: repositoryPath,
-      };
+      return await installationAt(
+        repositoryRoot,
+        join(directory, "node_modules", "zedbee"),
+        hookName,
+      );
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") return undefined;
     }

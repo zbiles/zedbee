@@ -35,6 +35,7 @@ import {
   createIncompleteReport,
   withCleanupFailure,
   withUnreportableCleanupFailure,
+  scanReportContextTail,
   type ScanReportContext,
 } from "./incomplete-report.js";
 import type {
@@ -288,16 +289,7 @@ async function runScanWithDetails(
         exitCode: decision?.exitCode ?? 0,
         repositoryRoot: options.repositoryRoot,
         ...state.source,
-        changedFileCount: state.changedFileCount,
-        ...(state.changeSummary === undefined
-          ? {}
-          : { changeSummary: state.changeSummary }),
-        startedAt,
-        durationMs: context.durationMs,
-        configuredPathExclusions: context.configuredPathExclusions,
-        appliedPathExclusions: context.appliedPathExclusions,
-        networkDisclosures,
-        presentationPolicy,
+        ...scanReportContextTail(context),
         summary: summarizeChecks(checks),
         checks,
       };

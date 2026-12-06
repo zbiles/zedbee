@@ -1,3 +1,4 @@
+import { sanitizeScopeReason } from "../checks/scope-reason.js";
 import { sanitizeComparisonContext } from "../checks/comparison-context.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -81,6 +82,7 @@ export interface ObservationCacheStoreOptions {
 }
 
 interface CachePayload {
+  readonly scopeReason?: import("../checks/scope-reason.js").ScopeReason;
   readonly comparisonContext?: import("../checks/comparison-context.js").ComparisonContext;
   readonly checkId: string;
   readonly target: CheckTarget;
@@ -132,6 +134,9 @@ export function sanitizeCacheableObservationSet(
     throw new TypeError();
   }
   return Object.freeze({
+    ...(input.scopeReason === undefined
+      ? {}
+      : { scopeReason: sanitizeScopeReason(input.scopeReason) }),
     checkId: input.checkId,
     target: sanitizeCheckTarget(input.target as CheckTarget),
     baselineObservations: Object.freeze(baselineObservations),

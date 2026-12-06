@@ -390,3 +390,224 @@ it("keeps a 4096-character cut valid when it lands on a space", async () => {
     expect(() => retainDiagnosticDetails(set)).not.toThrow();
   });
 });
+
+it.each([
+  [
+    "reactCorrectness",
+    "react/prop-types",
+    "A component prop is missing validation.",
+  ],
+  [
+    "reactCorrectness",
+    "react-hooks/set-state-in-effect",
+    "Calling setState synchronously within an effect can trigger cascading renders.",
+  ],
+  [
+    "reactAccessibility",
+    "jsx-a11y/no-autofocus",
+    "The autoFocus prop should not be used, as it can reduce usability and accessibility for users.",
+  ],
+  [
+    "lint",
+    "@typescript-eslint/no-redundant-type-constituents",
+    "A type constituent is redundant in a union or intersection.",
+  ],
+])("explains withheld %s %s diagnostics", async (check, rule, message) => {
+  const { recordDiagnosticDetail } =
+    await import("../../src/checks/diagnostic-details.js");
+  const root = "/tmp/diagnostic-test";
+  const observation = {
+    check,
+    rule,
+    identity: rule,
+    severity: "error" as const,
+    message: "Problem with [source].",
+    location: { file: "value.ts", startLine: 1 },
+  };
+  const set = await captureDiagnosticDetails(
+    {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as any,
+    async () => {
+      recordDiagnosticDetail(
+        observation,
+        "Unreviewed analyzer output",
+        root,
+        "export {};",
+      );
+      return {
+        checkId: check,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      };
+    },
+  );
+  expect(set.diagnosticDetails?.[0]?.message).toBe(message);
+  expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
+});
+
+it("retains a useful source-free fallback when an unsupported diagnostic is reused", async () => {
+  const { retainDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  const { fingerprintObservation } =
+    await import("../../src/attribution/fingerprint.js");
+  const observation = {
+    check: "reactCorrectness",
+    rule: "react-hooks/set-state-in-effect",
+    identity: "effect",
+    severity: "error" as const,
+    message: "The analyzer reported a diagnostic.",
+  };
+  const finding = {
+    ...observation,
+    id: fingerprintObservation(observation),
+    attribution: { kind: "none", staged: false, evidence: [] },
+  } as any;
+  await withDiagnosticDetailSession(async () => {
+    retainDiagnosticDetails({
+      checkId: observation.check,
+      target: { id: ".", kind: "workspace", relativeRoot: "." },
+      baselineObservations: [],
+      targetObservations: [observation],
+    });
+    const report = {
+      checks: [{ findings: [finding] }],
+      summary: { findings: [finding] },
+    } as any;
+    expect(
+      applyDiagnosticDetails(report, "contextual").summary.findings[0].message,
+    ).toBe(
+      "Calling setState synchronously within an effect can trigger cascading renders.",
+    );
+  });
+});
+
+it.each([
+  ["displayName", "export const displayName = 1;", false],
+  [
+    "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z",
+    'const AWS_SECRET_ACCESS_KEY = "aB3dE6gH9jK2mN5pQ8sT1vW4yZ7cF0iL3oR6uX9z";',
+    true,
+  ],
+])(
+  "reviews prop validation names without exposing secrets",
+  async (name, source, redacted) => {
+    const { recordDiagnosticDetail } =
+      await import("../../src/checks/diagnostic-details.js");
+    const root = "/tmp/diagnostic-test";
+    const observation = {
+      check: "reactCorrectness",
+      rule: "react/prop-types",
+      identity: "props",
+      severity: "error" as const,
+      message: "'[source]' is missing in props validation",
+      location: { file: "value.jsx", startLine: 1 },
+    };
+    const set = await captureDiagnosticDetails(
+      {
+        snapshots: { targetDir: root },
+        signal: new AbortController().signal,
+      } as any,
+      async () => {
+        recordDiagnosticDetail(
+          observation,
+          `'${name}' is missing in props validation`,
+          root,
+          source,
+        );
+        return {
+          checkId: observation.check,
+          target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+          baselineObservations: [],
+          targetObservations: [observation],
+        };
+      },
+    );
+    const detail = set.diagnosticDetails?.[0];
+    expect(detail?.message.includes(name)).toBe(!redacted);
+    expect(detail?.redaction?.redacted === true).toBe(redacted);
+  },
+);
+
+it("retains a reviewed primitive while withholding a redundant union literal", async () => {
+  const { recordDiagnosticDetail } =
+    await import("../../src/checks/diagnostic-details.js");
+  const root = "/tmp/diagnostic-test";
+  const observation = {
+    check: "lint",
+    rule: "@typescript-eslint/no-redundant-type-constituents",
+    identity: "union",
+    severity: "error" as const,
+    message: "[source] is overridden by [source] in this union type.",
+    location: { file: "value.ts", startLine: 1 },
+  };
+  const set = await captureDiagnosticDetails(
+    {
+      snapshots: { targetDir: root },
+      signal: new AbortController().signal,
+    } as any,
+    async () => {
+      recordDiagnosticDetail(
+        observation,
+        '"sensitive" is overridden by string in this union type.',
+        root,
+        'type T = "sensitive" | string;',
+      );
+      return {
+        checkId: observation.check,
+        target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+        baselineObservations: [],
+        targetObservations: [observation],
+      };
+    },
+  );
+  expect(set.diagnosticDetails?.[0]?.message).toBe(
+    "A union constituent is overridden by string.",
+  );
+  expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
+  const { needsContextualDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  expect(needsContextualDiagnosticDetails(set)).toBe(true);
+});
+
+it("only skips contextual reruns when every supported target is explicitly paired", async () => {
+  const { needsContextualDiagnosticDetails } =
+    await import("../../src/checks/diagnostic-details.js");
+  const item = {
+    check: "types",
+    rule: "typescript/TS2305",
+    identity: "one",
+    comparisonIdentity: "same",
+    severity: "error" as const,
+    message: "Module '[source]' has no exported member '[source]'.",
+  };
+  const set = {
+    checkId: "types",
+    target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+    baselineObservations: [item],
+    targetObservations: [item],
+  };
+  expect(needsContextualDiagnosticDetails(set)).toBe(false);
+  expect(needsContextualDiagnosticDetails(set, false)).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({
+      ...set,
+      targetObservations: [item, item],
+    }),
+  ).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({ ...set, baselineObservations: [] }),
+  ).toBe(true);
+  const { comparisonIdentity: _identity, ...unpaired } = item;
+  expect(
+    needsContextualDiagnosticDetails({
+      ...set,
+      targetObservations: [unpaired],
+    }),
+  ).toBe(true);
+  expect(
+    needsContextualDiagnosticDetails({ ...set, checkId: "reactCorrectness" }),
+  ).toBe(true);
+});

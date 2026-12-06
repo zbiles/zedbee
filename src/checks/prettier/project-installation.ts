@@ -6,11 +6,16 @@ import {
 } from "./project-version.js";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
-import { lstat, open, readFile, realpath } from "node:fs/promises";
+import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import semver from "semver";
-import { isContainedPath } from "../../inspection/read-json.js";
+import {
+  ContainedFileSizeError,
+  isContainedPath,
+  openWithoutFollowing,
+  readBoundedBytes,
+} from "../../inspection/read-json.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type {
   ProjectPrettierFailure,
@@ -18,14 +23,25 @@ import type {
 } from "./project-types.js";
 const MAX_ENTRY_BYTES = 8 * 1024 * 1024;
 const MAX_MANIFEST_BYTES = 1024 * 1024;
-const IDENTITY_CHUNK_BYTES = 64 * 1024;
+
+async function readBoundedFile(
+  path: string,
+  maxBytes: number,
+): Promise<Buffer> {
+  const handle = await openWithoutFollowing(path);
+  try {
+    return await readBoundedBytes(handle, path, maxBytes);
+  } finally {
+    await handle.close();
+  }
+}
 
 async function readBounded(path: string, maxBytes: number): Promise<string> {
   const metadata = await lstat(path);
-  if (!metadata.isFile() || metadata.size > BigInt(maxBytes)) {
+  if (!metadata.isFile()) {
     throw new Error("unbounded read");
   }
-  return readFile(path, "utf8");
+  return (await readBoundedFile(path, maxBytes)).toString("utf8");
 }
 
 function reportedProjectRoot(projectRoot: string): string {
@@ -107,6 +123,96 @@ async function resolveEntryUrl(packageRoot: string): Promise<string> {
   return pathToFileURL(join(packageRoot, "index.mjs")).href;
 }
 
+interface InstalledManifest {
+  bytes: Buffer;
+  canonicalPath: string;
+  version: string;
+}
+
+/**
+ * Reads `node_modules/prettier/package.json` at one hoist level. Returns
+ * `undefined` when the manifest is missing, not a regular file, too large,
+ * unreadable, or has no string version — every one of those means "keep
+ * walking up", not a failure, matching the previous chain behaviour.
+ */
+async function installedManifestAt(
+  directory: string,
+): Promise<InstalledManifest | undefined> {
+  const manifestPath = join(
+    directory,
+    "node_modules",
+    "prettier",
+    "package.json",
+  );
+  let canonicalManifest: string;
+  try {
+    canonicalManifest = await realpath(manifestPath);
+  } catch {
+    return undefined;
+  }
+  const metadata = await lstat(canonicalManifest);
+  if (!metadata.isFile() || metadata.size > BigInt(MAX_MANIFEST_BYTES)) {
+    return undefined;
+  }
+  let bytes: Buffer;
+  try {
+    bytes = await readBoundedFile(manifestPath, MAX_MANIFEST_BYTES);
+  } catch {
+    return undefined;
+  }
+  const manifest = JSON.parse(bytes.toString("utf8")) as {
+    version?: unknown;
+  };
+  if (typeof manifest.version !== "string") return undefined;
+  return { bytes, canonicalPath: canonicalManifest, version: manifest.version };
+}
+
+async function entryDigest(entryPath: string): Promise<string> {
+  const handle = await openWithoutFollowing(entryPath);
+  try {
+    const hash = createHash("sha256");
+    let read = 0;
+    while (true) {
+      const bytes = await readBoundedBytes(handle, entryPath, MAX_ENTRY_BYTES);
+      if (bytes.byteLength === 0) break;
+      if (read + bytes.byteLength > MAX_ENTRY_BYTES) {
+        throw new ContainedFileSizeError(entryPath, MAX_ENTRY_BYTES);
+      }
+      hash.update(bytes);
+      read += bytes.byteLength;
+    }
+    return hash.digest("hex");
+  } finally {
+    await handle.close();
+  }
+}
+
+function installationFrom(input: {
+  projectRoot: string;
+  packageRoot: string;
+  entryUrl: string;
+  version: string;
+  declaredRange: string;
+  entryHash: string;
+  manifestBytes: Buffer;
+}): ProjectPrettierInstallation {
+  const identity = createHash("sha256")
+    .update(input.entryHash, "utf8")
+    .update("\0")
+    .update(input.manifestBytes)
+    .update("\0")
+    .update(input.packageRoot, "utf8")
+    .digest("hex");
+  return Object.freeze({
+    projectRoot: reportedProjectRoot(input.projectRoot),
+    packageRoot: input.packageRoot,
+    entryUrl: input.entryUrl,
+    version: input.version,
+    declaredRange: input.declaredRange,
+    identity,
+  });
+}
+
 export async function resolveProjectPrettierInstallation(
   repositoryRoot: string,
   projectRoot: string,
@@ -120,101 +226,54 @@ export async function resolveProjectPrettierInstallation(
   const projectDirectory = resolve(repositoryRoot, projectRoot);
   let current = await realpath(projectDirectory).catch(() => projectDirectory);
   while (true) {
-    const manifestPath = join(
-      current,
-      "node_modules",
-      "prettier",
-      "package.json",
-    );
+    let installed: InstalledManifest | undefined;
     try {
-      const canonicalManifest = await realpath(manifestPath);
-      const manifestMetadata = await lstat(canonicalManifest);
-      if (
-        !manifestMetadata.isFile() ||
-        manifestMetadata.size > BigInt(MAX_MANIFEST_BYTES)
-      ) {
-        throw installationFailure(
-          "PROJECT_PRETTIER_INSTALL_MISSING",
-          "The installed Prettier manifest is unreadable or too large.",
-          projectRoot,
-        );
-      }
-      const bytes = await readFile(canonicalManifest);
-      const manifest = JSON.parse(bytes.toString("utf8")) as {
-        version?: unknown;
-      };
-      if (typeof manifest.version !== "string") break;
-      const packageRoot = dirname(canonicalManifest);
-      const entryUrl = await resolveEntryUrl(packageRoot);
-      const normalizedVersion = semver.valid(manifest.version);
-      if (
-        normalizedVersion === null ||
-        !isProjectPrettierVersionAccepted(normalizedVersion, declaration.range)
-      ) {
-        throw installationFailure(
-          "PROJECT_PRETTIER_VERSION_UNSUPPORTED",
-          `The installed Prettier ${manifest.version} does not satisfy the supported range ${SUPPORTED_PROJECT_PRETTIER_RANGE} or the project's declared ${declaration.range}.`,
-          projectRoot,
-        );
-      }
-      // Identity covers the executable entry bytes, the manifest bytes, and
-      // the validated realpath, so an in-place engine swap is detectable. The
-      // entry is stat-checked before reading: a too-large or unreadable entry
-      // is an explicit failure, never a partial or empty-byte identity.
-      const entryPath = fileURLToPath(entryUrl);
-      const entryMetadata = await lstat(entryPath);
-      if (
-        !entryMetadata.isFile() ||
-        entryMetadata.size > BigInt(MAX_ENTRY_BYTES)
-      ) {
-        throw installationFailure(
-          "PROJECT_PRETTIER_INSTALL_MISSING",
-          "The installed Prettier entry is unreadable or too large to validate.",
-          projectRoot,
-        );
-      }
-      const entryHash = createHash("sha256");
-      {
-        const handle = await open(entryPath, "r");
-        try {
-          const chunk = Buffer.alloc(IDENTITY_CHUNK_BYTES);
-          while (true) {
-            const { bytesRead } = await handle.read(
-              chunk,
-              0,
-              chunk.length,
-              null,
-            );
-            if (bytesRead === 0) break;
-            entryHash.update(chunk.subarray(0, bytesRead));
-          }
-        } finally {
-          await handle.close().catch(() => undefined);
-        }
-      }
-      const identity = createHash("sha256")
-        .update(entryHash.digest())
-        .update("\0")
-        .update(bytes)
-        .update("\0")
-        .update(packageRoot, "utf8")
-        .digest("hex");
-      return Object.freeze({
-        projectRoot: reportedProjectRoot(projectRoot),
-        packageRoot,
-        entryUrl,
-        version: normalizedVersion,
-        declaredRange: declaration.range,
-        identity,
-      });
-    } catch (error) {
-      if (error instanceof ProjectPrettierFailureError) throw error;
-      /* Try the next hoisted level. */
+      installed = await installedManifestAt(current);
+    } catch {
+      installed = undefined;
     }
-    if (current === checkoutRoot) break;
-    const parent = dirname(current);
-    if (parent === current) break;
-    current = parent;
+    if (installed === undefined) {
+      if (current === checkoutRoot) break;
+      const parent = dirname(current);
+      if (parent === current) break;
+      current = parent;
+      continue;
+    }
+    const packageRoot = dirname(installed.canonicalPath);
+    const entryUrl = await resolveEntryUrl(packageRoot);
+    const normalizedVersion = semver.valid(installed.version);
+    if (
+      normalizedVersion === null ||
+      !isProjectPrettierVersionAccepted(normalizedVersion, declaration.range)
+    ) {
+      throw installationFailure(
+        "PROJECT_PRETTIER_VERSION_UNSUPPORTED",
+        `The installed Prettier ${installed.version} does not satisfy the supported range ${SUPPORTED_PROJECT_PRETTIER_RANGE} or the project's declared ${declaration.range}.`,
+        projectRoot,
+      );
+    }
+    const entryPath = fileURLToPath(entryUrl);
+    const entryMetadata = await lstat(entryPath);
+    if (
+      !entryMetadata.isFile() ||
+      entryMetadata.size > BigInt(MAX_ENTRY_BYTES)
+    ) {
+      throw installationFailure(
+        "PROJECT_PRETTIER_INSTALL_MISSING",
+        "The installed Prettier entry is unreadable or too large to validate.",
+        projectRoot,
+      );
+    }
+    const entryHash = await entryDigest(entryPath);
+    return installationFrom({
+      projectRoot,
+      packageRoot,
+      entryUrl,
+      version: normalizedVersion,
+      declaredRange: declaration.range,
+      entryHash,
+      manifestBytes: installed.bytes,
+    });
   }
   throw installationFailure(
     "PROJECT_PRETTIER_INSTALL_MISSING",

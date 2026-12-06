@@ -172,6 +172,7 @@ export interface EslintAnalysis {
 }
 
 export interface CheckResult {
+  scopeReason?: import("../checks/scope-reason.js").ScopeReason;
   comparisonContext?: import("../checks/comparison-context.js").ComparisonContext;
   eslintAnalysis?: EslintAnalysis;
   checkId: string;

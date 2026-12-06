@@ -1,8 +1,5 @@
 import { reportForComparisonRepairs } from "../reporting/comparison-repair.js";
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
-import { sanitizeComparisonContext } from "../checks/comparison-context.js";
-import { sanitizeEslintAnalysis } from "../checks/sanitize-result.js";
-import { sanitizeFormattingCoverage } from "../checks/sanitize-result.js";
 import { compareFindings } from "../core/summarize.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import type { ScanReport } from "../scan/report.js";
@@ -13,6 +10,7 @@ import { fixCommandArguments } from "../reporting/fix-command.js";
 import { hookUpdateNotice } from "../reporting/hook-update-notice.js";
 import { checkErrorDetailFields } from "./check-error-fields.js";
 import { sourceIdentityFields } from "./source-identity-fields.js";
+import { serializeNetworkDisclosures } from "./network-disclosure-fields.js";
 
 function serializeFinding(
   finding: Finding,
@@ -90,14 +88,15 @@ function serializeCheck(
   return {
     ...(check.eslintAnalysis === undefined
       ? {}
-      : { eslintAnalysis: sanitizeEslintAnalysis(check.eslintAnalysis) }),
+      : { eslintAnalysis: check.eslintAnalysis }),
     ...(check.comparisonContext === undefined
       ? {}
-      : {
-          comparisonContext: sanitizeComparisonContext(check.comparisonContext),
-        }),
+      : { comparisonContext: check.comparisonContext }),
     checkId: check.checkId,
     ...(check.target === undefined ? {} : { target: check.target }),
+    ...(check.scopeReason === undefined
+      ? {}
+      : { scopeReason: check.scopeReason }),
     status: check.status,
     durationMs: check.durationMs,
     findings: [...check.findings]
@@ -112,11 +111,7 @@ function serializeCheck(
       : { incompleteDisposition: check.incompleteDisposition }),
     ...(check.formattingCoverage === undefined
       ? {}
-      : {
-          formattingCoverage: sanitizeFormattingCoverage(
-            check.formattingCoverage,
-          ),
-        }),
+      : { formattingCoverage: check.formattingCoverage }),
     ...(check.formattingProvenance === undefined ||
     check.formattingProvenance.length === 0
       ? {}
@@ -162,12 +157,7 @@ export function renderJson(
     ...(report.appliedPathExclusions.length === 0
       ? {}
       : { appliedPathExclusions: report.appliedPathExclusions }),
-    networkDisclosures: report.networkDisclosures.map((disclosure) => ({
-      checkId: disclosure.checkId,
-      target: disclosure.target,
-      services: [...disclosure.services],
-      metadata: [...disclosure.metadata],
-    })),
+    networkDisclosures: serializeNetworkDisclosures(report.networkDisclosures),
     summary: {
       passed: report.summary.passed,
       warnings: report.summary.warnings,

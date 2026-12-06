@@ -57,6 +57,169 @@ function userNamespace(identity: TemporaryReportUserIdentity): string {
     .slice(0, 32)}`;
 }
 
+interface MaintenanceRun {
+  readonly repositoryDirectory: string;
+  readonly nowMs: number;
+  readonly warnings: ReportMaintenanceWarning[];
+  readonly diagnostics: ReportMaintenanceDiagnostics | undefined;
+}
+
+function initialDiagnostics(
+  request: TemporaryReportRequest,
+): ReportMaintenanceDiagnostics | undefined {
+  if (
+    request.diagnostics !== true ||
+    !Number.isSafeInteger(request.maxAgeMs) ||
+    request.maxAgeMs < 0
+  ) {
+    return undefined;
+  }
+  return {
+    schemaVersion: 1,
+    protocolVersion: 2,
+    effectiveMaxAgeMs: request.maxAgeMs,
+    removedExpired: 0,
+    alreadyMissing: 0,
+    state: "unavailable",
+    write: request.json === undefined ? "not-requested" : "failed",
+  };
+}
+
+function validatedNow(
+  request: TemporaryReportRequest,
+  now: () => number,
+): number {
+  if (!Number.isSafeInteger(request.maxAgeMs) || request.maxAgeMs < 0) {
+    throw new TypeError("Invalid temporary-report maximum age");
+  }
+  const nowMs = now();
+  if (!Number.isSafeInteger(nowMs) || nowMs < 0) {
+    throw new TypeError("Invalid temporary-report clock");
+  }
+  return nowMs;
+}
+
+async function repositoryReportDirectory(
+  temporaryRoot: string,
+  repositoryRoot: string,
+  userIdentity: TemporaryReportUserIdentity | undefined,
+  platform: NodeJS.Platform,
+): Promise<string> {
+  const [canonicalTemporaryRoot, canonicalRepositoryRoot] = await Promise.all([
+    realpath(temporaryRoot),
+    realpath(repositoryRoot),
+  ]);
+  const reportsRoot = await ensureManagedDirectory(
+    canonicalTemporaryRoot,
+    userNamespace(userIdentity ?? userInfo()),
+    platform,
+  );
+  // Isolate the kernel-lock protocol from older CLI writers that only use wx.
+  const repositoryHash = createHash("sha256")
+    .update("zedbee-temporary-reports:kernel-lock-v2\0", "utf8")
+    .update(canonicalRepositoryRoot, "utf8")
+    .digest("hex")
+    .slice(0, 32);
+  return ensureManagedDirectory(reportsRoot, repositoryHash, platform);
+}
+
+function reportWriteFailure(error: unknown): ReportMaintenanceWarning {
+  return warning(
+    "TEMP_REPORT_WRITE_FAILED",
+    `The temporary report could not be written (${errorCode(error)}).`,
+  );
+}
+
+async function writeRequestedReport(
+  run: MaintenanceRun,
+  json: string,
+  reportKind: "scan-report" | "fix-plan",
+  reports: ReportLifecycleState["reports"][number][],
+): Promise<string | undefined> {
+  const { repositoryDirectory, nowMs, warnings, diagnostics } = run;
+  const capacityProbe: ReportLifecycleState = {
+    schemaVersion: 2,
+    reports: [
+      ...reports,
+      {
+        fileName: `zedbee-${reportKind}-${reportTimestamp(nowMs)}.json`,
+        createdAtMs: nowMs,
+      },
+    ],
+  };
+  try {
+    serializeState(capacityProbe);
+  } catch (error) {
+    if (diagnostics) diagnostics.write = "capacity-refused";
+    warnings.push(reportWriteFailure(error));
+    return undefined;
+  }
+  try {
+    const report = await writeUniqueReport(
+      repositoryDirectory,
+      json,
+      reportKind,
+      nowMs,
+      warnings,
+    );
+    if (diagnostics) diagnostics.write = "written";
+    reports.push({
+      fileName: report.fileName,
+      createdAtMs: nowMs,
+    });
+    return report.path;
+  } catch (error) {
+    warnings.push(reportWriteFailure(error));
+    return undefined;
+  }
+}
+
+async function persistState(
+  run: MaintenanceRun,
+  reports: ReportLifecycleState["reports"],
+  reportPath: string | undefined,
+): Promise<string | undefined> {
+  const { repositoryDirectory, warnings, diagnostics } = run;
+  const nextState: ReportLifecycleState = {
+    schemaVersion: 2,
+    reports,
+  };
+  try {
+    await atomicReplace(
+      repositoryDirectory,
+      join(repositoryDirectory, STATE_FILE_NAME),
+      serializeState(nextState),
+      warnings,
+    );
+    return reportPath;
+  } catch (error) {
+    warnings.push(
+      warning(
+        "TEMP_REPORT_WRITE_FAILED",
+        `Temporary-report lifecycle state could not be persisted (${errorCode(error)}).`,
+      ),
+    );
+    if (reportPath !== undefined) {
+      await rollbackReport(reportPath, warnings);
+      if (diagnostics) diagnostics.write = "failed";
+    }
+    return undefined;
+  }
+}
+
+function startFailureWarning(
+  error: unknown,
+  request: TemporaryReportRequest,
+): ReportMaintenanceWarning {
+  return warning(
+    error instanceof LockTimeoutError || request.json === undefined
+      ? "TEMP_REPORT_CLEANUP_FAILED"
+      : "TEMP_REPORT_WRITE_FAILED",
+    `Temporary-report maintenance could not start (${errorCode(error)}).`,
+    error instanceof LockTimeoutError ? error.path : undefined,
+  );
+}
+
 export function createTemporaryReportStore(options?: {
   readonly temporaryRoot?: string;
   readonly userIdentity?: TemporaryReportUserIdentity;
@@ -73,52 +236,24 @@ export function createTemporaryReportStore(options?: {
       request: TemporaryReportRequest,
     ): Promise<TemporaryReportResult> {
       const warnings: ReportMaintenanceWarning[] = [];
-      const diagnostics: ReportMaintenanceDiagnostics | undefined =
-        request.diagnostics === true &&
-        Number.isSafeInteger(request.maxAgeMs) &&
-        request.maxAgeMs >= 0
-          ? {
-              schemaVersion: 1,
-              protocolVersion: 2,
-              effectiveMaxAgeMs: request.maxAgeMs,
-              removedExpired: 0,
-              alreadyMissing: 0,
-              state: "unavailable",
-              write: request.json === undefined ? "not-requested" : "failed",
-            }
-          : undefined;
+      const diagnostics = initialDiagnostics(request);
       let reportPath: string | undefined;
       let ownedLock: OwnedLock | undefined;
       try {
-        if (!Number.isSafeInteger(request.maxAgeMs) || request.maxAgeMs < 0) {
-          throw new TypeError("Invalid temporary-report maximum age");
-        }
-        const nowMs = now();
-        if (!Number.isSafeInteger(nowMs) || nowMs < 0) {
-          throw new TypeError("Invalid temporary-report clock");
-        }
-        const [canonicalTemporaryRoot, canonicalRepositoryRoot] =
-          await Promise.all([
-            realpath(configuredTemporaryRoot),
-            realpath(request.repositoryRoot),
-          ]);
-        const reportsRoot = await ensureManagedDirectory(
-          canonicalTemporaryRoot,
-          userNamespace(configuredUserIdentity ?? userInfo()),
-          platform,
-        );
-        // Isolate the kernel-lock protocol from older CLI writers that only use wx.
-        const repositoryHash = createHash("sha256")
-          .update("zedbee-temporary-reports:kernel-lock-v2\0", "utf8")
-          .update(canonicalRepositoryRoot, "utf8")
-          .digest("hex")
-          .slice(0, 32);
-        const repositoryDirectory = await ensureManagedDirectory(
-          reportsRoot,
-          repositoryHash,
+        const nowMs = validatedNow(request, now);
+        const repositoryDirectory = await repositoryReportDirectory(
+          configuredTemporaryRoot,
+          request.repositoryRoot,
+          configuredUserIdentity,
           platform,
         );
         ownedLock = await acquireLock(repositoryDirectory, warnings);
+        const run: MaintenanceRun = {
+          repositoryDirectory,
+          nowMs,
+          warnings,
+          diagnostics,
+        };
         const previousState = await loadState(
           repositoryDirectory,
           warnings,
@@ -135,93 +270,17 @@ export function createTemporaryReportStore(options?: {
             diagnostics,
           )),
         ];
-
         if (request.json !== undefined) {
-          const reportKind = request.reportKind ?? "scan-report";
-          let hasCapacity = true;
-          const capacityProbe: ReportLifecycleState = {
-            schemaVersion: 2,
-            reports: [
-              ...reports,
-              {
-                fileName: `zedbee-${reportKind}-${reportTimestamp(nowMs)}.json`,
-                createdAtMs: nowMs,
-              },
-            ],
-          };
-          try {
-            serializeState(capacityProbe);
-          } catch (error) {
-            hasCapacity = false;
-            if (diagnostics) diagnostics.write = "capacity-refused";
-            warnings.push(
-              warning(
-                "TEMP_REPORT_WRITE_FAILED",
-                `The temporary report could not be written (${errorCode(error)}).`,
-              ),
-            );
-          }
-          if (hasCapacity) {
-            try {
-              const report = await writeUniqueReport(
-                repositoryDirectory,
-                request.json,
-                reportKind,
-                nowMs,
-                warnings,
-              );
-              reportPath = report.path;
-              if (diagnostics) diagnostics.write = "written";
-              reports.push({
-                fileName: report.fileName,
-                createdAtMs: nowMs,
-              });
-            } catch (error) {
-              warnings.push(
-                warning(
-                  "TEMP_REPORT_WRITE_FAILED",
-                  `The temporary report could not be written (${errorCode(error)}).`,
-                ),
-              );
-              reportPath = undefined;
-            }
-          }
-        }
-
-        const nextState: ReportLifecycleState = {
-          schemaVersion: 2,
-          reports,
-        };
-        try {
-          await atomicReplace(
-            repositoryDirectory,
-            join(repositoryDirectory, STATE_FILE_NAME),
-            serializeState(nextState),
-            warnings,
+          reportPath = await writeRequestedReport(
+            run,
+            request.json,
+            request.reportKind ?? "scan-report",
+            reports,
           );
-        } catch (error) {
-          warnings.push(
-            warning(
-              "TEMP_REPORT_WRITE_FAILED",
-              `Temporary-report lifecycle state could not be persisted (${errorCode(error)}).`,
-            ),
-          );
-          if (reportPath !== undefined) {
-            await rollbackReport(reportPath, warnings);
-            reportPath = undefined;
-            if (diagnostics) diagnostics.write = "failed";
-          }
         }
+        reportPath = await persistState(run, reports, reportPath);
       } catch (error) {
-        warnings.push(
-          warning(
-            error instanceof LockTimeoutError || request.json === undefined
-              ? "TEMP_REPORT_CLEANUP_FAILED"
-              : "TEMP_REPORT_WRITE_FAILED",
-            `Temporary-report maintenance could not start (${errorCode(error)}).`,
-            error instanceof LockTimeoutError ? error.path : undefined,
-          ),
-        );
+        warnings.push(startFailureWarning(error, request));
         reportPath = undefined;
       } finally {
         if (ownedLock !== undefined) {

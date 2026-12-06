@@ -81,17 +81,23 @@ export function createFilePolicyResolver(
     };
   });
 
+  const candidatePaths = (
+    repositoryPath: string,
+    side: SnapshotSide,
+  ): readonly string[] => {
+    const targetPath = normalizeTargetPath(renames, repositoryPath, side);
+    const alternate = alternatePath?.(targetPath, side);
+    return alternate !== undefined && alternate !== targetPath
+      ? [targetPath, alternate]
+      : [targetPath];
+  };
+
   const resolve = <K extends CheckId>(
     checkId: K,
     repositoryPath: string,
     side: SnapshotSide,
   ): Readonly<ResolvedCheckPolicies[K]> => {
-    const targetPath = normalizeTargetPath(renames, repositoryPath, side);
-    const alternate = alternatePath?.(targetPath, side);
-    const paths =
-      alternate !== undefined && alternate !== targetPath
-        ? [targetPath, alternate]
-        : [targetPath];
+    const paths = candidatePaths(repositoryPath, side);
     let policy = mergePolicyPatch(config.checks[checkId], {}) as Readonly<
       ResolvedCheckPolicies[K]
     >;
@@ -128,16 +134,11 @@ export function createFilePolicyResolver(
     return policy as Readonly<ResolvedCheckPolicies[K]>;
   };
 
-  resolve.pathExclusionsForPath = (
+  const pathExclusionsForPath = (
     repositoryPath: string,
     side: SnapshotSide,
   ): readonly PathExclusion[] => {
-    const targetPath = normalizeTargetPath(renames, repositoryPath, side);
-    const alternate = alternatePath?.(targetPath, side);
-    const paths =
-      alternate !== undefined && alternate !== targetPath
-        ? [targetPath, alternate]
-        : [targetPath];
+    const paths = candidatePaths(repositoryPath, side);
     return Object.freeze(
       pathExclusions
         .filter(({ matches }) => paths.some(matches))
@@ -145,14 +146,16 @@ export function createFilePolicyResolver(
     );
   };
 
+  resolve.pathExclusionsForPath = pathExclusionsForPath;
+
   resolve.pathExclusionsForFile = <K extends CheckId>(
     checkId: K,
     repositoryPath: string,
     side: SnapshotSide,
   ): readonly PathExclusion[] => {
     return Object.freeze(
-      (resolve.pathExclusionsForPath?.(repositoryPath, side) ?? []).filter(
-        ({ checks }) => checks.includes(checkId),
+      pathExclusionsForPath(repositoryPath, side).filter(({ checks }) =>
+        checks.includes(checkId),
       ),
     );
   };

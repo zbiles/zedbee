@@ -16,6 +16,7 @@ import {
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { commandInvocation } from "./command-invocation.mjs";
+import { refreshPackManifests } from "./release-pack-manifests.mjs";
 import { pathToFileURL } from "node:url";
 import {
   assertVendoredDependencyLock,
@@ -314,6 +315,16 @@ export function packageFilePaths(packOutput) {
     .filter((path) => typeof path === "string");
 }
 
+/** Apply the same strict allowlist to the checked pack and the release archive. */
+export function assertCanonicalPackedContents(root, packOutput) {
+  const paths = packageFilePaths(packOutput);
+  assertRequiredPackageFiles(paths);
+  assertAllowedPackageFiles(paths, {
+    sourcePaths: sourceModulePaths(root),
+    reviewedOverridePaths: reviewedOverrideTexts,
+  });
+}
+
 function main() {
   const temporaryRoot = mkdtempSync(join(tmpdir(), "zedbee-package-check-"));
   const temporaryCache = join(temporaryRoot, "npm-cache");
@@ -332,6 +343,7 @@ function main() {
         "Telemetry finding catalog must match the bundled analyzers before packaging.",
       );
     const pack = (directory) => {
+      refreshPackManifests(directory);
       const invocation = commandInvocation("npm", [
         "pack",
         directory,
@@ -365,12 +377,7 @@ function main() {
       return packed.stdout;
     };
     const coreOutput = pack(root);
-    const packagePaths = packageFilePaths(coreOutput);
-    assertRequiredPackageFiles(packagePaths);
-    assertAllowedPackageFiles(packagePaths, {
-      sourcePaths: sourceModulePaths(root),
-      reviewedOverridePaths: reviewedOverrideTexts,
-    });
+    assertCanonicalPackedContents(root, coreOutput);
     const corePackage = JSON.parse(
       readFileSync(resolve(root, "package.json"), "utf8"),
     );

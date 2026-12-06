@@ -40,7 +40,7 @@ formatting to every unchanged file.
 | Check ID                 | Coverage                                                    | Scope and attribution                                                                                                          | Important limitation                                                                                             |
 | ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
 | `formatting`             | Prettier formatting                                         | Transforms staged target files and intersects formatting changes with added lines                                              | Managed fixing formats the complete current working file, including unstaged work                                |
-| `lint`                   | ESLint, typescript-eslint, and managed correctness rules    | Compares workspace diagnostics and attributes locations/entities                                                               | Does not load project ESLint plugins or executable config                                                        |
+| `lint`                   | ESLint, typescript-eslint, and managed correctness rules    | Compares workspace diagnostics and attributes locations/entities                                                               | Managed lint does not load project ESLint plugins or executable config; [project ESLint](#experimental-project-eslint) requires trust |
 | `types`                  | TypeScript diagnostics                                      | Compares isolated baseline/target programs for each workspace                                                                  | Changed source and source losing coverage require a contained snapshot project                                   |
 | `cyclomaticComplexity`   | Branch-path complexity                                      | Compares changed syntax entities against `max` and worsening policy                                                            | Thresholds require team calibration                                                                              |
 | `readabilityComplexity`  | Zedbee's original nesting/readability metric                | Compares changed syntax entities against `max` and worsening policy                                                            | It is not Sonar Cognitive Complexity and scores are not interchangeable                                          |
@@ -76,11 +76,14 @@ over the filename extension. Unknown inputs and incomplete configuration
 metadata conservatively retain analysis; policy configuration edits may also
 select compiler jobs even when only reporting settings changed.
 
-When a possible compiler input changes, both checks include unchanged workspaces
-that can consume it. Both compare findings across each selected project,
-including unchanged files. Existing
-baseline findings remain non-blocking when their supported comparison identities
-remain unchanged. File renames and unchanged spans retain location pairing.
+For an ordinary source edit, lint runs rules only on changed source endpoints in
+each snapshot. Typed lint may read other project files to provide type context.
+TypeScript diagnostics cover changed sources and their affected consumers,
+including unchanged callers and re-exports, using dependencies resolved in both
+snapshots. An untouched lint workspace is skipped when its inputs do not require
+broader analysis. Existing baseline findings remain non-blocking when their
+supported comparison identities remain unchanged. File renames and unchanged
+spans retain location pairing.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires
@@ -97,6 +100,13 @@ changes, with limits of 128 files, 4 MiB total, 512 KiB per file, 10,000 entitie
 250,000 syntax tokens, and two seconds of matching. Nested/anonymous/member
 functions require compatible syntax ownership; unsupported rearrangements may
 remain new debt.
+Configuration, dependency, global declaration, local triple-slash reference,
+merge, and uncertain input cases may require whole-workspace analysis. The scan
+report and terminal output state why. Project ESLint also widens for known local
+configuration imports, package aliases it cannot resolve safely, and non-source
+input edits even when source files also changed. For project plugins
+that dynamically read ordinary application source as configuration, set lint to
+`when: "always"` to request whole-workspace rule execution.
 File policies still control which lint findings are enabled. `when: "always"`
 retains full project comparison for a nonempty changeset even when its changed
 paths would otherwise be unrelated. Other analyzers retain their own input
@@ -122,7 +132,7 @@ declaration can introduce errors at unchanged references in the same file or in
 other project files; those new diagnostics are reported even when their lines
 were not edited. This includes changed function signatures, changed exported
 types, removed exports, and deleted TypeScript files. A source deletion still
-triggers analysis of the affected project’s remaining TypeScript files.
+checks affected consumers using the baseline and target dependency graphs.
 Existing diagnostics remain non-blocking when their unchanged
 source lines move. A changed diagnostic message is compared separately from an
 existing diagnostic at the same location. This applies to both staged and

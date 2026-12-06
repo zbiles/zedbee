@@ -4,6 +4,7 @@ import {
 } from "../reporting/comparison-repair.js";
 import {
   blockedFindingLines,
+  broadScopeSummaries,
   coverageLine,
   scanOutcomeDetail,
   scanOutcomeHeading,
@@ -35,7 +36,10 @@ import {
   managedFixGuidanceLines,
   nextStepsLines,
 } from "../reporting/next-steps.js";
-import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
+import {
+  opaqueTemporaryReportPath,
+  validateTemporaryReportPath,
+} from "../reporting/report-path.js";
 import {
   buildReportCallouts,
   type ReportCalloutLine,
@@ -207,6 +211,7 @@ function headline(
       ...resultIdentityLines(report),
       scanResultCountLine(report, report.outcome !== "pass"),
       coverageLine(report),
+      ...broadScopeSummaries(report.checks),
     ].flatMap((line) => wrapWords(line, width)),
   ];
 }
@@ -364,7 +369,7 @@ function calloutLines(
         : []),
       ...(line.kind === "text"
         ? wrapWords(line.value, width)
-        : chunkTerminalCells(opaqueTemporaryReportPath(line.path), width)),
+        : [validateTemporaryReportPath(line.path)]),
     ]),
     ...(hasCompleteReport
       ? []
@@ -424,6 +429,7 @@ function automaticHeadline(
       ...resultIdentityLines(report),
       automaticCountLine(report),
       coverageLine(report),
+      ...broadScopeSummaries(report.checks),
       ...previewLine,
     ].flatMap((line) => wrapWords(line, width)),
   ];

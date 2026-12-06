@@ -24,6 +24,16 @@ import {
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
 
+const resolvedDependencies = new WeakMap<
+  ts.Program,
+  ReadonlyMap<string, ReadonlySet<string>>
+>();
+export function programResolvedDependencies(
+  program: ts.Program,
+): ReadonlyMap<string, ReadonlySet<string>> | undefined {
+  return resolvedDependencies.get(program);
+}
+
 export type CompilerProgramPurpose = "types" | "lint" | "standalone";
 
 export interface SnapshotProgramInput {
@@ -61,6 +71,13 @@ function repositoryPath(
   return result.length === 0 ? "." : result;
 }
 
+export function compilerNodeIdentity(
+  snapshotRoot: string,
+  path: string,
+): string {
+  return repositoryPath(snapshotRoot, path) ?? resolve(path);
+}
+
 function isBareSpecifier(specifier: string): boolean {
   if (specifier.startsWith("node:")) return true;
   return (
@@ -79,6 +96,28 @@ function validateProjectSpecifier(sourcePath: string, specifier: string): void {
   ) {
     throw new TypeError("Unsafe TypeScript module path");
   }
+}
+
+const validatedSpecifierRecords = new WeakSet<
+  Readonly<Record<string, string>>
+>();
+
+/** Rejects unsafe relative specifiers; a frozen record is checked only once. */
+function validateProjectSpecifiers(
+  files: Readonly<Record<string, string>>,
+): void {
+  if (validatedSpecifierRecords.has(files)) return;
+  for (const [path, source] of Object.entries(files)) {
+    const preprocessed = ts.preProcessFile(source, true, true);
+    for (const reference of preprocessed.importedFiles) {
+      validateProjectSpecifier(path, reference.fileName);
+    }
+    for (const reference of preprocessed.referencedFiles) {
+      validateProjectSpecifier(path, reference.fileName);
+    }
+  }
+  // A mutable record could gain an unsafe specifier later; only cache frozen ones.
+  if (Object.isFrozen(files)) validatedSpecifierRecords.add(files);
 }
 
 export function createSnapshotProgram(
@@ -147,15 +186,7 @@ function createFreshSnapshotProgram(
       directory = parent;
     }
   }
-  for (const [path, source] of Object.entries(input.files)) {
-    const preprocessed = ts.preProcessFile(source, true, true);
-    for (const reference of preprocessed.importedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-    for (const reference of preprocessed.referencedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-  }
+  validateProjectSpecifiers(input.files);
   const localReads = new Set<string>();
   const packageReads = new Set<string>();
   const writes: string[] = [];
@@ -239,6 +270,7 @@ function createFreshSnapshotProgram(
     return prepared;
   };
 
+  const edges = new Map<string, Set<string>>();
   const createHost = (projectOptions: ts.CompilerOptions): ts.CompilerHost => {
     const configDirectory =
       typeof projectOptions.configFilePath === "string"
@@ -307,6 +339,39 @@ function createFreshSnapshotProgram(
       realpath: (path) => absolutePath(path),
     };
 
+    // Keep snapshot and installed-package lookups separate. A host belongs to a
+    // single immutable program; resolution caches must never outlive it or be
+    // shared with another snapshot or compiler-options object.
+    const resolutionCaches = new WeakMap<
+      ts.CompilerOptions,
+      {
+        snapshot: ts.ModuleResolutionCache;
+        installed: ts.ModuleResolutionCache;
+      }
+    >();
+    const cachesFor = (resolutionOptions: ts.CompilerOptions) => {
+      let caches = resolutionCaches.get(resolutionOptions);
+      if (caches === undefined) {
+        const canonical = ts.sys.useCaseSensitiveFileNames
+          ? (name: string) => name
+          : (name: string) => name.toLowerCase();
+        caches = {
+          snapshot: ts.createModuleResolutionCache(
+            lookupDirectory,
+            canonical,
+            resolutionOptions,
+          ),
+          installed: ts.createModuleResolutionCache(
+            lookupDirectory,
+            canonical,
+            resolutionOptions,
+          ),
+        };
+        resolutionCaches.set(resolutionOptions, caches);
+      }
+      return caches;
+    };
+
     const host: ts.CompilerHost = {
       ...defaultHost,
       getCurrentDirectory: () => lookupDirectory,
@@ -365,19 +430,28 @@ function createFreshSnapshotProgram(
             literal,
             resolutionOptions,
           );
+          const caches = cachesFor(resolutionOptions);
+          const fromSnapshot = files.has(absolutePath(containingFile));
           const localResolution = ts.resolveModuleName(
             specifier,
             containingFile,
             resolutionOptions,
-            files.has(absolutePath(containingFile))
-              ? snapshotModuleHost
-              : moduleHost,
-            undefined,
+            fromSnapshot ? snapshotModuleHost : moduleHost,
+            fromSnapshot ? caches.snapshot : caches.installed,
             redirectedReference,
             mode,
           );
-          if (localResolution.resolvedModule !== undefined)
+          const remember = (resolvedFileName: string) => {
+            const from = compilerNodeIdentity(snapshotRoot, containingFile);
+            const to = compilerNodeIdentity(snapshotRoot, resolvedFileName);
+            const targets = edges.get(from) ?? new Set<string>();
+            targets.add(to);
+            edges.set(from, targets);
+          };
+          if (localResolution.resolvedModule !== undefined) {
+            remember(localResolution.resolvedModule.resolvedFileName);
             return localResolution;
+          }
           if (!isBareSpecifier(specifier)) return localResolution;
           const syntheticContaining = dependencyResolutionContainingFile(
             repositoryRoot,
@@ -390,7 +464,7 @@ function createFreshSnapshotProgram(
             syntheticContaining,
             resolutionOptions,
             moduleHost,
-            undefined,
+            caches.installed,
             redirectedReference,
             mode,
           );
@@ -402,6 +476,7 @@ function createFreshSnapshotProgram(
           ) {
             return { resolvedModule: undefined };
           }
+          remember(resolved.resolvedModule.resolvedFileName);
           return resolved;
         });
       },
@@ -463,6 +538,7 @@ function createFreshSnapshotProgram(
     }
   };
   addReferencedPrograms(program.getResolvedProjectReferences());
+  for (const item of programs) resolvedDependencies.set(item, edges);
   return {
     program,
     programs: Object.freeze(programs),

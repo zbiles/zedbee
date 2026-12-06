@@ -12,6 +12,7 @@ import {
   blockedFindingLines,
   coverageLine,
   skippedCheckSummaries,
+  broadScopeSummaries,
 } from "../reporting/check-coverage.js";
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
@@ -26,7 +27,6 @@ import {
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
-import { chunkTerminalCells } from "../renderers/terminal-cells.js";
 import type { ScanReport } from "../scan/report.js";
 import {
   brandedCommandContentWidth,
@@ -59,7 +59,6 @@ function Callouts({
   readonly paddingX?: number;
 }) {
   if (lines.length === 0) return null;
-  const contentWidth = Math.max(1, width - paddingX * 2);
   return (
     <Box flexDirection="column" width={width} paddingX={paddingX} marginY={1}>
       {lines.flatMap((line, index) =>
@@ -79,17 +78,7 @@ function Callouts({
                 {line.value === "" ? " " : line.value}
               </Text>,
             ]
-          : chunkTerminalCells(
-              opaqueTemporaryReportPath(line.path),
-              contentWidth,
-            ).map((pathLine, pathIndex) => (
-              <Text
-                key={`path:${index}:${pathIndex}`}
-                {...colorProp(color, ZEDBEE_THEME.primary)}
-              >
-                {pathLine}
-              </Text>
-            )),
+          : [],
       )}
     </Box>
   );
@@ -180,6 +169,15 @@ function ResultContent({
         {" · "}
         {coverageLine(report)}
       </Text>
+      {broadScopeSummaries(report.checks).map((line) => (
+        <Text
+          key={line}
+          wrap="wrap"
+          {...colorProp(color, ZEDBEE_THEME.secondary)}
+        >
+          {line}
+        </Text>
+      ))}
       {skipped.length === 0 ? null : (
         <Box flexDirection="column" marginTop={1}>
           <Text bold {...colorProp(color, ZEDBEE_THEME.secondary)}>

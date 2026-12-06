@@ -1113,3 +1113,60 @@ describe("collectComplexityObservations", () => {
     },
   );
 });
+
+it("reports each metric's most expensive decision without including nested functions", async () => {
+  const source = [
+    "export function outer(a: boolean, b: boolean) {",
+    "  if (a) {",
+    "    if (b) return 1;",
+    "  }",
+    "  function inner() { if (a) { if (b) { if (a) return 2; } } }",
+    "  return inner();",
+    "}",
+  ].join("\n");
+  const observations = await collectComplexityObservations(
+    "src/value.ts",
+    source,
+    1,
+  );
+  for (const name of ["cyclomatic-complexity", "readability-complexity"]) {
+    const outer = observations.find(
+      (item) => item.rule === name && item.location?.startLine === 1,
+    );
+    expect(outer?.message).toContain(
+      name === "cyclomatic-complexity" ? "line 2 (+2)" : "line 3 (+2)",
+    );
+    const changed = collectChangedEntities(source, "src/value.ts", [
+      { start: 1, end: 7 },
+    ]);
+    const finding = attributeMetricDelta(undefined, outer!, changed, {
+      limit: 1,
+      blockWorsening: true,
+    });
+    expect(finding.message).toContain(
+      name === "cyclomatic-complexity"
+        ? "complexity 3 (limit 1). Largest branch at line 2 (+2)."
+        : "complexity 3 (limit 1). Largest decision at line 3 (+2).",
+    );
+    expect(finding.attribution.staged).toBe(true);
+  }
+});
+
+it("identifies a later cyclomatic branch whose nested decisions outweigh an earlier branch", async () => {
+  const source = [
+    "export function f(a: boolean, b: boolean, c: boolean) {",
+    "  if (a) work();",
+    "  if (b) {",
+    "    if (c) work();",
+    "    function nested() { if (a) { if (b) work(); } }",
+    "    nested();",
+    "  }",
+    "}",
+  ].join("\n");
+  const observations = await collectComplexityObservations("value.ts", source);
+  const outer = observations.find(
+    (item) =>
+      item.rule === "cyclomatic-complexity" && item.location?.startLine === 1,
+  );
+  expect(outer?.message).toContain("line 3 (+2)");
+});

@@ -22,6 +22,7 @@ export interface CheckTarget {
 export interface CheckObservationSet<TObservation = Observation> {
   readonly comparisonContext?: import("./comparison-context.js").ComparisonContext;
   readonly diagnosticDetails?: readonly import("./diagnostic-details.js").DiagnosticDetail[];
+  readonly scopeReason?: import("./scope-reason.js").ScopeReason;
   readonly eslintAnalysis?: import("../core/types.js").EslintAnalysis;
   readonly checkId: string;
   readonly target: CheckTarget;
@@ -67,6 +68,7 @@ export interface CheckExecutionResult {
 
 export type CheckApplicability = Readonly<{
   independentTargets?: readonly CheckTarget[];
+  unchangedLintTargets?: readonly CheckTarget[];
   uncoveredPaths?: readonly string[];
 }> &
   (

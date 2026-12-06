@@ -2,6 +2,7 @@ import { selectedChangesLine } from "../reporting/source-identity.js";
 import {
   allowedScanDetail,
   blockedFindingLines,
+  broadScopeSummaries,
   scanOutcomeDetail,
   scanOutcomeHeading,
   scanResultCountLine,
@@ -142,6 +143,15 @@ export function OutcomeStrip({
           </Text>
         )}
         <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>{counts}</Text>
+        {broadScopeSummaries(report.checks).map((line) => (
+          <Text
+            key={line}
+            wrap="wrap"
+            {...colorProp(color, ZEDBEE_THEME.secondary)}
+          >
+            {line}
+          </Text>
+        ))}
       </Box>
       {showBee ? <PixelBee mirrored motion={showMotion} color={color} /> : null}
     </Box>

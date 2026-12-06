@@ -72,7 +72,7 @@ it("uses native rule warnings and staged source despite unstaged edits", async (
   });
   expect(
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
-  ).toMatchObject({ version: "9.39.5", checkedFiles: 2 });
+  ).toMatchObject({ version: "9.39.5", checkedFiles: 1 });
 });
 it("fails visibly without project trust", async () => {
   const repo = await fixture(undefined, false);
@@ -104,7 +104,7 @@ it("reports ignored-all coverage as skipped", async () => {
   expect(report.outcome).toBe("pass");
   expect(report.checks.find((c) => c.checkId === "lint")).toMatchObject({
     status: "skipped",
-    eslintAnalysis: { checkedFiles: 0, ignoredFiles: 2 },
+    eslintAnalysis: { checkedFiles: 0, ignoredFiles: 1 },
   });
 });
 it("marks a fatal parser result incomplete", async () => {
@@ -219,4 +219,166 @@ it("bypasses persistent result caches for project engines", async () => {
   expect(second.outcome).toBe("blocked");
   expect(reads).toBe(0);
   expect(writes).toBe(0);
+});
+
+it("pairs existing project lint debt when a file moves between trusted workspaces", async () => {
+  const repo = await createGitRepository("swarm-project-eslint-move-");
+  const deps = { eslint: "9.39.5" };
+  await repo.write(".gitignore", "node_modules/\n");
+  await repo.write(
+    ".zedbeerc.jsonc",
+    JSON.stringify({
+      schemaVersion: 1,
+      profile: "fast",
+      checks: {
+        lint: { engine: "project", severity: "error" },
+        formatting: "off",
+        types: "off",
+      },
+    }),
+  );
+  await repo.write(
+    "package.json",
+    JSON.stringify({ name: "root", private: true, workspaces: ["a", "b"] }),
+  );
+  await repo.write(
+    "package-lock.json",
+    JSON.stringify({
+      lockfileVersion: 3,
+      packages: {
+        "": { workspaces: ["a", "b"] },
+        a: { devDependencies: deps },
+        b: { devDependencies: deps },
+        "a/node_modules/eslint": { version: "9.39.5" },
+        "b/node_modules/eslint": { version: "9.39.5" },
+      },
+    }),
+  );
+  for (const name of ["a", "b"]) {
+    await repo.write(
+      `${name}/package.json`,
+      JSON.stringify({
+        name,
+        private: true,
+        type: "module",
+        devDependencies: deps,
+      }),
+    );
+    await repo.write(
+      `${name}/package-lock.json`,
+      JSON.stringify({
+        lockfileVersion: 3,
+        packages: {
+          "": { devDependencies: deps },
+          "node_modules/eslint": { version: "9.39.5" },
+        },
+      }),
+    );
+    await repo.write(
+      `${name}/eslint.config.mjs`,
+      'export default [{rules:{"no-undef":"error"}}];\n',
+    );
+    await repo.write(`${name}/other.js`, "export const n=1;\n");
+    await mkdir(join(repo.root, name, "node_modules"));
+    await symlink(
+      fileURLToPath(new URL("../../node_modules/eslint", import.meta.url)),
+      join(repo.root, name, "node_modules/eslint"),
+    );
+    await persistProjectEslintTrust(repo.root, name, "execute");
+  }
+  await repo.write("a/moved.js", "missing();\n");
+  await repo.commitAll("baseline");
+  await repo.git(["mv", "a/moved.js", "b/moved.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(
+    report.checks.find(
+      (check) => check.checkId === "lint" && check.target === "b",
+    ),
+  ).toMatchObject({
+    status: "completed",
+    findings: [],
+    eslintAnalysis: { baseline: "compared" },
+  });
+});
+
+it("widens project lint when a non-source plugin input changes alongside source", async () => {
+  const repo = await fixture(
+    "import {readFileSync} from 'node:fs'; const blocked=readFileSync(new URL('./policy.md',import.meta.url),'utf8').trim()==='blocked'; export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(blocked)c.report({node:n,message:'Policy violation'});}};}}}}},rules:{'local/policy':'error'}}];",
+  );
+  await repo.write("policy.md", "allowed");
+  await repo.write("other.js", "export const other = 1;\n");
+  await repo.commitAll("plugin data");
+  await repo.write("policy.md", "blocked");
+  await repo.write("app.js", "export const value = 2;\n");
+  await repo.git(["add", "policy.md", "app.js"]);
+  const report = await scan(repo);
+  expect(report.summary.findings).toContainEqual(
+    expect.objectContaining({
+      rule: "local/policy",
+      location: expect.objectContaining({ file: "other.js" }),
+    }),
+  );
+});
+
+it("widens project lint when a package alias may resolve to a changed config helper", async () => {
+  const repo = await fixture(
+    'import rules from "#rules"; export default rules;',
+  );
+  await repo.write(
+    "package.json",
+    JSON.stringify({
+      name: "fixture",
+      private: true,
+      type: "module",
+      imports: { "#rules": "./rules.mjs" },
+      devDependencies: { eslint: "9.39.5" },
+    }),
+  );
+  await repo.write(
+    "rules.mjs",
+    'export default [{rules:{"no-undef":"off"}}];\n',
+  );
+  await repo.write("other.js", "missing();\n");
+  await repo.commitAll("alias baseline");
+  await repo.write(
+    "rules.mjs",
+    'export default [{rules:{"no-undef":"error"}}];\n',
+  );
+  await repo.git(["add", "rules.mjs"]);
+  const report = await scan(repo);
+  expect(report.summary.findings).toContainEqual(
+    expect.objectContaining({
+      rule: "no-undef",
+      location: expect.objectContaining({ file: "other.js" }),
+    }),
+  );
+});
+
+it("widens project lint when a package self-reference resolves to a changed helper", async () => {
+  const repo = await fixture(
+    'import {severity} from "fixture/rules"; export default [{rules:{"no-undef":severity}}];',
+  );
+  await repo.write(
+    "package.json",
+    JSON.stringify({
+      name: "fixture",
+      private: true,
+      type: "module",
+      exports: { "./rules": "./rules.mjs" },
+      devDependencies: { eslint: "9.39.5" },
+    }),
+  );
+  await repo.write("rules.mjs", 'export const severity = "off";\n');
+  await repo.write("other.js", "missing();\n");
+  await repo.commitAll("self-reference baseline");
+  await repo.write("rules.mjs", 'export const severity = "error";\n');
+  await repo.git(["add", "rules.mjs"]);
+  const report = await scan(repo);
+  expect(report.summary.findings).toContainEqual(
+    expect.objectContaining({
+      rule: "no-undef",
+      location: expect.objectContaining({ file: "other.js" }),
+    }),
+  );
 });

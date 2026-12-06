@@ -126,6 +126,20 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
             independentTargets.map(sanitizeCheckTarget),
           ),
         };
+  const unchangedLintTargets = candidate.unchangedLintTargets;
+  if (
+    unchangedLintTargets !== undefined &&
+    !Array.isArray(unchangedLintTargets)
+  )
+    throw new TypeError("Invalid unchanged lint targets");
+  const unchangedLint =
+    unchangedLintTargets === undefined
+      ? {}
+      : {
+          unchangedLintTargets: Object.freeze(
+            unchangedLintTargets.map(sanitizeCheckTarget),
+          ),
+        };
   if (applies === false) {
     const reason = candidate.reason;
     if (
@@ -140,6 +154,7 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
       applies,
       reason: displayProse(reason, "skip reason"),
       ...independent,
+      ...unchangedLint,
       ...coverage,
     });
   }
@@ -206,6 +221,7 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
     requiresBaseline,
     targets,
     ...independent,
+    ...unchangedLint,
     ...coverage,
     ...(networkDisclosure === undefined ? {} : { networkDisclosure }),
   });

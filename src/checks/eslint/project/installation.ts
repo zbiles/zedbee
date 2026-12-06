@@ -7,14 +7,17 @@ import {
   openWithoutFollowing,
   readBoundedBytes,
 } from "../../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
+import {
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../../inspection/snapshot-registry.js";
 import { discoverWorkspaces } from "../../../inspection/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
 } from "./types.js";
 
-async function json(
+export async function readBoundedJsonObject(
   path: string,
   maxBytes = 1024 * 1024,
 ): Promise<Record<string, unknown>> {
@@ -59,26 +62,36 @@ async function installed(
     )
       throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");
     const candidate = join(context, "node_modules", name);
-    try {
-      const packageRoot = await realpath(candidate);
+    // Only an absent candidate falls through to the next hoisted level.
+    const packageRoot = await realpath(candidate).catch(() => undefined);
+    if (packageRoot !== undefined)
       return {
-        manifest: await json(join(packageRoot, "package.json")),
+        manifest: await readBoundedJsonObject(
+          join(packageRoot, "package.json"),
+        ).catch(() => {
+          throw new ProjectEslintFailureError(
+            "PROJECT_ESLINT_INSTALL_INCONSISTENT",
+          );
+        }),
         packageRoot,
         link: relative(root, candidate).split(sep).join("/"),
       };
-    } catch {
-      /* Try only the next hoisted level inside the checkout. */
-    }
     if (context === root) break;
     context = dirname(context);
   }
   throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
 }
 
-async function inspectInstallation(checkoutRoot: string, snapshotRoot: string) {
-  const root = await realpath(checkoutRoot),
-    snapshot = await realpath(snapshotRoot);
-  const lock = await json(
+const SHADOW_SCAN_BATCH = 32;
+type LockedPackages = Record<string, Record<string, unknown>>;
+type InstalledWorkspace = Awaited<
+  ReturnType<typeof discoverWorkspaces>
+>[number];
+type InstalledDeclaration =
+  InstalledWorkspace["manifest"]["dependencyDeclarations"][number];
+
+async function readLockedPackages(snapshot: string): Promise<LockedPackages> {
+  const lock = await readBoundedJsonObject(
     join(snapshot, "package-lock.json"),
     16 * 1024 * 1024,
   );
@@ -88,61 +101,89 @@ async function inspectInstallation(checkoutRoot: string, snapshotRoot: string) {
     lock.packages === null
   )
     throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_INCONSISTENT");
-  const packages = lock.packages as Record<string, Record<string, unknown>>;
-  const registry = await captureSnapshotRegistry(snapshot);
-  const workspaces = await discoverWorkspaces(registry);
-  const workspaceRoots = new Set(
-    workspaces.map((workspace) => workspace.relativeRoot),
-  );
-  // The mirror reproduces workspace-level/hoisted installations. A nearer
-  // undeclared node_modules in an imported config directory could otherwise
-  // select different plugin bytes natively, then disappear from the mirror.
-  for (const directory of registry
+  return lock.packages as LockedPackages;
+}
+
+// The mirror reproduces workspace-level/hoisted installations. A nearer
+// undeclared node_modules in an imported config directory could otherwise
+// select different plugin bytes natively, then disappear from the mirror.
+async function assertNoShadowInstallations(
+  root: string,
+  registry: SnapshotRegistry,
+  workspaceRoots: ReadonlySet<string>,
+): Promise<void> {
+  const directories = registry
     .entries()
-    .filter((entry) => entry.targetKind === "directory")) {
-    if (workspaceRoots.has(directory.repositoryPath)) continue;
-    const hasShadow = await lstat(
-      join(root, directory.repositoryPath, "node_modules"),
+    .filter(
+      (entry) =>
+        entry.targetKind === "directory" &&
+        !workspaceRoots.has(entry.repositoryPath),
     )
-      .then(() => true)
-      .catch(() => false);
-    if (hasShadow)
+    .map((entry) => entry.repositoryPath);
+  for (let start = 0; start < directories.length; start += SHADOW_SCAN_BATCH) {
+    const shadows = await Promise.all(
+      directories.slice(start, start + SHADOW_SCAN_BATCH).map((directory) =>
+        lstat(join(root, directory, "node_modules")).then(
+          () => true,
+          () => false,
+        ),
+      ),
+    );
+    if (shadows.includes(true))
       throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");
   }
+}
+
+async function assertDeclarationInstalled(
+  root: string,
+  packages: LockedPackages,
+  workspace: InstalledWorkspace,
+  declaration: InstalledDeclaration,
+): Promise<void> {
+  const lockedManifest =
+    packages[workspace.relativeRoot === "." ? "" : workspace.relativeRoot];
+  const actual = await installed(
+    root,
+    workspace.relativeRoot,
+    declaration.name,
+  );
+  const raw = packages[actual.link];
+  const locked =
+    raw?.link === true && typeof raw.resolved === "string"
+      ? packages[raw.resolved]
+      : raw;
+  const declarations = lockedManifest?.[declaration.section] as
+    Record<string, unknown> | undefined;
+  const range = semver.validRange(declaration.specifier);
+  const version = actual.manifest.version;
+  const workspaceRange =
+    declaration.specifier.startsWith("workspace:") && raw?.link === true;
+  if (
+    typeof version !== "string" ||
+    locked?.version !== version ||
+    declarations?.[declaration.name] !== declaration.specifier ||
+    (range === null ? !workspaceRange : !semver.satisfies(version, range))
+  )
+    throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_INCONSISTENT");
+}
+
+async function inspectInstallation(checkoutRoot: string, snapshotRoot: string) {
+  const root = await realpath(checkoutRoot),
+    snapshot = await realpath(snapshotRoot);
+  const packages = await readLockedPackages(snapshot);
+  const registry = await captureSnapshotRegistry(snapshot);
+  const workspaces = await discoverWorkspaces(registry);
+  await assertNoShadowInstallations(
+    root,
+    registry,
+    new Set(workspaces.map((workspace) => workspace.relativeRoot)),
+  );
   const engineDeclarationRoots = new Set<string>();
   for (const workspace of workspaces) {
-    const manifestPath =
-      workspace.relativeRoot === "." ? "" : workspace.relativeRoot;
-    const lockedManifest = packages[manifestPath];
     for (const declaration of workspace.manifest.dependencyDeclarations) {
-      const actual = await installed(
-        root,
-        workspace.relativeRoot,
-        declaration.name,
-      );
-      const raw = packages[actual.link];
-      const locked =
-        raw?.link === true && typeof raw.resolved === "string"
-          ? packages[raw.resolved]
-          : raw;
-      const declarations = lockedManifest?.[declaration.section] as
-        Record<string, unknown> | undefined;
-      const range = semver.validRange(declaration.specifier);
-      const version = actual.manifest.version;
-      const workspaceRange =
-        declaration.specifier.startsWith("workspace:") && raw?.link === true;
-      if (
-        typeof version !== "string" ||
-        locked?.version !== version ||
-        declarations?.[declaration.name] !== declaration.specifier ||
-        (range === null ? !workspaceRange : !semver.satisfies(version, range))
-      )
-        throw new ProjectEslintFailureError(
-          "PROJECT_ESLINT_INSTALL_INCONSISTENT",
-        );
-      if (declaration.name === "eslint") {
+      await assertDeclarationInstalled(root, packages, workspace, declaration);
+      if (declaration.name === "eslint")
         engineDeclarationRoots.add(workspace.relativeRoot);
-      }
     }
   }
   return { root, packages, engineDeclarationRoots };

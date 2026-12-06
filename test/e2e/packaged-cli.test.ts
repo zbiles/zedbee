@@ -748,12 +748,11 @@ describe("packaged Zedbee CLI", () => {
     expect(result.exitCode).toBe(1);
     expect(result.stdout).toContain("Showing 25 of 26 findings.");
     const reportSection = result.stdout.match(
-      /COMPLETE REPORT\n([\s\S]*?)\n\n/u,
+      /COMPLETE REPORT\n([^\n]+)(?:\n|$)/u,
     );
     expect(reportSection, result.stdout).not.toBeNull();
-    expect(result.stdout.match(/COMPLETE REPORT/gu)).toHaveLength(2);
-    const reportLiteral = reportSection?.[1]?.replaceAll(/\s/gu, "");
-    const reportPath = JSON.parse(reportLiteral ?? "") as string;
+    expect(result.stdout.match(/COMPLETE REPORT/gu)).toHaveLength(1);
+    const reportPath = reportSection?.[1] ?? "";
     expect(reportPath).toBeTruthy();
     expect(relative(temporaryReportRoot, reportPath)).not.toMatch(
       /^\.\.(?:[/\\]|$)/u,
@@ -776,14 +775,12 @@ describe("packaged Zedbee CLI", () => {
     expect(result.stdout).toContain("COMMIT ALLOWED");
     expect(result.stdout).not.toContain("AGENT GUIDANCE");
     expect(result.stdout).not.toContain("AGENT NEXT STEP");
-    expect(result.stdout.match(/COMPLETE REPORT/gu)).toHaveLength(2);
+    expect(result.stdout.match(/COMPLETE REPORT/gu)).toHaveLength(1);
     const reportSection = result.stdout.match(
-      /COMPLETE REPORT\n([\s\S]*?)\n\n/u,
+      /COMPLETE REPORT\n([^\n]+)(?:\n|$)/u,
     );
     expect(reportSection, result.stdout).not.toBeNull();
-    const reportPath = JSON.parse(
-      reportSection?.[1]?.replaceAll(/\s/gu, "") ?? "",
-    ) as string;
+    const reportPath = reportSection?.[1] ?? "";
     const report = JSON.parse(await readFile(reportPath, "utf8")) as {
       readonly checks: readonly { readonly findings: readonly unknown[] }[];
     };

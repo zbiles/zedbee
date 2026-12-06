@@ -134,10 +134,10 @@ describe("nested independent project scans", { concurrent: false }, () => {
       for (const compilerCheck of ["types", "lint"])
         expect(
           report.checks.filter(({ checkId }) => checkId === compilerCheck),
-          `${compilerCheck} must analyze both TypeScript workspaces and suppress unrelated baseline findings`,
+          `${compilerCheck} must preserve relevant workspace coverage and suppress unrelated baseline findings`,
         ).toEqual([
           expect.objectContaining({
-            status: "completed",
+            status: compilerCheck === "lint" ? "skipped" : "completed",
             target: "extension",
             findings: [],
           }),

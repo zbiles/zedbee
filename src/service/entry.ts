@@ -1,7 +1,7 @@
 import { exactFields } from "../checks/runner/envelope.js";
 import { serviceIdentity } from "./identity.js";
 import { ServiceState } from "./state.js";
-import { HEX } from "./protocol.js";
+import { HEX, isServiceConcurrency } from "./protocol.js";
 import { startServiceServer } from "./server.js";
 
 // This installed entry accepts only a private, source-free parent IPC startup.
@@ -63,9 +63,10 @@ process.on("message", (value: unknown) => {
       typeof value.directory !== "string" ||
       typeof value.identity !== "string" ||
       !HEX.test(value.identity) ||
-      ![1, 2, 4].includes(value.concurrency as number)
+      !isServiceConcurrency(value.concurrency)
     )
       throw new Error();
+    const concurrency = value.concurrency;
     const state = new ServiceState(value.directory);
     await state.prepare();
     release = await state.lock();
@@ -83,7 +84,7 @@ process.on("message", (value: unknown) => {
     server = await startServiceServer(
       state,
       identity.content,
-      value.concurrency as 1 | 2 | 4,
+      concurrency,
       release,
     );
     release = undefined;

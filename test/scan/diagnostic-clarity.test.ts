@@ -14,6 +14,8 @@ import {
 } from "../../src/service/client.js";
 import { join } from "node:path";
 import { CHECK_IDS } from "../../src/config/schema.js";
+import { renderText } from "../../src/renderers/text.js";
+import { renderJson } from "../../src/renderers/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { ObservationCacheStore } from "../../src/cache/store.js";
 import type { ScanEvent } from "../../src/checks/events.js";
@@ -262,5 +264,83 @@ it("delivers TS2591 Node hints through cold/warm local and service scans without
     await executor.close();
     await stopService(options);
     await rm(scratch, { recursive: true, force: true });
+  }
+});
+
+it("reuses cached checks when supported contextual diagnostics are entirely pre-existing", async () => {
+  const repo = await fixture();
+  await repo.commitAll("existing diagnostic");
+  await repo.write("src/account.ts", "export const existing = 2;\n");
+  await repo.git(["add", "src/account.ts"]);
+  const root = await mkdtemp(join(tmpdir(), "zedbee-paired-cache-"));
+  const cache = new ObservationCacheStore({ root });
+  try {
+    const first = await runScan({ repositoryRoot: repo.root, cache });
+    const summaries: import("../../src/diagnostics/scan-performance.js").ScanPerformanceSummary[] =
+      [];
+    const second = await runScan({
+      repositoryRoot: repo.root,
+      cache,
+      onPerformanceSummary: (summary) => summaries.push(summary),
+    });
+    expect(second.summary.findings).toEqual(first.summary.findings);
+    expect(
+      summaries[0]?.checks.find(({ check_id }) => check_id === "types")
+        ?.cache_hits,
+    ).toBeGreaterThan(0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+it("preserves a broad-scope reason through a warm observation cache", async () => {
+  const repo = await fixture();
+  await repo.commitAll("before config edit");
+  await repo.write(
+    "tsconfig.json",
+    JSON.stringify({
+      compilerOptions: {
+        strict: false,
+        noEmit: true,
+        target: "ES2022",
+        module: "ESNext",
+        moduleResolution: "bundler",
+        types: [],
+      },
+      include: ["src/**/*.ts"],
+    }),
+  );
+  await repo.git(["add", "tsconfig.json"]);
+  const root = await mkdtemp(join(tmpdir(), "zedbee-scope-cache-"));
+  const cache = new ObservationCacheStore({ root });
+  try {
+    const first = await runScan({ repositoryRoot: repo.root, cache });
+    const summaries: import("../../src/diagnostics/scan-performance.js").ScanPerformanceSummary[] =
+      [];
+    const second = await runScan({
+      repositoryRoot: repo.root,
+      cache,
+      onPerformanceSummary: (summary) => summaries.push(summary),
+    });
+    expect(
+      first.checks.find(({ checkId }) => checkId === "types")?.scopeReason,
+    ).toBe("inputs");
+    expect(
+      second.checks.find(({ checkId }) => checkId === "types")?.scopeReason,
+    ).toBe("inputs");
+    const text = renderText(second, { width: 32, color: false });
+    expect(text).toContain("Whole workspace:");
+    expect(text).toContain("configuration");
+    expect(
+      JSON.parse(renderJson(second)).checks.find(
+        (check: { checkId: string }) => check.checkId === "types",
+      ).scopeReason,
+    ).toBe("inputs");
+    expect(
+      summaries[0]?.checks.find(({ check_id }) => check_id === "types")
+        ?.cache_hits,
+    ).toBeGreaterThan(0);
+  } finally {
+    await rm(root, { recursive: true, force: true });
   }
 });

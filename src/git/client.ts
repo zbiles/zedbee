@@ -244,7 +244,13 @@ function gitDeadline(options: GitClientOptions, parent?: AbortSignal) {
   const soft =
     policy?.gitSoftTimeoutMs === undefined
       ? undefined
-      : setTimeout(() => options.onSoftTimeout?.(), policy.gitSoftTimeoutMs);
+      : setTimeout(() => {
+          try {
+            options.onSoftTimeout?.();
+          } catch {
+            // Display observers cannot interrupt a running Git command.
+          }
+        }, policy.gitSoftTimeoutMs);
   const hard =
     policy?.gitHardTimeoutMs === undefined
       ? undefined

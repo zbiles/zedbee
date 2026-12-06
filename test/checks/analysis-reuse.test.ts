@@ -118,7 +118,8 @@ describe("owned analysis reuse", () => {
         expect(first).toEqual(second);
         expect(first[0]?.messages.map(({ message }) => message)).toEqual([
           "Function 'branch' has a complexity of 2. Maximum allowed is 0.",
-          "zedbee-readability:1",
+          "zedbee-readability:1:1:1",
+          "zedbee-cyclomatic-hotspot:1:1",
         ]);
         expect(verify).toHaveBeenCalledTimes(1);
         await fixture.write(
@@ -128,7 +129,8 @@ describe("owned analysis reuse", () => {
         const changed = await engine().lintFiles(["src/branch.ts"]);
         expect(changed[0]?.messages.map(({ message }) => message)).toEqual([
           "Function 'branch' has a complexity of 1. Maximum allowed is 0.",
-          "zedbee-readability:0",
+          "zedbee-readability:0:0:0",
+          "zedbee-cyclomatic-hotspot:0:0",
         ]);
         expect(verify).toHaveBeenCalledTimes(2);
       });
@@ -149,7 +151,7 @@ describe("owned analysis reuse", () => {
         managedIgnores: [],
       });
     const standalone = await engine().lintFiles(["dist/branch.ts"]);
-    expect(standalone[0]?.messages).toHaveLength(2);
+    expect(standalone[0]?.messages).toHaveLength(3);
     const owner = createAnalysisReuseSession();
     try {
       await withAnalysisReuseSession(owner, async () => {

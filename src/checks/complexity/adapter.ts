@@ -180,6 +180,32 @@ function rawObservationsFromMessages(
     throw new Error("Complexity analysis failed.");
   }
   const starts = lineStarts(source);
+  const hotspots = new Map<string, { line: number; cost: number }>();
+  for (const message of messages) {
+    if (
+      message.ruleId !== "zedbee/cyclomatic-hotspot" ||
+      message.line === undefined ||
+      message.column === undefined
+    )
+      continue;
+    const match = /^zedbee-cyclomatic-hotspot:(\d+):(\d+)$/u.exec(
+      message.message,
+    );
+    const offset =
+      (starts[message.line - 1] ?? source.length) + message.column - 1;
+    const span = spanAt(offset);
+    if (match && span) {
+      const candidate = { line: Number(match[1]), cost: Number(match[2]) };
+      const previous = hotspots.get(span.entity.identity);
+      if (
+        candidate.cost > 0 &&
+        (previous === undefined ||
+          candidate.cost > previous.cost ||
+          (candidate.cost === previous.cost && candidate.line < previous.line))
+      )
+        hotspots.set(span.entity.identity, candidate);
+    }
+  }
   const mapped = messages.flatMap((message): Observation[] => {
     const metric = parseComplexityMetric(message);
     if (metric === undefined) return [];
@@ -192,13 +218,25 @@ function rawObservationsFromMessages(
     if (span === undefined)
       throw new Error("Complexity metric had no canonical syntax entity.");
     const { check, message: text } = METRIC_OBSERVATION[metric.name];
+    const readability = /^zedbee-readability:\d+:(\d+):(\d+)$/u.exec(
+      message.message,
+    );
+    const hotspot =
+      metric.name === "cyclomatic-complexity"
+        ? hotspots.get(span.entity.identity)
+        : readability
+          ? { line: Number(readability[1]), cost: Number(readability[2]) }
+          : undefined;
     return [
       {
         check,
         rule: metric.name,
         identity: span.entity.identity,
         severity: "error",
-        message: text,
+        message:
+          hotspot && hotspot.line > 0 && hotspot.cost > 0
+            ? `${text} Largest ${metric.name === "cyclomatic-complexity" ? "branch" : "decision"} at line ${hotspot.line} (+${hotspot.cost}).`
+            : text,
         location: {
           file,
           startLine: span.entity.startLine,
@@ -381,7 +419,7 @@ async function collectSide(
     } catch (error) {
       throw new CheckIncompleteError({
         code: "COMPLEXITY_FILE_ANALYSIS_FAILED",
-        message: `Complexity analysis could not complete for a source file: ${(error instanceof Error ? error.message : String(error))}`,
+        message: `Complexity analysis could not complete for a source file: ${error instanceof Error ? error.message : String(error)}`,
         path: file,
         remediation:
           "Verify that the file contains valid JavaScript or TypeScript, then retry. If the project accepts the syntax, report a Zedbee analyzer compatibility issue.",

@@ -6,7 +6,7 @@ import {
   compilerInputRelevance,
   hasTypeScriptInputs,
 } from "../compiler-inputs.js";
-import { resolve } from "node:path";
+import { relative, resolve, sep } from "node:path";
 import * as ts from "typescript";
 import { settleSnapshotSides } from "../settle-snapshot-sides.js";
 import { compareCodeUnits } from "../../core/compare.js";
@@ -18,6 +18,7 @@ import type {
 } from "../adapter.js";
 import type { RepositoryInspection } from "../../inspection/types.js";
 import { createSnapshotProgram } from "./compiler-host.js";
+import { selectAffectedScope } from "./affected-scope.js";
 import {
   createSnapshotProjectCoverage,
   type SnapshotProjectCoverage,
@@ -35,13 +36,44 @@ import {
 } from "./compare-diagnostics.js";
 import { TYPESCRIPT_SOURCE } from "../compiler-paths.js";
 
+export function scopedProgramDiagnostics(
+  program: ts.Program,
+  root: string,
+  paths: ReadonlySet<string>,
+): readonly ts.Diagnostic[] {
+  const diagnostics: ts.Diagnostic[] = [
+    ...program.getConfigFileParsingDiagnostics(),
+    ...program.getOptionsDiagnostics(),
+    ...program.getGlobalDiagnostics(),
+  ];
+  for (const source of program.getSourceFiles()) {
+    const path = relative(root, source.fileName).split(sep).join("/");
+    if (!paths.has(path)) continue;
+    diagnostics.push(
+      ...program.getSyntacticDiagnostics(source),
+      ...program.getSemanticDiagnostics(source),
+    );
+    if (
+      program.getCompilerOptions().declaration ||
+      program.getCompilerOptions().composite
+    )
+      diagnostics.push(...program.getDeclarationDiagnostics(source));
+  }
+  return diagnostics;
+}
+
 function programObservations(
   programs: readonly ts.Program[],
   snapshotRoot: string,
   repositoryRoot: string,
+  requestedPaths?: ReadonlySet<string>,
 ): Observation[] {
   return programs
-    .flatMap((program) => ts.getPreEmitDiagnostics(program))
+    .flatMap((program) =>
+      requestedPaths === undefined
+        ? ts.getPreEmitDiagnostics(program)
+        : scopedProgramDiagnostics(program, snapshotRoot, requestedPaths),
+    )
     .map((diagnostic) =>
       convertTypescriptDiagnostic(diagnostic, snapshotRoot, repositoryRoot),
     )
@@ -71,7 +103,7 @@ async function collectSide(
       TYPESCRIPT_SOURCE.test(path) &&
       policyForFile("types", path, side).severity !== "off",
   );
-  if (requested.length === 0)
+  if (requested.length === 0 && requestedPaths === undefined)
     return { observations: Object.freeze([]), files: {} };
   const projectSet = await coverage.load(workspace, side);
   signal.throwIfAborted();
@@ -97,18 +129,12 @@ async function collectSide(
     programs,
     resolve(canonicalRoot),
     resolve(repositoryRoot),
-  )
-    .filter(
-      (observation) =>
-        requestedPaths === undefined ||
-        (observation.location !== undefined &&
-          requestedPaths.has(observation.location.file)),
-    )
-    .sort(
-      (left, right) =>
-        compareCodeUnits(left.identity, right.identity) ||
-        compareCodeUnits(left.message, right.message),
-    );
+    requestedPaths,
+  ).sort(
+    (left, right) =>
+      compareCodeUnits(left.identity, right.identity) ||
+      compareCodeUnits(left.message, right.message),
+  );
   return { observations: Object.freeze(observations), files };
 }
 
@@ -127,6 +153,8 @@ export const typescriptAdapter: ObservationCheckAdapter = {
         "types",
         dependencies,
       );
+      const scope = await selectAffectedScope(context, coverage);
+      const affected = scope.kind === "affected" ? scope.paths : undefined;
       const [baseline, target] = await settleSnapshotSides(
         () =>
           collectRenamedBaselines(context, (baselineTarget, paths) =>
@@ -138,7 +166,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
               "baseline",
               context.policyForFile,
               context.signal,
-              paths,
+              paths ?? affected,
             ),
           ),
         () =>
@@ -150,6 +178,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
             "target",
             context.policyForFile,
             context.signal,
+            affected,
           ),
         context.signal,
       );
@@ -160,6 +189,9 @@ export const typescriptAdapter: ObservationCheckAdapter = {
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "types",
+        ...(scope.kind === "broad" && !context.changeSet.isEmpty
+          ? { scopeReason: scope.reason }
+          : {}),
         target: context.target,
         ...pairTypescriptObservations(baseline, target, context.changeSet),
         // A declaration edit can break references on otherwise unchanged lines.
@@ -180,7 +212,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
     } catch (error) {
       context.signal.throwIfAborted();
       if (error instanceof CheckIncompleteError) throw error;
-      throw new Error("TypeScript analysis failed.");
+      throw new Error("TypeScript analysis failed.", { cause: error });
     }
   },
 };

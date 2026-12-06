@@ -203,11 +203,15 @@ describe("default managed execution descriptors", () => {
         applies: true,
         requiresBaseline: true,
         targets: [
-          {
-            id: "packages/new",
-            kind: "workspace",
-            relativeRoot: "packages/new",
-          },
+          ...(id === "types"
+            ? [
+                {
+                  id: "packages/new",
+                  kind: "workspace",
+                  relativeRoot: "packages/new",
+                },
+              ]
+            : []),
           {
             id: "packages/deleted",
             kind: "workspace",
