@@ -274,7 +274,7 @@ retain conservative analysis. Policy edits can also select compiler work even
 when they only change reporting. `always` retains supported full project
 comparisons for unrelated nonempty changesets.
 
-Under recommended defaults with managed formatting, Python edits select secrets;
+Under recommended defaults with managed formatting, Python edits select secrets and, when the optional `zedbee-python` companion is installed, managed Python checks;
 an ordinary `.gitignore` edit plus a Markdown deletion also selects only secrets.
 A Markdown deletion alone starts no analyzer jobs, while a Markdown edit selects
 formatting and secrets. `.gitignore` is text and can contain a secret. Project

@@ -1,0 +1,55 @@
+{
+  "ruffVersion": "0.17.6",
+  "parserSha256": "4251b8840080d33d6485c4b0cb718fc30b4871c61017105c5f1fe82678af163e",
+  "parserInputs": {
+    "@lezer/python": "1.1.21",
+    "@lezer/common": "1.5.7",
+    "@lezer/lr": "1.4.13",
+    "@lezer/highlight": "1.2.5",
+    "esbuild": "0.28.2"
+  },
+  "targets": [
+    {
+      "os": "darwin",
+      "cpu": "arm64",
+      "archiveSuffix": "aarch64-apple-darwin.tar.gz",
+      "archiveSha256": "72a886253072cd1bb6a5978a33a5a7add848ee315a8b0f1589f164a11c26328d",
+      "binarySha256": "d0ee7b66ee25be92e61ac281f1ea31a012b5b62608297c15c2cb96a4fa575eb5"
+    },
+    {
+      "os": "darwin",
+      "cpu": "x64",
+      "archiveSuffix": "x86_64-apple-darwin.tar.gz",
+      "archiveSha256": "5e554db9c2663e1b84911446cab0a9fd4aa6d9a14dc751a4869d2f92209dcb70",
+      "binarySha256": "57dc8a898d643c48115e13fd5ce3499b171ead51a988d8de0c5f8d8f3dfc3c6e"
+    },
+    {
+      "os": "linux",
+      "cpu": "arm64",
+      "archiveSuffix": "aarch64-unknown-linux-gnu.tar.gz",
+      "archiveSha256": "d4eea36ee6228f6c6bbcf0aea4ebf66fe0e595eedc6cffe628d7b8ba3623390f",
+      "binarySha256": "53ffd8b8e87c400f945bf0a628f9c15c04dfe853d4d66b323e7f6457f7f8da9b"
+    },
+    {
+      "os": "linux",
+      "cpu": "x64",
+      "archiveSuffix": "x86_64-unknown-linux-gnu.tar.gz",
+      "archiveSha256": "94b33791f48cd54ab35ad673a443a5c001d3e6d87effeaba9899070b700d45f3",
+      "binarySha256": "8fb6a01bcc4c3e610aeb445642d4dbd928889bb0aee66aad50bbf9606414757d"
+    },
+    {
+      "os": "win32",
+      "cpu": "arm64",
+      "archiveSuffix": "aarch64-pc-windows-msvc.zip",
+      "archiveSha256": "fdb5146498cd30b7af288c8becab610a30aa7d300d899927347f49e99766dd85",
+      "binarySha256": "f59bfd59301f88e87ef3e4f683c06c4add67593083a3161078ab425b65e4c4fe"
+    },
+    {
+      "os": "win32",
+      "cpu": "x64",
+      "archiveSuffix": "x86_64-pc-windows-msvc.zip",
+      "archiveSha256": "00c5d5793d308e8575b16b7303527110dd49bd02d46db0a8668b0eefdca14c2e",
+      "binarySha256": "f93cf7147c90453d1c037238526dfa10a92acfe81f8a5a92e1745f60b73a2771"
+    }
+  ]
+}

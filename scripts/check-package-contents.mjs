@@ -146,6 +146,7 @@ const FIXED_PACKAGE_FILES = Object.freeze([
   "dist/checks/dead-code/resolver.wasm",
   "dist/checks/dead-code/resolver.LICENSE",
   "dist/checks/dead-code/resolver.provenance.json",
+  "dist/checks/python/pins.json",
 ]);
 
 export const REQUIRED_PACKAGE_FILES = Object.freeze([
@@ -188,6 +189,7 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "dist/checks/dead-code/resolver.wasm",
   "dist/checks/dead-code/resolver.LICENSE",
   "dist/checks/dead-code/resolver.provenance.json",
+  "dist/checks/python/pins.json",
 ]);
 
 function normalizedPackagePath(path) {

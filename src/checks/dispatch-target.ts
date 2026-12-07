@@ -120,6 +120,10 @@ export async function executeDispatchTarget(
         }
         adapterResult = undefined;
       }
+    } else if (adapter.output === "python") {
+      adapterResult = await Reflect.apply(adapter.runPython, undefined, [
+        runContext,
+      ]);
     } else {
       adapterResult = await Reflect.apply(adapter.runLegacy, undefined, [
         runContext,

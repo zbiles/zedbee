@@ -1,3 +1,11 @@
+import { discoverPythonInstallation } from "../checks/python/installation.js";
+import {
+  createPythonAdapters,
+  PYTHON_TARGET_ID,
+} from "../checks/python/adapters.js";
+import { createPythonAnalysis } from "../checks/python/session.js";
+import { pythonChangedPaths } from "../checks/python/selection.js";
+import { CheckIncompleteError } from "../checks/incomplete-error.js";
 import { bootstrapGitPolicy } from "./resource-policy.js";
 import {
   deadCodePolicyPath,
@@ -610,14 +618,23 @@ function fileLocalChecks(
 ): readonly CheckId[] | undefined {
   if (
     prepared === undefined ||
-    !prepared.scheduledTargets.every(({ checkId }) =>
-      FILE_LOCAL_CHECKS.has(checkId),
-    )
+    !prepared.scheduledTargets
+      .filter(
+        ({ target }) =>
+          !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+      )
+      .every(({ checkId }) => FILE_LOCAL_CHECKS.has(checkId))
   )
     return undefined;
   return [
     ...new Set(
-      prepared.scheduledTargets.map(({ checkId }) => checkId).filter(isCheckId),
+      prepared.scheduledTargets
+        .filter(
+          ({ target }) =>
+            !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+        )
+        .map(({ checkId }) => checkId)
+        .filter(isCheckId),
     ),
   ];
 }
@@ -765,42 +782,65 @@ async function analyzeSession(
     targetInspection,
   );
   const dispatchOptions = options.dispatchOptions?.();
-  run.state.phase = "dispatch";
-  const dispatchOverride = dependencies.dispatch;
-  const prepared =
-    dispatchOverride === undefined
-      ? await prepareCheckDispatch(
-          dependencies.adapters,
-          dispatchContext,
-          dispatchOptions,
-        )
-      : undefined;
-  if (prepared === undefined || prepared.hasJobs) {
-    await openSessionExecution(run, dispatchContext, prepared);
+  const eligible =
+    dependencies.adapters === DEFAULT_CHECK_ADAPTERS &&
+    dependencies.dispatch === undefined &&
+    pythonChangedPaths(input.changeSet, "target").length > 0;
+  const installation = eligible
+    ? await discoverPythonInstallation(options.repositoryRoot)
+    : { status: "absent" as const };
+  const pythonAdapters =
+    installation.status === "available"
+      ? createPythonAdapters(createPythonAnalysis(installation))
+      : installation.status === "broken"
+        ? createPythonAdapters(async () => {
+            throw new CheckIncompleteError({
+              code: "PYTHON_INSTALLATION_INCOMPLETE",
+              message: "The Python companion installation is incomplete.",
+              remediation: installation.reason,
+            });
+          })
+        : [];
+  const adapters = pythonAdapters.length
+    ? [...dependencies.adapters, ...pythonAdapters]
+    : dependencies.adapters;
+  try {
+    run.state.phase = "dispatch";
+    const dispatchOverride = dependencies.dispatch;
+    const prepared =
+      dispatchOverride === undefined
+        ? await prepareCheckDispatch(adapters, dispatchContext, dispatchOptions)
+        : undefined;
+    if (
+      prepared === undefined ||
+      prepared.scheduledTargets.some(
+        ({ target }) =>
+          !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+      )
+    )
+      await openSessionExecution(run, dispatchContext, prepared);
+    run.enterPhase("dispatch");
+    const dispatch = () =>
+      prepared === undefined
+        ? dispatchOverride!(adapters, dispatchContext, dispatchOptions)
+        : executePreparedCheckDispatch(prepared);
+    const execution = run.resources.execution;
+    const executions = await (execution === undefined
+      ? dispatch()
+      : withAnalyzerExecutionSession(execution, dispatch));
+    signal.throwIfAborted();
+    return {
+      kind: "analyzed",
+      config: input.config,
+      git: input.git,
+      signal,
+      changeSet: input.changeSet,
+      executions,
+      targetInspection,
+    };
+  } finally {
+    if (installation.status === "available") await installation.cleanup();
   }
-  run.enterPhase("dispatch");
-  const dispatch = () =>
-    prepared === undefined
-      ? dispatchOverride!(
-          dependencies.adapters,
-          dispatchContext,
-          dispatchOptions,
-        )
-      : executePreparedCheckDispatch(prepared);
-  const execution = run.resources.execution;
-  const executions = await (execution === undefined
-    ? dispatch()
-    : withAnalyzerExecutionSession(execution, dispatch));
-  signal.throwIfAborted();
-  return {
-    kind: "analyzed",
-    config: input.config,
-    git: input.git,
-    signal,
-    changeSet: input.changeSet,
-    executions,
-    targetInspection,
-  };
 }
 
 async function prepareSession(run: SessionRun): Promise<AnalysisSession> {

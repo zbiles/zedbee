@@ -126,4 +126,11 @@ export interface LegacyCheckResultAdapter extends CheckAdapterBase {
   runLegacy(context: CheckRunContext): Promise<CheckResult>;
 }
 
-export type CheckAdapter = ObservationCheckAdapter | LegacyCheckResultAdapter;
+/** Trusted, already-attributed snapshot results from the optional Python engine. */
+export interface PythonCheckAdapter extends CheckAdapterBase {
+  readonly output: "python";
+  runPython(context: CheckRunContext): Promise<CheckResult>;
+}
+
+export type CheckAdapter =
+  ObservationCheckAdapter | LegacyCheckResultAdapter | PythonCheckAdapter;

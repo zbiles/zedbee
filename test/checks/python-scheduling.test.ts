@@ -1,0 +1,105 @@
+import { describe, expect, it } from "vitest";
+import { shouldScheduleTarget } from "../../src/checks/policy-scheduling.js";
+import type {
+  InspectionContext,
+  CheckTarget,
+} from "../../src/checks/adapter.js";
+import type { FilePolicyResolver } from "../../src/config/file-policy.js";
+
+const target: CheckTarget = {
+  id: "Python (managed)",
+  kind: "repository",
+  relativeRoot: ".",
+};
+const policy = { severity: "error", when: "relevant" } as const;
+const resolver = (() => policy) as FilePolicyResolver;
+
+describe("Python target scheduling", () => {
+  it("schedules a changed Python file without a JavaScript workspace", async () => {
+    const context = {
+      changeSet: {
+        isEmpty: false,
+        files: new Map([
+          [
+            "app.py",
+            {
+              path: "app.py",
+              status: "modified",
+              addedRanges: [{ start: 1, end: 1 }],
+            },
+          ],
+        ]),
+      },
+      targetInspection: { workspaces: [], lockfiles: [] },
+    } as unknown as InspectionContext;
+    expect(
+      await shouldScheduleTarget("lint", target, policy, context, resolver),
+    ).toBe(true);
+  });
+});
+
+it("does not schedule excluded or JavaScript-only files", async () => {
+  const context = {
+    changeSet: {
+      isEmpty: false,
+      files: new Map([
+        [
+          "app.py",
+          {
+            path: "app.py",
+            status: "modified",
+            addedRanges: [{ start: 1, end: 1 }],
+          },
+        ],
+        [
+          "app.ts",
+          {
+            path: "app.ts",
+            status: "modified",
+            addedRanges: [{ start: 1, end: 1 }],
+          },
+        ],
+      ]),
+    },
+    targetInspection: { workspaces: [], lockfiles: [] },
+  } as unknown as InspectionContext;
+  const excludePython = ((_: string, file: string) =>
+    file.endsWith(".py")
+      ? { ...policy, severity: "off" }
+      : policy) as FilePolicyResolver;
+  expect(
+    await shouldScheduleTarget("lint", target, policy, context, excludePython),
+  ).toBe(false);
+});
+
+it("leaves Python formatting to the explicitly selected project formatter", async () => {
+  const context = {
+    changeSet: {
+      isEmpty: false,
+      files: new Map([
+        [
+          "app.py",
+          {
+            path: "app.py",
+            status: "modified",
+            addedRanges: [{ start: 1, end: 1 }],
+          },
+        ],
+      ]),
+    },
+    targetInspection: { workspaces: [], lockfiles: [] },
+  } as unknown as InspectionContext;
+  const project = (() => ({
+    ...policy,
+    engine: "project",
+  })) as FilePolicyResolver;
+  expect(
+    await shouldScheduleTarget(
+      "formatting",
+      target,
+      { ...policy, engine: "project", settings: {} } as never,
+      context,
+      project,
+    ),
+  ).toBe(false);
+});

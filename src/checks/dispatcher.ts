@@ -151,6 +151,17 @@ export async function prepareCheckDispatch(
     target: import("./adapter.js").CheckTarget;
   }[] = [];
   const adapterSnapshots = adapters.map(snapshotAdapter);
+  const pythonChecks = new Set(
+    adapterSnapshots.flatMap((snapshot) =>
+      snapshot.valid && snapshot.adapter.output === "python"
+        ? [snapshot.adapter.id]
+        : [],
+    ),
+  );
+  const hasChangedJs = [...context.changeSet.files.values()].some(
+    (file) =>
+      file.status !== "deleted" && /\.(?:[cm]?[jt]s|[jt]sx)$/u.test(file.path),
+  );
   for (const snapshot of adapterSnapshots) {
     if (!snapshot.valid) {
       const label = checkLabel(snapshot.id);
@@ -200,7 +211,10 @@ export async function prepareCheckDispatch(
     }
     if (inspectPolicy === undefined) continue;
     const inspectExecutionPolicy = immutablePolicy(adapter.id, inspectPolicy);
-    const checkContext = projectWorkspaceComparison(adapterContext, adapter.id);
+    const checkContext =
+      adapter.output === "python"
+        ? adapterContext
+        : projectWorkspaceComparison(adapterContext, adapter.id);
     let applicability;
     try {
       applicability = snapshotApplicability(
@@ -276,7 +290,25 @@ export async function prepareCheckDispatch(
       );
     }
 
-    for (const target of applicability.unchangedLintTargets ?? []) {
+    const suppressVacantNative =
+      adapter.output !== "python" &&
+      isCheckId(adapter.id) &&
+      pythonChecks.has(adapter.id) &&
+      !hasChangedJs &&
+      inspectPolicy.when !== "always" &&
+      [...context.changeSet.files.values()].some(
+        (file) =>
+          file.status !== "deleted" &&
+          /\.pyi?$/u.test(file.path) &&
+          context.policyForFile(adapter.id as CheckId, file.path, "target")
+            .severity !== "off" &&
+          (adapter.id !== "formatting" ||
+            context.policyForFile("formatting", file.path, "target").engine !==
+              "project"),
+      );
+    for (const target of suppressVacantNative
+      ? []
+      : (applicability.unchangedLintTargets ?? [])) {
       scheduled.push(
         Promise.resolve(
           executionResult(
@@ -297,6 +329,12 @@ export async function prepareCheckDispatch(
     }
 
     if (!applicability.applies) {
+      if (
+        suppressVacantNative &&
+        !applicability.independentTargets?.length &&
+        !uncoveredPaths.length
+      )
+        continue;
       if (
         applicability.independentTargets?.length ||
         applicability.unchangedLintTargets?.length ||

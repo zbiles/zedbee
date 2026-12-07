@@ -6,6 +6,7 @@ import type {
   CheckTarget,
   ObservationCheckAdapter,
   LegacyCheckResultAdapter,
+  PythonCheckAdapter,
   CheckFixProvider,
 } from "./adapter.js";
 import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
@@ -13,6 +14,13 @@ import { isCanonicalText } from "../core/canonical-text.js";
 import { sanitizeCheckTarget } from "./sanitize-target.js";
 
 export type AdapterSnapshot =
+  | Readonly<{
+      id: string;
+      output: "python";
+      inspect: PythonCheckAdapter["inspect"];
+      runPython: PythonCheckAdapter["runPython"];
+      planFixes?: CheckFixProvider;
+    }>
   | Readonly<{
       id: string;
       output: "observations";
@@ -54,6 +62,17 @@ export function snapshotAdapter(raw: CheckAdapter): AdapterSnapshotResult {
       throw new TypeError("Adapter returned an invalid fix provider");
     }
     const inspectFunction = inspect as ObservationCheckAdapter["inspect"];
+    if (output === "python" && typeof candidate.runPython === "function") {
+      return Object.freeze({
+        valid: true,
+        adapter: Object.freeze({
+          id,
+          output,
+          inspect: inspectFunction,
+          runPython: candidate.runPython as PythonCheckAdapter["runPython"],
+        }),
+      });
+    }
     if (output === "observations") {
       const collect = candidate.collect;
       if (typeof collect !== "function") {
