@@ -1,3 +1,7 @@
+import {
+  hasOnlyChangedPythonFiles,
+  PYTHON_SOURCE_SKIP_REASON,
+} from "./applicability.js";
 import { projectWorkspaceComparison } from "./workspace-comparison.js";
 import {
   validateCompilerScopeProofs,
@@ -282,8 +286,9 @@ export async function prepareCheckDispatch(
               status: "skipped",
               durationMs: 0,
               findings: [],
-              skipReason:
-                "No changed source files require lint in this workspace",
+              skipReason: hasOnlyChangedPythonFiles(checkContext)
+                ? PYTHON_SOURCE_SKIP_REASON
+                : "No changed source files require lint in this workspace",
             },
             inspectExecutionPolicy,
           ),
