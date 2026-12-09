@@ -1,3 +1,5 @@
+import { noCompletedChecksText } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
 import type { IncompleteCheckPresentation } from "../reporting/incomplete-checks.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import {
@@ -118,7 +120,12 @@ function countLine(report: ScanReport): string {
   const checkLabel = report.summary.passed === 1 ? "check" : "checks";
   const blockingLabel = report.summary.failed === 1 ? "finding" : "findings";
   const warningLabel = report.summary.warnings === 1 ? "finding" : "findings";
-  return `${report.summary.passed} ${checkLabel} passed · ${report.summary.failed} blocking ${blockingLabel} · ${report.summary.warnings} warning ${warningLabel}`;
+  const passedText =
+    report.summary.passed === 0 &&
+    report.checks.every((check) => check.status !== "completed")
+      ? noCompletedChecksText(report)
+      : `${report.summary.passed} ${checkLabel} passed`;
+  return `${passedText} · ${report.summary.failed} blocking ${blockingLabel} · ${report.summary.warnings} warning ${warningLabel}`;
 }
 
 function ResultContent({
@@ -169,6 +176,11 @@ function ResultContent({
         {" · "}
         {coverageLine(report)}
       </Text>
+      {partialStagingLines(report).map((line, index) => (
+        <Text key={index} wrap="wrap">
+          {line}
+        </Text>
+      ))}
       {broadScopeSummaries(report.checks).map((line) => (
         <Text
           key={line}

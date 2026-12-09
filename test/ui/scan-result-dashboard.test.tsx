@@ -205,8 +205,7 @@ describe("ScanResultDashboard", () => {
       expect(verdict).toContain("TypeScript");
       expect(verdict).toContain("typescript/TS2305");
       expect(compact).toContain(missingExportPath + ":6:10");
-      expect(compact).toContain("1moreblockingfinding");
-      expect(verdict).not.toContain("other-rule");
+      expect(verdict).toContain("other-rule");
     },
   );
 
@@ -512,7 +511,7 @@ describe("ScanResultDashboard", () => {
       "Review INCOMPLETE CHECKS above for details. Commit blocked.",
     );
     expect(output).toContain(
-      "0 checks passed · 1 blocking finding · 1 warning finding",
+      "No checks completed · 1 blocking finding · 1 warning finding",
     );
   });
 

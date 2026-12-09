@@ -285,7 +285,7 @@ describe("executeScanCommand", () => {
         deps.scan = async ({ onEvent }) => {
           const event = { checkId: "types", target: "web", timestamp: 0 };
           onEvent?.({ ...event, type: "check-running" });
-          await vi.advanceTimersByTimeAsync(29_999);
+          await vi.advanceTimersByTimeAsync(2_999);
           expect(terminal.stderr).toEqual([]);
           await vi.advanceTimersByTimeAsync(1);
           if (format === "auto" || format === "text")

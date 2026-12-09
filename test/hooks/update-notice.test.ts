@@ -320,3 +320,27 @@ it("explains the duplicate guard and accepts the refreshed scan-only merge hook"
   await repo.write(".git/hooks/pre-merge-commit", canonical);
   expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
 });
+
+it("offers a refresh for beta.23 guarded hooks and stops after refresh", async () => {
+  const { legacyGuarded } =
+    await import("../../src/hooks/installed-command.js");
+  const repo = await fixture();
+  const previous = legacyGuarded(
+    "./web/node_modules/zedbee/dist/cli.js",
+    "pre-commit",
+  );
+  await repo.write(
+    ".git/hooks/pre-commit",
+    `#!/bin/sh\n${previous} || exit $?\n`,
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  expect(await getHookUpdateNotice(repo.root)).toMatchObject({
+    code: "HOOK_UPDATE_NEEDED",
+  });
+  const updated = updateHuskyHook(
+    await repo.read(".git/hooks/pre-commit"),
+    await resolveHookCommand(repo.root),
+  );
+  await repo.write(".git/hooks/pre-commit", updated);
+  expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
+});

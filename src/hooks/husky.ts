@@ -3,6 +3,7 @@ import type { ManagedHookUpdateReason } from "../reporting/hook-update-notice.js
 
 import {
   guardedHookInvocation,
+  managedHookInvocation,
   installedHookCommand,
   installedHookPreflight,
   isInstalledHookPreflight,
@@ -27,6 +28,18 @@ export function hasZedbeeScanCommand(
   source: string,
   hookName?: ScanHookName,
 ): boolean {
+  if (
+    source.split("\n").some((line) => {
+      const invocation = managedHookInvocation(
+        line.trim().replace(/ \|\| exit \$\?$/u, ""),
+      );
+      return (
+        invocation !== undefined &&
+        (hookName === undefined || invocation.hookName === hookName)
+      );
+    })
+  )
+    return true;
   const invocations = [
     /(?:^|[\n;&|])\s*(?:npx(?:\s+--no-install)?\s+)?(?:\.\/node_modules\/\.bin\/)?zedbee\s+scan(?=\s|$)([^\n;&|]*)/gu,
     /(?:^|[\n;&|])\s*node\s+['"][^\n]+\/node_modules\/zedbee\/[^\n]+['"]\s+scan(?=\s|$)([^\n;&|]*)/gu,
@@ -112,7 +125,7 @@ export function replaceManagedZedbeeCommand(
         ) &&
           / scan --hook-invocation(?: --merge)?\)$/u.test(trimmed));
       return plain ||
-        guardedHookInvocation(trimmed) !== undefined ||
+        managedHookInvocation(trimmed) !== undefined ||
         (installed && hasZedbeeScanCommand(trimmed))
         ? `${command}${guardFailure || guarded ? SCAN_FAILURE_GUARD : ""}`
         : line;

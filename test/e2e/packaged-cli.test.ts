@@ -1131,7 +1131,7 @@ describe("packaged Zedbee CLI", () => {
       '"profile": "fast"',
     );
     expect(await repository.read(".git/hooks/pre-commit")).toContain(
-      "node './node_modules/zedbee/dist/cli.js' scan --hook-invocation",
+      "./node_modules/zedbee/dist/hook-startup.mjs",
     );
   });
 
@@ -1211,7 +1211,7 @@ describe("packaged Zedbee CLI", () => {
       (await repository.git(["config", "core.hooksPath"])).stdout.trim(),
     ).toBe(".husky/_");
     expect(await repository.read(".husky/pre-commit")).toContain(
-      "node './node_modules/zedbee/dist/cli.js' scan --hook-invocation",
+      "./node_modules/zedbee/dist/hook-startup.mjs",
     );
     await repository.git(["add", "--all"]);
     const scanned = await runZedbee(repository.root, "json", ["--no-service"]);

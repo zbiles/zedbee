@@ -51,3 +51,8 @@ for (const file of ["install-dependency.mjs", "install-dependency.d.mts"])
     join(root, "src", "init", file),
     join(root, "dist", "init", file),
   );
+
+copyFileSync(
+  join(root, "src", "hooks", "hook-startup.mjs"),
+  join(root, "dist", "hook-startup.mjs"),
+);

@@ -4,6 +4,7 @@ import { displayLabel } from "../core/display-text.js";
 import { SCAN_PHASE_LABELS } from "./scan-phase-labels.js";
 
 const INTERVAL_MS = 30_000;
+const INITIAL_DELAY_MS = 3_000;
 
 /** Text output is also used by hooks whose stdout and stderr are captured. */
 export function createTextScanProgress(write: (line: string) => void) {
@@ -40,8 +41,9 @@ export function createTextScanProgress(write: (line: string) => void) {
     },
     start(): () => void {
       const started = performance.now();
-      const timer = setInterval(() => {
-        const elapsed = Math.max(INTERVAL_MS, performance.now() - started);
+      let interval: ReturnType<typeof setInterval> | undefined;
+      const report = () => {
+        const elapsed = Math.max(0, performance.now() - started);
         const details = [
           `Swarm is still scanning (${Math.floor(elapsed / 1000)}s)`,
           parent,
@@ -69,9 +71,17 @@ export function createTextScanProgress(write: (line: string) => void) {
         } catch {
           // Progress output is advisory.
         }
-      }, INTERVAL_MS);
+      };
+      const timer = setTimeout(() => {
+        report();
+        interval = setInterval(report, INTERVAL_MS);
+        interval.unref();
+      }, INITIAL_DELAY_MS);
       timer.unref();
-      return () => clearInterval(timer);
+      return () => {
+        clearTimeout(timer);
+        if (interval !== undefined) clearInterval(interval);
+      };
     },
   };
 }

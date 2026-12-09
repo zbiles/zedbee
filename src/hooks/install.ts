@@ -7,6 +7,8 @@ import type { InitFileChange, InitProposal } from "../init/types.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "./husky.js";
 import {
   guardedHookInvocation,
+  legacyGuarded,
+  legacyHookPreflight,
   installedHookPreflight,
   previousInstalledHookCommand,
 } from "./installed-command.js";
@@ -252,7 +254,13 @@ function stockHookScripts(hookName: ScanHookName, command: string): string[] {
   const invocation = guardedHookInvocation(command);
   if (invocation !== undefined)
     stock.push(
+      updateRawGitHook(
+        null,
+        legacyGuarded(invocation.cliPath, hookName),
+        hookName,
+      ),
       `#!/bin/sh\n${installedHookPreflight(invocation.cliPath, hookName)}\n${command} || exit $?\n`,
+      `#!/bin/sh\n${legacyHookPreflight(invocation.cliPath, hookName)}\n${previous} || exit $?\n`,
     );
   return stock;
 }

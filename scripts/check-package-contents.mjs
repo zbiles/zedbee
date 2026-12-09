@@ -127,6 +127,7 @@ const MANAGED_HOOKS_FILES = hookAssetFiles.map(
 
 const FIXED_PACKAGE_FILES = Object.freeze([
   ...MANAGED_HOOKS_FILES,
+  "dist/hook-startup.mjs",
   "dist/init/install-dependency.mjs",
   "dist/init/install-dependency.d.mts",
   ...VENDORED_FILES,
@@ -172,6 +173,7 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "licenses/reviewed-overrides.json",
   "licenses/reviewed-obligations.json",
   ...reviewedOverrideTexts,
+  "dist/hook-startup.mjs",
   "dist/init/install-dependency.mjs",
   "dist/init/install-dependency.d.mts",
   "dist/cli.js",

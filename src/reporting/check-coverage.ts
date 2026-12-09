@@ -71,6 +71,16 @@ export function allowedScanDetail(report: ScanReport): string {
       return `No checks ran for the selected changes. ${verdict}`;
     return `No applicable checks for the ${changedScopeLabel(report.mode)}. ${verdict}`;
   }
+  if (coverage.skipped > 0) {
+    const completed = report.checks.filter(
+      (check) => check.status === "completed",
+    );
+    const passed =
+      completed.length === 1
+        ? `${checkLabel(completed[0]!.checkId)} passed.`
+        : `${coverage.completed} checks passed.`;
+    return `${passed} Other checks were skipped. ${verdict}`;
+  }
   return `All checks passed. ${verdict}`;
 }
 
@@ -107,31 +117,51 @@ export function blockedFindingLines(
 ): readonly string[] {
   if (report.outcome !== "blocked") return [];
 
-  const first = visibleFindings
-    .filter(({ severity }) => severity === "error")
-    .sort(comparePreviewFindings)[0];
-  if (first === undefined) return [];
-
-  const [finding] = validateReportDisplayStrings({
+  const candidates =
+    report.summary.findings.length > 0
+      ? report.summary.findings
+      : visibleFindings;
+  const ordered = candidates
+    .filter(
+      ({ severity, attribution }) => severity === "error" && attribution.staged,
+    )
+    .sort(comparePreviewFindings);
+  const seen = new Set<string>();
+  const visibleIds = new Set(visibleFindings.map((finding) => finding.id));
+  const selection = [
+    ...ordered.filter((finding) => visibleIds.has(finding.id)),
+    ...ordered.filter((finding) => !visibleIds.has(finding.id)),
+  ];
+  const firstPerCheck = selection.filter((finding) => {
+    if (seen.has(finding.check)) return false;
+    seen.add(finding.check);
+    return true;
+  });
+  firstPerCheck.sort(comparePreviewFindings);
+  const findings = validateReportDisplayStrings({
     checks: [],
-    summary: { findings: [first] },
+    summary: { findings: firstPerCheck },
   }).summaryFindings;
-  if (finding === undefined) return [];
-
-  const lines = wrapTerminalWords(
-    `${checkLabel(finding.check)} · ${finding.rule}`,
-    width,
-  );
-  if (finding.location !== undefined) {
-    const { file, startLine, startColumn } = finding.location;
-    const line = startLine === undefined ? "" : `:${startLine}`;
-    const column =
-      startLine === undefined || startColumn === undefined
-        ? ""
-        : `:${startColumn}`;
-    lines.push(...chunkTerminalCells(`${file}${line}${column}`, width));
+  if (findings.length === 0) return [];
+  const lines: string[] = [];
+  for (const finding of findings) {
+    lines.push(
+      ...wrapTerminalWords(
+        `${checkLabel(finding.check)} · ${finding.rule}`,
+        width,
+      ),
+    );
+    if (finding.location !== undefined) {
+      const { file, startLine, startColumn } = finding.location;
+      const line = startLine === undefined ? "" : `:${startLine}`;
+      const column =
+        startLine === undefined || startColumn === undefined
+          ? ""
+          : `:${startColumn}`;
+      lines.push(...chunkTerminalCells(`${file}${line}${column}`, width));
+    }
   }
-  const remaining = report.summary.failed - 1;
+  const remaining = report.summary.failed - findings.length;
   if (remaining > 0) {
     const label = remaining === 1 ? "finding" : "findings";
     lines.push(
@@ -144,12 +174,22 @@ export function blockedFindingLines(
   return lines;
 }
 
+export function noCompletedChecksText(report: ScanReport): string {
+  return checkCoverage(report).incomplete > 0
+    ? "No checks completed"
+    : "No checks ran";
+}
+
 export function scanResultCountLine(
   report: ScanReport,
   includeFailed: boolean,
 ): string {
   const { passed, warnings, failed } = report.summary;
-  return `${passed} passed · ${warnings} ${warnings === 1 ? "warning" : "warnings"}${includeFailed ? ` · ${failed} failed` : ""}`;
+  const passedText =
+    passed === 0 && checkCoverage(report).completed === 0
+      ? noCompletedChecksText(report)
+      : `${passed} passed`;
+  return `${passedText} · ${warnings} ${warnings === 1 ? "warning" : "warnings"}${includeFailed ? ` · ${failed} failed` : ""}`;
 }
 
 export function broadScopeSummaries(

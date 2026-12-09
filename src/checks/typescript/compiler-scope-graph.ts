@@ -285,9 +285,7 @@ async function captureWorkspaceSignature(
           // is a compiler input with no import graph of its own. Retain its full
           // contents in the two-snapshot signature and the proof witnesses.
           if (
-            !context.baseComparison ||
             !separateInstall ||
-            changes.unclassifiedPaths.size === 0 ||
             !/\.(?:json|css)$/iu.test(path) ||
             !path.startsWith(`${side.relativeRoot}/`) ||
             changes.unclassifiedPaths.has(path)

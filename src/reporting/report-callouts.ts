@@ -1,3 +1,4 @@
+import { formatTemporaryReportMaxAge } from "./report-age.js";
 import { resolveAgentNextStep, type AgentGuidance } from "./agent-guidance.js";
 import type { TerminalPresentation } from "./presentation.js";
 
@@ -31,6 +32,7 @@ function availableCallout(
   heading: "AGENT GUIDANCE" | "AGENT NEXT STEP",
   guidance: string,
   path?: string,
+  maximumAge?: string,
 ): readonly ReportCalloutLine[] {
   return Object.freeze([
     ...(guidance === ""
@@ -43,6 +45,14 @@ function availableCallout(
     ...(path === undefined
       ? []
       : [
+          ...(maximumAge === undefined
+            ? []
+            : [
+                Object.freeze({
+                  kind: "text" as const,
+                  value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)}; the operating system may remove it sooner.`,
+                }),
+              ]),
           Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),
           Object.freeze({ kind: "report-path" as const, path }),
         ]),
@@ -75,6 +85,7 @@ export function buildReportCallouts(
         ? guidance.nextStep
         : resolveAgentNextStep(report, guidance),
       presentation.reportPath,
+      presentation.maximumAge,
     ),
   });
 }

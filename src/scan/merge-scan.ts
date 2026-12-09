@@ -396,8 +396,12 @@ export async function runMergeScan(
           check.incompleteDisposition === "block",
       );
     const { changeSummary: _pairwiseSummary, ...firstReport } = reports[0]!;
+    const partlyStagedPaths = [
+      ...new Set(reports.flatMap((report) => report.partlyStagedPaths ?? [])),
+    ].sort(compareCodeUnits);
     return (completed = {
       ...firstReport,
+      ...(partlyStagedPaths.length === 0 ? {} : { partlyStagedPaths }),
       mergeParents: parents,
       checks,
       summary,

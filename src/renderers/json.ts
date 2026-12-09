@@ -146,6 +146,9 @@ export function renderJson(
     repositoryRoot: ".",
     ...sourceIdentityFields(source),
     changedFileCount: report.changedFileCount,
+    ...(report.partlyStagedPaths === undefined
+      ? {}
+      : { partlyStagedPaths: [...report.partlyStagedPaths] }),
     ...(report.changeSummary === undefined
       ? {}
       : { changeSummary: report.changeSummary }),

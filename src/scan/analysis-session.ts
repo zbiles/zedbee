@@ -60,6 +60,7 @@ import {
 import { resolveBaseComparison } from "../git/base-comparison.js";
 import { safeRequestedBase } from "../git/base-ref.js";
 import { GitClient } from "../git/client.js";
+import { readPartlyStagedPaths } from "../git/partial-staging.js";
 import {
   captureSelectedIndexComparison,
   SelectedIndexCleanupError,
@@ -192,6 +193,7 @@ export interface AnalysisSessionState {
   source: ScanSourceIdentity;
   changedFileCount: number | null;
   changeSummary?: ChangeSummary;
+  partlyStagedPaths?: readonly string[];
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
 }
@@ -860,6 +862,14 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
   );
   state.changedFileCount = changeSet.files.size;
   state.changeSummary = summarizeChanges(changeSet);
+  if (state.source.mode === "index" && !changeSet.isEmpty) {
+    try {
+      const paths = await readPartlyStagedPaths(git, changeSet, signal);
+      if (paths.length > 0) state.partlyStagedPaths = paths;
+    } catch {
+      // An optional working-tree notice must not change the scan outcome.
+    }
+  }
   signal.throwIfAborted();
   if (changeSet.isEmpty) {
     return emptySession(run, git, config, changeSet, baseComparison);

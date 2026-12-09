@@ -217,6 +217,9 @@ async function runScanWithDetails(
     ...(state.changeSummary === undefined
       ? {}
       : { changeSummary: state.changeSummary }),
+    ...(state.partlyStagedPaths === undefined
+      ? {}
+      : { partlyStagedPaths: state.partlyStagedPaths }),
     startedAt,
     durationMs: Math.max(0, dependencies.clock() - started),
     configuredPathExclusions: state.configuredPathExclusions,

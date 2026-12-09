@@ -2846,3 +2846,51 @@ it.each(["fast", "thorough"] as const)(
     );
   },
 );
+
+it("auto-detects root Husky with the installation in web for a headless preview", async () => {
+  const repo = await createGitRepository();
+  await repo.write(
+    "web/package.json",
+    JSON.stringify({
+      name: "web",
+      devDependencies: { husky: "*", zedbee: "*" },
+    }),
+  );
+  await repo.write(
+    "web/node_modules/zedbee/package.json",
+    JSON.stringify({ name: "zedbee", bin: "dist/cli.js" }),
+  );
+  await repo.write("web/node_modules/zedbee/dist/cli.js", "// fixture\n");
+  const { legacyGuarded } =
+    await import("../../src/hooks/installed-command.js");
+  const legacy = legacyGuarded(
+    "./web/node_modules/zedbee/dist/cli.js",
+    "pre-commit",
+  );
+  await repo.write(
+    ".husky/pre-commit",
+    `#!/bin/sh\nprintf existing\\n\n${legacy} || exit $?\n`,
+  );
+  await repo.git(["config", "core.hooksPath", ".husky/_"]);
+  const io = terminal(false);
+  const deps = {
+    ...dependencies(repo.root),
+    resolveHookCommand: () => resolveHookCommand(repo.root),
+  };
+  const result = await executeInitCommand(
+    {
+      cwd: repo.root,
+      hook: "auto",
+      yes: false,
+      format: "text",
+      color: false,
+      animations: false,
+    },
+    io,
+    deps,
+  );
+  expect(result).toBe(0);
+  expect(io.stdout.join("")).toContain("Hook: husky");
+  expect(io.stdout.join("")).not.toContain("Hook: none");
+  expect(await repo.read(".husky/pre-commit")).toContain("printf existing");
+});

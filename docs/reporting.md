@@ -185,3 +185,8 @@ JSON reports can include an optional `diagnostics` object with its own `schemaVe
 Elapsed check time can include worker waiting. Queue time measures waiting for a worker; worker time measures execution wall time, including operating-system scheduling. These values overlap and are not analyzer CPU measurements. The scope ends with scan-run cleanup; later CLI rendering and shutdown are separate command-stage timings. Missing measurements stay absent, and `partial` identifies incomplete measurement.
 
 This metadata contains only allowlisted check identities, numeric phase/cache/queue/worker statistics and execution-mode information. It contains no source, workspace names, process arguments or environment values, and does not add fields to telemetry. Optional diagnostic failures do not alter findings or the scan outcome.
+
+For staged scans, a terminal notice lists up to ten selected paths whose working
+copies differ from the selected index, including restored staged deletions. The
+scan uses the staged versions. Files with only unstaged changes are not included
+in this notice, and the notice does not infer the cause of any finding.

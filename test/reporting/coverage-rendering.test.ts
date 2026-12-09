@@ -70,3 +70,56 @@ it("prints one complete report path on its own logical line at narrow widths", (
   const encoded = path;
   expect(output.split("\n").filter((line) => line === encoded)).toHaveLength(1);
 });
+it("shows bounded escaped paths for partly staged files in terminal output", () => {
+  const report = createReport({
+    partlyStagedPaths: [
+      "odd\nname.ts",
+      ...Array.from({ length: 12 }, (_, i) => `file${i}.ts`),
+    ],
+  });
+  const output = renderText(report, { width: 120, color: false });
+  expect(output).toContain("working copies differ from the staged versions");
+  expect(output).toContain("odd\\nname.ts");
+  expect(output).toContain("3 more paths");
+  expect(output).not.toContain("odd\nname.ts");
+});
+it("escapes C1 controls and bidi controls in partly staged paths", () => {
+  const output = renderText(
+    createReport({ partlyStagedPaths: ["x\u0085\u202ey"] }),
+    { width: 120, color: false },
+  );
+  expect(output).toContain("x\\u0085\\u202ey");
+});
+it("includes selected partly staged paths as optional JSON metadata", async () => {
+  const { renderJson } = await import("../../src/renderers/json.js");
+  const report = createReport({ partlyStagedPaths: ["odd\nname.ts"] });
+  expect(JSON.parse(renderJson(report)).partlyStagedPaths).toEqual([
+    "odd\nname.ts",
+  ]);
+  expect(
+    JSON.parse(renderJson(createReport())).partlyStagedPaths,
+  ).toBeUndefined();
+});
+it("says no checks completed when analysis is incomplete", () => {
+  const report = createReport({
+    outcome: "incomplete",
+    checks: [
+      { checkId: "types", status: "incomplete", durationMs: 2, findings: [] },
+    ],
+    summary: { passed: 0, warnings: 0, failed: 0, incomplete: 1, findings: [] },
+  });
+  expect(
+    renderText(report, {
+      width: 120,
+      color: false,
+      presentation: {
+        automatic: true,
+        reportStatus: "not-requested",
+        findings: [],
+        totalFindingCount: 0,
+        abbreviated: false,
+        warnings: [],
+      },
+    }),
+  ).toContain("No checks completed");
+});
