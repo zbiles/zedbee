@@ -1,3 +1,4 @@
+import { coldScanReference } from "../reporting/cold-scan-reference.js";
 import { selectOutputFormat } from "../reporting/scan-output.js";
 import { createHash } from "node:crypto";
 import { parseTemporaryReportMaxAge } from "../reporting/report-age.js";
@@ -231,6 +232,9 @@ export async function executeScanCommand(
     const scanOptions: RunScanOptions = {
       executor,
       repositoryRoot,
+      ...(options.format === "auto" && (format === "text" || format === "ink")
+        ? { showColdScanReference: true }
+        : {}),
       ...(options.format === "auto" &&
       (format === "text" || format === "ink") &&
       options.cache !== false &&
@@ -326,6 +330,10 @@ export async function executeScanCommand(
         // Event observers must never change the analyzer outcome.
         try {
           textProgress?.update(event);
+          if (event.type === "scan-cold-reference") {
+            if (format === "text")
+              io.writeStderr(coldScanReference(event.workload) + "\n");
+          }
           if (format === "ink" && !renderingFailed) session?.update(event);
           else if (event.type === "git-soft-timeout")
             writeGitSoftTimeoutWarning(io);

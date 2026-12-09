@@ -1,3 +1,4 @@
+import { detectColdScanWorkload } from "./cold-scan-workload.js";
 import { discoverPythonInstallation } from "../checks/python/installation.js";
 import {
   createPythonAdapters,
@@ -230,6 +231,7 @@ export interface AnalysisSessionOptions {
   signal?: AbortSignal;
   onEvent?: (event: ScanEvent) => void;
   onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
+  showColdScanReference?: boolean;
   onConfiguration?: (config: ResolvedConfig) => void;
   /** Fix previews have no public baseline and preserve their empty-index fast path. */
   resolveEmptyBaseline?: boolean;
@@ -919,6 +921,31 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
   signal.throwIfAborted();
   if (changeSet.isEmpty) {
     return emptySession(run, git, config, changeSet, baseComparison);
+  }
+  if (
+    options.showColdScanReference === true &&
+    !options.mergeComparison &&
+    options.baseRef === undefined
+  ) {
+    try {
+      const workload = await detectColdScanWorkload(
+        git,
+        changeSet,
+        policyForFile,
+        signal,
+        config.resources.gitOutputLimitBytes ?? 1024 * 1024,
+      );
+      if (workload !== undefined)
+        options.onEvent?.({
+          type: "scan-cold-reference",
+          workload,
+          checkId: "zedbee",
+          target: ".",
+          timestamp: dependencies.clock(),
+        });
+    } catch {
+      // Advisory progress cannot change analysis.
+    }
   }
   const snapshots = await buildSessionSnapshots(run, git, baseComparison);
   signal.throwIfAborted();

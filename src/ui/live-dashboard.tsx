@@ -1,3 +1,4 @@
+import { coldScanReference } from "../reporting/cold-scan-reference.js";
 import { Box, Text } from "ink";
 import {
   checkProgressStatus,
@@ -37,7 +38,12 @@ interface CheckState {
 
 export interface ScanProgress {
   readonly states: Map<string, CheckState>;
-  readonly activity: { key: string; text: string; color: string }[];
+  readonly activity: {
+    key: string;
+    text: string;
+    color: string;
+    kind?: "cold-reference";
+  }[];
   parent?: { number: number; total: number };
   phase?: { name: ScanPhase; startedAt: number };
 }
@@ -73,11 +79,20 @@ export function updateScanProgress(
   event: ScanEvent,
 ): void {
   const { states, activity } = progress;
+  if (event.type === "scan-timing-history") {
+    const reference = activity.findIndex(
+      (item) => item.kind === "cold-reference",
+    );
+    if (reference >= 0) activity.splice(reference, 1);
+  }
   const text = activityText(event);
   if (text !== undefined) {
     activity.push({
       key: `${event.checkId}-${event.target}-${event.type}-${event.timestamp}`,
       text,
+      ...(event.type === "scan-cold-reference"
+        ? { kind: "cold-reference" as const }
+        : {}),
       color: activityColor(event),
     });
     if (activity.length > 6) activity.shift();
@@ -86,7 +101,11 @@ export function updateScanProgress(
     progress.phase = { name: event.phase, startedAt: event.timestamp };
     return;
   }
-  if (event.type === "scan-timing-history") return;
+  if (
+    event.type === "scan-timing-history" ||
+    event.type === "scan-cold-reference"
+  )
+    return;
   if (
     event.type === "network-disclosure" ||
     event.type === "git-soft-timeout"
@@ -178,6 +197,8 @@ function statusText(
 }
 
 function activityText(event: ScanEvent): string | undefined {
+  if (event.type === "scan-cold-reference")
+    return coldScanReference(event.workload);
   if (event.type === "scan-timing-history")
     return `A similar previous scan took about ${Math.round(event.durationMs / 1000)}s; this scan may differ.`;
   if (event.type === "scan-phase") return SCAN_PHASE_LABELS[event.phase];

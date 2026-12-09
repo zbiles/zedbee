@@ -275,6 +275,40 @@ describe("normalizeTerminalWidth", () => {
 });
 
 describe("executeScanCommand", () => {
+  it.each(["auto", "text", "json", "sarif", "ink"] as const)(
+    "enables the cold reference only for automatic human output (%s)",
+    async (format) => {
+      const terminal = io(false);
+      const deps = dependencies();
+      deps.scan = async (options) => {
+        expect(options.showColdScanReference).toBe(
+          format === "auto" ? true : undefined,
+        );
+        if (options.showColdScanReference)
+          options.onEvent?.({
+            type: "scan-cold-reference",
+            workload: "simple",
+            checkId: "zedbee",
+            target: ".",
+            timestamp: 0,
+          });
+        return createReport();
+      };
+      await executeScanCommand(
+        { cwd: "/repo", format, color: false, animations: false, cache: false },
+        terminal,
+        deps,
+      );
+      expect(terminal.stderr.join("")).toContain(
+        format === "auto" ? "simple TypeScript examples" : "",
+      );
+      if (format !== "auto")
+        expect(terminal.stderr.join("")).not.toContain(
+          "simple TypeScript examples",
+        );
+    },
+  );
+
   it.each(["auto", "json", "sarif"] as const)(
     "only reports a previous similar scan to human output (%s)",
     async (format) => {

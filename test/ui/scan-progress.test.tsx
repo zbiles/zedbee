@@ -8,6 +8,19 @@ import {
 import { createFinding } from "../helpers/scan-report.js";
 
 describe("bounded live progress", () => {
+  it("renders the cold reference without adding a check", () => {
+    const progress = createScanProgress();
+    updateScanProgress(progress, {
+      type: "scan-cold-reference",
+      workload: "simple",
+      checkId: "zedbee",
+      target: ".",
+      timestamp: 0,
+    });
+    expect(progress.states.size).toBe(0);
+    expect(progress.activity[0]?.text).toContain("simple TypeScript examples");
+  });
+
   it("keeps parent results visible and switches to the reconciled merge tally", () => {
     const progress = createScanProgress();
     const check = { checkId: "types", target: ".", timestamp: 1 };

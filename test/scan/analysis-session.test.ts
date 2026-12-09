@@ -99,6 +99,53 @@ async function analyze(
 }
 
 describe("shared analysis session", () => {
+  it("does not emit the reference for non-TypeScript changes", async () => {
+    const repo = await repositoryFixture();
+    await repo.git(["reset", "--", "value.ts"]);
+    await repo.write("notes.txt", "changed\n");
+    await repo.git(["add", "--", "notes.txt"]);
+    const events: ScanEvent[] = [];
+    await runScan({
+      repositoryRoot: repo.root,
+      cache: false,
+      showColdScanReference: true,
+      onEvent: (event) => events.push(event),
+    });
+    expect(events.some((event) => event.type === "scan-cold-reference")).toBe(
+      false,
+    );
+  });
+
+  it("emits a measured TypeScript reference before snapshot construction", async () => {
+    const repo = await repositoryFixture();
+    await repo.write(
+      ".zedbeerc.jsonc",
+      JSON.stringify({
+        ...configuration,
+        checks: { ...configuration.checks, types: "error" },
+      }),
+    );
+    await repo.write("tsconfig.json", "{}\n");
+    for (let i = 0; i < 8; i++) await repo.write(`extra${i}.txt`, "fixture\n");
+    await repo.git(["add", "."]);
+    const events: ScanEvent[] = [];
+    await runScan({
+      repositoryRoot: repo.root,
+      cache: false,
+      showColdScanReference: true,
+      onEvent: (event) => events.push(event),
+    });
+    const reference = events.findIndex(
+      (event) => event.type === "scan-cold-reference",
+    );
+    const snapshot = events.findIndex(
+      (event) =>
+        event.type === "scan-phase" && event.phase === "snapshot-construction",
+    );
+    expect(reference).toBeGreaterThanOrEqual(0);
+    expect(snapshot).toBeGreaterThan(reference);
+  });
+
   it("does not strand a handed-off selection if report clock setup fails", async () => {
     const repo = await repositoryFixture();
     let captures = 0;

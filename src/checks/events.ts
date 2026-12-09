@@ -48,6 +48,11 @@ export interface ScanPhaseEvent extends CheckEventBase {
   phase: ScanPhase;
 }
 
+export interface ScanColdReferenceEvent extends CheckEventBase {
+  type: "scan-cold-reference";
+  workload: "simple" | "multi";
+}
+
 export interface ScanTimingHistoryEvent extends CheckEventBase {
   type: "scan-timing-history";
   durationMs: number;
@@ -81,4 +86,5 @@ export type ScanEvent =
   | NetworkDisclosureEvent
   | GitSoftTimeoutEvent
   | ScanTimingHistoryEvent
+  | ScanColdReferenceEvent
   | ScanPhaseEvent;
