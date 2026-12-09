@@ -89,6 +89,7 @@ export interface RunScanOptions {
   noTimeout?: boolean;
   signal?: AbortSignal;
   onEvent?: (event: ScanEvent) => void;
+  onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
   onPerformanceSummary?: (summary: ScanPerformanceSummary) => void;
   /** Observe the actual resolved index/target-commit policy without receiving settings. */
   onConfigurationSummary?: (summary: ConfigurationSummary) => void;

@@ -466,7 +466,7 @@ it("blocks a real hook when the installed CLI has no main export", async () => {
   });
 });
 
-it("refreshes a beta.23 guarded hook and preflight exactly once", async () => {
+it("preserves an equivalent beta.23 guarded hook", async () => {
   const { legacyGuarded } =
     await import("../../src/hooks/installed-command.js");
   const repo = await createGitRepository();
@@ -478,7 +478,7 @@ it("refreshes a beta.23 guarded hook and preflight exactly once", async () => {
   );
   const source = `#!/bin/sh\n${old} || exit $?\nprintf existing\n`;
   const refreshed = updateHuskyHook(source, command);
-  expect(refreshed).not.toContain(old);
+  expect(refreshed).toBe(source);
   expect(refreshed).toContain("printf existing");
   expect(updateHuskyHook(refreshed, command)).toBe(refreshed);
 });
@@ -529,4 +529,36 @@ it("accepts a stock beta.23 split-preflight hook for tracked migration", async (
   await expect(
     validateLocalHookMigration(repo.root, command),
   ).resolves.toBeUndefined();
+});
+
+it("reports missing CLI dependencies for a prior guarded hook in a quoted project path", async () => {
+  const repo = await createGitRepository();
+  await installed(repo, "web app's");
+  await repo.write("web app's/package-lock.json", "{}\n");
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli.js",
+    await readFile(new URL("../../dist/cli.js", import.meta.url), "utf8"),
+  );
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli-options.js",
+    await readFile(new URL("../../dist/cli-options.js", import.meta.url), "utf8"),
+  );
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli-implementation.js",
+    "import 'zedbee-test-missing-dependency';\n",
+  );
+  const { legacyGuarded } =
+    await import("../../src/hooks/installed-command.js");
+  const path = "./web app's/node_modules/zedbee/dist/cli.js";
+  await repo.write(
+    ".git/hooks/pre-commit",
+    `#!/bin/sh\n${legacyGuarded(path, "pre-commit")} || exit $?\n`,
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  const result = await repo.git(["hook", "run", "pre-commit"]);
+  expect(result.exitCode).toBe(2);
+  expect(result.stderr).toContain("dependency is unavailable");
+  expect(result.stderr).toContain(
+    `Run npm ci in ${await realpath(join(repo.root, "web app's"))}.`,
+  );
 });

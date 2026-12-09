@@ -37,6 +37,18 @@ export interface TemporaryReportResult {
 export interface TemporaryReportStore {
   maintain(request: TemporaryReportRequest): Promise<TemporaryReportResult>;
 }
+export interface TimedTemporaryReportStore extends TemporaryReportStore {
+  readTiming(request: ScanTimingRequest): Promise<number | undefined>;
+  writeTiming(
+    request: ScanTimingRequest & { readonly durationMs: number },
+  ): Promise<void>;
+}
+
+export interface ScanTimingRequest {
+  readonly repositoryRoot: string;
+  readonly maxAgeMs: number;
+  readonly scope: string;
+}
 
 export interface TemporaryReportUserIdentity {
   readonly uid: number;

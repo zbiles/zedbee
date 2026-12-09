@@ -9,6 +9,8 @@ export const HOOK_UPDATE_NOTICE = Object.freeze({
 export const SHARED_HUSKY_UPDATE_NOTICE = Object.freeze({
   ...HOOK_UPDATE_NOTICE,
   hookOwner: "main-checkout" as const,
+  message:
+    "The main checkout's shared Husky hooks need updating; this worktree's hook copies are not used.",
   remediation:
     "Run zedbee init in the main checkout to refresh the shared hooks.",
 });

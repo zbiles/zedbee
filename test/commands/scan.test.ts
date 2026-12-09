@@ -275,6 +275,85 @@ describe("normalizeTerminalWidth", () => {
 });
 
 describe("executeScanCommand", () => {
+  it.each(["auto", "json", "sarif"] as const)(
+    "only reports a previous similar scan to human output (%s)",
+    async (format) => {
+      const terminal = io(false);
+      const deps = dependencies();
+      const read = vi.fn(async () => 12_345);
+      const write = vi.fn(async () => {});
+      deps.readScanTiming = read;
+      deps.writeScanTiming = write;
+      deps.scan = async ({ onTimingScope }) => {
+        await onTimingScope?.("a".repeat(64), "24h");
+        if (format === "auto")
+          expect(terminal.stderr.join("")).toMatch(/similar.*12/i);
+        else expect(terminal.stderr).toEqual([]);
+        return createReport();
+      };
+      await executeScanCommand(
+        { cwd: "/repo", format, color: false, animations: false },
+        terminal,
+        deps,
+      );
+      expect(read).toHaveBeenCalledTimes(format === "auto" ? 1 : 0);
+      expect(write).toHaveBeenCalledTimes(format === "auto" ? 1 : 0);
+    },
+  );
+
+  it("does not access timing history when caching is disabled", async () => {
+    const terminal = io(false);
+    const deps = dependencies();
+    deps.readScanTiming = vi.fn(async () => 10_000);
+    deps.writeScanTiming = vi.fn(async () => {});
+    deps.scan = async ({ onTimingScope }) => {
+      expect(onTimingScope).toBeUndefined();
+      return createReport();
+    };
+    await executeScanCommand(
+      {
+        cwd: "/repo",
+        format: "auto",
+        color: false,
+        animations: false,
+        cache: false,
+      },
+      terminal,
+      deps,
+    );
+    expect(deps.readScanTiming).not.toHaveBeenCalled();
+    expect(deps.writeScanTiming).not.toHaveBeenCalled();
+  });
+
+  it("sends timing history to the live dashboard without writing stderr", async () => {
+    const terminal = io(true);
+    terminal.width = 120;
+    const deps = dependencies();
+    const update = vi.fn();
+    deps.openInk = async () => ({
+      update,
+      async finish() {},
+      async close() {},
+    });
+    deps.readScanTiming = async () => 12_000;
+    deps.writeScanTiming = async () => {};
+    deps.scan = async ({ onTimingScope }) => {
+      await onTimingScope?.("a".repeat(64), "24h");
+      return createReport();
+    };
+    await executeScanCommand(
+      { cwd: "/repo", format: "auto", color: false, animations: false },
+      terminal,
+      deps,
+    );
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "scan-timing-history",
+        durationMs: 12_000,
+      }),
+    );
+    expect(terminal.stderr).toEqual([]);
+  });
   it.each(["auto", "text", "json", "sarif", "ink"] as const)(
     "limits periodic progress to linear human output (%s)",
     async (format) => {

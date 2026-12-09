@@ -36,6 +36,28 @@ const events: ScanEvent[] = [
 ];
 
 describe("LiveDashboard", () => {
+  it("shows the duration of a similar previous scan in live activity", () => {
+    const frame = renderToString(
+      <LiveDashboard
+        events={[
+          {
+            type: "scan-timing-history",
+            checkId: "zedbee",
+            target: ".",
+            timestamp: 1,
+            durationMs: 12_000,
+          },
+        ]}
+        startedAt={0}
+        elapsedMs={2000}
+        width={160}
+        color={false}
+        animations={false}
+      />,
+      { columns: 160 },
+    );
+    expect(frame).toMatch(/similar previous scan.*12s/i);
+  });
   it.each([20, 40, 60, 96, 120, 160])(
     "fits startup and long preparation labels at %i columns without animation or color",
     (width) => {

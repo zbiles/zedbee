@@ -86,6 +86,7 @@ export function updateScanProgress(
     progress.phase = { name: event.phase, startedAt: event.timestamp };
     return;
   }
+  if (event.type === "scan-timing-history") return;
   if (
     event.type === "network-disclosure" ||
     event.type === "git-soft-timeout"
@@ -177,6 +178,8 @@ function statusText(
 }
 
 function activityText(event: ScanEvent): string | undefined {
+  if (event.type === "scan-timing-history")
+    return `A similar previous scan took about ${Math.round(event.durationMs / 1000)}s; this scan may differ.`;
   if (event.type === "scan-phase") return SCAN_PHASE_LABELS[event.phase];
   if (event.type === "merge-parent")
     return `Comparing merge parent ${event.parent} of ${event.total}`;

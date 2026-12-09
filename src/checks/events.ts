@@ -48,6 +48,11 @@ export interface ScanPhaseEvent extends CheckEventBase {
   phase: ScanPhase;
 }
 
+export interface ScanTimingHistoryEvent extends CheckEventBase {
+  type: "scan-timing-history";
+  durationMs: number;
+}
+
 export interface MergeParentEvent extends CheckEventBase {
   type: "merge-parent";
   parent: number;
@@ -75,4 +80,5 @@ export type ScanEvent =
   | CheckCompletedEvent
   | NetworkDisclosureEvent
   | GitSoftTimeoutEvent
+  | ScanTimingHistoryEvent
   | ScanPhaseEvent;

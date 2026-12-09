@@ -97,9 +97,10 @@ async function openLease(path: string): Promise<OwnedLock> {
 export async function acquireLock(
   repositoryDirectory: string,
   warnings: ReportMaintenanceWarning[],
+  timeoutMs = LOCK_TIMEOUT_MS,
 ): Promise<OwnedLock> {
   const lock = await openLease(join(repositoryDirectory, LOCK_FILE_NAME));
-  const deadline = performance.now() + LOCK_TIMEOUT_MS;
+  const deadline = performance.now() + timeoutMs;
   try {
     for (;;) {
       if (lock.lease.acquire()) {

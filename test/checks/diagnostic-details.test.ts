@@ -611,3 +611,74 @@ it("only skips contextual reruns when every supported target is explicitly paire
     needsContextualDiagnosticDetails({ ...set, checkId: "reactCorrectness" }),
   ).toBe(true);
 });
+
+it.each([
+  [
+    "@typescript-eslint/no-unsafe-return",
+    "Unsafe return of a value of type `any`.",
+    "export const f = (x: any) => x;",
+    "Unsafe return of a value of type `any`.",
+  ],
+  [
+    "@typescript-eslint/no-unsafe-member-access",
+    "Unsafe member access .account on an `any` value.",
+    "export const f = (x: any) => x.account;",
+    "Unsafe member access .account on an `any` value.",
+  ],
+  [
+    "@typescript-eslint/no-unsafe-member-access",
+    "Unsafe member access ['private-literal'] on an `any` value.",
+    "export const f = (x: any) => x['private-literal'];",
+    "Problem with [redacted detail].",
+  ],
+  [
+    "@typescript-eslint/no-unsafe-member-access",
+    "Unsafe member access .PrivateToken on an `any` value.",
+    "const api_key = 'PrivateToken';",
+    "Unsafe member access .[redacted value] on an `any` value.",
+  ],
+  [
+    "@typescript-eslint/no-unsafe-member-access",
+    "Unsafe member access .account\u001b[31m on an `any` value.",
+    "export {};",
+    "Problem with [redacted detail].",
+  ],
+  [
+    "@typescript-eslint/no-unsafe-return",
+    "Unsafe return of type `Box<'private-literal'>` from function with return type `Box<string>`.",
+    "export {};",
+    "Problem with [redacted detail].",
+  ],
+] as const)(
+  "reviews unsafe lint detail without exposing literals: %s",
+  async (rule, original, source, expected) => {
+    const { recordDiagnosticDetail, needsContextualDiagnosticDetails } =
+      await import("../../src/checks/diagnostic-details.js");
+    const root = "/tmp/diagnostic-test";
+    const observation = {
+      check: "lint",
+      rule,
+      identity: rule,
+      severity: "error" as const,
+      message: "Problem with [source].",
+      location: { file: "value.ts", startLine: 1 },
+    };
+    const set = await captureDiagnosticDetails(
+      {
+        snapshots: { targetDir: root },
+        signal: new AbortController().signal,
+      } as any,
+      async () => {
+        recordDiagnosticDetail(observation, original, root, source);
+        return {
+          checkId: "lint",
+          target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
+          baselineObservations: [],
+          targetObservations: [observation],
+        };
+      },
+    );
+    expect(set.diagnosticDetails?.[0]?.message).toBe(expected);
+    expect(needsContextualDiagnosticDetails(set)).toBe(true);
+  },
+);

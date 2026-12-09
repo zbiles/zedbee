@@ -7,6 +7,9 @@ import {
   installedHookCommand,
   installedHookPreflight,
   isInstalledHookPreflight,
+  legacyGuarded,
+  legacyHookPreflight,
+  previousInstalledHookCommand,
   unguardedInstalledHookCommand,
 } from "./installed-command.js";
 
@@ -172,7 +175,29 @@ export function refreshManagedHookBody(
   guardFailure = false,
 ): string {
   const replaced = replaceManagedZedbeeCommand(source, command, guardFailure);
-  return normalizeManagedLayout(replaced, command, hookName);
+  const refreshed = normalizeManagedLayout(replaced, command, hookName);
+  const invocation = guardedHookInvocation(command);
+  if (invocation !== undefined) {
+    const { cliPath } = invocation;
+    const previous = previousInstalledHookCommand(command);
+    const canonical = source
+      .split("\n")
+      .map((line) => {
+        if (line === legacyHookPreflight(cliPath, hookName))
+          return installedHookPreflight(cliPath, hookName);
+        const suffix = line.endsWith(SCAN_FAILURE_GUARD)
+          ? SCAN_FAILURE_GUARD
+          : "";
+        const body = suffix ? line.slice(0, -suffix.length) : line;
+        if (body === legacyGuarded(cliPath, hookName)) return command + suffix;
+        if (previous !== undefined && body === previous)
+          return unguardedInstalledHookCommand(cliPath, hookName) + suffix;
+        return line;
+      })
+      .join("\n");
+    if (canonical === refreshed) return source;
+  }
+  return refreshed;
 }
 
 export function managedUpdateReason(

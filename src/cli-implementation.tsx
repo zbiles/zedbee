@@ -1,7 +1,5 @@
 #!/usr/bin/env node
 import { isGitObjectId } from "./git/base-ref.js";
-import { realpathSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { Argument, Command, CommanderError, Option } from "commander";
 import type { startTelemetry, CommandTelemetry } from "./telemetry/client.js";
 import type { TelemetryCommand, TelemetryEvent } from "./telemetry/schema.js";
@@ -89,15 +87,7 @@ interface CommanderFixOptions {
   trustProjectPrettier: boolean;
 }
 
-export function scanTimeoutOverrides(
-  argv: readonly string[],
-  timeout: string | false | undefined,
-): Readonly<{ timeout?: string; noTimeout?: true }> {
-  if (argv.includes("--no-timeout")) {
-    return { noTimeout: true };
-  }
-  return typeof timeout === "string" ? { timeout } : {};
-}
+import { scanTimeoutOverrides } from "./cli-options.js";
 
 function commandOutputIO() {
   return {
@@ -740,12 +730,4 @@ export async function main(
     if (error instanceof CommanderError) return error.exitCode;
     throw error;
   }
-}
-
-const entry = process.argv[1];
-if (
-  entry !== undefined &&
-  realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
-) {
-  process.exitCode = await main();
 }

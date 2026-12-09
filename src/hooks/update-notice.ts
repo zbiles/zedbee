@@ -1,6 +1,7 @@
 import { lefthookFilename } from "./lefthook.js";
 import { realpath } from "node:fs/promises";
-import { basename, dirname, join, resolve } from "node:path";
+import { join, resolve } from "node:path";
+import { sharedHookOwner } from "./shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
 import { isContainedPath } from "../inspection/paths.js";
@@ -164,24 +165,6 @@ function resolveHuskyMaintenance(
 }
 
 const HOOK_NAMES = ["pre-commit", "pre-merge-commit"] as const;
-
-/** The main checkout when `root` is one of its linked worktrees. */
-async function sharedHookOwner(
-  root: string,
-  gitDirs: string,
-): Promise<{ common: string; sharedOwner: string | undefined }> {
-  const [commonPath, checkoutGitPath] = gitDirs.split(/\r?\n/u);
-  const common = await realpath(resolve(root, commonPath!));
-  const mainCheckout = dirname(common);
-  const sharedOwner =
-    basename(common) === ".git" &&
-    mainCheckout !== root &&
-    dirname(await realpath(resolve(root, checkoutGitPath!))) ===
-      join(common, "worktrees")
-      ? mainCheckout
-      : undefined;
-  return { common, sharedOwner };
-}
 
 async function huskyHooks(
   owner: string,

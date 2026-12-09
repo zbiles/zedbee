@@ -89,6 +89,7 @@ import type { ActiveScanPhase } from "./analysis-failure.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 import { unsupportedEntryFailures } from "./unsupported-inputs.js";
 import { announceScanPhase } from "./progress.js";
+import { scanTimingScope, stagedLineCounts } from "./timing-scope.js";
 import pLimit from "p-limit";
 import {
   joinSnapshotReaders,
@@ -228,6 +229,7 @@ export interface AnalysisSessionOptions {
   noTimeout?: boolean;
   signal?: AbortSignal;
   onEvent?: (event: ScanEvent) => void;
+  onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
   onConfiguration?: (config: ResolvedConfig) => void;
   /** Fix previews have no public baseline and preserve their empty-index fast path. */
   resolveEmptyBaseline?: boolean;
@@ -813,6 +815,50 @@ async function analyzeSession(
       dispatchOverride === undefined
         ? await prepareCheckDispatch(adapters, dispatchContext, dispatchOptions)
         : undefined;
+    if (
+      prepared !== undefined &&
+      options.onTimingScope !== undefined &&
+      !options.mergeComparison &&
+      options.baseRef === undefined &&
+      input.changeSet.files.size <= 100
+    ) {
+      try {
+        const numstat = await input.git.run(
+          [
+            "diff",
+            "--cached",
+            "--numstat",
+            "-z",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-renames",
+            ...(input.git.selectedComparison === undefined
+              ? []
+              : [input.git.selectedComparison.diffBase]),
+          ],
+          {
+            maxOutputBytes: 64 * 1024,
+            ...(signal === undefined ? {} : { signal }),
+          },
+        );
+        const lineCounts = stagedLineCounts(numstat.stdout);
+        if (lineCounts !== undefined)
+          await options.onTimingScope(
+            scanTimingScope({
+              policy: input.config,
+              files: [...input.changeSet.files.values()],
+              checks: prepared.scheduledTargets,
+              workspaceSizes: targetInspection.workspaces.map(
+                (workspace) => workspace.sourceFiles.length,
+              ),
+              lineCounts,
+            }),
+            input.config.reporting.temporaryReportMaxAge,
+          );
+      } catch {
+        // Timing history is advisory.
+      }
+    }
     if (
       prepared === undefined ||
       prepared.scheduledTargets.some(

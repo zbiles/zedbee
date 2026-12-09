@@ -224,3 +224,11 @@ For a local rehearsal, run `npm run artifact:prepare -- --smoke-only`. For a cle
 Update the prior-release versions and npm integrity values in the upgrade fixture when preparing a
 new release. Release rehearsal and tagging require complete Git history and an integrity pin for the
 immediately preceding release tag, in addition to the named historical regression fixtures.
+
+For an unpublished preview handoff, check out the reviewed commit with a clean
+working tree and run `node scripts/pack-preview.mjs 0.1.0-beta.24 /path/to/output`.
+Use the intended beta version and an existing output directory outside the checkout.
+The script builds with the normal prepack checks, encodes the full Git commit in
+the preview version, verifies the repacked contents, and leaves the release
+manifest unchanged. Install the resulting archive directly; it is not a registry
+release. Python checks still require a compatible separately installed companion.

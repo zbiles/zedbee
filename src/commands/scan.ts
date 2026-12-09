@@ -1,4 +1,6 @@
 import { selectOutputFormat } from "../reporting/scan-output.js";
+import { createHash } from "node:crypto";
+import { parseTemporaryReportMaxAge } from "../reporting/report-age.js";
 export {
   selectOutputFormat,
   normalizeTerminalWidth,
@@ -101,6 +103,8 @@ export interface InkRenderOptions {
 export interface ScanCommandDependencies {
   resolveRepositoryRoot(cwd: string): Promise<string>;
   scan(options: RunScanOptions): Promise<ScanReport>;
+  readScanTiming?: typeof TEMPORARY_REPORT_STORE.readTiming;
+  writeScanTiming?: typeof TEMPORARY_REPORT_STORE.writeTiming;
   openInk(options: InkRenderOptions, onError: () => void): Promise<InkSession>;
   preparePresentation(
     report: ScanReport,
@@ -150,6 +154,8 @@ function writeGitSoftTimeoutWarning(io: ScanCommandIO): void {
 const DEFAULT_DEPENDENCIES: ScanCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,
   scan: runScan,
+  readScanTiming: TEMPORARY_REPORT_STORE.readTiming,
+  writeScanTiming: TEMPORARY_REPORT_STORE.writeTiming,
   async openInk(options, onError) {
     const { openInkSession } = await import("../ui/render-ink.js");
     return openInkSession(options, onError);
@@ -220,9 +226,56 @@ export async function executeScanCommand(
       format === "text"
         ? createTextScanProgress((line) => io.writeStderr(line))
         : undefined;
+    let timingRequest:
+      { repositoryRoot: string; maxAgeMs: number; scope: string } | undefined;
     const scanOptions: RunScanOptions = {
       executor,
       repositoryRoot,
+      ...(options.format === "auto" &&
+      (format === "text" || format === "ink") &&
+      options.cache !== false &&
+      options.executor === undefined &&
+      options.baseRef === undefined &&
+      options.merge !== true
+        ? {
+            async onTimingScope(scope: string, maxAge: string) {
+              try {
+                timingRequest = {
+                  repositoryRoot,
+                  maxAgeMs: parseTemporaryReportMaxAge(maxAge),
+                  scope: createHash("sha256")
+                    .update(
+                      JSON.stringify({
+                        scope,
+                        version: ZEDBEE_VERSION,
+                        service: options.service ?? true,
+                        trust: options.projectPrettierTrust === true,
+                      }),
+                    )
+                    .digest("hex"),
+                };
+                const previous =
+                  await dependencies.readScanTiming?.(timingRequest);
+                if (previous !== undefined && previous >= 3000) {
+                  if (format === "ink")
+                    session?.update({
+                      type: "scan-timing-history",
+                      checkId: "zedbee",
+                      target: ".",
+                      timestamp: performance.now(),
+                      durationMs: previous,
+                    });
+                  else
+                    io.writeStderr(
+                      `A similar previous scan took about ${Math.round(previous / 1000)}s; this scan may differ.\n`,
+                    );
+                }
+              } catch {
+                timingRequest = undefined;
+              }
+            },
+          }
+        : {}),
       ...(options.baseRef === undefined || options.merge === true
         ? {
             merge:
@@ -325,6 +378,11 @@ export async function executeScanCommand(
         );
       }
       io.writeStderr(SNAPSHOT_CLEANUP_WARNING);
+    }
+    if (timingRequest !== undefined && report.outcome !== "incomplete") {
+      await dependencies
+        .writeScanTiming?.({ ...timingRequest, durationMs: report.durationMs })
+        .catch(() => {});
     }
     diagnosticEntries = report.checks.map((check) => ({
       durationMs: check.durationMs,

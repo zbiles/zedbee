@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { realpath } from "node:fs/promises";
+import { lstat, realpath, unlink } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
 import { join } from "node:path";
 import {
@@ -11,11 +11,14 @@ import {
   type TemporaryReportRequest,
   type TemporaryReportResult,
   type TemporaryReportStore,
+  type TimedTemporaryReportStore,
   type TemporaryReportUserIdentity,
+  type ScanTimingRequest,
 } from "./temporary-report-common.js";
 import {
   atomicReplace,
   ensureManagedDirectory,
+  readBoundedRegularFile,
 } from "./temporary-report-filesystem.js";
 import {
   acquireLock,
@@ -225,13 +228,91 @@ export function createTemporaryReportStore(options?: {
   readonly userIdentity?: TemporaryReportUserIdentity;
   readonly now?: () => number;
   readonly platform?: NodeJS.Platform;
-}): TemporaryReportStore {
+}): TimedTemporaryReportStore {
   const configuredTemporaryRoot = options?.temporaryRoot ?? tmpdir();
   const configuredUserIdentity = options?.userIdentity;
   const now = options?.now ?? Date.now;
   const platform = options?.platform ?? process.platform;
 
+  async function timing<T>(
+    request: ScanTimingRequest,
+    action: (directory: string, nowMs: number) => Promise<T>,
+  ): Promise<T | undefined> {
+    if (!/^[a-f0-9]{64}$/u.test(request.scope)) return undefined;
+    const warnings: ReportMaintenanceWarning[] = [];
+    let lock: OwnedLock | undefined;
+    try {
+      const nowMs = validatedNow(request, now);
+      const directory = await repositoryReportDirectory(
+        configuredTemporaryRoot,
+        request.repositoryRoot,
+        configuredUserIdentity,
+        platform,
+      );
+      lock = await acquireLock(directory, warnings, 0);
+      return await action(directory, nowMs);
+    } catch {
+      return undefined;
+    } finally {
+      if (lock !== undefined) await releaseLock(lock, warnings).catch(() => {});
+    }
+  }
+
   return Object.freeze({
+    async readTiming(request: ScanTimingRequest): Promise<number | undefined> {
+      return timing(request, async (directory, nowMs) => {
+        const value = JSON.parse(
+          await readBoundedRegularFile(
+            join(directory, ".scan-timing.json"),
+            1024,
+          ),
+        ) as Record<string, unknown>;
+        if (
+          value.schemaVersion !== 1 ||
+          typeof value.createdAtMs !== "number" ||
+          !Number.isSafeInteger(value.createdAtMs) ||
+          value.createdAtMs > nowMs ||
+          typeof value.durationMs !== "number" ||
+          !Number.isFinite(value.durationMs) ||
+          value.durationMs < 0 ||
+          value.durationMs > 86_400_000
+        )
+          return undefined;
+        if (nowMs - value.createdAtMs >= request.maxAgeMs) {
+          const path = join(directory, ".scan-timing.json");
+          const metadata = await lstat(path);
+          if (metadata.isFile() && !metadata.isSymbolicLink())
+            await unlink(path);
+          return undefined;
+        }
+        if (value.scope !== request.scope) return undefined;
+        return value.durationMs;
+      });
+    },
+    async writeTiming(
+      request: ScanTimingRequest & { readonly durationMs: number },
+    ): Promise<void> {
+      if (
+        request.maxAgeMs === 0 ||
+        !Number.isFinite(request.durationMs) ||
+        request.durationMs < 0 ||
+        request.durationMs > 86_400_000
+      )
+        return;
+      await timing(request, async (directory, nowMs) => {
+        await atomicReplace(
+          directory,
+          join(directory, ".scan-timing.json"),
+          JSON.stringify({
+            schemaVersion: 1,
+            scope: request.scope,
+            createdAtMs: nowMs,
+            durationMs: request.durationMs,
+          }),
+          [],
+        );
+      });
+    },
     async maintain(
       request: TemporaryReportRequest,
     ): Promise<TemporaryReportResult> {

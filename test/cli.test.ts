@@ -256,3 +256,13 @@ it("supports explicit uncached CLI scans without changing default cache policy",
   }
   expect(values).toEqual([undefined, false]);
 });
+
+it("runs the compiled executable for version and scan help", async () => {
+  const { execa } = await import("execa");
+  const version = await execa(process.execPath, ["dist/cli.js", "--version"], { reject: false });
+  expect(version.exitCode).toBe(0);
+  expect(version.stdout).toMatch(/^\d+\.\d+\.\d+/u);
+  const scan = await execa(process.execPath, ["dist/cli.js", "scan", "--help"], { reject: false });
+  expect(scan.exitCode).toBe(0);
+  expect(scan.stdout).toContain("scan");
+});

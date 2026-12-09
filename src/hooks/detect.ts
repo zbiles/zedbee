@@ -1,6 +1,15 @@
+import { sharedHookOwner } from "./shared-owner.js";
 import { resolveRawGitHookPath } from "./raw-hook-path.js";
 import { lstat, realpath } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import {
+  basename,
+  dirname,
+  isAbsolute,
+  join,
+  relative,
+  resolve,
+  sep,
+} from "node:path";
 import type { ScanHookName } from "./command.js";
 import { GitClient } from "../git/client.js";
 import { isRecord } from "../core/is-record.js";
@@ -13,6 +22,7 @@ import type {
 } from "../init/types.js";
 import {
   hasZedbeeScanCommand,
+  delegatesToPreCommit,
   mergeHookCommand,
   managedUpdateReason,
   refreshManagedHookBody,
@@ -239,10 +249,42 @@ function dependencyNames(
 }
 
 /** Data-only selection shared by setup and read-only hook maintenance advice. */
+async function sharedHuskyOwner(root: string): Promise<string | undefined> {
+  const git = new GitClient(root);
+  const configured = await hooksPathValue(root);
+  if (configured === null || !isAbsolute(configured)) return undefined;
+  const dirs = await git.run([
+    "rev-parse",
+    "--git-common-dir",
+    "--absolute-git-dir",
+  ]);
+  const { sharedOwner: owner } = await sharedHookOwner(root, dirs.stdout);
+  if (owner === undefined) return undefined;
+  const configuredOwner = await realpath(dirname(dirname(configured)));
+  for (const path of [join(owner, ".husky"), join(owner, ".husky", "_")]) {
+    try {
+      const state = await lstat(path);
+      if (!state.isDirectory() || state.isSymbolicLink()) return undefined;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
+  }
+  return basename(configured) === "_" &&
+    basename(dirname(configured)) === ".husky" &&
+    configuredOwner === owner
+    ? owner
+    : undefined;
+}
+
 export async function detectHookChoice(
   root: string,
   inspected?: { readonly manifest: Record<string, unknown> | undefined },
 ): Promise<ResolvedHookChoice> {
+  if (
+    inspected === undefined &&
+    (await sharedHuskyOwner(root).catch(() => undefined))
+  )
+    return "husky";
   try {
     const custom = await customGitHookPath(root);
     if (
@@ -497,6 +539,43 @@ async function huskyHookIntegration(
   explicitTracked: boolean,
   commands: HookCommands,
 ): Promise<DetectedHookIntegration> {
+  const owner = await sharedHuskyOwner(repositoryRoot).catch(() => undefined);
+  if (owner !== undefined && !explicitTracked) {
+    const names = ["pre-commit", "pre-merge-commit"] as const;
+    const states = await Promise.all(
+      names.map((name) =>
+        readHuskyHook(owner, join(owner, ".husky", "_", name), name),
+      ),
+    );
+    const active = states.every((state, index) => {
+      const name = names[index]!;
+      return (
+        state?.reachable === true &&
+        state.source !== undefined &&
+        (hasZedbeeScanCommand(state.source, name) ||
+          (name === "pre-merge-commit" &&
+            delegatesToPreCommit(state.source) &&
+            hasZedbeeScanCommand(states[0]?.source ?? "", "pre-commit"))) &&
+        managedUpdateReason(state.source, commands["pre-commit"], name) ===
+          undefined
+      );
+    });
+    return Object.freeze({
+      hook: "husky" as const,
+      activation: Object.freeze({
+        status: active ? ("active" as const) : ("pending" as const),
+        message: active
+          ? "Git uses the main checkout's Husky hooks, which are active and current; this worktree's copies are not used."
+          : "Git selects the main checkout's Husky dispatcher path; this worktree's hook copies are not used. The shared hooks could not be confirmed active and current.",
+        ...(active
+          ? {}
+          : {
+              remediation:
+                "Inspect the shared dispatcher and run zedbee init in the main checkout to review its hooks.",
+            }),
+      }),
+    });
+  }
   const existingPath = await hooksPathValue(repositoryRoot);
   const policy = await trackedRuntimePolicy(repositoryRoot);
   if (explicitTracked)
