@@ -179,6 +179,8 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "dist/cli.js",
   "dist/index.js",
   "dist/index.d.ts",
+  "dist/eslint.js",
+  "dist/eslint.d.ts",
   "dist/service/entry.js",
   "dist/service/identity-worker.js",
   "dist/service/identity-content.js",

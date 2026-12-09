@@ -605,3 +605,60 @@ other unsupported inputs retain the full checks. Missing ancestor-workspace
 installations also retain analysis. Configuration metadata, resolution work and
 captured dependency reads have independent limits; reaching one falls back to
 the existing analyzers rather than reading or parsing additional proof inputs.
+
+## Managed rules in ESLint
+
+Projects using ESLint 9 flat config can use the same managed JavaScript,
+TypeScript, React correctness, and React accessibility presets on the working
+tree. Install `zedbee` and ESLint, then create `eslint.config.mjs`:
+
+```js
+import { createSwarmEslintConfig } from "zedbee/eslint";
+import React from "react";
+
+export default createSwarmEslintConfig({
+  tsconfigRootDir: import.meta.dirname,
+  reactVersion: React.version, // Omit for lint only.
+});
+```
+
+TypeScript uses type-aware rules and the TypeScript project service, so files
+must belong to a `tsconfig.json`. The absolute `tsconfigRootDir` anchors project
+resolution even when ESLint starts in another directory; it defaults to the
+current working directory. Use `typeInformation: "basic"` for syntax-only
+TypeScript linting. JavaScript rules do not require a TypeScript project. The
+factory ignores the standard generated, dependency, and build directory names at
+any depth. ESLint's own file selection and ignores still apply; Swarm also uses
+repository discovery and policy when selecting files.
+
+Providing `reactVersion` enables both React correctness and DOM accessibility.
+For non-DOM React projects such as Ink, set `reactAccessibility: false` to use
+React correctness without the DOM rules. Swarm detects supported React DOM, Next.js,
+and Remix workspaces from repository dependencies; the ESLint factory does not
+auto-detect a renderer, so select the presets explicitly in your config.
+
+When migrating copied managed rules or plugins, remove those copies and use the
+factory. Add project-specific rules and exclusions after it as ordinary flat
+config overlays. Other installed ESLint plugins can be added through the
+`plugins` property of an overlay:
+
+```js
+import { createSwarmEslintConfig } from "zedbee/eslint";
+import React from "react";
+
+export default [
+  ...createSwarmEslintConfig({
+    tsconfigRootDir: import.meta.dirname,
+    reactVersion: React.version,
+  }),
+  { ignores: ["**/fixtures/**"] },
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    rules: { "no-console": "off" },
+  },
+];
+```
+
+ESLint reports on the working tree. Swarm additionally compares staged snapshots,
+schedules checks, and applies repository policy; this export does not configure
+Swarm or load the project's ESLint configuration into its managed scans.
