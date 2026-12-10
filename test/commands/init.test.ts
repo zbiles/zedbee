@@ -384,11 +384,14 @@ describe("executeInitCommand", () => {
       await repository.write(".husky/pre-commit", "#!/bin/sh\necho existing\n");
       const io = terminal(mode !== "unattended");
       const deps = dependencies(repository.root);
-      deps.confirm = async (proposal, _options, select) =>
-        select({
+      let selected: InitProposal | undefined;
+      deps.confirm = async (_proposal, _options, select) => {
+        selected = select({
           profile: "recommended",
           hook: mode === "tracked" ? "tracked" : "husky",
         });
+        return selected;
+      };
       expect(
         await executeInitCommand(
           {
@@ -408,6 +411,9 @@ describe("executeInitCommand", () => {
       if (mode === "tracked") {
         expect(output).toContain("git add --chmod=+x");
         expect(output).toMatch(/stage the hook scripts/i);
+        const commands = selected?.hookActivation.stagingDetails?.commands;
+        expect(commands).toHaveLength(2);
+        for (const command of commands!) expect(output).toContain(command);
       } else {
         expect(output).toMatch(/commits?.*without.*Swarm/i);
         expect(output).toMatch(/normal Husky setup/i);

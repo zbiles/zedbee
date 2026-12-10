@@ -429,9 +429,9 @@ async function trackedHookIntegration(
     hooksPathChange: { before: beforePath, after: ".husky/_" as const },
     activation: {
       status: "active" as const,
-      message:
-        "Existing worktrees get these hooks when they include that commit.",
+      message: "The proposed tracked hooks activate in this checkout.",
       runtimeTracking: "tracked" as const,
+      worktreeSupport: true,
       remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
       stagingDetails: {
         intro: TRACKED_HUSKY_STAGING_INTRO,
@@ -520,14 +520,17 @@ function trackedHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const message = [
-    "Existing worktrees get these hooks when they include that commit." +
-      (settled ? "" : ` ${activation.message}`),
+    settled
+      ? "The proposed tracked hooks activate in this checkout."
+      : activation.message,
     ...notices,
   ].join(" ");
   if (settled)
     return {
       status: "active",
       runtimeTracking: "tracked",
+      worktreeSupport: true,
+      notices,
       message,
       ...(stageRuntime
         ? {

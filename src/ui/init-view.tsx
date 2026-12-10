@@ -34,9 +34,6 @@ const PROFILE_EXPLANATIONS = {
   thorough: "Every applicable check, including project and network analysis.",
 } as const;
 
-const TRACKED_HOOK_HELP =
-  "Commit these hooks to run Swarm in worktrees you or your agents create.";
-
 const HOOK_METHODS: Readonly<Record<ResolvedHookChoice, string>> = {
   none: "None",
   raw: "Git hooks",
@@ -126,28 +123,29 @@ function SetupSummary({
         </Text>
       </Box>
       <Text> </Text>
-      <Box ref={hookFocus === 1 ? activeTargetRef : undefined}>
-        {proposal.hookChoices === undefined ? null : (
-          <Box width={2} flexShrink={0}>
-            <Text>{hookFocus === 1 ? "➜" : " "}</Text>
-          </Box>
-        )}
-        <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
-          Install pre-commit and pre-merge-commit hooks:{" "}
-        </Text>
-        <Text
-          bold
-          {...colorProp(
-            color,
-            installsHook ? ZEDBEE_THEME.pass : ZEDBEE_THEME.muted,
+      <Box
+        flexDirection="column"
+        ref={hookFocus === 1 ? activeTargetRef : undefined}
+      >
+        <Box>
+          {proposal.hookChoices === undefined ? null : (
+            <Box width={2} flexShrink={0}>
+              <Text>{hookFocus === 1 ? "➜" : " "}</Text>
+            </Box>
           )}
-        >
-          {proposal.hookChoices === undefined
-            ? installsHook
-              ? "Yes"
-              : "No"
-            : `${installsHook ? "[✽]" : "[ ]"} Yes  ${installsHook ? "[ ]" : "[✽]"} No`}
-        </Text>
+          <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            Install pre-commit and pre-merge-commit hooks?
+          </Text>
+        </Box>
+        <Box paddingLeft={proposal.hookChoices === undefined ? 0 : 2}>
+          <Text {...colorProp(color, ZEDBEE_THEME.primary)}>
+            {proposal.hookChoices === undefined
+              ? installsHook
+                ? "Yes"
+                : "No"
+              : `${installsHook ? "[✽]" : "[ ]"} Yes  ${installsHook ? "[ ]" : "[✽]"} No`}
+          </Text>
+        </Box>
       </Box>
       {installsHook &&
       proposal.hookChoices?.includes("tracked") &&
@@ -156,45 +154,28 @@ function SetupSummary({
         <Box
           flexDirection="column"
           ref={hookFocus === 2 ? activeTargetRef : undefined}
+          marginTop={1}
         >
-          <Text>
-            {hookFocus === 2 ? "➜ " : "  "}[
-            {proposal.hookSelection === "tracked" ? "✽" : " "}] Tracked hooks
-            (Recommended)
+          <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            {hookFocus === 2 ? "➜ " : "  "}Commit these hooks to your repo?
           </Text>
-          <Text> </Text>
           <Box paddingLeft={2}>
-            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
-              {TRACKED_HOOK_HELP}
+            <Text {...colorProp(color, ZEDBEE_THEME.primary)}>
+              {`${proposal.hookSelection === "tracked" ? "[✽]" : "[ ]"} Yes (Recommended)  ${proposal.hookSelection === "tracked" ? "[ ]" : "[✽]"} No`}
             </Text>
           </Box>
-          <Text>
-            {"  "}[
-            {proposal.hookSelection === "raw" ||
-            proposal.hookSelection === "husky"
-              ? "✽"
-              : " "}
-            ]{" "}
-            {proposal.hookChoices.includes("husky")
-              ? "Set up hooks separately in each checkout"
-              : "Local — this checkout only"}
-          </Text>
         </Box>
       ) : installsHook && proposal.hookChoices !== undefined ? (
-        <Box flexDirection="column">
+        <Box paddingLeft={2} flexDirection="column">
           <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
             {proposal.hookSelection === "tracked"
-              ? "Tracked hooks (Recommended)"
+              ? "Commit these hooks to your repo?"
               : proposal.hook === "raw"
                 ? "Local — this checkout only"
                 : "Reuse the existing tracked integration."}
           </Text>
           {proposal.hookSelection === "tracked" ? (
-            <Box flexDirection="column" paddingLeft={2} marginTop={1}>
-              <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
-                {TRACKED_HOOK_HELP}
-              </Text>
-            </Box>
+            <Text {...colorProp(color, ZEDBEE_THEME.primary)}>Yes</Text>
           ) : null}
         </Box>
       ) : installsHook ? (
@@ -202,8 +183,34 @@ function SetupSummary({
           Method: {HOOK_METHODS[proposal.hook]}
         </Text>
       ) : null}
+      {installsHook &&
+      proposal.hookActivation.status === "active" &&
+      (proposal.hookActivation.worktreeSupport === true ||
+        proposal.hookActivation.runtimeTracking === "ordinary" ||
+        proposal.hookActivation.runtimeTracking === "partial") ? (
+        <Box flexDirection="column" paddingLeft={2} marginTop={1}>
+          <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            Install support for worktrees
+          </Text>
+          <Text {...colorProp(color, ZEDBEE_THEME.primary)}>
+            {proposal.hookActivation.worktreeSupport === true
+              ? "Yes"
+              : "No — set up hooks in each checkout."}
+          </Text>
+        </Box>
+      ) : null}
       {proposal.hookActivation.status === "active" &&
-      proposal.hookActivation.runtimeTracking !== undefined ? (
+      proposal.hookActivation.worktreeSupport === true ? (
+        (proposal.hookActivation.notices ?? []).map((notice) => (
+          <Box key={notice} paddingLeft={2}>
+            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
+              {notice}
+            </Text>
+          </Box>
+        ))
+      ) : proposal.hookActivation.status === "active" &&
+        (proposal.hookActivation.runtimeTracking !== undefined ||
+          proposal.hook === "husky") ? (
         <Box paddingLeft={proposal.hookChoices === undefined ? 0 : 2}>
           <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
             {proposal.hookActivation.message}
@@ -235,22 +242,12 @@ function SetupSummary({
             Files to stage
           </Text>
           <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
-            {proposal.hookActivation.stagingDetails.intro}
+            Commit the files Swarm adds or updates in .husky/. Setup shows how
+            to stage the files Git ignores.
           </Text>
-          {proposal.hookActivation.stagingDetails.commands.map((command) => (
-            <Text
-              key={command}
-              bold
-              wrap="wrap"
-              {...colorProp(color, ZEDBEE_THEME.warning)}
-            >
-              {command}
-            </Text>
-          ))}
           {proposal.hookActivation.stagingDetails.prepareScript ? (
             <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
-              Commit the prepare script in package.json too. Teammates activate
-              hooks during normal dependency installation.
+              Commit the prepare script in package.json too.
             </Text>
           ) : null}
         </Box>
@@ -957,6 +954,32 @@ export function ReviewPanel({
           Stage the configuration and other setup files after applying; checks
           use staged configuration.
         </Text>
+        {proposal.hookActivation.stagingDetails === undefined ? null : (
+          <Box flexDirection="column" marginTop={1}>
+            <Text bold {...colorProp(color, ZEDBEE_THEME.warning)}>
+              Files to stage
+            </Text>
+            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
+              {proposal.hookActivation.stagingDetails.intro}
+            </Text>
+            {proposal.hookActivation.stagingDetails.commands.map((command) => (
+              <Text
+                key={command}
+                bold
+                wrap="wrap"
+                {...colorProp(color, ZEDBEE_THEME.warning)}
+              >
+                {command}
+              </Text>
+            ))}
+            {proposal.hookActivation.stagingDetails.prepareScript ? (
+              <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
+                Commit the prepare script in package.json too. Teammates
+                activate hooks during normal dependency installation.
+              </Text>
+            ) : null}
+          </Box>
+        )}
         <Text> </Text>
       </Box>
       <BrandedCommandPanelRule width={width} color={color} />

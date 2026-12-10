@@ -69,6 +69,8 @@ export interface InitHookActivation {
   readonly message: string;
   readonly remediation?: string;
   readonly runtimeTracking?: "ordinary" | "partial" | "tracked";
+  readonly worktreeSupport?: boolean;
+  readonly notices?: readonly string[];
   readonly staging?: string;
   readonly stagingDetails?: Readonly<{
     intro: string;

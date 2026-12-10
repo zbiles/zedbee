@@ -264,4 +264,9 @@ it("reports partially tracked runtime and maintains fully tracked stock dispatch
     ".husky/_/h",
   );
   expect(current.activation.remediation).toBeUndefined();
+  expect(current.activation.worktreeSupport).toBe(true);
+  await repo.write(".husky/_/pre-commit", "#!/bin/sh\necho custom\n");
+  const custom = await detectHookIntegration(repo.root, "husky");
+  expect(custom.activation.runtimeTracking).toBe("tracked");
+  expect(custom.activation.worktreeSupport).toBeUndefined();
 });
