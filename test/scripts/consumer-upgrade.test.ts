@@ -75,6 +75,7 @@ describe("release test hook outcome", () => {
 it.each([
   ["0.1.0-beta.21", "0.1.0-beta.22"],
   ["0.1.0-beta.22", "0.1.0-beta.23"],
+  ["0.1.0-beta.23", "0.1.0-beta.24"],
 ])(
   "requires the immediate %s predecessor for %s evidence",
   (previous, version) => {
@@ -88,7 +89,8 @@ it.each([
       "0.1.0-beta.18",
       "0.1.0-beta.19",
       "0.1.0-beta.20",
-      ...(previous === "0.1.0-beta.22" ? ["0.1.0-beta.21"] : []),
+      ...(previous !== "0.1.0-beta.21" ? ["0.1.0-beta.21"] : []),
+      ...(previous === "0.1.0-beta.23" ? ["0.1.0-beta.22"] : []),
     ];
     expect(() =>
       verifyUpgradeEvidence({ ...identity, upgradedFrom }, identity),
