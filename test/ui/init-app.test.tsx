@@ -446,13 +446,13 @@ describe("hook setup choices", () => {
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).toContain("Tracked — shared with teammates");
+    expect(view.lastFrame()).toContain("Tracked hooks (Recommended)");
     expect(view.lastFrame()).not.toContain("Method: Husky");
     view.stdin.write("\u001b[B");
     await settleInput();
     view.stdin.write(" ");
     await settleInput();
-    expect(view.lastFrame()).not.toContain("Tracked — shared with teammates");
+    expect(view.lastFrame()).not.toContain("Tracked hooks (Recommended)");
     view.stdin.write(" ");
     await settleInput();
     view.stdin.write("\u001b[B");
@@ -464,6 +464,80 @@ describe("hook setup choices", () => {
     view.stdin.write("\r");
     await settleInput();
     expect(onDecision.mock.calls[0]?.[0].hook).toBe("raw");
+  });
+
+  it("keeps the recommended label visible when ordinary Husky is selected", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "husky", "tracked"],
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={({ hook: selection = "tracked" }) => ({
+          ...selectable,
+          hookSelection: selection,
+        })}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    expect(view.lastFrame()).toContain("[✽] Tracked hooks (Recommended)");
+    expect(view.lastFrame()).toContain(
+      "Commit these hooks to run Swarm in worktrees you or your agents create.",
+    );
+    expect(view.lastFrame()).toContain("[ ] Husky — set up in each checkout");
+    const frame = view.lastFrame()!;
+    expect(frame.indexOf("Tracked hooks (Recommended)")).toBeLessThan(
+      frame.indexOf("Commit these hooks"),
+    );
+    expect(frame.indexOf("Commit these hooks")).toBeLessThan(
+      frame.indexOf("Husky — set up in each checkout"),
+    );
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Tracked hooks (Recommended)");
+    expect(view.lastFrame()).toContain("[✽] Husky");
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[✽] Tracked hooks (Recommended)");
+    view.unmount();
+  });
+
+  it("labels the sole tracked option and explains its benefit", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked"],
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={() => selectable}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    expect(view.lastFrame()).toContain("Tracked hooks (Recommended)");
+    expect(view.lastFrame()).toContain(
+      "Commit these hooks to run Swarm in worktrees you or your agents create.",
+    );
+    view.unmount();
   });
 
   it("skips scope choices when an existing manager is reused and applies No", async () => {
@@ -490,8 +564,9 @@ describe("hook setup choices", () => {
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).not.toContain("Tracked — shared with teammates");
+    expect(view.lastFrame()).not.toContain("Tracked hooks (Recommended)");
     expect(view.lastFrame()).toContain("existing tracked integration");
+    expect(view.lastFrame()).not.toContain("Commit these hooks to run Swarm");
     view.stdin.write("\u001b[B");
     await settleInput();
     view.stdin.write(" ");

@@ -34,7 +34,6 @@ import {
 } from "../telemetry/policy.js";
 import type { TelemetrySummary } from "../telemetry/client.js";
 import { lstat } from "node:fs/promises";
-import { GitClient } from "../git/client.js";
 import { join } from "node:path";
 import { CONFIG_FILENAME } from "../config/selection-path.js";
 import { readWorkingTreeConfig } from "../config/load-config.js";
@@ -164,21 +163,6 @@ const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
     );
   },
 };
-
-async function hasLinkedWorktrees(repositoryRoot: string): Promise<boolean> {
-  try {
-    const result = await new GitClient(repositoryRoot).run(
-      ["worktree", "list", "--porcelain", "-z"],
-      { signal: AbortSignal.timeout(3000), maxOutputBytes: 1024 * 1024 },
-    );
-    return (
-      result.stdout.split("\0").filter((field) => field.startsWith("worktree "))
-        .length > 1
-    );
-  } catch {
-    return false;
-  }
-}
 
 async function existingConfig(repositoryRoot: string): Promise<string | null> {
   const path = join(repositoryRoot, CONFIG_FILENAME);
@@ -470,8 +454,7 @@ export async function executeInitCommand(
           if (
             options.hook === "auto" &&
             tracked.hook === "husky" &&
-            tracked.activation.runtimeTracking === "tracked" &&
-            (await hasLinkedWorktrees(repositoryRoot))
+            tracked.activation.runtimeTracking === "tracked"
           )
             selection = "tracked";
         } catch {

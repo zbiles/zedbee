@@ -276,7 +276,7 @@ describe("executeInitCommand", () => {
     ["primary", "auto", true, "tracked"],
     ["linked", "auto", true, "tracked"],
     ["primary", "husky", true, "husky"],
-    ["primary", "auto", false, "husky"],
+    ["primary", "auto", false, "tracked"],
     ["custom", "auto", true, "husky"],
     ["partial", "auto", true, "tracked"],
     ["shared", "auto", true, "husky"],

@@ -34,6 +34,9 @@ const PROFILE_EXPLANATIONS = {
   thorough: "Every applicable check, including project and network analysis.",
 } as const;
 
+const TRACKED_HOOK_HELP =
+  "Commit these hooks to run Swarm in worktrees you or your agents create.";
+
 const HOOK_METHODS: Readonly<Record<ResolvedHookChoice, string>> = {
   none: "None",
   raw: "Git hooks",
@@ -154,8 +157,12 @@ function SetupSummary({
         >
           <Text>
             {hookFocus === 2 ? "➜ " : "  "}[
-            {proposal.hookSelection === "tracked" ? "✽" : " "}] Tracked — shared
-            with teammates
+            {proposal.hookSelection === "tracked" ? "✽" : " "}] Tracked hooks
+            (Recommended)
+          </Text>
+          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            {"    "}
+            {TRACKED_HOOK_HELP}
           </Text>
           <Text>
             {"  "}[
@@ -165,18 +172,26 @@ function SetupSummary({
               : " "}
             ]{" "}
             {proposal.hookChoices.includes("husky")
-              ? "Husky — preserve existing runtime policy"
+              ? "Husky — set up in each checkout"
               : "Local — this checkout only"}
           </Text>
         </Box>
       ) : installsHook && proposal.hookChoices !== undefined ? (
-        <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
-          {proposal.hookSelection === "tracked"
-            ? "Tracked — shared with teammates"
-            : proposal.hook === "raw"
-              ? "Local — this checkout only"
-              : "Reuse the existing tracked integration."}
-        </Text>
+        <Box flexDirection="column">
+          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            {proposal.hookSelection === "tracked"
+              ? "Tracked hooks (Recommended)"
+              : proposal.hook === "raw"
+                ? "Local — this checkout only"
+                : "Reuse the existing tracked integration."}
+          </Text>
+          {proposal.hookSelection === "tracked" ? (
+            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+              {"    "}
+              {TRACKED_HOOK_HELP}
+            </Text>
+          ) : null}
+        </Box>
       ) : installsHook ? (
         <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
           Method: {HOOK_METHODS[proposal.hook]}

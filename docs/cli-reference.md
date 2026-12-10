@@ -464,7 +464,7 @@ New tracked setup requires a root `package.json` and refuses to replace custom
 local hooks whose execution cannot be preserved. Interactive setup keeps Local
 and No available when tracked setup is unavailable. Automatic edits of non-shell
 Git hook scripts are refused; integrate Zedbee through their existing tooling.
-Interactive `--hook auto` recommends tracked setup for linked worktrees when the stock local runtime can safely be tracked. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
+Interactive `--hook auto` recommends tracked setup when the stock local runtime can safely be tracked, including in a single checkout. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
 local hook. Use `--hook tracked --yes` to explicitly request tracked setup.
 
 Local hooks stay in Git's private checkout files. They are not shared by a
