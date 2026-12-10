@@ -272,6 +272,149 @@ describe("executeInitCommand", () => {
     expect(await repository.read(".zedbeerc.jsonc")).toContain("recommended");
   });
 
+  it.each([
+    ["primary", "auto", true, "tracked"],
+    ["linked", "auto", true, "tracked"],
+    ["primary", "husky", true, "husky"],
+    ["primary", "auto", false, "husky"],
+    ["custom", "auto", true, "husky"],
+    ["partial", "auto", true, "tracked"],
+    ["shared", "auto", true, "husky"],
+  ] as const)(
+    "chooses %s checkout with %s and linked=%s",
+    async (location, hook, linked, expected) => {
+      const repository = await createGitRepository(
+        "zedbee-init-husky-worktrees-",
+      );
+      await repository.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repository.write(".husky/pre-commit", "#!/bin/sh\necho existing\n");
+      await repository.commitAll("fixture");
+      const sibling = await mkdtemp(join(tmpdir(), "zedbee-init-sibling-"));
+      roots.push(sibling);
+      if (linked) {
+        expect(
+          (
+            await repository.git([
+              "worktree",
+              "add",
+              "--detach",
+              sibling,
+              "HEAD",
+            ])
+          ).exitCode,
+        ).toBe(0);
+      }
+      if (location === "custom") {
+        await repository.write(
+          ".husky/_/pre-commit",
+          "#!/bin/sh\necho custom\n",
+        );
+      }
+      if (location === "partial") {
+        await mkdir(join(repository.root, ".husky/_"), { recursive: true });
+        await cp(
+          join(packageRoot(), "node_modules/husky/husky"),
+          join(repository.root, ".husky/_/h"),
+        );
+        expect(
+          (await repository.git(["add", "-f", ".husky/_/h"])).exitCode,
+        ).toBe(0);
+      }
+      if (location === "shared") {
+        expect(
+          (
+            await repository.git([
+              "config",
+              "core.hooksPath",
+              join(repository.root, ".husky/_"),
+            ])
+          ).exitCode,
+        ).toBe(0);
+      }
+      const root =
+        location === "linked" || location === "shared"
+          ? sibling
+          : repository.root;
+      const deps = dependencies(root);
+      let actual: InitProposal | undefined;
+      let ordinary: InitProposal | undefined;
+      deps.confirm = async (proposal, _options, select) => {
+        actual = proposal;
+        ordinary = select({ profile: "recommended", hook: "husky" });
+        return false;
+      };
+      expect(
+        await executeInitCommand(
+          {
+            cwd: root,
+            profile: "recommended",
+            hook,
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          terminal(true),
+          deps,
+        ),
+      ).toBe(0);
+      expect(actual?.hookSelection).toBe(expected);
+      if (location === "shared") {
+        expect(ordinary?.hookActivation.message).toMatch(/main checkout/i);
+      } else {
+        expect(ordinary?.hookActivation.message).toMatch(
+          /commits?.*without.*Swarm/i,
+        );
+        expect(ordinary?.hookActivation.message).toMatch(/normal Husky setup/i);
+      }
+    },
+  );
+
+  it.each(["ordinary", "tracked", "unattended"] as const)(
+    "reports %s Husky setup instructions after applying",
+    async (mode) => {
+      const repository = await createGitRepository("zedbee-init-husky-result-");
+      await repository.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repository.write(".husky/pre-commit", "#!/bin/sh\necho existing\n");
+      const io = terminal(mode !== "unattended");
+      const deps = dependencies(repository.root);
+      deps.confirm = async (proposal, _options, select) =>
+        select({
+          profile: "recommended",
+          hook: mode === "tracked" ? "tracked" : "husky",
+        });
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repository.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: mode === "unattended",
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          io,
+          deps,
+        ),
+      ).toBe(0);
+      const output = io.stdout.join("");
+      if (mode === "tracked") {
+        expect(output).toContain("git add --chmod=+x");
+        expect(output).toMatch(/commit the indicated files/i);
+      } else {
+        expect(output).toMatch(/commits?.*without.*Swarm/i);
+        expect(output).toMatch(/normal Husky setup/i);
+      }
+    },
+  );
+
   it("reuses an existing manager without offering tracked/local alternatives", async () => {
     const repository = await createGitRepository("zedbee-init-existing-");
     await repository.write("package.json", '{"name":"fixture"}');

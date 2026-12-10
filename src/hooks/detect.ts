@@ -493,11 +493,12 @@ function ordinaryHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const advice =
-    policy === "partial"
-      ? " The Husky runtime is partially tracked; ordinary refresh preserves it. Choose --hook tracked to complete tracking."
-      : policy === "untracked"
-        ? " Run the repository's normal Husky setup in each fresh checkout."
-        : "";
+    policy === "tracked"
+      ? ""
+      : (policy === "partial"
+          ? " The Husky runtime is partially tracked; ordinary refresh preserves it."
+          : "") +
+        " In a fresh checkout, Git can accept commits without running Swarm if Husky's ignored dispatcher is missing. Run the repository's normal Husky setup in each fresh checkout. Where supported, rerun zedbee init --hook tracked, review and commit the indicated stock runtime and hook files, then bring that commit into each worktree.";
   return {
     ...activation,
     runtimeTracking: policy === "untracked" ? "ordinary" : policy,
@@ -512,7 +513,7 @@ function trackedHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const message = [
-    "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules so fresh worktrees can dispatch before their first Husky installation." +
+    "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules. Commit the indicated files and bring that commit into each worktree so fresh checkouts can dispatch before their first Husky installation." +
       (settled ? "" : ` ${activation.message}`),
     ...notices,
   ].join(" ");

@@ -436,12 +436,12 @@ install. Setup itself does not download dependencies or run project scripts.
 
 ### Fresh worktrees with Husky
 
-Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
+If a fresh checkout lacks Husky's ignored dispatcher, Git can accept commits without running Swarm. Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
 
 Git resolves a relative `core.hooksPath=.husky/_` within each worktree. With
 the stock Husky 9.1.7 setup, run `zedbee init --hook tracked` after activating Husky.
-Review the generated dispatchers and bundled Husky license, then run the
-staging commands printed by setup. The force flag stages the listed runtime
+For an existing project, rerun init with that option. Review the generated dispatchers and bundled Husky license, then run the
+staging commands printed by setup and bring the resulting commit into each worktree. The force flag stages the listed runtime
 files even when Husky's generated ignore rules apply. The dispatcher command
 records executable mode even when `core.filemode` is false. Stage and commit
 the hook bodies and `.husky/.gitattributes` too. The attributes keep the
@@ -464,7 +464,7 @@ New tracked setup requires a root `package.json` and refuses to replace custom
 local hooks whose execution cannot be preserved. Interactive setup keeps Local
 and No available when tracked setup is unavailable. Automatic edits of non-shell
 Git hook scripts are refused; integrate Zedbee through their existing tooling.
-Noninteractive `--hook auto --yes` retains the detected integration or uses a
+Interactive `--hook auto` recommends tracked setup for linked worktrees when the stock local runtime can safely be tracked. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
 local hook. Use `--hook tracked --yes` to explicitly request tracked setup.
 
 Local hooks stay in Git's private checkout files. They are not shared by a
