@@ -423,9 +423,10 @@ Interrupted scans wait for execution cleanup before removing temporary snapshots
 
 ## Hooks
 
-Interactive setup uses one Yes/No choice: **Install pre-commit and pre-merge-commit hooks**. With no existing
-tracked setup, you can choose tracked hooks for the team or local hooks for
-this checkout. A new tracked setup adds hook files and an installer under
+Interactive setup first asks whether to install Git hooks. Where supported, the
+next two choices control whether to keep the hook scripts in version control
+and whether to include the Husky helpers that run them in fresh worktrees.
+A new tracked setup adds hook files and an installer under
 `.husky/`, plus a `prepare` step in `package.json`. Existing `prepare` commands
 are preserved. Review and commit those changes; normal dependency installation
 then activates both hooks for teammates. Installation with scripts disabled does
@@ -464,7 +465,7 @@ New tracked setup requires a root `package.json` and refuses to replace custom
 local hooks whose execution cannot be preserved. Interactive setup keeps Local
 and No available when tracked setup is unavailable. Automatic edits of non-shell
 Git hook scripts are refused; integrate Zedbee through their existing tooling.
-Interactive `--hook auto` recommends tracked setup when the stock local runtime can safely be tracked, including in a single checkout. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
+Interactive `--hook auto` recommends tracked setup when the stock local runtime can safely be tracked, including in a single checkout. You can instead keep the hook scripts in version control without sharing the dispatcher runtime: setup activates this checkout, and each fresh checkout needs its normal hook setup. Choosing not to keep the hooks in version control retains the detected integration. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
 local hook. Use `--hook tracked --yes` to explicitly request tracked setup.
 
 Local hooks stay in Git's private checkout files. They are not shared by a

@@ -1,5 +1,9 @@
 import { format } from "prettier";
 import { resolveHookCommand } from "../../src/hooks/command.js";
+import {
+  installTrackedHooks,
+  TRACKED_HOOK_NAMES,
+} from "../../src/hooks/install.js";
 import { rename } from "node:fs/promises";
 import {
   canonicalCheckoutRoot,
@@ -234,7 +238,12 @@ describe("executeInitCommand", () => {
     const deps = dependencies(repository.root);
     deps.confirm = async (proposal, _options, select) => {
       expect(proposal.hookSelection).toBe("tracked");
-      expect(proposal.hookChoices).toEqual(["none", "tracked", "raw"]);
+      expect(proposal.hookChoices).toEqual([
+        "none",
+        "tracked",
+        "repository",
+        "raw",
+      ]);
       const local = select({
         profile: "recommended",
         osvUnavailable: "block",
@@ -420,6 +429,158 @@ describe("executeInitCommand", () => {
       }
     },
   );
+
+  it.each(["raw", "repository", "tracked"] as const)(
+    "applies %s hook setup without staging",
+    async (choice) => {
+      const repo = await createGitRepository("zedbee-three-hook-choices-");
+      await repo.write("package.json", '{"name":"fixture"}');
+      const deps = dependencies(repo.root);
+      deps.confirm = async (_proposal, _options, select) =>
+        select({ profile: "recommended", hook: choice });
+      const io = terminal(true);
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repo.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          io,
+          deps,
+        ),
+      ).toBe(0);
+      expect((await repo.git(["diff", "--cached", "--name-only"])).stdout).toBe(
+        "",
+      );
+      if (choice === "raw") {
+        expect(
+          (await repo.git(["config", "--get", "core.hooksPath"])).exitCode,
+        ).toBe(1);
+        expect(await repo.read(".git/hooks/pre-commit")).toContain("zedbee");
+      } else {
+        expect(
+          (await repo.git(["config", "--get", "core.hooksPath"])).stdout,
+        ).toBe(".husky/_");
+        expect(await repo.read(".husky/pre-commit")).toContain("zedbee");
+        expect(await repo.read(".husky/_/pre-commit")).toContain("/h");
+        if (choice === "repository") {
+          expect(
+            (await repo.git(["check-ignore", ".husky/_/pre-commit"])).exitCode,
+          ).toBe(0);
+          expect(io.stdout.join("")).not.toContain("git add --chmod=+x");
+        } else expect(io.stdout.join("")).toContain("git add --chmod=+x");
+        await repo.git(["add", "package.json"]);
+        const commit = await repo.git(["commit", "-m", "must run hook"]);
+        expect(commit.exitCode).not.toBe(0);
+        expect(commit.stderr + commit.stdout).toMatch(/zedbee/i);
+      }
+    },
+  );
+
+  it.each([
+    ["partial", "repository"],
+    ["tracked", "repository"],
+    ["partial", "husky"],
+    ["tracked", "husky"],
+  ] as const)(
+    "%s Husky runtime preserves existing files and index with %s selected",
+    async (policy, choice) => {
+      const repo = await createGitRepository("zedbee-repository-husky-");
+      await repo.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repo.write(
+        ".husky/pre-commit",
+        "#!/bin/sh\necho existing-command\n",
+      );
+      await installTrackedHooks(repo.root);
+      const paths =
+        policy === "partial"
+          ? [".husky/_/h"]
+          : [
+              ".husky/_/h",
+              ...TRACKED_HOOK_NAMES.map((name) => `.husky/_/${name}`),
+            ];
+      expect((await repo.git(["add", "-f", "--", ...paths])).exitCode).toBe(0);
+      const indexBefore = (await repo.git(["diff", "--cached", "--binary"]))
+        .stdout;
+      const dispatcherBefore = await repo.read(".husky/_/pre-commit");
+      const deps = dependencies(repo.root);
+      let proposed: InitProposal | undefined;
+      deps.confirm = async (_proposal, _options, select) => {
+        proposed = select({ profile: "recommended", hook: choice });
+        return proposed;
+      };
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repo.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          terminal(true),
+          deps,
+        ),
+      ).toBe(0);
+      if (choice === "repository")
+        expect(
+          proposed?.files.some((file) =>
+            file.relativePath.startsWith(".husky/_/"),
+          ),
+        ).toBe(false);
+      expect((await repo.git(["diff", "--cached", "--binary"])).stdout).toBe(
+        indexBefore,
+      );
+      expect(await repo.read(".husky/_/pre-commit")).toBe(dispatcherBefore);
+      expect(await repo.read(".husky/pre-commit")).toContain(
+        "echo existing-command",
+      );
+    },
+  );
+
+  it("keeps safe tracked setup available when repository-only setup cannot preserve indexed runtime", async () => {
+    const repo = await createGitRepository("zedbee-indexed-husky-");
+    await repo.write("package.json", '{"name":"fixture"}');
+    await mkdir(join(repo.root, ".husky/_"), { recursive: true });
+    await cp(
+      join(packageRoot(), "node_modules/husky/husky"),
+      join(repo.root, ".husky/_/h"),
+    );
+    expect((await repo.git(["add", "-f", ".husky/_/h"])).exitCode).toBe(0);
+    const deps = dependencies(repo.root);
+    let actual: InitProposal | undefined;
+    deps.confirm = async (proposal) => {
+      actual = proposal;
+      return false;
+    };
+    expect(
+      await executeInitCommand(
+        {
+          cwd: repo.root,
+          profile: "recommended",
+          hook: "auto",
+          yes: false,
+          format: "text",
+          color: false,
+          animations: false,
+        },
+        terminal(true),
+        deps,
+      ),
+    ).toBe(0);
+    expect(actual?.hookSelection).toBe("tracked");
+    expect(actual?.hookChoices).toEqual(["none", "tracked", "raw"]);
+  });
 
   it("reuses an existing manager without offering tracked/local alternatives", async () => {
     const repository = await createGitRepository("zedbee-init-existing-");

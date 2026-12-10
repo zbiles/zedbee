@@ -434,6 +434,21 @@ export async function executeInitCommand(
           );
           selection = "tracked";
           choices = ["none", "tracked", "raw"];
+          try {
+            integrations.set(
+              "repository",
+              await detectHookIntegration(
+                repositoryRoot,
+                "repository",
+                hookCommand,
+              ),
+            );
+            choices = ["none", "tracked", "repository", "raw"];
+          } catch {
+            hookLimitations.push(
+              "Repository-only setup is unavailable because the existing hook runtime must be preserved. Choose tracked setup or the local hook.",
+            );
+          }
         } catch {
           hookLimitations.push(
             "Tracked setup is unavailable: it needs a root package.json and hook files that can be safely preserved. Local or No remains available.",
@@ -450,7 +465,18 @@ export async function executeInitCommand(
             hookCommand,
           );
           integrations.set("tracked", tracked);
-          choices = ["none", "husky", "tracked"];
+          integrations.set(
+            "repository",
+            hookIntegration.activation.runtimeTracking === "ordinary" ||
+              hookIntegration.activation.runtimeTracking === "partial"
+              ? hookIntegration
+              : await detectHookIntegration(
+                  repositoryRoot,
+                  "repository",
+                  hookCommand,
+                ),
+          );
+          choices = ["none", "husky", "repository", "tracked"];
           if (
             options.hook === "auto" &&
             tracked.hook === "husky" &&

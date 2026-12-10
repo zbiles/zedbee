@@ -893,7 +893,7 @@ export function createInitProposal(
   const hook: ResolvedHookChoice =
     options.hook === "auto"
       ? "none"
-      : options.hook === "tracked"
+      : options.hook === "tracked" || options.hook === "repository"
         ? "husky"
         : options.hook;
   const hookActivation = options.hookActivation ?? defaultHookActivation(hook);

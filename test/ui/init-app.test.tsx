@@ -405,16 +405,10 @@ describe("hook setup choices", () => {
     );
     await settleInput();
     const lines = view.lastFrame()!.split("\n");
-    const next = lines.findIndex((line) => line.includes("Files to stage:"));
     const profile = lines.find((line) => line.includes("Profile:"))!;
     const detected = lines.find((line) => line.includes("Detected:"))!;
-    expect(next).toBeGreaterThan(0);
-    expect(lines[next]!.indexOf("Files to stage:")).toBe(
-      profile.indexOf("Profile:"),
-    );
     expect(detected.indexOf("Detected:")).toBe(profile.indexOf("Profile:"));
-    expect(lines[next - 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
-    expect(lines[next + 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
+    expect(view.lastFrame()).not.toContain("Files to stage");
     view.unmount();
   });
   it("presents structured staging commands and the prepare-script advice", async () => {
@@ -452,15 +446,14 @@ describe("hook setup choices", () => {
     );
     await settleInput();
     const frame = view.lastFrame()!;
-    expect(frame).toContain("Files to stage");
-    expect(frame).toContain("Commit these hooks to your repo?");
+    expect(frame).not.toContain("Files to stage");
+    expect(frame).toContain("Tracked hooks and worktree support selected.");
     expect(frame).not.toContain(
       "The proposed tracked hooks activate in this checkout.",
     );
     expect(frame).not.toContain("git add --chmod=+x -f -- .husky/_/pre-commit");
-    expect(frame).toContain(
-      "Commit the files Swarm adds or updates in .husky/.",
-    );
+    expect(frame).not.toContain("Commit the files Swarm adds or updates");
+    expect(frame).not.toContain("Setup shows how to stage");
     view.stdin.write("\r");
     await settleInput();
     const review = view.lastFrame()!;
@@ -473,8 +466,71 @@ describe("hook setup choices", () => {
     view.unmount();
   });
 
-  it("lets users turn installation off and choose local instead of tracked", async () => {
-    const onDecision = vi.fn();
+  it("keeps independent repository and worktree choices and restores them after disabling hooks", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked", "repository", "raw"],
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={({ hook: selection = "tracked" }) => ({
+          ...selectable,
+          hookSelection: selection,
+          hook:
+            selection === "none"
+              ? "none"
+              : selection === "raw"
+                ? "raw"
+                : "husky",
+        })}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    expect(view.lastFrame()).toContain("Install support for worktrees?");
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain(".git/hooks");
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    expect(view.lastFrame()).toContain("➜ [✽] formatting");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain(".husky/");
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.unmount();
+  });
+
+  it("retains the tracked choice when only tracked and local plans are safe", async () => {
     const selectable: InitProposal = {
       ...proposal,
       hook: "husky",
@@ -494,48 +550,6 @@ describe("hook setup choices", () => {
                 ? "raw"
                 : "husky",
         })}
-        width={109}
-        terminalSize={{ columns: 109, rows: 120 }}
-        color={false}
-        animations={false}
-        onDecision={onDecision}
-      />,
-    );
-    await settleInput();
-    expect(view.lastFrame()).toContain("Commit these hooks to your repo?");
-    expect(view.lastFrame()).not.toContain("Method: Husky");
-    view.stdin.write("\u001b[B");
-    await settleInput();
-    view.stdin.write(" ");
-    await settleInput();
-    expect(view.lastFrame()).not.toContain("Commit these hooks to your repo?");
-    view.stdin.write(" ");
-    await settleInput();
-    view.stdin.write("\u001b[B");
-    await settleInput();
-    view.stdin.write("\u001b[C");
-    await settleInput();
-    view.stdin.write("\r");
-    await settleInput();
-    view.stdin.write("\r");
-    await settleInput();
-    expect(onDecision.mock.calls[0]?.[0].hook).toBe("raw");
-  });
-
-  it("keeps the recommended label visible when ordinary Husky is selected", async () => {
-    const selectable: InitProposal = {
-      ...proposal,
-      hook: "husky",
-      hookSelection: "tracked",
-      hookChoices: ["none", "husky", "tracked"],
-    };
-    const view = render(
-      <InitApp
-        proposal={selectable}
-        proposalForSelection={({ hook: selection = "tracked" }) => ({
-          ...selectable,
-          hookSelection: selection,
-        })}
         width={130}
         terminalSize={{ columns: 130, rows: 120 }}
         color={false}
@@ -544,11 +558,8 @@ describe("hook setup choices", () => {
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).toContain(
-      "Install pre-commit and pre-merge-commit hooks?",
-    );
-    expect(view.lastFrame()).toContain("Commit these hooks to your repo?");
-    expect(view.lastFrame()).toContain("[✽] Yes (Recommended)  [ ] No");
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    expect(view.lastFrame()).toContain("Install support for worktrees?");
     view.stdin.write("\u001b[B");
     await settleInput();
     view.stdin.write("\u001b[B");
@@ -556,57 +567,11 @@ describe("hook setup choices", () => {
     view.stdin.write(" ");
     await settleInput();
     expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
-    view.stdin.write(" ");
+    view.stdin.write("\u001b[B");
     await settleInput();
-    expect(view.lastFrame()).toContain("[✽] Yes (Recommended)  [ ] No");
+    expect(view.lastFrame()).toContain("➜ [✽] formatting");
     view.unmount();
   });
-
-  it.each([
-    ["tracked", "active", true],
-    ["ordinary", "active", false],
-    ["partial", "active", false],
-    [undefined, "active", false],
-    ["tracked", "pending", false],
-  ] as const)(
-    "reports worktree support only for confirmed tracked runtime: %s %s",
-    async (tracking, status, supported) => {
-      const selectable: InitProposal = {
-        ...proposal,
-        hook: "husky",
-        hookSelection: "husky",
-        hookChoices: ["none", "husky", "tracked"],
-        hookActivation: {
-          status,
-          message: "Hook diagnostic",
-          ...(tracking === undefined ? {} : { runtimeTracking: tracking }),
-          ...(tracking === "tracked" ? { worktreeSupport: true } : {}),
-        },
-      };
-      const view = render(
-        <InitApp
-          proposal={selectable}
-          proposalForSelection={() => selectable}
-          width={130}
-          terminalSize={{ columns: 130, rows: 120 }}
-          color={false}
-          animations={false}
-          onDecision={vi.fn()}
-        />,
-      );
-      await settleInput();
-      const frame = view.lastFrame()!;
-      if (supported) expect(frame).toContain("Install support for worktrees");
-      if (tracking === undefined || status === "pending")
-        expect(frame).not.toContain("Install support for worktrees");
-      if (tracking === "ordinary" || tracking === "partial")
-        expect(frame).toContain("No — set up hooks in each checkout.");
-      expect(frame).not.toContain("Existing worktrees get these hooks");
-      if (status === "pending" || tracking === undefined)
-        expect(frame).toContain("Hook diagnostic");
-      view.unmount();
-    },
-  );
 
   it("skips scope choices when an existing manager is reused and applies No", async () => {
     const onDecision = vi.fn();
@@ -632,8 +597,8 @@ describe("hook setup choices", () => {
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).not.toContain("Commit these hooks to your repo?");
-    expect(view.lastFrame()).toContain("existing tracked integration");
+    expect(view.lastFrame()).not.toContain("Install support for worktrees?");
+    expect(view.lastFrame()).toContain("existing hook integration");
     expect(view.lastFrame()).not.toContain("Commit these hooks to run Swarm");
     view.stdin.write("\u001b[B");
     await settleInput();
@@ -1586,6 +1551,7 @@ describe("InitApp", () => {
         fileChange("lefthook.yml", "existing config"),
         fileChange("package.json", "existing manifest"),
         fileChange("custom.txt", null),
+        fileChange(".husky/_/h", null),
       ],
     };
     const view = render(
@@ -1615,6 +1581,8 @@ describe("InitApp", () => {
     expect(frame).toContain(
       "Create this file as part of Zedbee initialization",
     );
+    expect(frame).toContain("Create Husky's hook helpers.");
+    expect(frame).not.toContain("Review the staging command");
     expect(frame).not.toContain("DO NOT SHOW DIFF");
   });
 
