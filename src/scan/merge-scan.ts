@@ -19,6 +19,7 @@ import {
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
 import { PRECONFIGURATION_PRESENTATION_POLICY } from "./report.js";
+import { checkProgressStatus } from "../checks/events.js";
 import { resultForProgress } from "../checks/progress-result.js";
 import { announceScanPhase } from "./progress.js";
 import {
@@ -342,6 +343,7 @@ export async function runMergeScan(
               const { checkId, target, timestamp } = event;
               options.onEvent?.({
                 type: "parent-check-settled",
+                status: checkProgressStatus(event.result),
                 checkId,
                 target,
                 timestamp,
@@ -394,8 +396,12 @@ export async function runMergeScan(
           check.incompleteDisposition === "block",
       );
     const { changeSummary: _pairwiseSummary, ...firstReport } = reports[0]!;
+    const partlyStagedPaths = [
+      ...new Set(reports.flatMap((report) => report.partlyStagedPaths ?? [])),
+    ].sort(compareCodeUnits);
     return (completed = {
       ...firstReport,
+      ...(partlyStagedPaths.length === 0 ? {} : { partlyStagedPaths }),
       mergeParents: parents,
       checks,
       summary,

@@ -20,12 +20,12 @@ analysis. Skipped checks have not analyzed and passed their inputs.
 With the recommended profile, ordinary files, default managed formatting and
 `when: "relevant"`, the following changes select these checks:
 
-| Selected changes                                                | Analyzer jobs          |
-| --------------------------------------------------------------- | ---------------------- |
-| Python edits                                                    | Secrets                |
-| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                |
-| Markdown deletion only                                          | None                   |
-| Markdown edit                                                   | Formatting and secrets |
+| Selected changes                                                | Analyzer jobs                                                   |
+| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Python edits                                                    | Secrets; optional Python checks when the companion is installed |
+| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                                         |
+| Markdown deletion only                                          | None                                                            |
+| Markdown edit                                                   | Formatting and secrets                                          |
 
 Secrets is language-independent: a new secret in Python, Markdown or
 `.gitignore` remains eligible. Deleted files have no target text to scan. A
@@ -37,21 +37,31 @@ trusted formatter boundary, including its plugins, so an unfamiliar extension
 does not by itself rule out formatting. Ignore-file edits do not expand
 formatting to every unchanged file.
 
-| Check ID                 | Coverage                                                    | Scope and attribution                                                                                                          | Important limitation                                                                                             |
-| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `formatting`             | Prettier formatting                                         | Transforms staged target files and intersects formatting changes with added lines                                              | Managed fixing formats the complete current working file, including unstaged work                                |
+| Check ID                 | Coverage                                                    | Scope and attribution                                                                                                          | Important limitation                                                                                                                  |
+| ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `formatting`             | Prettier formatting                                         | Transforms staged target files and intersects formatting changes with added lines                                              | Managed fixing formats the complete current working file, including unstaged work                                                     |
 | `lint`                   | ESLint, typescript-eslint, and managed correctness rules    | Compares workspace diagnostics and attributes locations/entities                                                               | Managed lint does not load project ESLint plugins or executable config; [project ESLint](#experimental-project-eslint) requires trust |
-| `types`                  | TypeScript diagnostics                                      | Compares isolated baseline/target programs for each workspace                                                                  | Changed source and source losing coverage require a contained snapshot project                                   |
-| `cyclomaticComplexity`   | Branch-path complexity                                      | Compares changed syntax entities against `max` and worsening policy                                                            | Thresholds require team calibration                                                                              |
-| `readabilityComplexity`  | Zedbee's original nesting/readability metric                | Compares changed syntax entities against `max` and worsening policy                                                            | It is not Sonar Cognitive Complexity and scores are not interchangeable                                          |
-| `structuralSecurity`     | Managed ast-grep rules for high-confidence local patterns   | Compares rule/location observations in JavaScript and TypeScript source                                                        | Narrower than Semgrep; no general taint, dataflow, reachability, interfile, or live registry coverage            |
-| `secrets`                | Secretlint 13.0.5 recommended preset                        | Compares redacted baseline/target locations; an ephemeral keyed source-range digest detects same-location replacement          | Scans changed regular UTF-8 files up to 1 MiB, not Git history; pattern matches can need review                  |
-| `duplication`            | jscpd clone detection and repository duplication percentage | Compares whole workspaces and attributes new clone regions/project regressions                                                 | Large source lists can exceed an operating-system argument limit                                                 |
-| `dependencyArchitecture` | Dependency Cruiser cycles and invalid dependency edges      | Compares the workspace module graph                                                                                            | Uses managed rules, not a project's executable dependency-cruiser config                                         |
-| `deadCode`               | Knip unused files, exports, and dependency hygiene          | Compares each workspace as a project; saved findings require validated snapshot inputs and package-absence guards              | Framework plugins are disabled; custom Vite inputs need explicit entries                                         |
-| `reactCorrectness`       | React, Hooks, and JSX correctness                           | Runs only in discovered React/Ink/Next/Remix workspaces; calibrates each baseline/target workspace from staged dependency data | Uses the staged manifest, an unambiguous supported lockfile when available, then the managed React 19.2 fallback |
-| `reactAccessibility`     | Static JSX accessibility checks                             | Runs only for React DOM, Next.js, and Remix—not Ink terminal UI                                                                | Static JSX rules cannot prove runtime accessibility                                                              |
-| `vulnerabilities`        | Zedbee's bounded OSV API v1 client                          | Compares advisory/package/dependency-path state when supported lockfiles change or timing is `always`                          | Online only; discloses package name, exact version, and npm ecosystem identifier to `api.osv.dev`                |
+| `types`                  | TypeScript diagnostics                                      | Compares isolated baseline/target programs for each workspace                                                                  | Changed source and source losing coverage require a contained snapshot project                                                        |
+| `cyclomaticComplexity`   | Branch-path complexity                                      | Compares changed syntax entities against `max` and worsening policy                                                            | Thresholds require team calibration                                                                                                   |
+| `readabilityComplexity`  | Zedbee's original nesting/readability metric                | Compares changed syntax entities against `max` and worsening policy                                                            | It is not Sonar Cognitive Complexity and scores are not interchangeable                                                               |
+| `structuralSecurity`     | Managed ast-grep rules for high-confidence local patterns   | Compares rule/location observations in JavaScript and TypeScript source                                                        | Narrower than Semgrep; no general taint, dataflow, reachability, interfile, or live registry coverage                                 |
+| `secrets`                | Secretlint 13.0.5 recommended preset                        | Compares redacted baseline/target locations; an ephemeral keyed source-range digest detects same-location replacement          | Scans changed regular UTF-8 files up to 1 MiB, not Git history; pattern matches can need review                                       |
+| `duplication`            | jscpd clone detection and repository duplication percentage | Compares whole workspaces and attributes new clone regions/project regressions                                                 | Large source lists can exceed an operating-system argument limit                                                                      |
+| `dependencyArchitecture` | Dependency Cruiser cycles and invalid dependency edges      | Compares the workspace module graph                                                                                            | Uses managed rules, not a project's executable dependency-cruiser config                                                              |
+| `deadCode`               | Knip unused files, exports, and dependency hygiene          | Compares each workspace as a project; saved findings require validated snapshot inputs and package-absence guards              | Framework plugins are disabled; custom Vite inputs need explicit entries                                                              |
+| `reactCorrectness`       | React, Hooks, and JSX correctness                           | Runs only in discovered React/Ink/Next/Remix workspaces; calibrates each baseline/target workspace from staged dependency data | Uses the staged manifest, an unambiguous supported lockfile when available, then the managed React 19.2 fallback                      |
+| `reactAccessibility`     | Static JSX accessibility checks                             | Runs only for React DOM, Next.js, and Remix—not Ink terminal UI                                                                | Static JSX rules cannot prove runtime accessibility                                                                                   |
+| `vulnerabilities`        | Zedbee's bounded OSV API v1 client                          | Compares advisory/package/dependency-path state when supported lockfiles change or timing is `always`                          | Online only; discloses package name, exact version, and npm ecosystem identifier to `api.osv.dev`                                     |
+
+## Optional Python support
+
+Install `zedbee-python` alongside the core package at the matching version or distribution tag. npm selects a platform package; optional dependencies must be enabled. The companion supports macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64. Linux musl is not supported. It contains a pinned Ruff 0.17.6 binary and a Python syntax parser; scans verify them and need neither a Python interpreter nor a network download. For offline installation, install the matching local core, companion and platform tarballs together with `npm install --offline`.
+
+Changed `.py` and `.pyi` files receive managed Ruff lint, structural security, cyclomatic complexity and formatting, plus Zedbee's Python readability metric. Secrets remains language-independent. Python checks use fixed managed Ruff rule selections and formatter settings; JavaScript ESLint rule overrides and Prettier settings do not configure Ruff. Check severity, path exclusions and per-file complexity limits still apply. Python uses Ruff formatting when managed formatting is selected. When project Prettier is selected, the existing project formatter and trust requirements apply instead; Ruff does not format those files. Python formatting findings do not offer automatic fixes.
+
+The Python readability metric counts decisions and nesting in functions and lambdas. It includes conditionals, loops, exception handlers, matches, comprehensions, conditional expressions and contiguous boolean operator segments; nesting resets at function and lambda boundaries. It is Zedbee's own metric and is not interchangeable with other complexity scores.
+
+Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A missing optional companion leaves Python-specific checks skipped; a requested but broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins.
 
 ## Incomplete staged inputs
 
@@ -595,3 +605,60 @@ other unsupported inputs retain the full checks. Missing ancestor-workspace
 installations also retain analysis. Configuration metadata, resolution work and
 captured dependency reads have independent limits; reaching one falls back to
 the existing analyzers rather than reading or parsing additional proof inputs.
+
+## Managed rules in ESLint
+
+Projects using ESLint 9 flat config can use the same managed JavaScript,
+TypeScript, React correctness, and React accessibility presets on the working
+tree. Install `zedbee` and ESLint, then create `eslint.config.mjs`:
+
+```js
+import { createSwarmEslintConfig } from "zedbee/eslint";
+import React from "react";
+
+export default createSwarmEslintConfig({
+  tsconfigRootDir: import.meta.dirname,
+  reactVersion: React.version, // Omit for lint only.
+});
+```
+
+TypeScript uses type-aware rules and the TypeScript project service, so files
+must belong to a `tsconfig.json`. The absolute `tsconfigRootDir` anchors project
+resolution even when ESLint starts in another directory; it defaults to the
+current working directory. Use `typeInformation: "basic"` for syntax-only
+TypeScript linting. JavaScript rules do not require a TypeScript project. The
+factory ignores the standard generated, dependency, and build directory names at
+any depth. ESLint's own file selection and ignores still apply; Swarm also uses
+repository discovery and policy when selecting files.
+
+Providing `reactVersion` enables both React correctness and DOM accessibility.
+For non-DOM React projects such as Ink, set `reactAccessibility: false` to use
+React correctness without the DOM rules. Swarm detects supported React DOM, Next.js,
+and Remix workspaces from repository dependencies; the ESLint factory does not
+auto-detect a renderer, so select the presets explicitly in your config.
+
+When migrating copied managed rules or plugins, remove those copies and use the
+factory. Add project-specific rules and exclusions after it as ordinary flat
+config overlays. Other installed ESLint plugins can be added through the
+`plugins` property of an overlay:
+
+```js
+import { createSwarmEslintConfig } from "zedbee/eslint";
+import React from "react";
+
+export default [
+  ...createSwarmEslintConfig({
+    tsconfigRootDir: import.meta.dirname,
+    reactVersion: React.version,
+  }),
+  { ignores: ["**/fixtures/**"] },
+  {
+    files: ["**/*.{js,jsx,ts,tsx}"],
+    rules: { "no-console": "off" },
+  },
+];
+```
+
+ESLint reports on the working tree. Swarm additionally compares staged snapshots,
+schedules checks, and applies repository policy; this export does not configure
+Swarm or load the project's ESLint configuration into its managed scans.

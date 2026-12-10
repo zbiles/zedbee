@@ -48,14 +48,33 @@ export interface ScanPhaseEvent extends CheckEventBase {
   phase: ScanPhase;
 }
 
+export interface ScanColdReferenceEvent extends CheckEventBase {
+  type: "scan-cold-reference";
+  workload: "simple" | "multi";
+}
+
+export interface ScanTimingHistoryEvent extends CheckEventBase {
+  type: "scan-timing-history";
+  durationMs: number;
+}
+
 export interface MergeParentEvent extends CheckEventBase {
   type: "merge-parent";
   parent: number;
   total: number;
 }
 
+export function checkProgressStatus(result: CheckResult) {
+  if (result.status === "skipped") return "SKIPPED";
+  if (result.status === "incomplete") return "INCOMPLETE";
+  if (result.findings.some((finding) => finding.severity === "error"))
+    return "FAIL";
+  return result.findings.length ? "WARN" : "PASS";
+}
+
 export interface ParentCheckSettledEvent extends CheckEventBase {
   type: "parent-check-settled";
+  status: ReturnType<typeof checkProgressStatus>;
 }
 
 export type ScanEvent =
@@ -66,4 +85,6 @@ export type ScanEvent =
   | CheckCompletedEvent
   | NetworkDisclosureEvent
   | GitSoftTimeoutEvent
+  | ScanTimingHistoryEvent
+  | ScanColdReferenceEvent
   | ScanPhaseEvent;

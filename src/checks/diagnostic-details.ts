@@ -141,6 +141,20 @@ function reviewedReactEntityMessage(message: string): string | undefined {
 const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
   new Map<string, (message: string) => boolean>([
     [
+      "@typescript-eslint/no-unsafe-return",
+      (message) =>
+        /^Unsafe return of a value of type (?:`any`|`any\[\]`|`Promise<any>`|error)\.$/u.test(
+          message,
+        ),
+    ],
+    [
+      "@typescript-eslint/no-unsafe-member-access",
+      (message) =>
+        /^Unsafe member access \.[A-Za-z_$][\w$]* on (?:an `any` value|a type that cannot be resolved)\.$/u.test(
+          message,
+        ),
+    ],
+    [
       "react/prop-types",
       (message) =>
         /^'[^'\r\n]+' is missing in props validation$/u.test(message),

@@ -35,7 +35,7 @@ npx zedbee scan
 
 Zedbee scans the version you staged, even if you have edited the file again since staging it. Outside a merge, nothing staged means nothing to scan. During a merge, it compares the staged result against every parent and reports only findings new to all of them. A newly created configuration must also be staged before a scan uses it.
 
-With the hooks installed, Zedbee runs when you commit and before Git creates an automatic merge commit. Merge commits are checked against every parent; fast-forward merges create no commit and do not run these hooks. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
+With the hooks installed, Zedbee scans your commits, including staged conflict resolutions. An automatic merge commit created by `git pull` skips the Swarm scan. A direct `git merge` checks the merged result against each parent. A fast-forward creates no merge commit. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
 
 If your team uses Husky with Git worktrees, commit the dispatchers listed by
 setup so a new worktree can reach the hooks as soon as it is created. See the
@@ -49,6 +49,14 @@ setup so a new worktree can reach the hooks as soon as it is created. See the
 - React correctness and React DOM accessibility.
 
 Zedbee brings established tools together, including TypeScript, ESLint, Prettier, Secretlint, and Knip. You don't need to wire each one into a hook. Some checks inspect the whole project to understand a change, but Zedbee reports findings tied to the changes under review.
+
+For Python checks, install the optional companion alongside Zedbee:
+
+```sh
+npm install --save-dev zedbee-python@next
+```
+
+The companion supplies a pinned Ruff executable and Python parser; no Python interpreter or scan-time download is needed. It supports macOS, GNU/Linux and Windows on x64 and ARM64. The core package works without it. See [Python coverage and installation](docs/checks.md#optional-python-support) for details and offline installation.
 
 Zedbee ships private copies of Prettier, TypeScript, typescript-eslint, React, and Zod. Its UI and Knip use those private runtimes, so installing Zedbee preserves your application's versions of these packages.
 

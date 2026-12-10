@@ -285,6 +285,8 @@ async function phases(fixture: FixtureName, scratch: string) {
           };
           if (adapter.output === "observations") {
             await adapter.collect(adapterContext);
+          } else if (adapter.output === "python") {
+            await adapter.runPython(adapterContext);
           } else {
             await adapter.runLegacy(adapterContext);
           }

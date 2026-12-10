@@ -7,6 +7,7 @@ import { buildSnapshotPair } from "../../src/git/snapshot.js";
 import { onTestFinished } from "vitest";
 import { join } from "node:path";
 import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/descriptors.js";
+import { inspectManagedCheck } from "../../src/checks/applicability.js";
 import { dispatchChecks } from "../../src/checks/dispatcher.js";
 import type { CheckRunContext } from "../../src/checks/adapter.js";
 import { createFilePolicyResolver } from "../../src/config/file-policy.js";
@@ -387,6 +388,64 @@ describe("project discovery diagnostics through dispatch", () => {
     expect(results.every(({ result }) => result.status === "skipped")).toBe(
       true,
     );
+  });
+
+  it("limits Python explanations to present Python endpoints", async () => {
+    for (const files of [
+      [
+        {
+          path: "new.py",
+          previousPath: "old.js",
+          status: "renamed" as const,
+          addedRanges: [],
+        },
+      ],
+      [
+        {
+          path: "new.js",
+          previousPath: "old.py",
+          status: "renamed" as const,
+          addedRanges: [],
+        },
+      ],
+      [{ path: "gone.py", status: "deleted" as const, addedRanges: [] }],
+      [],
+      [
+        { path: "script.py", status: "added" as const, addedRanges: [] },
+        { path: "notes.md", status: "added" as const, addedRanges: [] },
+      ],
+      [
+        { path: "script.py", status: "added" as const, addedRanges: [] },
+        { path: "file.js", status: "added" as const, addedRanges: [] },
+      ],
+    ]) {
+      const context = await contextFor([]);
+      const changes = {
+        ...context.changeSet,
+        files: new Map(files.map((file) => [file.path, file])),
+        isEmpty: files.length === 0,
+      };
+      const result = await inspectManagedCheck("lint", {
+        ...context,
+        changeSet: changes,
+      });
+      expect(result).toMatchObject({
+        applies: false,
+        reason: "No supported changed source files",
+      });
+    }
+  });
+
+  it("lets project Prettier consider Python through its plugins", async () => {
+    const config = resolveConfig({
+      schemaVersion: 1,
+      profile: "recommended",
+      checks: { formatting: { engine: "project" } },
+    });
+    const context = await contextFor(["script.py"], config);
+    expect(await inspectManagedCheck("formatting", context)).toMatchObject({
+      applies: true,
+    });
   });
 
   it("keeps TypeScript and renderer checks irrelevant without matching changed source", async () => {

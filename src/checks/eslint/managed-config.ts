@@ -56,6 +56,8 @@ export interface ManagedConfigOptions {
     readonly programs: readonly ts.Program[];
   };
   readonly typeInformation?: "basic";
+  readonly projectServiceRoot?: string;
+  readonly trackAnalyzerState?: boolean;
 }
 
 export interface FileRuleGroup {
@@ -221,12 +223,14 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
 function lintPresetLanguageOptions(
   presetConfig: Linter.Config,
   typedProject: ManagedConfigOptions["typedProject"],
+  projectServiceRoot: string | undefined,
 ): NonNullable<Linter.Config["languageOptions"]> {
   const languageOptions = {
     ...presetConfig.languageOptions,
     parser: reuseTypescriptParser,
   };
-  if (typedProject === undefined) return languageOptions;
+  if (typedProject === undefined && projectServiceRoot === undefined)
+    return languageOptions;
   const parserOptions = presetConfig.languageOptions?.parserOptions;
   return {
     ...languageOptions,
@@ -234,14 +238,17 @@ function lintPresetLanguageOptions(
       ...(typeof parserOptions === "object" && parserOptions !== null
         ? parserOptions
         : {}),
-      programs: [...typedProject.programs],
+      ...(typedProject === undefined
+        ? { projectService: true, tsconfigRootDir: projectServiceRoot }
+        : { programs: [...typedProject.programs] }),
     },
   };
 }
 
 function lintPresetConfigs(options: ManagedConfigOptions): Linter.Config[] {
   const presets =
-    options.typedProject !== undefined
+    options.typedProject !== undefined ||
+    options.projectServiceRoot !== undefined
       ? tseslint.configs.recommendedTypeChecked
       : options.typeInformation === "basic"
         ? tseslint.configs.recommended
@@ -254,6 +261,7 @@ function lintPresetConfigs(options: ManagedConfigOptions): Linter.Config[] {
       languageOptions: lintPresetLanguageOptions(
         presetConfig,
         options.typedProject,
+        options.projectServiceRoot,
       ),
       ...(presetConfig.rules === undefined
         ? {}
@@ -370,6 +378,7 @@ export function managedConfig(
   const overrides = ruleOverrideConfig(options);
   if (overrides !== undefined) config.push(overrides);
   if (
+    options.trackAnalyzerState !== false &&
     options.mode === "react-correctness" &&
     enablesUnresettableHooksRule(config)
   )

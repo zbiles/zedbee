@@ -3,6 +3,7 @@ import type { ExecutionClass } from "./adapter.js";
 
 export interface CheckApplicabilityDescription {
   readonly applicable: boolean;
+  readonly incomplete?: boolean;
   readonly uncoveredPaths?: readonly string[];
   readonly targets: readonly string[];
   readonly executionClass: ExecutionClass;

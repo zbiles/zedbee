@@ -4,12 +4,14 @@ import { displayLabel } from "../core/display-text.js";
 import { SCAN_PHASE_LABELS } from "./scan-phase-labels.js";
 
 const INTERVAL_MS = 30_000;
+const INITIAL_DELAY_MS = 3_000;
 
 /** Text output is also used by hooks whose stdout and stderr are captured. */
 export function createTextScanProgress(write: (line: string) => void) {
   const active = new Map<string, string>();
   let phase: ScanPhase | undefined;
   let parent: string | undefined;
+  const comparisons = new Map<string, string>();
   return {
     update(event: ScanEvent): void {
       const key = JSON.stringify([event.checkId, event.target]);
@@ -19,6 +21,7 @@ export function createTextScanProgress(write: (line: string) => void) {
         parent = `parent ${event.parent} of ${event.total}`;
         phase = undefined;
         active.clear();
+        comparisons.clear();
       } else if (event.type === "check-running") {
         const check = displayLabel(checkLabel(event.checkId), "check");
         const target = displayLabel(event.target, "check target");
@@ -28,12 +31,19 @@ export function createTextScanProgress(write: (line: string) => void) {
         event.type === "parent-check-settled"
       ) {
         active.delete(key);
+        if (event.type === "parent-check-settled")
+          comparisons.set(key, event.status);
+        else if (parent !== undefined) {
+          parent = undefined;
+          comparisons.clear();
+        }
       }
     },
     start(): () => void {
       const started = performance.now();
-      const timer = setInterval(() => {
-        const elapsed = Math.max(INTERVAL_MS, performance.now() - started);
+      let interval: ReturnType<typeof setInterval> | undefined;
+      const report = () => {
+        const elapsed = Math.max(0, performance.now() - started);
         const details = [
           `Swarm is still scanning (${Math.floor(elapsed / 1000)}s)`,
           parent,
@@ -44,6 +54,16 @@ export function createTextScanProgress(write: (line: string) => void) {
             : [...active.values()].slice(0, 2).join(", ") +
               (active.size > 2 ? ` +${active.size - 2} more` : ""),
         ];
+        if (parent !== undefined && comparisons.size > 0) {
+          const totals = new Map<string, number>();
+          for (const status of comparisons.values())
+            totals.set(status, (totals.get(status) ?? 0) + 1);
+          details.push(
+            [...totals]
+              .map(([status, count]) => `${count} ${status.toLowerCase()}`)
+              .join(", "),
+          );
+        }
         try {
           write(
             details.filter((detail) => detail !== undefined).join(" · ") + "\n",
@@ -51,9 +71,17 @@ export function createTextScanProgress(write: (line: string) => void) {
         } catch {
           // Progress output is advisory.
         }
-      }, INTERVAL_MS);
+      };
+      const timer = setTimeout(() => {
+        report();
+        interval = setInterval(report, INTERVAL_MS);
+        interval.unref();
+      }, INITIAL_DELAY_MS);
       timer.unref();
-      return () => clearInterval(timer);
+      return () => {
+        clearTimeout(timer);
+        if (interval !== undefined) clearInterval(interval);
+      };
     },
   };
 }

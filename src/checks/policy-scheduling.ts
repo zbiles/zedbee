@@ -1,3 +1,4 @@
+import { PYTHON_TARGET_ID } from "./python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
 import type {
@@ -158,6 +159,17 @@ export async function shouldScheduleTarget(
   context: InspectionContext,
   policyForFile: FilePolicyResolver,
 ): Promise<boolean> {
+  if (target.kind === "repository" && target.id === PYTHON_TARGET_ID) {
+    return [...context.changeSet.files.values()].some(
+      (file) =>
+        file.status !== "deleted" &&
+        /\.pyi?$/u.test(file.path) &&
+        policyForFile(checkId, file.path, "target").severity !== "off" &&
+        (checkId !== "formatting" ||
+          policyForFile("formatting", file.path, "target").engine !==
+            "project"),
+    );
+  }
   const inspection = context.targetInspection;
   const changeSet = context.changeSet;
   if (!FILE_SCOPED_CHECKS.has(checkId)) {

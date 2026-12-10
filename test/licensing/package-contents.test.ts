@@ -122,6 +122,37 @@ describe("package contents", () => {
     }
   });
 
+  it("requires Python integrity metadata while rejecting companion payloads", async () => {
+    const {
+      assertAllowedPackageFiles,
+      assertRequiredPackageFiles,
+      REQUIRED_PACKAGE_FILES,
+    } = await import(pathToFileURL(scriptPath).href);
+    const metadata = "dist/checks/python/pins.json";
+    const options = {
+      sourcePaths: ["src/checks/python/installation.ts"],
+      reviewedOverridePaths: [],
+    };
+    expect(REQUIRED_PACKAGE_FILES).toContain(metadata);
+    expect(() => assertAllowedPackageFiles([metadata], options)).not.toThrow();
+    expect(() =>
+      assertRequiredPackageFiles(
+        REQUIRED_PACKAGE_FILES.filter((path: string) => path !== metadata),
+      ),
+    ).toThrow(metadata);
+    for (const path of [
+      "dist/checks/python/ruff",
+      "dist/checks/python/ruff.exe",
+      "dist/checks/python/parser.js",
+      "node_modules/zedbee-python/parser.js",
+      "node_modules/zedbee-python-darwin-arm64/ruff",
+    ]) {
+      expect(() => assertAllowedPackageFiles([path], options)).toThrow(
+        /unapproved files/u,
+      );
+    }
+  });
+
   it("rejects stale bundle versions, integrity, and managed dependency pins", async () => {
     const { assertBundledDependencyLock } = await import(
       pathToFileURL(scriptPath).href
@@ -193,6 +224,8 @@ describe("package contents", () => {
       };
     const complete = [...REQUIRED_PACKAGE_FILES];
 
+    expect(REQUIRED_PACKAGE_FILES).toContain("dist/eslint.js");
+    expect(REQUIRED_PACKAGE_FILES).toContain("dist/eslint.d.ts");
     expect(REQUIRED_PACKAGE_FILES).toContain("docs/managed-fixes.md");
     expect(REQUIRED_PACKAGE_FILES).toContain("docs/cli-reference.md");
     expect(() => assertRequiredPackageFiles(complete)).not.toThrow();

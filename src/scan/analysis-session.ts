@@ -1,3 +1,12 @@
+import { detectColdScanWorkload } from "./cold-scan-workload.js";
+import { discoverPythonInstallation } from "../checks/python/installation.js";
+import {
+  createPythonAdapters,
+  PYTHON_TARGET_ID,
+} from "../checks/python/adapters.js";
+import { createPythonAnalysis } from "../checks/python/session.js";
+import { pythonChangedPaths } from "../checks/python/selection.js";
+import { CheckIncompleteError } from "../checks/incomplete-error.js";
 import { bootstrapGitPolicy } from "./resource-policy.js";
 import {
   deadCodePolicyPath,
@@ -52,6 +61,7 @@ import {
 import { resolveBaseComparison } from "../git/base-comparison.js";
 import { safeRequestedBase } from "../git/base-ref.js";
 import { GitClient } from "../git/client.js";
+import { readPartlyStagedPaths } from "../git/partial-staging.js";
 import {
   captureSelectedIndexComparison,
   SelectedIndexCleanupError,
@@ -80,6 +90,7 @@ import type { ActiveScanPhase } from "./analysis-failure.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 import { unsupportedEntryFailures } from "./unsupported-inputs.js";
 import { announceScanPhase } from "./progress.js";
+import { scanTimingScope, stagedLineCounts } from "./timing-scope.js";
 import pLimit from "p-limit";
 import {
   joinSnapshotReaders,
@@ -184,6 +195,7 @@ export interface AnalysisSessionState {
   source: ScanSourceIdentity;
   changedFileCount: number | null;
   changeSummary?: ChangeSummary;
+  partlyStagedPaths?: readonly string[];
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
 }
@@ -218,6 +230,8 @@ export interface AnalysisSessionOptions {
   noTimeout?: boolean;
   signal?: AbortSignal;
   onEvent?: (event: ScanEvent) => void;
+  onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
+  showColdScanReference?: boolean;
   onConfiguration?: (config: ResolvedConfig) => void;
   /** Fix previews have no public baseline and preserve their empty-index fast path. */
   resolveEmptyBaseline?: boolean;
@@ -610,14 +624,23 @@ function fileLocalChecks(
 ): readonly CheckId[] | undefined {
   if (
     prepared === undefined ||
-    !prepared.scheduledTargets.every(({ checkId }) =>
-      FILE_LOCAL_CHECKS.has(checkId),
-    )
+    !prepared.scheduledTargets
+      .filter(
+        ({ target }) =>
+          !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+      )
+      .every(({ checkId }) => FILE_LOCAL_CHECKS.has(checkId))
   )
     return undefined;
   return [
     ...new Set(
-      prepared.scheduledTargets.map(({ checkId }) => checkId).filter(isCheckId),
+      prepared.scheduledTargets
+        .filter(
+          ({ target }) =>
+            !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+        )
+        .map(({ checkId }) => checkId)
+        .filter(isCheckId),
     ),
   ];
 }
@@ -765,42 +788,109 @@ async function analyzeSession(
     targetInspection,
   );
   const dispatchOptions = options.dispatchOptions?.();
-  run.state.phase = "dispatch";
-  const dispatchOverride = dependencies.dispatch;
-  const prepared =
-    dispatchOverride === undefined
-      ? await prepareCheckDispatch(
-          dependencies.adapters,
-          dispatchContext,
-          dispatchOptions,
-        )
-      : undefined;
-  if (prepared === undefined || prepared.hasJobs) {
-    await openSessionExecution(run, dispatchContext, prepared);
+  const eligible =
+    dependencies.adapters === DEFAULT_CHECK_ADAPTERS &&
+    dependencies.dispatch === undefined &&
+    pythonChangedPaths(input.changeSet, "target").length > 0;
+  const installation = eligible
+    ? await discoverPythonInstallation(options.repositoryRoot)
+    : { status: "absent" as const };
+  const pythonAdapters =
+    installation.status === "available"
+      ? createPythonAdapters(createPythonAnalysis(installation))
+      : installation.status === "broken"
+        ? createPythonAdapters(async () => {
+            throw new CheckIncompleteError({
+              code: "PYTHON_INSTALLATION_INCOMPLETE",
+              message: "The Python companion installation is incomplete.",
+              remediation: installation.reason,
+            });
+          })
+        : [];
+  const adapters = pythonAdapters.length
+    ? [...dependencies.adapters, ...pythonAdapters]
+    : dependencies.adapters;
+  try {
+    run.state.phase = "dispatch";
+    const dispatchOverride = dependencies.dispatch;
+    const prepared =
+      dispatchOverride === undefined
+        ? await prepareCheckDispatch(adapters, dispatchContext, dispatchOptions)
+        : undefined;
+    if (
+      prepared !== undefined &&
+      options.onTimingScope !== undefined &&
+      !options.mergeComparison &&
+      options.baseRef === undefined &&
+      input.changeSet.files.size <= 100
+    ) {
+      try {
+        const numstat = await input.git.run(
+          [
+            "diff",
+            "--cached",
+            "--numstat",
+            "-z",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-renames",
+            ...(input.git.selectedComparison === undefined
+              ? []
+              : [input.git.selectedComparison.diffBase]),
+          ],
+          {
+            maxOutputBytes: 64 * 1024,
+            ...(signal === undefined ? {} : { signal }),
+          },
+        );
+        const lineCounts = stagedLineCounts(numstat.stdout);
+        if (lineCounts !== undefined)
+          await options.onTimingScope(
+            scanTimingScope({
+              policy: input.config,
+              files: [...input.changeSet.files.values()],
+              checks: prepared.scheduledTargets,
+              workspaceSizes: targetInspection.workspaces.map(
+                (workspace) => workspace.sourceFiles.length,
+              ),
+              lineCounts,
+            }),
+            input.config.reporting.temporaryReportMaxAge,
+          );
+      } catch {
+        // Timing history is advisory.
+      }
+    }
+    if (
+      prepared === undefined ||
+      prepared.scheduledTargets.some(
+        ({ target }) =>
+          !(target.kind === "repository" && target.id === PYTHON_TARGET_ID),
+      )
+    )
+      await openSessionExecution(run, dispatchContext, prepared);
+    run.enterPhase("dispatch");
+    const dispatch = () =>
+      prepared === undefined
+        ? dispatchOverride!(adapters, dispatchContext, dispatchOptions)
+        : executePreparedCheckDispatch(prepared);
+    const execution = run.resources.execution;
+    const executions = await (execution === undefined
+      ? dispatch()
+      : withAnalyzerExecutionSession(execution, dispatch));
+    signal.throwIfAborted();
+    return {
+      kind: "analyzed",
+      config: input.config,
+      git: input.git,
+      signal,
+      changeSet: input.changeSet,
+      executions,
+      targetInspection,
+    };
+  } finally {
+    if (installation.status === "available") await installation.cleanup();
   }
-  run.enterPhase("dispatch");
-  const dispatch = () =>
-    prepared === undefined
-      ? dispatchOverride!(
-          dependencies.adapters,
-          dispatchContext,
-          dispatchOptions,
-        )
-      : executePreparedCheckDispatch(prepared);
-  const execution = run.resources.execution;
-  const executions = await (execution === undefined
-    ? dispatch()
-    : withAnalyzerExecutionSession(execution, dispatch));
-  signal.throwIfAborted();
-  return {
-    kind: "analyzed",
-    config: input.config,
-    git: input.git,
-    signal,
-    changeSet: input.changeSet,
-    executions,
-    targetInspection,
-  };
 }
 
 async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
@@ -820,9 +910,42 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
   );
   state.changedFileCount = changeSet.files.size;
   state.changeSummary = summarizeChanges(changeSet);
+  if (state.source.mode === "index" && !changeSet.isEmpty) {
+    try {
+      const paths = await readPartlyStagedPaths(git, changeSet, signal);
+      if (paths.length > 0) state.partlyStagedPaths = paths;
+    } catch {
+      // An optional working-tree notice must not change the scan outcome.
+    }
+  }
   signal.throwIfAborted();
   if (changeSet.isEmpty) {
     return emptySession(run, git, config, changeSet, baseComparison);
+  }
+  if (
+    options.showColdScanReference === true &&
+    !options.mergeComparison &&
+    options.baseRef === undefined
+  ) {
+    try {
+      const workload = await detectColdScanWorkload(
+        git,
+        changeSet,
+        policyForFile,
+        signal,
+        config.resources.gitOutputLimitBytes ?? 1024 * 1024,
+      );
+      if (workload !== undefined)
+        options.onEvent?.({
+          type: "scan-cold-reference",
+          workload,
+          checkId: "zedbee",
+          target: ".",
+          timestamp: dependencies.clock(),
+        });
+    } catch {
+      // Advisory progress cannot change analysis.
+    }
   }
   const snapshots = await buildSessionSnapshots(run, git, baseComparison);
   signal.throwIfAborted();

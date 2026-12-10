@@ -276,6 +276,119 @@ describe("normalizeTerminalWidth", () => {
 
 describe("executeScanCommand", () => {
   it.each(["auto", "text", "json", "sarif", "ink"] as const)(
+    "enables the cold reference only for automatic human output (%s)",
+    async (format) => {
+      const terminal = io(false);
+      const deps = dependencies();
+      deps.scan = async (options) => {
+        expect(options.showColdScanReference).toBe(
+          format === "auto" ? true : undefined,
+        );
+        if (options.showColdScanReference)
+          options.onEvent?.({
+            type: "scan-cold-reference",
+            workload: "simple",
+            checkId: "zedbee",
+            target: ".",
+            timestamp: 0,
+          });
+        return createReport();
+      };
+      await executeScanCommand(
+        { cwd: "/repo", format, color: false, animations: false, cache: false },
+        terminal,
+        deps,
+      );
+      expect(terminal.stderr.join("")).toContain(
+        format === "auto" ? "simple TypeScript examples" : "",
+      );
+      if (format !== "auto")
+        expect(terminal.stderr.join("")).not.toContain(
+          "simple TypeScript examples",
+        );
+    },
+  );
+
+  it.each(["auto", "json", "sarif"] as const)(
+    "only reports a previous similar scan to human output (%s)",
+    async (format) => {
+      const terminal = io(false);
+      const deps = dependencies();
+      const read = vi.fn(async () => 12_345);
+      const write = vi.fn(async () => {});
+      deps.readScanTiming = read;
+      deps.writeScanTiming = write;
+      deps.scan = async ({ onTimingScope }) => {
+        await onTimingScope?.("a".repeat(64), "24h");
+        if (format === "auto")
+          expect(terminal.stderr.join("")).toMatch(/similar.*12/i);
+        else expect(terminal.stderr).toEqual([]);
+        return createReport();
+      };
+      await executeScanCommand(
+        { cwd: "/repo", format, color: false, animations: false },
+        terminal,
+        deps,
+      );
+      expect(read).toHaveBeenCalledTimes(format === "auto" ? 1 : 0);
+      expect(write).toHaveBeenCalledTimes(format === "auto" ? 1 : 0);
+    },
+  );
+
+  it("does not access timing history when caching is disabled", async () => {
+    const terminal = io(false);
+    const deps = dependencies();
+    deps.readScanTiming = vi.fn(async () => 10_000);
+    deps.writeScanTiming = vi.fn(async () => {});
+    deps.scan = async ({ onTimingScope }) => {
+      expect(onTimingScope).toBeUndefined();
+      return createReport();
+    };
+    await executeScanCommand(
+      {
+        cwd: "/repo",
+        format: "auto",
+        color: false,
+        animations: false,
+        cache: false,
+      },
+      terminal,
+      deps,
+    );
+    expect(deps.readScanTiming).not.toHaveBeenCalled();
+    expect(deps.writeScanTiming).not.toHaveBeenCalled();
+  });
+
+  it("sends timing history to the live dashboard without writing stderr", async () => {
+    const terminal = io(true);
+    terminal.width = 120;
+    const deps = dependencies();
+    const update = vi.fn();
+    deps.openInk = async () => ({
+      update,
+      async finish() {},
+      async close() {},
+    });
+    deps.readScanTiming = async () => 12_000;
+    deps.writeScanTiming = async () => {};
+    deps.scan = async ({ onTimingScope }) => {
+      await onTimingScope?.("a".repeat(64), "24h");
+      return createReport();
+    };
+    await executeScanCommand(
+      { cwd: "/repo", format: "auto", color: false, animations: false },
+      terminal,
+      deps,
+    );
+    expect(update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "scan-timing-history",
+        durationMs: 12_000,
+      }),
+    );
+    expect(terminal.stderr).toEqual([]);
+  });
+  it.each(["auto", "text", "json", "sarif", "ink"] as const)(
     "limits periodic progress to linear human output (%s)",
     async (format) => {
       vi.useFakeTimers();
@@ -285,7 +398,7 @@ describe("executeScanCommand", () => {
         deps.scan = async ({ onEvent }) => {
           const event = { checkId: "types", target: "web", timestamp: 0 };
           onEvent?.({ ...event, type: "check-running" });
-          await vi.advanceTimersByTimeAsync(29_999);
+          await vi.advanceTimersByTimeAsync(2_999);
           expect(terminal.stderr).toEqual([]);
           await vi.advanceTimersByTimeAsync(1);
           if (format === "auto" || format === "text")
@@ -325,7 +438,8 @@ describe("executeScanCommand", () => {
         onEvent?.({ ...scan, type: "merge-parent", parent: 1, total: 2 });
         onEvent?.({ ...check, type: "check-running" });
         await vi.advanceTimersByTimeAsync(30_000);
-        onEvent?.({ ...check, type: "parent-check-settled" });
+        onEvent?.({ ...check, type: "parent-check-settled", status: "PASS" });
+        await vi.advanceTimersByTimeAsync(30_000);
         onEvent?.({ ...scan, type: "merge-parent", parent: 2, total: 2 });
         onEvent?.({ ...scan, type: "scan-phase", phase: "cleanup" });
         await vi.advanceTimersByTimeAsync(30_000);
@@ -340,11 +454,12 @@ describe("executeScanCommand", () => {
       ).toBe(2);
       expect(terminal.stderr).toEqual([
         expect.stringContaining("parent 1 of 2 · TypeScript (web)"),
+        expect.stringContaining("parent 1 of 2 · 1 pass"),
         expect.stringContaining("parent 2 of 2 · Cleaning up scan resources"),
         "Zedbee could not complete the scan.\n",
       ]);
       await vi.advanceTimersByTimeAsync(60_000);
-      expect(terminal.stderr).toHaveLength(3);
+      expect(terminal.stderr).toHaveLength(4);
     } finally {
       vi.useRealTimers();
     }

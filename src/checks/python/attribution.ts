@@ -1,0 +1,33 @@
+import { compareObservationSets } from "../../attribution/compare.js";
+import { pairLocationObservations } from "../../attribution/pair-locations.js";
+import type { Finding, Observation } from "../../core/types.js";
+import type { ChangeSet } from "../../git/change-set.js";
+
+/** Pair unchanged lines and renames before attributing findings to changed lines. */
+export function comparePythonDiagnostics(
+  baseline: readonly Observation[],
+  target: readonly Observation[],
+  baselineFiles: Readonly<Record<string, string>>,
+  targetFiles: Readonly<Record<string, string>>,
+  changes: ChangeSet,
+): Finding[] {
+  const paired = pairLocationObservations(
+    { observations: baseline, files: baselineFiles },
+    { observations: target, files: targetFiles },
+    changes,
+  );
+  return compareObservationSets(
+    paired.baselineObservations,
+    paired.targetObservations,
+    {
+      changedPaths: [...changes.files.values()]
+        .filter((file) => file.status !== "deleted")
+        .map((file) => file.path),
+      changedEntityIdentities: [],
+      repositoryDelta: false,
+      addedRanges: [...changes.files.values()].flatMap((file) =>
+        file.addedRanges.map((range) => ({ file: file.path, ...range })),
+      ),
+    },
+  );
+}

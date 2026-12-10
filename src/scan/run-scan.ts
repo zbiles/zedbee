@@ -89,6 +89,8 @@ export interface RunScanOptions {
   noTimeout?: boolean;
   signal?: AbortSignal;
   onEvent?: (event: ScanEvent) => void;
+  onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
+  showColdScanReference?: boolean;
   onPerformanceSummary?: (summary: ScanPerformanceSummary) => void;
   /** Observe the actual resolved index/target-commit policy without receiving settings. */
   onConfigurationSummary?: (summary: ConfigurationSummary) => void;
@@ -217,6 +219,9 @@ async function runScanWithDetails(
     ...(state.changeSummary === undefined
       ? {}
       : { changeSummary: state.changeSummary }),
+    ...(state.partlyStagedPaths === undefined
+      ? {}
+      : { partlyStagedPaths: state.partlyStagedPaths }),
     startedAt,
     durationMs: Math.max(0, dependencies.clock() - started),
     configuredPathExclusions: state.configuredPathExclusions,

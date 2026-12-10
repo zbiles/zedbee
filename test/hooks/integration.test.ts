@@ -403,3 +403,56 @@ function proposalFor(
     })),
   };
 }
+
+it("detects shared main-owned Husky without proposing changes to unused linked bodies", async () => {
+  const repo = await createGitRepository();
+  await repo.write(".husky/pre-commit", "#!/bin/sh\necho main\n");
+  await repo.write(".husky/pre-merge-commit", "#!/bin/sh\necho merge\n");
+  await repo.commitAll("hooks");
+  const linked = await mkdtemp(join(tmpdir(), "zedbee-linked-"));
+  roots.push(linked);
+  expect(
+    (await repo.git(["worktree", "add", "--detach", linked])).exitCode,
+  ).toBe(0);
+  await repo.git(["config", "core.hooksPath", join(repo.root, ".husky/_")]);
+  const integration = await detectHookIntegration(linked, "auto");
+  expect(integration.hook).toBe("husky");
+  expect(integration.change).toBeUndefined();
+  expect(integration.activation.message).toContain("main checkout");
+  expect(integration.activation.message).toContain("not used");
+  expect((await detectHookIntegration(linked, "none")).hook).toBe("none");
+});
+
+it("reports active shared hooks without asking for a refresh", async () => {
+  const repo = await createGitRepository();
+  const command = "npx --no-install zedbee scan --hook-invocation";
+  await repo.write(".husky/pre-commit", updateHuskyHook(null, command));
+  await repo.write(
+    ".husky/pre-merge-commit",
+    updateHuskyHook(null, `${command} --merge`, "pre-merge-commit"),
+  );
+  await repo.commitAll("hooks");
+  await repo.write(
+    ".husky/_/h",
+    await readFile(
+      new URL("../../node_modules/husky/husky", import.meta.url),
+      "utf8",
+    ),
+  );
+  for (const name of ["pre-commit", "pre-merge-commit"]) {
+    await repo.write(
+      `.husky/_/${name}`,
+      '#!/usr/bin/env sh\n. "$(dirname "$0")/h"',
+    );
+    await chmod(join(repo.root, `.husky/_/${name}`), 0o755);
+  }
+  const linked = await mkdtemp(join(tmpdir(), "zedbee-linked-"));
+  roots.push(linked);
+  expect(
+    (await repo.git(["worktree", "add", "--detach", linked])).exitCode,
+  ).toBe(0);
+  await repo.git(["config", "core.hooksPath", join(repo.root, ".husky/_")]);
+  const integration = await detectHookIntegration(linked, "auto", command);
+  expect(integration.activation.status).toBe("active");
+  expect(integration.activation.remediation).toBeUndefined();
+});

@@ -286,7 +286,12 @@ describe("observation cache integration", () => {
     const cached = await runScan(options);
 
     expect(collections).toBe(1);
-    expect(stableReport(cached)).toEqual(stableReport(uncached));
+    expect(uncached).not.toHaveProperty("partlyStagedPaths");
+    expect(cached.partlyStagedPaths).toEqual(["src/value.ts"]);
+    expect(stableReport(cached)).toEqual({
+      ...stableReport(uncached),
+      partlyStagedPaths: ["src/value.ts"],
+    });
 
     await repository.git(["add", "--", "src/value.ts"]);
     await runScan(options);

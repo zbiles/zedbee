@@ -2,7 +2,7 @@ import { parse as parseYaml } from "yaml";
 import { updateHuskyHook } from "../../src/hooks/husky.js";
 import { updateLefthookConfig } from "../../src/hooks/lefthook.js";
 import { updateSimpleGitHooksManifest } from "../../src/hooks/simple-git-hooks.js";
-import { chmod, realpath, rm, mkdir } from "node:fs/promises";
+import { chmod, realpath, rm, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
@@ -127,7 +127,7 @@ describe("installed hook command", () => {
       command,
     );
     expect(integration.change?.after).toContain(
-      "node './web/node_modules/zedbee/dist/cli.cjs' scan --hook-invocation",
+      "'./web/node_modules/zedbee/dist/cli.cjs' scan --hook-invocation",
     );
     expect(integration.change?.after).toContain("printf existing");
   });
@@ -402,3 +402,163 @@ it.each(["", "# comment\n", "printf existing\\n\n"])(
     expect(missing.stderr).toContain("No scan ran.");
   },
 );
+
+it.each(["raw", "husky"] as const)(
+  "explains missing startup dependencies in a %s hook without running later commands",
+  async (kind) => {
+    const repo = await createGitRepository();
+    await installed(repo, "web app's");
+    await repo.write(
+      "web app's/node_modules/zedbee/dist/hook-startup.mjs",
+      await readFile(
+        new URL("../../src/hooks/hook-startup.mjs", import.meta.url),
+        "utf8",
+      ),
+    );
+    await repo.write("web app's/package-lock.json", '{"lockfileVersion":3}');
+    await repo.write(
+      "web app's/node_modules/zedbee/dist/cli.cjs",
+      "require('missing-zedbee-startup-dependency');\n",
+    );
+    const command = await resolveHookCommand(repo.root);
+    const body =
+      kind === "raw"
+        ? updateRawGitHook(null, command)
+        : updateHuskyHook(null, command);
+    await repo.write(".git/hooks/pre-commit", body + "touch later-command\n");
+    await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+    const result = await repo.git(["hook", "run", "pre-commit"]);
+    expect(result.exitCode).not.toBe(0);
+    expect(result.stderr).toContain("missing-zedbee-startup-dependency");
+    expect(result.stderr).toContain("npm ci");
+    expect(result.stderr).toContain("web app's");
+    await expect(repo.read("later-command")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+  },
+);
+
+it("blocks a real hook when the installed CLI has no main export", async () => {
+  const repo = await createGitRepository();
+  await installed(repo, "web");
+  await repo.write(
+    "web/node_modules/zedbee/dist/hook-startup.mjs",
+    await readFile(
+      new URL("../../src/hooks/hook-startup.mjs", import.meta.url),
+      "utf8",
+    ),
+  );
+  await repo.write(
+    "web/node_modules/zedbee/dist/cli.cjs",
+    "module.exports = {};\n",
+  );
+  const command = await resolveHookCommand(repo.root);
+  await repo.write(
+    ".git/hooks/pre-commit",
+    updateRawGitHook(null, command) + "touch later-command\n",
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  const result = await repo.git(["hook", "run", "pre-commit"]);
+  expect(result.exitCode).not.toBe(0);
+  expect(result.stderr).toContain("could not start");
+  await expect(repo.read("later-command")).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+});
+
+it("preserves an equivalent beta.23 guarded hook", async () => {
+  const { legacyGuarded } =
+    await import("../../src/hooks/installed-command.js");
+  const repo = await createGitRepository();
+  await installed(repo, "web");
+  const command = await resolveHookCommand(repo.root);
+  const old = legacyGuarded(
+    "./web/node_modules/zedbee/dist/cli.cjs",
+    "pre-commit",
+  );
+  const source = `#!/bin/sh\n${old} || exit $?\nprintf existing\n`;
+  const refreshed = updateHuskyHook(source, command);
+  expect(refreshed).toBe(source);
+  expect(refreshed).toContain("printf existing");
+  expect(updateHuskyHook(refreshed, command)).toBe(refreshed);
+});
+
+it("preserves scan exit status and stderr through the startup launcher", async () => {
+  const repo = await createGitRepository();
+  await installed(repo, "web app's");
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/hook-startup.mjs",
+    await readFile(
+      new URL("../../src/hooks/hook-startup.mjs", import.meta.url),
+      "utf8",
+    ),
+  );
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli.cjs",
+    "exports.main = async () => { console.error('scan failed normally'); return 23; };\n",
+  );
+  const command = await resolveHookCommand(repo.root);
+  await repo.write(
+    ".git/hooks/pre-commit",
+    updateRawGitHook(null, command) + "touch later-command\n",
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  const result = await repo.git(["hook", "run", "pre-commit"]);
+  expect(result.exitCode).toBe(23);
+  expect(result.stderr).toContain("scan failed normally");
+  expect(result.stderr).not.toContain("dependency is unavailable");
+  await expect(repo.read("later-command")).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+});
+
+it("accepts a stock beta.23 split-preflight hook for tracked migration", async () => {
+  const repo = await createGitRepository();
+  await installed(repo, "web");
+  const { validateLocalHookMigration } =
+    await import("../../src/hooks/install.js");
+  const command = await resolveHookCommand(repo.root);
+  const path = "./web/node_modules/zedbee/dist/cli.cjs";
+  const guard = `(cd "$(git rev-parse --show-toplevel)" && { if [ ! -f '${path}' ] || [ ! -r '${path}' ]; then printf '%s\\n' 'Zedbee could not start: ${path} is missing or unreadable.' 'Restore this checkout'\\''s dependencies using the repository'\\''s package-manager instructions, including the Zedbee installation at ./web/node_modules/zedbee.' 'No scan ran. Retry the commit after installation completes.' >&2; exit 2; fi; }) || exit $?`;
+  const old = `(cd "$(git rev-parse --show-toplevel)" && node '${path}' scan --hook-invocation)`;
+  await repo.write(
+    ".git/hooks/pre-commit",
+    `#!/bin/sh\n${guard}\n${old} || exit $?\n`,
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  await expect(
+    validateLocalHookMigration(repo.root, command),
+  ).resolves.toBeUndefined();
+});
+
+it("reports missing CLI dependencies for a prior guarded hook in a quoted project path", async () => {
+  const repo = await createGitRepository();
+  await installed(repo, "web app's");
+  await repo.write("web app's/package-lock.json", "{}\n");
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli.js",
+    await readFile(new URL("../../dist/cli.js", import.meta.url), "utf8"),
+  );
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli-options.js",
+    await readFile(new URL("../../dist/cli-options.js", import.meta.url), "utf8"),
+  );
+  await repo.write(
+    "web app's/node_modules/zedbee/dist/cli-implementation.js",
+    "import 'zedbee-test-missing-dependency';\n",
+  );
+  const { legacyGuarded } =
+    await import("../../src/hooks/installed-command.js");
+  const path = "./web app's/node_modules/zedbee/dist/cli.js";
+  await repo.write(
+    ".git/hooks/pre-commit",
+    `#!/bin/sh\n${legacyGuarded(path, "pre-commit")} || exit $?\n`,
+  );
+  await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
+  const result = await repo.git(["hook", "run", "pre-commit"]);
+  expect(result.exitCode).toBe(2);
+  expect(result.stderr).toContain("dependency is unavailable");
+  expect(result.stderr).toContain(
+    `Run npm ci in ${await realpath(join(repo.root, "web app's"))}.`,
+  );
+});

@@ -3,9 +3,13 @@ import type { ManagedHookUpdateReason } from "../reporting/hook-update-notice.js
 
 import {
   guardedHookInvocation,
+  managedHookInvocation,
   installedHookCommand,
   installedHookPreflight,
   isInstalledHookPreflight,
+  legacyGuarded,
+  legacyHookPreflight,
+  previousInstalledHookCommand,
   unguardedInstalledHookCommand,
 } from "./installed-command.js";
 
@@ -27,6 +31,18 @@ export function hasZedbeeScanCommand(
   source: string,
   hookName?: ScanHookName,
 ): boolean {
+  if (
+    source.split("\n").some((line) => {
+      const invocation = managedHookInvocation(
+        line.trim().replace(/ \|\| exit \$\?$/u, ""),
+      );
+      return (
+        invocation !== undefined &&
+        (hookName === undefined || invocation.hookName === hookName)
+      );
+    })
+  )
+    return true;
   const invocations = [
     /(?:^|[\n;&|])\s*(?:npx(?:\s+--no-install)?\s+)?(?:\.\/node_modules\/\.bin\/)?zedbee\s+scan(?=\s|$)([^\n;&|]*)/gu,
     /(?:^|[\n;&|])\s*node\s+['"][^\n]+\/node_modules\/zedbee\/[^\n]+['"]\s+scan(?=\s|$)([^\n;&|]*)/gu,
@@ -112,7 +128,7 @@ export function replaceManagedZedbeeCommand(
         ) &&
           / scan --hook-invocation(?: --merge)?\)$/u.test(trimmed));
       return plain ||
-        guardedHookInvocation(trimmed) !== undefined ||
+        managedHookInvocation(trimmed) !== undefined ||
         (installed && hasZedbeeScanCommand(trimmed))
         ? `${command}${guardFailure || guarded ? SCAN_FAILURE_GUARD : ""}`
         : line;
@@ -159,7 +175,29 @@ export function refreshManagedHookBody(
   guardFailure = false,
 ): string {
   const replaced = replaceManagedZedbeeCommand(source, command, guardFailure);
-  return normalizeManagedLayout(replaced, command, hookName);
+  const refreshed = normalizeManagedLayout(replaced, command, hookName);
+  const invocation = guardedHookInvocation(command);
+  if (invocation !== undefined) {
+    const { cliPath } = invocation;
+    const previous = previousInstalledHookCommand(command);
+    const canonical = source
+      .split("\n")
+      .map((line) => {
+        if (line === legacyHookPreflight(cliPath, hookName))
+          return installedHookPreflight(cliPath, hookName);
+        const suffix = line.endsWith(SCAN_FAILURE_GUARD)
+          ? SCAN_FAILURE_GUARD
+          : "";
+        const body = suffix ? line.slice(0, -suffix.length) : line;
+        if (body === legacyGuarded(cliPath, hookName)) return command + suffix;
+        if (previous !== undefined && body === previous)
+          return unguardedInstalledHookCommand(cliPath, hookName) + suffix;
+        return line;
+      })
+      .join("\n");
+    if (canonical === refreshed) return source;
+  }
+  return refreshed;
 }
 
 export function managedUpdateReason(

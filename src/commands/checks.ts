@@ -1,3 +1,11 @@
+import { discoverPythonInstallation } from "../checks/python/installation.js";
+import {
+  createPythonAdapters,
+  PYTHON_CHECKS,
+  PYTHON_TARGET_ID,
+} from "../checks/python/adapters.js";
+import { pythonChangedPaths } from "../checks/python/selection.js";
+import pythonPins from "../checks/python/pins.json" with { type: "json" };
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { dirname } from "node:path";
 import {
@@ -357,6 +365,63 @@ async function inspectConfiguredChecks(
         ] as const;
       }),
     );
+    const selected = new Map<CheckId, CheckApplicabilityDescription>(entries);
+    if (pythonChangedPaths(changeSet, "target").length > 0) {
+      const installation = await discoverPythonInstallation(repositoryRoot);
+      try {
+        if (installation.status !== "absent") {
+          for (const adapter of createPythonAdapters(async () => {
+            throw new Error("Checks inspection cannot run analyzers");
+          })) {
+            const id = adapter.id as CheckId;
+            const checkContext = projectWorkspaceComparison(
+              { ...context, policyForFile },
+              id,
+            );
+            const applicability = await adapter.inspect(
+              inspectionContext(
+                checkContext,
+                id,
+                resolveInspectionPolicy(config, id),
+              ),
+            );
+            if (!applicability.applies) continue;
+            const scheduled = await Promise.all(
+              applicability.targets.map((target) =>
+                resolveScheduledTargetPolicy(
+                  config,
+                  id,
+                  target,
+                  checkContext,
+                  checkContext.policyForFile,
+                ),
+              ),
+            );
+            if (!scheduled.some(Boolean)) continue;
+            const previous = selected.get(id)!;
+            const targets = [
+              ...new Set([...previous.targets, PYTHON_TARGET_ID]),
+            ].sort(compareCodeUnits);
+            selected.set(id, {
+              ...previous,
+              applicable:
+                previous.applicable || installation.status === "available",
+              targets,
+              ...(installation.status === "broken"
+                ? {
+                    incomplete: true,
+                    reason: `The Python companion installation is incomplete. ${installation.reason}`,
+                  }
+                : {
+                    reason: previous.applicable ? previous.reason : undefined,
+                  }),
+            } as CheckApplicabilityDescription);
+          }
+        }
+      } finally {
+        if (installation.status === "available") await installation.cleanup();
+      }
+    }
     const requirements = formattingRequirements(
       targetInspection,
       policyForFile,
@@ -390,7 +455,7 @@ async function inspectConfiguredChecks(
         }
       }),
     );
-    return Object.assign(new Map(entries), {
+    return Object.assign(selected, {
       selectedFormatting: { managed: requirements.managed, projects },
     });
   } catch (error) {
@@ -753,16 +818,31 @@ export async function executeChecksCommand(
           reason: "Check applicability was not reported.",
         };
         const policy = config.checks[id];
+        const pythonSelected =
+          runtime.targets.includes(PYTHON_TARGET_ID) &&
+          PYTHON_CHECKS.some((check) => check === id);
+        const nativeSelected = runtime.targets.some(
+          (target) => target !== PYTHON_TARGET_ID,
+        );
+        const nativeEngine =
+          id === "formatting"
+            ? formattingEngine
+            : describeManagedEngine(id, engineVersions);
+        const pythonEngine =
+          id === "readabilityComplexity" ? "Lezer Python" : "Ruff";
         return Object.freeze({
           id,
-          description: CATALOG[id].description,
+          description: pythonSelected
+            ? `${CATALOG[id].description} Also checks selected Python files.`
+            : CATALOG[id].description,
           severity: policy.severity,
           timing: policy.when,
-          applicability: runtime.uncoveredPaths?.length
-            ? "incomplete"
-            : runtime.applicable
-              ? "applicable"
-              : "not-applicable",
+          applicability:
+            runtime.incomplete || runtime.uncoveredPaths?.length
+              ? "incomplete"
+              : runtime.applicable
+                ? "applicable"
+                : "not-applicable",
           ...(runtime.uncoveredPaths?.length
             ? { uncoveredPaths: Object.freeze([...runtime.uncoveredPaths]) }
             : {}),
@@ -770,22 +850,50 @@ export async function executeChecksCommand(
           executionClass: runtime.executionClass,
           network:
             id !== "vulnerabilities" ? "none" : "online-package-metadata-only",
-          engine:
-            id === "formatting"
-              ? formattingEngine
-              : describeManagedEngine(id, engineVersions),
+          engine: pythonSelected
+            ? nativeSelected
+              ? {
+                  name: `${nativeEngine.name} + ${pythonEngine}`,
+                  version: `${nativeEngine.version} / ${id === "readabilityComplexity" ? pythonPins.parserInputs["@lezer/python"] : pythonPins.ruffVersion}`,
+                  license: "mixed",
+                }
+              : {
+                  name: pythonEngine,
+                  version:
+                    id === "readabilityComplexity"
+                      ? pythonPins.parserInputs["@lezer/python"]
+                      : pythonPins.ruffVersion,
+                  license: "MIT",
+                }
+            : nativeEngine,
           ...(id === "formatting"
-            ? { effectiveEngines: effectiveFormattingEngines }
+            ? {
+                effectiveEngines: pythonSelected
+                  ? [
+                      ...(nativeSelected ? effectiveFormattingEngines : []),
+                      {
+                        kind: "managed" as const,
+                        projectRoot: PYTHON_TARGET_ID,
+                        name: "Ruff",
+                        version: pythonPins.ruffVersion,
+                        license: "MIT",
+                      },
+                    ]
+                  : effectiveFormattingEngines,
+              }
             : {}),
           limitation:
-            id === "lint" && lintUsesProject
-              ? "Uses project ESLint configuration in selected workspaces under explicit trust; other workspaces retain managed rules. Project-rule automatic fixes are unavailable."
-              : id === "formatting" && discovery?.status === "failed"
-                ? "Project Prettier setup could not be inspected. Check workspace manifests and file permissions."
-                : id === "formatting" && formattingUsesProject
-                  ? "Uses the project's installed Prettier, native configuration, and plugins under explicit trust."
-                  : CATALOG[id].limitation,
-          ...(CATALOG[id].automaticFix === undefined
+            pythonSelected && id === "formatting"
+              ? `${formattingUsesProject && nativeSelected ? "Uses the project's installed Prettier, native configuration, and plugins under explicit trust. " : ""}${CATALOG[id].limitation} Python formatting fixes are not available through zedbee fix.`
+              : id === "lint" && lintUsesProject
+                ? "Uses project ESLint configuration in selected workspaces under explicit trust; other workspaces retain managed rules. Project-rule automatic fixes are unavailable."
+                : id === "formatting" && discovery?.status === "failed"
+                  ? "Project Prettier setup could not be inspected. Check workspace manifests and file permissions."
+                  : id === "formatting" && formattingUsesProject
+                    ? "Uses the project's installed Prettier, native configuration, and plugins under explicit trust."
+                    : CATALOG[id].limitation,
+          ...(CATALOG[id].automaticFix === undefined ||
+          (pythonSelected && !nativeSelected)
             ? {}
             : { automaticFix: CATALOG[id].automaticFix }),
           configuration: describeConfiguration(id, config),

@@ -315,6 +315,15 @@ describe("staged merge comparison", () => {
       (event) => event.type === "check-completed",
     );
     expect(completed.map((event) => event.result)).toEqual(report.checks);
+    const compared = events.filter(
+      (event) =>
+        event.type === "parent-check-settled" && event.checkId === "types",
+    );
+    expect(
+      compared.map(
+        (event) => event.type === "parent-check-settled" && event.status,
+      ),
+    ).toEqual(["FAIL", "PASS"]);
     expect(events.slice(0, 2)).toMatchObject([
       { type: "scan-phase", phase: "baseline-resolution" },
       { type: "scan-phase", phase: "change-discovery" },

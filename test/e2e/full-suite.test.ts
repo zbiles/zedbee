@@ -343,9 +343,11 @@ describe("release verification contract", () => {
           "dist/index.js.map",
           "dist/index.d.ts",
           "dist/index.d.ts.map",
+          "dist/eslint.js",
+          "dist/eslint.d.ts",
         ],
         {
-          sourcePaths: ["src/index.ts"],
+          sourcePaths: ["src/index.ts", "src/eslint.ts"],
           reviewedOverridePaths: ["licenses/overrides/example-LICENSE"],
         },
       ),

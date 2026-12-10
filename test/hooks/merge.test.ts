@@ -19,6 +19,8 @@ import {
   type DetectedHookIntegration,
 } from "../../src/hooks/detect.js";
 import { installTrackedHooks } from "../../src/hooks/install.js";
+import { hasZedbeeScanCommand } from "../../src/hooks/husky.js";
+import { managedHookInvocation } from "../../src/hooks/installed-command.js";
 import { updateRawGitHook } from "../../src/hooks/raw-git.js";
 import { initFileChange } from "../../src/init/recommend.js";
 import { applyInitProposal } from "../../src/init/write-config.js";
@@ -276,7 +278,19 @@ describe("both commit hook setup", () => {
       (change) => change.relativePath === ".git/hooks/pre-merge-commit",
     )!;
     expect(merge.after).toContain("npx --no-install zedbee scan --format json");
-    expect(merge.after).toContain(" scan --hook-invocation --merge)");
+    const managed = merge.after
+      .split("\n")
+      .map((line) =>
+        managedHookInvocation(line.trim().replace(/ \|\| exit \$\?$/u, "")),
+      )
+      .filter((invocation) => invocation !== undefined);
+    expect(managed).toEqual([
+      {
+        cliPath: "./node_modules/zedbee/dist/cli.cjs",
+        hookName: "pre-merge-commit",
+      },
+    ]);
+    expect(hasZedbeeScanCommand(merge.after, "pre-merge-commit")).toBe(true);
   });
 
   it("preserves a merge hook delegating to the newly updated pre-commit hook", async () => {

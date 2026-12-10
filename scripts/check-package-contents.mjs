@@ -127,6 +127,7 @@ const MANAGED_HOOKS_FILES = hookAssetFiles.map(
 
 const FIXED_PACKAGE_FILES = Object.freeze([
   ...MANAGED_HOOKS_FILES,
+  "dist/hook-startup.mjs",
   "dist/init/install-dependency.mjs",
   "dist/init/install-dependency.d.mts",
   ...VENDORED_FILES,
@@ -146,6 +147,7 @@ const FIXED_PACKAGE_FILES = Object.freeze([
   "dist/checks/dead-code/resolver.wasm",
   "dist/checks/dead-code/resolver.LICENSE",
   "dist/checks/dead-code/resolver.provenance.json",
+  "dist/checks/python/pins.json",
 ]);
 
 export const REQUIRED_PACKAGE_FILES = Object.freeze([
@@ -171,11 +173,14 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "licenses/reviewed-overrides.json",
   "licenses/reviewed-obligations.json",
   ...reviewedOverrideTexts,
+  "dist/hook-startup.mjs",
   "dist/init/install-dependency.mjs",
   "dist/init/install-dependency.d.mts",
   "dist/cli.js",
   "dist/index.js",
   "dist/index.d.ts",
+  "dist/eslint.js",
+  "dist/eslint.d.ts",
   "dist/service/entry.js",
   "dist/service/identity-worker.js",
   "dist/service/identity-content.js",
@@ -188,6 +193,7 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "dist/checks/dead-code/resolver.wasm",
   "dist/checks/dead-code/resolver.LICENSE",
   "dist/checks/dead-code/resolver.provenance.json",
+  "dist/checks/python/pins.json",
 ]);
 
 function normalizedPackagePath(path) {

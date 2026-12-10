@@ -33,3 +33,22 @@ finding only when the entity intersects the staged change and the configured
 limit policy says the metric crossed or worsened above its threshold. Existing
 debt and metrics on unchanged entities remain visible as unstaged observations,
 not commit-blocking findings.
+
+## Python scoring
+
+With the optional Python companion installed, Zedbee parses Python syntax and
+reports a separate score for each function and lambda. Function and lambda
+boundaries reset nesting. Each `if`, `elif`, `for`, `while`, `except`, `match`,
+conditional expression, and comprehension `for` or `if` contributes one plus
+its current decision nesting. An `elif` is at the same depth as its `if`.
+Contiguous `and` or `or` segments contribute one each, independent of nesting;
+switching operators starts a new segment. A `match` counts once, rather than once
+per `case`. Comprehension clauses are counted in order, increasing depth for
+subsequent clauses. Strings and comments never contribute decisions.
+
+For example, `if a: if b: ...` scores **3**; `if a and b or c: ...`
+scores **3**; and `try: ... except Error: ...` scores **1**. Nested
+functions are scored independently. Ruff supplies Python cyclomatic complexity,
+which is a separate metric. Scores are compared over complete function ranges;
+changes to existing debt block only when the configured threshold policy treats
+the changed metric as a crossing or worsening.

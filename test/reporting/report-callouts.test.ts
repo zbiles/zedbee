@@ -35,6 +35,11 @@ describe("buildReportCallouts", () => {
         { kind: "text", value: "AGENT NEXT STEP" },
         { kind: "text", value: "Resolve blocking findings." },
         { kind: "text", value: "" },
+        {
+          kind: "text",
+          value:
+            "Temporary report: eligible for cleanup after 24 hours; the operating system may remove it sooner.",
+        },
         { kind: "text", value: "COMPLETE REPORT" },
         {
           kind: "report-path",
@@ -119,5 +124,17 @@ describe("buildReportCallouts", () => {
         nextStep: "Fix this.",
       }),
     ).toEqual({ opening: [], closing: [] });
+  });
+});
+
+it("explains that an automatic report path is temporary", () => {
+  const callouts = buildReportCallouts(presentation(), {
+    opening: "",
+    nextStep: "",
+  });
+  expect(callouts.closing).toContainEqual({
+    kind: "text",
+    value:
+      "Temporary report: eligible for cleanup after 24 hours; the operating system may remove it sooner.",
   });
 });

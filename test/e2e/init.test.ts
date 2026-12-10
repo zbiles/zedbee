@@ -52,7 +52,14 @@ describe("packaged init command", () => {
     const repository = await createGitRepository();
     await repository.write(
       "package.json",
-      `${JSON.stringify({ name: "init-fixture", version: "1.0.0", private: true })}\n`,
+      `${JSON.stringify({
+        name: "init-fixture",
+        version: "1.0.0",
+        private: true,
+        scripts: {
+          test: "node -e \"process.stdout.write('custom-test-ran')\"",
+        },
+      })}\n`,
     );
     await repository.write(".gitignore", "node_modules\n");
     await installPackedFixture(
@@ -90,6 +97,7 @@ describe("packaged init command", () => {
       );
 
     const first = await run();
+    const firstHook = await readFile(hookPath);
     const second = await run();
     const hook = await readFile(hookPath, "utf8");
     const config = await readFile(
@@ -131,7 +139,19 @@ describe("packaged init command", () => {
     }
     expect(hook).toContain("printf 'existing hook\\n'");
     expect(hook).toContain("npm test");
-    expect(hook.match(/scan --hook-invocation/gu) ?? []).toHaveLength(1);
+    expect(Buffer.from(hook)).toEqual(firstHook);
+    expect(
+      hook
+        .split("\n")
+        .filter((line) => line.includes("scan --hook-invocation")),
+    ).toHaveLength(1);
+
+    const invocation = await repository.git(["hook", "run", "pre-commit"]);
+    const output = invocation.stdout + invocation.stderr;
+    expect(invocation.exitCode, output).toBe(0);
+    expect(output).toContain("existing hook");
+    expect(output).toContain("custom-test-ran");
+    expect(output.match(/SCAN RESULT/gu) ?? []).toHaveLength(1);
     if (process.platform !== "win32") {
       expect((await stat(hookPath)).mode & 0o777).toBe(0o751);
     }
@@ -182,9 +202,7 @@ describe("packaged init command", () => {
     expect(initialized.exitCode, initialized.stderr).toBe(0);
     expect(
       await readFile(join(repository.root, ".git/hooks/pre-commit"), "utf8"),
-    ).toContain(
-      "node './node_modules/zedbee/dist/cli.js' scan --hook-invocation",
-    );
+    ).toContain("./node_modules/zedbee/dist/hook-startup.mjs");
 
     const diagnosed = await invoke(["doctor", "--format", "json"]);
     expect(diagnosed.exitCode, `${diagnosed.stderr}\n${diagnosed.stdout}`).toBe(

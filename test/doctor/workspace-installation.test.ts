@@ -120,10 +120,7 @@ describe("doctor workspace installation readiness", () => {
     );
     await repo.write(".gitignore", "node_modules/\n");
     await repo.commitAll("fixture");
-    await repo.write(
-      "extension/node_modules/@types/chrome/package.json",
-      "{}",
-    );
+    await repo.write("extension/node_modules/@types/chrome/package.json", "{}");
     const linked = join(
       repo.root,
       "../",
@@ -136,7 +133,10 @@ describe("doctor workspace installation readiness", () => {
       await repo.git(["worktree", "remove", "--force", linked]);
     });
 
-    expect((await diagnose(linked)).status).toBe("warning");
+    const linkedResult = await diagnose(linked);
+    expect(linkedResult.status).toBe("warning");
+    expect(linkedResult.message).toContain("this checkout");
+    expect(linkedResult.remediation).toContain("this checkout");
     await mkdir(join(linked, "extension/node_modules"), {
       recursive: true,
     });
@@ -178,10 +178,7 @@ describe("doctor workspace installation readiness", () => {
 
   it("checks selected staged declarations instead of unstaged manifest edits", async () => {
     const repo = await createGitRepository();
-    await repo.write(
-      "package.json",
-      '{"devDependencies":{"@types/node":"*"}}',
-    );
+    await repo.write("package.json", '{"devDependencies":{"@types/node":"*"}}');
     await repo.commitAll("fixture");
     await repo.write("package.json", "{}");
     expect((await diagnose(repo.root)).message).toContain("@types/node");
@@ -199,10 +196,7 @@ describe("doctor workspace installation readiness", () => {
 
   it("treats a dangling package link as unverified rather than absent", async () => {
     const repo = await createGitRepository();
-    await repo.write(
-      "package.json",
-      '{"devDependencies":{"@types/node":"*"}}',
-    );
+    await repo.write("package.json", '{"devDependencies":{"@types/node":"*"}}');
     await mkdir(join(repo.root, "node_modules/@types"), {
       recursive: true,
     });
@@ -246,10 +240,7 @@ describe("doctor workspace installation readiness", () => {
   it("accepts a shared canonical root node_modules installation", async () => {
     const repo = await createGitRepository();
     const shared = await createGitRepository();
-    await repo.write(
-      "package.json",
-      '{"devDependencies":{"@types/node":"*"}}',
-    );
+    await repo.write("package.json", '{"devDependencies":{"@types/node":"*"}}');
     await shared.write("node_modules/@types/node/package.json", "{}");
     await symlink(
       join(shared.root, "node_modules"),
@@ -263,10 +254,7 @@ describe("doctor workspace installation readiness", () => {
 
   it("does not accept an oversized installed manifest as verified readiness", async () => {
     const repo = await createGitRepository();
-    await repo.write(
-      "package.json",
-      '{"devDependencies":{"@types/node":"*"}}',
-    );
+    await repo.write("package.json", '{"devDependencies":{"@types/node":"*"}}');
     await repo.write(
       "node_modules/@types/node/package.json",
       " ".repeat(1024 * 1024 + 1),

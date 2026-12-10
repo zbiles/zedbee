@@ -108,9 +108,14 @@ it.each([
         .exitCode,
     ).toBe(0);
     const reports = [
-      createReport({ baseline: main, checks: [skipped] }),
+      createReport({
+        baseline: main,
+        checks: [skipped],
+        partlyStagedPaths: ["first.ts"],
+      }),
       createReport({
         baseline: incoming,
+        partlyStagedPaths: ["second.ts"],
         checks,
         ...(name === "infrastructure"
           ? { outcome: "incomplete", exitCode: 2 }
@@ -146,6 +151,7 @@ it.each([
       outcome: exit === 0 ? "pass" : "incomplete",
       exitCode: exit,
       mergeParents: [main, incoming],
+      partlyStagedPaths: ["first.ts", "second.ts"],
       checks: expect.arrayContaining([
         expect.objectContaining({ error: expect.objectContaining({ code }) }),
       ]),

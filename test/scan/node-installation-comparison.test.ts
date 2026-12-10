@@ -185,6 +185,8 @@ it("compares nested projects with Node builtin probes and a TypeScript alias bas
 
 it.each([
   "upgrade",
+  "upgrade with sibling JSON",
+  "upgrade with changed sibling JSON",
   "source",
   "cross-workspace source",
   "source with stale type declarations",
@@ -226,7 +228,7 @@ it.each([
       );
       await repo.write(
         `${name}/tsconfig.json`,
-        '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","baseUrl":"."},"include":["*.ts"]}',
+        '{"compilerOptions":{"module":"esnext","moduleResolution":"bundler","resolveJsonModule":true,"baseUrl":"."},"include":["*.ts"]}',
       );
     }
     await repo.write("web/value.ts", "export const value = 1;\n");
@@ -234,8 +236,12 @@ it.each([
       "e2e/spec.ts",
       change === "cross-workspace source"
         ? 'export { value } from "../web/value";\nexport { test } from "widget";\n'
-        : 'export { test } from "widget";\n',
+        : change.includes("sibling JSON")
+          ? 'import data from "./data.json"; export { test } from "widget"; export { data };\n'
+          : 'export { test } from "widget";\n',
     );
+    if (change.includes("sibling JSON"))
+      await repo.write("e2e/data.json", '{"enabled":true}');
     if (change === "source with stale type declarations") {
       await repo.write(
         "e2e/node_modules/widget/package.json",
@@ -268,8 +274,26 @@ it.each([
       lock.packages["node_modules/e2e"] = { resolved: "../e2e", link: true };
       await repo.write("web/package-lock.json", JSON.stringify(lock));
     }
+    if (change === "upgrade with changed sibling JSON") {
+      await repo.write("e2e/data.json", '{"enabled":false}');
+      await repo.git(["add", "e2e/data.json"]);
+    }
     await repo.git(["add", "web"]);
-    const report = await runScan({ repositoryRoot: repo.root, cache: false });
+    const report = await runScan({
+      repositoryRoot: repo.root,
+      ...(change === "upgrade with sibling JSON"
+        ? {}
+        : { cache: false as const }),
+    });
+    if (change === "upgrade with sibling JSON") {
+      const warm = await runScan({ repositoryRoot: repo.root });
+      expect(warm.outcome).toBe("pass");
+      expect(
+        warm.checks
+          .filter((check) => check.target === "e2e")
+          .every((check) => check.status === "skipped"),
+      ).toBe(true);
+    }
     expect(
       report.checks.filter(
         (check) =>
@@ -280,6 +304,7 @@ it.each([
     expect(sibling).toHaveLength(2);
     if (
       change === "cross-workspace source" ||
+      change === "upgrade with changed sibling JSON" ||
       change === "upgrade introducing a workspace link"
     ) {
       expect(report.outcome).toBe("incomplete");

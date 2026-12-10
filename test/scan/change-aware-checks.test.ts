@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { execa } from "execa";
+import { fileURLToPath } from "node:url";
 import type { ScanEvent } from "../../src/checks/events.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
@@ -167,7 +169,7 @@ describe("coverage for a scoped formatting policy", () => {
     {
       markdown: false,
       webMarkdown: false,
-      reason: "No supported changed files",
+      reason: "Managed formatting does not support Python files",
     },
     {
       markdown: true,
@@ -227,4 +229,103 @@ describe("coverage for a scoped formatting policy", () => {
       ).toEqual(webMarkdown ? ["formatting", "secrets"] : ["secrets"]);
     },
   );
+});
+
+describe("Python skip explanations", () => {
+  it("explains a Python edit alongside a deleted Python file", async () => {
+    const repo = await fixture("recommended");
+    await repo.write("remove.py", "print('removed')\n");
+    await repo.commitAll("add Python file");
+    await repo.write("script.py", "print('updated')\n");
+    expect((await repo.git(["rm", "remove.py"])).exitCode).toBe(0);
+    expect((await repo.git(["add", "script.py"])).exitCode).toBe(0);
+    const report = await runScan({ repositoryRoot: repo.root, cache: false });
+    expect(report.changedFileCount).toBe(2);
+    expect(
+      report.checks.find(({ checkId }) => checkId === "lint"),
+    ).toMatchObject({
+      status: "skipped",
+      skipReason: "This check does not analyze Python source files",
+    });
+    expect(
+      report.checks.find(({ checkId }) => checkId === "formatting"),
+    ).toMatchObject({
+      status: "skipped",
+      skipReason: "Managed formatting does not support Python files",
+    });
+    expect(
+      report.checks.find(({ checkId }) => checkId === "secrets")?.status,
+    ).toBe("completed");
+  });
+
+  it.each([false, true])(
+    "explains skipped checks with workspace=%s",
+    async (workspace) => {
+      const repo = await createGitRepository();
+      if (workspace) {
+        await repo.write("package.json", '{"name":"fixture","private":true}\n');
+        await repo.write("src/index.js", "export const value = 1;\n");
+      }
+      await repo.write("README.md", "# Fixture\n");
+      await repo.commitAll("base");
+      await repo.write("api/value.py", "print('hello')\n");
+      await repo.git(["add", "api/value.py"]);
+      const report = await runScan({
+        repositoryRoot: repo.root,
+        cache: false,
+        sourceExcerpts: "exclude",
+      });
+      for (const checkId of [
+        "lint",
+        "structuralSecurity",
+        "cyclomaticComplexity",
+        "readabilityComplexity",
+        "formatting",
+      ]) {
+        expect(
+          report.checks.find((check) => check.checkId === checkId),
+        ).toMatchObject({
+          status: "skipped",
+          skipReason: expect.stringMatching(/Python/u),
+        });
+      }
+      expect(
+        report.checks.find((check) => check.checkId === "secrets")?.status,
+      ).toBe("completed");
+    },
+  );
+});
+
+it("reports Python explanations in text and JSON CLI output", async () => {
+  const repo = await createGitRepository();
+  await repo.write("README.md", "# Fixture\n");
+  await repo.commitAll("base");
+  await repo.write("api/value.py", "print('hello')\n");
+  await repo.git(["add", "api/value.py"]);
+  const cli = fileURLToPath(new URL("../../dist/cli.js", import.meta.url));
+  for (const format of ["text", "json"]) {
+    const result = await execa(
+      process.execPath,
+      [cli, "scan", "--no-service", "--format", format],
+      { cwd: repo.root, reject: false },
+    );
+    expect(result.exitCode).toBe(0);
+    expect(result.stdout).toContain("Python");
+    if (format === "json") {
+      const report = JSON.parse(result.stdout);
+      expect(
+        report.checks.find(
+          (check: { checkId: string }) => check.checkId === "secrets",
+        ).status,
+      ).toBe("completed");
+      expect(
+        report.checks.find(
+          (check: { checkId: string }) => check.checkId === "lint",
+        ),
+      ).toMatchObject({
+        status: "skipped",
+        skipReason: expect.stringContaining("Python"),
+      });
+    }
+  }
 });

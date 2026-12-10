@@ -1,3 +1,5 @@
+import { noCompletedChecksText } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
 import {
   reportForComparisonRepairs,
   repairFindingForMode,
@@ -182,7 +184,12 @@ function automaticCountLine(report: ScanReport): string {
   const checkLabel = passed === 1 ? "check" : "checks";
   const blockingLabel = failed === 1 ? "finding" : "findings";
   const warningLabel = warnings === 1 ? "finding" : "findings";
-  return `${passed} ${checkLabel} passed · ${failed} blocking ${blockingLabel} · ${warnings} warning ${warningLabel}`;
+  const passedText =
+    report.summary.passed === 0 &&
+    report.checks.every((check) => check.status !== "completed")
+      ? noCompletedChecksText(report)
+      : `${passed} ${checkLabel} passed`;
+  return `${passedText} · ${failed} blocking ${blockingLabel} · ${warnings} warning ${warningLabel}`;
 }
 
 function resultIdentityLines(report: ScanReport): string[] {
@@ -518,6 +525,7 @@ function automaticTextLines(
     "SCAN RESULT",
     ...automaticHeadline(report, presentation, selectedFindings, width),
     ...hookUpdateLines(report, width),
+    ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     "",
     ...calloutLines(
       callouts.closing,
@@ -615,6 +623,7 @@ export function renderText(
   const lines = [
     ...headline(report, displayedFindings, width),
     ...hookUpdateLines(report, width),
+    ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...incompleteSectionLines(

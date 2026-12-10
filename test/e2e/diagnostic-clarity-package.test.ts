@@ -193,3 +193,84 @@ it("prints both local installation problems from a piped automatic merge hook", 
     await rm(scratch, { recursive: true, force: true });
   }
 });
+
+it("shows safe unsafe-lint details on cold and cached installed scans", async () => {
+  const repo = await createGitRepository("zedbee-unsafe-lint-package-");
+  const scratch = await mkdtemp(join(tmpdir(), "zedbee-unsafe-lint-pack-"));
+  const root = resolve(import.meta.dirname, "../..");
+  try {
+    await repo.write(
+      "package.json",
+      JSON.stringify({ name: "fixture", private: true }),
+    );
+    await repo.write(
+      "tsconfig.json",
+      JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, types: [] },
+        include: ["*.ts"],
+      }),
+    );
+    await repo.write(
+      ".zedbeerc.jsonc",
+      JSON.stringify({
+        schemaVersion: 1,
+        checks: Object.fromEntries(
+          CHECK_IDS.map((id) => [id, id === "lint" ? "error" : "off"]),
+        ),
+      }),
+    );
+    await repo.write("one.ts", "export const one = 1;\n");
+    await repo.commitAll("baseline");
+    await installFixture(root, repo.root, scratch);
+    await repo.write(
+      "probe.ts",
+      "export function probe(value: any) { return value.thing; }\n",
+    );
+    await repo.git(["add", "probe.ts"]);
+    const cli = join(repo.root, "node_modules/zedbee/dist/cli.js");
+    const invoke = (policy: string) =>
+      execa(
+        process.execPath,
+        [
+          cli,
+          "scan",
+          "--format",
+          "json",
+          "--no-service",
+          "--no-source",
+          "--diagnostic-messages",
+          policy,
+        ],
+        {
+          cwd: repo.root,
+          reject: false,
+          env: { ZEDBEE_TELEMETRY_DISABLED: "1" },
+        },
+      );
+    for (let i = 0; i < 2; i++) {
+      const result = await invoke("contextual");
+      expect(result.exitCode, result.stderr).toBe(1);
+      const findings = JSON.parse(result.stdout).checks.flatMap(
+        (check: { findings: { rule: string; message: string }[] }) =>
+          check.findings,
+      );
+      expect(findings).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({
+            rule: "@typescript-eslint/no-unsafe-return",
+            message: "Unsafe return of a value of type `any`.",
+          }),
+          expect.objectContaining({
+            rule: "@typescript-eslint/no-unsafe-member-access",
+            message: "Unsafe member access .thing on an `any` value.",
+          }),
+        ]),
+      );
+    }
+    const strict = await invoke("source-free");
+    expect(strict.exitCode, strict.stderr).toBe(1);
+    expect(strict.stdout).not.toContain(".thing");
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+});

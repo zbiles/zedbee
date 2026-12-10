@@ -1,3 +1,5 @@
+import { noCompletedChecksText } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
 import { selectedChangesLine } from "../reporting/source-identity.js";
 import {
   allowedScanDetail,
@@ -55,7 +57,7 @@ function copyFor(
     narrow && allowedScanDetail(report) === "All checks passed. Commit allowed."
       ? "Commit allowed."
       : allowedScanDetail(report),
-    `${passed} passed · ${warnings} ${warningLabel} · ${coverageLine(report)}`,
+    `${report.summary.passed === 0 && report.checks.every((check) => check.status !== "completed") ? noCompletedChecksText(report) : `${passed} passed`} · ${warnings} ${warningLabel} · ${coverageLine(report)}`,
   ];
 }
 
@@ -143,6 +145,11 @@ export function OutcomeStrip({
           </Text>
         )}
         <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>{counts}</Text>
+        {partialStagingLines(report).map((line, index) => (
+          <Text key={index} wrap="wrap">
+            {line}
+          </Text>
+        ))}
         {broadScopeSummaries(report.checks).map((line) => (
           <Text
             key={line}

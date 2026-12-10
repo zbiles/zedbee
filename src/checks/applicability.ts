@@ -176,6 +176,22 @@ async function selectCompilerWorkspaces(
   );
 }
 
+/** True when all selected endpoints are Python and at least one target remains. */
+export function hasOnlyChangedPythonFiles(context: InspectionContext): boolean {
+  const files = [...context.changeSet.files.values()];
+  return (
+    files.some(({ status }) => status !== "deleted") &&
+    files.every(
+      ({ path, previousPath }) =>
+        /\.py$/iu.test(path) &&
+        (previousPath === undefined || /\.py$/iu.test(previousPath)),
+    )
+  );
+}
+
+export const PYTHON_SOURCE_SKIP_REASON =
+  "This check does not analyze Python source files";
+
 /** Applicability is metadata only; it never opens an analyzer or executes config. */
 async function inspectManagedCheckTargets(
   checkId: CheckId,
@@ -211,7 +227,12 @@ async function inspectManagedCheckTargets(
           ),
       )
       ? applicable([ROOT])
-      : { applies: false, reason: "No supported changed files" };
+      : {
+          applies: false,
+          reason: hasOnlyChangedPythonFiles(context)
+            ? "Managed formatting does not support Python files"
+            : "No supported changed files",
+        };
   }
   if (checkId === "secrets")
     return changed.size > 0
@@ -322,11 +343,18 @@ async function inspectManagedCheckTargets(
         ...(independentTargets === undefined ? {} : { independentTargets }),
         ...(unchangedLintTargets === undefined ? {} : { unchangedLintTargets }),
         reason:
-          checkId === "types"
-            ? "No supported changed TypeScript source files"
-            : checkId === "deadCode"
-              ? "No supported changed project files"
-              : "No supported changed source files",
+          [
+            "lint",
+            "structuralSecurity",
+            "cyclomaticComplexity",
+            "readabilityComplexity",
+          ].includes(checkId) && hasOnlyChangedPythonFiles(context)
+            ? PYTHON_SOURCE_SKIP_REASON
+            : checkId === "types"
+              ? "No supported changed TypeScript source files"
+              : checkId === "deadCode"
+                ? "No supported changed project files"
+                : "No supported changed source files",
       };
 }
 
