@@ -621,6 +621,29 @@ export async function runCli(
     );
 
   program
+    .command("python")
+    .description("manage optional Python checks for this project")
+    .command("install")
+    .description(
+      "enable Python checks for the current project; later scans work offline",
+    )
+    .action(async () => {
+      try {
+        await (
+          await import("./checks/python/installation.js")
+        ).installPythonRuntime(process.cwd());
+        process.stdout.write(
+          "Python checks are enabled for this project. Later scans work offline.\n",
+        );
+      } catch (error) {
+        process.stderr.write(
+          `Could not install Python checks: ${error instanceof Error ? error.message : String(error)}\n`,
+        );
+        exitCode = 1;
+      }
+    });
+
+  program
     .command("checks")
     .description("describe configured checks and their applicability")
     .addOption(

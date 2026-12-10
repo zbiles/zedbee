@@ -22,7 +22,7 @@ With the recommended profile, ordinary files, default managed formatting and
 
 | Selected changes                                                | Analyzer jobs                                                   |
 | --------------------------------------------------------------- | --------------------------------------------------------------- |
-| Python edits                                                    | Secrets; optional Python checks when the companion is installed |
+| Python edits                                                    | Secrets; optional Python checks when enabled |
 | `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                                         |
 | Markdown deletion only                                          | None                                                            |
 | Markdown edit                                                   | Formatting and secrets                                          |
@@ -55,13 +55,15 @@ formatting to every unchanged file.
 
 ## Optional Python support
 
-Install `zedbee-python` alongside the core package at the matching version or distribution tag. npm selects a platform package; optional dependencies must be enabled. The companion supports macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64. Linux musl is not supported. It contains a pinned Ruff 0.17.6 binary and a Python syntax parser; scans verify them and need neither a Python interpreter nor a network download. For offline installation, install the matching local core, companion and platform tarballs together with `npm install --offline`.
+Run `npx zedbee python install` from a Git checkout to enable Python checks there. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the checkout's Git directory, outside tracked files. Each linked worktree has its own Git directory and must be enabled separately; hooks run with that checkout's installation. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
+
+If installation fails, restore network access and run the command again. If cached files are missing or damaged, scans report an incomplete Python installation; rerun the command to repair it. Never-enabled checkouts skip the optional Python checks.
 
 Changed `.py` and `.pyi` files receive managed Ruff lint, structural security, cyclomatic complexity and formatting, plus Zedbee's Python readability metric. Secrets remains language-independent. Python checks use fixed managed Ruff rule selections and formatter settings; JavaScript ESLint rule overrides and Prettier settings do not configure Ruff. Check severity, path exclusions and per-file complexity limits still apply. Python uses Ruff formatting when managed formatting is selected. When project Prettier is selected, the existing project formatter and trust requirements apply instead; Ruff does not format those files. Python formatting findings do not offer automatic fixes.
 
 The Python readability metric counts decisions and nesting in functions and lambdas. It includes conditionals, loops, exception handlers, matches, comprehensions, conditional expressions and contiguous boolean operator segments; nesting resets at function and lambda boundaries. It is Zedbee's own metric and is not interchangeable with other complexity scores.
 
-Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A missing optional companion leaves Python-specific checks skipped; a requested but broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins.
+Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins.
 
 ## Incomplete staged inputs
 

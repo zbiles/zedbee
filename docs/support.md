@@ -231,4 +231,4 @@ Use the intended beta version and an existing output directory outside the check
 The script builds with the normal prepack checks, encodes the full Git commit in
 the preview version, verifies the repacked contents, and leaves the release
 manifest unchanged. Install the resulting archive directly; it is not a registry
-release. Python checks still require a compatible separately installed companion.
+release. Python checks can be enabled using `zedbee python install` when matching release assets are available.
