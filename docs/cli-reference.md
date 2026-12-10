@@ -276,7 +276,7 @@ retain conservative analysis. Policy edits can also select compiler work even
 when they only change reporting. `always` retains supported full project
 comparisons for unrelated nonempty changesets.
 
-Under recommended defaults with managed formatting, Python edits select secrets and, when the optional `zedbee-python` companion is installed, managed Python checks;
+Under recommended defaults with managed formatting, Python edits select secrets and, when Python checks are enabled with `zedbee python install`, managed Python checks;
 an ordinary `.gitignore` edit plus a Markdown deletion also selects only secrets.
 A Markdown deletion alone starts no analyzer jobs, while a Markdown edit selects
 formatting and secrets. `.gitignore` is text and can contain a secret. Project
@@ -562,3 +562,7 @@ and stored trust as data, without executing the configuration.
 Contextual output is local reporting, including temporary JSON reports, and can contain source-derived names. Sensitive or unsupported details are withheld with redaction metadata. Telemetry, ordinary progress events and persistent observation-cache prose remain source-free. Native project ESLint full messages still require their separate local permission.
 
 The managed source-free option does not override separately authorized full project ESLint messages. When sharing a report from project ESLint mode, also set `reporting.projectEslintMessages` to `"redacted"`.
+
+## `zedbee python install`
+
+Enable Python checks in the current Git checkout. This command downloads and verifies the matching runtime from the Zedbee release. Subsequent scans and hooks work offline. Each linked worktree is enabled separately.

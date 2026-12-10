@@ -50,13 +50,13 @@ setup so a new worktree can reach the hooks as soon as it is created. See the
 
 Zedbee brings established tools together, including TypeScript, ESLint, Prettier, Secretlint, and Knip. You don't need to wire each one into a hook. Some checks inspect the whole project to understand a change, but Zedbee reports findings tied to the changes under review.
 
-For Python checks, install the optional companion alongside Zedbee:
+Enable Python checks for the current checkout with the installed Zedbee CLI:
 
 ```sh
-npm install --save-dev zedbee-python@next
+npx zedbee python install
 ```
 
-The companion supplies a pinned Ruff executable and Python parser; no Python interpreter or scan-time download is needed. It supports macOS, GNU/Linux and Windows on x64 and ARM64. The core package works without it. See [Python coverage and installation](docs/checks.md#optional-python-support) for details and offline installation.
+This downloads a pinned Ruff executable and Python parser from the matching Zedbee release. Later scans work offline and do not require a Python interpreter. macOS, GNU/Linux and Windows on x64 and ARM64 are supported. See [Python coverage and installation](docs/checks.md#optional-python-support).
 
 Zedbee ships private copies of Prettier, TypeScript, typescript-eslint, React, and Zod. Its UI and Knip use those private runtimes, so installing Zedbee preserves your application's versions of these packages.
 

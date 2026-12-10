@@ -4,6 +4,7 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
+import pins from "../../../src/checks/python/pins.json" with { type: "json" };
 import { discoverPythonInstallation } from "../../../src/checks/python/installation.js";
 
 const roots: string[] = [];
@@ -129,4 +130,48 @@ describe("release integrity pins", () => {
     expect(result.status).not.toBe(0);
     expect(result.stderr).toContain("Integrity check failed");
   });
+});
+
+describe("project Python runtime", () => {
+  it("leaves a project disabled when a download fails and permits retry", async () => {
+    const root = await project();
+    expect(spawnSync("git", ["init", "-q", root]).status).toBe(0);
+    const { installPythonRuntime } =
+      await import("../../../src/checks/python/installation.js");
+    await expect(
+      installPythonRuntime(
+        root,
+        async () => new Response("bad", { status: 503 }),
+      ),
+    ).rejects.toThrow();
+    expect((await discoverPythonInstallation(root)).status).toBe("absent");
+    await expect(
+      installPythonRuntime(root, async () => new Response("bad")),
+    ).rejects.toThrow(/integrity/i);
+    expect((await discoverPythonInstallation(root)).status).toBe("absent");
+  });
+  it("reports a partial runtime as broken", async () => {
+    const root = await project();
+    expect(spawnSync("git", ["init", "-q", root]).status).toBe(0);
+    await mkdir(join(root, ".git", "zedbee", "python"), {
+      recursive: true,
+    });
+    expect((await discoverPythonInstallation(root)).status).toBe("absent");
+    await writeFile(
+      join(root, ".git", "zedbee", "python", "enabled"),
+      "broken",
+    );
+    expect((await discoverPythonInstallation(root)).status).toBe("broken");
+  });
+});
+
+it("maps all supported platforms to distinct release assets", () => {
+  expect(pins.targets.map(({ os, cpu, asset }) => [os, cpu, asset])).toEqual([
+    ["darwin", "arm64", "zedbee-python-ruff-darwin-arm64"],
+    ["darwin", "x64", "zedbee-python-ruff-darwin-x64"],
+    ["linux", "arm64", "zedbee-python-ruff-linux-arm64"],
+    ["linux", "x64", "zedbee-python-ruff-linux-x64"],
+    ["win32", "arm64", "zedbee-python-ruff-win32-arm64.exe"],
+    ["win32", "x64", "zedbee-python-ruff-win32-x64.exe"],
+  ]);
 });

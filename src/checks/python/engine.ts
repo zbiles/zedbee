@@ -80,7 +80,8 @@ function incomplete(): CheckIncompleteError {
   return new CheckIncompleteError({
     code: "PYTHON_ANALYSIS_INCOMPLETE",
     message: "Python analysis could not be completed.",
-    remediation: "Check the Python companion installation and scan again.",
+    remediation:
+      "Run zedbee python install to repair the Python runtime, then scan again.",
   });
 }
 function run(

@@ -802,7 +802,7 @@ async function analyzeSession(
         ? createPythonAdapters(async () => {
             throw new CheckIncompleteError({
               code: "PYTHON_INSTALLATION_INCOMPLETE",
-              message: "The Python companion installation is incomplete.",
+              message: "The Python runtime installation is incomplete.",
               remediation: installation.reason,
             });
           })

@@ -45,21 +45,18 @@ const ensureDigest = async (path, expected) => {
 await mkdir(output, { recursive: true });
 const temp = await mkdtemp(join(tmpdir(), "zedbee-python-pack-"));
 try {
-  const optionalDependencies = {};
   for (const {
     os,
     cpu,
+    asset,
     archiveSuffix,
     archiveSha256,
     binarySha256,
   } of pins.targets) {
-    const name = `zedbee-python-${os}-${cpu}`;
     const archive = join(source, `ruff-${archiveSuffix}`);
     await ensureDigest(archive, archiveSha256);
-    const unpack = join(temp, `unpack-${os}-${cpu}`),
-      pkg = join(temp, `${os}-${cpu}`);
+    const unpack = join(temp, `unpack-${os}-${cpu}`);
     await mkdir(unpack);
-    await mkdir(pkg);
     if (archive.endsWith(".zip"))
       execFileSync("unzip", ["-q", archive, "-d", unpack]);
     else execFileSync("tar", ["-xzf", archive, "-C", unpack]);
@@ -69,41 +66,9 @@ try {
         ? join(unpack, binaryName)
         : join(unpack, `ruff-${archiveSuffix.slice(0, -7)}`, binaryName);
     await ensureDigest(binary, binarySha256);
-    await copyFile(binary, join(pkg, binaryName));
-    await chmod(join(pkg, binaryName), 0o755);
-    await copyFile(
-      join(root, "packages/zedbee-python/licenses/ruff.txt"),
-      join(pkg, "LICENSE"),
-    );
-    await writeFile(
-      join(pkg, "README.md"),
-      `Ruff 0.17.6 for ${os} ${cpu}. Official upstream release: https://github.com/astral-sh/ruff/releases/tag/0.17.6\n`,
-    );
-    await writeFile(
-      join(pkg, "package.json"),
-      JSON.stringify(
-        {
-          name,
-          version,
-          os: [os],
-          cpu: [cpu],
-          ...(os === "linux" ? { libc: ["glibc"] } : {}),
-          license: "MIT",
-          files: [binaryName, "LICENSE", "README.md"],
-        },
-        null,
-        2,
-      ),
-    );
-    execFileSync(
-      "npm",
-      ["pack", "--ignore-scripts", "--pack-destination", output],
-      { cwd: pkg, stdio: "inherit" },
-    );
-    optionalDependencies[name] = version;
+    await copyFile(binary, join(output, asset));
+    await chmod(join(output, asset), 0o755);
   }
-  const companion = join(temp, "companion");
-  await mkdir(companion);
   for (const [name, expected] of Object.entries(pins.parserInputs)) {
     const metadata = JSON.parse(
       await readFile(join(root, "node_modules", name, "package.json"), "utf8"),
@@ -119,42 +84,27 @@ try {
       "--bundle",
       "--format=esm",
       "--platform=node",
-      `--outfile=${join(companion, "parser.js")}`,
+      `--outfile=${join(output, pins.parserAsset)}`,
       "--legal-comments=inline",
     ],
     { cwd: root, stdio: "inherit" },
   );
-  await ensureDigest(join(companion, "parser.js"), pins.parserSha256);
-  await import("node:fs/promises").then(({ cp }) =>
-    cp(
-      join(root, "packages/zedbee-python/licenses"),
-      join(companion, "licenses"),
-      { recursive: true },
-    ),
-  );
-  await copyFile(
-    join(root, "packages/zedbee-python/README.md"),
-    join(companion, "README.md"),
-  );
+  await ensureDigest(join(output, pins.parserAsset), pins.parserSha256);
+  for (const name of [
+    "ruff",
+    "lezer-python",
+    "lezer-common",
+    "lezer-lr",
+    "lezer-highlight",
+  ]) {
+    await copyFile(
+      join(root, "packages/zedbee-python/licenses", `${name}.txt`),
+      join(output, `zedbee-python-license-${name}.txt`),
+    );
+  }
   await writeFile(
-    join(companion, "package.json"),
-    JSON.stringify(
-      {
-        name: "zedbee-python",
-        version,
-        type: "module",
-        license: "MIT",
-        files: ["parser.js", "licenses", "README.md"],
-        optionalDependencies,
-      },
-      null,
-      2,
-    ),
-  );
-  execFileSync(
-    "npm",
-    ["pack", "--ignore-scripts", "--pack-destination", output],
-    { cwd: companion, stdio: "inherit" },
+    join(output, "zedbee-python-release-notices.txt"),
+    `Zedbee Python runtime ${version} contains Ruff ${pins.ruffVersion} and the Lezer parser. Distribute all zedbee-python-license-*.txt files alongside the runtime assets. Ruff source: https://github.com/astral-sh/ruff/releases/tag/${pins.ruffVersion}\n`,
   );
 } finally {
   await rm(temp, { recursive: true, force: true });

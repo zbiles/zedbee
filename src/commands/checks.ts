@@ -410,7 +410,7 @@ async function inspectConfiguredChecks(
               ...(installation.status === "broken"
                 ? {
                     incomplete: true,
-                    reason: `The Python companion installation is incomplete. ${installation.reason}`,
+                    reason: `The Python runtime installation is incomplete. ${installation.reason}`,
                   }
                 : {
                     reason: previous.applicable ? previous.reason : undefined,

@@ -36,7 +36,7 @@ not commit-blocking findings.
 
 ## Python scoring
 
-With the optional Python companion installed, Zedbee parses Python syntax and
+With Python checks enabled using `zedbee python install`, Zedbee parses Python syntax and
 reports a separate score for each function and lambda. Function and lambda
 boundaries reset nesting. Each `if`, `elif`, `for`, `while`, `except`, `match`,
 conditional expression, and comprehension `for` or `if` contributes one plus
