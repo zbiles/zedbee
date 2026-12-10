@@ -42,6 +42,8 @@ import {
   huskyLineEndingChange,
   TRACKED_HOOK_NAMES,
   TRACKED_HUSKY_STAGING,
+  TRACKED_HUSKY_STAGING_COMMANDS,
+  TRACKED_HUSKY_STAGING_INTRO,
   TRACKED_INSTALL_SCRIPT,
   trackedRuntimeChanges,
   trackedRuntimePolicy,
@@ -428,9 +430,14 @@ async function trackedHookIntegration(
     activation: {
       status: "active" as const,
       message:
-        "Applying this proposal activates the tracked pre-commit and pre-merge-commit hooks for this checkout.",
+        "Existing worktrees get these hooks when they include that commit.",
       runtimeTracking: "tracked" as const,
-      remediation: `${TRACKED_HUSKY_STAGING} Commit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+      remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+      stagingDetails: {
+        intro: TRACKED_HUSKY_STAGING_INTRO,
+        commands: TRACKED_HUSKY_STAGING_COMMANDS,
+        prepareScript: true,
+      },
     },
   });
 }
@@ -513,7 +520,7 @@ function trackedHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const message = [
-    "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules. Commit the indicated files and bring that commit into each worktree so fresh checkouts can dispatch before their first Husky installation." +
+    "Existing worktrees get these hooks when they include that commit." +
       (settled ? "" : ` ${activation.message}`),
     ...notices,
   ].join(" ");
@@ -522,7 +529,16 @@ function trackedHuskyActivation(
       status: "active",
       runtimeTracking: "tracked",
       message,
-      ...(stageRuntime ? { remediation: TRACKED_HUSKY_STAGING } : {}),
+      ...(stageRuntime
+        ? {
+            remediation: TRACKED_HUSKY_STAGING,
+            stagingDetails: {
+              intro: TRACKED_HUSKY_STAGING_INTRO,
+              commands: TRACKED_HUSKY_STAGING_COMMANDS,
+              prepareScript: false,
+            },
+          }
+        : {}),
     };
   return {
     status: activation.status,
@@ -531,7 +547,16 @@ function trackedHuskyActivation(
     ...(activation.remediation === undefined
       ? {}
       : { remediation: activation.remediation }),
-    ...(stageRuntime ? { staging: TRACKED_HUSKY_STAGING } : {}),
+    ...(stageRuntime
+      ? {
+          staging: TRACKED_HUSKY_STAGING,
+          stagingDetails: {
+            intro: TRACKED_HUSKY_STAGING_INTRO,
+            commands: TRACKED_HUSKY_STAGING_COMMANDS,
+            prepareScript: false,
+          },
+        }
+      : {}),
   };
 }
 

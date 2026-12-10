@@ -70,6 +70,11 @@ export interface InitHookActivation {
   readonly remediation?: string;
   readonly runtimeTracking?: "ordinary" | "partial" | "tracked";
   readonly staging?: string;
+  readonly stagingDetails?: Readonly<{
+    intro: string;
+    commands: readonly string[];
+    prepareScript: boolean;
+  }>;
 }
 
 export interface InitNetworkCheck {

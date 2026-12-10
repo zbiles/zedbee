@@ -417,6 +417,51 @@ describe("hook setup choices", () => {
     expect(lines[next + 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
     view.unmount();
   });
+  it("presents structured staging commands and the prepare-script advice", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked"],
+      hookActivation: {
+        status: "active",
+        runtimeTracking: "tracked",
+        message:
+          "Existing worktrees get these hooks when they include that commit.",
+        remediation: "Plain text staging instructions",
+        stagingDetails: {
+          intro: "Stage the hook scripts and .husky/.gitattributes, then run:",
+          commands: [
+            "git add --chmod=+x -f -- .husky/_/pre-commit",
+            "git add -f -- .husky/_/h .husky/_/LICENSE.zedbee-husky",
+          ],
+          prepareScript: true,
+        },
+      },
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={() => selectable}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    const frame = view.lastFrame()!;
+    expect(frame).toContain("Files to stage");
+    expect(frame).toContain("git add --chmod=+x -f -- .husky/_/pre-commit");
+    expect(frame).toContain(
+      "git add -f -- .husky/_/h .husky/_/LICENSE.zedbee-husky",
+    );
+    expect(frame).toContain("Commit the prepare script in package.json too.");
+    expect(frame).not.toContain("Plain text staging instructions");
+    view.unmount();
+  });
+
   it("lets users turn installation off and choose local instead of tracked", async () => {
     const onDecision = vi.fn();
     const selectable: InitProposal = {
@@ -492,13 +537,22 @@ describe("hook setup choices", () => {
     expect(view.lastFrame()).toContain(
       "Commit these hooks to run Swarm in worktrees you or your agents create.",
     );
-    expect(view.lastFrame()).toContain("[ ] Husky — set up in each checkout");
+    expect(view.lastFrame()).toContain(
+      "[ ] Set up hooks separately in each checkout",
+    );
     const frame = view.lastFrame()!;
+    const rows = frame.split("\n");
+    const help = rows.findIndex((row) => row.includes("Commit these hooks"));
+    const install = rows.find((row) => row.includes("Install pre-commit"))!;
+    expect(rows[help - 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
+    expect(rows[help]!.indexOf("Commit these hooks")).toBe(
+      install.indexOf("Install pre-commit"),
+    );
     expect(frame.indexOf("Tracked hooks (Recommended)")).toBeLessThan(
       frame.indexOf("Commit these hooks"),
     );
     expect(frame.indexOf("Commit these hooks")).toBeLessThan(
-      frame.indexOf("Husky — set up in each checkout"),
+      frame.indexOf("Set up hooks separately in each checkout"),
     );
     view.stdin.write("\u001b[B");
     await settleInput();
@@ -507,10 +561,46 @@ describe("hook setup choices", () => {
     view.stdin.write(" ");
     await settleInput();
     expect(view.lastFrame()).toContain("[ ] Tracked hooks (Recommended)");
-    expect(view.lastFrame()).toContain("[✽] Husky");
+    expect(view.lastFrame()).toContain(
+      "[✽] Set up hooks separately in each checkout",
+    );
     view.stdin.write(" ");
     await settleInput();
     expect(view.lastFrame()).toContain("[✽] Tracked hooks (Recommended)");
+    view.unmount();
+  });
+
+  it("aligns wrapped hook guidance with the installation label", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked", "husky"],
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={() => selectable}
+        width={75}
+        terminalSize={{ columns: 75, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    const rows = view.lastFrame()!.split("\n");
+    const install = rows.find((row) => row.includes("Install pre-commit"))!;
+    const help = rows.findIndex((row) => row.includes("Commit these hooks"));
+    expect(help).toBeGreaterThan(0);
+    expect(rows[help]!.indexOf("Commit these hooks")).toBe(
+      install.indexOf("Install pre-commit"),
+    );
+    const continuation = rows[help + 1]!.replace(/[│┃█]/gu, " ");
+    expect(continuation.trim()).not.toBe("");
+    expect(continuation.search(/\S/u)).toBe(
+      install.indexOf("Install pre-commit"),
+    );
     view.unmount();
   });
 

@@ -69,7 +69,13 @@ const HUSKY_LICENSE = ".husky/_/LICENSE.zedbee-husky";
 const HUSKY_DISPATCHER_PATHS = TRACKED_HOOK_NAMES.map(
   (name) => `.husky/_/${name}`,
 );
-export const TRACKED_HUSKY_STAGING = `For fresh worktrees, commit the hook bodies, .husky/.gitattributes, and the Husky runtime files. Stage the dispatchers with git add --chmod=+x -f -- ${HUSKY_DISPATCHER_PATHS.join(" ")}. Stage the helper and license with git add -f -- .husky/_/h ${HUSKY_LICENSE}.`;
+export const TRACKED_HUSKY_STAGING_COMMANDS = [
+  `git add --chmod=+x -f -- ${HUSKY_DISPATCHER_PATHS.join(" ")}`,
+  `git add -f -- .husky/_/h ${HUSKY_LICENSE}`,
+] as const;
+export const TRACKED_HUSKY_STAGING_INTRO =
+  "Stage the hook scripts and .husky/.gitattributes, then run:";
+export const TRACKED_HUSKY_STAGING = `${TRACKED_HUSKY_STAGING_INTRO}\n${TRACKED_HUSKY_STAGING_COMMANDS.join("\n")}`;
 
 async function trackedRuntimeEntries(
   root: string,

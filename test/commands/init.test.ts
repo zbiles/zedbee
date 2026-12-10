@@ -407,7 +407,7 @@ describe("executeInitCommand", () => {
       const output = io.stdout.join("");
       if (mode === "tracked") {
         expect(output).toContain("git add --chmod=+x");
-        expect(output).toMatch(/commit the indicated files/i);
+        expect(output).toMatch(/stage the hook scripts/i);
       } else {
         expect(output).toMatch(/commits?.*without.*Swarm/i);
         expect(output).toMatch(/normal Husky setup/i);
