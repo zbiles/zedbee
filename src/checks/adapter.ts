@@ -70,6 +70,7 @@ export type CheckApplicability = Readonly<{
   independentTargets?: readonly CheckTarget[];
   unchangedLintTargets?: readonly CheckTarget[];
   uncoveredPaths?: readonly string[];
+  unownedPaths?: readonly string[];
 }> &
   (
     | { applies: false; reason: string }

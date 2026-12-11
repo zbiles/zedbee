@@ -221,9 +221,7 @@ describe("public documentation claims", () => {
       expect(document).toMatch(
         /temporary reports[^.]*eligible for cleanup[^.]*configured age/i,
       );
-      expect(document).toMatch(
-        /removed[^.]*subsequent Zedbee maintenance run/i,
-      );
+      expect(document).toMatch(/later scans clean the current checkout/i);
       expect(document).toMatch(/operating system[^.]*remove[^.]*sooner/i);
       expect(document).toMatch(/not (?:an )?archive|not archival storage/i);
       expect(document).not.toMatch(/retained for at most/i);

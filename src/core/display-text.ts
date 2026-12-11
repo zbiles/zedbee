@@ -36,3 +36,13 @@ export function displayProse(
 ): string {
   return canonicalDisplayText(value, field, DISPLAY_TEXT_LIMITS.prose, options);
 }
+
+/** Quote repository paths before terminal display, including Unicode format controls. */
+export function displayRepositoryPath(path: string): string {
+  const quoted = JSON.stringify(path).replace(
+    /[\p{Cc}\p{Cf}\u2028\u2029]/gu,
+    (character) =>
+      `\\u${character.codePointAt(0)!.toString(16).padStart(4, "0")}`,
+  );
+  return quoted.length <= 3000 ? quoted : `${quoted.slice(0, 2997)}...`;
+}

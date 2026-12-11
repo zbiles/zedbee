@@ -16,6 +16,7 @@ import type {
 } from "./adapter.js";
 import type { WorkspaceInspection } from "../inspection/types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { workspaceContainsFile } from "../inspection/workspace-owner.js";
 import { isFormattingCandidate } from "./prettier/supported-path.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
 import {
@@ -388,7 +389,34 @@ export async function inspectManagedCheck(
     )
     .map(({ path }) => path)
     .sort(compareCodeUnits);
-  return uncoveredPaths.length === 0
-    ? applicability
-    : { ...applicability, uncoveredPaths };
+  const lostCoverage: string[] = [];
+  const unownedPaths: string[] = [];
+  for (const path of uncoveredPaths) {
+    const change = context.changeSet.files.get(path);
+    const previousPath = change?.previousPath ?? path;
+    const hadOwner = context.baselineInspection.workspaces.some((workspace) =>
+      [workspace.relativeRoot, workspace.canonicalRelativeRoot].some(
+        (root) =>
+          root !== undefined && workspaceContainsFile(root, previousPath),
+      ),
+    );
+    const filePolicy = policyForFile(checkId, path, "target");
+    const strictTypedLint =
+      checkId === "lint" &&
+      MANAGED_TYPESCRIPT_PATH.test(path) &&
+      policyForFile("lint", path, "target").typeInformation === "required";
+    if (
+      inspection.workspaces.length === 0 ||
+      hadOwner ||
+      filePolicy.when === "always" ||
+      strictTypedLint
+    )
+      lostCoverage.push(path);
+    else unownedPaths.push(path);
+  }
+  return {
+    ...applicability,
+    ...(lostCoverage.length ? { uncoveredPaths: lostCoverage } : {}),
+    ...(unownedPaths.length ? { unownedPaths } : {}),
+  };
 }

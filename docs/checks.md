@@ -17,6 +17,13 @@ configuration and selected inputs, reports the real changed-file count and
 skipped checks, and avoids opening an analyzer session or capturing source for
 analysis. Skipped checks have not analyzed and passed their inputs.
 
+In a repository with a discovered project, a changed JavaScript or TypeScript
+file can sit outside every project. Project-dependent checks list that file as
+skipped. Independent checks such as formatting and secrets still run when
+applicable. A check remains incomplete if a file lost its project owner, no
+projects were discovered, or the file requires strict coverage through
+`when: "always"` or required typed lint.
+
 With the recommended profile, ordinary files, default managed formatting and
 `when: "relevant"`, the following changes select these checks:
 

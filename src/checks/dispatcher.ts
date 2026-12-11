@@ -1,3 +1,4 @@
+import { displayRepositoryPath } from "../core/display-text.js";
 import {
   hasOnlyChangedPythonFiles,
   PYTHON_SOURCE_SKIP_REASON,
@@ -271,6 +272,33 @@ export async function prepareCheckDispatch(
         ),
       );
     }
+    const unownedPaths = applicability.unownedPaths ?? [];
+    if (unownedPaths.length > 0) {
+      const visiblePaths: string[] = [];
+      let length = 0;
+      for (const path of unownedPaths) {
+        const safePath = displayRepositoryPath(path);
+        if (length + safePath.length > 3000) break;
+        visiblePaths.push(safePath);
+        length += safePath.length + 2;
+      }
+      const remaining = unownedPaths.length - visiblePaths.length;
+      const pathSummary = `${visiblePaths.join(", ")}${remaining > 0 ? ` (+${remaining} more)` : ""}`;
+      scheduled.push(
+        Promise.resolve(
+          executionResult(
+            {
+              checkId: adapter.id,
+              status: "skipped",
+              durationMs: 0,
+              findings: [],
+              skipReason: `No project owner for changed source: ${pathSummary}`,
+            },
+            inspectExecutionPolicy,
+          ),
+        ),
+      );
+    }
     for (const target of applicability.independentTargets ?? []) {
       scheduled.push(
         Promise.resolve(
@@ -338,7 +366,8 @@ export async function prepareCheckDispatch(
       if (
         applicability.independentTargets?.length ||
         applicability.unchangedLintTargets?.length ||
-        uncoveredPaths.length > 0
+        uncoveredPaths.length > 0 ||
+        unownedPaths.length > 0
       )
         continue;
       scheduled.push(

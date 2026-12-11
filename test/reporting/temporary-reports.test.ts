@@ -17,6 +17,10 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
+import {
+  acquireLock,
+  releaseLock,
+} from "../../src/reporting/temporary-report-lock.js";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -165,6 +169,138 @@ async function repositoryDirectory(
 }
 
 describe("temporary report store", () => {
+  it("treats a timing file before the first maintenance as normal", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => 1000,
+    });
+    await store.writeTiming({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      scope: "a".repeat(64),
+      durationMs: 20,
+    });
+    const result = await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("reclaims another checkout's report only after its originating retention", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "other-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const long = await store.maintain({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      json: "long",
+    });
+    const short = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "short",
+    });
+    clock = 1200;
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    await expect(readFile(short.reportPath!, "utf8")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await expect(readFile(long.reportPath!, "utf8")).resolves.toBe("long");
+  });
+
+  it("warns when the first timing file is a symlink", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => 1000,
+    });
+    await store.writeTiming({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      scope: "a".repeat(64),
+      durationMs: 20,
+    });
+    const directory = await repositoryDirectory(repositoryRoot, temporaryRoot);
+    await unlink(join(directory, ".scan-timing.json"));
+    await symlink(
+      join(directory, "outside"),
+      join(directory, ".scan-timing.json"),
+    );
+    const result = await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    expect(
+      result.warnings.some(
+        (item) => item.code === "TEMP_REPORT_CLEANUP_FAILED",
+      ),
+    ).toBe(true);
+  });
+
+  it("preserves a report with unknown originating policy during other checkout maintenance", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "other-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const legacy = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "legacy",
+    });
+    const scheduler = join(
+      dirname(dirname(legacy.reportPath!)),
+      ".report-scheduler-v1",
+    );
+    for (const entry of await readdir(scheduler))
+      if (entry.startsWith("slot-")) await unlink(join(scheduler, entry));
+    clock = 1200;
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+    await expect(readFile(legacy.reportPath!, "utf8")).resolves.toBe("legacy");
+  });
+
+  it("retries a busy foreign checkout without touching an untracked file", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "busy-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const report = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "tracked",
+    });
+    const unknown = join(dirname(report.reportPath!), "unknown.json");
+    await writeFile(unknown, "leave alone");
+    const warnings: Parameters<typeof acquireLock>[1] = [];
+    const lock = await acquireLock(dirname(report.reportPath!), warnings);
+    clock = 1200;
+    try {
+      for (let i = 0; i < 64; i++)
+        await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+      await expect(readFile(report.reportPath!, "utf8")).resolves.toBe(
+        "tracked",
+      );
+    } finally {
+      await releaseLock(lock, warnings);
+    }
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+    await expect(readFile(report.reportPath!, "utf8")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await expect(readFile(unknown, "utf8")).resolves.toBe("leave alone");
+  });
+
   it("maintains reports when Windows cannot open directory handles", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
     filesystemControl.rejectNumericDirectoryOpen = true;
