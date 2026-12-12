@@ -195,6 +195,7 @@ export interface AnalysisSessionState {
   source: ScanSourceIdentity;
   changedFileCount: number | null;
   changeSummary?: ChangeSummary;
+  changedPaths?: readonly string[];
   partlyStagedPaths?: readonly string[];
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
@@ -910,6 +911,11 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
   );
   state.changedFileCount = changeSet.files.size;
   state.changeSummary = summarizeChanges(changeSet);
+  if (state.source.mode === "base")
+    state.changedPaths = [...changeSet.files.values()]
+      .map(({ path }) => path)
+      .sort()
+      .slice(0, 10);
   if (state.source.mode === "index" && !changeSet.isEmpty) {
     try {
       const paths = await readPartlyStagedPaths(git, changeSet, signal);

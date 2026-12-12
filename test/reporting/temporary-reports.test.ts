@@ -28,12 +28,14 @@ import {
   createTemporaryReportStore,
   syncTemporaryReportDirectory,
 } from "../../src/reporting/temporary-reports.js";
+import { rollbackReport } from "../../src/reporting/temporary-report-lifecycle.js";
 
 const uuidControl = vi.hoisted(() => ({ values: [] as string[] }));
 const filesystemControl = vi.hoisted(() => ({
   lstatFailures: new Map<string, string>(),
   openFailures: new Map<string, string>(),
   unlinkFailures: new Map<string, string>(),
+  disappearBeforeUnlink: new Set<string>(),
   syncFailuresAfterUnlink: new Set<string>(),
   rejectNumericDirectoryOpen: false,
 }));
@@ -72,6 +74,9 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       return original.open(...args);
     },
     async unlink(path: Parameters<typeof original.unlink>[0]) {
+      if (filesystemControl.disappearBeforeUnlink.delete(String(path))) {
+        await original.unlink(path);
+      }
       const code = filesystemControl.unlinkFailures.get(String(path));
       if (code)
         throw Object.assign(new Error("Injected unlink failure"), { code });
@@ -107,6 +112,7 @@ afterEach(() => {
   filesystemControl.lstatFailures.clear();
   filesystemControl.openFailures.clear();
   filesystemControl.unlinkFailures.clear();
+  filesystemControl.disappearBeforeUnlink.clear();
   filesystemControl.syncFailuresAfterUnlink.clear();
   filesystemControl.rejectNumericDirectoryOpen = false;
 });
@@ -1339,6 +1345,62 @@ describe("temporary report store", () => {
       code: "ENOENT",
     });
   });
+});
+
+it("accepts a validated rollback report disappearing before removal", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  const store = createTemporaryReportStore({ temporaryRoot });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  filesystemControl.disappearBeforeUnlink.add(created.reportPath!);
+  const warnings: Parameters<typeof rollbackReport>[1] = [];
+  await rollbackReport(created.reportPath!, warnings);
+  expect(warnings).toEqual([]);
+  await expect(lstat(created.reportPath!)).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+});
+
+it("accepts a rollback report already absent before validation", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  const store = createTemporaryReportStore({ temporaryRoot });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  await unlink(created.reportPath!);
+  const warnings: Parameters<typeof rollbackReport>[1] = [];
+  await rollbackReport(created.reportPath!, warnings);
+  expect(warnings).toEqual([]);
+});
+
+it("drops an expired report that disappears after validation without a warning", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  let now = Date.UTC(2026, 10, 15, 12);
+  const store = createTemporaryReportStore({ temporaryRoot, now: () => now });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  filesystemControl.disappearBeforeUnlink.add(created.reportPath!);
+  now += 1000;
+  const result = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    diagnostics: true,
+  });
+  expect(result.warnings).toEqual([]);
+  expect(result.diagnostics).toMatchObject({
+    removedExpired: 0,
+    alreadyMissing: 1,
+    state: "loaded",
+  });
+  expect((await storedState(created.reportPath!)).value.reports).toEqual([]);
 });
 
 it("reports observed expiry separately from missing files under a later shorter policy", async () => {

@@ -1,3 +1,4 @@
+import { coverageEvidence } from "../coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { changedFilePaths } from "../changed-file-paths.js";
@@ -43,7 +44,6 @@ import {
   createReactVersionResolver,
   type ReactVersionResolver,
 } from "./version.js";
-
 
 type ReactEslintEngineFactory = (
   options: ManagedEslintOptions,
@@ -369,6 +369,12 @@ export function createReactAdapter(
           context.signal,
           isAnalyzerWorker(),
         );
+      const evidence =
+        context.baseComparison === true
+          ? [collectBaseline, collectTarget].flatMap(
+              (side) => side?.groups.flatMap((group) => group.files) ?? [],
+            )
+          : undefined;
       const extraBaseline: Observation[] = [];
       if (id === "reactCorrectness") {
         const moves = await sourceMoves(context, id, { crossFileOnly: true });
@@ -403,6 +409,9 @@ export function createReactAdapter(
             context.signal,
             selected,
           );
+          if (evidence !== undefined && prepared !== undefined)
+            for (const group of prepared.groups)
+              for (const file of group.files) evidence.push(file);
           extraBaseline.push(
             ...(await collectPreparedSide(
               prepared,
@@ -417,6 +426,9 @@ export function createReactAdapter(
       }
       return {
         checkId: id,
+        ...(evidence === undefined
+          ? {}
+          : { coverageEvidence: coverageEvidence("selected", evidence) }),
         target: context.target,
         baselineObservations: [...baselineObservations, ...extraBaseline],
         targetObservations,

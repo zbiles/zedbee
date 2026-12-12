@@ -219,6 +219,9 @@ async function runScanWithDetails(
     ...(state.changeSummary === undefined
       ? {}
       : { changeSummary: state.changeSummary }),
+    ...(state.changedPaths === undefined
+      ? {}
+      : { changedPaths: state.changedPaths }),
     ...(state.partlyStagedPaths === undefined
       ? {}
       : { partlyStagedPaths: state.partlyStagedPaths }),

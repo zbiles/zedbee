@@ -7,8 +7,10 @@ import { verifyComparisonInputs } from "../comparison-context.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { collectRenamedBaselines } from "../renamed-baselines.js";
+import { coverageEvidence } from "../coverage-evidence.js";
 import { selectedChangedPaths } from "../changed-file-paths.js";
 import { isChangedSourceLintScope } from "./scope.js";
+import { classifyCompilerChanges } from "../compiler-change-inputs.js";
 import { compilerInputRelevance } from "../compiler-inputs.js";
 import { InvalidEslintBatch, validatedBatchResults } from "./batch-results.js";
 import type * as ts from "typescript";
@@ -441,6 +443,7 @@ async function collectSide(
   coverage: SnapshotProjectCoverage,
   snapshotRef?: string | null,
   requestedPaths?: ReadonlySet<string>,
+  selected?: Set<string>,
 ): Promise<SnapshotLocationObservations> {
   const prepared = await prepareSide(
     snapshotRoot,
@@ -466,6 +469,8 @@ async function collectSide(
   for (const group of prepared.groups) {
     signal.throwIfAborted();
     for (const batch of lintBatches(prepared, group.files)) {
+      if (selected !== undefined)
+        for (const path of batch.files) selected.add(path);
       observations.push(
         ...(await lintBatchObservations(
           prepared,
@@ -564,6 +569,15 @@ export function createLintAdapter(
         dependencies,
       );
       const narrow = await isChangedSourceLintScope(context);
+      const selected =
+        context.baseComparison && narrow ? new Set<string>() : undefined;
+      const classification =
+        narrow ||
+        context.changeSet.isEmpty ||
+        context.mergeComparison ||
+        context.policy.when === "always"
+          ? undefined
+          : await classifyCompilerChanges(context);
       const [baseline, target] = await settleSnapshotSides(
         () =>
           collectRenamedBaselines(context, (baselineTarget, paths) =>
@@ -581,6 +595,7 @@ export function createLintAdapter(
                 (narrow
                   ? selectedChangedPaths(context, "lint", "baseline")
                   : undefined),
+              selected,
             ),
           ),
         () =>
@@ -597,6 +612,7 @@ export function createLintAdapter(
             narrow
               ? selectedChangedPaths(context, "lint", "target")
               : undefined,
+            selected,
           ),
         context.signal,
         isAnalyzerWorker(),
@@ -612,6 +628,23 @@ export function createLintAdapter(
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "lint",
+        ...(context.baseComparison !== true
+          ? {}
+          : narrow
+            ? {
+                coverageEvidence: coverageEvidence("selected", selected ?? []),
+              }
+            : context.policy.when !== "always" &&
+                !context.mergeComparison &&
+                classification?.complete &&
+                classification.broadPaths.size > 0
+              ? {
+                  coverageEvidence: coverageEvidence(
+                    "trigger",
+                    classification.broadPaths,
+                  ),
+                }
+              : {}),
         ...(!narrow && !context.changeSet.isEmpty
           ? {
               scopeReason:
@@ -619,7 +652,12 @@ export function createLintAdapter(
                   ? ("policy" as const)
                   : context.mergeComparison
                     ? ("merge" as const)
-                    : ("inputs" as const),
+                    : classification?.complete &&
+                        (classification.requiresBroadComparison ||
+                          classification.localNpmInputs.size > 0 ||
+                          classification.unclassifiedPaths.size > 0)
+                      ? ("inputs" as const)
+                      : ("unavailable" as const),
             }
           : {}),
         target: context.target,

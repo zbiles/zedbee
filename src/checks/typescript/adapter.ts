@@ -1,3 +1,5 @@
+import { coverageEvidence } from "../coverage-evidence.js";
+import { classifyCompilerChanges } from "../compiler-change-inputs.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { verifyComparisonInputs } from "../comparison-context.js";
 import { inspectManagedCheck } from "../applicability.js";
@@ -40,6 +42,7 @@ export function scopedProgramDiagnostics(
   program: ts.Program,
   root: string,
   paths: ReadonlySet<string>,
+  selected?: Set<string>,
 ): readonly ts.Diagnostic[] {
   const diagnostics: ts.Diagnostic[] = [
     ...program.getConfigFileParsingDiagnostics(),
@@ -49,6 +52,7 @@ export function scopedProgramDiagnostics(
   for (const source of program.getSourceFiles()) {
     const path = relative(root, source.fileName).split(sep).join("/");
     if (!paths.has(path)) continue;
+    selected?.add(path);
     diagnostics.push(
       ...program.getSyntacticDiagnostics(source),
       ...program.getSemanticDiagnostics(source),
@@ -67,12 +71,18 @@ function programObservations(
   snapshotRoot: string,
   repositoryRoot: string,
   requestedPaths?: ReadonlySet<string>,
+  selected?: Set<string>,
 ): Observation[] {
   return programs
     .flatMap((program) =>
       requestedPaths === undefined
         ? ts.getPreEmitDiagnostics(program)
-        : scopedProgramDiagnostics(program, snapshotRoot, requestedPaths),
+        : scopedProgramDiagnostics(
+            program,
+            snapshotRoot,
+            requestedPaths,
+            selected,
+          ),
     )
     .map((diagnostic) =>
       convertTypescriptDiagnostic(diagnostic, snapshotRoot, repositoryRoot),
@@ -91,6 +101,7 @@ async function collectSide(
   policyForFile: FilePolicyResolver,
   signal: AbortSignal,
   requestedPaths?: ReadonlySet<string>,
+  selected?: Set<string>,
 ): Promise<TypescriptSnapshotObservations> {
   const workspace = findWorkspace(inspection, target.relativeRoot);
   if (workspace === undefined || !hasTypeScriptInputs(workspace)) {
@@ -130,6 +141,7 @@ async function collectSide(
     resolve(canonicalRoot),
     resolve(repositoryRoot),
     requestedPaths,
+    selected,
   ).sort(
     (left, right) =>
       compareCodeUnits(left.identity, right.identity) ||
@@ -155,6 +167,10 @@ export const typescriptAdapter: ObservationCheckAdapter = {
       );
       const scope = await selectAffectedScope(context, coverage);
       const affected = scope.kind === "affected" ? scope.paths : undefined;
+      const selected =
+        context.baseComparison && scope.kind === "affected"
+          ? new Set<string>()
+          : undefined;
       const [baseline, target] = await settleSnapshotSides(
         () =>
           collectRenamedBaselines(context, (baselineTarget, paths) =>
@@ -167,6 +183,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
               context.policyForFile,
               context.signal,
               paths ?? affected,
+              selected,
             ),
           ),
         () =>
@@ -179,6 +196,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
             context.policyForFile,
             context.signal,
             affected,
+            selected,
           ),
         context.signal,
       );
@@ -189,6 +207,20 @@ export const typescriptAdapter: ObservationCheckAdapter = {
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "types",
+        ...(context.baseComparison !== true
+          ? {}
+          : scope.kind === "affected"
+            ? {
+                coverageEvidence: coverageEvidence("selected", selected ?? []),
+              }
+            : scope.reason === "inputs"
+              ? {
+                  coverageEvidence: coverageEvidence(
+                    "trigger",
+                    (await classifyCompilerChanges(context)).broadPaths,
+                  ),
+                }
+              : {}),
         ...(scope.kind === "broad" && !context.changeSet.isEmpty
           ? { scopeReason: scope.reason }
           : {}),

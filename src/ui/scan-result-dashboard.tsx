@@ -15,6 +15,7 @@ import {
   coverageLine,
   skippedCheckSummaries,
   broadScopeSummaries,
+  rangeCoverageSummaries,
 } from "../reporting/check-coverage.js";
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
@@ -26,6 +27,7 @@ import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
 import { buildScanResultSections } from "../reporting/result-sections.js";
 import {
   emptyChangesCopy,
+  emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
@@ -176,12 +178,17 @@ function ResultContent({
         {" · "}
         {coverageLine(report)}
       </Text>
+      {emptyStagedGuidance(report).map((line) => (
+        <Text key={line} wrap="wrap">
+          {line}
+        </Text>
+      ))}
       {partialStagingLines(report).map((line, index) => (
         <Text key={index} wrap="wrap">
           {line}
         </Text>
       ))}
-      {broadScopeSummaries(report.checks).map((line) => (
+      {(report.mode === "base" ? rangeCoverageSummaries(report) : broadScopeSummaries(report.checks)).map((line) => (
         <Text
           key={line}
           wrap="wrap"

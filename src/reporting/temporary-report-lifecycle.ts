@@ -302,6 +302,7 @@ export async function rollbackReport(
       return;
     }
   } catch (error) {
+    if (errorCode(error) === "ENOENT") return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -313,6 +314,7 @@ export async function rollbackReport(
   try {
     await unlink(reportPath);
   } catch (error) {
+    if (errorCode(error) === "ENOENT") return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -463,6 +465,10 @@ async function removeExpiredReport(
     if (diagnostics) diagnostics.removedExpired++;
     return "removed";
   } catch (error) {
+    if (errorCode(error) === "ENOENT") {
+      if (diagnostics) diagnostics.alreadyMissing++;
+      return "dropped";
+    }
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",

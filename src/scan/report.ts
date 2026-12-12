@@ -40,6 +40,8 @@ export interface ScanReport {
   /** Number of changed paths, or null when change discovery failed. */
   readonly changedFileCount: number | null;
   readonly changeSummary?: ChangeSummary;
+  /** Bounded range path preview, for terminal presentation only. */
+  readonly changedPaths?: readonly string[];
   /** Selected index paths whose working copies differ; presentation only. */
   readonly partlyStagedPaths?: readonly string[];
   startedAt: string;

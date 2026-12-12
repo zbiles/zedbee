@@ -286,7 +286,12 @@ export function createDispatchObservationCollector(
             sanitizeCacheableObservationSet(cached),
           );
           retainDiagnosticDetails(safe);
-          return safe;
+          return runContext.baseComparison === true
+            ? {
+                ...safe,
+                coverageEvidence: { kind: "cached", paths: [], total: 0 },
+              }
+            : safe;
         }
       } catch {
         cacheKey = undefined;
@@ -314,7 +319,8 @@ export function createDispatchObservationCollector(
           adapter.id === "deadCode" ? "knip" : false,
         ))
     ) {
-      await options.cache.set(cacheKey, collected).catch(() => undefined);
+      const { coverageEvidence: _coverageEvidence, ...cacheable } = collected;
+      await options.cache.set(cacheKey, cacheable).catch(() => undefined);
     }
     return collected;
   };

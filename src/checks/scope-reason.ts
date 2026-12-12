@@ -3,9 +3,9 @@ export const SCOPE_REASONS = {
   merge:
     "Whole workspace: the merge comparison requires project-wide coverage.",
   inputs:
-    "Whole workspace: configuration, dependency, or other analysis inputs changed.",
+    "Whole workspace: configuration, dependency, other changed inputs, or unclassified paths require broader analysis.",
   projectConfig:
-    "Whole workspace: project ESLint configuration or its local dependencies may have changed.",
+    "Whole workspace: narrow project ESLint coverage could not be established.",
   global:
     "Whole workspace: global declarations or local reference directives can affect unrelated files.",
   unavailable:

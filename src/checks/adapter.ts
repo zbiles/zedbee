@@ -20,6 +20,7 @@ export interface CheckTarget {
  * this contract; legacy finding adapters continue returning CheckResult meanwhile.
  */
 export interface CheckObservationSet<TObservation = Observation> {
+  readonly coverageEvidence?: import("./coverage-evidence.js").CoverageEvidence;
   readonly comparisonContext?: import("./comparison-context.js").ComparisonContext;
   readonly diagnosticDetails?: readonly import("./diagnostic-details.js").DiagnosticDetail[];
   readonly scopeReason?: import("./scope-reason.js").ScopeReason;

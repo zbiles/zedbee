@@ -172,6 +172,18 @@ function dashboardWithFindingsAndDisclosures(): string {
   );
 }
 
+it("explains empty staged coverage in the automatic result", () => {
+  const report = createReport({
+    changedFileCount: 0,
+    checks: [],
+    summary: { passed: 0, warnings: 0, failed: 0, incomplete: 0, findings: [] },
+  });
+  const output = dashboard(report, presentation(), { width: 160 });
+  expect(output).toContain("Committed content was not checked.");
+  expect(output).toContain("scan --base HEAD~1");
+  expect(output).toContain("pre-stack base");
+});
+
 describe("ScanResultDashboard", () => {
   it.each([40, 80])(
     "identifies the blocker in the %s-column verdict",
