@@ -482,7 +482,7 @@ A pre-commit scan compares HEAD with the index. A no-change `git commit --amend`
 
 For a rewritten stack, choose the commit or ref immediately before the stack (for example, `origin/main` if it is the pre-stack base) and run `node ./node_modules/zedbee/dist/cli.js scan --base origin/main` after the rebase. This compares the final HEAD against the unique merge base with that ref across the whole selected range; `HEAD~1` selects only the last commit. Ensure the chosen ref and history are available locally.
 
-Ordinary `git rebase` and `git cherry-pick` operations do not run Zedbee's pre-commit or pre-merge-commit hooks. Use a committed branch scan after either operation, or require a CI check before merging. A later explicit `git commit`, including after a `git cherry-pick --no-commit`, still invokes the pre-commit hook.
+Ordinary `git rebase` and `git cherry-pick` operations do not run Zedbee's pre-commit or pre-merge-commit hooks. Use a committed branch scan after either operation, or require a CI check before merging. A later explicit `git commit`, including during a rebase or after a `git cherry-pick --no-commit`, still invokes the pre-commit hook. During a rebase, a clean automatic hook scan uses one short line; findings and other important notices retain the full report.
 
 ## Rebases and stash-free formatting
 

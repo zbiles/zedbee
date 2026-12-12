@@ -30,6 +30,7 @@ export interface ScanReport {
   repositoryRoot: string;
   /** Host-resolved output guidance only; analyzer/cache commands stay canonical. */
   readonly installedCliCommand?: readonly string[];
+  readonly pythonCoverageNotice?: { readonly fileCount: number };
   /** Local hook maintenance advice, independent of analyzer findings/outcome. */
   readonly hookUpdate?: HookUpdateNotice;
   readonly mode: ScanMode;

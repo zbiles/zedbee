@@ -184,14 +184,14 @@ export function hasOnlyChangedPythonFiles(context: InspectionContext): boolean {
     files.some(({ status }) => status !== "deleted") &&
     files.every(
       ({ path, previousPath }) =>
-        /\.py$/iu.test(path) &&
-        (previousPath === undefined || /\.py$/iu.test(previousPath)),
+        /\.pyi?$/iu.test(path) &&
+        (previousPath === undefined || /\.pyi?$/iu.test(previousPath)),
     )
   );
 }
 
 export const PYTHON_SOURCE_SKIP_REASON =
-  "This check does not analyze Python source files";
+  "The JavaScript/TypeScript check does not analyze Python files";
 
 /** Applicability is metadata only; it never opens an analyzer or executes config. */
 async function inspectManagedCheckTargets(
@@ -231,7 +231,7 @@ async function inspectManagedCheckTargets(
       : {
           applies: false,
           reason: hasOnlyChangedPythonFiles(context)
-            ? "Managed formatting does not support Python files"
+            ? "The non-Python formatting check does not analyze Python files"
             : "No supported changed files",
         };
   }

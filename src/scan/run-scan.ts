@@ -225,6 +225,9 @@ async function runScanWithDetails(
     ...(state.partlyStagedPaths === undefined
       ? {}
       : { partlyStagedPaths: state.partlyStagedPaths }),
+    ...(state.pythonCoverageNotice === undefined
+      ? {}
+      : { pythonCoverageNotice: state.pythonCoverageNotice }),
     startedAt,
     durationMs: Math.max(0, dependencies.clock() - started),
     configuredPathExclusions: state.configuredPathExclusions,

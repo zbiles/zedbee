@@ -1,4 +1,5 @@
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
+import { PYTHON_CHECKS } from "../checks/python/adapters.js";
 import { discoverPythonInstallation } from "../checks/python/installation.js";
 import {
   createPythonAdapters,
@@ -197,6 +198,7 @@ export interface AnalysisSessionState {
   changeSummary?: ChangeSummary;
   changedPaths?: readonly string[];
   partlyStagedPaths?: readonly string[];
+  pythonCoverageNotice?: { readonly fileCount: number };
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
 }
@@ -789,13 +791,30 @@ async function analyzeSession(
     targetInspection,
   );
   const dispatchOptions = options.dispatchOptions?.();
+  const pythonPaths = pythonChangedPaths(input.changeSet, "target");
   const eligible =
     dependencies.adapters === DEFAULT_CHECK_ADAPTERS &&
     dependencies.dispatch === undefined &&
-    pythonChangedPaths(input.changeSet, "target").length > 0;
+    pythonPaths.length > 0;
   const installation = eligible
     ? await discoverPythonInstallation(options.repositoryRoot)
     : { status: "absent" as const };
+  if (eligible && installation.status === "absent") {
+    const count = new Set(
+      pythonPaths.filter((path) =>
+        PYTHON_CHECKS.some((checkId) => {
+          const policy = dispatchContext.policyForFile(checkId, path, "target");
+          return (
+            policy.severity !== "off" &&
+            (checkId !== "formatting" ||
+              dispatchContext.policyForFile("formatting", path, "target")
+                .engine !== "project")
+          );
+        }),
+      ),
+    ).size;
+    if (count > 0) run.state.pythonCoverageNotice = { fileCount: count };
+  }
   const pythonAdapters =
     installation.status === "available"
       ? createPythonAdapters(createPythonAnalysis(installation))

@@ -1,3 +1,4 @@
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { noCompletedChecksText } from "../reporting/check-coverage.js";
 import { partialStagingLines } from "../reporting/partial-staging.js";
 import {
@@ -220,7 +221,9 @@ function headline(
       ...resultIdentityLines(report),
       scanResultCountLine(report, report.outcome !== "pass"),
       coverageLine(report),
-      ...(report.mode === "base" ? rangeCoverageSummaries(report) : broadScopeSummaries(report.checks)),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
     ].flatMap((line) => wrapWords(line, width)),
   ];
 }
@@ -438,7 +441,9 @@ function automaticHeadline(
       ...resultIdentityLines(report),
       automaticCountLine(report),
       coverageLine(report),
-      ...(report.mode === "base" ? rangeCoverageSummaries(report) : broadScopeSummaries(report.checks)),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
       ...previewLine,
     ].flatMap((line) => wrapWords(line, width)),
   ];
@@ -519,6 +524,7 @@ function automaticTextLines(
     ),
     ...sections.previewNotes.flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...disclosureSectionLines("DISCLOSURES", sections.disclosures, width),
     ...reportWarningsSectionLines(sections.reportWarnings, width),
@@ -629,6 +635,7 @@ export function renderText(
     ...hookUpdateLines(report, width),
     ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...incompleteSectionLines(
       presentIncompleteChecks(sanitized.checks, report),

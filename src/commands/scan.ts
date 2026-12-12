@@ -1,3 +1,4 @@
+import { isRebase, compactRebaseLine } from "./rebase-output.js";
 import { coldScanReference } from "../reporting/cold-scan-reference.js";
 import { selectOutputFormat } from "../reporting/scan-output.js";
 import { createHash } from "node:crypto";
@@ -60,6 +61,7 @@ export type OutputFormat = ReportingSurface;
 
 export interface ScanCommandOptions {
   merge?: boolean;
+  hookInvocation?: boolean;
   readonly telemetrySummary?: (value: TelemetrySummary) => void;
   readonly telemetryObserver?: Pick<
     CommandTelemetry,
@@ -223,8 +225,15 @@ export async function executeScanCommand(
       io.width,
       io.env,
     );
+    const compactRebase =
+      options.hookInvocation === true &&
+      options.format === "auto" &&
+      options.baseRef === undefined &&
+      options.merge !== true &&
+      options.diagnostics !== true &&
+      (await isRebase(repositoryRoot));
     const textProgress =
-      format === "text"
+      format === "text" && !compactRebase
         ? createTextScanProgress((line) => io.writeStderr(line))
         : undefined;
     let timingRequest:
@@ -261,6 +270,7 @@ export async function executeScanCommand(
                 const previous =
                   await dependencies.readScanTiming?.(timingRequest);
                 if (previous !== undefined && previous >= 3000) {
+                  if (compactRebase) return;
                   if (format === "ink")
                     session?.update({
                       type: "scan-timing-history",
@@ -330,7 +340,7 @@ export async function executeScanCommand(
         // Event observers must never change the analyzer outcome.
         try {
           textProgress?.update(event);
-          if (event.type === "scan-cold-reference") {
+          if (!compactRebase && event.type === "scan-cold-reference") {
             if (format === "text")
               io.writeStderr(coldScanReference(event.workload) + "\n");
           }
@@ -353,7 +363,7 @@ export async function executeScanCommand(
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     };
 
-    if (format === "ink") {
+    if (format === "ink" && !compactRebase) {
       try {
         session = await dependencies.openInk(inkOptions, () => {
           renderingFailed = true;
@@ -418,7 +428,20 @@ export async function executeScanCommand(
     reportMaintenance = presentation.maintenanceDiagnostics;
     options.signal?.throwIfAborted();
 
-    if (format === "json") {
+    const compactLine = compactRebase
+      ? compactRebaseLine(report, presentation)
+      : undefined;
+    if (compactLine !== undefined) {
+      io.writeStdout(`${compactLine}\n`);
+    } else if (compactRebase && format === "ink") {
+      io.writeStdout(
+        renderText(report, {
+          width: io.width,
+          color: terminalColorEnabled(options.color, io.stdoutIsTTY, io.env),
+          presentation,
+        }),
+      );
+    } else if (format === "json") {
       const json = renderJson(report);
       io.writeStdout(json);
       writeMaintenanceWarnings(io, presentation.warnings);
