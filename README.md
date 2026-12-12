@@ -37,8 +37,9 @@ Zedbee scans the version you staged, even if you have edited the file again sinc
 
 With the hooks installed, Zedbee scans your commits, including staged conflict resolutions. An automatic merge commit created by `git pull` skips the Swarm scan. A direct `git merge` checks the merged result against each parent. A fast-forward creates no merge commit. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
 
-If your team uses Husky with Git worktrees, commit the dispatchers listed by
-setup so a new worktree can reach the hooks as soon as it is created. See the
+If a fresh worktree is missing Husky's ignored dispatcher, Git can accept commits
+without running Swarm. Run the project's Husky setup in each checkout, or review
+and commit the stock dispatchers listed by tracked setup where supported. See the
 [Husky worktree setup](docs/cli-reference.md#fresh-worktrees-with-husky).
 
 ## What it checks

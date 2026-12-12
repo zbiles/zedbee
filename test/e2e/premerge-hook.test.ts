@@ -608,9 +608,17 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
     remediation: expect.stringContaining("git add --chmod=+x -f --"),
   });
   const remediation: string = proposal.hookActivation.remediation;
-  const dispatchers = /git add --chmod=\+x -f -- (.+?)\. Stage the helper/u
-    .exec(remediation)?.[1]
-    ?.split(" ");
+  const commands: string[] = proposal.hookActivation.stagingDetails.commands;
+  expect(remediation).toContain(commands[0]);
+  const dispatcherCommand = commands[0]!.split(" ");
+  expect(dispatcherCommand.slice(0, 5)).toEqual([
+    "git",
+    "add",
+    "--chmod=+x",
+    "-f",
+    "--",
+  ]);
+  const dispatchers = dispatcherCommand.slice(5);
   expect(dispatchers).toContain(".husky/_/pre-commit");
   expect(dispatchers).toContain(".husky/_/pre-merge-commit");
   expect(remediation).toContain(

@@ -323,6 +323,13 @@ describe("collectComplexityObservations", () => {
         );
       }
       const collected = await adapter.collect(context);
+      const base = await adapter.collect({ ...context, baseComparison: true });
+      expect(base.coverageEvidence).toEqual({
+        kind: "selected",
+        paths: ["src/changed.ts"],
+        total: 1,
+      });
+      expect(collected.coverageEvidence).toBeUndefined();
       expect(collected.targetObservations).toHaveLength(1);
       expect(collected.baselineObservations).toHaveLength(1);
       expect(collected.targetObservations[0]?.entity?.file).toBe(

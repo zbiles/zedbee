@@ -1,3 +1,4 @@
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { noCompletedChecksText } from "../reporting/check-coverage.js";
 import { partialStagingLines } from "../reporting/partial-staging.js";
 import type { IncompleteCheckPresentation } from "../reporting/incomplete-checks.js";
@@ -15,6 +16,7 @@ import {
   coverageLine,
   skippedCheckSummaries,
   broadScopeSummaries,
+  rangeCoverageSummaries,
 } from "../reporting/check-coverage.js";
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
@@ -26,6 +28,7 @@ import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
 import { buildScanResultSections } from "../reporting/result-sections.js";
 import {
   emptyChangesCopy,
+  emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
@@ -176,12 +179,20 @@ function ResultContent({
         {" · "}
         {coverageLine(report)}
       </Text>
+      {emptyStagedGuidance(report).map((line) => (
+        <Text key={line} wrap="wrap">
+          {line}
+        </Text>
+      ))}
       {partialStagingLines(report).map((line, index) => (
         <Text key={index} wrap="wrap">
           {line}
         </Text>
       ))}
-      {broadScopeSummaries(report.checks).map((line) => (
+      {(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)
+      ).map((line) => (
         <Text
           key={line}
           wrap="wrap"
@@ -456,7 +467,10 @@ export function ScanResultDashboard({
     <Box flexDirection="column" width={width}>
       <Callouts lines={callouts.opening} width={width} color={color} />
       <BrandedCommandFrame width={width} color={color}>
-        {projectEslintNotices(report).map((notice) => (
+        {[
+          ...projectEslintNotices(report),
+          ...pythonCoverageNotices(report),
+        ].map((notice) => (
           <Box key={notice} marginY={1}>
             <Text>{notice}</Text>
           </Box>

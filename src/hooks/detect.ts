@@ -42,6 +42,8 @@ import {
   huskyLineEndingChange,
   TRACKED_HOOK_NAMES,
   TRACKED_HUSKY_STAGING,
+  TRACKED_HUSKY_STAGING_COMMANDS,
+  TRACKED_HUSKY_STAGING_INTRO,
   TRACKED_INSTALL_SCRIPT,
   trackedRuntimeChanges,
   trackedRuntimePolicy,
@@ -372,8 +374,16 @@ function withTrackedPrepare(contents: string): string {
 async function trackedHookIntegration(
   repositoryRoot: string,
   commands: HookCommands,
+  shareRuntime = true,
 ): Promise<DetectedHookIntegration> {
   const beforePath = await hooksPathValue(repositoryRoot);
+  if (
+    !shareRuntime &&
+    (await trackedRuntimePolicy(repositoryRoot)) !== "untracked"
+  )
+    throw new Error(
+      "Repository-only setup cannot safely change an existing tracked Husky runtime.",
+    );
   if (beforePath !== null)
     throw new Error("Zedbee will not replace an existing hook integration.");
   const manifest = await existingFile(repositoryRoot, "package.json");
@@ -420,17 +430,33 @@ async function trackedHookIntegration(
   const runtime = await trackedRuntimeChanges(repositoryRoot);
   if (runtime === undefined)
     throw new Error("Zedbee will not replace a customized Husky dispatcher.");
-  changes.push(await huskyLineEndingChange(repositoryRoot), ...runtime);
+  if (shareRuntime) changes.push(await huskyLineEndingChange(repositoryRoot));
+  changes.push(...runtime);
   return Object.freeze({
     hook: "husky",
     changes,
     hooksPathChange: { before: beforePath, after: ".husky/_" as const },
     activation: {
       status: "active" as const,
-      message:
-        "Applying this proposal activates the tracked pre-commit and pre-merge-commit hooks for this checkout.",
-      runtimeTracking: "tracked" as const,
-      remediation: `${TRACKED_HUSKY_STAGING} Commit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+      message: "The proposed tracked hooks activate in this checkout.",
+      runtimeTracking: shareRuntime
+        ? ("tracked" as const)
+        : ("ordinary" as const),
+      ...(shareRuntime
+        ? {
+            worktreeSupport: true,
+            remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+            stagingDetails: {
+              intro: TRACKED_HUSKY_STAGING_INTRO,
+              commands: TRACKED_HUSKY_STAGING_COMMANDS,
+              prepareScript: true,
+            },
+          }
+        : {
+            message:
+              "The hooks activate in this checkout. Run the repository's normal hook setup in each fresh checkout; Git can accept commits without Swarm when dispatchers are missing.",
+            interactiveMessage: "",
+          }),
     },
   });
 }
@@ -493,15 +519,20 @@ function ordinaryHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const advice =
-    policy === "partial"
-      ? " The Husky runtime is partially tracked; ordinary refresh preserves it. Choose --hook tracked to complete tracking."
-      : policy === "untracked"
-        ? " Run the repository's normal Husky setup in each fresh checkout."
-        : "";
+    policy === "tracked"
+      ? ""
+      : (policy === "partial"
+          ? " The Husky runtime is partially tracked; ordinary refresh preserves it."
+          : "") +
+        " In a fresh checkout, Git can accept commits without running Swarm if Husky's ignored dispatcher is missing. Run the repository's normal Husky setup in each fresh checkout. Where supported, rerun zedbee init --hook tracked, review and commit the indicated stock runtime and hook files, then bring that commit into each worktree.";
   return {
     ...activation,
     runtimeTracking: policy === "untracked" ? "ordinary" : policy,
     message: [`${activation.message}${advice}`, ...notices].join(" "),
+    interactiveMessage: [
+      ...(activation.status === "active" ? [] : [activation.message]),
+      ...notices,
+    ].join(" "),
   };
 }
 
@@ -512,16 +543,28 @@ function trackedHuskyActivation(
   notices: readonly string[],
 ): InitHookActivation {
   const message = [
-    "Applying this proposal installs the stock Husky dispatchers, helper, license and line-ending rules so fresh worktrees can dispatch before their first Husky installation." +
-      (settled ? "" : ` ${activation.message}`),
+    settled
+      ? "The proposed tracked hooks activate in this checkout."
+      : activation.message,
     ...notices,
   ].join(" ");
   if (settled)
     return {
       status: "active",
       runtimeTracking: "tracked",
+      worktreeSupport: true,
+      notices,
       message,
-      ...(stageRuntime ? { remediation: TRACKED_HUSKY_STAGING } : {}),
+      ...(stageRuntime
+        ? {
+            remediation: TRACKED_HUSKY_STAGING,
+            stagingDetails: {
+              intro: TRACKED_HUSKY_STAGING_INTRO,
+              commands: TRACKED_HUSKY_STAGING_COMMANDS,
+              prepareScript: false,
+            },
+          }
+        : {}),
     };
   return {
     status: activation.status,
@@ -530,7 +573,16 @@ function trackedHuskyActivation(
     ...(activation.remediation === undefined
       ? {}
       : { remediation: activation.remediation }),
-    ...(stageRuntime ? { staging: TRACKED_HUSKY_STAGING } : {}),
+    ...(stageRuntime
+      ? {
+          staging: TRACKED_HUSKY_STAGING,
+          stagingDetails: {
+            intro: TRACKED_HUSKY_STAGING_INTRO,
+            commands: TRACKED_HUSKY_STAGING_COMMANDS,
+            prepareScript: false,
+          },
+        }
+      : {}),
   };
 }
 
@@ -538,6 +590,7 @@ async function huskyHookIntegration(
   repositoryRoot: string,
   explicitTracked: boolean,
   commands: HookCommands,
+  repositoryOnly = false,
 ): Promise<DetectedHookIntegration> {
   const owner = await sharedHuskyOwner(repositoryRoot).catch(() => undefined);
   if (owner !== undefined && !explicitTracked) {
@@ -581,7 +634,7 @@ async function huskyHookIntegration(
   if (explicitTracked)
     await assertTrackedHuskyTarget(repositoryRoot, existingPath, commands);
   const runtime =
-    explicitTracked || policy === "tracked"
+    !repositoryOnly && (explicitTracked || policy === "tracked")
       ? await trackedRuntimeChanges(repositoryRoot).catch(() => undefined)
       : undefined;
   if (explicitTracked && runtime === undefined)
@@ -731,6 +784,16 @@ export async function detectHookIntegration(
     "pre-commit": command,
     "pre-merge-commit": mergeCommand,
   };
+  if (requested === "repository") {
+    const existing = await detectHookChoice(repositoryRoot);
+    if (existing === "raw" || existing === "none")
+      return trackedHookIntegration(repositoryRoot, commands, false);
+    if (existing !== "husky")
+      throw new Error(
+        "Repository hook setup cannot replace the existing hook manager.",
+      );
+    return huskyHookIntegration(repositoryRoot, false, commands, true);
+  }
   if (requested === "tracked") {
     const existing = await detectHookChoice(repositoryRoot);
     if (existing === "raw" || existing === "none")

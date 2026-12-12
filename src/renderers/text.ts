@@ -1,3 +1,4 @@
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { noCompletedChecksText } from "../reporting/check-coverage.js";
 import { partialStagingLines } from "../reporting/partial-staging.js";
 import {
@@ -7,6 +8,7 @@ import {
 import {
   blockedFindingLines,
   broadScopeSummaries,
+  rangeCoverageSummaries,
   coverageLine,
   scanOutcomeDetail,
   scanOutcomeHeading,
@@ -32,6 +34,7 @@ import { compareCodeUnits } from "../core/compare.js";
 import { findingCheckLabel } from "../reporting/check-label.js";
 import {
   emptyChangesCopy,
+  emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import {
@@ -218,7 +221,9 @@ function headline(
       ...resultIdentityLines(report),
       scanResultCountLine(report, report.outcome !== "pass"),
       coverageLine(report),
-      ...broadScopeSummaries(report.checks),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
     ].flatMap((line) => wrapWords(line, width)),
   ];
 }
@@ -436,7 +441,9 @@ function automaticHeadline(
       ...resultIdentityLines(report),
       automaticCountLine(report),
       coverageLine(report),
-      ...broadScopeSummaries(report.checks),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
       ...previewLine,
     ].flatMap((line) => wrapWords(line, width)),
   ];
@@ -517,6 +524,7 @@ function automaticTextLines(
     ),
     ...sections.previewNotes.flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...disclosureSectionLines("DISCLOSURES", sections.disclosures, width),
     ...reportWarningsSectionLines(sections.reportWarnings, width),
@@ -524,6 +532,7 @@ function automaticTextLines(
     "",
     "SCAN RESULT",
     ...automaticHeadline(report, presentation, selectedFindings, width),
+    ...emptyStagedGuidance(report).flatMap((line) => wrapWords(line, width)),
     ...hookUpdateLines(report, width),
     ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     "",
@@ -622,9 +631,11 @@ export function renderText(
       : buildScanResultSections(report, options.presentation);
   const lines = [
     ...headline(report, displayedFindings, width),
+    ...emptyStagedGuidance(report).flatMap((line) => wrapWords(line, width)),
     ...hookUpdateLines(report, width),
     ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...incompleteSectionLines(
       presentIncompleteChecks(sanitized.checks, report),

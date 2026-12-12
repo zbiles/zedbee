@@ -1,4 +1,5 @@
 import { sanitizeComparisonContext } from "../checks/comparison-context.js";
+import { sanitizeCoverageEvidence } from "../checks/coverage-evidence.js";
 import { sanitizeEslintAnalysis } from "../checks/sanitize-result.js";
 import { sanitizeFormattingCoverage } from "../checks/sanitize-result.js";
 import { SOURCE_EXCERPT_MAX_CODE_POINTS } from "../checks/sanitize-result.js";
@@ -151,6 +152,9 @@ function copyCheck(
   findings: readonly Finding[],
 ): CheckResult {
   return Object.freeze({
+    ...(check.coverageEvidence === undefined
+      ? {}
+      : { coverageEvidence: sanitizeCoverageEvidence(check.coverageEvidence) }),
     ...(check.comparisonContext === undefined
       ? {}
       : {

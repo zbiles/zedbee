@@ -5,6 +5,7 @@ import {
   allowedScanDetail,
   blockedFindingLines,
   broadScopeSummaries,
+  rangeCoverageSummaries,
   scanOutcomeDetail,
   scanOutcomeHeading,
   scanResultCountLine,
@@ -15,6 +16,7 @@ import type { Finding } from "../core/types.js";
 import type { ScanReport } from "../scan/report.js";
 import {
   emptyChangesCopy,
+  emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
 import { terminalCellWidth } from "../renderers/terminal-cells.js";
@@ -145,12 +147,17 @@ export function OutcomeStrip({
           </Text>
         )}
         <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>{counts}</Text>
+        {emptyStagedGuidance(report).map((line) => (
+          <Text key={line} wrap="wrap">
+            {line}
+          </Text>
+        ))}
         {partialStagingLines(report).map((line, index) => (
           <Text key={index} wrap="wrap">
             {line}
           </Text>
         ))}
-        {broadScopeSummaries(report.checks).map((line) => (
+        {(report.mode === "base" ? rangeCoverageSummaries(report) : broadScopeSummaries(report.checks)).map((line) => (
           <Text
             key={line}
             wrap="wrap"

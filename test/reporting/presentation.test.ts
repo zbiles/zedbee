@@ -642,7 +642,7 @@ it.each([false, true])(
           configFiles: [],
         },
       ],
-    } satisfies Required<CheckResult>;
+    } satisfies Omit<Required<CheckResult>, "coverageEvidence">;
     const report = reportWithFindings(1);
     const full = {
       ...report,

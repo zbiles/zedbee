@@ -1028,6 +1028,13 @@ it("preserves canonical React findings against broad analysis, including unchang
     targetInspection: await inspectRepository(fixtures.staged.root),
   };
   const selected = await reactCorrectnessAdapter.collect(context);
+  const base = await reactCorrectnessAdapter.collect({
+    ...context,
+    baseComparison: true,
+  });
+  expect(base.coverageEvidence?.paths).toContain("src/app.tsx");
+  expect(base.coverageEvidence?.paths).not.toContain("src/old-debt.tsx");
+  expect(selected.coverageEvidence).toBeUndefined();
   const broadPolicy = resolveConfig({
     schemaVersion: 1,
     checks: { reactCorrectness: { when: "always" } },

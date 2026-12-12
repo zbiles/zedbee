@@ -1,3 +1,4 @@
+import { displayRepositoryPath } from "../core/display-text.js";
 import { SCOPE_REASONS } from "../checks/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
@@ -202,4 +203,77 @@ export function broadScopeSummaries(
           `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
         ],
   );
+}
+
+const RANGE_SCOPE_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  lint: "Selected source files; lint configuration and dependencies may also be read.",
+  types: "Type diagnostics for affected files and their dependents.",
+  formatting: "Selected source files and formatting configuration.",
+  secrets: "Selected changed content and relevant baseline content.",
+  cyclomaticComplexity: "Selected source files for complexity analysis.",
+  readabilityComplexity: "Selected source files for complexity analysis.",
+  structuralSecurity: "Selected source files for structural analysis.",
+  duplication: "Workspace source files are compared for duplication.",
+  dependencyArchitecture: "Workspace source and dependency graph inputs.",
+  deadCode: "Workspace project graph and dependency inputs.",
+  vulnerabilities: "Dependency manifests and supported lockfiles.",
+  reactCorrectness: "Selected source files for React analysis.",
+  reactAccessibility: "Selected source files for React analysis.",
+};
+
+/** Range paths describe the comparison, not an inventory of analyzer inputs. */
+export function rangeCoverageSummaries(report: ScanReport): readonly string[] {
+  if (report.mode !== "base") return [];
+  if (report.changedPaths === undefined)
+    return broadScopeSummaries(report.checks);
+  const paths = report.changedPaths.map(displayRepositoryPath);
+  const remaining = Math.max(
+    0,
+    (report.changedFileCount ?? paths.length) - paths.length,
+  );
+  const lines =
+    paths.length === 0
+      ? []
+      : [
+          `Changed range paths: ${paths.join(", ")}${remaining ? `, +${remaining} more` : ""}`,
+        ];
+  if (report.checks.length === 0) return lines;
+  lines.push("Check scope:");
+  let hasCached = false;
+  for (const check of report.checks) {
+    const name = `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}`;
+    if (check.status !== "completed") {
+      lines.push(`${name}: ${check.status}; coverage is not complete.`);
+      continue;
+    }
+    const evidence = check.coverageEvidence;
+    const description =
+      check.scopeReason === undefined
+        ? (RANGE_SCOPE_DESCRIPTIONS[check.checkId] ??
+          "Check-specific inputs; exact analyzed files are not recorded.")
+        : SCOPE_REASONS[check.scopeReason];
+    const reused = evidence?.kind === "cached" ? " Cached." : "";
+    if (evidence?.kind === "cached") hasCached = true;
+    lines.push(`${name}: ${description}${reused}`);
+    if (
+      evidence !== undefined &&
+      evidence.kind !== "cached" &&
+      evidence.total > 0
+    ) {
+      const label =
+        evidence.kind === "trigger"
+          ? "Changed paths requiring broader analysis"
+          : "Selected paths (baseline and target)";
+      const listed = evidence.paths.map(displayRepositoryPath).join(", ");
+      const more = evidence.total - evidence.paths.length;
+      lines.push(
+        `  ${label}: ${listed}${more > 0 ? `${listed ? ", " : ""}+${more} more` : ""}`,
+      );
+    }
+  }
+  if (hasCached)
+    lines.push(
+      "Run again with --no-cache to list selected paths for cached checks, where available.",
+    );
+  return lines;
 }

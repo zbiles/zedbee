@@ -61,7 +61,7 @@ class StateLimitError extends Error {
   readonly code = "STATE_LIMIT";
 }
 
-function isTrackedReportName(fileName: unknown): fileName is string {
+export function isTrackedReportName(fileName: unknown): fileName is string {
   return (
     typeof fileName === "string" &&
     basename(fileName) === fileName &&
@@ -193,6 +193,27 @@ async function migrateLegacyState(
   return { schemaVersion: 2, reports };
 }
 
+async function isOrdinaryTimingFile(directory: string): Promise<boolean> {
+  try {
+    const value = JSON.parse(
+      await readBoundedRegularFile(join(directory, ".scan-timing.json"), 1024),
+    );
+    return (
+      value !== null &&
+      value.schemaVersion === 1 &&
+      /^[a-f0-9]{64}$/u.test(value.scope) &&
+      Number.isSafeInteger(value.createdAtMs) &&
+      value.createdAtMs >= 0 &&
+      typeof value.durationMs === "number" &&
+      Number.isFinite(value.durationMs) &&
+      value.durationMs >= 0 &&
+      value.durationMs <= 86_400_000
+    );
+  } catch {
+    return false;
+  }
+}
+
 async function recoveredState(
   repositoryDirectory: string,
   error: unknown,
@@ -203,8 +224,12 @@ async function recoveredState(
     const entries = await readdir(repositoryDirectory).catch(() => undefined);
     if (
       entries !== undefined &&
-      entries.length === 1 &&
-      entries[0] === LOCK_FILE_NAME
+      entries.includes(LOCK_FILE_NAME) &&
+      entries.every(
+        (entry) => entry === LOCK_FILE_NAME || entry === ".scan-timing.json",
+      ) &&
+      (!entries.includes(".scan-timing.json") ||
+        (await isOrdinaryTimingFile(repositoryDirectory)))
     ) {
       if (diagnostics) diagnostics.state = "new";
       return { schemaVersion: 2, reports: [] };
@@ -277,6 +302,7 @@ export async function rollbackReport(
       return;
     }
   } catch (error) {
+    if (errorCode(error) === "ENOENT") return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -288,6 +314,7 @@ export async function rollbackReport(
   try {
     await unlink(reportPath);
   } catch (error) {
+    if (errorCode(error) === "ENOENT") return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -438,6 +465,10 @@ async function removeExpiredReport(
     if (diagnostics) diagnostics.removedExpired++;
     return "removed";
   } catch (error) {
+    if (errorCode(error) === "ENOENT") {
+      if (diagnostics) diagnostics.alreadyMissing++;
+      return "dropped";
+    }
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",

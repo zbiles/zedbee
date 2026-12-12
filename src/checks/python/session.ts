@@ -1,3 +1,4 @@
+import { coverageEvidence } from "../coverage-evidence.js";
 import { createHash } from "node:crypto";
 import type { CheckResult, Finding, Observation } from "../../core/types.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
@@ -278,6 +279,29 @@ export function createPythonAnalysis(
     }
     return {
       checkId: id,
+      ...(context.baseComparison !== true
+        ? {}
+        : {
+            coverageEvidence: coverageEvidence("selected", [
+              ...(id === "formatting"
+                ? []
+                : baseline.result.files
+                    .filter(
+                      (file) =>
+                        context.policyForFile(id, file.path, "baseline")
+                          .severity !== "off",
+                    )
+                    .map((file) => file.path)),
+              ...target.result.files
+                .filter(
+                  (file) =>
+                    context.policyForFile(id, file.path, "target").severity !==
+                      "off" &&
+                    (id !== "formatting" || file.formattedText !== undefined),
+                )
+                .map((file) => file.path),
+            ]),
+          }),
       target: context.target.id,
       status: "completed",
       durationMs: 0,

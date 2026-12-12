@@ -1,3 +1,4 @@
+import { displayRepositoryPath } from "../core/display-text.js";
 import { Box, Text } from "ink";
 import {
   configurationOverrideLine,
@@ -88,6 +89,12 @@ function CheckEntry({
         Targets: {targets} · Timing: {check.timing} · Cost:{" "}
         {check.executionClass}
       </Text>
+      {check.unownedPaths?.length ? (
+        <Text>
+          Skipped without project owner:{" "}
+          {check.unownedPaths.map(displayRepositoryPath).join(", ")}
+        </Text>
+      ) : null}
       {check.uncoveredPaths?.length ? (
         <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
           Uncovered paths: {check.uncoveredPaths.join(", ")}

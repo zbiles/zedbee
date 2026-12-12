@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
-import { realpath } from "node:fs/promises";
+import { chmod, realpath, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { managedAutomaticFixFor } from "../../src/attribution/fingerprint.js";
 import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
@@ -13,6 +13,7 @@ import {
   resolveHookCommand,
   resolveInstalledCliCommand,
 } from "../../src/hooks/command.js";
+import { emptyStagedGuidance } from "../../src/reporting/source-identity.js";
 import { fixCommandText } from "../../src/reporting/fix-command.js";
 import { executeScanCommand } from "../../src/commands/scan.js";
 import { createElement } from "react";
@@ -166,6 +167,71 @@ describe("installed CLI fix guidance", () => {
       expect(hooked.cwd).toBe(await realpath(repository.root));
     },
   );
+
+  it.each(["web", "web app's"])(
+    "runs rewrite guidance for %s from the repository root",
+    async (project) => {
+      const repository = await createGitRepository();
+      const path = `./${project}/node_modules/zedbee/dist/cli.cjs`;
+      await repository.write(
+        `${project}/node_modules/zedbee/dist/cli.cjs`,
+        "require('node:fs').writeFileSync('invocation.json', JSON.stringify(process.argv.slice(2)));",
+      );
+      const report = createReport({
+        changedFileCount: 0,
+        checks: [],
+        installedCliCommand: ["node", path],
+      });
+      const guidance = emptyStagedGuidance(report);
+      expect(guidance.join(" ")).toContain("repository root");
+      const command = guidance.find((line) => line.startsWith("node "))!;
+      expect(
+        (
+          await execa("sh", ["-c", command], {
+            cwd: repository.root,
+            reject: false,
+          })
+        ).exitCode,
+      ).toBe(0);
+      expect(JSON.parse(await repository.read("invocation.json"))).toEqual([
+        "scan",
+        "--base",
+        "HEAD~1",
+      ]);
+    },
+  );
+
+  it("runs the fallback with only a local install", async () => {
+    const repository = await createGitRepository();
+    await repository.write("package.json", '{"name":"fixture","private":true}');
+    await repository.write(
+      "node_modules/zedbee/package.json",
+      '{"name":"zedbee","bin":{"zedbee":"cli.cjs"}}',
+    );
+    await repository.write(
+      "node_modules/zedbee/cli.cjs",
+      "#!/usr/bin/env node\nrequire('node:fs').writeFileSync('invocation.json', JSON.stringify(process.argv.slice(2)));",
+    );
+    await repository.write("node_modules/.bin/placeholder", "");
+    await chmod(join(repository.root, "node_modules/zedbee/cli.cjs"), 0o755);
+    await symlink(
+      "../zedbee/cli.cjs",
+      join(repository.root, "node_modules/.bin/zedbee"),
+    );
+    const command = emptyStagedGuidance(
+      createReport({ changedFileCount: 0, checks: [] }),
+    ).find((line) => line.startsWith("npx "))!;
+    const result = await execa("sh", ["-c", command], {
+      cwd: repository.root,
+      reject: false,
+    });
+    expect(result.exitCode, result.stderr).toBe(0);
+    expect(JSON.parse(await repository.read("invocation.json"))).toEqual([
+      "scan",
+      "--base",
+      "HEAD~1",
+    ]);
+  });
 
   it("binds commands before rendering and preparing the complete report", async () => {
     const repository = await createGitRepository();

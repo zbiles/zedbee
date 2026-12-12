@@ -17,6 +17,10 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
+import {
+  acquireLock,
+  releaseLock,
+} from "../../src/reporting/temporary-report-lock.js";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
@@ -24,12 +28,14 @@ import {
   createTemporaryReportStore,
   syncTemporaryReportDirectory,
 } from "../../src/reporting/temporary-reports.js";
+import { rollbackReport } from "../../src/reporting/temporary-report-lifecycle.js";
 
 const uuidControl = vi.hoisted(() => ({ values: [] as string[] }));
 const filesystemControl = vi.hoisted(() => ({
   lstatFailures: new Map<string, string>(),
   openFailures: new Map<string, string>(),
   unlinkFailures: new Map<string, string>(),
+  disappearBeforeUnlink: new Set<string>(),
   syncFailuresAfterUnlink: new Set<string>(),
   rejectNumericDirectoryOpen: false,
 }));
@@ -68,6 +74,9 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       return original.open(...args);
     },
     async unlink(path: Parameters<typeof original.unlink>[0]) {
+      if (filesystemControl.disappearBeforeUnlink.delete(String(path))) {
+        await original.unlink(path);
+      }
       const code = filesystemControl.unlinkFailures.get(String(path));
       if (code)
         throw Object.assign(new Error("Injected unlink failure"), { code });
@@ -103,6 +112,7 @@ afterEach(() => {
   filesystemControl.lstatFailures.clear();
   filesystemControl.openFailures.clear();
   filesystemControl.unlinkFailures.clear();
+  filesystemControl.disappearBeforeUnlink.clear();
   filesystemControl.syncFailuresAfterUnlink.clear();
   filesystemControl.rejectNumericDirectoryOpen = false;
 });
@@ -165,6 +175,138 @@ async function repositoryDirectory(
 }
 
 describe("temporary report store", () => {
+  it("treats a timing file before the first maintenance as normal", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => 1000,
+    });
+    await store.writeTiming({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      scope: "a".repeat(64),
+      durationMs: 20,
+    });
+    const result = await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    expect(result.warnings).toEqual([]);
+  });
+
+  it("reclaims another checkout's report only after its originating retention", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "other-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const long = await store.maintain({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      json: "long",
+    });
+    const short = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "short",
+    });
+    clock = 1200;
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    await expect(readFile(short.reportPath!, "utf8")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await expect(readFile(long.reportPath!, "utf8")).resolves.toBe("long");
+  });
+
+  it("warns when the first timing file is a symlink", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => 1000,
+    });
+    await store.writeTiming({
+      repositoryRoot,
+      maxAgeMs: 10000,
+      scope: "a".repeat(64),
+      durationMs: 20,
+    });
+    const directory = await repositoryDirectory(repositoryRoot, temporaryRoot);
+    await unlink(join(directory, ".scan-timing.json"));
+    await symlink(
+      join(directory, "outside"),
+      join(directory, ".scan-timing.json"),
+    );
+    const result = await store.maintain({ repositoryRoot, maxAgeMs: 10000 });
+    expect(
+      result.warnings.some(
+        (item) => item.code === "TEMP_REPORT_CLEANUP_FAILED",
+      ),
+    ).toBe(true);
+  });
+
+  it("preserves a report with unknown originating policy during other checkout maintenance", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "other-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const legacy = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "legacy",
+    });
+    const scheduler = join(
+      dirname(dirname(legacy.reportPath!)),
+      ".report-scheduler-v1",
+    );
+    for (const entry of await readdir(scheduler))
+      if (entry.startsWith("slot-")) await unlink(join(scheduler, entry));
+    clock = 1200;
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+    await expect(readFile(legacy.reportPath!, "utf8")).resolves.toBe("legacy");
+  });
+
+  it("retries a busy foreign checkout without touching an untracked file", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const other = join(dirname(repositoryRoot), "busy-repository");
+    await mkdir(other);
+    let clock = 1000;
+    const store = createTemporaryReportStore({
+      temporaryRoot,
+      now: () => clock,
+    });
+    const report = await store.maintain({
+      repositoryRoot: other,
+      maxAgeMs: 100,
+      json: "tracked",
+    });
+    const unknown = join(dirname(report.reportPath!), "unknown.json");
+    await writeFile(unknown, "leave alone");
+    const warnings: Parameters<typeof acquireLock>[1] = [];
+    const lock = await acquireLock(dirname(report.reportPath!), warnings);
+    clock = 1200;
+    try {
+      for (let i = 0; i < 64; i++)
+        await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+      await expect(readFile(report.reportPath!, "utf8")).resolves.toBe(
+        "tracked",
+      );
+    } finally {
+      await releaseLock(lock, warnings);
+    }
+    for (let i = 0; i < 64; i++)
+      await store.maintain({ repositoryRoot, maxAgeMs: 100 });
+    await expect(readFile(report.reportPath!, "utf8")).rejects.toMatchObject({
+      code: "ENOENT",
+    });
+    await expect(readFile(unknown, "utf8")).resolves.toBe("leave alone");
+  });
+
   it("maintains reports when Windows cannot open directory handles", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
     filesystemControl.rejectNumericDirectoryOpen = true;
@@ -1203,6 +1345,62 @@ describe("temporary report store", () => {
       code: "ENOENT",
     });
   });
+});
+
+it("accepts a validated rollback report disappearing before removal", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  const store = createTemporaryReportStore({ temporaryRoot });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  filesystemControl.disappearBeforeUnlink.add(created.reportPath!);
+  const warnings: Parameters<typeof rollbackReport>[1] = [];
+  await rollbackReport(created.reportPath!, warnings);
+  expect(warnings).toEqual([]);
+  await expect(lstat(created.reportPath!)).rejects.toMatchObject({
+    code: "ENOENT",
+  });
+});
+
+it("accepts a rollback report already absent before validation", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  const store = createTemporaryReportStore({ temporaryRoot });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  await unlink(created.reportPath!);
+  const warnings: Parameters<typeof rollbackReport>[1] = [];
+  await rollbackReport(created.reportPath!, warnings);
+  expect(warnings).toEqual([]);
+});
+
+it("drops an expired report that disappears after validation without a warning", async () => {
+  const { repositoryRoot, temporaryRoot } = await fixture();
+  let now = Date.UTC(2026, 10, 15, 12);
+  const store = createTemporaryReportStore({ temporaryRoot, now: () => now });
+  const created = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    json: "{}",
+  });
+  filesystemControl.disappearBeforeUnlink.add(created.reportPath!);
+  now += 1000;
+  const result = await store.maintain({
+    repositoryRoot,
+    maxAgeMs: 1000,
+    diagnostics: true,
+  });
+  expect(result.warnings).toEqual([]);
+  expect(result.diagnostics).toMatchObject({
+    removedExpired: 0,
+    alreadyMissing: 1,
+    state: "loaded",
+  });
+  expect((await storedState(created.reportPath!)).value.reports).toEqual([]);
 });
 
 it("reports observed expiry separately from missing files under a later shorter policy", async () => {

@@ -1,3 +1,4 @@
+import { coverageEvidence } from "../coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { inspectManagedCheck } from "../applicability.js";
@@ -100,6 +101,7 @@ async function collectSide(
   selectedPaths: ReadonlySet<string>,
   policyForFile: FilePolicyResolver,
   failures: FailureCollection,
+  evidence?: string[],
 ): Promise<readonly Observation[]> {
   const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
   if (canonicalRoot !== inspection.snapshotRoot)
@@ -111,6 +113,7 @@ async function collectSide(
     selectedPaths,
     policyForFile,
   );
+  if (evidence !== undefined) for (const file of files) evidence.push(file);
   const liveRegistry = await captureSnapshotRegistry(
     canonicalRoot,
     hasAnalysisSourceCapture()
@@ -148,6 +151,8 @@ export const structuralSecurityAdapter: ObservationCheckAdapter = {
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
       const failures: FailureCollection = { files: [], omitted: 0 };
+      const evidence =
+        context.baseComparison === true ? ([] as string[]) : undefined;
       const baselineObservations = await collectSide(
         context.snapshots.baselineDir,
         context.baselineInspection,
@@ -157,6 +162,7 @@ export const structuralSecurityAdapter: ObservationCheckAdapter = {
         selectedChangedPaths(context, "structuralSecurity", "baseline"),
         context.policyForFile,
         failures,
+        evidence,
       );
       const targetObservations = await collectSide(
         context.snapshots.targetDir,
@@ -167,6 +173,7 @@ export const structuralSecurityAdapter: ObservationCheckAdapter = {
         selectedChangedPaths(context, "structuralSecurity", "target"),
         context.policyForFile,
         failures,
+        evidence,
       );
       if (context.signal.aborted)
         throw new Error("Structural security analysis failed.");
@@ -189,6 +196,9 @@ export const structuralSecurityAdapter: ObservationCheckAdapter = {
       }
       return {
         checkId: "structuralSecurity",
+        ...(evidence === undefined
+          ? {}
+          : { coverageEvidence: coverageEvidence("selected", evidence) }),
         target: context.target,
         baselineObservations,
         targetObservations,

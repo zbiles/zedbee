@@ -44,6 +44,7 @@ async function runAdapter(
   repository: Awaited<ReturnType<typeof createGitRepository>>,
   when: "relevant" | "always" = "relevant",
   resolvedConfig = config(when),
+  baseComparison = false,
 ) {
   const git = new GitClient(repository.root);
   const stagedChanges = await readStagedChangeSet(git);
@@ -51,6 +52,7 @@ async function runAdapter(
   onTestFinished(snapshots.cleanup);
   return prettierAdapter.runLegacy({
     repositoryRoot: repository.root,
+    baseComparison,
     changeSet: stagedChanges,
     config: resolvedConfig,
     snapshots,
@@ -359,6 +361,13 @@ describe("prettierAdapter.run", () => {
     await repository.git(["add", "--", "value.ts"]);
 
     const result = await runAdapter(repository);
+    const base = await runAdapter(repository, "relevant", config(), true);
+    expect(base.coverageEvidence).toEqual({
+      kind: "selected",
+      paths: ["value.ts"],
+      total: 1,
+    });
+    expect(result.coverageEvidence).toBeUndefined();
 
     expect(result).toMatchObject({ status: "completed", findings: [] });
   });

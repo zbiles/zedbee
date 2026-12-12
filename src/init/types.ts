@@ -46,6 +46,7 @@ export interface ExecutableEvaluatedConfig {
 export type InitHookChoice =
   | "auto"
   | "tracked"
+  | "repository"
   | "husky"
   | "lefthook"
   | "simple-git-hooks"
@@ -53,7 +54,10 @@ export type InitHookChoice =
   | "raw"
   | "none";
 
-export type ResolvedHookChoice = Exclude<InitHookChoice, "auto" | "tracked">;
+export type ResolvedHookChoice = Exclude<
+  InitHookChoice,
+  "auto" | "tracked" | "repository"
+>;
 export type InitOsvUnavailable = "block" | "warn";
 
 export const OSV_NETWORK_DISCLOSURE =
@@ -67,9 +71,17 @@ export const INIT_JSONC_EDIT_OPTIONS: ModificationOptions = {
 export interface InitHookActivation {
   readonly status: "active" | "pending" | "not-requested";
   readonly message: string;
+  readonly interactiveMessage?: string;
   readonly remediation?: string;
   readonly runtimeTracking?: "ordinary" | "partial" | "tracked";
+  readonly worktreeSupport?: boolean;
+  readonly notices?: readonly string[];
   readonly staging?: string;
+  readonly stagingDetails?: Readonly<{
+    intro: string;
+    commands: readonly string[];
+    prepareScript: boolean;
+  }>;
 }
 
 export interface InitNetworkCheck {

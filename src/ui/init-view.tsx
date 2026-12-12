@@ -73,6 +73,8 @@ function SetupSummary({
   baseProfile,
   focused,
   hookFocus,
+  lastHookSelection,
+  lastRepositorySelection,
   activeTargetRef,
   color,
 }: {
@@ -81,10 +83,26 @@ function SetupSummary({
   readonly baseProfile: ProfileId;
   readonly focused: boolean;
   readonly hookFocus: number;
+  readonly lastHookSelection: InitHookChoice;
+  readonly lastRepositorySelection: InitHookChoice;
   readonly activeTargetRef: RefObject<DOMElement | null>;
   readonly color: boolean;
 }) {
   const installsHook = proposal.hook !== "none";
+  const canChooseRepository =
+    proposal.hookChoices?.includes("tracked") === true &&
+    (proposal.hookChoices.includes("raw") ||
+      proposal.hookChoices.includes("husky"));
+  const canChooseWorktree =
+    proposal.hookChoices?.includes("repository") === true;
+  const displayedSelection = installsHook
+    ? proposal.hookSelection
+    : lastHookSelection;
+  const repositorySelected =
+    displayedSelection === "tracked" || displayedSelection === "repository";
+  const displayedWorktree = repositorySelected
+    ? displayedSelection
+    : lastRepositorySelection;
   const explanation =
     profile === "custom"
       ? "Custom checks based on the " + baseProfile + " profile."
@@ -123,95 +141,172 @@ function SetupSummary({
         </Text>
       </Box>
       <Text> </Text>
-      <Box ref={hookFocus === 1 ? activeTargetRef : undefined}>
-        {proposal.hookChoices === undefined ? null : (
-          <Text>{hookFocus === 1 ? "➜ " : "  "}</Text>
-        )}
-        <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
-          Install pre-commit and pre-merge-commit hooks:{" "}
-        </Text>
-        <Text
-          bold
-          {...colorProp(
-            color,
-            installsHook ? ZEDBEE_THEME.pass : ZEDBEE_THEME.muted,
+      <Box
+        flexDirection="column"
+        ref={hookFocus === 1 ? activeTargetRef : undefined}
+      >
+        <Box>
+          {proposal.hookChoices === undefined ? null : (
+            <Box width={2} flexShrink={0}>
+              <Text>{hookFocus === 1 ? "➜" : " "}</Text>
+            </Box>
           )}
-        >
-          {proposal.hookChoices === undefined
-            ? installsHook
-              ? "Yes"
-              : "No"
-            : `${installsHook ? "[✽]" : "[ ]"} Yes  ${installsHook ? "[ ]" : "[✽]"} No`}
-        </Text>
-      </Box>
-      {installsHook &&
-      proposal.hookChoices?.includes("tracked") &&
-      (proposal.hookChoices.includes("raw") ||
-        proposal.hookChoices.includes("husky")) ? (
-        <Box
-          flexDirection="column"
-          ref={hookFocus === 2 ? activeTargetRef : undefined}
-        >
-          <Text>
-            {hookFocus === 2 ? "➜ " : "  "}[
-            {proposal.hookSelection === "tracked" ? "✽" : " "}] Tracked — shared
-            with teammates
-          </Text>
-          <Text>
-            {"  "}[
-            {proposal.hookSelection === "raw" ||
-            proposal.hookSelection === "husky"
-              ? "✽"
-              : " "}
-            ]{" "}
-            {proposal.hookChoices.includes("husky")
-              ? "Husky — preserve existing runtime policy"
-              : "Local — this checkout only"}
+          <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            Install pre-commit and pre-merge-commit hooks?
           </Text>
         </Box>
+        <Box paddingLeft={proposal.hookChoices === undefined ? 0 : 2}>
+          <Text {...colorProp(color, ZEDBEE_THEME.primary)}>
+            {proposal.hookChoices === undefined
+              ? installsHook
+                ? "Yes"
+                : "No"
+              : `${installsHook ? "[✽]" : "[ ]"} Yes  ${installsHook ? "[ ]" : "[✽]"} No`}
+          </Text>
+        </Box>
+      </Box>
+      {canChooseRepository ? (
+        <>
+          <Box
+            flexDirection="column"
+            ref={installsHook && hookFocus === 2 ? activeTargetRef : undefined}
+            marginTop={1}
+          >
+            <Text
+              {...colorProp(
+                color,
+                installsHook ? ZEDBEE_THEME.secondary : ZEDBEE_THEME.muted,
+              )}
+            >
+              {installsHook && hookFocus === 2 ? "➜ " : "  "}Keep these hooks in
+              version control?{" "}
+              {displayedSelection === "raw"
+                ? "(Uses Git's local hooks directory, normally .git/hooks/.)"
+                : "(Writes to .husky/, which Git may already track.)"}
+            </Text>
+            <Box paddingLeft={2}>
+              <Text
+                {...colorProp(
+                  color,
+                  installsHook ? ZEDBEE_THEME.primary : ZEDBEE_THEME.muted,
+                )}
+              >{`${repositorySelected ? "[✽]" : "[ ]"} Yes (Recommended)  ${repositorySelected ? "[ ]" : "[✽]"} No`}</Text>
+            </Box>
+          </Box>
+          <Box
+            flexDirection="column"
+            ref={
+              installsHook &&
+              repositorySelected &&
+              canChooseWorktree &&
+              hookFocus === 3
+                ? activeTargetRef
+                : undefined
+            }
+            marginTop={1}
+          >
+            <Text
+              {...colorProp(
+                color,
+                installsHook && repositorySelected
+                  ? ZEDBEE_THEME.secondary
+                  : ZEDBEE_THEME.muted,
+              )}
+            >
+              {installsHook &&
+              repositorySelected &&
+              canChooseWorktree &&
+              hookFocus === 3
+                ? "➜ "
+                : "  "}
+              Install support for worktrees?
+            </Text>
+            <Box paddingLeft={2}>
+              <Text
+                {...colorProp(
+                  color,
+                  installsHook && repositorySelected
+                    ? ZEDBEE_THEME.primary
+                    : ZEDBEE_THEME.muted,
+                )}
+              >
+                {canChooseWorktree
+                  ? `${displayedWorktree === "tracked" ? "[✽]" : "[ ]"} Yes (Recommended)  ${displayedWorktree === "tracked" ? "[ ]" : "[✽]"} No`
+                  : repositorySelected
+                    ? "Yes"
+                    : "—"}
+              </Text>
+            </Box>
+            {installsHook &&
+            displayedSelection === "repository" &&
+            proposal.hookActivation.runtimeTracking === "tracked" ? (
+              <Box paddingLeft={2}>
+                <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+                  Existing tracked hook setup is preserved.
+                </Text>
+              </Box>
+            ) : null}
+          </Box>
+        </>
       ) : installsHook && proposal.hookChoices !== undefined ? (
-        <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
-          {proposal.hookSelection === "tracked"
-            ? "Tracked — shared with teammates"
-            : proposal.hook === "raw"
-              ? "Local — this checkout only"
-              : "Reuse the existing tracked integration."}
-        </Text>
+        <Box paddingLeft={2}>
+          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            {displayedSelection === "tracked"
+              ? "Tracked hooks and worktree support selected."
+              : proposal.hook === "raw"
+                ? "Local — this checkout only"
+                : "Reuse the existing hook integration."}
+          </Text>
+        </Box>
       ) : installsHook ? (
         <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
           Method: {HOOK_METHODS[proposal.hook]}
         </Text>
       ) : null}
       {proposal.hookActivation.status === "active" &&
-      proposal.hookActivation.runtimeTracking !== undefined ? (
-        <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
-          {proposal.hookActivation.message}
-        </Text>
-      ) : null}
-      {proposal.hookActivation.status === "pending" ? (
-        <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
-          Additional activation required: {proposal.hookActivation.message}
-        </Text>
-      ) : null}
-      {proposal.hookActivation.remediation === undefined ? null : (
-        <Box paddingLeft={2} marginY={1}>
-          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
-            {proposal.hookActivation.status === "active"
-              ? "Files to stage"
-              : "Next step"}
-            : {proposal.hookActivation.remediation}
+      proposal.hookActivation.worktreeSupport === true ? (
+        (proposal.hookActivation.notices ?? []).map((notice) => (
+          <Box key={notice} paddingLeft={2}>
+            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
+              {notice}
+            </Text>
+          </Box>
+        ))
+      ) : proposal.hookActivation.status === "active" &&
+        (proposal.hookActivation.interactiveMessage ??
+          proposal.hookActivation.message) !== "" &&
+        (proposal.hookActivation.runtimeTracking !== undefined ||
+          proposal.hook === "husky") ? (
+        <Box paddingLeft={proposal.hookChoices === undefined ? 0 : 2}>
+          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.secondary)}>
+            {proposal.hookActivation.interactiveMessage ??
+              proposal.hookActivation.message}
           </Text>
         </Box>
-      )}
-      {proposal.hookActivation.staging === undefined ? null : (
+      ) : null}
+      {proposal.hookActivation.status === "pending" ? (
+        <Box paddingLeft={proposal.hookChoices === undefined ? 0 : 2}>
+          <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
+            Additional activation required:{" "}
+            {proposal.hookActivation.interactiveMessage ??
+              proposal.hookActivation.message}
+          </Text>
+        </Box>
+      ) : null}
+      {proposal.hookActivation.remediation === undefined ||
+      proposal.hookActivation.status === "active" ? null : (
         <Box paddingLeft={2} marginY={1}>
           <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.warning)}>
-            Files to stage: {proposal.hookActivation.staging}
+            Next step: {proposal.hookActivation.remediation}
           </Text>
         </Box>
       )}
       {proposal.limitations
-        .filter((message) => message.startsWith("Tracked setup is unavailable"))
+        .filter(
+          (message) =>
+            message.startsWith("Tracked setup is unavailable") ||
+            message.startsWith("Repository-only setup is unavailable"),
+        )
         .map((message) => (
           <Text
             key={message}
@@ -371,12 +466,18 @@ function setupReviewFocusIndex(vulnerabilityScanningAvailable: boolean) {
 
 export function hookFocusCount(proposal: InitProposal): number {
   if (proposal.hookChoices === undefined) return 0;
-  return proposal.hook !== "none" &&
-    proposal.hookChoices.includes("tracked") &&
-    (proposal.hookChoices.includes("raw") ||
-      proposal.hookChoices.includes("husky"))
-    ? 2
-    : 1;
+  if (
+    proposal.hook === "none" ||
+    !proposal.hookChoices.includes("tracked") ||
+    (!proposal.hookChoices.includes("raw") &&
+      !proposal.hookChoices.includes("husky"))
+  )
+    return 1;
+  return proposal.hookChoices.includes("repository") &&
+    (proposal.hookSelection === "tracked" ||
+      proposal.hookSelection === "repository")
+    ? 3
+    : 2;
 }
 
 export function formattingFocusIndex(proposal: InitProposal): number {
@@ -590,7 +691,7 @@ export function InitActionButton({
 function initFileDescription(file: InitFileChange): string {
   const action = file.before === null ? "Create" : "Update";
   if (file.relativePath.startsWith(".husky/_/"))
-    return `${action} Husky activation files. Review the staging command to share the dispatcher with linked worktrees.`;
+    return `${action} Husky's hook helpers.`;
   switch (file.relativePath) {
     case ".zedbeerc.jsonc":
       return `${action} Zedbee's repository configuration with the selected profile, checks, and reporting settings.`;
@@ -620,6 +721,8 @@ function initFileDescription(file: InitFileChange): string {
 
 export function SetupPanel({
   proposal,
+  lastHookSelection,
+  lastRepositorySelection,
   focus,
   profile,
   baseProfile,
@@ -636,6 +739,8 @@ export function SetupPanel({
   color,
 }: {
   readonly proposal: InitProposal;
+  readonly lastHookSelection: InitHookChoice;
+  readonly lastRepositorySelection: InitHookChoice;
   readonly focus: number;
   readonly profile: ProfileId | "custom";
   readonly baseProfile: ProfileId;
@@ -660,6 +765,8 @@ export function SetupPanel({
         baseProfile={baseProfile}
         focused={focus === 0}
         hookFocus={focus}
+        lastHookSelection={lastHookSelection}
+        lastRepositorySelection={lastRepositorySelection}
         activeTargetRef={activeTargetRef}
         color={color}
       />
@@ -906,6 +1013,32 @@ export function ReviewPanel({
           Stage the configuration and other setup files after applying; checks
           use staged configuration.
         </Text>
+        {proposal.hookActivation.stagingDetails === undefined ? null : (
+          <Box flexDirection="column" marginTop={1}>
+            <Text bold {...colorProp(color, ZEDBEE_THEME.warning)}>
+              Share worktree support
+            </Text>
+            <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
+              {proposal.hookActivation.stagingDetails.intro}
+            </Text>
+            {proposal.hookActivation.stagingDetails.commands.map((command) => (
+              <Text
+                key={command}
+                bold
+                wrap="wrap"
+                {...colorProp(color, ZEDBEE_THEME.warning)}
+              >
+                {command}
+              </Text>
+            ))}
+            {proposal.hookActivation.stagingDetails.prepareScript ? (
+              <Text wrap="wrap" {...colorProp(color, ZEDBEE_THEME.primary)}>
+                Commit the prepare script in package.json too. Teammates
+                activate hooks during normal dependency installation.
+              </Text>
+            ) : null}
+          </Box>
+        )}
         <Text> </Text>
       </Box>
       <BrandedCommandPanelRule width={width} color={color} />

@@ -26,7 +26,9 @@ export interface ScanReportContext {
   readonly source: ScanSourceIdentity;
   readonly changedFileCount: number | null;
   readonly changeSummary?: ChangeSummary;
+  readonly changedPaths?: readonly string[];
   readonly partlyStagedPaths?: readonly string[];
+  readonly pythonCoverageNotice?: { readonly fileCount: number };
   readonly startedAt: string;
   readonly durationMs: number;
   readonly configuredPathExclusions: readonly PathExclusion[];
@@ -57,7 +59,9 @@ export type ScanReportContextTail = Pick<
   ScanReport,
   | "changedFileCount"
   | "changeSummary"
+  | "changedPaths"
   | "partlyStagedPaths"
+  | "pythonCoverageNotice"
   | "startedAt"
   | "durationMs"
   | "configuredPathExclusions"
@@ -74,9 +78,15 @@ export function scanReportContextTail(
     ...(context.changeSummary === undefined
       ? {}
       : { changeSummary: context.changeSummary }),
+    ...(context.changedPaths === undefined
+      ? {}
+      : { changedPaths: context.changedPaths }),
     ...(context.partlyStagedPaths === undefined
       ? {}
       : { partlyStagedPaths: context.partlyStagedPaths }),
+    ...(context.pythonCoverageNotice === undefined
+      ? {}
+      : { pythonCoverageNotice: context.pythonCoverageNotice }),
     startedAt: context.startedAt,
     durationMs: context.durationMs,
     configuredPathExclusions: context.configuredPathExclusions,
