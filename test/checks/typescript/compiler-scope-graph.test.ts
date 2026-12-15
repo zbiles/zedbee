@@ -625,3 +625,123 @@ it.each([
     });
   },
 );
+
+it.each(["script.sh", "style.css", "icon.svg", "settings.ini"])(
+  "proves separate workspaces independent of modified %s",
+  async (name) => {
+    const f = await createInspectionFixture();
+    for (const root of ["web", "extension", "third"]) {
+      const manifest = { name: root };
+      await f.writeJson(`${root}/package.json`, manifest);
+      await f.writeJson(`${root}/package-lock.json`, {
+        name: root,
+        lockfileVersion: 3,
+        packages: { "": manifest },
+      });
+      await f.writeJson(`${root}/tsconfig.json`, {
+        compilerOptions: { types: [] },
+        include: ["src"],
+      });
+      await f.write(`${root}/src/main.ts`, "export const value = 1;");
+    }
+    const path = `web/${name}`;
+    await f.write(path, "before");
+    const inspection = await inspectRepository(f.root);
+    const context: InspectionContext = {
+      repositoryRoot: f.root,
+      baselineInspection: inspection,
+      targetInspection: inspection,
+      baseComparison: true,
+      config: resolveConfig({ schemaVersion: 1 }),
+      changeSet: {
+        isEmpty: false,
+        files: new Map([
+          [path, { path, status: "modified", addedRanges: [] }],
+          [
+            "web/src/main.ts",
+            { path: "web/src/main.ts", status: "modified", addedRanges: [] },
+          ],
+        ]),
+        containsAddedLine: () => false,
+      },
+    };
+    const workspace = inspection.workspaces.find(
+      (w) => w.relativeRoot === "extension",
+    )!;
+    expect(
+      (await proveCompilerWorkspaceIndependence(context, workspace))
+        .independent,
+    ).toBe(true);
+    const staged = {
+      ...context,
+      baseComparison: false,
+      changeSet: {
+        ...context.changeSet,
+        files: new Map([
+          [path, { path, status: "modified" as const, addedRanges: [] }],
+        ]),
+      },
+    };
+    expect(
+      (await proveCompilerWorkspaceIndependence(staged, workspace)).independent,
+    ).toBe(true);
+  },
+);
+
+it.each(["relative", "alias", "baseUrl", "json"])(
+  "retains a workspace importing changed assets through %s",
+  async (kind) => {
+    const f = await createInspectionFixture();
+    const specifiers: Record<string, string> = {
+      relative: "../../web/style.css",
+      alias: "@web/style.css",
+      baseUrl: "web/style.css",
+      json: "../../web/style.json",
+    };
+    for (const root of ["web", "extension"]) {
+      const manifest = { name: root };
+      await f.writeJson(`${root}/package.json`, manifest);
+      await f.writeJson(`${root}/package-lock.json`, {
+        name: root,
+        lockfileVersion: 3,
+        packages: { "": manifest },
+      });
+      await f.writeJson(`${root}/tsconfig.json`, {
+        compilerOptions: {
+          types: [],
+          moduleResolution: "Bundler",
+          module: "ESNext",
+          baseUrl: "..",
+          paths: { "@web/*": ["web/*"] },
+        },
+        include: ["src"],
+      });
+      await f.write(
+        `${root}/src/main.ts`,
+        root === "extension" ? `import "${specifiers[kind]}";` : "export {};",
+      );
+      await f.write(`${root}/src/assets.d.ts`, 'declare module "*.css";');
+    }
+    const path = kind === "json" ? "web/style.json" : "web/style.css";
+    await f.write(path, kind === "json" ? "{}" : "body {} ");
+    const inspection = await inspectRepository(f.root);
+    const context: InspectionContext = {
+      repositoryRoot: f.root,
+      baselineInspection: inspection,
+      targetInspection: inspection,
+      config: resolveConfig({ schemaVersion: 1 }),
+      changeSet: {
+        isEmpty: false,
+        files: new Map([[path, { path, status: "modified", addedRanges: [] }]]),
+        containsAddedLine: () => false,
+      },
+    };
+    const workspace = inspection.workspaces.find(
+      (w) => w.relativeRoot === "extension",
+    )!;
+    expect(
+      (await proveCompilerWorkspaceIndependence(context, workspace))
+        .independent,
+    ).toBe(false);
+  },
+);

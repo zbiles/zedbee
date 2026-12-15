@@ -207,7 +207,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "types",
-        ...(context.baseComparison !== true
+        ...(context.baseComparison !== true && scope.kind === "affected"
           ? {}
           : scope.kind === "affected"
             ? {

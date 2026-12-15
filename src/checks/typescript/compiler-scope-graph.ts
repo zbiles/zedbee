@@ -390,6 +390,7 @@ async function captureWorkspaceSignature(
   const allowed = new Set(
     side.sourceFiles.map((p) => resolve(inspection.snapshotRoot, p)),
   );
+  const { selectedTypeScriptPathMapping } = await import("./aliases.js");
   for (const project of inputs.projects) {
     const options: Typescript.CompilerOptions = {
       target: ts.ScriptTarget.ES2022,
@@ -530,6 +531,19 @@ async function captureWorkspaceSignature(
       mode: Typescript.ResolutionMode,
     ) => {
       charge();
+      // A wildcard declaration can make TypeScript resolve an asset import to
+      // a declaration instead of the asset itself. Keep direct changed assets
+      // active even when the compiler does not read their bytes.
+      if (specifier.startsWith(".")) {
+        const candidate = relative(
+          inspection.snapshotRoot,
+          resolve(dirname(from), specifier),
+        )
+          .split(sep)
+          .join("/");
+        if (changes.unclassifiedPaths.has(candidate))
+          throw Error("Import references a changed asset");
+      }
       const builtin = isBuiltin(specifier);
       if (
         specifier.includes("\\") ||
@@ -583,6 +597,44 @@ async function captureWorkspaceSignature(
       from: string,
       styleSideEffect = false,
     ) => {
+      let evaluatedMapping = false;
+      let mapping: ReturnType<typeof selectedTypeScriptPathMapping>;
+      const getMapping = () => {
+        if (!evaluatedMapping) {
+          evaluatedMapping = true;
+          if (options.paths) {
+            charge(Object.keys(options.paths).length);
+            mapping = selectedTypeScriptPathMapping(options.paths, specifier);
+            if (mapping) charge(mapping.targets.length);
+          }
+        }
+        return mapping;
+      };
+      if (changes.unclassifiedPaths.size > 0 && !specifier.startsWith(".")) {
+        const pathsBasePath = (
+          options as Typescript.CompilerOptions & { pathsBasePath?: string }
+        ).pathsBasePath;
+        const base =
+          options.baseUrl ??
+          pathsBasePath ??
+          resolve(inspection.snapshotRoot, dirname(project.configPath));
+        const mapping = getMapping();
+        const candidates =
+          mapping?.targets.map((target) =>
+            target.replace("*", mapping.capture ?? ""),
+          ) ?? [];
+        if (options.baseUrl) candidates.push(specifier);
+        if (
+          candidates.some((candidate) =>
+            changes.unclassifiedPaths.has(
+              relative(inspection.snapshotRoot, resolve(base, candidate))
+                .split(sep)
+                .join("/"),
+            ),
+          )
+        )
+          return undefined;
+      }
       const imports = await resolveSnapshotMetadata(() =>
         resolveOne(specifier, from, ts.ModuleKind.ESNext),
       );
@@ -607,16 +659,7 @@ async function captureWorkspaceSignature(
         requires === undefined &&
         (isBuiltin(specifier) || isPackageSpecifier(specifier))
       ) {
-        if (options.paths !== undefined) {
-          charge(Object.keys(options.paths).length);
-          const { selectedTypeScriptPathMapping } =
-            await import("./aliases.js");
-          if (
-            selectedTypeScriptPathMapping(options.paths, specifier) !==
-            undefined
-          )
-            return undefined;
-        }
+        if (getMapping() !== undefined) return undefined;
         return [];
       }
       return undefined;
@@ -836,7 +879,7 @@ async function sameRegularFileMode(
   return modes[0] === modes[1];
 }
 
-async function ordinaryCommittedDataEdits(
+async function ordinaryDataEdits(
   context: InspectionContext,
   paths: ReadonlySet<string>,
 ): Promise<boolean> {
@@ -846,7 +889,6 @@ async function ordinaryCommittedDataEdits(
   );
   for (const path of paths) {
     if (
-      !/\.json$/iu.test(path) ||
       context.changeSet.files.get(path)?.status !== "modified" ||
       renamedFrom.has(path)
     )
@@ -870,10 +912,6 @@ export async function proveCompilerWorkspaceIndependence(
   const changes = await classifyCompilerChanges(context);
   const separateInstall = changes.separateNpmRoots.has(workspace.relativeRoot);
   const changedPaths = [...changes.sourcePaths, ...changes.localNpmInputs];
-  const committedData =
-    context.baseComparison === true &&
-    !context.mergeComparison &&
-    changes.unclassifiedPaths.size > 0;
   // On each merge parent, only separately locked installations can omit
   // unchanged siblings. Unclassified paths still require a closed resolution
   // graph. A probe into a changed asset or its metadata leaves the check active.
@@ -883,12 +921,8 @@ export async function proveCompilerWorkspaceIndependence(
     (context.mergeComparison && !separateInstall) ||
     (changes.unclassifiedPaths.size > 0 &&
       !context.mergeComparison &&
-      (!committedData ||
-        !separateInstall ||
-        !(await ordinaryCommittedDataEdits(
-          context,
-          changes.unclassifiedPaths,
-        )))) ||
+      (!separateInstall ||
+        !(await ordinaryDataEdits(context, changes.unclassifiedPaths)))) ||
     changedPaths.length + changes.unclassifiedPaths.size === 0 ||
     (changes.localNpmInputs.size !== 0 && !separateInstall)
   )
@@ -902,7 +936,7 @@ export async function proveCompilerWorkspaceIndependence(
   )
     return { independent: false, reason: "changed-input" };
   if (
-    (context.mergeComparison || committedData) &&
+    context.mergeComparison &&
     !mayNeedInstallation(context.repositoryRoot, workspace)
   )
     return unknown;

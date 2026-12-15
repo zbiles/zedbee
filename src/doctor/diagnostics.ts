@@ -1,3 +1,6 @@
+import { trackedRuntimePolicy } from "../hooks/install.js";
+import { readHuskyHook } from "../hooks/husky-state.js";
+import { shellQuote } from "../hooks/installed-command.js";
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { formattingRequirements } from "../checks/prettier/formatting-requirements.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
@@ -161,10 +164,39 @@ async function hookStateDiagnostic(
   root: string,
   huskyOptedOut: boolean,
 ): Promise<Diagnostic> {
-  const { hookUpdate, huskyPreCommit } = await inspectHookMaintenance(
-    root,
-    huskyOptedOut,
+  const { hookUpdate, huskyPreCommit, installedCliCommand } =
+    await inspectHookMaintenance(root, huskyOptedOut);
+  const hooksPath = await new GitClient(root).run(
+    ["config", "--get", "core.hooksPath"],
+    { reject: false },
   );
+  const configuredPath = hooksPath.stdout.trim();
+  const relativeHusky =
+    !isAbsolute(configuredPath) &&
+    resolve(root, configuredPath) === resolve(root, ".husky/_");
+  const cliPath = installedCliCommand?.[1];
+  const cli = cliPath === undefined ? "zedbee" : `node ${shellQuote(cliPath)}`;
+  const trackedAdvice = `Run the repository's normal Husky setup here. Where supported, run ${cli} init --hook tracked, then review and commit the indicated files.`;
+  if (
+    !huskyOptedOut &&
+    relativeHusky &&
+    (hookUpdate === undefined ||
+      hookUpdate.code === "HUSKY_DISPATCHER_INACTIVE")
+  ) {
+    const state = await readHuskyHook(
+      root,
+      join(root, ".husky/_/pre-commit"),
+      "pre-commit",
+    );
+    if (state?.source !== undefined && state.verification === "inactive")
+      return {
+        id: "hook-state",
+        status: "warning",
+        message:
+          "The Husky dispatcher is missing or inactive; commits may skip hooks.",
+        remediation: trackedAdvice,
+      };
+  }
   if (hookUpdate !== undefined) {
     return {
       id: "hook-state",
@@ -175,6 +207,18 @@ async function hookStateDiagnostic(
   }
   if (huskyPreCommit !== undefined) {
     const owner = huskyPreCommit.shared ? "shared Husky" : "Husky";
+    if (huskyPreCommit.active && !huskyPreCommit.shared) {
+      if (relativeHusky) {
+        const policy = await trackedRuntimePolicy(root);
+        if (policy !== "tracked")
+          return {
+            id: "hook-state",
+            status: "warning",
+            message: `The Husky hook is active here, but its dispatcher runtime is ${policy === "partial" ? "only partially tracked" : "not tracked"}; fresh worktrees may accept commits without running Swarm.`,
+            remediation: trackedAdvice,
+          };
+      }
+    }
     return huskyPreCommit.active
       ? {
           id: "hook-state",

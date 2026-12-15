@@ -1,3 +1,4 @@
+import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { hasWorkspaceAliases } from "./workspace-comparison.js";
 import { realpath } from "node:fs/promises";
 import { recordPerformance } from "../diagnostics/scan-performance.js";
@@ -286,6 +287,20 @@ export function createDispatchObservationCollector(
             sanitizeCacheableObservationSet(cached),
           );
           retainDiagnosticDetails(safe);
+          if (
+            safe.scopeReason === "inputs" &&
+            runContext.baseComparison !== true
+          ) {
+            const evidence = await stagedBroadEvidence(runContext, adapter.id);
+            return {
+              ...safe,
+              coverageEvidence: evidence ?? {
+                kind: "cached",
+                paths: [],
+                total: 0,
+              },
+            };
+          }
           return runContext.baseComparison === true
             ? {
                 ...safe,

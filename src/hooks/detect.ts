@@ -10,7 +10,8 @@ import {
   resolve,
   sep,
 } from "node:path";
-import type { ScanHookName } from "./command.js";
+import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
+import { shellQuote } from "./installed-command.js";
 import { GitClient } from "../git/client.js";
 import { isRecord } from "../core/is-record.js";
 import { initFileChange } from "../init/recommend.js";
@@ -517,6 +518,7 @@ function ordinaryHuskyActivation(
   activation: InitHookActivation,
   policy: "untracked" | "partial" | "tracked",
   notices: readonly string[],
+  cli: string,
 ): InitHookActivation {
   const advice =
     policy === "tracked"
@@ -524,13 +526,18 @@ function ordinaryHuskyActivation(
       : (policy === "partial"
           ? " The Husky runtime is partially tracked; ordinary refresh preserves it."
           : "") +
-        " In a fresh checkout, Git can accept commits without running Swarm if Husky's ignored dispatcher is missing. Run the repository's normal Husky setup in each fresh checkout. Where supported, rerun zedbee init --hook tracked, review and commit the indicated stock runtime and hook files, then bring that commit into each worktree.";
+        ` In a fresh checkout, Git can accept commits without running Swarm if Husky's ignored dispatcher is missing. Run the repository's normal Husky setup in each fresh checkout. Where supported, run ${cli} init --hook tracked, review and commit the indicated stock runtime and hook files, then bring that commit into each worktree.`;
   return {
     ...activation,
     runtimeTracking: policy === "untracked" ? "ordinary" : policy,
     message: [`${activation.message}${advice}`, ...notices].join(" "),
     interactiveMessage: [
       ...(activation.status === "active" ? [] : [activation.message]),
+      ...(policy === "tracked"
+        ? []
+        : [
+            `Fresh worktrees need Husky setup. To track the runtime, run ${cli} init --hook tracked.`,
+          ]),
       ...notices,
     ].join(" "),
   };
@@ -639,6 +646,13 @@ async function huskyHookIntegration(
       : undefined;
   if (explicitTracked && runtime === undefined)
     throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+  const installation = await resolveInstalledCliCommand(repositoryRoot).catch(
+    () => undefined,
+  );
+  const cli =
+    installation?.[1] === undefined
+      ? "zedbee"
+      : `node ${shellQuote(installation[1])}`;
   const activation = await huskyActivation(repositoryRoot);
   const stageRuntime =
     runtime !== undefined && (await trackedRuntimeNeedsStaging(repositoryRoot));
@@ -652,7 +666,7 @@ async function huskyHookIntegration(
     hook: "husky",
     activation:
       runtime === undefined
-        ? ordinaryHuskyActivation(activation, policy, notices)
+        ? ordinaryHuskyActivation(activation, policy, notices, cli)
         : trackedHuskyActivation(
             activation,
             explicitTracked || existingPath === ".husky/_",

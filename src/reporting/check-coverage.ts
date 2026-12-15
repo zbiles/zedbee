@@ -196,13 +196,29 @@ export function scanResultCountLine(
 export function broadScopeSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
-  return checks.flatMap((check) =>
-    check.scopeReason === undefined
-      ? []
-      : [
-          `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
-        ],
-  );
+  return checks.flatMap((check) => {
+    if (check.scopeReason === undefined) return [];
+    const lines = [
+      `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
+    ];
+    const evidence = check.coverageEvidence;
+    if (
+      check.scopeReason === "inputs" &&
+      evidence?.kind === "trigger" &&
+      evidence.total > 0
+    ) {
+      const paths = evidence.paths.map(displayRepositoryPath).join(", ");
+      const more = evidence.total - evidence.paths.length;
+      lines.push(
+        `  Changed paths requiring broader analysis: ${paths}${more > 0 ? `${paths ? ", " : ""}+${more} more` : ""}`,
+      );
+    } else if (check.scopeReason === "inputs" && evidence?.kind === "cached") {
+      lines.push(
+        "  Cached; run again with --no-cache to list broadening paths, where available.",
+      );
+    }
+    return lines;
+  });
 }
 
 const RANGE_SCOPE_DESCRIPTIONS: Readonly<Record<string, string>> = {

@@ -437,7 +437,7 @@ install. Setup itself does not download dependencies or run project scripts.
 
 ### Fresh worktrees with Husky
 
-If a fresh checkout lacks Husky's ignored dispatcher, Git can accept commits without running Swarm. Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
+If a fresh checkout lacks Husky's ignored dispatcher, Git can accept commits without running Swarm. Doctor warns when the active relative dispatcher is untracked or partially tracked, because another worktree may lack it. Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
 
 Git resolves a relative `core.hooksPath=.husky/_` within each worktree. With
 the stock Husky 9.1.7 setup, run `zedbee init --hook tracked` after activating Husky.

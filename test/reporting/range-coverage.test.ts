@@ -54,6 +54,9 @@ describe("committed range coverage", () => {
     expect(lines).toContain(
       'Changed paths requiring broader analysis: "tsconfig.json"',
     );
+    expect(
+      lines.match(/Changed paths requiring broader analysis/g),
+    ).toHaveLength(1);
     expect(lines).toContain("skipped; coverage is not complete");
   });
   it("labels cached results and preserves old broad-scope records", () => {
@@ -94,5 +97,47 @@ describe("committed range coverage", () => {
     expect(evidence.total).toBe(12);
     expect(evidence.paths).toHaveLength(10);
     expect(evidence.paths).not.toContain("src/unsafe\n.ts");
+  });
+});
+
+describe("staged broad scope explanations", () => {
+  it("shows bounded escaped trigger paths for completed and incomplete checks", async () => {
+    const { broadScopeSummaries } =
+      await import("../../src/reporting/check-coverage.js");
+    const lines = broadScopeSummaries([
+      {
+        checkId: "lint",
+        status: "incomplete",
+        durationMs: 0,
+        findings: [],
+        scopeReason: "inputs",
+        coverageEvidence: coverageEvidence("trigger", [
+          "tsconfig.json",
+          "src/a\n.ts",
+        ]),
+      },
+      {
+        checkId: "types",
+        status: "completed",
+        durationMs: 1,
+        findings: [],
+        scopeReason: "inputs",
+        coverageEvidence: { kind: "cached", paths: [], total: 0 },
+      },
+      {
+        checkId: "lint",
+        status: "completed",
+        durationMs: 1,
+        findings: [],
+        scopeReason: "policy",
+        coverageEvidence: coverageEvidence("trigger", ["ignored.json"]),
+      },
+    ]).join("\n");
+    expect(lines).toContain(
+      'Changed paths requiring broader analysis: "tsconfig.json", +1 more',
+    );
+    expect(lines).toContain("--no-cache");
+    expect(lines).not.toContain("ignored.json");
+    expect(lines).not.toContain("src/a\n.ts");
   });
 });

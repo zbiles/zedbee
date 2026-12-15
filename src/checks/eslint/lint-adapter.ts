@@ -628,7 +628,7 @@ export function createLintAdapter(
           context.config.reporting.diagnosticMessages,
         ),
         checkId: "lint",
-        ...(context.baseComparison !== true
+        ...(context.baseComparison !== true && narrow
           ? {}
           : narrow
             ? {
