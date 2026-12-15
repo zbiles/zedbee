@@ -1,0 +1,37 @@
+import type { CheckRunContext } from "./adapter.js";
+import { classifyCompilerChanges } from "./compiler-change-inputs.js";
+import {
+  coverageEvidence,
+  type CoverageEvidence,
+} from "./coverage-evidence.js";
+
+/** Reuse compiler classification only when staged managed checks can be broad due to inputs. */
+export async function stagedBroadEvidence(
+  context: CheckRunContext,
+  checkId: string,
+): Promise<CoverageEvidence | undefined> {
+  if (
+    context.baseComparison ||
+    context.mergeComparison ||
+    context.policy.when === "always" ||
+    (checkId !== "types" && checkId !== "lint") ||
+    (checkId === "lint" &&
+      "engine" in context.policy &&
+      context.policy.engine === "project")
+  )
+    return undefined;
+  try {
+    const classification = await classifyCompilerChanges(context);
+    if (
+      classification.complete &&
+      classification.broadPaths.size > 0 &&
+      (classification.requiresBroadComparison ||
+        classification.localNpmInputs.size > 0 ||
+        classification.unclassifiedPaths.size > 0)
+    )
+      return coverageEvidence("trigger", classification.broadPaths);
+  } catch {
+    // Display evidence must not affect the check result.
+  }
+  return undefined;
+}

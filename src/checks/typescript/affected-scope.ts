@@ -41,8 +41,15 @@ export async function selectAffectedScope(
   if (context.mergeComparison) return { kind: "broad", reason: "merge" };
   const classification = await classifyCompilerChanges(context);
   if (
-    context.changeSet.isEmpty ||
     !classification.complete ||
+    context.changeSet.isEmpty ||
+    (classification.sourcePaths.size === 0 &&
+      !classification.requiresBroadComparison &&
+      classification.localNpmInputs.size === 0 &&
+      classification.unclassifiedPaths.size === 0)
+  )
+    return { kind: "broad", reason: "unavailable" };
+  if (
     classification.sourcePaths.size === 0 ||
     classification.requiresBroadComparison ||
     classification.localNpmInputs.size > 0 ||

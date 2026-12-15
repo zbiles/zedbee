@@ -30,6 +30,7 @@ import {
 import type { EslintAnalysis, Observation } from "../../../core/types.js";
 import { renamedPaths } from "../../../attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
+import { coverageEvidence } from "../../coverage-evidence.js";
 import { selectedChangedPaths } from "../../changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
 import {
@@ -318,6 +319,10 @@ export async function collectProjectEslint(
         : undefined;
     const baselineObservations = observationsOf(baseline, full);
     const baselineFiles = [...before];
+    const checkedFiles =
+      context.baseComparison && narrow
+        ? [...target.checkedFiles, ...(baseline?.checkedFiles ?? [])]
+        : undefined;
     const targetFiles = new Set(after);
     const oldPaths = new Set(
       [...context.changeSet.files.values()].flatMap((file) =>
@@ -362,6 +367,8 @@ export async function collectProjectEslint(
         files,
       });
       baselineFiles.push(...files);
+      if (checkedFiles !== undefined)
+        for (const file of old.checkedFiles) checkedFiles.push(file);
       baselineObservations.push(
         ...old.diagnostics.map((diagnostic) =>
           convertProjectEslintDiagnostic(diagnostic, oldFull),
@@ -392,6 +399,11 @@ export async function collectProjectEslint(
     );
     return {
       checkId: "lint",
+      ...(context.baseComparison && narrow
+        ? {
+            coverageEvidence: coverageEvidence("selected", checkedFiles ?? []),
+          }
+        : {}),
       ...(!narrow && !context.changeSet.isEmpty
         ? {
             scopeReason:

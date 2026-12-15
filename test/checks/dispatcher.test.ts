@@ -402,9 +402,13 @@ describe("dispatchChecks", () => {
     },
   );
 
-  it.each([false, true])(
-    "checks source-bearing messages before events/cache even for an unsafe cache hit=%s",
-    async (unsafeHit) => {
+  it.each([
+    [false, false],
+    [true, false],
+    [true, true],
+  ])(
+    "checks cache privacy and coverage (cache hit=%s, base=%s)",
+    async (unsafeHit, baseComparison) => {
       const token = `ghp_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}`;
       const baseline = await createInspectionFixture();
       const target = await createInspectionFixture();
@@ -417,6 +421,7 @@ describe("dispatchChecks", () => {
       );
       const context: CheckRunContext = {
         ...baseContext,
+        baseComparison,
         target: { id: ".", kind: "workspace", relativeRoot: "." },
         snapshots: {
           ...baseContext.snapshots,
@@ -429,6 +434,15 @@ describe("dispatchChecks", () => {
       const observations = {
         checkId: "reactCorrectness",
         target: context.target,
+        ...(!unsafeHit
+          ? {
+              coverageEvidence: {
+                kind: "selected" as const,
+                paths: ["fixture.ts"],
+                total: 1,
+              },
+            }
+          : {}),
         projectDelta: true,
         baselineObservations: [],
         targetObservations: [
@@ -479,6 +493,14 @@ describe("dispatchChecks", () => {
       ).toBeDefined();
       expect(JSON.stringify([results, events, writes])).not.toContain(token);
       expect(writes).toHaveLength(unsafeHit ? 0 : 1);
+      expect(results[0]?.result.coverageEvidence).toEqual(
+        unsafeHit
+          ? baseComparison
+            ? { kind: "cached", paths: [], total: 0 }
+            : undefined
+          : { kind: "selected", paths: ["fixture.ts"], total: 1 },
+      );
+      if (!unsafeHit) expect(writes[0]).not.toHaveProperty("coverageEvidence");
     },
   );
 

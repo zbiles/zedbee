@@ -1,4 +1,5 @@
 import { sanitizeScopeReason } from "./scope-reason.js";
+import { sanitizeCoverageEvidence } from "./coverage-evidence.js";
 import pLimit from "p-limit";
 import { requireObject } from "../core/is-record.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
@@ -541,6 +542,11 @@ export async function observationCheckResult(
       ? undefined
       : sanitizeEslintAnalysis(rawSet.eslintAnalysis);
   return {
+    ...(rawSet.coverageEvidence === undefined
+      ? {}
+      : {
+          coverageEvidence: sanitizeCoverageEvidence(rawSet.coverageEvidence),
+        }),
     ...(comparison === undefined ? {} : { comparisonContext: comparison }),
     ...(eslintAnalysis === undefined ? {} : { eslintAnalysis }),
     ...(rawSet.scopeReason === undefined

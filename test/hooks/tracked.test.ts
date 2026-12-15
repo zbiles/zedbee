@@ -213,6 +213,21 @@ describe("stock Husky adoption", () => {
   });
 });
 
+it("refuses a repository-only bootstrap over a tracked runtime with no configured hook path", async () => {
+  const repo = await createGitRepository();
+  await repo.write("package.json", '{"name":"fixture"}');
+  await repo.write(".husky/_/h", "existing tracked content\n");
+  expect((await repo.git(["add", "-f", ".husky/_/h"])).exitCode).toBe(0);
+  const before = (await repo.git(["diff", "--cached", "--binary"])).stdout;
+  await expect(detectHookIntegration(repo.root, "repository")).rejects.toThrow(
+    "existing tracked Husky runtime",
+  );
+  expect(await repo.read(".husky/_/h")).toBe("existing tracked content\n");
+  expect((await repo.git(["diff", "--cached", "--binary"])).stdout).toBe(
+    before,
+  );
+});
+
 it("keeps ordinary Husky refresh separate from explicit runtime tracking", async () => {
   const repo = await createGitRepository();
   await repo.write(
@@ -264,4 +279,9 @@ it("reports partially tracked runtime and maintains fully tracked stock dispatch
     ".husky/_/h",
   );
   expect(current.activation.remediation).toBeUndefined();
+  expect(current.activation.worktreeSupport).toBe(true);
+  await repo.write(".husky/_/pre-commit", "#!/bin/sh\necho custom\n");
+  const custom = await detectHookIntegration(repo.root, "husky");
+  expect(custom.activation.runtimeTracking).toBe("tracked");
+  expect(custom.activation.worktreeSupport).toBeUndefined();
 });

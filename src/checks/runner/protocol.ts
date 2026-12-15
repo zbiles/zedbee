@@ -1,4 +1,5 @@
 import { sanitizeScopeReason } from "../scope-reason.js";
+import { sanitizeCoverageEvidence } from "../coverage-evidence.js";
 import { FIXABLE_CHECK_IDS } from "../../fixes/types.js";
 import { sanitizeComparisonContext } from "../comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../diagnostic-details.js";
@@ -172,6 +173,11 @@ export function validateAnalyzerResult<R extends AnalyzerRequest>(
       return safe;
     };
     result = {
+      ...(input.coverageEvidence === undefined
+        ? {}
+        : {
+            coverageEvidence: sanitizeCoverageEvidence(input.coverageEvidence),
+          }),
       ...(input.comparisonContext === undefined
         ? {}
         : {

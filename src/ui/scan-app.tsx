@@ -1,3 +1,4 @@
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import { Box, Text } from "ink";
 import type { ScanEvent } from "../checks/events.js";
@@ -230,7 +231,10 @@ export function ScanApp(props: ScanAppProps) {
   ).map((finding) => repairFindingForMode(finding, mode));
   return (
     <Box flexDirection="column" width={props.width}>
-      {projectEslintNotices(props.report).map((notice) => (
+      {[
+        ...projectEslintNotices(props.report),
+        ...pythonCoverageNotices(props.report),
+      ].map((notice) => (
         <Box key={notice} marginY={1}>
           <Text>{notice}</Text>
         </Box>

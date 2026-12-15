@@ -50,7 +50,7 @@ function availableCallout(
             : [
                 Object.freeze({
                   kind: "text" as const,
-                  value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)}; the operating system may remove it sooner.`,
+                  value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)} during a later scan; the operating system may remove it sooner.`,
                 }),
               ]),
           Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),

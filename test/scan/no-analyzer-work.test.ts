@@ -254,3 +254,58 @@ it("skips lint in an unchanged workspace even when it imports a changed sibling"
     }),
   );
 });
+
+it("keeps compiler coverage for a changed shared TypeScript config", async () => {
+  const repo = await createSeparateCompilerWorkspaces({
+    "tsconfig.shared.json": JSON.stringify({
+      compilerOptions: { strict: true },
+    }),
+    "extension/tsconfig.json": JSON.stringify({
+      extends: "../tsconfig.shared.json",
+      compilerOptions: {
+        types: [],
+        module: "ESNext",
+        moduleResolution: "Bundler",
+      },
+      include: ["src"],
+    }),
+  });
+  await repo.write(
+    "tsconfig.shared.json",
+    JSON.stringify({ compilerOptions: { strict: false } }),
+  );
+  await repo.git(["add", "tsconfig.shared.json"]);
+  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  expect(
+    report.checks.some(
+      (check) =>
+        check.checkId === "types" &&
+        check.target === "extension" &&
+        check.status !== "skipped",
+    ),
+  ).toBe(true);
+});
+
+it("skips unrelated locked workspaces for an actual committed mixed change", async () => {
+  const repo = await createSeparateCompilerWorkspaces({
+    "web/style.css": "body { color: red; }\n",
+  });
+  const baseRef = (await repo.git(["rev-parse", "HEAD"])).stdout.trim();
+  await repo.write("web/style.css", "body { color: blue; }\n");
+  await repo.write("web/src/index.ts", "export const value = 2;\n");
+  await repo.commitAll("mixed asset and source change");
+  const report = await runScan({
+    repositoryRoot: repo.root,
+    baseRef,
+    cache: false,
+  });
+  expect(report.changedFileCount).toBe(2);
+  expect(
+    report.checks.filter(
+      (check) =>
+        ["lint", "types"].includes(check.checkId) &&
+        ["extension", "e2e"].includes(check.target ?? "") &&
+        check.status !== "skipped",
+    ),
+  ).toHaveLength(0);
+});

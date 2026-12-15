@@ -179,3 +179,96 @@ it("still checks an edited workspace with a declared missing dependency", async 
     ),
   );
 });
+
+it("explains the changed configuration when managed checks cannot compare a missing installation", async () => {
+  const { createSeparateCompilerWorkspaces } =
+    await import("../helpers/separate-compiler-workspaces.js");
+  const repo = await createSeparateCompilerWorkspaces();
+  await repo.write(
+    "extension/tsconfig.json",
+    JSON.stringify({
+      compilerOptions: {
+        module: "ESNext",
+        moduleResolution: "Bundler",
+        strict: false,
+        noEmit: true,
+        types: [],
+      },
+      include: ["src"],
+    }),
+  );
+  expect((await repo.git(["add", "extension/tsconfig.json"])).exitCode).toBe(0);
+  const report = await scan(repo.root);
+  for (const checkId of ["lint", "types"]) {
+    expect(report.checks).toContainEqual(
+      expect.objectContaining({
+        checkId,
+        target: "extension",
+        status: "incomplete",
+        scopeReason: "inputs",
+        error: expect.objectContaining({
+          code: "COMPARISON_INSTALLATION_UNAVAILABLE",
+        }),
+        coverageEvidence: expect.objectContaining({
+          kind: "trigger",
+          paths: expect.arrayContaining(["extension/tsconfig.json"]),
+        }),
+      }),
+    );
+  }
+});
+
+it("restores staged broadening paths on a real observation cache hit", async () => {
+  const repo = await fixture({
+    "tsconfig.json": JSON.stringify({ compilerOptions, files: ["main.ts"] }),
+    "main.ts": "export const value = 1;\n",
+  });
+  await repo.write(
+    "tsconfig.json",
+    JSON.stringify({
+      compilerOptions: { ...compilerOptions, strict: false },
+      files: ["main.ts"],
+    }),
+  );
+  await repo.git(["add", "tsconfig.json"]);
+  const entries = new Map<
+    string,
+    import("../../src/checks/adapter.js").CheckObservationSet
+  >();
+  let hits = 0;
+  const cache = {
+    get: async (key: string) => {
+      const entry = entries.get(key);
+      if (entry) hits++;
+      return entry;
+    },
+    set: async (
+      key: string,
+      entry: import("../../src/checks/adapter.js").CheckObservationSet,
+    ) => {
+      entries.set(key, entry);
+    },
+  };
+  await runScan({
+    repositoryRoot: repo.root,
+    cache,
+    sourceExcerpts: "exclude",
+  });
+  const warm = await runScan({
+    repositoryRoot: repo.root,
+    cache,
+    sourceExcerpts: "exclude",
+  });
+  expect(hits).toBeGreaterThan(0);
+  expect(warm.checks).toContainEqual(
+    expect.objectContaining({
+      checkId: "types",
+      status: "completed",
+      scopeReason: "inputs",
+      coverageEvidence: expect.objectContaining({
+        kind: "trigger",
+        paths: expect.arrayContaining(["tsconfig.json"]),
+      }),
+    }),
+  );
+});

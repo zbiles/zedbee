@@ -30,6 +30,7 @@ export interface ScanReport {
   repositoryRoot: string;
   /** Host-resolved output guidance only; analyzer/cache commands stay canonical. */
   readonly installedCliCommand?: readonly string[];
+  readonly pythonCoverageNotice?: { readonly fileCount: number };
   /** Local hook maintenance advice, independent of analyzer findings/outcome. */
   readonly hookUpdate?: HookUpdateNotice;
   readonly mode: ScanMode;
@@ -40,6 +41,8 @@ export interface ScanReport {
   /** Number of changed paths, or null when change discovery failed. */
   readonly changedFileCount: number | null;
   readonly changeSummary?: ChangeSummary;
+  /** Bounded range path preview, for terminal presentation only. */
+  readonly changedPaths?: readonly string[];
   /** Selected index paths whose working copies differ; presentation only. */
   readonly partlyStagedPaths?: readonly string[];
   startedAt: string;

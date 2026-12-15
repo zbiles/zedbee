@@ -1,5 +1,9 @@
 import { format } from "prettier";
 import { resolveHookCommand } from "../../src/hooks/command.js";
+import {
+  installTrackedHooks,
+  TRACKED_HOOK_NAMES,
+} from "../../src/hooks/install.js";
 import { rename } from "node:fs/promises";
 import {
   canonicalCheckoutRoot,
@@ -234,7 +238,12 @@ describe("executeInitCommand", () => {
     const deps = dependencies(repository.root);
     deps.confirm = async (proposal, _options, select) => {
       expect(proposal.hookSelection).toBe("tracked");
-      expect(proposal.hookChoices).toEqual(["none", "tracked", "raw"]);
+      expect(proposal.hookChoices).toEqual([
+        "none",
+        "tracked",
+        "repository",
+        "raw",
+      ]);
       const local = select({
         profile: "recommended",
         osvUnavailable: "block",
@@ -270,6 +279,307 @@ describe("executeInitCommand", () => {
     ).toBe(1);
     await expect(repository.read(".git/hooks/pre-commit")).rejects.toThrow();
     expect(await repository.read(".zedbeerc.jsonc")).toContain("recommended");
+  });
+
+  it.each([
+    ["primary", "auto", true, "tracked"],
+    ["linked", "auto", true, "tracked"],
+    ["primary", "husky", true, "husky"],
+    ["primary", "auto", false, "tracked"],
+    ["custom", "auto", true, "husky"],
+    ["partial", "auto", true, "tracked"],
+    ["shared", "auto", true, "husky"],
+  ] as const)(
+    "chooses %s checkout with %s and linked=%s",
+    async (location, hook, linked, expected) => {
+      const repository = await createGitRepository(
+        "zedbee-init-husky-worktrees-",
+      );
+      await repository.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repository.write(".husky/pre-commit", "#!/bin/sh\necho existing\n");
+      await repository.commitAll("fixture");
+      const sibling = await mkdtemp(join(tmpdir(), "zedbee-init-sibling-"));
+      roots.push(sibling);
+      if (linked) {
+        expect(
+          (
+            await repository.git([
+              "worktree",
+              "add",
+              "--detach",
+              sibling,
+              "HEAD",
+            ])
+          ).exitCode,
+        ).toBe(0);
+      }
+      if (location === "custom") {
+        await repository.write(
+          ".husky/_/pre-commit",
+          "#!/bin/sh\necho custom\n",
+        );
+      }
+      if (location === "partial") {
+        await mkdir(join(repository.root, ".husky/_"), { recursive: true });
+        await cp(
+          join(packageRoot(), "node_modules/husky/husky"),
+          join(repository.root, ".husky/_/h"),
+        );
+        expect(
+          (await repository.git(["add", "-f", ".husky/_/h"])).exitCode,
+        ).toBe(0);
+      }
+      if (location === "shared") {
+        expect(
+          (
+            await repository.git([
+              "config",
+              "core.hooksPath",
+              join(repository.root, ".husky/_"),
+            ])
+          ).exitCode,
+        ).toBe(0);
+      }
+      const root =
+        location === "linked" || location === "shared"
+          ? sibling
+          : repository.root;
+      const deps = dependencies(root);
+      let actual: InitProposal | undefined;
+      let ordinary: InitProposal | undefined;
+      deps.confirm = async (proposal, _options, select) => {
+        actual = proposal;
+        ordinary = select({ profile: "recommended", hook: "husky" });
+        return false;
+      };
+      expect(
+        await executeInitCommand(
+          {
+            cwd: root,
+            profile: "recommended",
+            hook,
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          terminal(true),
+          deps,
+        ),
+      ).toBe(0);
+      expect(actual?.hookSelection).toBe(expected);
+      if (location === "shared") {
+        expect(ordinary?.hookActivation.message).toMatch(/main checkout/i);
+      } else {
+        expect(ordinary?.hookActivation.message).toMatch(
+          /commits?.*without.*Swarm/i,
+        );
+        expect(ordinary?.hookActivation.message).toMatch(/normal Husky setup/i);
+      }
+    },
+  );
+
+  it.each(["ordinary", "tracked", "unattended"] as const)(
+    "reports %s Husky setup instructions after applying",
+    async (mode) => {
+      const repository = await createGitRepository("zedbee-init-husky-result-");
+      await repository.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repository.write(".husky/pre-commit", "#!/bin/sh\necho existing\n");
+      const io = terminal(mode !== "unattended");
+      const deps = dependencies(repository.root);
+      let selected: InitProposal | undefined;
+      deps.confirm = async (_proposal, _options, select) => {
+        selected = select({
+          profile: "recommended",
+          hook: mode === "tracked" ? "tracked" : "husky",
+        });
+        return selected;
+      };
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repository.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: mode === "unattended",
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          io,
+          deps,
+        ),
+      ).toBe(0);
+      const output = io.stdout.join("");
+      if (mode === "tracked") {
+        expect(output).toContain("git add --chmod=+x");
+        expect(output).toMatch(/stage the hook scripts/i);
+        const commands = selected?.hookActivation.stagingDetails?.commands;
+        expect(commands).toHaveLength(2);
+        for (const command of commands!) expect(output).toContain(command);
+      } else {
+        expect(output).toMatch(/commits?.*without.*Swarm/i);
+        expect(output).toMatch(/normal Husky setup/i);
+      }
+    },
+  );
+
+  it.each(["raw", "repository", "tracked"] as const)(
+    "applies %s hook setup without staging",
+    async (choice) => {
+      const repo = await createGitRepository("zedbee-three-hook-choices-");
+      await repo.write("package.json", '{"name":"fixture"}');
+      const deps = dependencies(repo.root);
+      deps.confirm = async (_proposal, _options, select) =>
+        select({ profile: "recommended", hook: choice });
+      const io = terminal(true);
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repo.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          io,
+          deps,
+        ),
+      ).toBe(0);
+      expect((await repo.git(["diff", "--cached", "--name-only"])).stdout).toBe(
+        "",
+      );
+      if (choice === "raw") {
+        expect(
+          (await repo.git(["config", "--get", "core.hooksPath"])).exitCode,
+        ).toBe(1);
+        expect(await repo.read(".git/hooks/pre-commit")).toContain("zedbee");
+      } else {
+        expect(
+          (await repo.git(["config", "--get", "core.hooksPath"])).stdout,
+        ).toBe(".husky/_");
+        expect(await repo.read(".husky/pre-commit")).toContain("zedbee");
+        expect(await repo.read(".husky/_/pre-commit")).toContain("/h");
+        if (choice === "repository") {
+          expect(
+            (await repo.git(["check-ignore", ".husky/_/pre-commit"])).exitCode,
+          ).toBe(0);
+          expect(io.stdout.join("")).not.toContain("git add --chmod=+x");
+        } else expect(io.stdout.join("")).toContain("git add --chmod=+x");
+        await repo.git(["add", "package.json"]);
+        const commit = await repo.git(["commit", "-m", "must run hook"]);
+        expect(commit.exitCode).not.toBe(0);
+        expect(commit.stderr + commit.stdout).toMatch(/zedbee/i);
+      }
+    },
+  );
+
+  it.each([
+    ["partial", "repository"],
+    ["tracked", "repository"],
+    ["partial", "husky"],
+    ["tracked", "husky"],
+  ] as const)(
+    "%s Husky runtime preserves existing files and index with %s selected",
+    async (policy, choice) => {
+      const repo = await createGitRepository("zedbee-repository-husky-");
+      await repo.write(
+        "package.json",
+        '{"name":"fixture","devDependencies":{"husky":"9.1.7"}}',
+      );
+      await repo.write(
+        ".husky/pre-commit",
+        "#!/bin/sh\necho existing-command\n",
+      );
+      await installTrackedHooks(repo.root);
+      const paths =
+        policy === "partial"
+          ? [".husky/_/h"]
+          : [
+              ".husky/_/h",
+              ...TRACKED_HOOK_NAMES.map((name) => `.husky/_/${name}`),
+            ];
+      expect((await repo.git(["add", "-f", "--", ...paths])).exitCode).toBe(0);
+      const indexBefore = (await repo.git(["diff", "--cached", "--binary"]))
+        .stdout;
+      const dispatcherBefore = await repo.read(".husky/_/pre-commit");
+      const deps = dependencies(repo.root);
+      let proposed: InitProposal | undefined;
+      deps.confirm = async (_proposal, _options, select) => {
+        proposed = select({ profile: "recommended", hook: choice });
+        return proposed;
+      };
+      expect(
+        await executeInitCommand(
+          {
+            cwd: repo.root,
+            profile: "recommended",
+            hook: "auto",
+            yes: false,
+            format: "text",
+            color: false,
+            animations: false,
+          },
+          terminal(true),
+          deps,
+        ),
+      ).toBe(0);
+      if (choice === "repository")
+        expect(
+          proposed?.files.some((file) =>
+            file.relativePath.startsWith(".husky/_/"),
+          ),
+        ).toBe(false);
+      expect((await repo.git(["diff", "--cached", "--binary"])).stdout).toBe(
+        indexBefore,
+      );
+      expect(await repo.read(".husky/_/pre-commit")).toBe(dispatcherBefore);
+      expect(await repo.read(".husky/pre-commit")).toContain(
+        "echo existing-command",
+      );
+    },
+  );
+
+  it("keeps safe tracked setup available when repository-only setup cannot preserve indexed runtime", async () => {
+    const repo = await createGitRepository("zedbee-indexed-husky-");
+    await repo.write("package.json", '{"name":"fixture"}');
+    await mkdir(join(repo.root, ".husky/_"), { recursive: true });
+    await cp(
+      join(packageRoot(), "node_modules/husky/husky"),
+      join(repo.root, ".husky/_/h"),
+    );
+    expect((await repo.git(["add", "-f", ".husky/_/h"])).exitCode).toBe(0);
+    const deps = dependencies(repo.root);
+    let actual: InitProposal | undefined;
+    deps.confirm = async (proposal) => {
+      actual = proposal;
+      return false;
+    };
+    expect(
+      await executeInitCommand(
+        {
+          cwd: repo.root,
+          profile: "recommended",
+          hook: "auto",
+          yes: false,
+          format: "text",
+          color: false,
+          animations: false,
+        },
+        terminal(true),
+        deps,
+      ),
+    ).toBe(0);
+    expect(actual?.hookSelection).toBe("tracked");
+    expect(actual?.hookChoices).toEqual(["none", "tracked", "raw"]);
   });
 
   it("reuses an existing manager without offering tracked/local alternatives", async () => {

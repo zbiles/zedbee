@@ -144,6 +144,18 @@ export function InitApp({
   const [hookSelection, setHookSelection] = useState<InitHookChoice>(
     proposal.hookSelection ?? proposal.hook,
   );
+  const [lastHookSelection, setLastHookSelection] = useState<InitHookChoice>(
+    () => {
+      const initial = proposal.hookSelection ?? proposal.hook;
+      return initial === "none"
+        ? (proposal.hookChoices?.find((choice) => choice !== "none") ?? "none")
+        : initial;
+    },
+  );
+  const [lastRepositorySelection, setLastRepositorySelection] =
+    useState<InitHookChoice>(
+      hookSelection === "repository" ? "repository" : "tracked",
+    );
   const [selected, setSelected] = useState(
     () => new Set<CheckId>(proposal.recommendedChecks),
   );
@@ -411,20 +423,37 @@ export function InitApp({
       focus === 1 &&
       (input === " " || key.leftArrow || key.rightArrow)
     ) {
-      setHookSelection((value) =>
-        value === "none"
-          ? proposal.hookChoices!.find((choice) => choice !== "none")!
-          : "none",
-      );
+      if (hookSelection === "none") {
+        setHookSelection(lastHookSelection);
+      } else {
+        setLastHookSelection(hookSelection);
+        setHookSelection("none");
+      }
     } else if (
-      hookRows === 2 &&
+      hookRows >= 2 &&
       focus === 2 &&
       (input === " " || key.leftArrow || key.rightArrow)
     ) {
       const ordinary = proposal.hookChoices!.includes("husky")
         ? "husky"
         : "raw";
-      setHookSelection((value) => (value === "tracked" ? ordinary : "tracked"));
+      const next =
+        hookSelection === "tracked" || hookSelection === "repository"
+          ? ordinary
+          : lastRepositorySelection;
+      if (hookSelection === "tracked" || hookSelection === "repository")
+        setLastRepositorySelection(hookSelection);
+      setLastHookSelection(next);
+      setHookSelection(next);
+    } else if (
+      hookRows === 3 &&
+      focus === 3 &&
+      (input === " " || key.leftArrow || key.rightArrow)
+    ) {
+      const next = hookSelection === "tracked" ? "repository" : "tracked";
+      setLastRepositorySelection(next);
+      setLastHookSelection(next);
+      setHookSelection(next);
     } else if (focus === 0 && (key.leftArrow || key.rightArrow)) {
       const currentIndex = PROFILE_IDS.indexOf(baseProfile);
       const offset = key.rightArrow ? 1 : -1;
@@ -547,6 +576,8 @@ export function InitApp({
         {phase === "configure" ? (
           <SetupPanel
             proposal={reviewedProposal}
+            lastHookSelection={lastHookSelection}
+            lastRepositorySelection={lastRepositorySelection}
             focus={focus}
             profile={customized ? "custom" : baseProfile}
             baseProfile={baseProfile}

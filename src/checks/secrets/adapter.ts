@@ -1,3 +1,4 @@
+import { coverageEvidence } from "../coverage-evidence.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { randomBytes } from "node:crypto";
 import { lintSource } from "@secretlint/core";
@@ -102,6 +103,18 @@ export function createSecretsAdapter(
         }
         return {
           checkId: "secrets",
+          ...(context.baseComparison === true
+            ? {
+                coverageEvidence: coverageEvidence(
+                  "selected",
+                  pairs.flatMap((pair) =>
+                    [pair.baseline?.reportPath, pair.target?.reportPath].filter(
+                      (path): path is string => path !== undefined,
+                    ),
+                  ),
+                ),
+              }
+            : {}),
           target: context.target,
           baselineObservations: Object.freeze(baselineObservations),
           targetObservations: Object.freeze(targetObservations),

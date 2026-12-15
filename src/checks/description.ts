@@ -5,6 +5,7 @@ export interface CheckApplicabilityDescription {
   readonly applicable: boolean;
   readonly incomplete?: boolean;
   readonly uncoveredPaths?: readonly string[];
+  readonly unownedPaths?: readonly string[];
   readonly targets: readonly string[];
   readonly executionClass: ExecutionClass;
   readonly reason?: string;
@@ -33,6 +34,7 @@ export interface CheckDescription {
   readonly timing: string;
   readonly applicability: "applicable" | "not-applicable" | "incomplete";
   readonly uncoveredPaths?: readonly string[];
+  readonly unownedPaths?: readonly string[];
   readonly targets: readonly string[];
   readonly executionClass: ExecutionClass;
   readonly network: "none" | "online-package-metadata-only";

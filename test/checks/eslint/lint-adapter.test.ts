@@ -779,6 +779,7 @@ describe("lintAdapter", () => {
     });
     const run: CheckRunContext = {
       ...base,
+      baseComparison: true,
       config,
       policy: config.checks.lint,
       policyForFile: testFilePolicyResolver(config, changeSet),
@@ -801,6 +802,11 @@ describe("lintAdapter", () => {
     });
 
     const collected = await adapter.collect(run);
+    expect(collected.coverageEvidence).toEqual({
+      kind: "selected",
+      paths: ["src/app.js", "src/old.js", "test/new.test.js"],
+      total: 3,
+    });
 
     expect(
       collected.targetObservations

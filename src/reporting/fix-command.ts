@@ -4,28 +4,41 @@ import {
 } from "../attribution/fingerprint.js";
 import type { ManagedAutomaticFix } from "../core/types.js";
 
+/** Validate a repo-relative installed CLI before using it in user-facing commands. */
+export function installedCliPath(
+  installedCliCommand?: readonly string[],
+): string | undefined {
+  if (
+    installedCliCommand?.length !== 2 ||
+    installedCliCommand[0] !== "node" ||
+    !installedCliCommand[1]?.startsWith("./")
+  )
+    return undefined;
+  const path = installedCliCommand[1];
+  try {
+    return `./${normalizeRepositoryRelativePath(path)}` === path
+      ? path
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function shellQuotePath(path: string, alwaysQuote = false): string {
+  if (!alwaysQuote && /^[a-zA-Z0-9_./-]+$/u.test(path)) return path;
+  return `'${path.replaceAll("'", "'\\''")}'`;
+}
+
 /** Bind only validated managed fix actions to the host's installed CLI. */
 export function fixCommandArguments(
   automaticFix: ManagedAutomaticFix,
   installedCliCommand?: readonly string[],
 ): readonly string[] {
   const canonical = normalizeManagedAutomaticFix(automaticFix);
-  if (
-    installedCliCommand?.length !== 2 ||
-    installedCliCommand[0] !== "node" ||
-    !installedCliCommand[1]?.startsWith("./")
-  ) {
-    return canonical.command;
-  }
-  const path = installedCliCommand[1];
-  try {
-    if (`./${normalizeRepositoryRelativePath(path)}` !== path) {
-      return canonical.command;
-    }
-  } catch {
-    return canonical.command;
-  }
-  return Object.freeze([...installedCliCommand, ...canonical.command.slice(3)]);
+  const path = installedCliPath(installedCliCommand);
+  return path === undefined
+    ? canonical.command
+    : Object.freeze(["node", path, ...canonical.command.slice(3)]);
 }
 
 export function fixCommandText(
@@ -34,6 +47,6 @@ export function fixCommandText(
 ): string {
   const args = fixCommandArguments(automaticFix, installedCliCommand);
   return args[0] === "node"
-    ? `(cd "$(git rev-parse --show-toplevel)" && node '${args[1]!.replaceAll("'", "'\\''")}' ${args.slice(2).join(" ")})`
+    ? `(cd "$(git rev-parse --show-toplevel)" && node ${shellQuotePath(args[1]!, true)} ${args.slice(2).join(" ")})`
     : args.join(" ");
 }

@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import { lstat, realpath, unlink } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
+import { scheduleReportMaintenance } from "./temporary-report-scheduler.js";
 import {
   errorCode,
   result,
@@ -320,6 +321,8 @@ export function createTemporaryReportStore(options?: {
       const diagnostics = initialDiagnostics(request);
       let reportPath: string | undefined;
       let ownedLock: OwnedLock | undefined;
+      let scheduledDirectory: string | undefined;
+      let scheduledNow: number | undefined;
       try {
         const nowMs = validatedNow(request, now);
         const repositoryDirectory = await repositoryReportDirectory(
@@ -329,6 +332,8 @@ export function createTemporaryReportStore(options?: {
           platform,
         );
         ownedLock = await acquireLock(repositoryDirectory, warnings);
+        scheduledDirectory = repositoryDirectory;
+        scheduledNow = nowMs;
         const run: MaintenanceRun = {
           repositoryDirectory,
           nowMs,
@@ -367,6 +372,17 @@ export function createTemporaryReportStore(options?: {
         if (ownedLock !== undefined) {
           await releaseLock(ownedLock, warnings);
         }
+      }
+      if (scheduledDirectory !== undefined && scheduledNow !== undefined) {
+        await scheduleReportMaintenance(
+          dirname(scheduledDirectory),
+          scheduledDirectory,
+          scheduledNow,
+          request.maxAgeMs,
+          reportPath,
+          platform,
+          warnings,
+        );
       }
       return result(warnings, reportPath, diagnostics);
     },

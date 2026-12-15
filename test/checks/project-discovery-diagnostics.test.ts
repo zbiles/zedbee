@@ -106,12 +106,12 @@ describe("project discovery diagnostics through dispatch", () => {
     },
   );
 
-  it("reports unowned changed source alongside an unrelated project", async () => {
+  it("skips unowned changed source alongside an unrelated project", async () => {
     const context = await contextFor(["tools/orphan.js"], undefined, true);
     const results = await dispatchChecks(adaptersFor(["lint"]), context);
     expect(results[0]?.result).toMatchObject({
-      status: "incomplete",
-      error: { code: "PROJECT_NOT_DISCOVERED", path: "tools/orphan.js" },
+      status: "skipped",
+      skipReason: expect.stringContaining("tools/orphan.js"),
     });
   });
 
@@ -125,12 +125,106 @@ describe("project discovery diagnostics through dispatch", () => {
     expect(results.map(({ result }) => result)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
-          status: "incomplete",
-          error: expect.objectContaining({ path: "tools/orphan.js" }),
+          status: "skipped",
+          skipReason: expect.stringContaining("tools/orphan.js"),
         }),
         expect.objectContaining({ target: "pkg", status: "completed" }),
       ]),
     );
+  });
+
+  it("rejects malformed nested manifests instead of skipping their sources", async () => {
+    const context = await contextFor(["tools/orphan.js"], undefined, true);
+    await mkdir(join(context.snapshots.targetDir, "tools"), {
+      recursive: true,
+    });
+    await writeFile(
+      join(context.snapshots.targetDir, "tools/package.json"),
+      "{",
+    );
+    await expect(
+      inspectRepository(context.snapshots.targetDir),
+    ).rejects.toMatchObject({ code: "INVALID_SNAPSHOT_DATA" });
+  });
+
+  it("rejects unsafe path characters instead of displaying them in skipped coverage", async () => {
+    const path = "tools/unsafe\u202ename.js";
+    const context = await contextFor([path], undefined, true);
+    const results = await dispatchChecks(adaptersFor(["lint"]), context);
+    expect(results[0]?.result.status).toBe("incomplete");
+    expect(JSON.stringify(results)).not.toContain("\u202e");
+  });
+
+  it("summarizes multiple unowned paths in one skipped check", async () => {
+    const context = await contextFor(
+      ["tools/one.js", "tools/two.js", "pkg/covered.js"],
+      undefined,
+      true,
+    );
+    const results = await dispatchChecks(adaptersFor(["lint"]), context);
+    const skipped = results.filter(({ result }) => result.status === "skipped");
+    expect(skipped).toHaveLength(1);
+    expect(skipped[0]?.result.skipReason).toContain("tools/one.js");
+    expect(skipped[0]?.result.skipReason).toContain("tools/two.js");
+  });
+
+  it("retains incomplete coverage for a lost baseline owner alongside an independent script", async () => {
+    const context = await contextFor(
+      ["tools/orphan.js", "old/covered.js"],
+      undefined,
+      true,
+    );
+    await mkdir(join(context.snapshots.baselineDir, "old"), {
+      recursive: true,
+    });
+    await writeFile(
+      join(context.snapshots.baselineDir, "old/package.json"),
+      JSON.stringify({ name: "former-owner" }),
+    );
+    const baselineInspection = await inspectRepository(
+      context.snapshots.baselineDir,
+    );
+    const results = await dispatchChecks(adaptersFor(["lint"]), {
+      ...context,
+      baselineInspection,
+    });
+    expect(
+      results.some(
+        ({ result }) =>
+          result.status === "incomplete" &&
+          result.error?.paths?.includes("old/covered.js"),
+      ),
+    ).toBe(true);
+    expect(
+      results.some(
+        ({ result }) =>
+          result.status === "skipped" &&
+          result.skipReason?.includes("tools/orphan.js"),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps required typed lint incomplete while skipping an independent JavaScript file", async () => {
+    const context = await contextFor(
+      ["tools/orphan.js", "tools/uncovered.ts", "pkg/covered.js"],
+      undefined,
+      true,
+    );
+    const results = await dispatchChecks(adaptersFor(["lint"]), context);
+    expect(
+      results.some(
+        ({ result }) =>
+          result.status === "incomplete" &&
+          result.error?.paths?.includes("tools/uncovered.ts"),
+      ),
+    ).toBe(true);
+    expect(
+      results.some(
+        ({ result }) =>
+          result.status === "skipped" &&
+          result.skipReason?.includes("tools/orphan.js"),
+      ),
+    ).toBe(true);
   });
 
   it.each([

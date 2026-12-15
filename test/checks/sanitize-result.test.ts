@@ -87,6 +87,7 @@ describe("public result sanitizer contract", () => {
     // Each production registry also `satisfies Record<keyof Contract, true>`,
     // so adding a contract field without updating the sanitizer fails typecheck.
     expect(Object.keys(PUBLIC_CHECK_RESULT_FIELDS)).toEqual([
+      "coverageEvidence",
       "scopeReason",
       "comparisonContext",
       "eslintAnalysis",
@@ -150,6 +151,35 @@ describe("public result sanitizer contract", () => {
       "kind",
       "relativeRoot",
     ]);
+  });
+
+  it("copies bounded coverage evidence while omitting unsafe paths and extra fields", () => {
+    const result = sanitizeCheckResult({
+      checkId: "lint",
+      status: "completed",
+      durationMs: 0,
+      findings: [],
+      coverageEvidence: {
+        kind: "selected",
+        paths: [
+          "src/a.ts",
+          "../private",
+          "a\\b",
+          ...Array.from({ length: 10 }, (_, i) => `src/${i}.ts`),
+        ],
+        total: 13,
+        extra: "private",
+      },
+    } as CheckResult);
+    expect(result.coverageEvidence).toEqual({
+      kind: "selected",
+      paths: [
+        "src/a.ts",
+        ...Array.from({ length: 7 }, (_, i) => `src/${i}.ts`),
+      ],
+      total: 13,
+    });
+    expect(Object.isFrozen(result.coverageEvidence?.paths)).toBe(true);
   });
 
   it("preserves actionable safe error fields", () => {

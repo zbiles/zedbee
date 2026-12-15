@@ -38,7 +38,7 @@ describe("buildReportCallouts", () => {
         {
           kind: "text",
           value:
-            "Temporary report: eligible for cleanup after 24 hours; the operating system may remove it sooner.",
+            "Temporary report: eligible for cleanup after 24 hours during a later scan; the operating system may remove it sooner.",
         },
         { kind: "text", value: "COMPLETE REPORT" },
         {
@@ -135,6 +135,6 @@ it("explains that an automatic report path is temporary", () => {
   expect(callouts.closing).toContainEqual({
     kind: "text",
     value:
-      "Temporary report: eligible for cleanup after 24 hours; the operating system may remove it sooner.",
+      "Temporary report: eligible for cleanup after 24 hours during a later scan; the operating system may remove it sooner.",
   });
 });

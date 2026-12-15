@@ -16,6 +16,7 @@ import type {
 } from "./adapter.js";
 import type { WorkspaceInspection } from "../inspection/types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { workspaceContainsFile } from "../inspection/workspace-owner.js";
 import { isFormattingCandidate } from "./prettier/supported-path.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
 import {
@@ -183,14 +184,14 @@ export function hasOnlyChangedPythonFiles(context: InspectionContext): boolean {
     files.some(({ status }) => status !== "deleted") &&
     files.every(
       ({ path, previousPath }) =>
-        /\.py$/iu.test(path) &&
-        (previousPath === undefined || /\.py$/iu.test(previousPath)),
+        /\.pyi?$/iu.test(path) &&
+        (previousPath === undefined || /\.pyi?$/iu.test(previousPath)),
     )
   );
 }
 
 export const PYTHON_SOURCE_SKIP_REASON =
-  "This check does not analyze Python source files";
+  "The JavaScript/TypeScript check does not analyze Python files";
 
 /** Applicability is metadata only; it never opens an analyzer or executes config. */
 async function inspectManagedCheckTargets(
@@ -230,7 +231,7 @@ async function inspectManagedCheckTargets(
       : {
           applies: false,
           reason: hasOnlyChangedPythonFiles(context)
-            ? "Managed formatting does not support Python files"
+            ? "The non-Python formatting check does not analyze Python files"
             : "No supported changed files",
         };
   }
@@ -388,7 +389,34 @@ export async function inspectManagedCheck(
     )
     .map(({ path }) => path)
     .sort(compareCodeUnits);
-  return uncoveredPaths.length === 0
-    ? applicability
-    : { ...applicability, uncoveredPaths };
+  const lostCoverage: string[] = [];
+  const unownedPaths: string[] = [];
+  for (const path of uncoveredPaths) {
+    const change = context.changeSet.files.get(path);
+    const previousPath = change?.previousPath ?? path;
+    const hadOwner = context.baselineInspection.workspaces.some((workspace) =>
+      [workspace.relativeRoot, workspace.canonicalRelativeRoot].some(
+        (root) =>
+          root !== undefined && workspaceContainsFile(root, previousPath),
+      ),
+    );
+    const filePolicy = policyForFile(checkId, path, "target");
+    const strictTypedLint =
+      checkId === "lint" &&
+      MANAGED_TYPESCRIPT_PATH.test(path) &&
+      policyForFile("lint", path, "target").typeInformation === "required";
+    if (
+      inspection.workspaces.length === 0 ||
+      hadOwner ||
+      filePolicy.when === "always" ||
+      strictTypedLint
+    )
+      lostCoverage.push(path);
+    else unownedPaths.push(path);
+  }
+  return {
+    ...applicability,
+    ...(lostCoverage.length ? { uncoveredPaths: lostCoverage } : {}),
+    ...(unownedPaths.length ? { unownedPaths } : {}),
+  };
 }

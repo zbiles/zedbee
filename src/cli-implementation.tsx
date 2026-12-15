@@ -528,6 +528,7 @@ export async function runCli(
       )(
         {
           cwd: process.cwd(),
+          ...(options.hookInvocation === true ? { hookInvocation: true } : {}),
           telemetrySummary: (value) => telemetry?.summary(value),
           ...(telemetry?.scanReport === undefined
             ? {}

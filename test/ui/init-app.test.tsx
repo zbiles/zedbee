@@ -405,20 +405,132 @@ describe("hook setup choices", () => {
     );
     await settleInput();
     const lines = view.lastFrame()!.split("\n");
-    const next = lines.findIndex((line) => line.includes("Files to stage:"));
     const profile = lines.find((line) => line.includes("Profile:"))!;
     const detected = lines.find((line) => line.includes("Detected:"))!;
-    expect(next).toBeGreaterThan(0);
-    expect(lines[next]!.indexOf("Files to stage:")).toBe(
-      profile.indexOf("Profile:"),
-    );
     expect(detected.indexOf("Detected:")).toBe(profile.indexOf("Profile:"));
-    expect(lines[next - 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
-    expect(lines[next + 1]!.replace(/[│┃█]/gu, "").trim()).toBe("");
+    expect(view.lastFrame()).not.toContain("Files to stage");
     view.unmount();
   });
-  it("lets users turn installation off and choose local instead of tracked", async () => {
-    const onDecision = vi.fn();
+  it("presents structured staging commands and the prepare-script advice", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked"],
+      hookActivation: {
+        status: "active",
+        runtimeTracking: "tracked",
+        message:
+          "Existing worktrees get these hooks when they include that commit.",
+        remediation: "Plain text staging instructions",
+        stagingDetails: {
+          intro: "Stage the hook scripts and .husky/.gitattributes, then run:",
+          commands: [
+            "git add --chmod=+x -f -- .husky/_/pre-commit",
+            "git add -f -- .husky/_/h .husky/_/LICENSE.zedbee-husky",
+          ],
+          prepareScript: true,
+        },
+      },
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={() => selectable}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    const frame = view.lastFrame()!;
+    expect(frame).not.toContain("Files to stage");
+    expect(frame).toContain("Tracked hooks and worktree support selected.");
+    expect(frame).not.toContain(
+      "The proposed tracked hooks activate in this checkout.",
+    );
+    expect(frame).not.toContain("git add --chmod=+x -f -- .husky/_/pre-commit");
+    expect(frame).not.toContain("Commit the files Swarm adds or updates");
+    expect(frame).not.toContain("Setup shows how to stage");
+    view.stdin.write("\r");
+    await settleInput();
+    const review = view.lastFrame()!;
+    expect(review).toContain("git add --chmod=+x -f -- .husky/_/pre-commit");
+    expect(review).toContain(
+      "git add -f -- .husky/_/h .husky/_/LICENSE.zedbee-husky",
+    );
+    expect(review).toContain("Commit the prepare script in package.json too.");
+    expect(frame).not.toContain("Plain text staging instructions");
+    view.unmount();
+  });
+
+  it("keeps independent repository and worktree choices and restores them after disabling hooks", async () => {
+    const selectable: InitProposal = {
+      ...proposal,
+      hook: "husky",
+      hookSelection: "tracked",
+      hookChoices: ["none", "tracked", "repository", "raw"],
+    };
+    const view = render(
+      <InitApp
+        proposal={selectable}
+        proposalForSelection={({ hook: selection = "tracked" }) => ({
+          ...selectable,
+          hookSelection: selection,
+          hook:
+            selection === "none"
+              ? "none"
+              : selection === "raw"
+                ? "raw"
+                : "husky",
+        })}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    expect(view.lastFrame()).toContain("Install support for worktrees?");
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain(".git/hooks");
+    view.stdin.write("\u001b[B");
+    await settleInput();
+    expect(view.lastFrame()).toContain("➜ [✽] formatting");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain(".husky/");
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.stdin.write("\u001b[A");
+    await settleInput();
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    view.stdin.write(" ");
+    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
+    view.unmount();
+  });
+
+  it("retains the tracked choice when only tracked and local plans are safe", async () => {
     const selectable: InitProposal = {
       ...proposal,
       hook: "husky",
@@ -438,32 +550,27 @@ describe("hook setup choices", () => {
                 ? "raw"
                 : "husky",
         })}
-        width={109}
-        terminalSize={{ columns: 109, rows: 120 }}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
         color={false}
         animations={false}
-        onDecision={onDecision}
+        onDecision={vi.fn()}
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).toContain("Tracked — shared with teammates");
-    expect(view.lastFrame()).not.toContain("Method: Husky");
+    expect(view.lastFrame()).toContain("Keep these hooks in version control?");
+    expect(view.lastFrame()).toContain("Install support for worktrees?");
+    view.stdin.write("\u001b[B");
+    await settleInput();
     view.stdin.write("\u001b[B");
     await settleInput();
     view.stdin.write(" ");
     await settleInput();
-    expect(view.lastFrame()).not.toContain("Tracked — shared with teammates");
-    view.stdin.write(" ");
-    await settleInput();
+    expect(view.lastFrame()).toContain("[ ] Yes (Recommended)  [✽] No");
     view.stdin.write("\u001b[B");
     await settleInput();
-    view.stdin.write("\u001b[C");
-    await settleInput();
-    view.stdin.write("\r");
-    await settleInput();
-    view.stdin.write("\r");
-    await settleInput();
-    expect(onDecision.mock.calls[0]?.[0].hook).toBe("raw");
+    expect(view.lastFrame()).toContain("➜ [✽] formatting");
+    view.unmount();
   });
 
   it("skips scope choices when an existing manager is reused and applies No", async () => {
@@ -490,8 +597,9 @@ describe("hook setup choices", () => {
       />,
     );
     await settleInput();
-    expect(view.lastFrame()).not.toContain("Tracked — shared with teammates");
-    expect(view.lastFrame()).toContain("existing tracked integration");
+    expect(view.lastFrame()).not.toContain("Install support for worktrees?");
+    expect(view.lastFrame()).toContain("existing hook integration");
+    expect(view.lastFrame()).not.toContain("Commit these hooks to run Swarm");
     view.stdin.write("\u001b[B");
     await settleInput();
     view.stdin.write(" ");
@@ -823,7 +931,7 @@ describe("InitApp", () => {
         proposal={proposal}
         proposalForSelection={() => proposal}
         width={80}
-        terminalSize={{ ...SHORT_TERMINAL, rows: 23 }}
+        terminalSize={{ ...SHORT_TERMINAL, rows: 24 }}
         color={false}
         animations={false}
         onDecision={() => undefined}
@@ -1443,6 +1551,7 @@ describe("InitApp", () => {
         fileChange("lefthook.yml", "existing config"),
         fileChange("package.json", "existing manifest"),
         fileChange("custom.txt", null),
+        fileChange(".husky/_/h", null),
       ],
     };
     const view = render(
@@ -1472,6 +1581,8 @@ describe("InitApp", () => {
     expect(frame).toContain(
       "Create this file as part of Zedbee initialization",
     );
+    expect(frame).toContain("Create Husky's hook helpers.");
+    expect(frame).not.toContain("Review the staging command");
     expect(frame).not.toContain("DO NOT SHOW DIFF");
   });
 
@@ -1544,7 +1655,7 @@ describe("InitApp", () => {
     expect(initialFrame).toContain("▀▀▀▀█ █▀▀▀▀");
     expect(initialFrame).toContain("SETUP");
     expect(initialFrame).toContain(
-      "Install pre-commit and pre-merge-commit hooks: Yes",
+      "Install pre-commit and pre-merge-commit hooks?",
     );
     expect(initialFrame).toContain("Method: Git hooks");
     expect(initialFrame).toContain("CHECKS");

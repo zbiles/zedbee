@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { fileURLToPath } from "node:url";
 import type { ScanEvent } from "../../src/checks/events.js";
+import { renderJson } from "../../src/renderers/json.js";
+import { renderText } from "../../src/renderers/text.js";
+import { pythonCoverageNotices } from "../../src/reporting/python-coverage.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import type { ProfileId } from "../../src/config/schema.js";
@@ -169,7 +172,7 @@ describe("coverage for a scoped formatting policy", () => {
     {
       markdown: false,
       webMarkdown: false,
-      reason: "Managed formatting does not support Python files",
+      reason: "The non-Python formatting check does not analyze Python files",
     },
     {
       markdown: true,
@@ -241,17 +244,36 @@ describe("Python skip explanations", () => {
     expect((await repo.git(["add", "script.py"])).exitCode).toBe(0);
     const report = await runScan({ repositoryRoot: repo.root, cache: false });
     expect(report.changedFileCount).toBe(2);
+    expect(report.pythonCoverageNotice).toEqual({ fileCount: 1 });
+    expect(JSON.parse(renderJson(report)).pythonCoverageNotice).toEqual({
+      fileCount: 1,
+      reason: "runtime-not-installed",
+    });
+    expect(pythonCoverageNotices(report)[0]).toContain(
+      "Python checks skipped for 1 changed Python file (runtime not installed). From the repo root:",
+    );
+    expect(
+      renderText(report, { width: 120, color: false }).replaceAll("\n", " "),
+    ).toContain("npx --no-install zedbee python install");
+    expect(
+      pythonCoverageNotices({
+        ...report,
+        installedCliCommand: ["node", "./web/node_modules/zedbee/dist/cli.js"],
+      })[0],
+    ).toContain("node ./web/node_modules/zedbee/dist/cli.js python install");
     expect(
       report.checks.find(({ checkId }) => checkId === "lint"),
     ).toMatchObject({
       status: "skipped",
-      skipReason: "This check does not analyze Python source files",
+      skipReason:
+        "The JavaScript/TypeScript check does not analyze Python files",
     });
     expect(
       report.checks.find(({ checkId }) => checkId === "formatting"),
     ).toMatchObject({
       status: "skipped",
-      skipReason: "Managed formatting does not support Python files",
+      skipReason:
+        "The non-Python formatting check does not analyze Python files",
     });
     expect(
       report.checks.find(({ checkId }) => checkId === "secrets")?.status,
@@ -328,4 +350,56 @@ it("reports Python explanations in text and JSON CLI output", async () => {
       });
     }
   }
+});
+
+it("counts eligible Python files in mixed changes and ignores disabled policies", async () => {
+  const repo = await createGitRepository();
+  await repo.write(
+    ".zedbeerc.jsonc",
+    JSON.stringify({
+      schemaVersion: 1,
+      profile: "fast",
+      checks: {
+        lint: "error",
+        formatting: "off",
+        structuralSecurity: "off",
+        cyclomaticComplexity: "off",
+        readabilityComplexity: "off",
+      },
+      overrides: [{ files: ["excluded.py"], checks: { lint: "off" } }],
+    }),
+  );
+  await repo.write("README.md", "base\n");
+  await repo.commitAll("base");
+  await repo.write("app.py", "value = 1\n");
+  await repo.write("types.pyi", "value: int\n");
+  await repo.write("excluded.py", "value = 1\n");
+  await repo.write("README.md", "changed\n");
+  await repo.git(["add", "."]);
+  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  expect(report.pythonCoverageNotice).toEqual({ fileCount: 2 });
+  expect(pythonCoverageNotices(report)[0]).toContain("2 changed Python files");
+});
+
+it("does not report Python coverage when every Python check is disabled", async () => {
+  const repo = await createGitRepository();
+  await repo.write(
+    ".zedbeerc.jsonc",
+    JSON.stringify({
+      schemaVersion: 1,
+      profile: "fast",
+      checks: {
+        lint: "off",
+        formatting: "off",
+        structuralSecurity: "off",
+        cyclomaticComplexity: "off",
+        readabilityComplexity: "off",
+      },
+    }),
+  );
+  await repo.commitAll("base");
+  await repo.write("app.py", "value = 1\n");
+  await repo.git(["add", "app.py"]);
+  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  expect(report.pythonCoverageNotice).toBeUndefined();
 });

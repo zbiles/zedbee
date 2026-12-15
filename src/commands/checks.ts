@@ -1,3 +1,4 @@
+import { displayRepositoryPath } from "../core/display-text.js";
 import { discoverPythonInstallation } from "../checks/python/installation.js";
 import {
   createPythonAdapters,
@@ -335,13 +336,23 @@ async function inspectConfiguredChecks(
               )
             ).filter((target) => target !== undefined)
           : [];
-        const coverage = applicability.uncoveredPaths?.length
-          ? {
-              uncoveredPaths: applicability.uncoveredPaths,
-              reason:
-                "Changed sources without a discovered project owner require inspection.",
-            }
-          : {};
+        const coverage = {
+          ...(applicability.uncoveredPaths?.length
+            ? {
+                uncoveredPaths: applicability.uncoveredPaths,
+                reason:
+                  "Changed sources without a discovered project owner require inspection.",
+              }
+            : applicability.unownedPaths?.length
+              ? {
+                  reason:
+                    "Changed sources without a project owner will be skipped.",
+                }
+              : {}),
+          ...(applicability.unownedPaths?.length
+            ? { unownedPaths: applicability.unownedPaths }
+            : {}),
+        };
         return [
           id,
           applicability.applies && targets.length > 0
@@ -709,6 +720,15 @@ function renderText(result: ChecksCommandResult, color: boolean): string {
               ),
             ]
           : []),
+        ...(check.unownedPaths?.length
+          ? [
+              terminalText(
+                `  Skipped without project owner: ${check.unownedPaths.map(displayRepositoryPath).join(", ")}`,
+                "reason",
+                color,
+              ),
+            ]
+          : []),
         ...(check.reason === undefined
           ? []
           : [terminalText(`  Reason: ${check.reason}`, "reason", color)]),
@@ -845,6 +865,9 @@ export async function executeChecksCommand(
                 : "not-applicable",
           ...(runtime.uncoveredPaths?.length
             ? { uncoveredPaths: Object.freeze([...runtime.uncoveredPaths]) }
+            : {}),
+          ...(runtime.unownedPaths?.length
+            ? { unownedPaths: Object.freeze([...runtime.unownedPaths]) }
             : {}),
           targets: Object.freeze([...runtime.targets]),
           executionClass: runtime.executionClass,

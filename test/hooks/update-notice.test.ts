@@ -13,6 +13,7 @@ import { createGitRepository } from "../helpers/git-repository.js";
 import { resolveHookCommand } from "../../src/hooks/command.js";
 import { mergeHookCommand, updateHuskyHook } from "../../src/hooks/husky.js";
 import { inspectHookMaintenance } from "../../src/hooks/update-notice.js";
+import { detectHookIntegration } from "../../src/hooks/detect.js";
 import { defaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
 
 const getHookUpdateNotice = async (root: string) =>
@@ -216,6 +217,32 @@ it("diagnoses an unreachable Husky body and its installation independently", asy
   const command = await resolveHookCommand(repo.root);
   await repo.write(".husky/pre-commit", updateHuskyHook(null, command));
   const context = { cwd: repo.root, environment: {} };
+  await repo.write(".husky/pre-commit", "#!/bin/sh\necho custom\n");
+  expect(await defaultDiagnosticProbe("hook-state", context)).toMatchObject({
+    status: "warning",
+    message: expect.stringContaining("dispatcher is missing or inactive"),
+    remediation: expect.stringContaining(
+      "web/node_modules/zedbee/dist/cli.js' init --hook tracked",
+    ),
+  });
+  for (const path of ["./.husky/_", ".husky/_/"]) {
+    await repo.git(["config", "core.hooksPath", path]);
+    expect(await defaultDiagnosticProbe("hook-state", context)).toMatchObject({
+      message: expect.stringContaining("dispatcher is missing or inactive"),
+      remediation: expect.stringContaining(
+        "web/node_modules/zedbee/dist/cli.js' init --hook tracked",
+      ),
+    });
+  }
+  await repo.git(["config", "core.hooksPath", ".husky/_"]);
+  const preview = await detectHookIntegration(repo.root, "husky");
+  expect(preview.activation.message).toContain(
+    "web/node_modules/zedbee/dist/cli.js' init --hook tracked",
+  );
+  expect(preview.activation.interactiveMessage).toContain(
+    "web/node_modules/zedbee/dist/cli.js' init --hook tracked",
+  );
+  await repo.write(".husky/pre-commit", updateHuskyHook(null, command));
   expect(await getHookUpdateNotice(repo.root)).toMatchObject({
     code: "HUSKY_DISPATCHER_INACTIVE",
   });
@@ -277,6 +304,16 @@ it("diagnoses an unreachable Husky body and its installation independently", asy
   });
   await repo.write(".husky/pre-commit", updateHuskyHook(beta21, command));
   expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
+  expect(await defaultDiagnosticProbe("hook-state", context)).toMatchObject({
+    status: "warning",
+    message: expect.stringContaining("not tracked"),
+    remediation: expect.stringContaining("init --hook tracked"),
+  });
+  await repo.git(["add", "-f", ".husky/_/pre-commit"]);
+  expect(await defaultDiagnosticProbe("hook-state", context)).toMatchObject({
+    status: "warning",
+    message: expect.stringContaining("partially tracked"),
+  });
   await unlink(join(repo.root, "web/node_modules/zedbee/dist/cli.js"));
   expect(await getHookUpdateNotice(repo.root)).toMatchObject({
     code: "HUSKY_CLI_UNAVAILABLE",

@@ -17,15 +17,22 @@ configuration and selected inputs, reports the real changed-file count and
 skipped checks, and avoids opening an analyzer session or capturing source for
 analysis. Skipped checks have not analyzed and passed their inputs.
 
+In a repository with a discovered project, a changed JavaScript or TypeScript
+file can sit outside every project. Project-dependent checks list that file as
+skipped. Independent checks such as formatting and secrets still run when
+applicable. A check remains incomplete if a file lost its project owner, no
+projects were discovered, or the file requires strict coverage through
+`when: "always"` or required typed lint.
+
 With the recommended profile, ordinary files, default managed formatting and
 `when: "relevant"`, the following changes select these checks:
 
-| Selected changes                                                | Analyzer jobs                                                   |
-| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Selected changes                                                | Analyzer jobs                                |
+| --------------------------------------------------------------- | -------------------------------------------- |
 | Python edits                                                    | Secrets; optional Python checks when enabled |
-| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                                         |
-| Markdown deletion only                                          | None                                                            |
-| Markdown edit                                                   | Formatting and secrets                                          |
+| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                      |
+| Markdown deletion only                                          | None                                         |
+| Markdown edit                                                   | Formatting and secrets                       |
 
 Secrets is language-independent: a new secret in Python, Markdown or
 `.gitignore` remains eligible. Deleted files have no target text to scan. A
@@ -55,7 +62,7 @@ formatting to every unchanged file.
 
 ## Optional Python support
 
-Run `npx zedbee python install` from a Git checkout to enable Python checks there. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the checkout's Git directory, outside tracked files. Each linked worktree has its own Git directory and must be enabled separately; hooks run with that checkout's installation. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
+Run `npx zedbee python install` from a Git checkout to enable Python checks there. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the checkout's Git directory, outside tracked files. Each linked worktree has its own Git directory and must be enabled separately; hooks run with that checkout's installation. Copying node_modules into a worktree does not copy or enable this runtime. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
 
 If installation fails, restore network access and run the command again. If cached files are missing or damaged, scans report an incomplete Python installation; rerun the command to repair it. Never-enabled checkouts skip the optional Python checks.
 

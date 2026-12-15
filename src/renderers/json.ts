@@ -146,6 +146,14 @@ export function renderJson(
     repositoryRoot: ".",
     ...sourceIdentityFields(source),
     changedFileCount: report.changedFileCount,
+    ...(report.pythonCoverageNotice === undefined
+      ? {}
+      : {
+          pythonCoverageNotice: {
+            fileCount: report.pythonCoverageNotice.fileCount,
+            reason: "runtime-not-installed",
+          },
+        }),
     ...(report.partlyStagedPaths === undefined
       ? {}
       : { partlyStagedPaths: [...report.partlyStagedPaths] }),
