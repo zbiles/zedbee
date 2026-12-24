@@ -1,3 +1,4 @@
+import { type FixPromptOptions } from "../ui/options.js";
 import {
   renderPlanText,
   cleanupFailureDetails,
@@ -25,12 +26,14 @@ import {
   type DiagnosticTimings,
 } from "./diagnostics.js";
 import {
-  FIXABLE_CHECK_IDS,
   type FixPlan,
   type FixResult,
-  type FixableCheckId,
   type PreparedFixPlan,
 } from "../fixes/types.js";
+import {
+  FIXABLE_CHECK_IDS,
+  type FixableCheckId,
+} from "../checks/fix-candidate.js";
 import { hasApplicableFixes } from "../fixes/availability.js";
 import { GitClient } from "../git/client.js";
 import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
@@ -38,7 +41,7 @@ import {
   createTemporaryReportStore,
   type TemporaryReportStore,
 } from "../reporting/temporary-reports.js";
-import { terminalColorEnabled } from "../renderers/terminal-style.js";
+import { terminalColorEnabled } from "../core/terminal-style.js";
 
 import {
   deliverDashboard,
@@ -69,15 +72,6 @@ export interface FixCommandIO {
   readonly env: Record<string, string | undefined>;
   writeStdout(value: string): void;
   writeStderr(value: string): void;
-}
-
-export interface FixPromptOptions {
-  readonly width: number;
-  readonly color: boolean;
-  readonly animations: boolean;
-  readonly signal?: AbortSignal;
-  /** Opaque temporary report location, when a complete plan was persisted. */
-  readonly reportPath?: string;
 }
 
 export interface FixCommandDependencies {

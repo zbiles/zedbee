@@ -1,11 +1,6 @@
 import { pythonCoverageNotices } from "../reporting/python-coverage.js";
-import { noCompletedChecksText } from "../reporting/check-coverage.js";
-import { partialStagingLines } from "../reporting/partial-staging.js";
 import {
-  reportForComparisonRepairs,
-  repairFindingForMode,
-} from "../reporting/comparison-repair.js";
-import {
+  noCompletedChecksText,
   blockedFindingLines,
   broadScopeSummaries,
   rangeCoverageSummaries,
@@ -15,13 +10,23 @@ import {
   scanResultCountLine,
   skippedCheckSummaries,
 } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
+import {
+  reportForComparisonRepairs,
+  repairFindingForMode,
+} from "../scan/comparison-repair.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import { networkDisclosureSentence } from "../reporting/network-disclosure.js";
 import {
   hookUpdateNotice,
   HOOK_UPDATE_TITLE,
-} from "../reporting/hook-update-notice.js";
-import { selectedChangesLine } from "../reporting/source-identity.js";
+} from "../hooks/notice-messages.js";
+import {
+  selectedChangesLine,
+  emptyChangesCopy,
+  emptyStagedGuidance,
+  scanSourceIdentityLine,
+} from "../reporting/source-identity.js";
 import type {
   CheckResult,
   Finding,
@@ -32,11 +37,6 @@ import type { ScanReport } from "../scan/report.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { findingCheckLabel } from "../reporting/check-label.js";
-import {
-  emptyChangesCopy,
-  emptyStagedGuidance,
-  scanSourceIdentityLine,
-} from "../reporting/source-identity.js";
 import {
   managedFixGuidanceLines,
   nextStepsLines,
@@ -57,7 +57,7 @@ import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ReportMaintenanceWarning } from "../reporting/temporary-reports.js";
 import { presentIncompleteChecks } from "../reporting/incomplete-checks.js";
 import { incompleteSectionLines } from "./incomplete.js";
-import { terminalText, type TerminalTextTone } from "./terminal-style.js";
+import { terminalText, type TerminalTextTone } from "../core/terminal-style.js";
 import {
   chunkTerminalCells,
   padStartTerminalCells,
@@ -65,7 +65,7 @@ import {
   truncateTerminalCells,
   wrapLabeledTerminalWords,
   wrapPrefixedTerminalWords as wrapWords,
-} from "./terminal-cells.js";
+} from "../core/terminal-cells.js";
 
 export interface TextRendererOptions {
   width: number;

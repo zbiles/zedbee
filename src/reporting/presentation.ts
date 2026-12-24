@@ -1,13 +1,13 @@
 import { comparePreviewFindings } from "./finding-priority.js";
 import { compareFindings } from "../core/summarize.js";
 import type { Finding } from "../core/types.js";
-import { renderJson } from "../renderers/json.js";
+import { renderJson } from "./json.js";
 import type { ScanReport } from "../scan/report.js";
 import type {
   ReportingSurface as OutputFormat,
   RequestedOutputFormat,
 } from "../scan/reporting-options.js";
-import { parseTemporaryReportMaxAge } from "./report-age.js";
+import { parseTemporaryReportMaxAge } from "../config/report-age.js";
 import { validateTemporaryReportPath } from "./report-path.js";
 import type {
   ReportMaintenanceWarning,

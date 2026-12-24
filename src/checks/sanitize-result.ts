@@ -1,35 +1,35 @@
-import { sanitizeScopeReason } from "./scope-reason.js";
-import { sanitizeCoverageEvidence } from "./coverage-evidence.js";
+import { sanitizeScopeReason } from "../core/scope-reason.js";
+import { sanitizeCoverageEvidence } from "../core/coverage-evidence.js";
 import { isGitObjectId } from "../git/base-ref.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./eslint/project/supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../core/supported-eslint-version.js";
 import { sanitizeStructuralParseFailures } from "./structural-security/parse-failures.js";
 import {
   incompleteComparisonContext,
   sanitizeComparisonContext,
 } from "./comparison-context.js";
-import { ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST } from "../core/types.js";
-import type {
-  Attribution,
-  CheckError,
-  CheckResult,
-  Finding,
-  FormattingProvenance,
-  FormattingCoverage,
-  IncompleteDisposition,
-  SourceExcerpt,
-  SourceLocation,
+import {
+  ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST,
+  type Attribution,
+  type CheckError,
+  type CheckResult,
+  type Finding,
+  type FormattingProvenance,
+  type FormattingCoverage,
+  type IncompleteDisposition,
+  type SourceExcerpt,
+  type SourceLocation,
 } from "../core/types.js";
 import { displayLabel, displayProse } from "../core/display-text.js";
+import { normalizeManagedAutomaticFix } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import {
-  normalizeManagedAutomaticFix,
-  normalizeRepositoryRelativePath,
-} from "../attribution/fingerprint.js";
-import type { ValidatedSnapshotPath } from "../git/snapshot-path.js";
-import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
-import { sanitizeSourceLine } from "../reporting/source-line.js";
+  type ValidatedSnapshotPath,
+  validateReportableSnapshotPath,
+} from "../git/snapshot-path.js";
+import { sanitizeSourceLine } from "../core/source-line.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
-import { isDiagnosticRedaction } from "./diagnostic-redaction.js";
+import { isDiagnosticRedaction } from "../core/diagnostic-redaction.js";
 
 const ATTRIBUTION_KINDS = new Set<Attribution["kind"]>(ATTRIBUTION_KIND_LIST);
 

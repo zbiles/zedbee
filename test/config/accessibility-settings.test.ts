@@ -1,4 +1,4 @@
-import { validateAccessibilitySettings } from "../../src/checks/react/accessibility-settings.js";
+import { validateAccessibilitySettings } from "../../src/config/settings/accessibility.js";
 import { describe, expect, it } from "vitest";
 import { configFileSchema } from "../../src/config/schema.js";
 import { resolveConfig } from "../../src/config/profiles.js";

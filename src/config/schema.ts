@@ -3,26 +3,26 @@ export { CHECK_IDS, type CheckId } from "../core/check-ids.js";
 import {
   accessibilitySettingsSchema,
   type AccessibilitySettings,
-} from "../checks/react/accessibility-settings.js";
+} from "./settings/accessibility.js";
 import { z } from "zod";
 import { DISPLAY_TEXT_LIMITS, displayProse } from "../core/display-text.js";
-import type { AgentGuidance } from "../reporting/agent-guidance.js";
-import { parseTemporaryReportMaxAge } from "../reporting/report-age.js";
+import type { AgentGuidance } from "./agent-guidance.js";
+import { parseTemporaryReportMaxAge } from "./report-age.js";
 import {
   FORMATTING_ENGINES,
   formattingSettingsSchema,
   type FormattingEngine,
   type FormattingSettings,
-} from "../checks/prettier/settings.js";
+} from "./settings/formatting.js";
 import {
   duplicationSettingsSchema,
   type DuplicationSettings,
-} from "../checks/duplication/settings.js";
+} from "./settings/duplication.js";
 import {
   ManagedRuleConfigurationError,
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "../checks/eslint/rule-settings.js";
+} from "./settings/eslint-rules.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,

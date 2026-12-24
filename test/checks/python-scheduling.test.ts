@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { shouldScheduleTarget } from "../../src/checks/policy-scheduling.js";
-import type {
-  InspectionContext,
-  CheckTarget,
-} from "../../src/checks/adapter.js";
+import type { InspectionContext } from "../../src/checks/adapter.js";
+import type { CheckTarget } from "../../src/core/check-target.js";
 import type { FilePolicyResolver } from "../../src/config/file-policy.js";
 
 const target: CheckTarget = {

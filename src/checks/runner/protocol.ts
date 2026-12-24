@@ -1,26 +1,25 @@
-import { sanitizeScopeReason } from "../scope-reason.js";
-import { sanitizeCoverageEvidence } from "../coverage-evidence.js";
-import { FIXABLE_CHECK_IDS } from "../../fixes/types.js";
+import { sanitizeScopeReason } from "../../core/scope-reason.js";
+import { sanitizeCoverageEvidence } from "../../core/coverage-evidence.js";
+import { FIXABLE_CHECK_IDS, type CheckFixCandidate } from "../fix-candidate.js";
 import { sanitizeComparisonContext } from "../comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../diagnostic-details.js";
-import { sanitizeEslintAnalysis } from "../sanitize-result.js";
+import {
+  sanitizeEslintAnalysis,
+  sanitizeCheckResult,
+} from "../sanitize-result.js";
 import type { CheckId } from "../../config/schema.js";
 import type { CheckResult, Finding, Observation } from "../../core/types.js";
-import type { CheckFixCandidate } from "../../fixes/types.js";
 import type { CheckObservationSet } from "../adapter.js";
-import { sanitizeDependencyInputManifest } from "../../cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "../cache/dependency-inputs.js";
 import { managedCheckMetadata } from "../metadata.js";
-import {
-  normalizeObservation,
-  normalizeRepositoryRelativePath,
-} from "../../attribution/fingerprint.js";
-import { sanitizeCheckResult } from "../sanitize-result.js";
-import { sanitizeCheckTarget } from "../sanitize-target.js";
-import { sanitizeFixCandidates } from "../../fixes/sanitize.js";
+import { normalizeObservation } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
+import { sanitizeCheckTarget } from "../../core/check-target.js";
+import { sanitizeFixCandidates } from "../sanitize-fix-candidates.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../prettier/settings.js";
+} from "../../config/settings/formatting.js";
 import type { SerializedCheckContext } from "./context.js";
 
 export interface WorkingSourceInput {

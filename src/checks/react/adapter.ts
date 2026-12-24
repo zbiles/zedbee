@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { changedFilePaths } from "../changed-file-paths.js";
@@ -18,28 +18,28 @@ import type {
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import { convertEslintMessage } from "../eslint/convert-message.js";
 import {
   createManagedEslint,
   type ManagedEslintOptions,
 } from "../eslint/load-engine.js";
-import type {
-  ManagedEslintMode,
-  ReactCorrectnessConfigFactory,
+import {
+  type ManagedEslintMode,
+  type ReactCorrectnessConfigFactory,
+  groupFilesByRules,
 } from "../eslint/managed-config.js";
 import { managedReactCorrectnessConfig } from "./config.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
 } from "../../config/file-policy.js";
-import { groupFilesByRules } from "../eslint/managed-config.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
 import { settleSnapshotSides } from "../settle-snapshot-sides.js";
 import { isAnalyzerWorker } from "../runner/context.js";
-import { planManagedEslintFixes } from "../../fixes/eslint-provider.js";
+import { planManagedEslintFixes } from "../eslint/fix-provider.js";
 import {
   createReactVersionResolver,
   type ReactVersionResolver,

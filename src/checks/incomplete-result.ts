@@ -1,7 +1,7 @@
 import type { CheckResult, IncompleteDisposition } from "../core/types.js";
 
 export interface IncompleteResultInput {
-  readonly diagnostic?: import("./diagnostics.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly checkId: string;
   readonly durationMs: number;
   readonly code: string;

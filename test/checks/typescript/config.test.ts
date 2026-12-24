@@ -12,7 +12,7 @@ import {
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/checks/analysis-reuse.js";
+} from "../../../src/core/analysis-reuse.js";
 import {
   captureAnalysisSources,
   withAnalysisSourceCapture,

@@ -2,7 +2,7 @@ import { render } from "ink-testing-library";
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
 import type { TerminalPresentation } from "../../src/reporting/presentation.js";
-import { terminalCellWidth } from "../../src/renderers/terminal-cells.js";
+import { terminalCellWidth } from "../../src/core/terminal-cells.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { ScanResultDashboard } from "../../src/ui/scan-result-dashboard.js";
 import {
@@ -766,7 +766,7 @@ it.each([
   "preserves configured %s guidance in text and Ink",
   async (kind, custom, expected) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../src/reporting/agent-guidance.js");
+      await import("../../src/config/agent-guidance.js");
     const { renderText } = await import("../../src/renderers/text.js");
     const base = createReport();
     const report = {

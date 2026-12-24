@@ -11,13 +11,13 @@ import { buildScanResultSections } from "../reporting/result-sections.js";
 import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ReportMaintenanceWarning } from "../reporting/temporary-reports.js";
-import { repairFindingForMode } from "../reporting/comparison-repair.js";
+import { repairFindingForMode } from "../scan/comparison-repair.js";
 import { FindingsList } from "./findings-list.js";
 import { IncompleteList } from "./incomplete-list.js";
 import { LiveDashboard, type ScanProgress } from "./live-dashboard.js";
 import { OutcomeStrip } from "./outcome-strip.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
-import { chunkTerminalCells } from "../renderers/terminal-cells.js";
+import { chunkTerminalCells } from "../core/terminal-cells.js";
 import { networkDisclosureLine } from "./network-disclosure-line.js";
 
 function opaquePathLines(

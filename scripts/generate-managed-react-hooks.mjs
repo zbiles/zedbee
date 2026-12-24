@@ -99,7 +99,7 @@ export function generateManagedHooks(root, write = false) {
     else if (!readRegular(target).equals(bytes))
       throw new Error(`Stale managed Hooks asset: ${name}`);
   }
-  const identityPath = join(root, "src/checks/react/managed-hooks-identity.ts");
+  const identityPath = join(root, "src/runtime/managed-hooks-identity.ts");
   if (write) writeFileSync(identityPath, identity);
   else if (readRegular(identityPath).toString("utf8") !== identity)
     throw new Error("Stale managed Hooks identity");

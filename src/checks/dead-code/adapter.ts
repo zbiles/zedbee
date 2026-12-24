@@ -19,17 +19,17 @@ import type {
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
-} from "../../cache/captured-dependencies.js";
+} from "../cache/captured-dependencies.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
-} from "../../cache/dependency-inputs.js";
+} from "../cache/dependency-inputs.js";
 import { exportCurrentAnalysisSourceCapture } from "../../inspection/source-capture.js";
 import { runCapturedKnip } from "./executor.js";
 import { createManagedKnipConfig } from "./managed-config.js";

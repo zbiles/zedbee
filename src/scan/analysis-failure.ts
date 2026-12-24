@@ -1,5 +1,5 @@
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { RepositoryInspectionError } from "../inspection/types.js";
 import { ConfigError } from "../config/load-config.js";
 import {
@@ -8,7 +8,7 @@ import {
 } from "../git/base-comparison.js";
 import { GitCommandError } from "../git/errors.js";
 import { SnapshotError } from "../git/snapshot.js";
-import type { ScanMode } from "./source-mode.js";
+import type { ScanMode } from "../core/scan-mode.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 
 /** Keeps safe diagnoses together without losing the original internal cause. */

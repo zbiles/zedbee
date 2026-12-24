@@ -1,6 +1,7 @@
 import { Worker } from "node:worker_threads";
 import { exactFields } from "../checks/runner/envelope.js";
-import { HEX, ServiceUnavailableError } from "./protocol.js";
+import { HEX } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 /** The metadata worker entry: the .mjs shim under tsx, the built .js otherwise. */
 export function identityWorkerEntry(): URL {

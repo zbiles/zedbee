@@ -5,11 +5,13 @@ import {
   type SourceMoveFile,
   type SourceMoveMap,
 } from "../attribution/source-moves.js";
-import { selectedChangedPaths } from "./changed-file-paths.js";
+import {
+  selectedChangedPaths,
+  workspaceSourceFiles,
+} from "./changed-file-paths.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
-import { analysisKey, analysisStore } from "./analysis-reuse.js";
+import { analysisKey, analysisStore } from "../core/analysis-reuse.js";
 import type { CheckRunContext } from "./adapter.js";
-import { workspaceSourceFiles } from "./changed-file-paths.js";
 import type { CheckId } from "../config/schema.js";
 import {
   captureSnapshotRegistry,

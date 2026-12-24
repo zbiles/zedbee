@@ -1,10 +1,8 @@
 import { expect, it } from "vitest";
-import {
-  RECOMMENDED_AGENT_GUIDANCE,
-  resolveAgentNextStep,
-} from "../../src/reporting/agent-guidance.js";
+import { resolveAgentNextStep } from "../../src/reporting/agent-guidance.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
 import { createReport } from "../helpers/scan-report.js";
-import { HOOK_UPDATE_NOTICE } from "../../src/reporting/hook-update-notice.js";
+import { HOOK_UPDATE_NOTICE } from "../../src/hooks/notice-messages.js";
 
 it.each(["pass", "blocked", "incomplete"] as const)(
   "recommends a hook update and offers agent help when a %s scan detects stale hooks",

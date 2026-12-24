@@ -15,11 +15,8 @@ import type {
   AnalyzerExecutionSessionOptions,
 } from "../checks/runner/executor.js";
 import type { AnalyzerJobOptions } from "../checks/runner/run-job.js";
-import {
-  HEX,
-  ServiceUnavailableError,
-  throwFirstRejection,
-} from "./protocol.js";
+import { HEX, throwFirstRejection } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
 export interface ServiceSessionConnection {

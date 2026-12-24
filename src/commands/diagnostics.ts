@@ -1,8 +1,6 @@
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
-import {
-  sanitizeAnalyzerDiagnostic,
-  type AnalyzerDiagnostic,
-} from "../checks/diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "../checks/diagnostics.js";
+import { type AnalyzerDiagnostic } from "../core/analyzer-diagnostic.js";
 import { managedCheckMetadata } from "../checks/metadata.js";
 
 const DIAGNOSTIC_STAGES = [

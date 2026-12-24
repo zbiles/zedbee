@@ -4,7 +4,7 @@ import { chmod, realpath, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { managedAutomaticFixFor } from "../../src/attribution/fingerprint.js";
 import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderSarif } from "../../src/renderers/sarif.js";
 import { renderText } from "../../src/renderers/text.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";

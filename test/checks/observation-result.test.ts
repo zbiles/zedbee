@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import * as fsPromises from "node:fs/promises";
 import { join } from "node:path";
-import type { CheckRunContext, CheckTarget } from "../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../src/checks/adapter.js";
+import type { CheckTarget } from "../../src/core/check-target.js";
 import { collectMetricEntitySpans } from "../../src/attribution/entities.js";
 import { observationCheckResult } from "../../src/checks/observation-result.js";
 import { resolveConfig } from "../../src/config/profiles.js";

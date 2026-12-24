@@ -12,7 +12,7 @@ import {
 } from "../../src/service/client.js";
 import { serviceIdentity } from "../../src/service/identity.js";
 import { ServiceConnection } from "../../src/service/transport.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 
 function gate() {
   let resolve!: () => void;

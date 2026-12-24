@@ -5,7 +5,7 @@ import {
   type WorkspaceDirectoryAlias,
 } from "./dependency-resolution-path.js";
 import { rememberConfiguredTypes } from "./compiler-options-provenance.js";
-import { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import {
   isContainedPath,
   normalizeRepositoryPath,
@@ -17,7 +17,7 @@ import {
   WINDOWS_PATH as WINDOWS_DRIVE_PATH,
 } from "../project/import-specifier.js";
 import { containedRelativeRequest } from "./config-requests.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 import {
   captureAnalysisDependencies,
   compilerPrograms,

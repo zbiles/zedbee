@@ -2,7 +2,7 @@ import { assertProjectEslintConfiguration } from "./target-policy.js";
 import {
   DEFAULT_ACCESSIBILITY_SETTINGS,
   validateAccessibilitySettings,
-} from "../checks/react/accessibility-settings.js";
+} from "./settings/accessibility.js";
 import {
   CHECK_IDS,
   type CheckId,
@@ -18,23 +18,23 @@ import {
   type ResolvedConfig,
   type ResolvedPolicyOverride,
 } from "./schema.js";
-import { normalizeAgentGuidance } from "../reporting/agent-guidance.js";
+import { normalizeAgentGuidance } from "./agent-guidance.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   formattingSettingsSchema,
   type FormattingEngine,
   type FormattingSettings,
-} from "../checks/prettier/settings.js";
+} from "./settings/formatting.js";
 import {
   DEFAULT_DUPLICATION_SETTINGS,
   duplicationSettingsSchema,
   type DuplicationSettings,
-} from "../checks/duplication/settings.js";
+} from "./settings/duplication.js";
 import {
   freezeRuleSettings,
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "../checks/eslint/rule-settings.js";
+} from "./settings/eslint-rules.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,

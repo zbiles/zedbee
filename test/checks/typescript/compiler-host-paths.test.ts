@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CapturedDependencies } from "../../../src/cache/captured-dependencies.js";
+import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
 import { createSnapshotProgram } from "../../../src/checks/typescript/compiler-host.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 

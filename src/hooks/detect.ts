@@ -14,13 +14,12 @@ import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
 import { shellQuote } from "./installed-command.js";
 import { GitClient } from "../git/client.js";
 import { isRecord } from "../core/is-record.js";
-import { initFileChange } from "../init/recommend.js";
+import { initFileChange, type InitFileChange } from "../core/file-change.js";
 import type {
-  InitFileChange,
   InitHookActivation,
   InitHookChoice,
   ResolvedHookChoice,
-} from "../init/types.js";
+} from "./types.js";
 import {
   hasZedbeeScanCommand,
   delegatesToPreCommit,
@@ -33,7 +32,7 @@ import {
 import { lefthookFilename, updateLefthookConfig } from "./lefthook.js";
 import { updateRawGitHook } from "./raw-git.js";
 import { updateSimpleGitHooksManifest } from "./simple-git-hooks.js";
-import { managedHookUpdateNotice } from "../reporting/hook-update-notice.js";
+import { managedHookUpdateNotice } from "./notice-messages.js";
 import { hasLefthookRunCommand } from "./state.js";
 import { readHuskyHook } from "./husky-state.js";
 import {

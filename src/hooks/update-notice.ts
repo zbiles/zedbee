@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { sharedHookOwner } from "./shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../inspection/paths.js";
+import { isContainedPath } from "../core/repository-path.js";
 import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
 import {
   managedHookInvocation,
@@ -13,7 +13,7 @@ import {
 import { detectHookChoice } from "./detect.js";
 import { readHookData } from "./read-hook-data.js";
 import { readHuskyHook, type HuskyHook } from "./husky-state.js";
-import type { ResolvedHookChoice } from "../init/types.js";
+import type { ResolvedHookChoice } from "./types.js";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
@@ -29,8 +29,8 @@ import {
   HUSKY_CUSTOM_RUNTIME_NOTICE,
   SHARED_HUSKY_ACTIVATION_NOTICE,
   type HookUpdateNotice,
-} from "../reporting/hook-update-notice.js";
-export { HOOK_UPDATE_NOTICE } from "../reporting/hook-update-notice.js";
+} from "./notice-messages.js";
+export { HOOK_UPDATE_NOTICE } from "./notice-messages.js";
 
 const contained = isContainedPath;
 

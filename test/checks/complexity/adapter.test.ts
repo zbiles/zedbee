@@ -5,10 +5,8 @@ import {
 import { describe, expect, it } from "vitest";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import {
   collectComplexityObservations,
   complexityAdapters,

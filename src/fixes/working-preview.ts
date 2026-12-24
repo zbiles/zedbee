@@ -13,7 +13,8 @@ import {
   workingFileDigest,
 } from "./write-working-file.js";
 import { decodeLosslessUtf8 } from "../core/utf8.js";
-import type { CheckFixCandidate, WorkingFilePreview } from "./types.js";
+import type { WorkingFilePreview } from "./types.js";
+import type { CheckFixCandidate } from "../checks/fix-candidate.js";
 
 export const WORKING_PREVIEW_CONCURRENCY = 8;
 export const WORKING_PREVIEW_FILE_BYTES = MAX_WORKING_FILE_BYTES;

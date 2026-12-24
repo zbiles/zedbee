@@ -1,4 +1,4 @@
-import { reportForComparisonRepairs } from "../reporting/comparison-repair.js";
+import { reportForComparisonRepairs } from "../scan/comparison-repair.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import { fixCommandArguments } from "../reporting/fix-command.js";
 import { compareCodeUnits } from "../core/compare.js";
@@ -13,10 +13,10 @@ import type {
 import { checkLabel } from "../reporting/check-label.js";
 import type { ScanReport } from "../scan/report.js";
 import { sanitizeScanSourceIdentity } from "../scan/source-mode.js";
-import { hookUpdateNotice } from "../reporting/hook-update-notice.js";
-import { checkErrorDetailFields } from "./check-error-fields.js";
-import { sourceIdentityFields } from "./source-identity-fields.js";
-import { serializeNetworkDisclosures } from "./network-disclosure-fields.js";
+import { hookUpdateNotice } from "../hooks/notice-messages.js";
+import { checkErrorDetailFields } from "../reporting/check-error-fields.js";
+import { sourceIdentityFields } from "../reporting/source-identity-fields.js";
+import { serializeNetworkDisclosures } from "../reporting/network-disclosure-fields.js";
 
 const SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json";
 const INFORMATION_URI = "https://github.com/zbiles/Zedbee";

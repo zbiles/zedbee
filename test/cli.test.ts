@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { main, runCli, scanTimeoutOverrides } from "../src/cli.js";
 import { ZEDBEE_VERSION } from "../src/core/package-version.js";
-import { resolveScanResourcePolicy } from "../src/scan/resource-policy.js";
+import { resolveScanResourcePolicy } from "../src/git/resource-policy.js";
 
 it.each(["--version", "-V"])(
   "prints the running package version for %s",
@@ -259,10 +259,16 @@ it("supports explicit uncached CLI scans without changing default cache policy",
 
 it("runs the compiled executable for version and scan help", async () => {
   const { execa } = await import("execa");
-  const version = await execa(process.execPath, ["dist/cli.js", "--version"], { reject: false });
+  const version = await execa(process.execPath, ["dist/cli.js", "--version"], {
+    reject: false,
+  });
   expect(version.exitCode).toBe(0);
   expect(version.stdout).toMatch(/^\d+\.\d+\.\d+/u);
-  const scan = await execa(process.execPath, ["dist/cli.js", "scan", "--help"], { reject: false });
+  const scan = await execa(
+    process.execPath,
+    ["dist/cli.js", "scan", "--help"],
+    { reject: false },
+  );
   expect(scan.exitCode).toBe(0);
   expect(scan.stdout).toContain("scan");
 });

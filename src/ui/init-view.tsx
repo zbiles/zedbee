@@ -12,16 +12,15 @@ import {
   type CheckId,
   type ProfileId,
 } from "../config/schema.js";
-import type {
-  InitFileChange,
-  InitFormattingChoice,
-  InitFormattingDetection,
-  InitHookChoice,
-  InitOsvUnavailable,
-  InitProposal,
-  ResolvedHookChoice,
+import {
+  type InitFormattingChoice,
+  type InitFormattingDetection,
+  type InitOsvUnavailable,
+  type InitProposal,
+  OSV_NETWORK_DISCLOSURE,
 } from "../init/types.js";
-import { OSV_NETWORK_DISCLOSURE } from "../init/types.js";
+import type { InitHookChoice, ResolvedHookChoice } from "../hooks/types.js";
+import type { InitFileChange } from "../core/file-change.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,

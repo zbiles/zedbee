@@ -9,7 +9,7 @@ import {
   executorForConnection,
 } from "../../src/service/client.js";
 import * as executors from "../../src/checks/runner/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 
 const cleanups: Array<() => Promise<unknown>> = [];
 afterEach(async () => {

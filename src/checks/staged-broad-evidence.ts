@@ -3,7 +3,7 @@ import { classifyCompilerChanges } from "./compiler-change-inputs.js";
 import {
   coverageEvidence,
   type CoverageEvidence,
-} from "./coverage-evidence.js";
+} from "../core/coverage-evidence.js";
 
 /** Reuse compiler classification only when staged managed checks can be broad due to inputs. */
 export async function stagedBroadEvidence(

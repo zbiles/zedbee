@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { dirname } from "node:path";
 import { exactFields } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import type { ServiceIdentity } from "./identity.js";
 
 export async function startCandidate(

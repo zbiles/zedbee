@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { classifyCompilerChanges } from "../compiler-change-inputs.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { verifyComparisonInputs } from "../comparison-context.js";
@@ -15,9 +15,9 @@ import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
 import type {
   CheckObservationSet,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import type { RepositoryInspection } from "../../inspection/types.js";
 import { createSnapshotProgram } from "./compiler-host.js";
 import { selectAffectedScope } from "./affected-scope.js";

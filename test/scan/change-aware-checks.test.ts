@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { fileURLToPath } from "node:url";
 import type { ScanEvent } from "../../src/checks/events.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderText } from "../../src/renderers/text.js";
 import { pythonCoverageNotices } from "../../src/reporting/python-coverage.js";
 import { runScan } from "../../src/scan/run-scan.js";

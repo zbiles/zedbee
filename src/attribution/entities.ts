@@ -1,11 +1,11 @@
 import { extname } from "node:path";
 import * as ts from "typescript";
-import { analysisKey, analysisStore } from "../checks/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../core/analysis-reuse.js";
 import { canonicalText } from "../core/canonical-text.js";
 import { compareCodeUnits } from "../core/compare.js";
 import type { ChangedEntity } from "../core/types.js";
 import type { LineRange } from "../git/change-set.js";
-import { normalizeRepositoryRelativePath } from "./fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { entityIdentityPrefix, sourceEntityName } from "./source-identity.js";
 
 const SUPPORTED_EXTENSIONS = new Set([

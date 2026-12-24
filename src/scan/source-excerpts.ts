@@ -1,17 +1,19 @@
 import { sanitizeComparisonContext } from "../checks/comparison-context.js";
-import { sanitizeCoverageEvidence } from "../checks/coverage-evidence.js";
-import { sanitizeEslintAnalysis } from "../checks/sanitize-result.js";
-import { sanitizeFormattingCoverage } from "../checks/sanitize-result.js";
-import { SOURCE_EXCERPT_MAX_CODE_POINTS } from "../checks/sanitize-result.js";
+import { sanitizeCoverageEvidence } from "../core/coverage-evidence.js";
+import {
+  sanitizeEslintAnalysis,
+  sanitizeFormattingCoverage,
+  SOURCE_EXCERPT_MAX_CODE_POINTS,
+} from "../checks/sanitize-result.js";
 import type { CheckResult, Finding, SourceExcerpt } from "../core/types.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { readContainedLines } from "../inspection/read-json.js";
 import {
   captureSnapshotRegistry,
   hasIgnoredDirectorySegment,
 } from "../inspection/snapshot-registry.js";
 import type { RepositoryInspection } from "../inspection/types.js";
-import { sanitizeSourceLine } from "../reporting/source-line.js";
+import { sanitizeSourceLine } from "../core/source-line.js";
 import pLimit from "p-limit";
 
 interface SecretRange {

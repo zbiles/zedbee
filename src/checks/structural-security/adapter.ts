@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { inspectManagedCheck } from "../applicability.js";
@@ -20,9 +20,9 @@ import type { RepositoryInspection } from "../../inspection/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
 import { COMPILER_SOURCE } from "../compiler-paths.js";
 import { collectStructuralSecurityObservations } from "./rules.js";

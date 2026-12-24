@@ -5,8 +5,8 @@ import type { RepositoryInspection } from "../../inspection/types.js";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
-} from "../../cache/captured-dependencies.js";
-import type { DependencyInputManifest } from "../../cache/dependency-inputs.js";
+} from "../cache/captured-dependencies.js";
+import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,

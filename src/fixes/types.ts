@@ -1,45 +1,12 @@
-import type { FormattingSettings } from "../checks/prettier/settings.js";
+import {
+  type FixableCheckId,
+  type CheckFixCandidate,
+} from "../checks/fix-candidate.js";
+import type { FormattingSettings } from "../config/settings/formatting.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
-
-export const FIXABLE_CHECK_IDS = Object.freeze([
-  "formatting",
-  "lint",
-  "reactCorrectness",
-] as const);
 
 /** Number of file actions the interactive confirmation can show at once. */
 export const FIX_PLAN_FILE_SUMMARY_LIMIT = 12;
-
-export type FixableCheckId = (typeof FIXABLE_CHECK_IDS)[number];
-
-export interface ExactFixEdit {
-  readonly findingId: string;
-  readonly severity: "warning" | "error";
-  readonly start: number;
-  readonly end: number;
-  readonly replacement: string;
-}
-
-export interface ExactFileFixCandidate {
-  readonly kind: "exact-file";
-  readonly checkId: "lint" | "reactCorrectness";
-  readonly file: string;
-  readonly baseSource: string;
-  readonly edits: readonly ExactFixEdit[];
-}
-
-export interface FormatFileFixCandidate {
-  readonly kind: "format-file";
-  readonly checkId: "formatting";
-  readonly file: string;
-  readonly findingIds: readonly string[];
-  readonly severities: readonly ("warning" | "error")[];
-  readonly settings: Readonly<FormattingSettings>;
-  /** Present on freshly built plans; project selections reference engine identity, not functions. */
-  readonly selection?: FormattingFixSelection;
-}
-
-export type CheckFixCandidate = ExactFileFixCandidate | FormatFileFixCandidate;
 
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;
@@ -77,7 +44,7 @@ export interface FixPlanFile {
 }
 
 export interface FixPlanCheckIssue {
-  readonly diagnostic?: import("../checks/diagnostics.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly code: string;
   readonly message: string;
   readonly path?: string;
@@ -130,7 +97,7 @@ export interface PreparedFixPlan {
 export type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
-  readonly diagnostic?: import("../checks/diagnostics.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly kind: FixIssueKind;
   readonly file: string;
   readonly checkIds: readonly FixableCheckId[];

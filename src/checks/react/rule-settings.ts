@@ -3,4 +3,4 @@ export {
   validateManagedRuleConfiguration,
   type ReactAccessibilityRuleSettings,
   type ReactCorrectnessRuleSettings,
-} from "../eslint/rule-settings.js";
+} from "../../config/settings/eslint-rules.js";

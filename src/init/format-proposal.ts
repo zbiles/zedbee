@@ -4,10 +4,9 @@ import { configFileSchema } from "../config/schema.js";
 import { resolveConfig } from "../config/profiles.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
 import { CONFIG_FILENAME } from "../config/selection-path.js";
-import { prettierOptions } from "../checks/prettier/settings.js";
-import { initFileChange } from "./recommend.js";
-import { INIT_JSONC_EDIT_OPTIONS } from "./types.js";
-import type { InitProposal } from "./types.js";
+import { prettierOptions } from "../config/settings/formatting.js";
+import { initFileChange } from "../core/file-change.js";
+import { INIT_JSONC_EDIT_OPTIONS, type InitProposal } from "./types.js";
 
 /** Format inert setup data before binding the review, hashes, and writes. */
 export async function formatInitProposal(

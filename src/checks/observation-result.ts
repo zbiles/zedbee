@@ -1,5 +1,5 @@
-import { sanitizeScopeReason } from "./scope-reason.js";
-import { sanitizeCoverageEvidence } from "./coverage-evidence.js";
+import { sanitizeScopeReason } from "../core/scope-reason.js";
+import { sanitizeCoverageEvidence } from "../core/coverage-evidence.js";
 import pLimit from "p-limit";
 import { requireObject } from "../core/is-record.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
@@ -25,13 +25,13 @@ import {
   prepareMetricAttribution,
   type MetricDeltaPolicy,
 } from "../attribution/metrics.js";
-import type {
-  CheckId,
-  ResolvedCheckPolicy,
-  ResolvedComplexityPolicy,
-  ResolvedDuplicationPolicy,
+import {
+  type CheckId,
+  type ResolvedCheckPolicy,
+  type ResolvedComplexityPolicy,
+  type ResolvedDuplicationPolicy,
+  CHECK_IDS,
 } from "../config/schema.js";
-import { CHECK_IDS } from "../config/schema.js";
 import { compareFindings } from "../core/summarize.js";
 import type {
   ChangedEntity,
@@ -49,12 +49,12 @@ import {
   type SnapshotRegistry,
 } from "../inspection/snapshot-registry.js";
 import type { RepositoryInspection } from "../inspection/types.js";
-import type {
-  CheckObservationSet,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
-import { sameCheckTarget, sanitizeCheckTarget } from "./sanitize-target.js";
+import type { CheckObservationSet, CheckRunContext } from "./adapter.js";
+import {
+  type CheckTarget,
+  sameCheckTarget,
+  sanitizeCheckTarget,
+} from "../core/check-target.js";
 
 function observations(value: unknown, checkId: string): readonly Observation[] {
   if (!Array.isArray(value)) {

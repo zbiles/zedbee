@@ -6,12 +6,12 @@ import {
   PUBLIC_FINDING_FIELDS,
   PUBLIC_LOCATION_FIELDS,
   PUBLIC_SOURCE_EXCERPT_FIELDS,
+  sanitizeCheckResult,
 } from "../../src/checks/sanitize-result.js";
-import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
 import {
   PUBLIC_CHECK_TARGET_FIELDS,
   sanitizeCheckTarget,
-} from "../../src/checks/sanitize-target.js";
+} from "../../src/core/check-target.js";
 import type { CheckResult } from "../../src/core/types.js";
 
 const lintAutomaticFix = {
@@ -472,7 +472,7 @@ describe("public result sanitizer contract", () => {
   ])("rejects an invalid or unsafe target %#", (target) => {
     expect(() =>
       sanitizeCheckTarget(
-        target as unknown as import("../../src/checks/adapter.js").CheckTarget,
+        target as unknown as import("../../src/core/check-target.js").CheckTarget,
       ),
     ).toThrow(/target|repository-relative path/i);
   });

@@ -19,21 +19,17 @@ import {
   changeSetCacheDigest,
   createEffectiveBehaviorFingerprint,
   createObservationCacheKeyBuilder,
-} from "../cache/key.js";
-import { sanitizeCacheableObservationSet } from "../cache/store.js";
-import { validateDependencyInputs } from "../cache/captured-dependencies.js";
+} from "./cache/key.js";
+import { sanitizeCacheableObservationSet } from "./cache/store.js";
+import { validateDependencyInputs } from "./cache/captured-dependencies.js";
 import { observationCacheEngineIdentity } from "./engine-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "./metadata.js";
 import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
-import type {
-  CheckObservationSet,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
-import { sameCheckTarget } from "./sanitize-target.js";
+import type { CheckObservationSet, CheckRunContext } from "./adapter.js";
+import { type CheckTarget, sameCheckTarget } from "../core/check-target.js";
 import type { AdapterSnapshot } from "./dispatch-adapter.js";
 import type { DispatchContext } from "./dispatch-context.js";
 import type { DispatchOptions } from "./dispatcher.js";

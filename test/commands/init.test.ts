@@ -1,10 +1,17 @@
 import { format } from "prettier";
 import { resolveHookCommand } from "../../src/hooks/command.js";
+import { TRACKED_HOOK_NAMES } from "../../src/hooks/install.js";
+import { installTrackedHooks } from "../../src/init/tracked-hooks.js";
 import {
-  installTrackedHooks,
-  TRACKED_HOOK_NAMES,
-} from "../../src/hooks/install.js";
-import { rename } from "node:fs/promises";
+  rename,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import {
   canonicalCheckoutRoot,
   projectPrettierTrustKey,
@@ -15,15 +22,6 @@ import { createFilePolicyResolver } from "../../src/config/file-policy.js";
 import { configFileSchema } from "../../src/config/schema.js";
 import { resolveConfig } from "../../src/config/profiles.js";
 import { createHash } from "node:crypto";
-import {
-  cp,
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,10 +34,8 @@ import {
 } from "../../src/commands/init.js";
 import { TelemetryStore } from "../../src/telemetry/state.js";
 import { applyInitProposal } from "../../src/init/write-config.js";
-import {
-  createInitProposal,
-  initFileChange,
-} from "../../src/init/recommend.js";
+import { createInitProposal } from "../../src/init/recommend.js";
+import { initFileChange } from "../../src/core/file-change.js";
 import type { InitProposal } from "../../src/init/types.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";

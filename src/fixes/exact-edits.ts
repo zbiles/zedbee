@@ -1,5 +1,5 @@
 import { diffChars } from "diff";
-import type { ExactFixEdit } from "./types.js";
+import type { ExactFixEdit } from "../checks/fix-candidate.js";
 
 export function exactFixesOverlap(
   left: ExactFixEdit,

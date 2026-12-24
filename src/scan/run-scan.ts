@@ -1,4 +1,4 @@
-import { reportForComparisonRepairs } from "../reporting/comparison-repair.js";
+import { reportForComparisonRepairs } from "./comparison-repair.js";
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
 import { ZEDBEE_VERSION } from "../core/package-version.js";
 import {
@@ -23,14 +23,14 @@ import {
   summarizeConfiguration,
   type ConfigurationSummary,
 } from "../config/summary.js";
-import { PRECONFIGURATION_PRESENTATION_POLICY } from "./report.js";
+import {
+  PRECONFIGURATION_PRESENTATION_POLICY,
+  type NetworkDisclosure,
+  type ScanPresentationPolicy,
+  type ScanReport,
+} from "./report.js";
 import { summarizeChecks } from "../core/summarize.js";
 import { evaluatePolicy, type PolicyDecision } from "../policy/evaluate.js";
-import type {
-  NetworkDisclosure,
-  ScanPresentationPolicy,
-  ScanReport,
-} from "./report.js";
 import {
   createIncompleteReport,
   withCleanupFailure,
@@ -38,11 +38,9 @@ import {
   scanReportContextTail,
   type ScanReportContext,
 } from "./incomplete-report.js";
-import type {
-  ReportingSurface,
-  SourceExcerptOverride,
-} from "./reporting-options.js";
 import {
+  type ReportingSurface,
+  type SourceExcerptOverride,
   shouldIncludeSourceExcerpts,
   shouldPersistSourceExcerpts,
 } from "./reporting-options.js";
@@ -51,7 +49,7 @@ import {
   defaultObservationCacheRoot,
   ObservationCacheStore,
   type ObservationCache,
-} from "../cache/store.js";
+} from "../checks/cache/store.js";
 import {
   withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,

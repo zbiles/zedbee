@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { sanitizeCoverageEvidence } from "../../src/checks/coverage-evidence.js";
+import { sanitizeCoverageEvidence } from "../../src/core/coverage-evidence.js";
 import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
 import { omitSourceExcerpts } from "../../src/scan/source-excerpts.js";
-import { sanitizeCacheableObservationSet } from "../../src/cache/store.js";
+import { sanitizeCacheableObservationSet } from "../../src/checks/cache/store.js";
 import { validateAnalyzerResult } from "../../src/checks/runner/protocol.js";
 
 it("bounds and carries safe coverage through result copies without persisting it", () => {

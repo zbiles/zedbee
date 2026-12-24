@@ -9,7 +9,7 @@ import {
   acquireServiceExecutor,
   stopService,
 } from "../../src/service/client.js";
-import { ObservationCacheStore } from "../../src/cache/store.js";
+import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("compares identical worktrees using their own installation through one service", async () => {
@@ -39,8 +39,7 @@ it("compares identical worktrees using their own installation through one servic
   const scratch = await realpath(await mkdtemp(join(tmpdir(), "zi-")));
   const other = join(scratch, "w");
   expect(
-    (await repo.git(["worktree", "add", "--detach", other, "HEAD"]))
-      .exitCode,
+    (await repo.git(["worktree", "add", "--detach", other, "HEAD"])).exitCode,
   ).toBe(0);
   for (const root of [repo.root, other]) {
     await writeFile(
@@ -110,10 +109,7 @@ it.each(["local", "service"] as const)(
         include: ["src"],
       }),
     );
-    await repo.write(
-      "src/value.ts",
-      "export const value = process.version;\n",
-    );
+    await repo.write("src/value.ts", "export const value = process.version;\n");
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
@@ -165,9 +161,7 @@ it.each(["local", "service"] as const)(
       concurrency: 1 as const,
     };
     const executor =
-      mode === "service"
-        ? await acquireServiceExecutor(options)
-        : undefined;
+      mode === "service" ? await acquireServiceExecutor(options) : undefined;
     const cache = new ObservationCacheStore({
       root: join(scratch, "cache"),
     });

@@ -12,7 +12,7 @@ import {
   terminalColorEnabled,
   terminalText,
   type TerminalTextTone,
-} from "../renderers/terminal-style.js";
+} from "../core/terminal-style.js";
 
 export type DoctorOutputFormat = "auto" | "text" | "json";
 

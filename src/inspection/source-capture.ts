@@ -14,7 +14,7 @@ import {
   type SnapshotRegistry,
   type SnapshotRegistryEntry,
 } from "./snapshot-registry.js";
-import { hasEmptyOrDotSegment } from "./paths.js";
+import { hasEmptyOrDotSegment } from "../core/repository-path.js";
 
 export interface AnalysisSourceCapture {
   close(): Promise<void>;

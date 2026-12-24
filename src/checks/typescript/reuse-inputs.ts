@@ -1,9 +1,9 @@
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
-} from "../../cache/captured-dependencies.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
-import { DEPENDENCY_LIMITS } from "../../cache/dependency-inputs.js";
+} from "../cache/captured-dependencies.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { DEPENDENCY_LIMITS } from "../cache/dependency-inputs.js";
 
 const captures = Symbol("compiler dependency captures");
 export const compilerPrograms = Symbol("snapshot compiler programs");

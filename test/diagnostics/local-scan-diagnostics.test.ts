@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { sanitizeLocalScanDiagnostics } from "../../src/diagnostics/local-scan-diagnostics.js";
 import { ScanPerformanceRecorder } from "../../src/diagnostics/scan-performance.js";
 import { ZEDBEE_VERSION } from "../../src/core/package-version.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createReport } from "../helpers/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
@@ -92,9 +92,7 @@ it.each([
 ])("rejects malformed or source-bearing local metadata", (change) => {
   const invalid = change(sample());
   expect(() => sanitizeLocalScanDiagnostics(invalid)).toThrow();
-  const exported = renderJson(
-    createReport({ diagnostics: invalid as never }),
-  );
+  const exported = renderJson(createReport({ diagnostics: invalid as never }));
   expect(exported).not.toContain("private-marker");
   expect(JSON.parse(exported)).not.toHaveProperty("diagnostics");
 });

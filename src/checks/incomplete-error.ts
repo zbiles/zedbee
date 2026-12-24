@@ -1,12 +1,12 @@
 import { sanitizeStructuralParseFailures } from "./structural-security/parse-failures.js";
-import type { StructuralParseFailures } from "../core/types.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import type {
+  StructuralParseFailures,
+  IncompleteDisposition,
+} from "../core/types.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { displayLabel, displayProse } from "../core/display-text.js";
-import type { IncompleteDisposition } from "../core/types.js";
-import {
-  sanitizeAnalyzerDiagnostic,
-  type AnalyzerDiagnostic,
-} from "./diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
+import { type AnalyzerDiagnostic } from "../core/analyzer-diagnostic.js";
 
 export interface CheckIncompleteErrorOptions {
   readonly diagnostic?: AnalyzerDiagnostic;

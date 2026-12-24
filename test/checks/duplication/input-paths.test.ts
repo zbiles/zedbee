@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_DUPLICATION_SETTINGS,
   jscpdOptions,
-} from "../../../src/checks/duplication/settings.js";
+} from "../../../src/config/settings/duplication.js";
 import { duplicationInputPaths } from "../../../src/checks/duplication/input-paths.js";
 import { inspectManagedCheck } from "../../../src/checks/applicability.js";
 import { resolveConfig } from "../../../src/config/profiles.js";

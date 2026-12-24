@@ -1,5 +1,5 @@
 import { render } from "ink";
-import type { InkRenderOptions, InkSession } from "../commands/scan.js";
+import type { InkRenderOptions, InkSession } from "./options.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ScanReport } from "../scan/report.js";
 import { validateTemporaryReportPath } from "../reporting/report-path.js";

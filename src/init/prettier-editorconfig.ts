@@ -1,6 +1,9 @@
 import { posix } from "node:path";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
-import type { FormattingSettings } from "../checks/prettier/settings.js";
+import {
+  type FormattingSettings,
+  DEFAULT_FORMATTING_SETTINGS,
+} from "../config/settings/formatting.js";
 import { readContainedFile } from "../inspection/read-json.js";
 import type { SnapshotRegistry } from "../inspection/snapshot-registry.js";
 
@@ -11,7 +14,6 @@ import {
   editorConfigOptions,
   type EditorProperties,
 } from "../checks/prettier/editorconfig.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../checks/prettier/settings.js";
 type ParsedEditorConfig = ReturnType<typeof parseEditorConfig>;
 
 function parentDirectory(directory: string): string | undefined {
@@ -35,7 +37,8 @@ function simpleExtensions(pattern: string): ReadonlySet<string> | undefined {
 function scopedPatternsMayOverlap(left: string, right: string): boolean {
   const leftExtensions = simpleExtensions(left);
   const rightExtensions = simpleExtensions(right);
-  if (leftExtensions === undefined || rightExtensions === undefined) return true;
+  if (leftExtensions === undefined || rightExtensions === undefined)
+    return true;
   return [...leftExtensions].some((extension) =>
     rightExtensions.has(extension),
   );
@@ -147,9 +150,7 @@ export async function editorConfigImport(
       }
       if (!all && changesIndentation)
         scopedIndentationPatterns.set(sectionKey, section.pattern);
-      if (
-        !changesIndentation
-      ) {
+      if (!changesIndentation) {
         delete converted.tabWidth;
         delete converted.useTabs;
       }

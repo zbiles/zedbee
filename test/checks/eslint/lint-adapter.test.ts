@@ -8,17 +8,15 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/checks/analysis-reuse.js";
+} from "../../../src/core/analysis-reuse.js";
 import { ManagedEslintFailure } from "../../../src/checks/eslint/failure.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import { sanitizeCheckResult } from "../../../src/checks/sanitize-result.js";
-import { renderJson } from "../../../src/renderers/json.js";
+import { renderJson } from "../../../src/reporting/json.js";
 import { createReport } from "../../helpers/scan-report.js";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import { observationCheckResult } from "../../../src/checks/observation-result.js";
 import { CheckIncompleteError } from "../../../src/checks/incomplete-error.js";
 import {

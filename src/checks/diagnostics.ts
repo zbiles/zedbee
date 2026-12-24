@@ -1,28 +1,15 @@
+import {
+  type AnalyzerDiagnostic,
+  ANALYZER_OPERATIONS,
+  ANALYZER_FAILURE_CATEGORIES,
+  type AnalyzerOperation,
+  type AnalyzerFailureCategory,
+  type EslintFailureDetails,
+} from "../core/analyzer-diagnostic.js";
 import type { CheckId } from "../config/schema.js";
 import { managedCheckMetadata } from "./metadata.js";
 import { readInstalledPackageVersion } from "./engine-identity.js";
-import {
-  sanitizeEslintFailure,
-  type EslintFailureDetails,
-} from "./eslint/failure.js";
-
-export const ANALYZER_OPERATIONS = [
-  "collect",
-  "runLegacy",
-  "planFixes",
-  "format-working-source",
-] as const;
-export type AnalyzerOperation = (typeof ANALYZER_OPERATIONS)[number];
-export const ANALYZER_FAILURE_CATEGORIES = [
-  "startup",
-  "execution",
-  "cancellation",
-  "abnormal-exit",
-  "invalid-response",
-  "cleanup",
-] as const;
-export type AnalyzerFailureCategory =
-  (typeof ANALYZER_FAILURE_CATEGORIES)[number];
+import { sanitizeEslintFailure } from "./eslint/failure.js";
 const SIGNALS = new Set([
   "SIGTERM",
   "SIGKILL",
@@ -51,17 +38,6 @@ const ENGINES: Readonly<Record<CheckId, string>> = Object.freeze({
   vulnerabilities: "osv",
 });
 const VERSION = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u;
-
-export interface AnalyzerDiagnostic {
-  readonly checkId: CheckId;
-  readonly operation: AnalyzerOperation;
-  readonly category: AnalyzerFailureCategory;
-  readonly snapshot?: "baseline" | "target";
-  readonly engine: { readonly name: string; readonly version?: string };
-  readonly exitCode?: number;
-  readonly signal?: string;
-  readonly failure?: EslintFailureDetails;
-}
 
 /** Copy only known fields and values; never accept raw exception/stdio prose. */
 export function sanitizeAnalyzerDiagnostic(

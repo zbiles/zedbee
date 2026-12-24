@@ -7,7 +7,7 @@ import {
   overlappingExactEdits,
 } from "../../src/fixes/exact-edits.js";
 import { planCandidates } from "../../src/fixes/plan-candidates.js";
-import type { ExactFixEdit } from "../../src/fixes/types.js";
+import type { ExactFixEdit } from "../../src/checks/fix-candidate.js";
 
 vi.mock("diff", async (actual) => {
   const module = await actual<typeof import("diff")>();

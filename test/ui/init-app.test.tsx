@@ -11,11 +11,11 @@ import {
   type ProfileId,
 } from "../../src/config/schema.js";
 import type {
-  InitFileChange,
   InitFormattingChoice,
-  InitHookChoice,
   InitProposal,
 } from "../../src/init/types.js";
+import type { InitHookChoice } from "../../src/hooks/types.js";
+import type { InitFileChange } from "../../src/core/file-change.js";
 import {
   InitApp,
   initMaxFps,

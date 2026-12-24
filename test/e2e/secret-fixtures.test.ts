@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { CHECK_IDS } from "../../src/config/schema.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 
 it.each([
   ["redaction.py", "#"],

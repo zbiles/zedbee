@@ -1,9 +1,9 @@
 import { Worker } from "node:worker_threads";
-import type { DependencyCaptureContext } from "../../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/captured-dependencies.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
-} from "../../cache/dependency-inputs.js";
+} from "../cache/dependency-inputs.js";
 import type { AnalysisSourceCaptureTransport } from "../../inspection/source-capture.js";
 import type { ManagedKnipConfig } from "./managed-config.js";
 import { MAX_KNIP_REPORT_BYTES } from "./parse-report.js";

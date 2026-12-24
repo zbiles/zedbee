@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   CapturedDependencies,
   validateDependencyInputs,
-} from "../../../src/cache/captured-dependencies.js";
+} from "../../../src/checks/cache/captured-dependencies.js";
 import { createPackageMetadataReader } from "../../../src/checks/dead-code/package-metadata.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 

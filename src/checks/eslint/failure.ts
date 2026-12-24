@@ -1,18 +1,9 @@
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
-import { managedRuleInventory } from "./rule-settings.js";
-
-const ERROR_TYPES = [
-  "Error",
-  "TypeError",
-  "RangeError",
-  "SyntaxError",
-  "ReferenceError",
-] as const;
-export interface EslintFailureDetails {
-  readonly type?: (typeof ERROR_TYPES)[number];
-  readonly ruleId?: string;
-  readonly reason?: "rule-execution-incompatible-types";
-}
+import {
+  type EslintFailureDetails,
+  ERROR_TYPES,
+} from "../../core/analyzer-diagnostic.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
+import { managedRuleInventory } from "../../config/settings/eslint-rules.js";
 
 /** No exception prose, source, paths or stack frames belong in this contract. */
 export function sanitizeEslintFailure(

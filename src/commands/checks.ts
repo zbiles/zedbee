@@ -74,10 +74,7 @@ import {
   resolveScheduledTargetPolicy,
 } from "../checks/policy-scheduling.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
-import {
-  terminalColorEnabled,
-  terminalText,
-} from "../renderers/terminal-style.js";
+import { terminalColorEnabled, terminalText } from "../core/terminal-style.js";
 
 export type {
   CheckApplicabilityDescription,

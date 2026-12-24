@@ -10,7 +10,7 @@ import { afterEach, describe, expect, it } from "vitest";
 // deliberate worker exit codes on Windows Node 24.
 import { runAnalyzerJob } from "../../../dist/checks/runner/run-job.js";
 import { AnalyzerJobError } from "../../../dist/checks/diagnostics.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../dist/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../dist/config/settings/formatting.js";
 
 const workerEntry = fileURLToPath(
   new URL("./fixtures/worker.mjs", import.meta.url),

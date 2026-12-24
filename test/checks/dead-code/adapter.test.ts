@@ -5,10 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import { deadCodeAdapter } from "../../../src/checks/dead-code/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatcher.js";
 import { observationCheckResult } from "../../../src/checks/observation-result.js";
@@ -18,11 +16,11 @@ import * as sourceReads from "../../../src/inspection/read-json.js";
 import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
-import { ObservationCacheStore } from "../../../src/cache/store.js";
+import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
 import { writeManagedJsonConfig } from "../../../src/checks/project/config-boundary.js";
 import { parseKnipReport } from "../../../src/checks/dead-code/parse-report.js";
-import { validateDependencyInputs } from "../../../src/cache/captured-dependencies.js";
+import { validateDependencyInputs } from "../../../src/checks/cache/captured-dependencies.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
 

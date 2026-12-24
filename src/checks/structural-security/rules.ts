@@ -3,7 +3,7 @@ import { Lang, type SgNode, type SgRoot } from "@ast-grep/napi";
 import { parseStructuralSource, structuralNodes } from "./parser.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation, SourceLocation } from "../../core/types.js";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { structuralSecurityIdentity } from "./fingerprint.js";
 
 export interface StructuralRule {

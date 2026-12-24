@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { sanitizeDependencyInputManifest } from "../../src/cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "../../src/checks/cache/dependency-inputs.js";
 import {
   ByteBudget,
   encodeFrame,
@@ -12,9 +12,9 @@ import {
 } from "../../src/service/large-result.js";
 
 it("rejects JSON-expanded dependency paths before they can exceed the bounded result transport", () => {
-  const prefix = Array.from({ length: 22 }, () =>
-    "\u0001".repeat(100),
-  ).join("/");
+  const prefix = Array.from({ length: 22 }, () => "\u0001".repeat(100)).join(
+    "/",
+  );
   const probes = Array.from({ length: 13_000 }, (_, index) => ({
     kind: "missing",
     path: `packages:${prefix}/p${index}`,
@@ -60,11 +60,7 @@ it("transports a supported dependency witness beyond one frame without relaxing 
     release = done;
   };
   assembler.accept({ type: "result-start", bytes: bytes.length }, accept);
-  for (
-    let offset = 0;
-    offset < bytes.length;
-    offset += RESULT_CHUNK_BYTES
-  ) {
+  for (let offset = 0; offset < bytes.length; offset += RESULT_CHUNK_BYTES) {
     assembler.accept(
       {
         type: "result-chunk",
@@ -78,9 +74,7 @@ it("transports a supported dependency witness beyond one frame without relaxing 
   expect(received).toBeUndefined();
   expect(budget.used).toBe(bytes.length);
   assembler.accept({ type: "result-end" }, accept);
-  expect(sanitizeDependencyInputManifest(received).probes).toHaveLength(
-    28_000,
-  );
+  expect(sanitizeDependencyInputManifest(received).probes).toHaveLength(28_000);
   release!();
   expect(budget.used).toBe(0);
   assembler.close();

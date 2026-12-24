@@ -23,11 +23,11 @@ import {
 import {
   type ByteBudget,
   HEX,
-  ServiceUnavailableError,
   proof,
   throwFirstRejection,
   verifyProof,
 } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { ServiceConnection } from "./transport.js";
 import type { ServiceStatus } from "./server.js";
 

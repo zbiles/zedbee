@@ -1,11 +1,11 @@
 import { displayRepositoryPath } from "../core/display-text.js";
-import { SCOPE_REASONS } from "../checks/scope-reason.js";
+import { SCOPE_REASONS } from "../core/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../renderers/terminal-cells.js";
+} from "../core/terminal-cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
 import { checkLabel } from "./check-label.js";
 import type { ScanReport } from "../scan/report.js";

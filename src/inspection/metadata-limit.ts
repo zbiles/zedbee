@@ -1,13 +1,11 @@
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import {
   ContainedFileSizeError,
   MAX_REPOSITORY_DATA_BYTES,
 } from "./read-json.js";
 
 /** Only render a fixed diagnostic and a validated repository-relative path. */
-export function metadataSizeFailure(
-  error: unknown,
-):
+export function metadataSizeFailure(error: unknown):
   | {
       readonly path?: string;
       readonly message: string;

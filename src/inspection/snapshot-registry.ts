@@ -12,12 +12,12 @@ import {
 } from "node:path";
 import { RepositoryInspectionError } from "./types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { unsafePath } from "./paths.js";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
   normalizeRepositoryPath,
-  unsafePath,
-} from "./paths.js";
+} from "../core/repository-path.js";
 
 export const IGNORED_DIRECTORY_NAMES = [
   "node_modules",

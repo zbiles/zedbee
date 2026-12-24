@@ -1,7 +1,10 @@
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import * as engineIdentity from "../../src/checks/engine-identity.js";
-import type { CheckResult, Finding } from "../../src/core/types.js";
-import type { Observation } from "../../src/core/types.js";
+import type {
+  CheckResult,
+  Finding,
+  Observation,
+} from "../../src/core/types.js";
 import type { CheckId, ResolvedConfig } from "../../src/config/schema.js";
 import { resolveConfig } from "../../src/config/profiles.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
@@ -10,11 +13,11 @@ import type {
   CheckAdapter,
   CheckExecutionResult,
   CheckRunContext,
-  CheckTarget,
   ExecutionClass,
   LegacyCheckResultAdapter,
   ObservationCheckAdapter,
 } from "../../src/checks/adapter.js";
+import type { CheckTarget } from "../../src/core/check-target.js";
 import type { RepositoryInspection } from "../../src/inspection/types.js";
 import {
   dispatchChecks,
@@ -36,7 +39,7 @@ import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { createInspectionFixture } from "../inspection/fixture.js";
 import { lintAdapter } from "../../src/checks/eslint/lint-adapter.js";
 import { duplicationAdapter } from "../../src/checks/duplication/adapter.js";
-import type { CheckFixCandidate } from "../../src/fixes/types.js";
+import type { CheckFixCandidate } from "../../src/checks/fix-candidate.js";
 import { collectMetricEntitySpans } from "../../src/attribution/entities.js";
 
 function createConfig(

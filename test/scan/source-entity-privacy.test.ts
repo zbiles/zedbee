@@ -6,11 +6,11 @@ import { collectChangedEntities } from "../../src/attribution/entities.js";
 import {
   ObservationCacheStore,
   sanitizeCacheableObservationSet,
-} from "../../src/cache/store.js";
+} from "../../src/checks/cache/store.js";
 import { parseKnipReport } from "../../src/checks/dead-code/parse-report.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { CHECK_IDS } from "../../src/config/schema.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderSarif } from "../../src/renderers/sarif.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";

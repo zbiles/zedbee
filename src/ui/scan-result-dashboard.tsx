@@ -1,14 +1,6 @@
 import { pythonCoverageNotices } from "../reporting/python-coverage.js";
-import { noCompletedChecksText } from "../reporting/check-coverage.js";
-import { partialStagingLines } from "../reporting/partial-staging.js";
-import type { IncompleteCheckPresentation } from "../reporting/incomplete-checks.js";
-import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import {
-  hookUpdateNotice,
-  HOOK_UPDATE_TITLE,
-} from "../reporting/hook-update-notice.js";
-import { selectedChangesLine } from "../reporting/source-identity.js";
-import {
+  noCompletedChecksText,
   allowedScanDetail,
   scanOutcomeHeading,
   scanOutcomeDetail,
@@ -18,6 +10,19 @@ import {
   broadScopeSummaries,
   rangeCoverageSummaries,
 } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
+import type { IncompleteCheckPresentation } from "../reporting/incomplete-checks.js";
+import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
+import {
+  hookUpdateNotice,
+  HOOK_UPDATE_TITLE,
+} from "../hooks/notice-messages.js";
+import {
+  selectedChangesLine,
+  emptyChangesCopy,
+  emptyStagedGuidance,
+  scanSourceIdentityLine,
+} from "../reporting/source-identity.js";
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
 import {
@@ -26,11 +31,6 @@ import {
 } from "../reporting/report-callouts.js";
 import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
 import { buildScanResultSections } from "../reporting/result-sections.js";
-import {
-  emptyChangesCopy,
-  emptyStagedGuidance,
-  scanSourceIdentityLine,
-} from "../reporting/source-identity.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ScanReport } from "../scan/report.js";
 import {

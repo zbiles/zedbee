@@ -22,7 +22,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../inspection/types.js";
-import { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
 import { isContainedPath } from "../../inspection/read-json.js";
 import { classifyCompilerChanges } from "../compiler-change-inputs.js";

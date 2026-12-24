@@ -10,10 +10,10 @@ import pLimit from "p-limit";
 import type { CheckId } from "../config/schema.js";
 import type {
   CheckApplicability,
-  CheckTarget,
   ExecutionClass,
   InspectionContext,
 } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import type { WorkspaceInspection } from "../inspection/types.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { workspaceContainsFile } from "../inspection/workspace-owner.js";

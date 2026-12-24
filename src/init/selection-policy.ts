@@ -6,10 +6,10 @@ import type {
   EvaluatedExecutableImports,
   InitFormattingChoice,
   InitFormattingScope,
-  InitHookChoice,
   InitOsvUnavailable,
   InitWorkflowChoice,
 } from "./types.js";
+import type { InitHookChoice } from "../hooks/types.js";
 
 /** The same selection contract is used by CLI flags and the interactive prompt. */
 export interface InitSelection {

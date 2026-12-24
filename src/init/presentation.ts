@@ -14,7 +14,7 @@ import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { RepositoryInspectionError } from "../inspection/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
 import { InitRollbackError } from "./write-config.js";
-import { sanitizeSourceLine } from "../reporting/source-line.js";
+import { sanitizeSourceLine } from "../core/source-line.js";
 import { CONFIG_FILENAME } from "../config/selection-path.js";
 import type { InitProposal } from "./types.js";
 

@@ -1,4 +1,4 @@
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import semver from "semver";

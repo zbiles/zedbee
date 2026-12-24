@@ -1,5 +1,6 @@
-import { formatTemporaryReportMaxAge } from "./report-age.js";
-import { resolveAgentNextStep, type AgentGuidance } from "./agent-guidance.js";
+import { formatTemporaryReportMaxAge } from "../config/report-age.js";
+import { resolveAgentNextStep } from "./agent-guidance.js";
+import { type AgentGuidance } from "../config/agent-guidance.js";
 import type { TerminalPresentation } from "./presentation.js";
 
 export type ReportCalloutLine =

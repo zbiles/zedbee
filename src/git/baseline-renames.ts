@@ -1,4 +1,4 @@
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import type { ChangeSet } from "./change-set.js";
 
 export function baselineRenameMap(

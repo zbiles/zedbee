@@ -6,8 +6,10 @@ import {
   openWithoutFollowing,
   readBoundedBytes,
 } from "../inspection/read-json.js";
-import { isContainedPath } from "../inspection/paths.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import {
+  isContainedPath,
+  normalizeRepositoryRelativePath,
+} from "../core/repository-path.js";
 
 export interface WorkingFileIdentity {
   readonly device: bigint;

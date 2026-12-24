@@ -1,9 +1,9 @@
 import { assertRequiredInstallation } from "../comparison-context.js";
-import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../config/file-policy.js";
 import type { WorkspaceInspection } from "../../inspection/types.js";
 import type { CheckRunContext } from "../adapter.js";
-import type { AnalyzerOperation } from "../diagnostics.js";
+import type { AnalyzerOperation } from "../../core/analyzer-diagnostic.js";
 import {
   configurationIncompleteError,
   loadSnapshotProjectSet,
@@ -67,8 +67,7 @@ export function createSnapshotProjectCoverage(
               workspace,
               dependencies,
               side,
-              diagnosticMessages:
-                context.config.reporting.diagnosticMessages,
+              diagnosticMessages: context.config.reporting.diagnosticMessages,
             });
           return project;
         })

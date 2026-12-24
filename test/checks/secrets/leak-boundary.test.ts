@@ -6,7 +6,7 @@ import { secretsAdapter } from "../../../src/checks/secrets/adapter.js";
 import { resolveConfig } from "../../../src/config/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { renderJson } from "../../../src/renderers/json.js";
+import { renderJson } from "../../../src/reporting/json.js";
 import { renderText } from "../../../src/renderers/text.js";
 import { enrichSourceExcerpts } from "../../../src/scan/source-excerpts.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
@@ -28,7 +28,9 @@ async function context(file: ChangedFile): Promise<CheckRunContext> {
     isEmpty: false,
     containsAddedLine: (path, line) =>
       path === file.path &&
-      file.addedRanges.some((range) => line >= range.start && line <= range.end),
+      file.addedRanges.some(
+        (range) => line >= range.start && line <= range.end,
+      ),
   };
   const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
   return {

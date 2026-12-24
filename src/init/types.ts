@@ -1,6 +1,11 @@
-import type { PathExclusion } from "../config/schema.js";
-import type { CheckId, ProfileId } from "../config/schema.js";
-import type { FormattingSettings } from "../checks/prettier/settings.js";
+import {
+  type ResolvedHookChoice,
+  type InitHookChoice,
+  type InitHookActivation,
+} from "../hooks/types.js";
+import { type InitFileChange } from "../core/file-change.js";
+import type { PathExclusion, CheckId, ProfileId } from "../config/schema.js";
+import type { FormattingSettings } from "../config/settings/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
 import type { Environment } from "../inspection/types.js";
 import type { ModificationOptions } from "jsonc-parser";
@@ -42,22 +47,6 @@ export interface ExecutableEvaluatedConfig {
   /** Bounded repository + dependency input inventory captured before execution. */
   readonly capture?: import("../checks/prettier/project-import-capture.js").ImportCaptureProvenance;
 }
-
-export type InitHookChoice =
-  | "auto"
-  | "tracked"
-  | "repository"
-  | "husky"
-  | "lefthook"
-  | "simple-git-hooks"
-  | "custom"
-  | "raw"
-  | "none";
-
-export type ResolvedHookChoice = Exclude<
-  InitHookChoice,
-  "auto" | "tracked" | "repository"
->;
 export type InitOsvUnavailable = "block" | "warn";
 
 export const OSV_NETWORK_DISCLOSURE =
@@ -68,39 +57,11 @@ export const INIT_JSONC_EDIT_OPTIONS: ModificationOptions = {
   formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
 };
 
-export interface InitHookActivation {
-  readonly status: "active" | "pending" | "not-requested";
-  readonly message: string;
-  readonly interactiveMessage?: string;
-  readonly remediation?: string;
-  readonly runtimeTracking?: "ordinary" | "partial" | "tracked";
-  readonly worktreeSupport?: boolean;
-  readonly notices?: readonly string[];
-  readonly staging?: string;
-  readonly stagingDetails?: Readonly<{
-    intro: string;
-    commands: readonly string[];
-    prepareScript: boolean;
-  }>;
-}
-
 export interface InitNetworkCheck {
   readonly id: "vulnerabilities";
   readonly usesNetwork: boolean;
   readonly disclosure: string;
   readonly onUnavailable: InitOsvUnavailable;
-}
-
-export interface InitFileChange {
-  readonly relativePath: string;
-  /** Internal validated destination for Git metadata outside a linked worktree. */
-  readonly absolutePath?: string;
-  readonly before: string | null;
-  readonly after: string;
-  readonly beforeHash: string | null;
-  readonly afterHash: string;
-  readonly diff: string;
-  readonly mode: number;
 }
 
 export interface InitProposal {

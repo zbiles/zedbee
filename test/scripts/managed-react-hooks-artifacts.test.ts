@@ -1,6 +1,9 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { createHash } from "node:crypto";
-import { replaceAnalysis } from "../../scripts/generate-managed-react-hooks.mjs";
+import {
+  replaceAnalysis,
+  generateManagedHooks,
+} from "../../scripts/generate-managed-react-hooks.mjs";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const region =
   "function validateNoSetStateInEffects() {}\nfunction getSetStateCall() {}\n";
@@ -49,8 +52,6 @@ import {
 } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
-import { afterEach } from "vitest";
-import { generateManagedHooks } from "../../scripts/generate-managed-react-hooks.mjs";
 const roots: string[] = [];
 afterEach(() => {
   for (const root of roots.splice(0))
@@ -72,7 +73,7 @@ function fixture() {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(path, join(root, path));
   }
-  mkdirSync(join(root, "src/checks/react"), { recursive: true });
+  mkdirSync(join(root, "src/runtime"), { recursive: true });
   return root;
 }
 it("generates byte-identical files and checks without writing", () => {

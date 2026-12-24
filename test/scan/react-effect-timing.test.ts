@@ -5,7 +5,7 @@ import {
   acquireServiceExecutor,
   stopService,
 } from "../../src/service/client.js";
-import { ObservationCacheStore } from "../../src/cache/store.js";
+import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/config/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";

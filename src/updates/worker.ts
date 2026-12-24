@@ -14,7 +14,7 @@ import { fetchLatestMetadata } from "./metadata.js";
 
 async function openRefreshLease(path: string) {
   if (process.platform === "win32")
-    return (await import("../service/windows-pipe.js")).openWindowsStateLease(
+    return (await import("../runtime/windows-pipe.js")).openWindowsStateLease(
       path,
     );
   const file = await open(

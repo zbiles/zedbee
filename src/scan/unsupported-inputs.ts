@@ -8,7 +8,7 @@ import {
 import { compareCodeUnits } from "../core/compare.js";
 import type { UnsupportedIndexEntry } from "../git/snapshot.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
-import type { ScanMode } from "./source-mode.js";
+import type { ScanMode } from "../core/scan-mode.js";
 
 export interface UnsupportedInputDecision {
   readonly path: string;

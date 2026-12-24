@@ -32,7 +32,7 @@ import {
   type GitBlobVisitor,
 } from "../../src/git/batch-object-stream.js";
 import { GitCommandError } from "../../src/git/errors.js";
-import { DEFAULT_GIT_OUTPUT_LIMIT_BYTES } from "../../src/scan/resource-policy.js";
+import { DEFAULT_GIT_OUTPUT_LIMIT_BYTES } from "../../src/git/resource-policy.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPairSerial as buildSnapshotPair,

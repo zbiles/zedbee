@@ -8,7 +8,7 @@ import {
   DEFAULT_FORMATTING_SETTINGS,
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../checks/prettier/settings.js";
+} from "../config/settings/formatting.js";
 import type {
   ImportableNativeConfig,
   ImportedFormattingOverride,

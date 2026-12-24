@@ -7,7 +7,7 @@ import {
   valid,
   validRange,
 } from "semver";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import type {
   DependencyDeclaration,
   DependencySection,

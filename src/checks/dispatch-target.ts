@@ -5,15 +5,12 @@ import { recordPerformance } from "../diagnostics/scan-performance.js";
 import type { ResolvedCheckPolicy } from "../config/schema.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
 import type { CheckResult } from "../core/types.js";
-import type { CheckFixCandidate } from "../fixes/types.js";
+import type { CheckFixCandidate } from "./fix-candidate.js";
 import { checkLabel } from "../core/check-label.js";
-import { displayResultForPolicy } from "../policy/evaluate.js";
-import { sanitizeFixCandidates } from "../fixes/sanitize.js";
-import type {
-  CheckExecutionResult,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
+import { displayResultForPolicy } from "./display-policy.js";
+import { sanitizeFixCandidates } from "./sanitize-fix-candidates.js";
+import type { CheckExecutionResult, CheckRunContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import { observationCheckResult } from "./observation-result.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
 import { incompleteResult } from "./incomplete-result.js";
@@ -67,7 +64,7 @@ export async function executeDispatchTarget(
   });
   let result: CheckResult;
   let runContext: CheckRunContext | undefined;
-  let observedScope: import("./scope-reason.js").ScopeReason | undefined;
+  let observedScope: import("../core/scope-reason.js").ScopeReason | undefined;
   const durationMs = (): number => Math.max(0, clock() - started);
   const label = checkLabel(adapter.id);
   const metadata = managedCheckMetadata(adapter.id);

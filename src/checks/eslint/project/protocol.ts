@@ -1,4 +1,4 @@
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { posix } from "node:path";
 import {
   ProjectEslintFailureError,

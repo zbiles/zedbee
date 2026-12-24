@@ -21,7 +21,7 @@ it.each([40, 80, 120])(
   "adapts saved generated guidance in automatic text at %i columns",
   async (width) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../src/reporting/agent-guidance.js");
+      await import("../../src/config/agent-guidance.js");
     const report = createReport();
     const withGuidance = {
       ...report,
@@ -91,7 +91,7 @@ it("escapes C1 controls and bidi controls in partly staged paths", () => {
   expect(output).toContain("x\\u0085\\u202ey");
 });
 it("includes selected partly staged paths as optional JSON metadata", async () => {
-  const { renderJson } = await import("../../src/renderers/json.js");
+  const { renderJson } = await import("../../src/reporting/json.js");
   const report = createReport({ partlyStagedPaths: ["odd\nname.ts"] });
   expect(JSON.parse(renderJson(report)).partlyStagedPaths).toEqual([
     "odd\nname.ts",

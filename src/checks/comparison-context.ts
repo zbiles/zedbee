@@ -1,3 +1,4 @@
+import { type ComparisonContext } from "../core/comparison-context.js";
 import { configuredTypesForProgram } from "./typescript/compiler-options-provenance.js";
 import type * as ts from "typescript";
 import type { DiagnosticMessagePolicy } from "../config/schema.js";
@@ -8,23 +9,11 @@ const typescriptVersion: string = createRequire(import.meta.url)(
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ZEDBEE_VERSION } from "../core/package-version.js";
 import { CheckIncompleteError } from "./incomplete-error.js";
-import type { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { CapturedDependencies } from "./cache/captured-dependencies.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../inspection/types.js";
-export interface ComparisonContext {
-  readonly version: 1;
-  readonly status: "comparable" | "environment-incomplete" | "unverified";
-  readonly reason:
-    | "captured-inputs"
-    | "required-installation-unavailable"
-    | "inputs-changed"
-    | "unsupported-inputs";
-  readonly swarmVersion: string;
-  readonly analyzerVersion: string;
-  readonly analyzerRevision: "comparison-context-v1";
-}
 export function sanitizeComparisonContext(value: unknown): ComparisonContext {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     throw new TypeError("Invalid comparison context");
@@ -115,7 +104,7 @@ function installationReady(
         .filter((probe) => probe.kind === "file")
         .map((probe) => [probe.path, probe]),
     );
-    const selected: import("../cache/dependency-inputs.js").DependencyProbe[] =
+    const selected: import("./cache/dependency-inputs.js").DependencyProbe[] =
       [];
     for (const name of declared) {
       if (

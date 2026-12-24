@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
-import { isContainedPath as contained } from "../inspection/paths.js";
+import { isContainedPath as contained } from "../core/repository-path.js";
 import type { TelemetryEnvironment } from "./policy.js";
 import { callerAiToolFields, type ScanDetails } from "./schema.js";
 

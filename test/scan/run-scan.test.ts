@@ -28,8 +28,8 @@ import {
   type BaseComparison,
   type BaseComparisonErrorCode,
 } from "../../src/git/base-comparison.js";
-import type { SnapshotPair } from "../../src/git/snapshot.js";
 import {
+  type SnapshotPair,
   SnapshotConstructionCleanupError,
   SnapshotError,
 } from "../../src/git/snapshot.js";
@@ -63,7 +63,7 @@ async function runScan(options: Parameters<typeof runScanProduct>[0]) {
 }
 import type { ScanEvent } from "../../src/checks/events.js";
 import { prepareTerminalPresentation } from "../../src/reporting/presentation.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/reporting/agent-guidance.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
 import { unsupportedEntryFailures } from "../../src/scan/unsupported-inputs.js";
 import type {
   TemporaryReportRequest,
@@ -2284,7 +2284,7 @@ describe("runScan", () => {
                   unexpectedTargetReads += 1;
                   throw new Error("must not be read");
                 },
-              } as unknown as import("../../src/checks/adapter.js").CheckTarget,
+              } as unknown as import("../../src/core/check-target.js").CheckTarget,
             ],
           }),
           runLegacy: async () => ({

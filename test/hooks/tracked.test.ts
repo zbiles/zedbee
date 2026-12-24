@@ -6,7 +6,7 @@ import { detectHookIntegration } from "../../src/hooks/detect.js";
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../src/hooks/install.js";
+} from "../../src/init/tracked-hooks.js";
 import { createInitProposal } from "../../src/init/recommend.js";
 import { applyInitProposal } from "../../src/init/write-config.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";

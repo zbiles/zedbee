@@ -26,7 +26,7 @@ import {
 } from "./incomplete-error.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { checkLabel } from "../core/check-label.js";
-import type { ObservationCache } from "../cache/store.js";
+import type { ObservationCache } from "./cache/store.js";
 import {
   resolveInspectionPolicy,
   resolveScheduledTargetPolicy,
@@ -95,7 +95,7 @@ export interface PreparedCheckDispatch {
   readonly hasJobs: boolean;
   readonly scheduledTargets: readonly {
     checkId: string;
-    target: import("./adapter.js").CheckTarget;
+    target: import("../core/check-target.js").CheckTarget;
   }[];
 }
 const preparedExecutions = new WeakMap<
@@ -149,7 +149,7 @@ export async function prepareCheckDispatch(
   const jobs: ((queuedAt: number) => Promise<CheckExecutionResult>)[] = [];
   const scheduledTargets: {
     checkId: string;
-    target: import("./adapter.js").CheckTarget;
+    target: import("../core/check-target.js").CheckTarget;
   }[] = [];
   const adapterSnapshots = adapters.map(snapshotAdapter);
   const pythonChecks = new Set(

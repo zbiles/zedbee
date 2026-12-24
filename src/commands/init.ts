@@ -1,3 +1,4 @@
+import { type InitPromptOptions } from "../ui/options.js";
 import { hasProjectEslintTrust } from "../checks/eslint/project/trust.js";
 import {
   resolveFormattingSetup,
@@ -15,7 +16,14 @@ import {
   type InitSelection,
   type InitSelectionContext,
 } from "../init/selection-policy.js";
-import type { EvaluatedExecutableImports } from "../init/types.js";
+import type {
+  EvaluatedExecutableImports,
+  InitFormattingChoice,
+  InitFormattingScope,
+  InitWorkflowChoice,
+  InitOsvUnavailable,
+  InitProposal,
+} from "../init/types.js";
 import {
   HookInstallationError,
   resolveHookCommand,
@@ -51,14 +59,7 @@ import {
 } from "../init/github-workflow.js";
 import { formatInitProposal } from "../init/format-proposal.js";
 import { createInitProposal, effectiveInitProfile } from "../init/recommend.js";
-import type {
-  InitFormattingChoice,
-  InitFormattingScope,
-  InitHookChoice,
-  InitWorkflowChoice,
-  InitOsvUnavailable,
-  InitProposal,
-} from "../init/types.js";
+import type { InitHookChoice } from "../hooks/types.js";
 import { applyInitProposal } from "../init/write-config.js";
 import type { CheckId, ProfileId } from "../config/schema.js";
 
@@ -91,16 +92,6 @@ export interface InitCommandIO {
   readonly env: Record<string, string | undefined>;
   writeStdout(value: string): void;
   writeStderr(value: string): void;
-}
-
-export interface InitPromptOptions {
-  readonly signal?: AbortSignal;
-  readonly projectPrettierTrustStored?: boolean;
-  readonly width: number;
-  readonly color: boolean;
-  readonly animations: boolean;
-  /** Deterministic render seam for tests; production resolves Ink's live size. */
-  readonly terminalSize?: Readonly<{ columns: number; rows: number }>;
 }
 
 export interface InitCommandDependencies {

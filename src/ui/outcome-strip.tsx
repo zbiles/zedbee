@@ -1,7 +1,5 @@
-import { noCompletedChecksText } from "../reporting/check-coverage.js";
-import { partialStagingLines } from "../reporting/partial-staging.js";
-import { selectedChangesLine } from "../reporting/source-identity.js";
 import {
+  noCompletedChecksText,
   allowedScanDetail,
   blockedFindingLines,
   broadScopeSummaries,
@@ -11,15 +9,17 @@ import {
   scanResultCountLine,
   coverageLine,
 } from "../reporting/check-coverage.js";
-import { Box, Text } from "ink";
-import type { Finding } from "../core/types.js";
-import type { ScanReport } from "../scan/report.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
 import {
+  selectedChangesLine,
   emptyChangesCopy,
   emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../reporting/source-identity.js";
-import { terminalCellWidth } from "../renderers/terminal-cells.js";
+import { Box, Text } from "ink";
+import type { Finding } from "../core/types.js";
+import type { ScanReport } from "../scan/report.js";
+import { terminalCellWidth } from "../core/terminal-cells.js";
 import { PixelBee } from "./pixel-bee.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
 
@@ -157,7 +157,10 @@ export function OutcomeStrip({
             {line}
           </Text>
         ))}
-        {(report.mode === "base" ? rangeCoverageSummaries(report) : broadScopeSummaries(report.checks)).map((line) => (
+        {(report.mode === "base"
+          ? rangeCoverageSummaries(report)
+          : broadScopeSummaries(report.checks)
+        ).map((line) => (
           <Text
             key={line}
             wrap="wrap"

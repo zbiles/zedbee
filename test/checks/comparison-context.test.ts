@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { createInspectionFixture } from "../inspection/fixture.js";
-import { CapturedDependencies } from "../../src/cache/captured-dependencies.js";
+import { CapturedDependencies } from "../../src/checks/cache/captured-dependencies.js";
 import {
   assertRequiredInstallation,
   comparisonContext,

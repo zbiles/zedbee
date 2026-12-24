@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 
 /** Only Knip's manifest reader gets this JSON-only replacement for require. */
 export function createPackageMetadataReader(

@@ -26,17 +26,17 @@ import {
   type CheckId,
   type ProfileId,
 } from "../config/schema.js";
-import type { InitPromptOptions } from "../commands/init.js";
+import type { InitPromptOptions } from "./options.js";
 import type { InitSelection } from "../init/selection-policy.js";
 import type {
   InitFormattingChoice,
   InitFormattingScope,
   EvaluatedExecutableImports,
-  InitHookChoice,
   InitOsvUnavailable,
   InitProposal,
   InitWorkflowChoice,
 } from "../init/types.js";
+import type { InitHookChoice } from "../hooks/types.js";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,

@@ -7,7 +7,7 @@ import { verifyComparisonInputs } from "../comparison-context.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { collectRenamedBaselines } from "../renamed-baselines.js";
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { selectedChangedPaths } from "../changed-file-paths.js";
 import { isChangedSourceLintScope } from "./scope.js";
 import { classifyCompilerChanges } from "../compiler-change-inputs.js";
@@ -18,9 +18,9 @@ import type { ESLint, Linter } from "eslint";
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import type { Observation } from "../../core/types.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { RepositoryInspection } from "../../inspection/types.js";
@@ -35,14 +35,17 @@ import {
 } from "../../attribution/pair-locations.js";
 import { convertEslintMessage } from "./convert-message.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
-import { analyzerDiagnostic, type AnalyzerOperation } from "../diagnostics.js";
-import { createManagedEslint } from "./load-engine.js";
+import { analyzerDiagnostic } from "../diagnostics.js";
 import {
-  eslintFailureDetails,
-  ManagedEslintFailure,
+  type AnalyzerOperation,
   type EslintFailureDetails,
-} from "./failure.js";
-import { planManagedEslintFixes } from "../../fixes/eslint-provider.js";
+} from "../../core/analyzer-diagnostic.js";
+import {
+  createManagedEslint,
+  type ManagedEslintOptions,
+} from "./load-engine.js";
+import { eslintFailureDetails, ManagedEslintFailure } from "./failure.js";
+import { planManagedEslintFixes } from "./fix-provider.js";
 import { captureAnalysisDependencies } from "../typescript/reuse-inputs.js";
 import {
   createSnapshotProjectCoverage,
@@ -55,7 +58,6 @@ import type {
   SnapshotSide,
 } from "../../config/file-policy.js";
 import { groupFilesByRules } from "./managed-config.js";
-import type { ManagedEslintOptions } from "./load-engine.js";
 
 type LintEslintEngineFactory = (
   options: ManagedEslintOptions,

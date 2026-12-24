@@ -11,7 +11,7 @@ import {
 } from "ink";
 import { FIX_PLAN_FILE_SUMMARY_LIMIT, type FixPlan } from "../fixes/types.js";
 import { hasApplicableFixes as planHasApplicableFixes } from "../fixes/availability.js";
-import type { FixPromptOptions } from "../commands/fix.js";
+import type { FixPromptOptions } from "./options.js";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,

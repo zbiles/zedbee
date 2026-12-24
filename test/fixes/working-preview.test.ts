@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import type { BuildFixPlanDependencies } from "../../src/fixes/build-plan.js";
-import type { CheckFixCandidate } from "../../src/fixes/types.js";
+import type { CheckFixCandidate } from "../../src/checks/fix-candidate.js";
 import {
   changedWorkingFiles,
   mapPreviewFiles,

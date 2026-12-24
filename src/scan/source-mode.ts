@@ -1,6 +1,5 @@
+import { type ScanMode } from "../core/scan-mode.js";
 import { isGitObjectId, safeRequestedBase } from "../git/base-ref.js";
-
-export type ScanMode = "index" | "base";
 
 export interface ScanSourceIdentity {
   readonly mode: ScanMode;

@@ -8,7 +8,7 @@ import type {
 } from "../../core/types.js";
 import { managedAutomaticFixFor } from "../../attribution/fingerprint.js";
 import { DISPLAY_TEXT_LIMITS } from "../../core/display-text.js";
-import { managedRuleInventory } from "./rule-settings.js";
+import { managedRuleInventory } from "../../config/settings/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,

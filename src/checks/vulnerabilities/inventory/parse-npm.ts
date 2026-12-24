@@ -3,7 +3,7 @@ import {
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { normalizeRepositoryRelativePath } from "../../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import {
   MAX_DEPENDENCY_PATH_LENGTH,

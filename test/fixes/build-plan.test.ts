@@ -20,7 +20,7 @@ import {
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const directories: string[] = [];

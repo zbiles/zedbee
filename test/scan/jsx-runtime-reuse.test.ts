@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { ObservationCacheStore } from "../../src/cache/store.js";
+import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { CHECK_IDS } from "../../src/config/schema.js";

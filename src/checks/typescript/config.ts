@@ -25,7 +25,7 @@ import {
 } from "../../inspection/source-capture.js";
 import type { WorkspaceInspection } from "../../inspection/types.js";
 import type { SnapshotProgramInput } from "./compiler-host.js";
-import { analysisStore } from "../analysis-reuse.js";
+import { analysisStore } from "../../core/analysis-reuse.js";
 
 /** Internal config failures retain only repository paths and numeric TS codes. */
 export class SnapshotConfigurationError extends Error {

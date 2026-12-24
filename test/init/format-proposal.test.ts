@@ -3,7 +3,7 @@ import { format } from "prettier";
 import { parse } from "jsonc-parser";
 import { createInitProposal } from "../../src/init/recommend.js";
 import { formatInitProposal } from "../../src/init/format-proposal.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import { configFileSchema } from "../../src/config/schema.js";
 import { resolveConfig } from "../../src/config/profiles.js";
 import { createFilePolicyResolver } from "../../src/config/file-policy.js";

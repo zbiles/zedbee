@@ -1,7 +1,7 @@
 import { InvalidUtf8Error } from "../../core/utf8.js";
 import { RepositoryInspectionError } from "../../inspection/types.js";
 import { compareCodeUnits } from "../../core/compare.js";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { selectedChangedPaths } from "../changed-file-paths.js";
 import type { CheckRunContext } from "../adapter.js";
 import type { UnsupportedIndexEntry } from "../../git/snapshot.js";

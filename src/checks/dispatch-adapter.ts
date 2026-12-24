@@ -3,15 +3,14 @@ import { compareCodeUnits } from "../core/compare.js";
 import type {
   CheckAdapter,
   CheckApplicability,
-  CheckTarget,
   ObservationCheckAdapter,
   LegacyCheckResultAdapter,
   PythonCheckAdapter,
   CheckFixProvider,
 } from "./adapter.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { type CheckTarget, sanitizeCheckTarget } from "../core/check-target.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { isCanonicalText } from "../core/canonical-text.js";
-import { sanitizeCheckTarget } from "./sanitize-target.js";
 
 export type AdapterSnapshot =
   | Readonly<{

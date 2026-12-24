@@ -10,8 +10,8 @@ import {
   signalExitCode,
   type ScanCommandDependencies,
   type ScanCommandIO,
-  type InkRenderOptions,
 } from "../../src/commands/scan.js";
+import { type InkRenderOptions } from "../../src/ui/options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,

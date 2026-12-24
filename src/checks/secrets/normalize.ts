@@ -1,6 +1,6 @@
 import { createHash, createHmac } from "node:crypto";
 import type { SecretLintCoreResultMessage } from "@secretlint/types";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import { displayLabel } from "../../core/display-text.js";
 import type { Observation } from "../../core/types.js";
@@ -16,12 +16,14 @@ export interface NormalizeSecretlintInput {
 }
 
 function positiveInteger(value: number): number {
-  if (!Number.isSafeInteger(value) || value < 1) throw new TypeError(INVALID_RESULT);
+  if (!Number.isSafeInteger(value) || value < 1)
+    throw new TypeError(INVALID_RESULT);
   return value;
 }
 
 function column(value: number): number {
-  if (!Number.isSafeInteger(value) || value < 0) throw new TypeError(INVALID_RESULT);
+  if (!Number.isSafeInteger(value) || value < 0)
+    throw new TypeError(INVALID_RESULT);
   return value + 1;
 }
 

@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { createHash } from "node:crypto";
 import type { CheckResult, Finding, Observation } from "../../core/types.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";

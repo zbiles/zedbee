@@ -2,11 +2,11 @@ import { lstat, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
 import { GitClient } from "../git/client.js";
+import { unsafePath } from "./paths.js";
 import {
   isContainedPath,
   normalizeRepositoryPath,
-  unsafePath,
-} from "./paths.js";
+} from "../core/repository-path.js";
 import {
   captureSnapshotRegistry,
   hasIgnoredDirectorySegment,

@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { randomBytes } from "node:crypto";
 import { lintSource } from "@secretlint/core";

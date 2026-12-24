@@ -1,7 +1,7 @@
 import {
   ACCESSIBILITY_SETTINGS_DEFINITION,
   type AccessibilitySettings,
-} from "../checks/react/accessibility-settings.js";
+} from "./settings/accessibility.js";
 import { compareCodeUnits } from "../core/compare.js";
 import type {
   CheckId,
@@ -12,11 +12,11 @@ import type { ManagedSettingsDefinition } from "./settings-definition.js";
 import {
   FORMATTING_SETTINGS_DEFINITION,
   type FormattingSettings,
-} from "../checks/prettier/settings.js";
+} from "./settings/formatting.js";
 import {
   DUPLICATION_SETTINGS_DEFINITION,
   type DuplicationSettings,
-} from "../checks/duplication/settings.js";
+} from "./settings/duplication.js";
 
 export const CONFIGURABLE_CHECK_IDS = [
   "formatting",
@@ -79,7 +79,9 @@ import {
 
 /** Common fields have their own checks-command columns. Nested fields are expanded separately. */
 export function managedPolicyScalarKeys(checkId: CheckId): readonly string[] {
-  return POLICY_KEYS[checkId].filter((key) => !["severity", "when", "settings", "rules"].includes(key));
+  return POLICY_KEYS[checkId].filter(
+    (key) => !["severity", "when", "settings", "rules"].includes(key),
+  );
 }
 
 const POLICY_KEYS = Object.freeze({

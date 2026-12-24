@@ -1,12 +1,11 @@
-import { coverageEvidence } from "../coverage-evidence.js";
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { sourceMoves, workspaceOwns } from "../source-moves.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { selectedChangedPaths } from "../changed-file-paths.js";
 import { validatedBatchResults } from "../eslint/batch-results.js";
-import { Linter } from "eslint";
-import type { Linter as LinterTypes } from "eslint";
+import { Linter, type Linter as LinterTypes } from "eslint";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
@@ -22,14 +21,14 @@ import type {
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import type { ResolvedComplexityPolicy } from "../../config/schema.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
 import { createManagedEslint } from "../eslint/load-engine.js";
 import { managedConfig } from "../eslint/managed-config.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 import {
   parseComplexityMetric,
   type ComplexityMetricName,

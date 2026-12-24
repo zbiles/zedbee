@@ -8,7 +8,8 @@ import {
 } from "../../../inspection/snapshot-registry.js";
 import type { RepositoryInspection } from "../../../inspection/types.js";
 import { readContainedFile } from "../../../inspection/read-json.js";
-import type { InspectionContext, CheckTarget } from "../../adapter.js";
+import type { InspectionContext } from "../../adapter.js";
+import type { CheckTarget } from "../../../core/check-target.js";
 import type { ResolvedCheckPolicy } from "../../../config/schema.js";
 import { isChangedSourceLintScope } from "../scope.js";
 import { SUPPORTED_ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";

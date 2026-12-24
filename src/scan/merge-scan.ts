@@ -1,11 +1,18 @@
-import { bootstrapGitPolicy } from "./resource-policy.js";
+import { bootstrapGitPolicy } from "../git/resource-policy.js";
 import { joinSnapshotReaders } from "../git/snapshot-work.js";
 import { isGitObjectId } from "../git/base-ref.js";
 import { scanOutcome } from "../policy/evaluate.js";
-import { changeSetFromMap } from "../git/change-set.js";
+import {
+  changeSetFromMap,
+  type ChangeSet,
+  type ChangedFile,
+} from "../git/change-set.js";
 import type { SnapshotPair } from "../git/snapshot.js";
 import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
-import type { ScanReport } from "./report.js";
+import {
+  type ScanReport,
+  PRECONFIGURATION_PRESENTATION_POLICY,
+} from "./report.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import { summarizeChecks } from "../core/summarize.js";
 import { compareCodeUnits } from "../core/compare.js";
@@ -13,12 +20,10 @@ import {
   resolveMergeComparison,
   MergeComparisonError,
 } from "../git/merge-comparison.js";
-import type { ChangeSet, ChangedFile } from "../git/change-set.js";
 import {
   createIncompleteReport,
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
-import { PRECONFIGURATION_PRESENTATION_POLICY } from "./report.js";
 import { checkProgressStatus } from "../checks/events.js";
 import { resultForProgress } from "../checks/progress-result.js";
 import { announceScanPhase } from "./progress.js";

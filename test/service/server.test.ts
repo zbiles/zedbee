@@ -11,9 +11,12 @@ import {
   executorForConnection,
 } from "../../src/service/client.js";
 import { serviceEndpoint } from "../../src/service/transport.js";
-import { encodeFrame } from "../../src/service/protocol.js";
-import { ByteBudget, FrameDecoder } from "../../src/service/protocol.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import {
+  encodeFrame,
+  ByteBudget,
+  FrameDecoder,
+} from "../../src/service/protocol.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const cleanup of cleanups.reverse()) await cleanup();

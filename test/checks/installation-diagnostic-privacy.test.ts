@@ -5,7 +5,7 @@ import { createGitRepository } from "../helpers/git-repository.js";
 import { createInspectionFixture } from "../inspection/fixture.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { assertRequiredInstallation } from "../../src/checks/comparison-context.js";
-import { CapturedDependencies } from "../../src/cache/captured-dependencies.js";
+import { CapturedDependencies } from "../../src/checks/cache/captured-dependencies.js";
 
 it.each(["contextual", "source-free"] as const)(
   "keeps progress source-free while presenting reviewed %s installation details",
@@ -24,10 +24,7 @@ it.each(["contextual", "source-free"] as const)(
         include: ["src"],
       }),
     );
-    await repo.write(
-      "src/value.ts",
-      "export const value = process.version;\n",
-    );
+    await repo.write("src/value.ts", "export const value = process.version;\n");
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({

@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  createInitProposal,
-  exactFilePreview,
-} from "../../src/init/recommend.js";
+import { createInitProposal } from "../../src/init/recommend.js";
+import { exactFilePreview } from "../../src/core/file-change.js";
 import type { RepositoryInspection } from "../../src/inspection/types.js";
 
 function inspection(

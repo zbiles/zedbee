@@ -10,7 +10,7 @@ import {
   serviceStatus,
   stopService,
 } from "../../dist/service/client.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import { removeServiceFixture } from "./fixture-cleanup.js";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
 const roots: string[] = [];

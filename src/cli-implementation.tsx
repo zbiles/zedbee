@@ -4,20 +4,23 @@ import { Argument, Command, CommanderError, Option } from "commander";
 import type { startTelemetry, CommandTelemetry } from "./telemetry/client.js";
 import type { TelemetryCommand, TelemetryEvent } from "./telemetry/schema.js";
 import { ZEDBEE_VERSION } from "./core/package-version.js";
-import { terminalColorEnabled } from "./renderers/terminal-style.js";
+import { terminalColorEnabled } from "./core/terminal-style.js";
 import type { UpdateNotice } from "./updates/metadata.js";
 import type { executeAgentCommand } from "./commands/agent.js";
 import type { executeFixCommand } from "./commands/fix.js";
 import { parseCheckSelection } from "./init/check-selection.js";
 import type { executeInitCommand } from "./commands/init.js";
 import type { CheckId, ProfileId } from "./config/schema.js";
-import { FIXABLE_CHECK_IDS, type FixableCheckId } from "./fixes/types.js";
+import {
+  FIXABLE_CHECK_IDS,
+  type FixableCheckId,
+} from "./checks/fix-candidate.js";
 import type {
   InitFormattingChoice,
   InitFormattingScope,
-  InitHookChoice,
   InitOsvUnavailable,
 } from "./init/types.js";
+import type { InitHookChoice } from "./hooks/types.js";
 import type { RequestedOutputFormat } from "./scan/reporting-options.js";
 import type { executeScanCommand } from "./commands/scan.js";
 import {
@@ -442,7 +445,7 @@ export async function runCli(
     .action(async () => {
       try {
         exitCode = await (
-          await import("./hooks/install.js")
+          await import("./init/tracked-hooks.js")
         ).activateTrackedHooks(process.cwd(), (value) => {
           process.stderr.write(value);
         });

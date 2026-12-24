@@ -9,7 +9,7 @@ import {
   programResolvedDependencies,
 } from "./compiler-host.js";
 import type { SnapshotProjectCoverage } from "./project-coverage.js";
-import type { ScopeReason } from "../scope-reason.js";
+import type { ScopeReason } from "../../core/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
   if (!ts.isExternalModule(source)) return true;

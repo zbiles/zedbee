@@ -12,8 +12,8 @@ import {
   fingerprintIdentity,
   fingerprintSnapshot,
   normalizeObservation,
-  normalizeRepositoryRelativePath,
 } from "./fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { NO_ATTRIBUTION } from "./range.js";
 import { compareCodeUnits } from "../core/compare.js";
 

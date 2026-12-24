@@ -1,8 +1,9 @@
+import { type InkRenderOptions, type InkSession } from "../ui/options.js";
 import { isRebase, compactRebaseLine } from "./rebase-output.js";
 import { coldScanReference } from "../reporting/cold-scan-reference.js";
 import { selectOutputFormat } from "../reporting/scan-output.js";
 import { createHash } from "node:crypto";
-import { parseTemporaryReportMaxAge } from "../reporting/report-age.js";
+import { parseTemporaryReportMaxAge } from "../config/report-age.js";
 export {
   selectOutputFormat,
   normalizeTerminalWidth,
@@ -19,10 +20,10 @@ import type {
   CommandTelemetry,
 } from "../telemetry/client.js";
 import { validConfigPath } from "../config/selection-path.js";
-import { renderJson } from "../renderers/json.js";
+import { renderJson } from "../reporting/json.js";
 import { renderSarif } from "../renderers/sarif.js";
 import { renderText } from "../renderers/text.js";
-import { terminalColorEnabled } from "../renderers/terminal-style.js";
+import { terminalColorEnabled } from "../core/terminal-style.js";
 import {
   prepareTerminalPresentation,
   type PreparePresentationOptions,
@@ -95,14 +96,6 @@ export interface ScanCommandIO {
   writeStderr(value: string): void;
 }
 
-export interface InkRenderOptions {
-  requestedFormat: "auto" | "ink";
-  color: boolean;
-  animations: boolean;
-  width: number;
-  signal?: AbortSignal;
-}
-
 export interface ScanCommandDependencies {
   resolveRepositoryRoot(cwd: string): Promise<string>;
   scan(options: RunScanOptions): Promise<ScanReport>;
@@ -113,13 +106,6 @@ export interface ScanCommandDependencies {
     report: ScanReport,
     options: Omit<PreparePresentationOptions, "store">,
   ): Promise<TerminalPresentation>;
-}
-
-/** Presentation observes controller-owned analysis and never prepares reports. */
-export interface InkSession {
-  update(event: ScanEvent): void;
-  finish(report: ScanReport, presentation: TerminalPresentation): Promise<void>;
-  close(): Promise<void>;
 }
 
 const TEMPORARY_REPORT_STORE = createTemporaryReportStore();

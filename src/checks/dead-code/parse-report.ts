@@ -1,7 +1,7 @@
 import { canonicalText as text } from "../../core/canonical-text.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { sourceEntityName } from "../../attribution/source-identity.js";
 
 export const ISSUE_TYPES = [
@@ -40,7 +40,6 @@ function record(value: unknown, field: string): Record<string, unknown> {
   }
   return value as Record<string, unknown>;
 }
-
 
 function coordinate(value: unknown): number | undefined {
   if (value === undefined) return undefined;

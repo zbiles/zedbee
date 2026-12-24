@@ -3,10 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { renderInitFailure } from "../../src/init/presentation.js";
 import { applyInitProposal } from "../../src/init/write-config.js";
-import {
-  createInitProposal,
-  initFileChange,
-} from "../../src/init/recommend.js";
+import { createInitProposal } from "../../src/init/recommend.js";
+import { initFileChange } from "../../src/core/file-change.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

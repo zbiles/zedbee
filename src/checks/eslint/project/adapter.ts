@@ -1,14 +1,12 @@
 import { joinSnapshotReaders } from "../../../git/snapshot-work.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { loadConfig } from "../../../config/load-config.js";
 import { CONFIG_FILENAME } from "../../../config/selection-path.js";
 import { resolveConfig } from "../../../config/profiles.js";
 import { resolveWorkspaceLintPolicy } from "../../../config/target-policy.js";
-import { normalizeRepositoryRelativePath } from "../../../attribution/fingerprint.js";
-import { relative } from "node:path";
-import { access } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
-import { realpath } from "node:fs/promises";
+import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
+import { relative, dirname, join, resolve } from "node:path";
+import { access, realpath } from "node:fs/promises";
 import type { CheckObservationSet, CheckRunContext } from "../../adapter.js";
 import { CheckIncompleteError } from "../../incomplete-error.js";
 import { pairLocationObservations } from "../../../attribution/pair-locations.js";
@@ -30,7 +28,7 @@ import {
 import type { EslintAnalysis, Observation } from "../../../core/types.js";
 import { renamedPaths } from "../../../attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
-import { coverageEvidence } from "../../coverage-evidence.js";
+import { coverageEvidence } from "../../../core/coverage-evidence.js";
 import { selectedChangedPaths } from "../../changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
 import {

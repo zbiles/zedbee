@@ -1,4 +1,4 @@
-import type { SUPPORTED_PROJECT_ESLINT_VERSION } from "../checks/eslint/project/supported-version.js";
+import type { SUPPORTED_PROJECT_ESLINT_VERSION } from "./supported-eslint-version.js";
 export type Severity = "info" | "warning" | "error";
 export type CheckStatus = "completed" | "skipped" | "incomplete";
 export type IncompleteDisposition = "block" | "warn";
@@ -45,7 +45,7 @@ export interface ManagedAutomaticFix {
 export interface Finding {
   readonly messageRedaction?: {
     readonly redacted: true;
-    readonly reasons: readonly import("../checks/diagnostic-details.js").DiagnosticRedactionReason[];
+    readonly reasons: readonly import("./diagnostic-redaction.js").DiagnosticRedactionReason[];
   };
   id: string;
   check: string;
@@ -134,7 +134,7 @@ export interface StructuralParseFailures {
 
 export interface CheckError {
   readonly parseFailures?: StructuralParseFailures;
-  readonly diagnostic?: import("../checks/diagnostics.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("./analyzer-diagnostic.js").AnalyzerDiagnostic;
   code: string;
   message: string;
   path?: string;
@@ -172,9 +172,9 @@ export interface EslintAnalysis {
 }
 
 export interface CheckResult {
-  coverageEvidence?: import("../checks/coverage-evidence.js").CoverageEvidence;
-  scopeReason?: import("../checks/scope-reason.js").ScopeReason;
-  comparisonContext?: import("../checks/comparison-context.js").ComparisonContext;
+  coverageEvidence?: import("./coverage-evidence.js").CoverageEvidence;
+  scopeReason?: import("./scope-reason.js").ScopeReason;
+  comparisonContext?: import("./comparison-context.js").ComparisonContext;
   eslintAnalysis?: EslintAnalysis;
   checkId: string;
   target?: string;

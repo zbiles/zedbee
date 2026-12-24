@@ -5,7 +5,11 @@ import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { formattingRequirements } from "../checks/prettier/formatting-requirements.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
 import { readStagedChangeSet } from "../git/change-set.js";
-import { loadConfigFromIndex } from "../config/load-config.js";
+import {
+  loadConfigFromIndex,
+  ConfigError,
+  loadConfig,
+} from "../config/load-config.js";
 import { analyzableLockfiles } from "../checks/vulnerabilities/inventory/select-lockfiles.js";
 import { joinSnapshotReaders } from "../git/snapshot-work.js";
 import {
@@ -18,7 +22,7 @@ import { basename, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../checks/secrets/config.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../config/settings/formatting.js";
 import { acquireServiceExecutor } from "../service/client.js";
 import { LockfileInventoryError } from "../checks/vulnerabilities/inventory/errors.js";
 import { parseLockfileInventory } from "../checks/vulnerabilities/inventory/parse-lockfile.js";
@@ -28,7 +32,6 @@ import {
   OsvUnavailableError,
 } from "../checks/vulnerabilities/osv/errors.js";
 import type { OsvClient } from "../checks/vulnerabilities/osv/types.js";
-import { ConfigError, loadConfig } from "../config/load-config.js";
 import { GitClient } from "../git/client.js";
 import { buildSnapshotPair } from "../git/snapshot.js";
 import { inspectRepository } from "../inspection/inspect-repository.js";

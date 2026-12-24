@@ -3,7 +3,7 @@ import type { Linter } from "eslint";
 import tseslint from "typescript-eslint";
 import type * as ts from "typescript";
 import type * as TypescriptParser from "@typescript-eslint/parser";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 
 const typescriptSyntax = Symbol("typescript-eslint untyped syntax");
 const javascriptSyntax = Symbol("ESLint espree syntax");

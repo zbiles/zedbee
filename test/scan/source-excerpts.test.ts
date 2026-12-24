@@ -1,4 +1,4 @@
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import * as fsPromises from "node:fs/promises";
 import {
   mkdir,
@@ -16,7 +16,7 @@ import type {
   Finding,
   SourceLocation,
 } from "../../src/core/types.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/reporting/agent-guidance.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
 import { createReport } from "../helpers/scan-report.js";
 
 const readBoundary = vi.hoisted(() => ({

@@ -1,14 +1,17 @@
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
-import { PYTHON_CHECKS } from "../checks/python/adapters.js";
-import { discoverPythonInstallation } from "../checks/python/installation.js";
 import {
+  PYTHON_CHECKS,
   createPythonAdapters,
   PYTHON_TARGET_ID,
 } from "../checks/python/adapters.js";
+import { discoverPythonInstallation } from "../checks/python/installation.js";
 import { createPythonAnalysis } from "../checks/python/session.js";
 import { pythonChangedPaths } from "../checks/python/selection.js";
 import { CheckIncompleteError } from "../checks/incomplete-error.js";
-import { bootstrapGitPolicy } from "./resource-policy.js";
+import {
+  bootstrapGitPolicy,
+  resolveScanResourcePolicy,
+} from "../git/resource-policy.js";
 import {
   deadCodePolicyPath,
   snapshotEntryPoints,
@@ -82,7 +85,6 @@ import {
 } from "../git/snapshot-path.js";
 import { inspectRepository } from "../inspection/inspect-repository.js";
 import type { RepositoryInspection } from "../inspection/types.js";
-import { resolveScanResourcePolicy } from "./resource-policy.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
