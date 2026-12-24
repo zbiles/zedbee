@@ -30,6 +30,8 @@ const predecessorReleases = {
     "sha512-Kx/TMgFkUxotRiu+O+alztLQ32nD+lMZzVYz4eW2b0RYw9+PNdWRcLjP0TL/7kdVMT1zQpa7xCv4FZylHg9pgA==",
   "0.1.0-beta.23":
     "sha512-d9cWfXO8i9ItPhG299sK9MRpJ/K6qJ1k4cGumuEHcPjlrxU3GkPhDq2aa3kiVl+zUsC/N0lt2Pl/7dyMkEZ6nQ==",
+  "0.1.0-beta.24":
+    "sha512-bMPxxbJqjoVjrAFvWlHNAwcyQO480Ci6frb/Hsp24O8VOogdm959OOIzyCxmwbzrVrPc+4n34TQ2HgNINcTAkg==",
 };
 const previousReleases = { ...historicalReleases, ...predecessorReleases };
 const linkedWorktreeScenario = "0.1.0-beta.15";

@@ -226,7 +226,7 @@ new release. Release rehearsal and tagging require complete Git history and an i
 immediately preceding release tag, in addition to the named historical regression fixtures.
 
 For an unpublished preview handoff, check out the reviewed commit with a clean
-working tree and run `node scripts/pack-preview.mjs 0.1.0-beta.24 /path/to/output`.
+working tree and run `node scripts/pack-preview.mjs 0.1.0-beta.25 /path/to/output`.
 Use the intended beta version and an existing output directory outside the checkout.
 The script builds with the normal prepack checks, encodes the full Git commit in
 the preview version, verifies the repacked contents, and leaves the release
