@@ -414,7 +414,15 @@ function smokeConsumerUpgrade({
   if (archive === undefined) {
     writeFileSync(
       cli,
-      `import { main } from ${JSON.stringify(pathToFileURL(join(root, "dist", "cli.js")).href)};\nprocess.exitCode = await main();\n`,
+      // Like the real entry, export main and run only when started directly:
+      // hook-startup.mjs in beta.24 and later imports this file.
+      `import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { main } from ${JSON.stringify(pathToFileURL(join(root, "dist", "cli.js")).href)};
+export { main };
+if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)))
+  process.exitCode = await main();
+`,
     );
     // The build preflight runs before packing, against a representative
     // upgrade diff. The archive rehearsal below uses npm-generated files.
@@ -524,9 +532,15 @@ function smokeConsumerUpgrade({
       ),
       JSON.stringify(preview.proposal.files),
     );
-    assert.equal(
-      doctor().diagnostics.find(({ id }) => id === "hook-state")?.status,
-      "pass",
+    // Current hooks with an ignored Husky runtime are active here, but doctor
+    // warns that fresh worktrees may lack the dispatcher.
+    const hookState = doctor().diagnostics.find(
+      ({ id }) => id === "hook-state",
+    );
+    assert.equal(hookState?.status, "warning", JSON.stringify(hookState));
+    assert.match(
+      hookState.message,
+      /hook is active here, but its dispatcher runtime is not tracked/u,
     );
     git(["add", "--all"]);
     const refreshedScan = JSON.parse(
