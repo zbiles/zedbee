@@ -1,4 +1,5 @@
 import { gatesCommit } from "../core/scan-mode.js";
+import { checkDefinition } from "../core/check-definitions.js";
 import { displayRepositoryPath } from "../core/display-text.js";
 import { SCOPE_REASONS } from "../core/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
@@ -224,22 +225,6 @@ export function broadScopeSummaries(
   });
 }
 
-const RANGE_SCOPE_DESCRIPTIONS: Readonly<Record<string, string>> = {
-  lint: "Selected source files; lint configuration and dependencies may also be read.",
-  types: "Type diagnostics for affected files and their dependents.",
-  formatting: "Selected source files and formatting configuration.",
-  secrets: "Selected changed content and relevant baseline content.",
-  cyclomaticComplexity: "Selected source files for complexity analysis.",
-  readabilityComplexity: "Selected source files for complexity analysis.",
-  structuralSecurity: "Selected source files for structural analysis.",
-  duplication: "Workspace source files are compared for duplication.",
-  dependencyArchitecture: "Workspace source and dependency graph inputs.",
-  deadCode: "Workspace project graph and dependency inputs.",
-  vulnerabilities: "Dependency manifests and supported lockfiles.",
-  reactCorrectness: "Selected source files for React analysis.",
-  reactAccessibility: "Selected source files for React analysis.",
-};
-
 /** Range paths describe the comparison, not an inventory of analyzer inputs. */
 export function rangeCoverageSummaries(report: ScanReport): readonly string[] {
   if (report.mode !== "base") return [];
@@ -268,7 +253,7 @@ export function rangeCoverageSummaries(report: ScanReport): readonly string[] {
     const evidence = check.coverageEvidence;
     const description =
       check.scopeReason === undefined
-        ? (RANGE_SCOPE_DESCRIPTIONS[check.checkId] ??
+        ? (checkDefinition(check.checkId)?.rangeScope ??
           "Check-specific inputs; exact analyzed files are not recorded.")
         : SCOPE_REASONS[check.scopeReason];
     const reused = evidence?.kind === "cached" ? " Cached." : "";

@@ -1,3 +1,4 @@
+import { checksWhere } from "../core/check-definitions.js";
 import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
 import {
@@ -301,12 +302,9 @@ interface AnalyzeInput {
   readonly changeSet: ChangeSet;
 }
 
-const FILE_LOCAL_CHECKS: ReadonlySet<string> = new Set([
-  "secrets",
-  "structuralSecurity",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-]);
+const FILE_LOCAL_CHECKS: ReadonlySet<string> = checksWhere(
+  ({ unit }) => unit === "file",
+);
 
 function initialSessionState(
   options: AnalysisSessionOptions,

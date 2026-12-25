@@ -1,0 +1,163 @@
+import type { CheckId, ResolvedCheckPolicy } from "../config/schema.js";
+import { checkLabel } from "../core/check-label.js";
+import type { CheckTarget } from "../core/check-target.js";
+import { recordPerformance } from "../diagnostics/scan-performance.js";
+import type { CheckApplicability } from "./adapter.js";
+import { immutablePolicy } from "./dispatch-context.js";
+import type { InspectedAdapter } from "./dispatch-inspection.js";
+import {
+  settleIncomplete,
+  settleSkipped,
+  type DispatchSchedule,
+} from "./dispatch-schedule.js";
+import { executeDispatchTarget, executionResult } from "./dispatch-target.js";
+import { incompleteResult } from "./incomplete-result.js";
+import { resolveScheduledTargetPolicy } from "./policy-scheduling.js";
+import { sanitizeCheckResult } from "./sanitize-result.js";
+
+type ApplicableCheck = Extract<CheckApplicability, { applies: true }>;
+
+/** Reports a target whose policy failed with the same events as a run target. */
+function settleTargetPolicyFailure(
+  { clock, emit, settled }: DispatchSchedule,
+  checkId: string,
+  target: CheckTarget,
+): void {
+  const label = checkLabel(checkId);
+  const queuedAt = clock();
+  emit({
+    type: "check-queued",
+    checkId,
+    target: target.id,
+    timestamp: queuedAt,
+  });
+  const startedAt = clock();
+  emit({
+    type: "check-running",
+    checkId,
+    target: target.id,
+    timestamp: startedAt,
+  });
+  const result = incompleteResult({
+    checkId,
+    target: target.id,
+    durationMs: 0,
+    code: "TARGET_POLICY_FAILED",
+    message: `${label} could not resolve policy for ${target.id}.`,
+    remediation: "Check the target configuration and run zedbee doctor.",
+  });
+  const execution = executionResult(result, null, target);
+  emit({
+    type: "check-completed",
+    checkId,
+    target: target.id,
+    timestamp: clock(),
+    result: sanitizeCheckResult(result),
+  });
+  settled.push(Promise.resolve(execution));
+}
+
+function scheduleTargetJob(
+  schedule: DispatchSchedule,
+  { adapter, checkContext }: InspectedAdapter,
+  applicability: ApplicableCheck,
+  target: CheckTarget,
+  policy: ResolvedCheckPolicy,
+): void {
+  const { clock, collectObservations, emit, options } = schedule;
+  const executionPolicy = immutablePolicy(adapter.id, policy);
+
+  schedule.scheduledTargets.push({ checkId: adapter.id, target });
+  schedule.jobs.push(async (queuedAt) => {
+    recordPerformance({
+      checkId: adapter.id,
+      kind: "dispatcher",
+      durationMs: performance.now() - queuedAt,
+    });
+    if (applicability.networkDisclosure !== undefined) {
+      emit({
+        type: "network-disclosure",
+        checkId: adapter.id,
+        target: target.id,
+        timestamp: clock(),
+        services: applicability.networkDisclosure.services,
+        metadata: applicability.networkDisclosure.metadata,
+      });
+    }
+
+    emit({
+      type: "check-queued",
+      checkId: adapter.id,
+      target: target.id,
+      timestamp: clock(),
+    });
+    return executeDispatchTarget(
+      adapter,
+      checkContext,
+      target,
+      executionPolicy,
+      applicability.requiresBaseline,
+      {
+        clock,
+        emit,
+        collectObservations,
+        collectFixes: options.collectFixes === true,
+      },
+    );
+  });
+}
+
+/** Queues one job per enabled target of an applicable check. */
+export async function scheduleTargets(
+  schedule: DispatchSchedule,
+  inspected: InspectedAdapter,
+  applicability: ApplicableCheck,
+): Promise<void> {
+  const { adapter, checkContext } = inspected;
+  const { targets } = applicability;
+  if (targets.length === 0) {
+    settleIncomplete(
+      schedule,
+      {
+        checkId: adapter.id,
+        code: "ADAPTER_TARGETS_MISSING",
+        message: `${checkLabel(adapter.id)} could not determine which selected targets to analyze.`,
+        remediation:
+          "Check the selected paths and repository configuration, then retry.",
+      },
+      null,
+    );
+    return;
+  }
+  let excludedTargets = 0;
+  for (const target of targets) {
+    let policy: ResolvedCheckPolicy | undefined;
+    try {
+      policy = await resolveScheduledTargetPolicy(
+        schedule.context.config,
+        adapter.id as CheckId,
+        target,
+        checkContext,
+        checkContext.policyForFile,
+      );
+    } catch {
+      settleTargetPolicyFailure(schedule, adapter.id, target);
+      continue;
+    }
+    if (policy === undefined) {
+      excludedTargets += 1;
+      continue;
+    }
+    scheduleTargetJob(schedule, inspected, applicability, target, policy);
+  }
+  if (excludedTargets === targets.length) {
+    settleSkipped(
+      schedule,
+      {
+        checkId: adapter.id,
+        skipReason: "No applicable targets enabled by configuration",
+      },
+      null,
+    );
+  }
+}

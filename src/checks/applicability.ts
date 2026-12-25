@@ -1,3 +1,4 @@
+import { CHECK_DEFINITIONS } from "../core/check-definitions.js";
 import { isChangedSourceLintScope } from "./eslint/scope.js";
 import { projectLintScopeIsNarrow } from "./eslint/project/scope.js";
 import {
@@ -43,17 +44,7 @@ const ROOT: CheckTarget = Object.freeze({
   relativeRoot: ".",
 });
 export function executionClassFor(checkId: CheckId): ExecutionClass {
-  if (checkId === "vulnerabilities") return "network";
-  return [
-    "lint",
-    "types",
-    "secrets",
-    "duplication",
-    "dependencyArchitecture",
-    "deadCode",
-  ].includes(checkId)
-    ? "project-analysis"
-    : "lightweight";
+  return CHECK_DEFINITIONS[checkId].executionClass;
 }
 const targetFor = (workspace: WorkspaceInspection): CheckTarget => ({
   id: workspace.relativeRoot,
@@ -367,8 +358,7 @@ export async function inspectManagedCheck(
 ): Promise<CheckApplicability> {
   context = projectWorkspaceComparison(context, checkId);
   const applicability = await inspectManagedCheckTargets(checkId, context);
-  if (["formatting", "secrets", "vulnerabilities"].includes(checkId))
-    return applicability;
+  if (CHECK_DEFINITIONS[checkId].target === "repository") return applicability;
   const policyForFile = workspaceComparisonFilePolicy(context);
   const inspection = context.targetInspection;
   const unowned = new Set(inspection.unownedSourceFiles ?? []);

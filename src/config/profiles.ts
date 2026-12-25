@@ -1,3 +1,4 @@
+import { PROFILE_CHECKS } from "../core/check-definitions.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import {
   DEFAULT_ACCESSIBILITY_SETTINGS,
@@ -45,30 +46,6 @@ import {
   managedPolicyScalarKeys,
 } from "./settings-registry.js";
 
-const FAST_CHECKS = new Set<CheckId>([
-  "formatting",
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "structuralSecurity",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
-const RECOMMENDED_CHECKS = new Set<CheckId>([
-  ...FAST_CHECKS,
-  "types",
-  "secrets",
-]);
-const THOROUGH_CHECKS = new Set<CheckId>(CHECK_IDS);
-
-const PROFILE_ENABLED_CHECKS: Readonly<
-  Record<ProfileId, ReadonlySet<CheckId>>
-> = {
-  fast: FAST_CHECKS,
-  recommended: RECOMMENDED_CHECKS,
-  thorough: THOROUGH_CHECKS,
-};
-
 type MutableCheckPolicies = {
   -readonly [K in keyof ResolvedCheckPolicies]: ResolvedCheckPolicies[K];
 };
@@ -81,7 +58,7 @@ type MutableCheckPathOrigins = {
 };
 
 function baseChecks(profile: ProfileId): MutableCheckPolicies {
-  const enabled = PROFILE_ENABLED_CHECKS[profile];
+  const enabled = PROFILE_CHECKS[profile];
   const common = (checkId: CheckId) => ({
     severity: enabled.has(checkId) ? ("error" as const) : ("off" as const),
     when: "relevant" as const,

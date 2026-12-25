@@ -117,8 +117,7 @@ async function executeAndReply(message: Record<string, unknown>) {
   const identity = { version: 1, sessionId, jobId: message.jobId as string };
   controller = new AbortController();
   const request = message.request as AnalyzerRequest;
-  if (TYPESCRIPT_PARSER_CHECK_IDS.includes(request?.checkId))
-    loaded.add("syntax");
+  if (TYPESCRIPT_PARSER_CHECK_IDS.has(request?.checkId)) loaded.add("syntax");
   if (request?.checkId === "formatting") loaded.add("formatting");
   const run = () =>
     withAnalysisReuseSession(reuse!, () =>

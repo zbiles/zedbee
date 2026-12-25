@@ -1,7 +1,10 @@
+import {
+  CHECK_DEFINITIONS,
+  type CheckDefinition,
+} from "../core/check-definitions.js";
 import type { CheckId } from "../config/schema.js";
 
-export type ObservationInputCoverage =
-  "snapshot-only" | "installed-dependencies" | "disabled";
+export type ObservationInputCoverage = CheckDefinition["observationInputs"];
 
 export interface ManagedCheckMetadata {
   readonly id: CheckId;
@@ -9,35 +12,23 @@ export interface ManagedCheckMetadata {
   readonly observationInputs: ObservationInputCoverage;
 }
 
-function metadata<
-  const TId extends CheckId,
-  const TInputs extends ObservationInputCoverage,
->(
-  id: TId,
-  observationInputs: TInputs,
-): Readonly<{ id: TId; observationInputs: TInputs }> {
-  return Object.freeze({ id, observationInputs });
-}
-
 /**
  * Engine-free check metadata. Runner/controller code may import this module
  * without loading analyzer packages.
  */
-export const CHECK_METADATA = Object.freeze({
-  formatting: metadata("formatting", "disabled"),
-  lint: metadata("lint", "installed-dependencies"),
-  types: metadata("types", "installed-dependencies"),
-  cyclomaticComplexity: metadata("cyclomaticComplexity", "snapshot-only"),
-  readabilityComplexity: metadata("readabilityComplexity", "snapshot-only"),
-  structuralSecurity: metadata("structuralSecurity", "snapshot-only"),
-  secrets: metadata("secrets", "disabled"),
-  duplication: metadata("duplication", "snapshot-only"),
-  dependencyArchitecture: metadata("dependencyArchitecture", "snapshot-only"),
-  deadCode: metadata("deadCode", "installed-dependencies"),
-  reactCorrectness: metadata("reactCorrectness", "snapshot-only"),
-  reactAccessibility: metadata("reactAccessibility", "snapshot-only"),
-  vulnerabilities: metadata("vulnerabilities", "disabled"),
-}) satisfies Readonly<Record<CheckId, ManagedCheckMetadata>>;
+export const CHECK_METADATA = Object.freeze(
+  Object.fromEntries(
+    Object.entries(CHECK_DEFINITIONS).map(([id, { observationInputs }]) => [
+      id,
+      Object.freeze({ id, observationInputs }),
+    ]),
+  ),
+) as {
+  readonly [K in CheckId]: Readonly<{
+    id: K;
+    observationInputs: (typeof CHECK_DEFINITIONS)[K]["observationInputs"];
+  }>;
+};
 
 export type CacheableObservationCheckId = {
   [

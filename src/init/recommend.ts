@@ -1,3 +1,4 @@
+import { PROFILE_CHECKS } from "../core/check-definitions.js";
 import { initFileChange, type InitFileChange } from "../core/file-change.js";
 import { reconcileGeneratedOverrides } from "./generated-formatting-overrides.js";
 import {
@@ -175,29 +176,6 @@ const COMMON_CHECKS = new Set<CheckId>([
   "duplication",
   "deadCode",
 ]);
-const PROFILE_CHECKS: Readonly<Record<ProfileId, ReadonlySet<CheckId>>> = {
-  fast: new Set([
-    "formatting",
-    "lint",
-    "cyclomaticComplexity",
-    "readabilityComplexity",
-    "structuralSecurity",
-    "reactCorrectness",
-    "reactAccessibility",
-  ]),
-  recommended: new Set([
-    "formatting",
-    "lint",
-    "types",
-    "cyclomaticComplexity",
-    "readabilityComplexity",
-    "structuralSecurity",
-    "secrets",
-    "reactCorrectness",
-    "reactAccessibility",
-  ]),
-  thorough: new Set(CHECK_IDS),
-};
 const ENVIRONMENT_ORDER: readonly Environment[] = [
   "javascript",
   "typescript",

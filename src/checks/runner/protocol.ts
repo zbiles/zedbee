@@ -1,3 +1,4 @@
+import { checksWhere } from "../../core/check-definitions.js";
 import { sanitizeScopeReason } from "../../core/scope-reason.js";
 import { sanitizeCoverageEvidence } from "../../core/coverage-evidence.js";
 import { FIXABLE_CHECK_IDS, type CheckFixCandidate } from "../fix-candidate.js";
@@ -28,13 +29,9 @@ export interface WorkingSourceInput {
   readonly settings: Readonly<FormattingSettings>;
 }
 /** Checks that load @typescript-eslint/parser inside an analyzer worker. */
-export const TYPESCRIPT_PARSER_CHECK_IDS: readonly string[] = [
-  "lint",
-  "reactCorrectness",
-  "reactAccessibility",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-];
+export const TYPESCRIPT_PARSER_CHECK_IDS: ReadonlySet<string> = checksWhere(
+  ({ typescriptParser }) => typescriptParser,
+);
 export type AnalyzerRequest =
   | {
       readonly version: 1;

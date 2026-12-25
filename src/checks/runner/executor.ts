@@ -76,7 +76,7 @@ interface Job extends WorkerJob {
   provisional?: Outcome | undefined;
 }
 function affinity(request: AnalyzerRequest): string {
-  return TYPESCRIPT_PARSER_CHECK_IDS.includes(request.checkId) ||
+  return TYPESCRIPT_PARSER_CHECK_IDS.has(request.checkId) ||
     request.checkId === "types"
     ? "syntax"
     : request.checkId;

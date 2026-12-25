@@ -1,3 +1,4 @@
+import { checksWhere } from "../core/check-definitions.js";
 import { PYTHON_TARGET_ID } from "./python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
@@ -26,16 +27,7 @@ import {
   TYPESCRIPT_SOURCE,
 } from "./compiler-paths.js";
 
-const FILE_SCOPED_CHECKS = new Set<CheckId>([
-  "formatting",
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "structuralSecurity",
-  "secrets",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
+const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 
 export function resolveInspectionPolicy(
   config: ResolvedConfig,

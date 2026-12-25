@@ -1,4 +1,8 @@
 import {
+  CHECK_DEFINITIONS,
+  checkDefinition,
+} from "../core/check-definitions.js";
+import {
   type AnalyzerDiagnostic,
   ANALYZER_OPERATIONS,
   ANALYZER_FAILURE_CATEGORIES,
@@ -22,21 +26,6 @@ const SIGNALS = new Set([
   "SIGHUP",
   "SIGBREAK",
 ]);
-const ENGINES: Readonly<Record<CheckId, string>> = Object.freeze({
-  formatting: "prettier",
-  lint: "eslint",
-  types: "typescript",
-  cyclomaticComplexity: "eslint",
-  readabilityComplexity: "eslint",
-  structuralSecurity: "@ast-grep/napi",
-  secrets: "@secretlint/core",
-  duplication: "jscpd",
-  dependencyArchitecture: "dependency-cruiser",
-  deadCode: "knip",
-  reactCorrectness: "eslint",
-  reactAccessibility: "eslint",
-  vulnerabilities: "osv",
-});
 const VERSION = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u;
 
 /** Copy only known fields and values; never accept raw exception/stdio prose. */
@@ -48,7 +37,7 @@ export function sanitizeAnalyzerDiagnostic(
     !managedCheckMetadata(value.checkId) ||
     !ANALYZER_OPERATIONS.includes(value.operation) ||
     !ANALYZER_FAILURE_CATEGORIES.includes(value.category) ||
-    value.engine?.name !== ENGINES[value.checkId] ||
+    value.engine?.name !== checkDefinition(value.checkId)?.engine ||
     (value.engine.version !== undefined &&
       (!VERSION.test(value.engine.version) ||
         value.engine.version.length > 100)) ||
@@ -89,7 +78,7 @@ export function analyzerDiagnostic(
   exitCode?: number | null,
   signal?: string | null,
 ): AnalyzerDiagnostic {
-  const name = ENGINES[checkId];
+  const name = CHECK_DEFINITIONS[checkId].engine;
   const version =
     name === "osv" ? undefined : readInstalledPackageVersion(name);
   return sanitizeAnalyzerDiagnostic({

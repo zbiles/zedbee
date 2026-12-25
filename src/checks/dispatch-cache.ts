@@ -1,3 +1,4 @@
+import { checksWhere } from "../core/check-definitions.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { hasWorkspaceAliases } from "./workspace-comparison.js";
 import { realpath } from "node:fs/promises";
@@ -27,7 +28,10 @@ import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "./metadata.js";
-import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
+import {
+  createDiagnosticMessageSanitizer,
+  SOURCE_BEARING_MESSAGES,
+} from "./diagnostic-messages.js";
 import type { CheckObservationSet, CheckRunContext } from "./adapter.js";
 import { type CheckTarget, sameCheckTarget } from "../core/check-target.js";
 import type { AdapterSnapshot } from "./dispatch-adapter.js";
@@ -59,13 +63,9 @@ function cacheInspection(
 }
 
 const LINT_SOURCE_PATH = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/u;
-const FILE_BEHAVIOR_CHECKS = new Set<CheckId>([
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
+const FILE_BEHAVIOR_CHECKS = checksWhere(
+  ({ typescriptParser }) => typescriptParser,
+);
 
 function isFileBehaviorPath(checkId: CheckId, path: string): boolean {
   return checkId === "lint"
@@ -255,12 +255,7 @@ export function createDispatchObservationCollector(
               cached,
               runContext.mergeComparison !== true,
             ) &&
-            [
-              "types",
-              "lint",
-              "reactCorrectness",
-              "reactAccessibility",
-            ].includes(adapter.id)
+            SOURCE_BEARING_MESSAGES.has(adapter.id)
           ) &&
           cached !== undefined &&
           cached.checkId === adapter.id &&
