@@ -1,3 +1,4 @@
+import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutor,
@@ -13,7 +14,9 @@ export function createCommandExecutor(service = true): AnalyzerExecutor {
     if (closing) throw new Error("Analyzer executor is closed.");
     executor ??= service
       ? acquireServiceExecutor()
-      : Promise.resolve(createLocalAnalyzerExecutor());
+      : Promise.resolve(
+          createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() }),
+        );
     // Acquisition may finish before snapshot preparation reaches openSession.
     // Observe failure now while preserving the same rejection for that caller.
     void executor.catch(() => {});

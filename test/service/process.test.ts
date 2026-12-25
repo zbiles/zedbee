@@ -1,3 +1,4 @@
+import { analyzerWorkerCount } from "../../src/checks/runner/worker-count.js";
 import { afterEach, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -295,10 +296,10 @@ it("concurrent startup shares one owned service and concurrency mismatch rejects
     expect(await serviceStatus(config)).toMatchObject({
       state: "running",
       activeSessions: 2,
-      concurrency: 2,
+      concurrency: analyzerWorkerCount(),
     });
     await expect(
-      acquireServiceExecutor({ ...config, concurrency: 4 }),
+      acquireServiceExecutor({ ...config, concurrency: 1 }),
     ).rejects.toThrow();
     await sa.close();
     await sb.close();

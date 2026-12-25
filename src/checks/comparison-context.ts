@@ -9,7 +9,7 @@ const typescriptVersion: string = createRequire(import.meta.url)(
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { ZEDBEE_VERSION } from "../core/package-version.js";
 import { CheckIncompleteError } from "./incomplete-error.js";
-import type { CapturedDependencies } from "./cache/captured-dependencies.js";
+import { CapturedDependencies } from "./cache/captured-dependencies.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -79,9 +79,12 @@ function packageName(specifier: string): string | undefined {
     ? specifier.split("/").slice(0, 2).join("/")
     : specifier.split("/")[0];
 }
-/** Only already-observed positive package witnesses can avoid installation-only
- * semantic work. Optional readiness must never spend mandatory capture capacity.
- * Missing, unused or unsupported declarations retain the original diagnostic path. */
+/** Proves that every declared package is installed, so no diagnostic below can
+ * name an absent one and the installation-only semantic pass can be skipped.
+ * Declarations the programs never imported, such as lint plugins, are looked up
+ * in a separate view: they are not analysis inputs, so they must neither spend
+ * mandatory capture capacity nor add failures to it. Missing and unsupported
+ * installations retain the original diagnostic path. */
 function installationReady(
   declared: ReadonlySet<string>,
   repositoryRoot: string,
@@ -106,6 +109,8 @@ function installationReady(
     );
     const selected: import("./cache/dependency-inputs.js").DependencyProbe[] =
       [];
+    const unimported = new CapturedDependencies({ repositoryRoot });
+    let rootOnly = true;
     for (const name of declared) {
       if (
         name.length > 214 ||
@@ -122,10 +127,13 @@ function installationReady(
         const part = relative(resolve(repositoryRoot), directory);
         if (isAbsolute(part) || part === ".." || part.startsWith(`..${sep}`))
           return false;
-        const path = relative(
-          resolve(repositoryRoot),
-          join(directory, "node_modules", name, "package.json"),
-        )
+        const manifestPath = join(
+          directory,
+          "node_modules",
+          name,
+          "package.json",
+        );
+        const path = relative(resolve(repositoryRoot), manifestPath)
           .split(sep)
           .join("/");
         const witness =
@@ -133,8 +141,9 @@ function installationReady(
           (directory === resolve(repositoryRoot)
             ? files.get(`packages:${name}/package.json`)
             : undefined);
-        if (witness !== undefined) {
-          selected.push(witness);
+        if (witness !== undefined) selected.push(witness);
+        if (witness !== undefined || unimported.fileExists(manifestPath)) {
+          rootOnly &&= directory === resolve(repositoryRoot);
           found = true;
           break;
         }
@@ -143,11 +152,7 @@ function installationReady(
       }
       if (!found) return false;
     }
-    const rootOnly = selected.every(
-      (witness) =>
-        witness.path.startsWith("packages:") ||
-        witness.path.startsWith("repository:node_modules/"),
-    );
+    if (unimported.failure() !== undefined) return false;
     if (!rootOnly) {
       // A workspace-local installation says nothing about a sibling source imported
       // into its program. Keep the existing diagnostic path for those programs.

@@ -1,3 +1,4 @@
+import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
 import {
   PYTHON_CHECKS,
@@ -751,7 +752,9 @@ async function openSessionExecution(
   const { options, resources } = run;
   run.announcePhase("source-capture");
   options.executor?.prepare?.();
-  const executor = options.executor ?? createLocalAnalyzerExecutor();
+  const executor =
+    options.executor ??
+    createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() });
   resources.executor = executor;
   resources.executionCleanupProved = false;
   const localChecks = fileLocalChecks(prepared);
