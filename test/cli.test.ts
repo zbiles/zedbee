@@ -272,3 +272,40 @@ it("runs the compiled executable for version and scan help", async () => {
   expect(scan.exitCode).toBe(0);
   expect(scan.stdout).toContain("scan");
 });
+
+it("passes --working-tree through without collecting telemetry", async () => {
+  let workingTree: boolean | undefined;
+  let collected = false;
+  const code = await runCli(
+    ["node", "zedbee", "scan", "--working-tree", "--format", "json"],
+    {
+      startTelemetry: () => {
+        collected = true;
+        throw new Error("unexpected telemetry");
+      },
+      executeScanCommand: async (options) => {
+        workingTree = options.workingTree;
+        return 0;
+      },
+    },
+  );
+  expect(code).toBe(0);
+  expect(workingTree).toBe(true);
+  expect(collected).toBe(false);
+});
+
+it.each([["--base", "HEAD"], ["--merge"], ["--hook-invocation"]])(
+  "refuses --working-tree with %s",
+  async (...flags) => {
+    let scanned = false;
+    await expect(
+      runCli(["node", "zedbee", "scan", "--working-tree", ...flags], {
+        executeScanCommand: async () => {
+          scanned = true;
+          return 0;
+        },
+      }),
+    ).rejects.toMatchObject({ code: "commander.conflictingOption" });
+    expect(scanned).toBe(false);
+  },
+);

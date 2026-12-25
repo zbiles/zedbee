@@ -309,6 +309,16 @@ export class GitClient {
     return bound;
   }
 
+  /** Per-client variables, layered over any existing binding. */
+  withEnvironment(environment: Readonly<Record<string, string>>): GitClient {
+    const bound = new GitClient(this.repositoryRoot, {
+      ...this.clientOptions,
+      environment: { ...this.clientOptions.environment, ...environment },
+    });
+    bound.gitCommand = this.gitCommand;
+    return bound;
+  }
+
   private resolvedGitCommand(): Promise<ResolvedGitCommand> {
     this.gitCommand ??= resolveGitCommand(this.repositoryRoot);
     return this.gitCommand;

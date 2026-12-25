@@ -35,9 +35,11 @@ function resolveScanNextStep(
     steps.push("Resolve any incomplete checks.");
   if (steps.length > 0) {
     steps.push(
-      report.mode === "base"
-        ? "Commit any fixes and run Zedbee again."
-        : "Stage any fixes and run Zedbee again.",
+      {
+        base: "Commit any fixes and run Zedbee again.",
+        worktree: "Run zedbee scan --working-tree again after any fixes.",
+        index: "Stage any fixes and run Zedbee again.",
+      }[report.mode],
     );
     steps.push("Do not bypass the pre-commit hook.");
     return steps.join(" ");

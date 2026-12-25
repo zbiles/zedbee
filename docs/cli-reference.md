@@ -93,7 +93,7 @@ Use `zedbee --version` (or `zedbee -V`) to print the version of the CLI you invo
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `zedbee init`           | Recommend checks and safely add `.zedbeerc.jsonc` plus optional tracked or local pre-commit and pre-merge-commit hooks                                       |
 | `zedbee hooks install`  | Activate the tracked hook files in this checkout after installation                                                                                          |
-| `zedbee scan`           | Scan the exact index target, or a committed target with `--base`, and return pass, blocked, or incomplete                                                    |
+| `zedbee scan`           | Scan the exact index target, all current edits with `--working-tree`, or a committed target with `--base`, and return pass, blocked, or incomplete           |
 | `zedbee fix`            | Rescan current staged code, preview managed formatting/lint/React fixes, and apply approved changes to working files only                                    |
 | `zedbee checks`         | Explain every configured check, applicability, targets, engine/license, network use, and limitation without running analysis                                 |
 | `zedbee doctor`         | Diagnose Git, Node, configuration, snapshots, workspaces, hooks, Secretlint, lockfile parsing, licenses, and bounded OSV connectivity without running a scan |
@@ -154,6 +154,20 @@ Zedbee treats the Git index as the proposed commit. If you stage a file and edit
 Doctor's `workspace-inspection` also performs a bounded, data-only check for installed package manifests for `@types/*` entries in staged workspace `dependencies` and `devDependencies`. It checks each discovered project and ancestor installations up to this checkout's root, so hoisted typings do not need a separate `node_modules` in every workspace. Missing declared typings or unsupported installation metadata produce a scoped warning with the package and workspace. Optional dependencies and peers are excluded. This checks installation presence, not package versions, declaration contents, all source imports, or whether every declared typing is needed by a scan. It neither executes project code nor contacts a service. Doctor has not run the selected HEAD/index compiler comparison; run `zedbee scan` to verify it.
 
 A bare `zedbee scan`, along with `zedbee fix` and `zedbee checks`, reads repository configuration from the Git index. `zedbee scan --base <ref>` instead reads it from the committed target `HEAD`. In index mode, a newly staged `.zedbeerc.jsonc` takes effect immediately, while an unstaged or untracked copy cannot weaken the policy applied to staged code; when the selected source has no configuration, Zedbee uses the recommended defaults. `zedbee init` and `zedbee doctor` still inspect the working copy because they create or diagnose local configuration rather than judge a proposed commit.
+
+### Scanning before staging
+
+`zedbee scan --working-tree` compares `HEAD` with every current edit: staged, unstaged, and untracked files that Git does not ignore. Use it while you work, or before an agent finishes a task. A passing result says `Scan passed`, not `Commit allowed`, because the commit hook still checks the exact staged content.
+
+The scan captures the files once, in a private temporary copy of the index and a private object folder. Your index, repository objects, and working files do not change, and edits made during the scan are not included. Git applies its usual content filters, as `git add` would. Repository configuration is read from the working tree, including an unstaged `.zedbeerc.jsonc`. Checks can reuse cached results when you later stage the same content.
+
+- Nested Git repositories that are not registered as submodules are left out.
+- A file that Git cannot read makes the scan incomplete.
+- Unresolved merge conflicts must be resolved and staged first. During a merge, the edits are compared with every parent.
+- Managed fix commands are not offered, because `zedbee fix` reads staged content.
+- It cannot be combined with `--base` or `--merge`, and it sends no usage telemetry.
+
+JSON and SARIF reports use `mode: "worktree"` where the format includes a mode.
 
 ### Committed branch scans in CI
 

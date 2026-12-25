@@ -38,7 +38,7 @@ export interface ScanReport {
   readonly mode: ScanMode;
   readonly mergeParents?: readonly string[];
   readonly baseline: "HEAD" | string | null;
-  readonly target: "index" | string | null;
+  readonly target: "index" | "worktree" | string | null;
   readonly requestedBase?: string;
   /** Number of changed paths, or null when change discovery failed. */
   readonly changedFileCount: number | null;

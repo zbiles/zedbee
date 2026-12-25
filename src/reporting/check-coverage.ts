@@ -1,3 +1,4 @@
+import { gatesCommit } from "../core/scan-mode.js";
 import { displayRepositoryPath } from "../core/display-text.js";
 import { SCOPE_REASONS } from "../core/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
@@ -52,7 +53,7 @@ export function skippedCheckSummaries(
 
 export function allowedScanDetail(report: ScanReport): string {
   if (report.changedFileCount === 0) return emptyChangesCopy(report);
-  const verdict = report.mode === "base" ? "Scan passed." : "Commit allowed.";
+  const verdict = gatesCommit(report.mode) ? "Commit allowed." : "Scan passed.";
   const coverage = checkCoverage(report);
   if (
     report.summary.warnings > 0 ||
@@ -88,15 +89,17 @@ export function allowedScanDetail(report: ScanReport): string {
 export function scanOutcomeHeading(report: ScanReport): string {
   if (report.outcome === "incomplete") return "SCAN INCOMPLETE";
   if (report.outcome === "blocked")
-    return report.mode === "base" ? "SCAN BLOCKED" : "COMMIT BLOCKED";
-  return report.mode === "base" ? "SCAN PASSED" : "COMMIT ALLOWED";
+    return gatesCommit(report.mode) ? "COMMIT BLOCKED" : "SCAN BLOCKED";
+  return gatesCommit(report.mode) ? "COMMIT ALLOWED" : "SCAN PASSED";
 }
 
 export function scanOutcomeDetail(
   report: ScanReport,
   detailed = false,
 ): string {
-  const blocked = report.mode === "base" ? "Scan blocked." : "Commit blocked.";
+  const blocked = gatesCommit(report.mode)
+    ? "Commit blocked."
+    : "Scan blocked.";
   if (report.outcome === "blocked")
     return report.mode === "base"
       ? "Blocking findings in selected commits."
@@ -105,7 +108,7 @@ export function scanOutcomeDetail(
     const guidance = detailed
       ? " Review INCOMPLETE CHECKS above for details."
       : "";
-    return `A required check could not finish.${guidance} ${report.mode === "base" ? "Scan incomplete." : blocked}`;
+    return `A required check could not finish.${guidance} ${gatesCommit(report.mode) ? blocked : "Scan incomplete."}`;
   }
   return allowedScanDetail(report);
 }

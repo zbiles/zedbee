@@ -87,6 +87,7 @@ import {
 import { inspectRepository } from "../inspection/inspect-repository.js";
 import type { RepositoryInspection } from "../inspection/types.js";
 import {
+  indexSourceIdentity,
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
 } from "./source-mode.js";
@@ -230,6 +231,8 @@ export interface AnalysisSessionOptions {
   selectedComparison?: SelectedIndexComparison;
   executor?: AnalyzerExecutor;
   repositoryRoot: string;
+  /** The captured index holds working-tree changes; affects labels only. */
+  workingTree?: boolean;
   baseRef?: string;
   configPath?: string;
   timeout?: string;
@@ -313,7 +316,7 @@ function initialSessionState(
     phase: "configuration",
     source:
       options.baseRef === undefined
-        ? { mode: "index", baseline: null, target: "index" }
+        ? indexSourceIdentity(options.workingTree, null)
         : {
             mode: "base",
             baseline: null,
@@ -478,11 +481,10 @@ async function emptySession(
   const { options, dependencies, state } = run;
   if (baseComparison === undefined && options.resolveEmptyBaseline !== false) {
     run.enterPhase("baseline-resolution");
-    state.source = {
-      mode: "index",
-      baseline: await dependencies.baselineForEmptyChange(git, options.signal),
-      target: "index",
-    };
+    state.source = indexSourceIdentity(
+      options.workingTree,
+      await dependencies.baselineForEmptyChange(git, options.signal),
+    );
   }
   return { kind: "empty", config, git, signal: run.signal, changeSet };
 }
@@ -510,11 +512,10 @@ async function buildSessionSnapshots(
         );
   const snapshots = resources.snapshots;
   if (baseComparison === undefined) {
-    state.source = {
-      mode: "index",
-      baseline: snapshots.baselineRef,
-      target: snapshots.targetRef,
-    };
+    state.source = indexSourceIdentity(
+      options.workingTree,
+      snapshots.baselineRef,
+    );
   }
   return snapshots;
 }

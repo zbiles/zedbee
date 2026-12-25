@@ -1,3 +1,4 @@
+import { gatesCommit } from "../core/scan-mode.js";
 import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import {
   noCompletedChecksText,
@@ -206,14 +207,13 @@ function headline(
   visible: readonly Finding[],
   width: number,
 ): string[] {
-  const title =
-    report.mode === "base"
-      ? scanOutcomeHeading(report)
-      : report.outcome === "pass"
-        ? "BEE-UTIFUL"
-        : report.outcome === "blocked"
-          ? "THAT STINGS"
-          : "SCAN INCOMPLETE";
+  const title = !gatesCommit(report.mode)
+    ? scanOutcomeHeading(report)
+    : report.outcome === "pass"
+      ? "BEE-UTIFUL"
+      : report.outcome === "blocked"
+        ? "THAT STINGS"
+        : "SCAN INCOMPLETE";
   return [
     title,
     ...resultDetailLines(report, visible, width),

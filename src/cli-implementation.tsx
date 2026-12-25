@@ -33,6 +33,7 @@ interface CommanderScanOptions {
   cache: boolean;
   diagnosticMessages?: "contextual" | "source-free";
   merge?: boolean;
+  workingTree?: boolean;
   hookInvocation?: boolean;
   service: boolean;
   diagnostics?: boolean;
@@ -160,6 +161,9 @@ export async function runCli(
     if (
       action.parent === program &&
       action.name() !== "init" &&
+      // The telemetry contract has no working-tree mode; collect nothing
+      // rather than record these scans as staged.
+      options.workingTree !== true &&
       (await import("./telemetry/schema.js")).TELEMETRY_COMMANDS.includes(
         action.name() as TelemetryCommand,
       )
@@ -459,7 +463,7 @@ export async function runCli(
 
   program
     .command("scan")
-    .description("scan the selected index or committed target")
+    .description("scan staged changes, the working tree, or a committed target")
     .addOption(
       new Option(
         "--hook-invocation",
@@ -471,6 +475,12 @@ export async function runCli(
         "--merge",
         "compare the staged merge against every parent",
       ).conflicts("base"),
+    )
+    .addOption(
+      new Option(
+        "--working-tree",
+        "scan all current edits, including unstaged and untracked files, without staging them",
+      ).conflicts(["base", "merge", "hookInvocation"]),
     )
     .option(
       "--base <ref>",
@@ -545,6 +555,7 @@ export async function runCli(
           color: options.color,
           animations: options.animations,
           ...(options.merge === true ? { merge: true } : {}),
+          ...(options.workingTree === true ? { workingTree: true } : {}),
           ...(options.base === undefined ? {} : { baseRef: options.base }),
           ...(options.config === undefined
             ? {}

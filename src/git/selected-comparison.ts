@@ -1,4 +1,11 @@
-import { lstat, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import {
+  lstat,
+  mkdtemp,
+  readFile,
+  rm,
+  utimes,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { GitClient } from "./client.js";
@@ -7,6 +14,8 @@ import { isGitObjectId } from "./base-ref.js";
 
 export interface SelectedIndexComparison {
   readonly baselineCommit: string | null;
+  /** Lets clients not bound to this index read contents stored outside the repository. */
+  readonly objectEnvironment?: Readonly<Record<string, string>>;
   bind(client: GitClient): GitClient;
   cleanup(): Promise<void>;
 }
@@ -53,6 +62,7 @@ async function indexState(path: string) {
     dev: after.dev,
     ino: after.ino,
     mtime: after.mtimeNs,
+    modifiedAt: after.mtime,
     ctime: after.ctimeNs,
   };
 }
@@ -160,6 +170,9 @@ export async function captureSelectedIndexComparison(
     );
     if (before) {
       await writeFile(privateIndex, before.bytes, { mode: 0o600, flag: "wx" });
+      // Git rechecks files as new as the index. Keep the original time so an
+      // edit made right after staging is not mistaken for unchanged content.
+      await utimes(privateIndex, before.modifiedAt, before.modifiedAt);
       // Resolve split-index dependencies using Git's own hash validation, and
       // remove the link extension only in our private index. Preserve ITA/stages.
       await bound.run(["update-index", "--no-split-index"], options);

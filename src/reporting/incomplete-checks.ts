@@ -21,23 +21,30 @@ function comparisonLabel(
 ): string | undefined {
   if (error.snapshot === undefined) return undefined;
   if (comparison.mergeParents !== undefined) {
-    if (error.snapshot === "staged") return "Staged merge";
+    if (error.snapshot === "staged")
+      return comparison.mode === "worktree"
+        ? "Working-tree merge"
+        : "Staged merge";
     return error.comparisonParent === undefined
       ? "Merge parent"
       : `Merge parent ${error.comparisonParent.slice(0, 12)}`;
   }
   if (comparison.mode === "base")
     return error.snapshot === "last-commit" ? "Merge base" : "Selected commit";
-  return error.snapshot === "last-commit" ? "Previous commit" : "Staged files";
+  if (error.snapshot === "last-commit") return "Previous commit";
+  return comparison.mode === "worktree" ? "Working files" : "Staged files";
 }
 
 function parseFailureFields(
   failures: StructuralParseFailures,
+  mode: ScanReport["mode"],
 ): DiagnosticField[] {
   const fields = failures.files.slice(0, 10).map((file) => ({
     label:
       file.snapshot === "staged"
-        ? "Staged"
+        ? mode === "worktree"
+          ? "Working tree"
+          : "Staged"
         : file.snapshot === "baseline"
           ? "Baseline"
           : "Target",
@@ -81,7 +88,7 @@ function problemFields(
     );
   }
   if (error.parseFailures !== undefined) {
-    fields.push(...parseFailureFields(error.parseFailures));
+    fields.push(...parseFailureFields(error.parseFailures, comparison.mode));
   } else if (error.paths !== undefined) {
     add("Affected files", String(error.paths.length));
     for (const path of error.paths.slice(0, 10)) add("File", path);

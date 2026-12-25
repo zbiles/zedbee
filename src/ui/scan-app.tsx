@@ -1,3 +1,4 @@
+import { gatesCommit } from "../core/scan-mode.js";
 import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import { Box, Text } from "ink";
@@ -217,13 +218,15 @@ export function ScanApp(props: ScanAppProps) {
 
   const instruction =
     props.report.outcome === "pass"
-      ? props.report.mode === "base"
-        ? "✓ Scan passed."
-        : "✓ Commit allowed."
+      ? gatesCommit(props.report.mode)
+        ? "✓ Commit allowed."
+        : "✓ Scan passed."
       : props.report.outcome === "blocked"
         ? props.report.mode === "base"
           ? "✕ Resolve the findings above, then scan the updated committed changes."
-          : "✕ Resolve the findings above, then stage the result."
+          : gatesCommit(props.report.mode)
+            ? "✕ Resolve the findings above, then stage the result."
+            : "✕ Resolve the findings above, then scan the working tree again."
         : "✕ Restore the incomplete check, then scan again.";
   const mode = props.report.mode;
   const findings = (

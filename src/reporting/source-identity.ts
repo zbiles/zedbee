@@ -5,7 +5,9 @@ import { sanitizeScanSourceIdentity } from "../scan/source-mode.js";
 export function scanSourceIdentityLine(report: ScanReport): string | undefined {
   const source = sanitizeScanSourceIdentity(report);
   if (source.mergeParents !== undefined)
-    return `Staged merge · parents ${source.mergeParents.map((parent) => parent.slice(0, 12)).join(" + ")}`;
+    return `${source.mode === "worktree" ? "Working-tree merge" : "Staged merge"} · parents ${source.mergeParents.map((parent) => parent.slice(0, 12)).join(" + ")}`;
+  if (source.mode === "worktree")
+    return "Working tree · staged, unstaged, and untracked files · Git index unchanged";
   if (source.mode !== "base" || source.requestedBase === undefined) {
     return undefined;
   }
@@ -16,26 +18,37 @@ export function scanSourceIdentityLine(report: ScanReport): string | undefined {
 }
 
 export function emptyChangesCopy(report: ScanReport): string {
-  return report.mode === "base"
-    ? "No committed changes. Scan passed."
-    : "No staged changes. Commit allowed.";
+  return {
+    base: "No committed changes. Scan passed.",
+    worktree: "No working-tree changes. Scan passed.",
+    index: "No staged changes. Commit allowed.",
+  }[report.mode];
 }
 
 export function changedScopeLabel(mode: ScanReport["mode"]): string {
-  return mode === "base" ? "selected committed changes" : "staged changes";
+  return {
+    base: "selected committed changes",
+    worktree: "working-tree changes",
+    index: "staged changes",
+  }[mode];
 }
 
 export function selectedChangesLine(report: ScanReport): string | undefined {
   if (report.changeSummary === undefined || report.mergeParents !== undefined)
     return undefined;
   const { added, modified, deleted, renamed } = report.changeSummary;
-  return `${report.mode === "base" ? "Committed" : "Staged"} changes: ${added} added · ${modified} modified · ${deleted} deleted · ${renamed} renamed`;
+  const scope = {
+    base: "Committed",
+    worktree: "Working-tree",
+    index: "Staged",
+  }[report.mode];
+  return `${scope} changes: ${added} added · ${modified} modified · ${deleted} deleted · ${renamed} renamed`;
 }
 
 /** Explain the limits of a successful empty index selection without inferring Git's operation. */
 export function emptyStagedGuidance(report: ScanReport): readonly string[] {
   if (
-    report.mode === "base" ||
+    report.mode !== "index" ||
     report.outcome !== "pass" ||
     report.changedFileCount !== 0 ||
     report.mergeParents !== undefined

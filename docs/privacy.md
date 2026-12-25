@@ -31,7 +31,8 @@ Cloudflare collector forwarding approved events to hosted PostHog:
 
 - command/event names, random event/run IDs, UTC timestamp and duration;
 - Zedbee version, Node major version, OS family and CPU architecture;
-- detected CI provider, generated-hook marker, staged/base scan mode and output format;
+- detected CI provider, generated-hook marker, staged/base scan mode and output format
+  (working-tree scans send no usage telemetry);
 - scan outcome, whether input was empty, built-in profile/custom indicator,
   configured enabled check IDs, executed check IDs and finding count;
 - bounded counts by exact bundled rule ID, check and severity, plus completed

@@ -35,6 +35,8 @@ npx zedbee scan
 
 Zedbee scans the version you staged, even if you have edited the file again since staging it. Outside a merge, nothing staged means nothing to scan. During a merge, it compares the staged result against every parent and reports only findings new to all of them. A newly created configuration must also be staged before a scan uses it.
 
+To check your work before staging it, run `npx zedbee scan --working-tree`. It covers staged, unstaged and untracked files, skips ignored ones, and leaves your Git staging as it was. Commits are still checked against exactly what you staged.
+
 With the hooks installed, Zedbee scans your commits, including staged conflict resolutions. An automatic merge commit created by `git pull` skips the Swarm scan. A direct `git merge` checks the merged result against each parent. A fast-forward creates no merge commit. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
 
 If a fresh worktree is missing Husky's ignored dispatcher, Git can accept commits

@@ -74,6 +74,8 @@ export interface ScanCommandOptions {
   format: RequestedOutputFormat;
   color: boolean;
   animations: boolean;
+  /** Scan all current edits without staging them. */
+  workingTree?: boolean;
   baseRef?: string;
   configPath?: string;
   sourceExcerpts?: SourceExcerptOverride;
@@ -287,6 +289,7 @@ export async function executeScanCommand(
         : {}),
       reportingSurface: format,
       ...(options.cache === false ? { cache: false as const } : {}),
+      ...(options.workingTree === true ? { workingTree: true } : {}),
       ...(options.baseRef === undefined ? {} : { baseRef: options.baseRef }),
       ...(options.sourceExcerpts === undefined
         ? {}

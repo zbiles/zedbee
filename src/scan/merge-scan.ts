@@ -1,3 +1,6 @@
+import { indexSourceIdentity } from "./source-mode.js";
+import { phaseFailure } from "./analysis-failure.js";
+import { WorkingTreeCaptureError } from "../git/working-tree-comparison.js";
 import { bootstrapGitPolicy } from "../git/resource-policy.js";
 import { joinSnapshotReaders } from "../git/snapshot-work.js";
 import { isGitObjectId } from "../git/base-ref.js";
@@ -194,11 +197,10 @@ export async function runMergeScan(
       ...createIncompleteReport(
         {
           repositoryRoot: options.repositoryRoot,
-          source: {
-            mode: "index",
-            baseline: parents?.[0] ?? null,
-            target: "index",
-          },
+          source: indexSourceIdentity(
+            options.workingTree,
+            parents?.[0] ?? null,
+          ),
           changedFileCount: null,
           startedAt,
           durationMs: Math.max(0, dependencies.clock() - started),
@@ -207,18 +209,20 @@ export async function runMergeScan(
           networkDisclosures: [],
           presentationPolicy: PRECONFIGURATION_PRESENTATION_POLICY,
         },
-        {
-          code:
-            error instanceof MergeComparisonError
-              ? error.code
-              : "MERGE_COMPARISON_FAILED",
-          message:
-            error instanceof MergeComparisonError
-              ? error.message
-              : "Zedbee could not compare the staged merge against its parents.",
-          remediation:
-            "Resolve merge conflicts, verify the parent commits are available locally, and scan again. No merge findings were suppressed.",
-        },
+        error instanceof WorkingTreeCaptureError
+          ? phaseFailure(error, "change-discovery", "worktree")
+          : {
+              code:
+                error instanceof MergeComparisonError
+                  ? error.code
+                  : "MERGE_COMPARISON_FAILED",
+              message:
+                error instanceof MergeComparisonError
+                  ? error.message
+                  : "Zedbee could not compare the staged merge against its parents.",
+              remediation:
+                "Resolve merge conflicts, verify the parent commits are available locally, and scan again. No merge findings were suppressed.",
+            },
       ),
       ...(parents === undefined ? {} : { mergeParents: parents }),
     };
@@ -287,7 +291,11 @@ export async function runMergeScan(
         // All parent scans already use the one immutable target tree below.
         captureIndexComparison: async () => ({
           baselineCommit: parent,
-          bind: (client) => client,
+          // Working-tree contents live outside the repository's object store.
+          bind: (client) =>
+            selected?.objectEnvironment === undefined
+              ? client
+              : client.withEnvironment(selected.objectEnvironment),
           cleanup: async () => {},
         }),
         loadIndexConfig: (root, client, configPath, signal) =>

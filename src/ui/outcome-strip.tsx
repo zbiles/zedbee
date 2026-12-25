@@ -1,3 +1,4 @@
+import { gatesCommit } from "../core/scan-mode.js";
 import {
   noCompletedChecksText,
   allowedScanDetail,
@@ -31,8 +32,8 @@ function copyFor(
   const warningLabel = warnings === 1 ? "warning" : "warnings";
   if (report.outcome === "blocked") {
     return [
-      report.mode === "base" ? scanOutcomeHeading(report) : "THAT STINGS",
-      narrow && report.mode !== "base"
+      gatesCommit(report.mode) ? "THAT STINGS" : scanOutcomeHeading(report),
+      narrow && gatesCommit(report.mode)
         ? "Commit blocked."
         : scanOutcomeDetail(report),
       scanResultCountLine(report, true),
@@ -41,7 +42,7 @@ function copyFor(
   if (report.outcome === "incomplete") {
     return [
       "SCAN INCOMPLETE",
-      narrow && report.mode !== "base"
+      narrow && gatesCommit(report.mode)
         ? "Commit blocked."
         : scanOutcomeDetail(report),
       scanResultCountLine(report, true),
@@ -49,13 +50,13 @@ function copyFor(
   }
   if (report.changedFileCount === 0) {
     return [
-      report.mode === "base" ? scanOutcomeHeading(report) : "BEE-UTIFUL",
+      gatesCommit(report.mode) ? "BEE-UTIFUL" : scanOutcomeHeading(report),
       emptyChangesCopy(report),
       "0 passed · 0 warnings",
     ];
   }
   return [
-    report.mode === "base" ? scanOutcomeHeading(report) : "BEE-UTIFUL",
+    gatesCommit(report.mode) ? "BEE-UTIFUL" : scanOutcomeHeading(report),
     narrow && allowedScanDetail(report) === "All checks passed. Commit allowed."
       ? "Commit allowed."
       : allowedScanDetail(report),

@@ -1,3 +1,4 @@
+import { captureWorkingTreeComparison } from "../git/working-tree-comparison.js";
 import { reportForComparisonRepairs } from "./comparison-repair.js";
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
 import { ZEDBEE_VERSION } from "../core/package-version.js";
@@ -78,6 +79,8 @@ export interface RunScanOptions {
   /** Experimental: each scan owns a fresh session, never the supplied executor. */
   executor?: AnalyzerExecutor;
   repositoryRoot: string;
+  /** Scan all current edits, staged or not, leaving the Git index unchanged. */
+  workingTree?: boolean;
   baseRef?: string;
   configPath?: string;
   reportingSurface?: ReportingSurface;
@@ -174,6 +177,22 @@ export async function runScan(options: RunScanOptions): Promise<ScanReport> {
   return reportForComparisonRepairs(report);
 }
 
+function scanDependencies(
+  options: RunScanOptions,
+  topLevel: boolean,
+): RunScanDependencies {
+  const dependencies = options.dependencies ?? DEFAULT_DEPENDENCIES;
+  if (options.workingTree !== true) return dependencies;
+  if (options.baseRef !== undefined || options.merge === "required")
+    throw new TypeError(
+      "A working-tree scan cannot be combined with baseRef or a required merge.",
+    );
+  // A merge's per-parent scans already share the captured working tree.
+  return topLevel
+    ? { ...dependencies, captureIndexComparison: captureWorkingTreeComparison }
+    : dependencies;
+}
+
 async function runScanWithDetails(
   options: RunScanOptions,
   scanContext: { readonly comparison: "merge-parent" } | undefined = undefined,
@@ -181,7 +200,7 @@ async function runScanWithDetails(
   const mergeComparison = scanContext?.comparison === "merge-parent";
   let diagnosticMessages: "contextual" | "source-free" =
     options.diagnosticMessages ?? "contextual";
-  const dependencies = options.dependencies ?? DEFAULT_DEPENDENCIES;
+  const dependencies = scanDependencies(options, scanContext === undefined);
   const startedAt = dependencies.now().toISOString();
   const started = dependencies.clock();
   let selectedComparison: SelectedIndexComparison | undefined;

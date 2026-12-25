@@ -84,13 +84,14 @@ function failureForDecision(
   mode: ScanMode,
 ): ScanFailureInput {
   const committed = mode === "base";
+  const change = mode === "worktree" ? "changed" : "staged";
   switch (decision.artifact) {
     case "git-lfs-pointer":
       return {
         code: "GIT_LFS_POINTER",
         message: committed
           ? "Zedbee cannot inspect a Git LFS pointer in the committed target."
-          : "Zedbee cannot inspect a staged Git LFS pointer.",
+          : `Zedbee cannot inspect a ${change} Git LFS pointer.`,
         path: decision.path,
         remediation: committed
           ? "Validate the referenced Git LFS object separately. To scan this path with Zedbee, deliberately convert an appropriate text file to ordinary Git tracking, review and commit it, then rerun the scan."
@@ -101,7 +102,7 @@ function failureForDecision(
         code: "GIT_SUBMODULE_UNAVAILABLE",
         message: committed
           ? "Zedbee cannot inspect a Git submodule pointer in the committed target."
-          : "Zedbee cannot inspect a staged Git submodule pointer.",
+          : `Zedbee cannot inspect a ${change} Git submodule pointer.`,
         path: decision.path,
         remediation:
           "Validate the referenced submodule commit separately or remove the submodule change from this commit, then rerun the scan.",
@@ -111,11 +112,11 @@ function failureForDecision(
         code: "UNSUPPORTED_BINARY_INPUT",
         message: committed
           ? "Zedbee cannot analyze this binary file in the committed target with the enabled checks."
-          : "Zedbee cannot analyze this staged binary file with the enabled checks.",
+          : `Zedbee cannot analyze this ${change} binary file with the enabled checks.`,
         path: decision.path,
         remediation: committed
           ? "Commit valid text at this path or remove it from the committed target, then rerun the scan."
-          : "Stage valid text at this path or remove it from the staged change, then rerun the scan.",
+          : `${mode === "worktree" ? "Use" : "Stage"} valid text at this path or remove it from the ${mode === "worktree" ? "working-tree" : "staged"} change, then rerun the scan.`,
       };
   }
 }

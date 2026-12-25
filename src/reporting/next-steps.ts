@@ -43,9 +43,13 @@ function outcomeInstructions(
 ): readonly string[] {
   if (outcome === "blocked") {
     return [
-      mode === "base"
-        ? "Correct every blocking finding, commit the fixes, then rerun Zedbee over the same base range."
-        : "Fix every blocking finding, stage the changes, then run Zedbee again.",
+      {
+        base: "Correct every blocking finding, commit the fixes, then rerun Zedbee over the same base range.",
+        worktree:
+          "Fix every blocking finding, then run zedbee scan --working-tree again.",
+        index:
+          "Fix every blocking finding, stage the changes, then run Zedbee again.",
+      }[mode ?? "index"],
     ];
   }
   if (outcome === "incomplete") {
