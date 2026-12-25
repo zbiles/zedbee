@@ -2,12 +2,12 @@ import { launchBackgroundNode } from "../runtime/background-node.js";
 import { relative, sep } from "node:path";
 import { realpath } from "node:fs/promises";
 import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../inspection/paths.js";
+import { isContainedPath } from "../core/repository-path.js";
 import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
 import { discoverWorkspaces } from "../inspection/workspaces.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
 import { projectInstallManager } from "../init/install-project.js";
-import { terminalText } from "../renderers/terminal-style.js";
+import { terminalText } from "../core/terminal-style.js";
 import {
   isUpdateCacheFresh,
   readUpdateCache,

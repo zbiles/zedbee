@@ -1,10 +1,13 @@
-import { SCOPE_REASONS } from "../checks/scope-reason.js";
+import { gatesCommit } from "../core/scan-mode.js";
+import { checkDefinition } from "../core/check-definitions.js";
+import { displayRepositoryPath } from "../core/display-text.js";
+import { SCOPE_REASONS } from "../core/scope-reason.js";
 import type { CheckResult, Finding } from "../core/types.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../renderers/terminal-cells.js";
+} from "../core/terminal-cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
 import { checkLabel } from "./check-label.js";
 import type { ScanReport } from "../scan/report.js";
@@ -51,7 +54,7 @@ export function skippedCheckSummaries(
 
 export function allowedScanDetail(report: ScanReport): string {
   if (report.changedFileCount === 0) return emptyChangesCopy(report);
-  const verdict = report.mode === "base" ? "Scan passed." : "Commit allowed.";
+  const verdict = gatesCommit(report.mode) ? "Commit allowed." : "Scan passed.";
   const coverage = checkCoverage(report);
   if (
     report.summary.warnings > 0 ||
@@ -87,15 +90,17 @@ export function allowedScanDetail(report: ScanReport): string {
 export function scanOutcomeHeading(report: ScanReport): string {
   if (report.outcome === "incomplete") return "SCAN INCOMPLETE";
   if (report.outcome === "blocked")
-    return report.mode === "base" ? "SCAN BLOCKED" : "COMMIT BLOCKED";
-  return report.mode === "base" ? "SCAN PASSED" : "COMMIT ALLOWED";
+    return gatesCommit(report.mode) ? "COMMIT BLOCKED" : "SCAN BLOCKED";
+  return gatesCommit(report.mode) ? "COMMIT ALLOWED" : "SCAN PASSED";
 }
 
 export function scanOutcomeDetail(
   report: ScanReport,
   detailed = false,
 ): string {
-  const blocked = report.mode === "base" ? "Scan blocked." : "Commit blocked.";
+  const blocked = gatesCommit(report.mode)
+    ? "Commit blocked."
+    : "Scan blocked.";
   if (report.outcome === "blocked")
     return report.mode === "base"
       ? "Blocking findings in selected commits."
@@ -104,7 +109,7 @@ export function scanOutcomeDetail(
     const guidance = detailed
       ? " Review INCOMPLETE CHECKS above for details."
       : "";
-    return `A required check could not finish.${guidance} ${report.mode === "base" ? "Scan incomplete." : blocked}`;
+    return `A required check could not finish.${guidance} ${gatesCommit(report.mode) ? blocked : "Scan incomplete."}`;
   }
   return allowedScanDetail(report);
 }
@@ -195,11 +200,84 @@ export function scanResultCountLine(
 export function broadScopeSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
-  return checks.flatMap((check) =>
-    check.scopeReason === undefined
+  return checks.flatMap((check) => {
+    if (check.scopeReason === undefined) return [];
+    const lines = [
+      `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
+    ];
+    const evidence = check.coverageEvidence;
+    if (
+      check.scopeReason === "inputs" &&
+      evidence?.kind === "trigger" &&
+      evidence.total > 0
+    ) {
+      const paths = evidence.paths.map(displayRepositoryPath).join(", ");
+      const more = evidence.total - evidence.paths.length;
+      lines.push(
+        `  Changed paths requiring broader analysis: ${paths}${more > 0 ? `${paths ? ", " : ""}+${more} more` : ""}`,
+      );
+    } else if (check.scopeReason === "inputs" && evidence?.kind === "cached") {
+      lines.push(
+        "  Cached; run again with --no-cache to list broadening paths, where available.",
+      );
+    }
+    return lines;
+  });
+}
+
+/** Range paths describe the comparison, not an inventory of analyzer inputs. */
+export function rangeCoverageSummaries(report: ScanReport): readonly string[] {
+  if (report.mode !== "base") return [];
+  if (report.changedPaths === undefined)
+    return broadScopeSummaries(report.checks);
+  const paths = report.changedPaths.map(displayRepositoryPath);
+  const remaining = Math.max(
+    0,
+    (report.changedFileCount ?? paths.length) - paths.length,
+  );
+  const lines =
+    paths.length === 0
       ? []
       : [
-          `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
-        ],
-  );
+          `Changed range paths: ${paths.join(", ")}${remaining ? `, +${remaining} more` : ""}`,
+        ];
+  if (report.checks.length === 0) return lines;
+  lines.push("Check scope:");
+  let hasCached = false;
+  for (const check of report.checks) {
+    const name = `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}`;
+    if (check.status !== "completed") {
+      lines.push(`${name}: ${check.status}; coverage is not complete.`);
+      continue;
+    }
+    const evidence = check.coverageEvidence;
+    const description =
+      check.scopeReason === undefined
+        ? (checkDefinition(check.checkId)?.rangeScope ??
+          "Check-specific inputs; exact analyzed files are not recorded.")
+        : SCOPE_REASONS[check.scopeReason];
+    const reused = evidence?.kind === "cached" ? " Cached." : "";
+    if (evidence?.kind === "cached") hasCached = true;
+    lines.push(`${name}: ${description}${reused}`);
+    if (
+      evidence !== undefined &&
+      evidence.kind !== "cached" &&
+      evidence.total > 0
+    ) {
+      const label =
+        evidence.kind === "trigger"
+          ? "Changed paths requiring broader analysis"
+          : "Selected paths (baseline and target)";
+      const listed = evidence.paths.map(displayRepositoryPath).join(", ");
+      const more = evidence.total - evidence.paths.length;
+      lines.push(
+        `  ${label}: ${listed}${more > 0 ? `${listed ? ", " : ""}+${more} more` : ""}`,
+      );
+    }
+  }
+  if (hasCached)
+    lines.push(
+      "Run again with --no-cache to list selected paths for cached checks, where available.",
+    );
+  return lines;
 }

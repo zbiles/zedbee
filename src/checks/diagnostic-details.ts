@@ -6,12 +6,14 @@ import type { Observation, Finding } from "../core/types.js";
 import { fingerprintObservation } from "../attribution/fingerprint.js";
 import { capturedSourceRegistry } from "../inspection/source-capture.js";
 import { captureSnapshotRegistry } from "../inspection/snapshot-registry.js";
-import { managedRuleInventory } from "./eslint/rule-settings.js";
+import { managedRuleInventory } from "../config/settings/eslint-rules.js";
 import { readContainedFile } from "../inspection/read-json.js";
 import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
-export type { DiagnosticRedactionReason } from "./diagnostic-redaction.js";
-import { isDiagnosticRedaction } from "./diagnostic-redaction.js";
-import type { DiagnosticRedactionReason } from "./diagnostic-redaction.js";
+export type { DiagnosticRedactionReason } from "../core/diagnostic-redaction.js";
+import {
+  isDiagnosticRedaction,
+  type DiagnosticRedactionReason,
+} from "../core/diagnostic-redaction.js";
 export interface DiagnosticDetail {
   readonly findingId: string;
   readonly message: string;

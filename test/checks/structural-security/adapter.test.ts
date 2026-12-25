@@ -112,6 +112,16 @@ describe("structuralSecurityAdapter", () => {
     const collected = await structuralSecurityAdapter.collect(run);
     expect(collected.targetObservations).toHaveLength(2);
     expect(collected.baselineObservations).toHaveLength(1);
+    const base = await structuralSecurityAdapter.collect({
+      ...run,
+      baseComparison: true,
+    });
+    expect(base.coverageEvidence).toEqual({
+      kind: "selected",
+      paths: ["src/security.ts"],
+      total: 1,
+    });
+    expect(collected.coverageEvidence).toBeUndefined();
     expect(
       collected.targetObservations.every(
         ({ location }) => location?.file === "src/security.ts",

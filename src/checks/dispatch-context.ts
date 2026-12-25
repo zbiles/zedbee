@@ -1,4 +1,8 @@
-import { changeSetFromMap } from "../git/change-set.js";
+import {
+  changeSetFromMap,
+  type ChangeSet,
+  type ChangedFile,
+} from "../git/change-set.js";
 import {
   CHECK_IDS,
   type ResolvedCheckPolicy,
@@ -13,13 +17,9 @@ import {
   snapshotManagedPolicy,
 } from "../config/settings-registry.js";
 import { readonlyMap } from "../core/immutable-map.js";
-import type { ChangeSet, ChangedFile } from "../git/change-set.js";
 import type { RepositoryInspection } from "../inspection/types.js";
-import type {
-  InspectionContext,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
+import type { InspectionContext, CheckRunContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 
 export type DispatchContext = InspectionContext &
   Pick<CheckRunContext, "snapshots" | "signal"> & {

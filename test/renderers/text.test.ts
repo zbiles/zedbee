@@ -711,8 +711,17 @@ describe("renderText", () => {
     });
 
     expect(output).not.toMatch(/\u001B\[[0-9;]*m/u);
-    expect(output.split("\n").filter((line) => line === reportPath)).toHaveLength(1);
-    expect(Math.max(...output.split("\n").filter((line) => line !== reportPath).map(fixtureTerminalWidth))).toBeLessThanOrEqual(20);
+    expect(
+      output.split("\n").filter((line) => line === reportPath),
+    ).toHaveLength(1);
+    expect(
+      Math.max(
+        ...output
+          .split("\n")
+          .filter((line) => line !== reportPath)
+          .map(fixtureTerminalWidth),
+      ),
+    ).toBeLessThanOrEqual(20);
   });
 
   it.each([
@@ -759,6 +768,50 @@ describe("renderText", () => {
     expect(renderText(report, { width: 80, color: false })).toContain(
       "No staged changes. Commit allowed.",
     );
+    for (const presentation of [
+      undefined,
+      {
+        automatic: true,
+        reportStatus: "unavailable" as const,
+        findings: [],
+        totalFindingCount: 0,
+        abbreviated: false,
+        warnings: [],
+      },
+    ]) {
+      const output = renderText(report, {
+        width: 160,
+        color: false,
+        ...(presentation === undefined ? {} : { presentation }),
+      });
+      expect(output).toContain("Committed content was not checked.");
+      expect(output).toContain("scan --base HEAD~1");
+      expect(output).toContain("pre-stack base");
+    }
+    expect(
+      renderText(
+        createReport({ ...report, outcome: "incomplete", exitCode: 2 }),
+        { width: 160, color: false },
+      ),
+    ).not.toContain("Committed content was not checked.");
+    const installed = renderText(
+      createReport({
+        ...report,
+        installedCliCommand: ["node", "./web/node_modules/zedbee/dist/cli.js"],
+      }),
+      { width: 200, color: false },
+    );
+    expect(installed).toContain(
+      "node ./web/node_modules/zedbee/dist/cli.js scan --base HEAD~1",
+    );
+    const merge = renderText(
+      createReport({
+        ...report,
+        mergeParents: ["a".repeat(40), "b".repeat(40)],
+      }),
+      { width: 160, color: false },
+    );
+    expect(merge).not.toContain("Committed content was not checked.");
   });
 
   it("renders the validated committed source identity with shortened object IDs", () => {

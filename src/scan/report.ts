@@ -1,11 +1,13 @@
-import { EMPTY_AGENT_GUIDANCE } from "../reporting/agent-guidance.js";
+import {
+  EMPTY_AGENT_GUIDANCE,
+  type AgentGuidance,
+} from "../config/agent-guidance.js";
 import type { LocalScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
 import type { ChangeSummary } from "./change-summary.js";
 import type { CheckResult, RunSummary } from "../core/types.js";
-import type { AgentGuidance } from "../reporting/agent-guidance.js";
-import type { ScanMode } from "./source-mode.js";
+import type { ScanMode } from "../core/scan-mode.js";
 import type { PathExclusion } from "../config/schema.js";
-import type { HookUpdateNotice } from "../reporting/hook-update-notice.js";
+import type { HookUpdateNotice } from "../hooks/notice-messages.js";
 
 export interface NetworkDisclosure {
   readonly checkId: string;
@@ -30,16 +32,19 @@ export interface ScanReport {
   repositoryRoot: string;
   /** Host-resolved output guidance only; analyzer/cache commands stay canonical. */
   readonly installedCliCommand?: readonly string[];
+  readonly pythonCoverageNotice?: { readonly fileCount: number };
   /** Local hook maintenance advice, independent of analyzer findings/outcome. */
   readonly hookUpdate?: HookUpdateNotice;
   readonly mode: ScanMode;
   readonly mergeParents?: readonly string[];
   readonly baseline: "HEAD" | string | null;
-  readonly target: "index" | string | null;
+  readonly target: "index" | "worktree" | string | null;
   readonly requestedBase?: string;
   /** Number of changed paths, or null when change discovery failed. */
   readonly changedFileCount: number | null;
   readonly changeSummary?: ChangeSummary;
+  /** Bounded range path preview, for terminal presentation only. */
+  readonly changedPaths?: readonly string[];
   /** Selected index paths whose working copies differ; presentation only. */
   readonly partlyStagedPaths?: readonly string[];
   startedAt: string;

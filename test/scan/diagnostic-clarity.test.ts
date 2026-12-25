@@ -15,9 +15,9 @@ import {
 import { join } from "node:path";
 import { CHECK_IDS } from "../../src/config/schema.js";
 import { renderText } from "../../src/renderers/text.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { ObservationCacheStore } from "../../src/cache/store.js";
+import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import type { ScanEvent } from "../../src/checks/events.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

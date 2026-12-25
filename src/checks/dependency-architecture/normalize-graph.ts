@@ -2,7 +2,7 @@ import { canonicalText } from "../../core/canonical-text.js";
 import { createHash } from "node:crypto";
 import { isAbsolute, relative, sep } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
 import {

@@ -163,7 +163,8 @@ it("preserves a newly missing export in an otherwise self-contained project", as
 
 it("revalidates missing and installed runtime inputs between cached scans", async () => {
   const repo = await fixture(true);
-  const { ObservationCacheStore } = await import("../../src/cache/store.js");
+  const { ObservationCacheStore } =
+    await import("../../src/checks/cache/store.js");
   const { rm } = await import("node:fs/promises");
   const cache = new ObservationCacheStore({ root: repo.root + "/cache" });
   const scan = () => runScan({ repositoryRoot: repo.root, cache });
@@ -192,7 +193,8 @@ it("never borrows installation results from another repository with the same sou
     "node_modules/react/jsx-runtime.d.ts",
     "export namespace JSX { interface IntrinsicElements { div: {}; } }\nexport function jsx(...args: unknown[]): unknown;\n",
   );
-  const { ObservationCacheStore } = await import("../../src/cache/store.js");
+  const { ObservationCacheStore } =
+    await import("../../src/checks/cache/store.js");
   const cache = new ObservationCacheStore({ root: left.root + "/cache" });
   for (const repo of [left, right, right, left]) {
     const report = await runScan({ repositoryRoot: repo.root, cache });

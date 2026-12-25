@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { main, runCli, scanTimeoutOverrides } from "../src/cli.js";
 import { ZEDBEE_VERSION } from "../src/core/package-version.js";
-import { resolveScanResourcePolicy } from "../src/scan/resource-policy.js";
+import { resolveScanResourcePolicy } from "../src/git/resource-policy.js";
 
 it.each(["--version", "-V"])(
   "prints the running package version for %s",
@@ -259,10 +259,53 @@ it("supports explicit uncached CLI scans without changing default cache policy",
 
 it("runs the compiled executable for version and scan help", async () => {
   const { execa } = await import("execa");
-  const version = await execa(process.execPath, ["dist/cli.js", "--version"], { reject: false });
+  const version = await execa(process.execPath, ["dist/cli.js", "--version"], {
+    reject: false,
+  });
   expect(version.exitCode).toBe(0);
   expect(version.stdout).toMatch(/^\d+\.\d+\.\d+/u);
-  const scan = await execa(process.execPath, ["dist/cli.js", "scan", "--help"], { reject: false });
+  const scan = await execa(
+    process.execPath,
+    ["dist/cli.js", "scan", "--help"],
+    { reject: false },
+  );
   expect(scan.exitCode).toBe(0);
   expect(scan.stdout).toContain("scan");
 });
+
+it("passes --working-tree through without collecting telemetry", async () => {
+  let workingTree: boolean | undefined;
+  let collected = false;
+  const code = await runCli(
+    ["node", "zedbee", "scan", "--working-tree", "--format", "json"],
+    {
+      startTelemetry: () => {
+        collected = true;
+        throw new Error("unexpected telemetry");
+      },
+      executeScanCommand: async (options) => {
+        workingTree = options.workingTree;
+        return 0;
+      },
+    },
+  );
+  expect(code).toBe(0);
+  expect(workingTree).toBe(true);
+  expect(collected).toBe(false);
+});
+
+it.each([["--base", "HEAD"], ["--merge"], ["--hook-invocation"]])(
+  "refuses --working-tree with %s",
+  async (...flags) => {
+    let scanned = false;
+    await expect(
+      runCli(["node", "zedbee", "scan", "--working-tree", ...flags], {
+        executeScanCommand: async () => {
+          scanned = true;
+          return 0;
+        },
+      }),
+    ).rejects.toMatchObject({ code: "commander.conflictingOption" });
+    expect(scanned).toBe(false);
+  },
+);

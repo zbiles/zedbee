@@ -129,6 +129,14 @@ describe("secretsAdapter", () => {
     });
 
     const collected = await adapter.collect(run);
+    expect(collected.coverageEvidence).toBeUndefined();
+    const base = await adapter.collect({ ...run, baseComparison: true });
+    expect(base.coverageEvidence).toEqual({
+      kind: "selected",
+      paths: ["src/changed.txt"],
+      total: 1,
+    });
+    calls.length = 2;
     expect(calls).toHaveLength(2);
     expect(calls.every(({ config }) => config === SECRET_LINT_CONFIG)).toBe(
       true,

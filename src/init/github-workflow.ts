@@ -15,8 +15,7 @@ import type {
   RepositoryInspection,
   PackageManager,
 } from "../inspection/types.js";
-import { initFileChange } from "./recommend.js";
-import type { InitFileChange } from "./types.js";
+import { initFileChange, type InitFileChange } from "../core/file-change.js";
 
 export const GITHUB_WORKFLOW_PATH = ".github/workflows/zedbee.yml";
 // Keep generated workflows on the reviewed Action implementation, independent of release tags.

@@ -93,7 +93,7 @@ Use `zedbee --version` (or `zedbee -V`) to print the version of the CLI you invo
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `zedbee init`           | Recommend checks and safely add `.zedbeerc.jsonc` plus optional tracked or local pre-commit and pre-merge-commit hooks                                       |
 | `zedbee hooks install`  | Activate the tracked hook files in this checkout after installation                                                                                          |
-| `zedbee scan`           | Scan the exact index target, or a committed target with `--base`, and return pass, blocked, or incomplete                                                    |
+| `zedbee scan`           | Scan the exact index target, all current edits with `--working-tree`, or a committed target with `--base`, and return pass, blocked, or incomplete           |
 | `zedbee fix`            | Rescan current staged code, preview managed formatting/lint/React fixes, and apply approved changes to working files only                                    |
 | `zedbee checks`         | Explain every configured check, applicability, targets, engine/license, network use, and limitation without running analysis                                 |
 | `zedbee doctor`         | Diagnose Git, Node, configuration, snapshots, workspaces, hooks, Secretlint, lockfile parsing, licenses, and bounded OSV connectivity without running a scan |
@@ -154,6 +154,20 @@ Zedbee treats the Git index as the proposed commit. If you stage a file and edit
 Doctor's `workspace-inspection` also performs a bounded, data-only check for installed package manifests for `@types/*` entries in staged workspace `dependencies` and `devDependencies`. It checks each discovered project and ancestor installations up to this checkout's root, so hoisted typings do not need a separate `node_modules` in every workspace. Missing declared typings or unsupported installation metadata produce a scoped warning with the package and workspace. Optional dependencies and peers are excluded. This checks installation presence, not package versions, declaration contents, all source imports, or whether every declared typing is needed by a scan. It neither executes project code nor contacts a service. Doctor has not run the selected HEAD/index compiler comparison; run `zedbee scan` to verify it.
 
 A bare `zedbee scan`, along with `zedbee fix` and `zedbee checks`, reads repository configuration from the Git index. `zedbee scan --base <ref>` instead reads it from the committed target `HEAD`. In index mode, a newly staged `.zedbeerc.jsonc` takes effect immediately, while an unstaged or untracked copy cannot weaken the policy applied to staged code; when the selected source has no configuration, Zedbee uses the recommended defaults. `zedbee init` and `zedbee doctor` still inspect the working copy because they create or diagnose local configuration rather than judge a proposed commit.
+
+### Scanning before staging
+
+`zedbee scan --working-tree` compares `HEAD` with every current edit: staged, unstaged, and untracked files that Git does not ignore. Use it while you work, or before an agent finishes a task. A passing result says `Scan passed`, not `Commit allowed`, because the commit hook still checks the exact staged content.
+
+The scan captures the files once, in a private temporary copy of the index and a private object folder. Your index, repository objects, and working files do not change, and edits made during the scan are not included. Git applies its usual content filters, as `git add` would. Repository configuration is read from the working tree, including an unstaged `.zedbeerc.jsonc`. Checks can reuse cached results when you later stage the same content.
+
+- Nested Git repositories that are not registered as submodules are left out.
+- A file that Git cannot read makes the scan incomplete.
+- Unresolved merge conflicts must be resolved and staged first. During a merge, the edits are compared with every parent.
+- Managed fix commands are not offered, because `zedbee fix` reads staged content.
+- It cannot be combined with `--base` or `--merge`, and it sends no usage telemetry.
+
+JSON and SARIF reports use `mode: "worktree"` where the format includes a mode.
 
 ### Committed branch scans in CI
 
@@ -298,7 +312,7 @@ Run `zedbee checks` to inspect effective settings, their profile or repository s
 
 The configuration example is illustrative. `zedbee init` writes editable recommended guidance. `opening` and `nextStep` can be blanked independently with `""` to hide only that message. The fixed complete-report lines remain when a configured message is blank.
 
-`reporting.terminalFindingLimit` defaults to 25 findings for automatic terminal output and forced `--format ink`; set it to a positive integer or `"all"`. The limit applies to findings only, with blockers first. Counts, disclosures, incomplete checks, report warnings, guidance, and report paths are never limited. Automatic scans always save a complete versioned JSON report, including passes with zero findings. `reporting.temporaryReportMaxAge` defaults to `"24h"`. Temporary reports become eligible for cleanup at the configured age and are removed during a subsequent Zedbee maintenance run. The operating system may remove them sooner. These handoffs are not archives.
+`reporting.terminalFindingLimit` defaults to 25 findings for automatic terminal output and forced `--format ink`; set it to a positive integer or `"all"`. The limit applies to findings only, with blockers first. Counts, disclosures, incomplete checks, report warnings, guidance, and report paths are never limited. Automatic scans always save a complete versioned JSON report, including passes with zero findings. `reporting.temporaryReportMaxAge` defaults to `"24h"`. Temporary reports become eligible for cleanup at the configured age. Later scans clean the current checkout and may also clean reports registered by newer versions from other checkouts. Cross-checkout cleanup is bounded and best effort; older reports with unknown retention are cleaned only when their own checkout runs maintenance. The operating system may remove them sooner. These handoffs are not archives.
 
 The versioned editor schema ships with the installed package at `schema/zedbee.schema.json`. `zedbee init` writes a relative reference to the local installation, including installations in subfolders, so validation does not depend on a website being available.
 
@@ -423,9 +437,10 @@ Interrupted scans wait for execution cleanup before removing temporary snapshots
 
 ## Hooks
 
-Interactive setup uses one Yes/No choice: **Install pre-commit and pre-merge-commit hooks**. With no existing
-tracked setup, you can choose tracked hooks for the team or local hooks for
-this checkout. A new tracked setup adds hook files and an installer under
+Interactive setup first asks whether to install Git hooks. Where supported, the
+next two choices control whether to keep the hook scripts in version control
+and whether to include the Husky helpers that run them in fresh worktrees.
+A new tracked setup adds hook files and an installer under
 `.husky/`, plus a `prepare` step in `package.json`. Existing `prepare` commands
 are preserved. Review and commit those changes; normal dependency installation
 then activates both hooks for teammates. Installation with scripts disabled does
@@ -436,12 +451,12 @@ install. Setup itself does not download dependencies or run project scripts.
 
 ### Fresh worktrees with Husky
 
-Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
+If a fresh checkout lacks Husky's ignored dispatcher, Git can accept commits without running Swarm. Doctor warns when the active relative dispatcher is untracked or partially tracked, because another worktree may lack it. Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
 
 Git resolves a relative `core.hooksPath=.husky/_` within each worktree. With
 the stock Husky 9.1.7 setup, run `zedbee init --hook tracked` after activating Husky.
-Review the generated dispatchers and bundled Husky license, then run the
-staging commands printed by setup. The force flag stages the listed runtime
+For an existing project, rerun init with that option. Review the generated dispatchers and bundled Husky license, then run the
+staging commands printed by setup and bring the resulting commit into each worktree. The force flag stages the listed runtime
 files even when Husky's generated ignore rules apply. The dispatcher command
 records executable mode even when `core.filemode` is false. Stage and commit
 the hook bodies and `.husky/.gitattributes` too. The attributes keep the
@@ -464,7 +479,7 @@ New tracked setup requires a root `package.json` and refuses to replace custom
 local hooks whose execution cannot be preserved. Interactive setup keeps Local
 and No available when tracked setup is unavailable. Automatic edits of non-shell
 Git hook scripts are refused; integrate Zedbee through their existing tooling.
-Noninteractive `--hook auto --yes` retains the detected integration or uses a
+Interactive `--hook auto` recommends tracked setup when the stock local runtime can safely be tracked, including in a single checkout. You can instead keep the hook scripts in version control without sharing the dispatcher runtime: setup activates this checkout, and each fresh checkout needs its normal hook setup. Choosing not to keep the hooks in version control retains the detected integration. Explicit `--hook husky` keeps ordinary Husky selected. Noninteractive `--hook auto --yes` retains the detected integration or uses a
 local hook. Use `--hook tracked --yes` to explicitly request tracked setup.
 
 Local hooks stay in Git's private checkout files. They are not shared by a
@@ -477,7 +492,11 @@ Setup locates an installed Zedbee declared by a project `package.json`, preferri
 
 If no declared, usable installation exists, interactive setup offers the folder selector above. Non-interactive setup explains where to install Zedbee and writes no hook. `--hook none` remains available to configure checks only. Generated hooks never download packages. The pre-commit command uses `scan --hook-invocation`; the pre-merge-commit command adds `--merge`. When Git identifies an automatic merge during `git pull`, the generated hook prints a skip message and returns before starting analysis. Other hook commands still run. Completing a conflicted pull or a `--no-commit` pull with `git commit` still scans your staged result. A direct `git merge`, an explicit manual scan, and explicit JSON or SARIF scans retain merge analysis. Each merge comparison checks the staged result against one parent. The live dashboard labels the current parent and updates its comparison tally as checks finish. The final merge report counts findings introduced relative to every parent. Fast-forward merges create no merge commit and do not invoke either hook. An existing pre-merge-commit hook that delegates to the configured pre-commit hook keeps that delegation and follows the same pull behavior. Generated shell invocations stop immediately if the scan blocks or cannot complete, so a later command or `exit 0` cannot hide the failure. Re-running setup refreshes generated commands without duplicating them and preserves custom hook commands. Existing lint, type, and secret commands are preserved too; disable overlapping Zedbee checks if those checks are already covered by your hook.
 
-Ordinary `git rebase` and `git cherry-pick` operations do not run Zedbee's pre-commit or pre-merge-commit hooks. Use a committed branch scan after either operation, or require a CI check before merging. A later explicit `git commit`, including after a `git cherry-pick --no-commit`, still invokes the pre-commit hook.
+A pre-commit scan compares HEAD with the index. A no-change `git commit --amend` therefore has no staged changes to scan and does not check the content already in the commit. When an amend includes new staged edits, the hook checks those edits relative to the old HEAD; it does not recheck the entire amended commit. After amending a commit with a parent, run `node ./node_modules/zedbee/dist/cli.js scan --base HEAD~1` to compare the amended HEAD with its parent. This command cannot select a parentless root commit with `HEAD~1`. Base mode inspects committed snapshots, not unstaged working-tree edits.
+
+For a rewritten stack, choose the commit or ref immediately before the stack (for example, `origin/main` if it is the pre-stack base) and run `node ./node_modules/zedbee/dist/cli.js scan --base origin/main` after the rebase. This compares the final HEAD against the unique merge base with that ref across the whole selected range; `HEAD~1` selects only the last commit. Ensure the chosen ref and history are available locally.
+
+Ordinary `git rebase` and `git cherry-pick` operations do not run Zedbee's pre-commit or pre-merge-commit hooks. Use a committed branch scan after either operation, or require a CI check before merging. A later explicit `git commit`, including during a rebase or after a `git cherry-pick --no-commit`, still invokes the pre-commit hook. During a rebase, a clean automatic hook scan uses one short line; findings and other important notices retain the full report.
 
 ## Rebases and stash-free formatting
 
@@ -539,7 +558,7 @@ See [the complete check matrix](checks.md), [support matrix](support.md), [priva
 
 ### Selected changes and check coverage
 
-Scan output distinguishes completed, skipped and incomplete check executions. Multiple workspace targets can contribute separate executions. Disabled checks are not counted as skipped. When every reported check is skipped, an allowed result says no applicable checks ran; when the execution list is empty, it says no checks ran for the selected changes. Neither claims that code was validated.
+Scan output distinguishes completed, skipped and incomplete check executions. In a repository with healthy project discovery, changed JavaScript outside every project is listed as skipped by project-dependent checks; independent checks still run. Lost project owners, missing projects and strict coverage requirements remain incomplete. Multiple workspace targets can contribute separate executions. Disabled checks are not counted as skipped. When every reported check is skipped, an allowed result says no applicable checks ran; when the execution list is empty, it says no checks ran for the selected changes. Neither claims that code was validated.
 
 Optional JSON `changeSummary` contains `added`, `modified`, `deleted` and `renamed` path counts from the selected index or commit comparison. Renames count once. The field is absent when change discovery failed and for combined merge comparisons. Existing `summary.passed` still counts completed executions without findings.
 

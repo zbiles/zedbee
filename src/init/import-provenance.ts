@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { readBoundedImportFile } from "../checks/prettier/project-import-capture.js";
 import { join } from "node:path";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { createProjectWorkspace } from "../checks/prettier/project-workspace.js";
 import type { ExecutableEvaluatedConfig } from "./types.js";
 

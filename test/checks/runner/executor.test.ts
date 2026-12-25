@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import { withAnalyzerExecutionSession } from "../../../src/checks/runner/session.js";
 import { runAnalyzerJob } from "../../../src/checks/runner/run-job.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
 import { mkdtemp, writeFile, rm, realpath, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";

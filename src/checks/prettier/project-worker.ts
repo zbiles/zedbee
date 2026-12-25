@@ -22,7 +22,7 @@ import {
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "./settings.js";
+} from "../../config/settings/formatting.js";
 
 type PrettierModule = typeof import("prettier");
 

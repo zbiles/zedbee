@@ -10,8 +10,8 @@ import {
   signalExitCode,
   type ScanCommandDependencies,
   type ScanCommandIO,
-  type InkRenderOptions,
 } from "../../src/commands/scan.js";
+import { type InkRenderOptions } from "../../src/ui/options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
@@ -1240,7 +1240,9 @@ describe("runCli", () => {
     }
     const help = stdout.join("");
 
-    expect(help).toContain("scan the selected index or committed target");
+    expect(help).toContain(
+      "scan staged changes, the working tree, or a committed target",
+    );
     expect(help).toContain("include exact selected-target source excerpts");
     expect(help).not.toContain("scan the exact staged Git snapshot");
   });

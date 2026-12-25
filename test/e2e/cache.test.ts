@@ -10,7 +10,10 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { ObservationCache } from "../../src/cache/store.js";
+import {
+  type ObservationCache,
+  ObservationCacheStore,
+} from "../../src/checks/cache/store.js";
 import type { CheckAdapter } from "../../src/checks/adapter.js";
 import { dispatchChecks } from "../../src/checks/dispatcher.js";
 import { loadConfigFromCommit } from "../../src/config/load-config.js";
@@ -27,7 +30,6 @@ import {
 } from "../../src/git/snapshot.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { ObservationCacheStore } from "../../src/cache/store.js";
 import {
   runScan,
   type RunScanDependencies,

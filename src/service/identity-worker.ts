@@ -5,7 +5,7 @@ import {
   validateIdentityObservations,
 } from "./identity-content.js";
 import { exactFields } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 // Fixed installed metadata entry; installation paths are data, never code.
 if (isMainThread || !parentPort) throw new Error("Metadata worker required");

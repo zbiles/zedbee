@@ -1,4 +1,4 @@
-import { sanitizeSourceLine } from "../reporting/source-line.js";
+import { sanitizeSourceLine } from "../core/source-line.js";
 
 /**
  * Error text from package managers and evaluated project configuration can

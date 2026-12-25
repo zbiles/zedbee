@@ -1,4 +1,8 @@
-import { resolveIndexBaseline } from "./selected-comparison.js";
+import {
+  resolveIndexBaseline,
+  captureSelectedIndexComparison,
+  SelectedIndexCleanupError,
+} from "./selected-comparison.js";
 import { StringDecoder } from "node:string_decoder";
 import { constants } from "node:fs";
 import {
@@ -14,14 +18,13 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
-import { hasEmptyOrDotSegment, isContainedPath } from "../inspection/paths.js";
+import {
+  hasEmptyOrDotSegment,
+  isContainedPath,
+} from "../core/repository-path.js";
 import type { GitBlobStream } from "./batch-object-stream.js";
 import type { GitClient } from "./client.js";
 import { GitCommandError } from "./errors.js";
-import {
-  captureSelectedIndexComparison,
-  SelectedIndexCleanupError,
-} from "./selected-comparison.js";
 import { settleSnapshotWork } from "./snapshot-work.js";
 import {
   SNAPSHOT_PREFIX,

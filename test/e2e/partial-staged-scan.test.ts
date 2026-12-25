@@ -15,7 +15,7 @@ import {
 } from "../../src/git/snapshot.js";
 import { inspectRepository } from "../../src/inspection/inspect-repository.js";
 import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderText } from "../../src/renderers/text.js";
 import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";

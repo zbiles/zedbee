@@ -1,5 +1,6 @@
+import { checksWhere } from "../core/check-definitions.js";
 import { PYTHON_TARGET_ID } from "./python/adapters.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
 import type {
   CheckId,
@@ -13,7 +14,8 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../inspection/types.js";
-import type { CheckTarget, InspectionContext } from "./adapter.js";
+import type { InspectionContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import { selectedChangedPaths } from "./changed-file-paths.js";
 import { isFormattingCandidate } from "./prettier/supported-path.js";
 import {
@@ -25,16 +27,7 @@ import {
   TYPESCRIPT_SOURCE,
 } from "./compiler-paths.js";
 
-const FILE_SCOPED_CHECKS = new Set<CheckId>([
-  "formatting",
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "structuralSecurity",
-  "secrets",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
+const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 
 export function resolveInspectionPolicy(
   config: ResolvedConfig,

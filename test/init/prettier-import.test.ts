@@ -1,4 +1,7 @@
-import { orderedConfigEntries } from "../../src/init/prettier-import.js";
+import {
+  orderedConfigEntries,
+  previewPrettierSettingsImport,
+} from "../../src/init/prettier-import.js";
 import { GitClient } from "../../src/git/client.js";
 import { configFileSchema } from "../../src/config/schema.js";
 import { cp, lstat, mkdir } from "node:fs/promises";
@@ -7,8 +10,7 @@ import { describe, expect, it } from "vitest";
 import { createFilePolicyResolver } from "../../src/config/file-policy.js";
 import { resolveConfig } from "../../src/config/profiles.js";
 import * as prettier from "prettier";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
-import { previewPrettierSettingsImport } from "../../src/init/prettier-import.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import { createInspectionFixture } from "../inspection/fixture.js";
 
 async function markerExists(root: string, name: string): Promise<boolean> {

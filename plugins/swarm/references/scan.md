@@ -24,8 +24,15 @@ Select the snapshot that actually contains the intended proposal:
   Unstaged edits and untracked files are absent. An empty index delta is not
   verification of a working-tree change. Stage only authorized task hunks when
   staging is permitted; preserve unrelated staged content. If staging is not
-  authorized or overlapping changes cannot be separated, report that the edited
-  proposal has not been scanned and request the necessary decision.
+  authorized or overlapping changes cannot be separated, use the working-tree
+  scan below, report that the staged proposal has not been verified, and request
+  the necessary decision.
+- `zedbee scan --working-tree --format json --no-source` compares HEAD with
+  **every current edit**: staged, unstaged, and untracked files that Git does not
+  ignore. It does not change staging, so use it to check edits you are not
+  authorized to stage. It includes unrelated edits too, and it does not verify
+  what a commit would contain; the staged scan does. Managed fixes are not
+  offered in this mode.
 - `zedbee scan --base <ref> --format json --no-source` compares the unique merge
   base with **committed HEAD**. Neither staged nor working edits change that
   target. Use the requested base and record the resolved comparison identities.

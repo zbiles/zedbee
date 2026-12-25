@@ -13,10 +13,10 @@ import {
   ByteBudget,
   GLOBAL_BYTES,
   HEX,
-  ServiceUnavailableError,
   proof,
   verifyProof,
 } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { ServiceConnection, serviceEndpoint } from "./transport.js";
 import { type ServiceState, type ServiceRecord } from "./state.js";
 import { ClientOwnership } from "./client-ownership.js";

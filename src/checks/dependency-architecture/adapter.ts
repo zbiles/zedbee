@@ -33,9 +33,9 @@ import type {
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import { normalizeDependencyViolations } from "./normalize-graph.js";
 import { createManagedDependencyRules } from "./rules.js";
 import { loadSnapshotProgramInput } from "../typescript/config.js";

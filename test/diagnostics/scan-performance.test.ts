@@ -1,4 +1,4 @@
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import { expect, test } from "vitest";
 import {
   ScanPerformanceRecorder,

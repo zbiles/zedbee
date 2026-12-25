@@ -1,13 +1,21 @@
+import { type ScanMode } from "../core/scan-mode.js";
 import { isGitObjectId, safeRequestedBase } from "../git/base-ref.js";
-
-export type ScanMode = "index" | "base";
 
 export interface ScanSourceIdentity {
   readonly mode: ScanMode;
   readonly baseline: "HEAD" | string | null;
-  readonly target: "index" | string | null;
+  readonly target: "index" | "worktree" | string | null;
   readonly requestedBase?: string;
   readonly mergeParents?: readonly string[];
+}
+
+/** Identity of a scan that reads an index: the staged one or a working copy. */
+export function indexSourceIdentity(
+  workingTree: boolean | undefined,
+  baseline: ScanSourceIdentity["baseline"],
+): ScanSourceIdentity {
+  const mode = workingTree === true ? "worktree" : "index";
+  return { mode, baseline, target: mode };
 }
 
 export function sanitizeScanSourceIdentity(
@@ -22,13 +30,14 @@ export function sanitizeScanSourceIdentity(
       ...(requestedBase === undefined ? {} : { requestedBase }),
     };
   }
+  const mode = source.mode === "worktree" ? "worktree" : "index";
   return {
-    mode: "index",
+    mode,
     baseline:
       source.baseline === "HEAD" || isGitObjectId(source.baseline)
         ? source.baseline
         : null,
-    target: "index",
+    target: mode,
     ...(Array.isArray(source.mergeParents) &&
     source.mergeParents.length >= 2 &&
     source.mergeParents.length <= 101 &&

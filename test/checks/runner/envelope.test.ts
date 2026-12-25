@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzerRequestRetentionBytes } from "../../../src/checks/runner/envelope.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
 
 describe("request admission data boundary", () => {
   it("still accepts an ordinary plain-data formatting request", async () => {

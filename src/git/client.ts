@@ -1,13 +1,7 @@
 import { spawn } from "node:child_process";
 import { constants } from "node:fs";
 import { access, lstat, realpath, stat } from "node:fs/promises";
-import {
-  delimiter,
-  dirname,
-  isAbsolute,
-  join,
-  resolve,
-} from "node:path";
+import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { execa } from "execa";
@@ -16,8 +10,8 @@ import {
   type GitBlobVisitor,
 } from "./batch-object-stream.js";
 import { GitCommandError } from "./errors.js";
-import { isContainedPath } from "../inspection/paths.js";
-import type { ScanResourcePolicy } from "../scan/resource-policy.js";
+import { isContainedPath } from "../core/repository-path.js";
+import type { ScanResourcePolicy } from "./resource-policy.js";
 
 export interface GitRunOptions {
   cwd?: string;
@@ -311,6 +305,16 @@ export class GitClient {
       },
     });
     // Index binding does not change the repository or trusted executable.
+    bound.gitCommand = this.gitCommand;
+    return bound;
+  }
+
+  /** Per-client variables, layered over any existing binding. */
+  withEnvironment(environment: Readonly<Record<string, string>>): GitClient {
+    const bound = new GitClient(this.repositoryRoot, {
+      ...this.clientOptions,
+      environment: { ...this.clientOptions.environment, ...environment },
+    });
     bound.gitCommand = this.gitCommand;
     return bound;
   }

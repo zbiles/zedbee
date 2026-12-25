@@ -1,4 +1,5 @@
-import type { CheckRunContext, CheckTarget } from "./adapter.js";
+import type { CheckRunContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import type { SnapshotLocationObservations } from "../attribution/pair-locations.js";
 import { workspaceSourceFiles } from "./changed-file-paths.js";
 

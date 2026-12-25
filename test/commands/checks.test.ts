@@ -420,7 +420,7 @@ describe("executeChecksCommand", () => {
   );
 
   it.each([false, true])(
-    "reports uncovered sources with covered targets: %s",
+    "describes unowned sources with covered targets: %s",
     async (mixed) => {
       const repository = await createGitRepository("zedbee-checks-uncovered-");
       await repository.write("pkg/package.json", '{"name":"pkg"}');
@@ -434,12 +434,35 @@ describe("executeChecksCommand", () => {
         io,
       );
       expect(result.checks.find((check) => check.id === "lint")).toMatchObject({
-        applicability: "incomplete",
+        applicability: mixed ? "applicable" : "not-applicable",
         targets: mixed ? ["pkg"] : [],
-        uncoveredPaths: ["tools/orphan.js"],
+        unownedPaths: ["tools/orphan.js"],
+        reason: "Changed sources without a project owner will be skipped.",
       });
     },
   );
+
+  it("explains blocking uncovered TypeScript alongside skipped standalone JavaScript", async () => {
+    const repository = await createGitRepository("zedbee-checks-strict-");
+    await repository.write("pkg/package.json", '{"name":"pkg"}');
+    await repository.write("tools/orphan.js", "export const orphan = 1;\n");
+    await repository.write(
+      "tools/uncovered.ts",
+      "export const uncovered = 1;\n",
+    );
+    await repository.git(["add", "--all"]);
+    const result = await executeChecksCommand(
+      { cwd: repository.root, format: "json", color: false },
+      terminal(),
+    );
+    expect(result.checks.find((check) => check.id === "lint")).toMatchObject({
+      applicability: "incomplete",
+      uncoveredPaths: ["tools/uncovered.ts"],
+      unownedPaths: ["tools/orphan.js"],
+      reason:
+        "Changed sources without a discovered project owner require inspection.",
+    });
+  });
 
   it("renders the Checks dashboard in a wide interactive terminal", async () => {
     const io = {

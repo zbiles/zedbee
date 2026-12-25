@@ -22,7 +22,7 @@ import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
 import { decodeLosslessUtf8 } from "../core/utf8.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { composeExactFixes, exactFixesOverlap } from "./exact-edits.js";
-import { formatWorkingSource } from "./prettier-provider.js";
+import { formatWorkingSource } from "../checks/prettier/fix-provider.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
 import {
   openProjectFormatter,
@@ -34,8 +34,8 @@ import { requireProjectPrettierTrust } from "../checks/prettier/project-trust.js
 import {
   AnalyzerJobError,
   sanitizeAnalyzerDiagnostic,
-  type AnalyzerDiagnostic,
 } from "../checks/diagnostics.js";
+import { type AnalyzerDiagnostic } from "../core/analyzer-diagnostic.js";
 import {
   CommittedWriteError,
   writeWorkingFile,
@@ -43,15 +43,13 @@ import {
   type WorkingFileIdentity,
   type WriteWorkingFileRequest,
 } from "./write-working-file.js";
+import type { FixIssue, FixResult, PreparedFixPlan } from "./types.js";
 import type {
   CheckFixCandidate,
   ExactFixEdit,
-  FixIssue,
-  FixResult,
   FixableCheckId,
   FormatFileFixCandidate,
-  PreparedFixPlan,
-} from "./types.js";
+} from "../checks/fix-candidate.js";
 
 export interface ApplyFixPlanDependencies {
   readonly executor?: AnalyzerExecutor;

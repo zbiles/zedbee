@@ -1,5 +1,6 @@
-import { formatTemporaryReportMaxAge } from "./report-age.js";
-import { resolveAgentNextStep, type AgentGuidance } from "./agent-guidance.js";
+import { formatTemporaryReportMaxAge } from "../config/report-age.js";
+import { resolveAgentNextStep } from "./agent-guidance.js";
+import { type AgentGuidance } from "../config/agent-guidance.js";
 import type { TerminalPresentation } from "./presentation.js";
 
 export type ReportCalloutLine =
@@ -50,7 +51,7 @@ function availableCallout(
             : [
                 Object.freeze({
                   kind: "text" as const,
-                  value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)}; the operating system may remove it sooner.`,
+                  value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)} during a later scan; the operating system may remove it sooner.`,
                 }),
               ]),
           Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),

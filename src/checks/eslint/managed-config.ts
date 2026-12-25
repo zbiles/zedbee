@@ -1,7 +1,7 @@
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
-} from "../react/accessibility-settings.js";
+} from "../../config/settings/accessibility.js";
 import js from "@eslint/js";
 import type { ESLint, Linter } from "eslint";
 import type * as ts from "typescript";
@@ -25,7 +25,7 @@ import {
 import {
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "./rule-settings.js";
+} from "../../config/settings/eslint-rules.js";
 
 const JAVASCRIPT_FILES = ["**/*.{js,jsx,mjs,cjs}"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];

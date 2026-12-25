@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { normalizeRepositoryRelativePath } from "../../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
 import type { Observation } from "../../../core/types.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../core/display-text.js";
 import type { ProjectEslintDiagnostic } from "./types.js";

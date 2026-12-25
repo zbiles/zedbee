@@ -1,13 +1,19 @@
+import { checksWhere } from "../core/check-definitions.js";
+import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
-import { discoverPythonInstallation } from "../checks/python/installation.js";
 import {
+  PYTHON_CHECKS,
   createPythonAdapters,
   PYTHON_TARGET_ID,
 } from "../checks/python/adapters.js";
+import { discoverPythonInstallation } from "../checks/python/installation.js";
 import { createPythonAnalysis } from "../checks/python/session.js";
 import { pythonChangedPaths } from "../checks/python/selection.js";
 import { CheckIncompleteError } from "../checks/incomplete-error.js";
-import { bootstrapGitPolicy } from "./resource-policy.js";
+import {
+  bootstrapGitPolicy,
+  resolveScanResourcePolicy,
+} from "../git/resource-policy.js";
 import {
   deadCodePolicyPath,
   snapshotEntryPoints,
@@ -81,8 +87,8 @@ import {
 } from "../git/snapshot-path.js";
 import { inspectRepository } from "../inspection/inspect-repository.js";
 import type { RepositoryInspection } from "../inspection/types.js";
-import { resolveScanResourcePolicy } from "./resource-policy.js";
 import {
+  indexSourceIdentity,
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
 } from "./source-mode.js";
@@ -195,7 +201,9 @@ export interface AnalysisSessionState {
   source: ScanSourceIdentity;
   changedFileCount: number | null;
   changeSummary?: ChangeSummary;
+  changedPaths?: readonly string[];
   partlyStagedPaths?: readonly string[];
+  pythonCoverageNotice?: { readonly fileCount: number };
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
 }
@@ -224,6 +232,8 @@ export interface AnalysisSessionOptions {
   selectedComparison?: SelectedIndexComparison;
   executor?: AnalyzerExecutor;
   repositoryRoot: string;
+  /** The captured index holds working-tree changes; affects labels only. */
+  workingTree?: boolean;
   baseRef?: string;
   configPath?: string;
   timeout?: string;
@@ -292,12 +302,9 @@ interface AnalyzeInput {
   readonly changeSet: ChangeSet;
 }
 
-const FILE_LOCAL_CHECKS: ReadonlySet<string> = new Set([
-  "secrets",
-  "structuralSecurity",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-]);
+const FILE_LOCAL_CHECKS: ReadonlySet<string> = checksWhere(
+  ({ unit }) => unit === "file",
+);
 
 function initialSessionState(
   options: AnalysisSessionOptions,
@@ -307,7 +314,7 @@ function initialSessionState(
     phase: "configuration",
     source:
       options.baseRef === undefined
-        ? { mode: "index", baseline: null, target: "index" }
+        ? indexSourceIdentity(options.workingTree, null)
         : {
             mode: "base",
             baseline: null,
@@ -472,11 +479,10 @@ async function emptySession(
   const { options, dependencies, state } = run;
   if (baseComparison === undefined && options.resolveEmptyBaseline !== false) {
     run.enterPhase("baseline-resolution");
-    state.source = {
-      mode: "index",
-      baseline: await dependencies.baselineForEmptyChange(git, options.signal),
-      target: "index",
-    };
+    state.source = indexSourceIdentity(
+      options.workingTree,
+      await dependencies.baselineForEmptyChange(git, options.signal),
+    );
   }
   return { kind: "empty", config, git, signal: run.signal, changeSet };
 }
@@ -504,11 +510,10 @@ async function buildSessionSnapshots(
         );
   const snapshots = resources.snapshots;
   if (baseComparison === undefined) {
-    state.source = {
-      mode: "index",
-      baseline: snapshots.baselineRef,
-      target: snapshots.targetRef,
-    };
+    state.source = indexSourceIdentity(
+      options.workingTree,
+      snapshots.baselineRef,
+    );
   }
   return snapshots;
 }
@@ -746,7 +751,9 @@ async function openSessionExecution(
   const { options, resources } = run;
   run.announcePhase("source-capture");
   options.executor?.prepare?.();
-  const executor = options.executor ?? createLocalAnalyzerExecutor();
+  const executor =
+    options.executor ??
+    createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() });
   resources.executor = executor;
   resources.executionCleanupProved = false;
   const localChecks = fileLocalChecks(prepared);
@@ -788,13 +795,30 @@ async function analyzeSession(
     targetInspection,
   );
   const dispatchOptions = options.dispatchOptions?.();
+  const pythonPaths = pythonChangedPaths(input.changeSet, "target");
   const eligible =
     dependencies.adapters === DEFAULT_CHECK_ADAPTERS &&
     dependencies.dispatch === undefined &&
-    pythonChangedPaths(input.changeSet, "target").length > 0;
+    pythonPaths.length > 0;
   const installation = eligible
     ? await discoverPythonInstallation(options.repositoryRoot)
     : { status: "absent" as const };
+  if (eligible && installation.status === "absent") {
+    const count = new Set(
+      pythonPaths.filter((path) =>
+        PYTHON_CHECKS.some((checkId) => {
+          const policy = dispatchContext.policyForFile(checkId, path, "target");
+          return (
+            policy.severity !== "off" &&
+            (checkId !== "formatting" ||
+              dispatchContext.policyForFile("formatting", path, "target")
+                .engine !== "project")
+          );
+        }),
+      ),
+    ).size;
+    if (count > 0) run.state.pythonCoverageNotice = { fileCount: count };
+  }
   const pythonAdapters =
     installation.status === "available"
       ? createPythonAdapters(createPythonAnalysis(installation))
@@ -910,6 +934,11 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
   );
   state.changedFileCount = changeSet.files.size;
   state.changeSummary = summarizeChanges(changeSet);
+  if (state.source.mode === "base")
+    state.changedPaths = [...changeSet.files.values()]
+      .map(({ path }) => path)
+      .sort()
+      .slice(0, 10);
   if (state.source.mode === "index" && !changeSet.isEmpty) {
     try {
       const paths = await readPartlyStagedPaths(git, changeSet, signal);

@@ -1,3 +1,5 @@
+import { gatesCommit } from "../core/scan-mode.js";
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import { Box, Text } from "ink";
 import type { ScanEvent } from "../checks/events.js";
@@ -10,13 +12,13 @@ import { buildScanResultSections } from "../reporting/result-sections.js";
 import { opaqueTemporaryReportPath } from "../reporting/report-path.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ReportMaintenanceWarning } from "../reporting/temporary-reports.js";
-import { repairFindingForMode } from "../reporting/comparison-repair.js";
+import { repairFindingForMode } from "../scan/comparison-repair.js";
 import { FindingsList } from "./findings-list.js";
 import { IncompleteList } from "./incomplete-list.js";
 import { LiveDashboard, type ScanProgress } from "./live-dashboard.js";
 import { OutcomeStrip } from "./outcome-strip.js";
 import { colorProp, ZEDBEE_THEME } from "./theme.js";
-import { chunkTerminalCells } from "../renderers/terminal-cells.js";
+import { chunkTerminalCells } from "../core/terminal-cells.js";
 import { networkDisclosureLine } from "./network-disclosure-line.js";
 
 function opaquePathLines(
@@ -216,13 +218,15 @@ export function ScanApp(props: ScanAppProps) {
 
   const instruction =
     props.report.outcome === "pass"
-      ? props.report.mode === "base"
-        ? "✓ Scan passed."
-        : "✓ Commit allowed."
+      ? gatesCommit(props.report.mode)
+        ? "✓ Commit allowed."
+        : "✓ Scan passed."
       : props.report.outcome === "blocked"
         ? props.report.mode === "base"
           ? "✕ Resolve the findings above, then scan the updated committed changes."
-          : "✕ Resolve the findings above, then stage the result."
+          : gatesCommit(props.report.mode)
+            ? "✕ Resolve the findings above, then stage the result."
+            : "✕ Resolve the findings above, then scan the working tree again."
         : "✕ Restore the incomplete check, then scan again.";
   const mode = props.report.mode;
   const findings = (
@@ -230,7 +234,10 @@ export function ScanApp(props: ScanAppProps) {
   ).map((finding) => repairFindingForMode(finding, mode));
   return (
     <Box flexDirection="column" width={props.width}>
-      {projectEslintNotices(props.report).map((notice) => (
+      {[
+        ...projectEslintNotices(props.report),
+        ...pythonCoverageNotices(props.report),
+      ].map((notice) => (
         <Box key={notice} marginY={1}>
           <Text>{notice}</Text>
         </Box>

@@ -1,9 +1,14 @@
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import * as prettier from "prettier";
-import type { CheckRunContext, LegacyCheckResultAdapter } from "../adapter.js";
-import type { CheckApplicability, InspectionContext } from "../adapter.js";
+import type {
+  CheckRunContext,
+  LegacyCheckResultAdapter,
+  CheckApplicability,
+  InspectionContext,
+} from "../adapter.js";
 import type { CheckResult, Finding } from "../../core/types.js";
 import type { ChangedFile } from "../../git/change-set.js";
 import { formattingFingerprint } from "./fingerprint.js";
@@ -15,12 +20,12 @@ import {
 import { compareCodeUnits } from "../../core/compare.js";
 import { incompleteResult } from "../incomplete-result.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
-import { planPrettierFixes } from "../../fixes/prettier-provider.js";
+import { planPrettierFixes } from "./fix-provider.js";
 import {
   capturedSourceInput,
   capturedSourcePaths,
 } from "../../inspection/source-capture.js";
-import { prettierOptions } from "./settings.js";
+import { prettierOptions } from "../../config/settings/formatting.js";
 import {
   isGeneratedLockfile,
   isSupportedPrettierPath,
@@ -32,8 +37,8 @@ import {
   owningProjectRoot,
   ProjectPrettierFailureError,
   resolveProjectPrettierInstallation,
+  type ProjectFormatterSession,
 } from "./project-engine.js";
-import type { ProjectFormatterSession } from "./project-engine.js";
 import type { FormattingProvenance } from "./project-types.js";
 import {
   collectProjectFormattingInventory,
@@ -523,6 +528,7 @@ async function checkManagedFiles(
   context: CheckRunContext,
   managedFiles: readonly ManagedFile[],
   findings: Finding[],
+  evidence?: Set<string>,
 ): Promise<number | CheckResult> {
   let managedChecked = 0;
   for (const { file, settings } of managedFiles) {
@@ -532,6 +538,7 @@ async function checkManagedFiles(
     const checked = await checkManagedFile(context, file, settings, findings);
     if (typeof checked !== "number") return checked;
     managedChecked += checked;
+    if (checked > 0) evidence?.add(file);
   }
   return managedChecked;
 }
@@ -587,10 +594,13 @@ export const prettierAdapter: LegacyCheckResultAdapter = {
     const findings: Finding[] = [];
     const { managedFiles, projectFiles } = splitFilesByEngine(context, files);
 
+    const evidence =
+      context.baseComparison === true ? new Set<string>() : undefined;
     const managedChecked = await checkManagedFiles(
       context,
       managedFiles,
       findings,
+      evidence,
     );
     if (typeof managedChecked !== "number") return managedChecked;
 
@@ -635,6 +645,14 @@ export const prettierAdapter: LegacyCheckResultAdapter = {
       status: "completed",
       durationMs: 0,
       findings,
+      ...(evidence === undefined
+        ? {}
+        : {
+            coverageEvidence: coverageEvidence("selected", [
+              ...evidence,
+              ...checked,
+            ]),
+          }),
       ...(mayUseProject ? { formattingCoverage } : {}),
       ...(provenance.length > 0
         ? { formattingProvenance: Object.freeze(provenance) }

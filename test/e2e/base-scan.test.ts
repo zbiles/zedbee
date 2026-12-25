@@ -822,7 +822,7 @@ describe("committed range compiler scope with JSON data", () => {
       );
     },
   );
-  it("retains ordinary index behavior and uncertain committed JSON identities", async () => {
+  it("skips unaffected staged projects and retains uncertain committed JSON identities", async () => {
     const { createSeparateCompilerWorkspaces } =
       await import("../helpers/separate-compiler-workspaces.js");
     const repo = await createSeparateCompilerWorkspaces({
@@ -832,7 +832,13 @@ describe("committed range compiler scope with JSON data", () => {
     await repo.write("docs/data.json", '{"value":2}\n');
     await repo.git(["add", "docs/data.json"]);
     const indexReport = await runScan({ repositoryRoot: repo.root });
-    expect(indexReport.outcome).toBe("incomplete");
+    expect(indexReport.outcome).toBe("pass");
+    // Neither project imports the data, so its missing package is irrelevant.
+    for (const checkId of ["lint", "types"])
+      for (const target of ["extension", "e2e"])
+        expect(indexReport.checks).toContainEqual(
+          expect.objectContaining({ checkId, target, status: "skipped" }),
+        );
     await repo.git(["mv", "docs/data.json", "docs/renamed.json"]);
     await repo.commitAll("rename documentation data");
     const baseReport = await runScan({

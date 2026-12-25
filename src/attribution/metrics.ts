@@ -11,8 +11,8 @@ import {
   findingIdentityFromSnapshot,
   fingerprintSnapshot,
   normalizeObservation,
-  normalizeRepositoryRelativePath,
 } from "./fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { NO_ATTRIBUTION } from "./range.js";
 import { entityIdentityPrefix } from "./source-identity.js";
 import { requireObject } from "../core/is-record.js";

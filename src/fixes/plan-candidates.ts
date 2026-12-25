@@ -3,15 +3,14 @@ import {
   createExactEditMapping,
   overlappingExactEdits,
 } from "./exact-edits.js";
+import type { FixPlanItem, WorkingFilePreview } from "./types.js";
 import type {
   CheckFixCandidate,
   ExactFileFixCandidate,
   ExactFixEdit,
   FormatFileFixCandidate,
-  FixPlanItem,
   FixableCheckId,
-  WorkingFilePreview,
-} from "./types.js";
+} from "../checks/fix-candidate.js";
 
 interface FixPlanItemDraft {
   readonly checkId: FixableCheckId;

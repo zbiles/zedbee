@@ -7,8 +7,10 @@ import {
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { retainCleanupFailure } from "../../src/scan/analysis-failure.js";
-import { AnalysisSessionCleanupError } from "../../src/scan/analysis-failure.js";
+import {
+  retainCleanupFailure,
+  AnalysisSessionCleanupError,
+} from "../../src/scan/analysis-failure.js";
 import * as commandExecutor from "../../src/commands/executor.js";
 import {
   executeFixCommand,
@@ -16,10 +18,8 @@ import {
   type FixCommandDependencies,
   type FixCommandIO,
 } from "../../src/commands/fix.js";
-import {
-  FIXABLE_CHECK_IDS,
-  type PreparedFixPlan,
-} from "../../src/fixes/types.js";
+import { type PreparedFixPlan } from "../../src/fixes/types.js";
+import { FIXABLE_CHECK_IDS } from "../../src/checks/fix-candidate.js";
 
 function plan(
   overrides: Partial<PreparedFixPlan["publicPlan"]> = {},

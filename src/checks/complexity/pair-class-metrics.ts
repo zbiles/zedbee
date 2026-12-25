@@ -5,7 +5,7 @@ import {
 } from "../../attribution/entities.js";
 import type { Observation } from "../../core/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 
 const classMemberPairs = Symbol("complexity class member pairs");
 

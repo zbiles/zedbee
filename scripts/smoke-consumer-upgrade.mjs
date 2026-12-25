@@ -30,6 +30,8 @@ const predecessorReleases = {
     "sha512-Kx/TMgFkUxotRiu+O+alztLQ32nD+lMZzVYz4eW2b0RYw9+PNdWRcLjP0TL/7kdVMT1zQpa7xCv4FZylHg9pgA==",
   "0.1.0-beta.23":
     "sha512-d9cWfXO8i9ItPhG299sK9MRpJ/K6qJ1k4cGumuEHcPjlrxU3GkPhDq2aa3kiVl+zUsC/N0lt2Pl/7dyMkEZ6nQ==",
+  "0.1.0-beta.24":
+    "sha512-bMPxxbJqjoVjrAFvWlHNAwcyQO480Ci6frb/Hsp24O8VOogdm959OOIzyCxmwbzrVrPc+4n34TQ2HgNINcTAkg==",
 };
 const previousReleases = { ...historicalReleases, ...predecessorReleases };
 const linkedWorktreeScenario = "0.1.0-beta.15";
@@ -412,7 +414,15 @@ function smokeConsumerUpgrade({
   if (archive === undefined) {
     writeFileSync(
       cli,
-      `import { main } from ${JSON.stringify(pathToFileURL(join(root, "dist", "cli.js")).href)};\nprocess.exitCode = await main();\n`,
+      // Like the real entry, export main and run only when started directly:
+      // hook-startup.mjs in beta.24 and later imports this file.
+      `import { realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { main } from ${JSON.stringify(pathToFileURL(join(root, "dist", "cli.js")).href)};
+export { main };
+if (realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url)))
+  process.exitCode = await main();
+`,
     );
     // The build preflight runs before packing, against a representative
     // upgrade diff. The archive rehearsal below uses npm-generated files.
@@ -522,9 +532,15 @@ function smokeConsumerUpgrade({
       ),
       JSON.stringify(preview.proposal.files),
     );
-    assert.equal(
-      doctor().diagnostics.find(({ id }) => id === "hook-state")?.status,
-      "pass",
+    // Current hooks with an ignored Husky runtime are active here, but doctor
+    // warns that fresh worktrees may lack the dispatcher.
+    const hookState = doctor().diagnostics.find(
+      ({ id }) => id === "hook-state",
+    );
+    assert.equal(hookState?.status, "warning", JSON.stringify(hookState));
+    assert.match(
+      hookState.message,
+      /hook is active here, but its dispatcher runtime is not tracked/u,
     );
     git(["add", "--all"]);
     const refreshedScan = JSON.parse(

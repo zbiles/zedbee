@@ -1,3 +1,4 @@
+import { analyzerWorkerCount } from "../../src/checks/runner/worker-count.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
@@ -137,7 +138,7 @@ it("bounds startup IPC only after the full parent identity finishes and still ow
     expect(await f.child.sent.promise).toEqual({
       directory: f.identity.directory,
       identity: f.identity.content,
-      concurrency: 2,
+      concurrency: analyzerWorkerCount(),
     });
     await vi.advanceTimersByTimeAsync(29_999);
     expect(f.child.connected).toBe(true);
@@ -161,7 +162,7 @@ it("leaves discovery-present acquisition lazy and retains the stale-discovery st
     expect(await f.child.sent.promise).toEqual({
       directory: f.identity.directory,
       identity: f.identity.content,
-      concurrency: 2,
+      concurrency: analyzerWorkerCount(),
     });
     expect(mocks.spawn).toHaveBeenCalledTimes(1);
     f.child.emit("exit", 1);
@@ -261,7 +262,7 @@ it("waits for a busy candidate's exit then polls without launching a second cand
     expect(await f.child.sent.promise).toEqual({
       directory: f.identity.directory,
       identity: f.identity.content,
-      concurrency: 2,
+      concurrency: analyzerWorkerCount(),
     });
     f.child.emit("message", { type: "busy" });
     await f.child.lostConnection.promise;

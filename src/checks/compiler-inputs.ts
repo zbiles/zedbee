@@ -155,10 +155,12 @@ export function compilerInputRelevance(
     previous !== undefined &&
     !context.mergeComparison &&
     !context.baseComparison &&
-    ![...changedCompilerPaths(context.changeSet)].some(
+    [...changedCompilerPaths(context.changeSet)].every(
       (path) =>
-        COMPILER_SOURCE.test(path) ||
-        COMPILER_DEPENDENCY.test(posix.basename(path)),
+        isOrdinaryCompilerPath(path) &&
+        !COMPILER_SOURCE.test(path) &&
+        !COMPILER_DEPENDENCY.test(posix.basename(path)) &&
+        !COMPILER_CONFIGURATION.test(posix.basename(path)),
     )
   )
     return previous;
@@ -175,14 +177,7 @@ export function compilerInputRelevance(
     });
   const narrowed = decision.then(
     async (result): Promise<CompilerInputRelevance> => {
-      if (
-        !result.relevant ||
-        result.reason === "configuration" ||
-        (!context.mergeComparison &&
-          !["source", "dependency"].includes(result.reason) &&
-          !context.baseComparison)
-      )
-        return result;
+      if (!result.relevant || result.reason === "configuration") return result;
       if (
         !(await proveCompilerWorkspaceIndependence(context, workspace))
           .independent

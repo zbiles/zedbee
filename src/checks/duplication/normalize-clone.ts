@@ -4,7 +4,7 @@ import { basename, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import { compareCodeUnits } from "../../core/compare.js";
 import type { Observation } from "../../core/types.js";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { isRecord } from "../../core/is-record.js";
 import type {
   JscpdClone,

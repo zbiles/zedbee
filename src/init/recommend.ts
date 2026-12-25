@@ -1,3 +1,5 @@
+import { PROFILE_CHECKS } from "../core/check-definitions.js";
+import { initFileChange, type InitFileChange } from "../core/file-change.js";
 import { reconcileGeneratedOverrides } from "./generated-formatting-overrides.js";
 import {
   configureInitEslint,
@@ -18,18 +20,17 @@ import {
   type CheckId,
 } from "../config/schema.js";
 import type { Environment, RepositoryInspection } from "../inspection/types.js";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../reporting/agent-guidance.js";
-import { INIT_JSONC_EDIT_OPTIONS, OSV_NETWORK_DISCLOSURE } from "./types.js";
-import type {
-  CreateInitProposalOptions,
-  InitFileChange,
-  InitFormattingChoice,
-  InitFormattingImport,
-  InitHookActivation,
-  InitOsvUnavailable,
-  InitProposal,
-  ResolvedHookChoice,
+import { RECOMMENDED_AGENT_GUIDANCE } from "../config/agent-guidance.js";
+import {
+  INIT_JSONC_EDIT_OPTIONS,
+  OSV_NETWORK_DISCLOSURE,
+  type CreateInitProposalOptions,
+  type InitFormattingChoice,
+  type InitFormattingImport,
+  type InitOsvUnavailable,
+  type InitProposal,
 } from "./types.js";
+import type { InitHookActivation, ResolvedHookChoice } from "../hooks/types.js";
 
 function formattingPolicyValue(
   choice: InitFormattingChoice,
@@ -175,29 +176,6 @@ const COMMON_CHECKS = new Set<CheckId>([
   "duplication",
   "deadCode",
 ]);
-const PROFILE_CHECKS: Readonly<Record<ProfileId, ReadonlySet<CheckId>>> = {
-  fast: new Set([
-    "formatting",
-    "lint",
-    "cyclomaticComplexity",
-    "readabilityComplexity",
-    "structuralSecurity",
-    "reactCorrectness",
-    "reactAccessibility",
-  ]),
-  recommended: new Set([
-    "formatting",
-    "lint",
-    "types",
-    "cyclomaticComplexity",
-    "readabilityComplexity",
-    "structuralSecurity",
-    "secrets",
-    "reactCorrectness",
-    "reactAccessibility",
-  ]),
-  thorough: new Set(CHECK_IDS),
-};
 const ENVIRONMENT_ORDER: readonly Environment[] = [
   "javascript",
   "typescript",
@@ -210,54 +188,6 @@ const ENVIRONMENT_ORDER: readonly Environment[] = [
   "jest",
   "testing-library",
 ];
-
-export function initContentHash(contents: string): string {
-  return createHash("sha256").update(contents, "utf8").digest("hex");
-}
-
-function terminalSafeLine(line: string): string {
-  return line.replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, (character) =>
-    character === "\t"
-      ? character
-      : `\\u${character.codePointAt(0)!.toString(16).padStart(4, "0")}`,
-  );
-}
-
-export function exactFilePreview(
-  relativePath: string,
-  before: string | null,
-  after: string,
-): string {
-  const previous = before ?? "";
-  const beforeLines = previous.length === 0 ? [] : previous.split("\n");
-  const afterLines = after.length === 0 ? [] : after.split("\n");
-  return [
-    `--- ${terminalSafeLine(relativePath)}`,
-    `+++ ${terminalSafeLine(relativePath)}`,
-    "@@ exact before / after @@",
-    ...beforeLines.map((line) => `-${terminalSafeLine(line)}`),
-    ...afterLines.map((line) => `+${terminalSafeLine(line)}`),
-  ].join("\n");
-}
-
-export function initFileChange(
-  relativePath: string,
-  before: string | null,
-  after: string,
-  mode: number,
-  absolutePath?: string,
-): InitFileChange {
-  return Object.freeze({
-    relativePath,
-    ...(absolutePath === undefined ? {} : { absolutePath }),
-    before,
-    after,
-    beforeHash: before === null ? null : initContentHash(before),
-    afterHash: initContentHash(after),
-    diff: exactFilePreview(relativePath, before, after),
-    mode,
-  });
-}
 
 interface FormattingConfigInput {
   readonly choice: InitFormattingChoice;
@@ -893,7 +823,7 @@ export function createInitProposal(
   const hook: ResolvedHookChoice =
     options.hook === "auto"
       ? "none"
-      : options.hook === "tracked"
+      : options.hook === "tracked" || options.hook === "repository"
         ? "husky"
         : options.hook;
   const hookActivation = options.hookActivation ?? defaultHookActivation(hook);

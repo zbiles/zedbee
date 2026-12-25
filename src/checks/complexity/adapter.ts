@@ -1,11 +1,11 @@
+import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { sourceMoves, workspaceOwns } from "../source-moves.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { selectedChangedPaths } from "../changed-file-paths.js";
 import { validatedBatchResults } from "../eslint/batch-results.js";
-import { Linter } from "eslint";
-import type { Linter as LinterTypes } from "eslint";
+import { Linter, type Linter as LinterTypes } from "eslint";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
@@ -21,14 +21,14 @@ import type {
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import type { ResolvedComplexityPolicy } from "../../config/schema.js";
 import { CheckIncompleteError } from "../incomplete-error.js";
 import { createManagedEslint } from "../eslint/load-engine.js";
 import { managedConfig } from "../eslint/managed-config.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 import {
   parseComplexityMetric,
   type ComplexityMetricName,
@@ -370,6 +370,7 @@ async function collectSide(
   policyForFile: FilePolicyResolver,
   side: SnapshotSide,
   selectedPaths: ReadonlySet<string>,
+  evidence?: string[],
 ): Promise<ComplexitySnapshot> {
   const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
   if (canonicalRoot !== inspection.snapshotRoot)
@@ -388,6 +389,7 @@ async function collectSide(
     policyForFile,
   );
   const files = [...limits.keys()].sort(compareCodeUnits);
+  if (evidence !== undefined) for (const file of files) evidence.push(file);
   if (files.length === 0) return { observations: [], files: {} };
   const engine = createManagedEslint({
     cwd: canonicalRoot,
@@ -456,6 +458,8 @@ function createComplexityAdapter(
           if (workspaceOwns(context, "target", pair.target.entity.file))
             donorPaths.add(pair.baseline.entity.file);
         }
+        const evidence =
+          context.baseComparison === true ? ([] as string[]) : undefined;
         const [baselineSide, targetSide] = await Promise.allSettled([
           collectSide(
             context.snapshots.baselineDir,
@@ -466,6 +470,7 @@ function createComplexityAdapter(
             context.policyForFile,
             "baseline",
             donorPaths,
+            evidence,
           ),
           collectSide(
             context.snapshots.targetDir,
@@ -476,6 +481,7 @@ function createComplexityAdapter(
             context.policyForFile,
             "target",
             selectedChangedPaths(context, id, "target"),
+            evidence,
           ),
         ]);
         if (baselineSide.status === "rejected") throw baselineSide.reason;
@@ -501,6 +507,9 @@ function createComplexityAdapter(
         );
         return {
           checkId: id,
+          ...(evidence === undefined
+            ? {}
+            : { coverageEvidence: coverageEvidence("selected", evidence) }),
           target: context.target,
           ...paired,
           baselineObservations: [

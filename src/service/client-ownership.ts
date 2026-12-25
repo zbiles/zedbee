@@ -1,9 +1,6 @@
 import { exactFields } from "../checks/runner/envelope.js";
-import {
-  HEX,
-  ServiceUnavailableError,
-  throwFirstRejection,
-} from "./protocol.js";
+import { HEX, throwFirstRejection } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
 import { stopProcessGroup } from "../checks/runner/process-group.js";
 
@@ -118,9 +115,9 @@ export class ClientOwnership {
       exactFields(witness, ["id", "kind", "jobName"]) &&
       witness.jobName === `Local\\zedbee-${witness.id}`
     ) {
-      const owned = (await import("./windows-pipe.js")).openWindowsJobWitness(
-        witness.jobName,
-      );
+      const owned = (
+        await import("../runtime/windows-pipe.js")
+      ).openWindowsJobWitness(witness.jobName);
       this.trees.set(witness.id, { sessionId: id, ...owned });
     } else if (
       witness.kind === "posix" &&

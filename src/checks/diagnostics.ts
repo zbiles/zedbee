@@ -1,28 +1,19 @@
+import {
+  CHECK_DEFINITIONS,
+  checkDefinition,
+} from "../core/check-definitions.js";
+import {
+  type AnalyzerDiagnostic,
+  ANALYZER_OPERATIONS,
+  ANALYZER_FAILURE_CATEGORIES,
+  type AnalyzerOperation,
+  type AnalyzerFailureCategory,
+  type EslintFailureDetails,
+} from "../core/analyzer-diagnostic.js";
 import type { CheckId } from "../config/schema.js";
 import { managedCheckMetadata } from "./metadata.js";
 import { readInstalledPackageVersion } from "./engine-identity.js";
-import {
-  sanitizeEslintFailure,
-  type EslintFailureDetails,
-} from "./eslint/failure.js";
-
-export const ANALYZER_OPERATIONS = [
-  "collect",
-  "runLegacy",
-  "planFixes",
-  "format-working-source",
-] as const;
-export type AnalyzerOperation = (typeof ANALYZER_OPERATIONS)[number];
-export const ANALYZER_FAILURE_CATEGORIES = [
-  "startup",
-  "execution",
-  "cancellation",
-  "abnormal-exit",
-  "invalid-response",
-  "cleanup",
-] as const;
-export type AnalyzerFailureCategory =
-  (typeof ANALYZER_FAILURE_CATEGORIES)[number];
+import { sanitizeEslintFailure } from "./eslint/failure.js";
 const SIGNALS = new Set([
   "SIGTERM",
   "SIGKILL",
@@ -35,33 +26,7 @@ const SIGNALS = new Set([
   "SIGHUP",
   "SIGBREAK",
 ]);
-const ENGINES: Readonly<Record<CheckId, string>> = Object.freeze({
-  formatting: "prettier",
-  lint: "eslint",
-  types: "typescript",
-  cyclomaticComplexity: "eslint",
-  readabilityComplexity: "eslint",
-  structuralSecurity: "@ast-grep/napi",
-  secrets: "@secretlint/core",
-  duplication: "jscpd",
-  dependencyArchitecture: "dependency-cruiser",
-  deadCode: "knip",
-  reactCorrectness: "eslint",
-  reactAccessibility: "eslint",
-  vulnerabilities: "osv",
-});
 const VERSION = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u;
-
-export interface AnalyzerDiagnostic {
-  readonly checkId: CheckId;
-  readonly operation: AnalyzerOperation;
-  readonly category: AnalyzerFailureCategory;
-  readonly snapshot?: "baseline" | "target";
-  readonly engine: { readonly name: string; readonly version?: string };
-  readonly exitCode?: number;
-  readonly signal?: string;
-  readonly failure?: EslintFailureDetails;
-}
 
 /** Copy only known fields and values; never accept raw exception/stdio prose. */
 export function sanitizeAnalyzerDiagnostic(
@@ -72,7 +37,7 @@ export function sanitizeAnalyzerDiagnostic(
     !managedCheckMetadata(value.checkId) ||
     !ANALYZER_OPERATIONS.includes(value.operation) ||
     !ANALYZER_FAILURE_CATEGORIES.includes(value.category) ||
-    value.engine?.name !== ENGINES[value.checkId] ||
+    value.engine?.name !== checkDefinition(value.checkId)?.engine ||
     (value.engine.version !== undefined &&
       (!VERSION.test(value.engine.version) ||
         value.engine.version.length > 100)) ||
@@ -113,7 +78,7 @@ export function analyzerDiagnostic(
   exitCode?: number | null,
   signal?: string | null,
 ): AnalyzerDiagnostic {
-  const name = ENGINES[checkId];
+  const name = CHECK_DEFINITIONS[checkId].engine;
   const version =
     name === "osv" ? undefined : readInstalledPackageVersion(name);
   return sanitizeAnalyzerDiagnostic({

@@ -1,25 +1,33 @@
-import { noCompletedChecksText } from "../reporting/check-coverage.js";
-import { partialStagingLines } from "../reporting/partial-staging.js";
+import { gatesCommit } from "../core/scan-mode.js";
+import { pythonCoverageNotices } from "../reporting/python-coverage.js";
 import {
-  reportForComparisonRepairs,
-  repairFindingForMode,
-} from "../reporting/comparison-repair.js";
-import {
+  noCompletedChecksText,
   blockedFindingLines,
   broadScopeSummaries,
+  rangeCoverageSummaries,
   coverageLine,
   scanOutcomeDetail,
   scanOutcomeHeading,
   scanResultCountLine,
   skippedCheckSummaries,
 } from "../reporting/check-coverage.js";
+import { partialStagingLines } from "../reporting/partial-staging.js";
+import {
+  reportForComparisonRepairs,
+  repairFindingForMode,
+} from "../scan/comparison-repair.js";
 import { projectEslintNotices } from "../reporting/project-eslint-notices.js";
 import { networkDisclosureSentence } from "../reporting/network-disclosure.js";
 import {
   hookUpdateNotice,
   HOOK_UPDATE_TITLE,
-} from "../reporting/hook-update-notice.js";
-import { selectedChangesLine } from "../reporting/source-identity.js";
+} from "../hooks/notice-messages.js";
+import {
+  selectedChangesLine,
+  emptyChangesCopy,
+  emptyStagedGuidance,
+  scanSourceIdentityLine,
+} from "../reporting/source-identity.js";
 import type {
   CheckResult,
   Finding,
@@ -30,10 +38,6 @@ import type { ScanReport } from "../scan/report.js";
 import { validateReportDisplayStrings } from "../checks/sanitize-result.js";
 import { compareCodeUnits } from "../core/compare.js";
 import { findingCheckLabel } from "../reporting/check-label.js";
-import {
-  emptyChangesCopy,
-  scanSourceIdentityLine,
-} from "../reporting/source-identity.js";
 import {
   managedFixGuidanceLines,
   nextStepsLines,
@@ -54,7 +58,7 @@ import type { TerminalPresentation } from "../reporting/presentation.js";
 import type { ReportMaintenanceWarning } from "../reporting/temporary-reports.js";
 import { presentIncompleteChecks } from "../reporting/incomplete-checks.js";
 import { incompleteSectionLines } from "./incomplete.js";
-import { terminalText, type TerminalTextTone } from "./terminal-style.js";
+import { terminalText, type TerminalTextTone } from "../core/terminal-style.js";
 import {
   chunkTerminalCells,
   padStartTerminalCells,
@@ -62,7 +66,7 @@ import {
   truncateTerminalCells,
   wrapLabeledTerminalWords,
   wrapPrefixedTerminalWords as wrapWords,
-} from "./terminal-cells.js";
+} from "../core/terminal-cells.js";
 
 export interface TextRendererOptions {
   width: number;
@@ -203,14 +207,13 @@ function headline(
   visible: readonly Finding[],
   width: number,
 ): string[] {
-  const title =
-    report.mode === "base"
-      ? scanOutcomeHeading(report)
-      : report.outcome === "pass"
-        ? "BEE-UTIFUL"
-        : report.outcome === "blocked"
-          ? "THAT STINGS"
-          : "SCAN INCOMPLETE";
+  const title = !gatesCommit(report.mode)
+    ? scanOutcomeHeading(report)
+    : report.outcome === "pass"
+      ? "BEE-UTIFUL"
+      : report.outcome === "blocked"
+        ? "THAT STINGS"
+        : "SCAN INCOMPLETE";
   return [
     title,
     ...resultDetailLines(report, visible, width),
@@ -218,7 +221,9 @@ function headline(
       ...resultIdentityLines(report),
       scanResultCountLine(report, report.outcome !== "pass"),
       coverageLine(report),
-      ...broadScopeSummaries(report.checks),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
     ].flatMap((line) => wrapWords(line, width)),
   ];
 }
@@ -436,7 +441,9 @@ function automaticHeadline(
       ...resultIdentityLines(report),
       automaticCountLine(report),
       coverageLine(report),
-      ...broadScopeSummaries(report.checks),
+      ...(report.mode === "base"
+        ? rangeCoverageSummaries(report)
+        : broadScopeSummaries(report.checks)),
       ...previewLine,
     ].flatMap((line) => wrapWords(line, width)),
   ];
@@ -517,6 +524,7 @@ function automaticTextLines(
     ),
     ...sections.previewNotes.flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...disclosureSectionLines("DISCLOSURES", sections.disclosures, width),
     ...reportWarningsSectionLines(sections.reportWarnings, width),
@@ -524,6 +532,7 @@ function automaticTextLines(
     "",
     "SCAN RESULT",
     ...automaticHeadline(report, presentation, selectedFindings, width),
+    ...emptyStagedGuidance(report).flatMap((line) => wrapWords(line, width)),
     ...hookUpdateLines(report, width),
     ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     "",
@@ -622,9 +631,11 @@ export function renderText(
       : buildScanResultSections(report, options.presentation);
   const lines = [
     ...headline(report, displayedFindings, width),
+    ...emptyStagedGuidance(report).flatMap((line) => wrapWords(line, width)),
     ...hookUpdateLines(report, width),
     ...partialStagingLines(report).flatMap((line) => wrapWords(line, width)),
     ...projectEslintNotices(report).flatMap((line) => wrapWords(line, width)),
+    ...pythonCoverageNotices(report).flatMap((line) => wrapWords(line, width)),
     ...skippedReasonLines(sanitized.checks, width),
     ...incompleteSectionLines(
       presentIncompleteChecks(sanitized.checks, report),

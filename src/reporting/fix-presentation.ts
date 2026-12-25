@@ -4,19 +4,16 @@ import { AnalysisSessionCleanupError } from "../scan/analysis-failure.js";
 import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
 import { presentFixResult } from "../fixes/result-presentation.js";
 import {
-  FIXABLE_CHECK_IDS,
   FIX_PLAN_FILE_SUMMARY_LIMIT,
   type FixPlan,
   type FixPlanCheckIssue,
   type FixResult,
 } from "../fixes/types.js";
+import { FIXABLE_CHECK_IDS } from "../checks/fix-candidate.js";
 import { displayProse } from "../core/display-text.js";
 import { opaqueTemporaryReportPath } from "./report-path.js";
 import type { ReportMaintenanceWarning } from "./temporary-reports.js";
-import {
-  terminalText,
-  type TerminalTextTone,
-} from "../renderers/terminal-style.js";
+import { terminalText, type TerminalTextTone } from "../core/terminal-style.js";
 export const COMPACT_DETAIL_LIMIT = 25;
 function safeText(value: unknown, field: string): string {
   try {

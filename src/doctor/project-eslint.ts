@@ -2,7 +2,7 @@ import {
   escapeLabelControls,
   workspaceLabel,
 } from "./workspace-installation.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../checks/eslint/project/supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../core/supported-eslint-version.js";
 import { findProjectEslintConfig } from "../checks/eslint/project/config-file.js";
 import { relative, sep } from "node:path";
 import { loadConfig } from "../config/load-config.js";

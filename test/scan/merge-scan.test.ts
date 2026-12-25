@@ -6,7 +6,7 @@ import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
 import { evaluatePolicy } from "../../src/policy/evaluate.js";
 import type { ScanEvent } from "../../src/checks/events.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderSarif } from "../../src/renderers/sarif.js";
 import { scanSourceIdentityLine } from "../../src/reporting/source-identity.js";
 import { createGitRepository } from "../helpers/git-repository.js";

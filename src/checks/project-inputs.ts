@@ -4,7 +4,8 @@ import {
   entryOwner,
   viteInputPathsForInspection,
 } from "./dead-code/vite-entrypoints.js";
-import type { CheckTarget, InspectionContext } from "./adapter.js";
+import type { InspectionContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type {
   RepositoryInspection,

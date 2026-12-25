@@ -5,10 +5,10 @@ import { isAbsolute, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../inspection/paths.js";
+} from "../../core/repository-path.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
 import { ManagedEslintFailure } from "./failure.js";
-import { analysisKey, analysisStore } from "../analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,

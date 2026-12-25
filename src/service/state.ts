@@ -12,7 +12,8 @@ import {
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { randomBytes } from "node:crypto";
 import { exactFields } from "../checks/runner/envelope.js";
-import { HEX, ServiceUnavailableError } from "./protocol.js";
+import { HEX } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 export interface ServiceRecord {
   readonly version: 1;
@@ -82,7 +83,10 @@ export class ServiceState {
       if (!stat.isDirectory() || stat.isSymbolicLink())
         throw new ServiceUnavailableError();
       if (process.platform === "win32")
-        (await import("./windows-pipe.js")).verifyWindowsPath(path, false);
+        (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
+          path,
+          false,
+        );
       else if ((stat.mode & 0o022n) !== 0n && (stat.mode & 0o1000n) === 0n)
         throw new ServiceUnavailableError();
     }
@@ -93,7 +97,7 @@ export class ServiceState {
     if ((await realpath(this.directory)) !== this.directory)
       throw new ServiceUnavailableError();
     if (process.platform === "win32")
-      (await import("./windows-pipe.js")).verifyWindowsPath(
+      (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
         this.directory,
         true,
       );
@@ -101,7 +105,7 @@ export class ServiceState {
   async prepare(): Promise<void> {
     await this.ancestry();
     if (process.platform === "win32")
-      (await import("./windows-pipe.js")).createWindowsDirectory(
+      (await import("../runtime/windows-pipe.js")).createWindowsDirectory(
         this.directory,
       );
     else
@@ -113,7 +117,10 @@ export class ServiceState {
   private async checkedFile(path: string, create = false): Promise<FileHandle> {
     await this.checkDirectory();
     if (process.platform === "win32")
-      (await import("./windows-pipe.js")).verifyWindowsPath(path, true);
+      (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
+        path,
+        true,
+      );
     const file = await open(
       path,
       constants.O_NOFOLLOW |
@@ -185,10 +192,9 @@ export class ServiceState {
     const path = join(this.directory, name);
     if (process.platform === "win32") {
       await this.checkDirectory();
-      const lease = (await import("./windows-pipe.js")).openWindowsStateLease(
-        path,
-        create,
-      );
+      const lease = (
+        await import("../runtime/windows-pipe.js")
+      ).openWindowsStateLease(path, create);
       return {
         acquire: lease.acquire,
         close: async () => {
@@ -275,9 +281,9 @@ export class ServiceState {
     try {
       try {
         if (process.platform === "win32")
-          (await import("./windows-pipe.js")).restrictCreatedWindowsPath(
-            temporary,
-          );
+          (
+            await import("../runtime/windows-pipe.js")
+          ).restrictCreatedWindowsPath(temporary);
         await file.writeFile(JSON.stringify(value));
         await file.sync();
       } finally {

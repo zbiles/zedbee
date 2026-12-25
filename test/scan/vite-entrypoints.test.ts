@@ -7,7 +7,7 @@ import {
 import { expect, it, onTestFinished } from "vitest";
 import { CHECK_IDS } from "../../src/config/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { ObservationCacheStore } from "../../src/cache/store.js";
+import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { join } from "node:path";
 

@@ -1,16 +1,18 @@
 import picomatch from "picomatch";
-import type { CheckTarget } from "../checks/adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../inspection/types.js";
-import type { CheckId, ResolvedCheckPolicy, ResolvedConfig } from "./schema.js";
-import type { ResolvedCheckPolicies } from "./schema.js";
 import type {
+  CheckId,
+  ResolvedCheckPolicy,
+  ResolvedConfig,
+  ResolvedCheckPolicies,
   ResolvedCheckPolicyPatch,
   ResolvedPolicyOverride,
 } from "./schema.js";
-import { freezeRuleSettings } from "../checks/eslint/freeze-rule-settings.js";
+import { freezeRuleSettings } from "./settings/freeze-rule-settings.js";
 
 function policyCandidates(
   target: CheckTarget,

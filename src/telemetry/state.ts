@@ -1,5 +1,5 @@
-import type { Stats } from "node:fs";
 import {
+  type Stats,
   closeSync,
   constants,
   fstatSync,
@@ -12,7 +12,7 @@ import { homedir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { openSynchronousKernelFileLease } from "../core/kernel-lease.js";
-import { openWindowsStateLease } from "../service/windows-pipe.js";
+import { openWindowsStateLease } from "../runtime/windows-pipe.js";
 import {
   hasPrivateOwnership,
   writePrivateFileAtomically,

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Box, Text, render, useApp, useInput, useWindowSize } from "ink";
-import type { InitPromptOptions } from "../commands/init.js";
+import type { InitPromptOptions } from "./options.js";
 import type { ProjectInstallTarget } from "../init/install-project.js";
 import {
   BrandedCommandFrame,

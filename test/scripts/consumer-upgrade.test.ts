@@ -76,6 +76,7 @@ it.each([
   ["0.1.0-beta.21", "0.1.0-beta.22"],
   ["0.1.0-beta.22", "0.1.0-beta.23"],
   ["0.1.0-beta.23", "0.1.0-beta.24"],
+  ["0.1.0-beta.24", "0.1.0-beta.25"],
 ])(
   "requires the immediate %s predecessor for %s evidence",
   (previous, version) => {
@@ -89,8 +90,9 @@ it.each([
       "0.1.0-beta.18",
       "0.1.0-beta.19",
       "0.1.0-beta.20",
-      ...(previous !== "0.1.0-beta.21" ? ["0.1.0-beta.21"] : []),
-      ...(previous === "0.1.0-beta.23" ? ["0.1.0-beta.22"] : []),
+      ...["0.1.0-beta.21", "0.1.0-beta.22", "0.1.0-beta.23"].filter(
+        (release) => release < previous,
+      ),
     ];
     expect(() =>
       verifyUpgradeEvidence({ ...identity, upgradedFrom }, identity),

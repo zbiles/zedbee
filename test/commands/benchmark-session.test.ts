@@ -6,7 +6,7 @@ import {
 } from "../../dist/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../dist/checks/runner/session.js";
 import { runAnalyzerJob } from "../../dist/checks/runner/run-job.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/config/settings/formatting.js";
 
 it.each([false, true])(
   "shares the phase session and closes it after callback failure: %s",

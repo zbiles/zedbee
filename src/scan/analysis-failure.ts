@@ -1,5 +1,6 @@
+import { WorkingTreeCaptureError } from "../git/working-tree-comparison.js";
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { RepositoryInspectionError } from "../inspection/types.js";
 import { ConfigError } from "../config/load-config.js";
 import {
@@ -8,7 +9,7 @@ import {
 } from "../git/base-comparison.js";
 import { GitCommandError } from "../git/errors.js";
 import { SnapshotError } from "../git/snapshot.js";
-import type { ScanMode } from "./source-mode.js";
+import type { ScanMode } from "../core/scan-mode.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 
 /** Keeps safe diagnoses together without losing the original internal cause. */
@@ -156,11 +157,42 @@ const BASE_COMPARISON_FAILURES: Readonly<
   },
 };
 
+const WORKING_TREE_CAPTURE_FAILURE: ScanFailureInput = {
+  code: "WORKING_TREE_CAPTURE_FAILED",
+  message: "Zedbee could not read the working-tree changes.",
+  remediation:
+    "Check that every changed file is readable and not being rewritten, then retry. The Git index was not changed.",
+};
+
+const WORKING_TREE_PHASE_FAILURES: Partial<
+  Record<ActiveScanPhase, ScanFailureInput>
+> = {
+  "change-discovery": {
+    code: "CHANGE_DISCOVERY_FAILED",
+    message: "Zedbee could not read the working-tree changes.",
+    remediation: "Check the Git repository state and run the scan again.",
+  },
+  "snapshot-construction": {
+    code: "SNAPSHOT_CONSTRUCTION_FAILED",
+    message: "Zedbee could not construct the working-tree snapshots.",
+    remediation:
+      "Check the Git repository and temporary-directory permissions, then retry.",
+  },
+  "target-inspection": {
+    code: "TARGET_INSPECTION_FAILED",
+    message: "Zedbee could not inspect the working-tree snapshot.",
+    remediation:
+      "Check the changed repository metadata and run the scan again.",
+  },
+};
+
 function sourcePhaseFailure(
   phase: ActiveScanPhase,
   mode: ScanMode,
 ): ScanFailureInput {
   if (mode === "index") return PHASE_FAILURES[phase];
+  if (mode === "worktree")
+    return WORKING_TREE_PHASE_FAILURES[phase] ?? PHASE_FAILURES[phase];
   if (phase === "change-discovery") {
     return {
       code: "CHANGE_DISCOVERY_FAILED",
@@ -268,7 +300,7 @@ function snapshotPhaseFailure(
   error: SnapshotError,
   mode: ScanMode,
 ): ScanFailureInput {
-  if (error.code === "UNRESOLVED_INDEX" && mode === "index") {
+  if (error.code === "UNRESOLVED_INDEX" && mode !== "base") {
     return {
       code: error.code,
       message: "Zedbee cannot scan an index with unresolved entries.",
@@ -276,7 +308,7 @@ function snapshotPhaseFailure(
     };
   }
   if (error.code === "INVALID_INDEX_PATH") {
-    return mode === "index"
+    return mode !== "base"
       ? {
           code: error.code,
           message: "Zedbee refused an invalid staged repository path.",
@@ -310,6 +342,8 @@ export function phaseFailure(
     const failure = inspectionPhaseFailure(error, phase, mode);
     if (failure !== undefined) return failure;
   }
+  if (error instanceof WorkingTreeCaptureError)
+    return WORKING_TREE_CAPTURE_FAILURE;
   if (error instanceof BaseComparisonError) {
     return BASE_COMPARISON_FAILURES[error.code];
   }

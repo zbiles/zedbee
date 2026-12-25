@@ -1,3 +1,5 @@
+import { checksWhere } from "../core/check-definitions.js";
+import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { hasWorkspaceAliases } from "./workspace-comparison.js";
 import { realpath } from "node:fs/promises";
 import { recordPerformance } from "../diagnostics/scan-performance.js";
@@ -18,21 +20,20 @@ import {
   changeSetCacheDigest,
   createEffectiveBehaviorFingerprint,
   createObservationCacheKeyBuilder,
-} from "../cache/key.js";
-import { sanitizeCacheableObservationSet } from "../cache/store.js";
-import { validateDependencyInputs } from "../cache/captured-dependencies.js";
+} from "./cache/key.js";
+import { sanitizeCacheableObservationSet } from "./cache/store.js";
+import { validateDependencyInputs } from "./cache/captured-dependencies.js";
 import { observationCacheEngineIdentity } from "./engine-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "./metadata.js";
-import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
-import type {
-  CheckObservationSet,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
-import { sameCheckTarget } from "./sanitize-target.js";
+import {
+  createDiagnosticMessageSanitizer,
+  SOURCE_BEARING_MESSAGES,
+} from "./diagnostic-messages.js";
+import type { CheckObservationSet, CheckRunContext } from "./adapter.js";
+import { type CheckTarget, sameCheckTarget } from "../core/check-target.js";
 import type { AdapterSnapshot } from "./dispatch-adapter.js";
 import type { DispatchContext } from "./dispatch-context.js";
 import type { DispatchOptions } from "./dispatcher.js";
@@ -62,13 +63,9 @@ function cacheInspection(
 }
 
 const LINT_SOURCE_PATH = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/u;
-const FILE_BEHAVIOR_CHECKS = new Set<CheckId>([
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
+const FILE_BEHAVIOR_CHECKS = checksWhere(
+  ({ typescriptParser }) => typescriptParser,
+);
 
 function isFileBehaviorPath(checkId: CheckId, path: string): boolean {
   return checkId === "lint"
@@ -258,12 +255,7 @@ export function createDispatchObservationCollector(
               cached,
               runContext.mergeComparison !== true,
             ) &&
-            [
-              "types",
-              "lint",
-              "reactCorrectness",
-              "reactAccessibility",
-            ].includes(adapter.id)
+            SOURCE_BEARING_MESSAGES.has(adapter.id)
           ) &&
           cached !== undefined &&
           cached.checkId === adapter.id &&
@@ -286,7 +278,26 @@ export function createDispatchObservationCollector(
             sanitizeCacheableObservationSet(cached),
           );
           retainDiagnosticDetails(safe);
-          return safe;
+          if (
+            safe.scopeReason === "inputs" &&
+            runContext.baseComparison !== true
+          ) {
+            const evidence = await stagedBroadEvidence(runContext, adapter.id);
+            return {
+              ...safe,
+              coverageEvidence: evidence ?? {
+                kind: "cached",
+                paths: [],
+                total: 0,
+              },
+            };
+          }
+          return runContext.baseComparison === true
+            ? {
+                ...safe,
+                coverageEvidence: { kind: "cached", paths: [], total: 0 },
+              }
+            : safe;
         }
       } catch {
         cacheKey = undefined;
@@ -314,7 +325,8 @@ export function createDispatchObservationCollector(
           adapter.id === "deadCode" ? "knip" : false,
         ))
     ) {
-      await options.cache.set(cacheKey, collected).catch(() => undefined);
+      const { coverageEvidence: _coverageEvidence, ...cacheable } = collected;
+      await options.cache.set(cacheKey, cacheable).catch(() => undefined);
     }
     return collected;
   };

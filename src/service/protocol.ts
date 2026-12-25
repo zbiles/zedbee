@@ -1,3 +1,4 @@
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
 
@@ -11,12 +12,6 @@ export function isServiceConcurrency(
   value: unknown,
 ): value is ServiceConcurrency {
   return value === 1 || value === 2 || value === 4;
-}
-export class ServiceUnavailableError extends Error {
-  readonly code = "ANALYZER_SERVICE_UNAVAILABLE";
-  constructor() {
-    super("The private analyzer service is unavailable.");
-  }
 }
 export class ByteBudget {
   used = 0;

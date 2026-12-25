@@ -1,0 +1,125 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
+import { describe, expect, it } from "vitest";
+
+/**
+ * Folders under `src`, lowest first. A folder may import itself and any folder
+ * before it, never one after it. Type-only imports count: a type that two
+ * layers share belongs in the lower one.
+ */
+const LAYERS = [
+  "core",
+  "runtime",
+  "types",
+  "diagnostics",
+  "git",
+  "inspection",
+  "attribution",
+  "config",
+  "hooks",
+  "checks",
+  "policy",
+  "service",
+  "scan",
+  "fixes",
+  "init",
+  "telemetry",
+  "reporting",
+  "renderers",
+  "updates",
+  "doctor",
+  "ui",
+  "commands",
+] as const;
+
+/** Files directly in `src` are entry points. They may import every layer. */
+const ENTRY_POINTS = "entry points";
+const RANKS = new Map<string, number>(
+  [...LAYERS, ENTRY_POINTS].map((layer, rank) => [layer, rank]),
+);
+const SOURCE_ROOT = fileURLToPath(new URL("../src", import.meta.url));
+const SOURCE_FILES = readdirSync(SOURCE_ROOT, { recursive: true })
+  .map((entry) => join(SOURCE_ROOT, String(entry)))
+  .filter((path) => /\.(?:[cm]?ts|tsx|[cm]?js)$/u.test(path));
+
+/** Every module specifier in a file: static, re-exported, type and dynamic. */
+function importedSpecifiers(path: string, text: string): string[] {
+  const specifiers: string[] = [];
+  const visit = (node: ts.Node): void => {
+    let specifier: ts.Node | undefined;
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node))
+      specifier = node.moduleSpecifier;
+    else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument))
+      specifier = node.argument.literal;
+    else if (
+      ts.isCallExpression(node) &&
+      node.expression.kind === ts.SyntaxKind.ImportKeyword
+    )
+      specifier = node.arguments[0];
+    if (specifier !== undefined && ts.isStringLiteralLike(specifier))
+      specifiers.push(specifier.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true));
+  return specifiers;
+}
+
+function layerOf(path: string): string {
+  const [first, ...rest] = relative(SOURCE_ROOT, path).split(sep);
+  return rest.length === 0 ? ENTRY_POINTS : first!;
+}
+
+/** Describes each import that reaches a later layer, or an unlisted one. */
+function wrongWayImports(path: string, text: string): string[] {
+  const from = layerOf(path);
+  const fromRank = RANKS.get(from) ?? -1;
+  return importedSpecifiers(path, text)
+    .filter((specifier) => specifier.startsWith("."))
+    .map((specifier) => resolve(dirname(path), specifier))
+    .filter((target) => !relative(SOURCE_ROOT, target).startsWith(".."))
+    .filter((target) => (RANKS.get(layerOf(target)) ?? Infinity) > fromRank)
+    .map(
+      (target) =>
+        `${relative(SOURCE_ROOT, path)} (${from}) imports ${relative(SOURCE_ROOT, target)} (${layerOf(target)})`,
+    );
+}
+
+describe("source folder layers", () => {
+  it("lists every folder exactly once", () => {
+    const folders = new Set(SOURCE_FILES.map(layerOf));
+    folders.delete(ENTRY_POINTS);
+    expect([...LAYERS].sort()).toEqual([...folders].sort());
+  });
+
+  it("imports only from the same or an earlier folder", () => {
+    expect(
+      SOURCE_FILES.flatMap((path) =>
+        wrongWayImports(path, readFileSync(path, "utf8")),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["static", 'import { a } from "../checks/a.js";'],
+    ["type-only", 'import type { A } from "../checks/a.js";'],
+    ["re-export", 'export * from "../checks/a.js";'],
+    ["inline type", 'type A = import("../checks/a.js").A;'],
+    ["dynamic", 'await import("../checks/a.js");'],
+    ["entry point", 'import { a } from "../cli.js";'],
+  ])("catches a wrong-way %s import", (_kind, text) => {
+    expect(
+      wrongWayImports(join(SOURCE_ROOT, "core", "a.ts"), text),
+    ).toHaveLength(1);
+  });
+
+  it("allows an import from an earlier folder", () => {
+    expect(
+      wrongWayImports(
+        join(SOURCE_ROOT, "checks", "a.ts"),
+        'import { a } from "../core/a.js";',
+      ),
+    ).toEqual([]);
+  });
+});

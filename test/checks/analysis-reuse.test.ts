@@ -6,22 +6,22 @@ import {
   analysisStore,
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../src/checks/analysis-reuse.js";
+} from "../../src/core/analysis-reuse.js";
 import { managedConfig } from "../../src/checks/eslint/managed-config.js";
-import { collectComplexityObservations } from "../../src/checks/complexity/adapter.js";
+import {
+  collectComplexityObservations,
+  cyclomaticComplexityAdapter,
+  readabilityComplexityAdapter,
+} from "../../src/checks/complexity/adapter.js";
 import { createSnapshotProgram } from "../../src/checks/typescript/compiler-host.js";
 import * as compilerHost from "../../src/checks/typescript/compiler-host.js";
 import { createManagedEslint } from "../../src/checks/eslint/load-engine.js";
 import { createInspectionFixture } from "../inspection/fixture.js";
 import { reuseTypescriptParser } from "../../src/checks/eslint/parse-store.js";
-import { validateDependencyInputs } from "../../src/cache/captured-dependencies.js";
+import { validateDependencyInputs } from "../../src/checks/cache/captured-dependencies.js";
 import { captureAnalysisDependencies } from "../../src/checks/typescript/reuse-inputs.js";
 import { join } from "node:path";
 import { readFile, realpath, stat, utimes } from "node:fs/promises";
-import {
-  cyclomaticComplexityAdapter,
-  readabilityComplexityAdapter,
-} from "../../src/checks/complexity/adapter.js";
 import { lintAdapter } from "../../src/checks/eslint/lint-adapter.js";
 import { reactCorrectnessAdapter } from "../../src/checks/react/correctness-adapter.js";
 import { reactAccessibilityAdapter } from "../../src/checks/react/accessibility-adapter.js";
@@ -189,9 +189,7 @@ describe("owned analysis reuse", () => {
         mode: "complexity",
         managedIgnores: [],
       });
-    const expectedCanonical = await canonical().lintFiles([
-      "src/branch.ts",
-    ]);
+    const expectedCanonical = await canonical().lintFiles(["src/branch.ts"]);
     const owner = createAnalysisReuseSession();
     try {
       await withAnalysisReuseSession(owner, async () => {
@@ -268,9 +266,9 @@ describe("owned analysis reuse", () => {
     const parses = countSyntaxParses();
     try {
       await withAnalysisReuseSession(owner, async () => {
-        expect(
-          lint("export const value: number = 1;", "src/file.ts"),
-        ).toEqual([]);
+        expect(lint("export const value: number = 1;", "src/file.ts")).toEqual(
+          [],
+        );
         expect(
           lint("const unused: number = 1;", "src/file.ts").map(
             ({ ruleId }) => ruleId,
@@ -297,13 +295,9 @@ describe("owned analysis reuse", () => {
     const parses = countSyntaxParses();
     const source = "/** @deprecated old */\nexport const value = 1;";
     const hidden = (mode: "all" | "none") =>
-      Object.defineProperty(
-        { filePath: "src/file.ts" },
-        "jsDocParsingMode",
-        {
-          value: mode,
-        },
-      );
+      Object.defineProperty({ filePath: "src/file.ts" }, "jsDocParsingMode", {
+        value: mode,
+      });
     try {
       await withAnalysisReuseSession(owner, async () => {
         for (const mode of ["none", "all"] as const) {
@@ -342,19 +336,15 @@ describe("owned analysis reuse", () => {
         const firstRoot = first.services.esTreeNodeToTSNodeMap.get(
           first.ast,
         ) as ts.SourceFile;
-        const declaration = (
-          firstRoot.statements[0] as ts.VariableStatement
-        ).declarationList.declarations[0]!;
+        const declaration = (firstRoot.statements[0] as ts.VariableStatement)
+          .declarationList.declarations[0]!;
         Object.defineProperty(declaration.name, "escapedText", {
           value: "polluted",
         });
         firstRoot.text = "polluted";
         first.ast.body.splice(0, 1);
         first.scopeManager.scopes[1]!.variables[0]!.eslintUsed = true;
-        const second = reuseTypescriptParser.parseForESLint(
-          source,
-          options,
-        );
+        const second = reuseTypescriptParser.parseForESLint(source, options);
         const root = second.services.esTreeNodeToTSNodeMap.get(
           second.ast,
         ) as ts.SourceFile;
@@ -398,10 +388,7 @@ describe("owned analysis reuse", () => {
         private: true,
         dependencies: { react: "19.0.0", "react-dom": "19.0.0" },
       });
-    await baseline.write(
-      "src/app.tsx",
-      "export const App = () => <main />;\n",
-    );
+    await baseline.write("src/app.tsx", "export const App = () => <main />;\n");
     await target.write(
       "src/app.tsx",
       "import { useState } from 'react';\nexport function App({ready}: {ready: boolean}) {\n if (ready) useState(0);\n const unused = 1;\n return <img />;\n}\n",
@@ -464,15 +451,15 @@ describe("owned analysis reuse", () => {
     >[] = [];
     for (const adapter of adapters) standalone.push(await collect(adapter));
     expect(parses()).toBe(10);
-    expect(
-      standalone[0]!.targetObservations.map(({ rule }) => rule),
-    ).toContain("@typescript-eslint/no-unused-vars");
-    expect(
-      standalone[1]!.targetObservations.map(({ rule }) => rule),
-    ).toContain("react-hooks/rules-of-hooks");
-    expect(
-      standalone[2]!.targetObservations.map(({ rule }) => rule),
-    ).toContain("jsx-a11y/alt-text");
+    expect(standalone[0]!.targetObservations.map(({ rule }) => rule)).toContain(
+      "@typescript-eslint/no-unused-vars",
+    );
+    expect(standalone[1]!.targetObservations.map(({ rule }) => rule)).toContain(
+      "react-hooks/rules-of-hooks",
+    );
+    expect(standalone[2]!.targetObservations.map(({ rule }) => rule)).toContain(
+      "jsx-a11y/alt-text",
+    );
     expect(standalone[3]!.targetObservations[0]?.metric).toEqual({
       name: "cyclomatic-complexity",
       value: 2,
@@ -488,13 +475,10 @@ describe("owned analysis reuse", () => {
     try {
       await withAnalysisReuseSession(owner, async () => {
         for (let index = 0; index < adapters.length; index += 1)
-          expect(await collect(adapters[index]!)).toEqual(
-            standalone[index],
-          );
+          expect(await collect(adapters[index]!)).toEqual(standalone[index]);
         expect(parses()).toBe(12);
         expect(reads()).toBe(11);
-        for (const adapter of [...adapters].reverse())
-          await collect(adapter);
+        for (const adapter of [...adapters].reverse()) await collect(adapter);
         expect(parses()).toBe(12);
         expect(reads()).toBe(22);
         const cancelled = new AbortController();
@@ -507,9 +491,7 @@ describe("owned analysis reuse", () => {
           "utf8",
         );
         await target.write("src/app.tsx", "export function App(");
-        await expect(
-          collect(cyclomaticComplexityAdapter),
-        ).rejects.toThrow();
+        await expect(collect(cyclomaticComplexityAdapter)).rejects.toThrow();
         await target.write("src/app.tsx", originalSource);
         expect(await collect(lintAdapter)).toEqual(standalone[0]);
       });
@@ -682,9 +664,9 @@ describe("owned analysis reuse", () => {
           dependencies: cb,
         }).program;
         expect(pa).not.toBe(pb);
-        expect(pa.getSemanticDiagnostics().map(({ code }) => code)).toEqual(
-          [2322],
-        );
+        expect(pa.getSemanticDiagnostics().map(({ code }) => code)).toEqual([
+          2322,
+        ]);
         expect(pb.getSemanticDiagnostics()).toEqual([]);
         expect(validateDependencyInputs(ca.manifest(), a)).toBe(true);
         expect(validateDependencyInputs(cb.manifest(), b)).toBe(true);
@@ -704,9 +686,7 @@ describe("owned analysis reuse", () => {
         }).program;
         expect(next).not.toBe(pa);
         expect(next.getSemanticDiagnostics()).toEqual([]);
-        expect(validateDependencyInputs(nextCapture.manifest(), b)).toBe(
-          true,
-        );
+        expect(validateDependencyInputs(nextCapture.manifest(), b)).toBe(true);
       });
     } finally {
       await owner.close();
@@ -743,9 +723,9 @@ describe("owned analysis reuse", () => {
         }).program;
         expect(second).not.toBe(first);
         expect(second.getSemanticDiagnostics()).toEqual([]);
-        expect(
-          validateDependencyInputs(dependencies.manifest(), input),
-        ).toBe(true);
+        expect(validateDependencyInputs(dependencies.manifest(), input)).toBe(
+          true,
+        );
       });
     } finally {
       await owner.close();
@@ -784,8 +764,7 @@ describe("owned analysis reuse", () => {
         ).toEqual([2322]);
         expect(captureAnalysisDependencies(input)).toBe(capture);
         expect(
-          createSnapshotProgram({ ...input, dependencies: capture })
-            .program,
+          createSnapshotProgram({ ...input, dependencies: capture }).program,
         ).toBe(first.program);
         expect(capture.manifest()?.probes).toContainEqual(
           expect.objectContaining({
@@ -793,9 +772,7 @@ describe("owned analysis reuse", () => {
             path: "packages:x/index.d.ts",
           }),
         );
-        expect(validateDependencyInputs(capture.manifest(), input)).toBe(
-          true,
-        );
+        expect(validateDependencyInputs(capture.manifest(), input)).toBe(true);
         const before = await stat(path);
         await fixture.write(
           "node_modules/x/index.d.ts",
@@ -810,12 +787,10 @@ describe("owned analysis reuse", () => {
             dependencies: changedCapture,
           }).program.getSemanticDiagnostics(),
         ).toEqual([]);
-        expect(
-          validateDependencyInputs(changedCapture.manifest(), input),
-        ).toBe(true);
-        expect(validateDependencyInputs(capture.manifest(), input)).toBe(
-          false,
+        expect(validateDependencyInputs(changedCapture.manifest(), input)).toBe(
+          true,
         );
+        expect(validateDependencyInputs(capture.manifest(), input)).toBe(false);
       });
     } finally {
       await owner.close();

@@ -14,7 +14,7 @@ import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { RepositoryInspectionError } from "../inspection/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
 import { InitRollbackError } from "./write-config.js";
-import { sanitizeSourceLine } from "../reporting/source-line.js";
+import { sanitizeSourceLine } from "../core/source-line.js";
 import { CONFIG_FILENAME } from "../config/selection-path.js";
 import type { InitProposal } from "./types.js";
 
@@ -266,8 +266,14 @@ export function renderInteractiveResult(
     ...(configUpdate === undefined ? [] : [configUpdate]),
     "Stage .zedbeerc.jsonc and the other setup files before checking or committing; commit checks use staged configuration.",
   ];
+  if (proposal.hook === "husky") {
+    lines.push(`Hook activation: ${proposal.hookActivation.message}`);
+  }
   if (proposal.hookActivation.remediation !== undefined) {
     lines.push(`Next step: ${proposal.hookActivation.remediation}`);
+  }
+  if (proposal.hookActivation.staging !== undefined) {
+    lines.push(`Files to stage: ${proposal.hookActivation.staging}`);
   }
   return `${lines.join("\n")}\n`;
 }

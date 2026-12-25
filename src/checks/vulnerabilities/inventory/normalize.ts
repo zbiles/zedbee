@@ -1,4 +1,4 @@
-import { normalizeRepositoryRelativePath } from "../../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
 import { compareCodeUnits } from "../../../core/compare.js";
 import { inventoryError } from "./errors.js";
 import {

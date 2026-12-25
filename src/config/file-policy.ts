@@ -1,7 +1,7 @@
 import { baselineRenameMap } from "../git/baseline-renames.js";
 import ignore from "ignore";
 import picomatch from "picomatch";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type {
   CheckId,

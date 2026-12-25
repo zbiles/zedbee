@@ -1,13 +1,15 @@
 import {
   managedHooksRevision,
   managedHooksProvenanceSha256,
-} from "./react/managed-hooks-identity.js";
+} from "../runtime/managed-hooks-identity.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { managedKnipEntry } from "./dead-code/managed-knip.js";
-import type { CacheableObservationCheckId } from "./metadata.js";
-import { isCacheableObservationCheck } from "./metadata.js";
+import {
+  type CacheableObservationCheckId,
+  isCacheableObservationCheck,
+} from "./metadata.js";
 
 export type InstalledPackageVersionReader = (
   packageName: string,

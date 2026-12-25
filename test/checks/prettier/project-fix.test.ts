@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot.js";
 import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
 import {
   resolveProjectPrettierInstallation,
   snapshotIdentity,

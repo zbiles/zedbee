@@ -5,7 +5,7 @@ import {
   type WorkingPreviewDependencies,
 } from "./working-preview.js";
 import { publicPlan, planChecks } from "./public-plan.js";
-import { addFormattingForExactCandidates } from "./prettier-provider.js";
+import { addFormattingForExactCandidates } from "../checks/prettier/fix-provider.js";
 export { renderFixPlanJson } from "./public-plan.js";
 import { freezeResult } from "../core/freeze-result.js";
 import { readonlyMap } from "../core/immutable-map.js";
@@ -14,14 +14,13 @@ import type { CheckAdapter, CheckExecutionResult } from "../checks/adapter.js";
 import { dispatchChecks } from "../checks/dispatcher.js";
 import { loadConfigFromIndex } from "../config/load-config.js";
 import type { ResolvedConfig } from "../config/schema.js";
-import type { ChangeSet } from "../git/change-set.js";
-import { readStagedChangeSet } from "../git/change-set.js";
+import { type ChangeSet, readStagedChangeSet } from "../git/change-set.js";
 import { GitClient } from "../git/client.js";
 import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot.js";
 import { inspectRepository } from "../inspection/inspect-repository.js";
 import type { RepositoryInspection } from "../inspection/types.js";
 import { evaluatePolicy, type PolicyDecision } from "../policy/evaluate.js";
-import { parseTemporaryReportMaxAge } from "../reporting/report-age.js";
+import { parseTemporaryReportMaxAge } from "../config/report-age.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../checks/descriptors.js";
 import {
   withAnalysisSession,
@@ -32,12 +31,12 @@ import {
   AnalysisSessionCleanupError,
   phaseFailure,
 } from "../scan/analysis-failure.js";
+import { type PreparedFixPlan } from "./types.js";
 import {
   FIXABLE_CHECK_IDS,
   type CheckFixCandidate,
   type FixableCheckId,
-  type PreparedFixPlan,
-} from "./types.js";
+} from "../checks/fix-candidate.js";
 
 export interface BuildFixPlanDependencies extends WorkingPreviewDependencies {
   captureIndexComparison?: AnalysisSessionDependencies["captureIndexComparison"];

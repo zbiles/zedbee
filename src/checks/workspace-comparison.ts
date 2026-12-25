@@ -1,3 +1,4 @@
+import { checkDefinition } from "../core/check-definitions.js";
 import { posix } from "node:path";
 import { changeSetFromMap, type ChangedFile } from "../git/change-set.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
@@ -69,18 +70,7 @@ export function physicalWorkspacePath(
 }
 
 function isWorkspaceCheck(checkId: string): boolean {
-  return [
-    "lint",
-    "types",
-    "cyclomaticComplexity",
-    "readabilityComplexity",
-    "structuralSecurity",
-    "duplication",
-    "dependencyArchitecture",
-    "deadCode",
-    "reactCorrectness",
-    "reactAccessibility",
-  ].includes(checkId);
+  return checkDefinition(checkId)?.target === "workspace";
 }
 
 /** Project tracked comparison endpoints into the declared workspace spelling

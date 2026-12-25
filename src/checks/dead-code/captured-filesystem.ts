@@ -5,8 +5,8 @@ import { createRequire } from "node:module";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
-} from "../../cache/captured-dependencies.js";
-import { DEPENDENCY_LIMITS } from "../../cache/dependency-inputs.js";
+} from "../cache/captured-dependencies.js";
+import { DEPENDENCY_LIMITS } from "../cache/dependency-inputs.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
 
 export const VIRTUAL_ROOT = "/snapshot";

@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { Worker } from "node:worker_threads";
 import { identityWorkerEntry } from "./identity-parallel.js";
-import { HEX, ServiceUnavailableError } from "./protocol.js";
+import { HEX } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 export const digest = (value: string) =>
   createHash("sha256").update(value).digest("hex");

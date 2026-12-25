@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

@@ -2,7 +2,8 @@ import {
   exactFields,
   AnalyzerCapacityError,
 } from "../checks/runner/envelope.js";
-import { ByteBudget, decodeJson, ServiceUnavailableError } from "./protocol.js";
+import { ByteBudget, decodeJson } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 
 // Frame sizes stay unchanged. Larger replies have a separate, bounded lifetime.
 export const MAX_RESULT_BYTES = 128 * 1024 * 1024;

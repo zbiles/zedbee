@@ -1,28 +1,24 @@
+import { type CheckTarget } from "../core/check-target.js";
 import type { CheckResult, Finding, Observation } from "../core/types.js";
 import type { ResolvedCheckPolicy, ResolvedConfig } from "../config/schema.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type { SnapshotPair } from "../git/snapshot.js";
 import type { RepositoryInspection } from "../inspection/types.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
-import type { CheckFixCandidate } from "../fixes/types.js";
-import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
+import type { CheckFixCandidate } from "./fix-candidate.js";
+import type { DependencyInputManifest } from "./cache/dependency-inputs.js";
 
 export type ExecutionClass = "lightweight" | "project-analysis" | "network";
-
-export interface CheckTarget {
-  readonly id: string;
-  readonly kind: "repository" | "workspace";
-  readonly relativeRoot: string;
-}
 
 /**
  * Snapshot-paired analyzer output. Task 7 wires normalized observations through
  * this contract; legacy finding adapters continue returning CheckResult meanwhile.
  */
 export interface CheckObservationSet<TObservation = Observation> {
-  readonly comparisonContext?: import("./comparison-context.js").ComparisonContext;
+  readonly coverageEvidence?: import("../core/coverage-evidence.js").CoverageEvidence;
+  readonly comparisonContext?: import("../core/comparison-context.js").ComparisonContext;
   readonly diagnosticDetails?: readonly import("./diagnostic-details.js").DiagnosticDetail[];
-  readonly scopeReason?: import("./scope-reason.js").ScopeReason;
+  readonly scopeReason?: import("../core/scope-reason.js").ScopeReason;
   readonly eslintAnalysis?: import("../core/types.js").EslintAnalysis;
   readonly checkId: string;
   readonly target: CheckTarget;
@@ -70,6 +66,7 @@ export type CheckApplicability = Readonly<{
   independentTargets?: readonly CheckTarget[];
   unchangedLintTargets?: readonly CheckTarget[];
   uncoveredPaths?: readonly string[];
+  unownedPaths?: readonly string[];
 }> &
   (
     | { applies: false; reason: string }

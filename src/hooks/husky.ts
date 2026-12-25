@@ -1,5 +1,5 @@
 import type { ScanHookName } from "./command.js";
-import type { ManagedHookUpdateReason } from "../reporting/hook-update-notice.js";
+import type { ManagedHookUpdateReason } from "./notice-messages.js";
 
 import {
   guardedHookInvocation,

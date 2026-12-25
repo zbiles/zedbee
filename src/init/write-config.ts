@@ -24,7 +24,7 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { isContainedPath } from "../inspection/paths.js";
+import { isContainedPath } from "../core/repository-path.js";
 import { GitClient } from "../git/client.js";
 import { customGitHookPath } from "../hooks/detect.js";
 import { hooksPathValue, TRACKED_HOOK_NAMES } from "../hooks/install.js";
@@ -40,11 +40,10 @@ import {
   readBoundedBytes,
 } from "../inspection/read-json.js";
 import { verifyExecutableImportProvenance } from "./import-provenance.js";
-import { initContentHash } from "./recommend.js";
+import { initContentHash, type InitFileChange } from "../core/file-change.js";
 import type {
   ApplyInitDependencies,
   ApplyResult,
-  InitFileChange,
   InitProposal,
 } from "./types.js";
 import { CONFIG_FILENAME } from "../config/selection-path.js";

@@ -7,7 +7,7 @@ import { z } from "zod";
 import {
   managedRuleInventory,
   type RuleCheckId,
-} from "../checks/eslint/rule-settings.js";
+} from "./settings/eslint-rules.js";
 import { configFileSchema } from "./schema.js";
 
 export type ConfigJsonSchema = Record<string, unknown>;

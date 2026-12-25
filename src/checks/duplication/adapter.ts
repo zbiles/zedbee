@@ -10,17 +10,21 @@ import type { NormalizedDuplicationReport } from "./types.js";
 import { loadDuplicationSources } from "./source-tokens.js";
 import { forEachConcurrently } from "./concurrency.js";
 import { compareCloneOccurrences } from "./clone-comparison.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
-import { digestContainedLineRange } from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import {
+  canonicalizeSnapshotRoot,
+  digestContainedLineRange,
+} from "../../inspection/read-json.js";
+import {
+  captureSnapshotRegistry,
+  type SnapshotRegistry,
+} from "../../inspection/snapshot-registry.js";
 import type { RepositoryInspection } from "../../inspection/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
-  CheckTarget,
   ObservationCheckAdapter,
 } from "../adapter.js";
+import type { CheckTarget } from "../../core/check-target.js";
 import {
   createManagedOutputDirectory,
   writeManagedJsonConfig,
@@ -30,7 +34,7 @@ import {
   missingCloneFragmentLocations,
   parseJscpdReport,
 } from "./normalize-clone.js";
-import { jscpdOptions } from "./settings.js";
+import { jscpdOptions } from "../../config/settings/duplication.js";
 import type { ResolvedDuplicationPolicy } from "../../config/schema.js";
 
 const FALLBACK_DIGEST_CONCURRENCY = 4;
@@ -276,16 +280,8 @@ export const duplicationAdapter: ObservationCheckAdapter = {
         captureSnapshotRegistry(target.root, targetFiles),
       ]);
       const [baselineSources, targetSources] = await Promise.all([
-        loadDuplicationSources(
-          baselineRegistry,
-          baselineFiles,
-          context.signal,
-        ),
-        loadDuplicationSources(
-          targetRegistry,
-          targetFiles,
-          context.signal,
-        ),
+        loadDuplicationSources(baselineRegistry, baselineFiles, context.signal),
+        loadDuplicationSources(targetRegistry, targetFiles, context.signal),
       ]);
       const { baselineObservations, targetObservations } =
         compareCloneOccurrences(

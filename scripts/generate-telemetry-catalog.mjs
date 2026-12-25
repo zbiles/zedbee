@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import * as ts from "typescript";
 import { creator } from "@secretlint/secretlint-rule-preset-recommend";
-import { managedRuleInventory } from "../dist/checks/eslint/rule-settings.js";
+import { managedRuleInventory } from "../dist/config/settings/eslint-rules.js";
 import { structuralRules } from "../dist/checks/structural-security/rules.js";
 import { DEPENDENCY_RULE_NAMES } from "../dist/checks/dependency-architecture/rules.js";
 

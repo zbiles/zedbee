@@ -2,8 +2,7 @@ import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GitClient } from "../git/client.js";
-import { initFileChange } from "../init/recommend.js";
-import type { InitFileChange, InitProposal } from "../init/types.js";
+import { initFileChange, type InitFileChange } from "../core/file-change.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "./husky.js";
 import {
   guardedHookInvocation,
@@ -69,7 +68,13 @@ const HUSKY_LICENSE = ".husky/_/LICENSE.zedbee-husky";
 const HUSKY_DISPATCHER_PATHS = TRACKED_HOOK_NAMES.map(
   (name) => `.husky/_/${name}`,
 );
-export const TRACKED_HUSKY_STAGING = `For fresh worktrees, commit the hook bodies, .husky/.gitattributes, and the Husky runtime files. Stage the dispatchers with git add --chmod=+x -f -- ${HUSKY_DISPATCHER_PATHS.join(" ")}. Stage the helper and license with git add -f -- .husky/_/h ${HUSKY_LICENSE}.`;
+export const TRACKED_HUSKY_STAGING_COMMANDS = [
+  `git add --chmod=+x -f -- ${HUSKY_DISPATCHER_PATHS.join(" ")}`,
+  `git add -f -- .husky/_/h ${HUSKY_LICENSE}`,
+] as const;
+export const TRACKED_HUSKY_STAGING_INTRO =
+  "Stage the hook scripts and .husky/.gitattributes, then run:";
+export const TRACKED_HUSKY_STAGING = `${TRACKED_HUSKY_STAGING_INTRO}\n${TRACKED_HUSKY_STAGING_COMMANDS.join("\n")}`;
 
 async function trackedRuntimeEntries(
   root: string,
@@ -300,66 +305,6 @@ export async function validateLocalHookMigration(
       throw new Error(
         "Tracked setup cannot preserve custom local hook execution. Keep the local integration or migrate those hooks manually first.",
       );
-  }
-}
-
-/** A refusal whose fixed message is safe to show the user. */
-export class TrackedHookActivationError extends Error {}
-
-/** Installs only trusted bundled dispatcher data; never runs project scripts. */
-export async function installTrackedHooks(root = process.cwd()): Promise<void> {
-  if (process.env.CI || process.env.HUSKY === "0") return;
-  try {
-    await lstat(join(root, ".git"));
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-    throw error;
-  }
-  const before = await hooksPathValue(root);
-  if (before !== null && before !== ".husky/_")
-    throw new TrackedHookActivationError(
-      "Zedbee will not replace another configured hook integration.",
-    );
-  if (before === null) await validateLocalHookMigration(root);
-  const runtime = await trackedRuntimeChanges(root);
-  if (runtime === undefined)
-    throw new TrackedHookActivationError(
-      "Zedbee will not replace a customized Husky dispatcher. Use the existing hook installation command.",
-    );
-  const proposal: InitProposal = {
-    repositoryRoot: root,
-    profile: "recommended",
-    hook: "husky",
-    hookActivation: {
-      status: "active",
-      message: "The tracked hook dispatcher is installed.",
-    },
-    hooksPathChange: { before, after: ".husky/_" },
-    detectedEnvironments: [],
-    recommendedChecks: [],
-    vulnerabilityScanningAvailable: false,
-    osvUnavailable: "block",
-    networkChecks: [],
-    limitations: [],
-    files: runtime,
-  };
-  const { applyInitProposal } = await import("../init/write-config.js");
-  await applyInitProposal(proposal);
-}
-
-/** Runs tracked hook activation and reports a refusal without leaking other errors. */
-export async function activateTrackedHooks(
-  root: string,
-  writeStderr: (value: string) => void,
-): Promise<0 | 2> {
-  try {
-    await installTrackedHooks(root);
-    return 0;
-  } catch (error) {
-    const reason =
-      error instanceof TrackedHookActivationError ? ` ${error.message}` : "";
-    writeStderr(`Zedbee could not activate tracked hooks safely.${reason}\n`);
-    return 2;
   }
 }
 

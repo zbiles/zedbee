@@ -101,7 +101,7 @@ describe("private service state ownership", () => {
       });
     let restoreNative: () => void;
     if (process.platform === "win32") {
-      const native = await import("../../src/service/windows-pipe.js");
+      const native = await import("../../src/runtime/windows-pipe.js");
       const originalLease = native.openWindowsStateLease;
       const spy = vi
         .spyOn(native, "openWindowsStateLease")

@@ -1,17 +1,17 @@
-import type {
-  ImportableNativeConfig,
-  ProjectFormatSupport,
-  ProjectFormatResult,
-  ProjectPrettierFailure,
-  ProjectPrettierReply,
-  ProjectPrettierRequest,
+import {
+  type ImportableNativeConfig,
+  type ProjectFormatSupport,
+  type ProjectFormatResult,
+  type ProjectPrettierFailure,
+  type ProjectPrettierReply,
+  type ProjectPrettierRequest,
+  PROJECT_PRETTIER_ERROR_CODES,
 } from "./project-types.js";
-import { PROJECT_PRETTIER_ERROR_CODES } from "./project-types.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "./settings.js";
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+} from "../../config/settings/formatting.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import { isRecord } from "../../core/is-record.js";
 
 const KNOWN_FAILURE_CODES: ReadonlySet<string> = new Set(

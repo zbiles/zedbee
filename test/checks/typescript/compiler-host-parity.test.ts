@@ -350,7 +350,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
 
 it("reuses repeated package resolutions within a program", async () => {
   const { CapturedDependencies } =
-    await import("../../../src/cache/captured-dependencies.js");
+    await import("../../../src/checks/cache/captured-dependencies.js");
   const { vi } = await import("vitest");
   const fixture = await createInspectionFixture();
   await fixture.write(

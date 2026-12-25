@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { compareFindings } from "../../src/core/summarize.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../src/checks/eslint/project/supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../src/core/supported-eslint-version.js";
 import { omitSourceExcerpts } from "../../src/scan/source-excerpts.js";
 import type { Finding, CheckResult } from "../../src/core/types.js";
 import {
@@ -12,8 +12,8 @@ import type {
   TemporaryReportResult,
   TemporaryReportStore,
 } from "../../src/reporting/temporary-reports.js";
-import { renderJson } from "../../src/renderers/json.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/reporting/agent-guidance.js";
+import { renderJson } from "../../src/reporting/json.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
 
@@ -642,7 +642,7 @@ it.each([false, true])(
           configFiles: [],
         },
       ],
-    } satisfies Required<CheckResult>;
+    } satisfies Omit<Required<CheckResult>, "coverageEvidence">;
     const report = reportWithFindings(1);
     const full = {
       ...report,

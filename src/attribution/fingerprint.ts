@@ -1,3 +1,7 @@
+import {
+  UNSAFE_PATH_CHARACTER,
+  normalizeRepositoryRelativePath,
+} from "../core/repository-path.js";
 import { createHash } from "node:crypto";
 import type {
   FindingIdentity,
@@ -11,12 +15,6 @@ import type {
 } from "../core/types.js";
 import { displayLabel, displayProse } from "../core/display-text.js";
 import { requireObject } from "../core/is-record.js";
-
-const WINDOWS_DRIVE = /^[A-Za-z]:/;
-const UNSAFE_PATH_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-/** Repository paths are bounded by Unicode code points, not UTF-16 units. */
-export const MAX_REPOSITORY_PATH_CODE_POINTS = 4096;
-export const MAX_REPOSITORY_SEGMENT_CODE_POINTS = 255;
 // Internal keys may combine multiple maximum-length repository paths and a
 // lockfile's bounded dependency ancestry before they are hashed.
 const MAX_CANONICAL_IDENTITY_LENGTH = 128 * 1024;
@@ -132,54 +130,6 @@ export function managedAutomaticFixFor(
   check: string,
 ): ManagedAutomaticFix | undefined {
   return MANAGED_AUTOMATIC_FIXES[check as keyof typeof MANAGED_AUTOMATIC_FIXES];
-}
-
-function exceedsCodePoints(value: string, limit: number): boolean {
-  if (value.length <= limit) return false;
-  let count = 0;
-  for (const _character of value) {
-    count += 1;
-    if (count > limit) return true;
-  }
-  return false;
-}
-
-function invalidPath(file: unknown): never {
-  throw new TypeError("Expected a normalized repository-relative path");
-}
-
-export function normalizeRepositoryRelativePath(file: string): string {
-  if (
-    typeof file !== "string" ||
-    file.length === 0 ||
-    UNSAFE_PATH_CHARACTER.test(file) ||
-    exceedsCodePoints(file, MAX_REPOSITORY_PATH_CODE_POINTS)
-  ) {
-    return invalidPath(file);
-  }
-  const portable = file.replaceAll("\\", "/");
-  if (
-    portable.startsWith("/") ||
-    portable.startsWith("//") ||
-    WINDOWS_DRIVE.test(portable)
-  ) {
-    return invalidPath(file);
-  }
-
-  const normalized: string[] = [];
-  for (const segment of portable.split("/")) {
-    if (segment === "" || segment === ".") continue;
-    if (
-      segment === ".." ||
-      UNSAFE_PATH_CHARACTER.test(segment) ||
-      exceedsCodePoints(segment, MAX_REPOSITORY_SEGMENT_CODE_POINTS)
-    ) {
-      return invalidPath(file);
-    }
-    normalized.push(segment);
-  }
-  if (normalized.length === 0) return invalidPath(file);
-  return normalized.join("/");
 }
 
 function canonicalText(value: unknown, field: string): string {

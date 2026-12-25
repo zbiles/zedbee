@@ -5,10 +5,8 @@ import {
 import { describe, expect, it } from "vitest";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import {
   collectComplexityObservations,
   complexityAdapters,
@@ -323,6 +321,13 @@ describe("collectComplexityObservations", () => {
         );
       }
       const collected = await adapter.collect(context);
+      const base = await adapter.collect({ ...context, baseComparison: true });
+      expect(base.coverageEvidence).toEqual({
+        kind: "selected",
+        paths: ["src/changed.ts"],
+        total: 1,
+      });
+      expect(collected.coverageEvidence).toBeUndefined();
       expect(collected.targetObservations).toHaveLength(1);
       expect(collected.baselineObservations).toHaveLength(1);
       expect(collected.targetObservations[0]?.entity?.file).toBe(

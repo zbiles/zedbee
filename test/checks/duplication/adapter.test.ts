@@ -1,10 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import {
   createFallbackTokenHashes,
   duplicationAdapter,

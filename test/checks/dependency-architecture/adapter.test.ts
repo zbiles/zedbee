@@ -2,10 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
-import type {
-  CheckRunContext,
-  CheckTarget,
-} from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckTarget } from "../../../src/core/check-target.js";
 import { dependencyArchitectureAdapter } from "../../../src/checks/dependency-architecture/adapter.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../src/checks/dependency-architecture/rules.js";
 import { observationCheckResult } from "../../../src/checks/observation-result.js";

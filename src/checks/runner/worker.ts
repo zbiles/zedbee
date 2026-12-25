@@ -10,14 +10,15 @@ import {
   CheckIncompleteError,
   incompleteErrorDetails,
 } from "../incomplete-error.js";
-import { AnalyzerJobError, type AnalyzerDiagnostic } from "../diagnostics.js";
+import { AnalyzerJobError } from "../diagnostics.js";
+import { type AnalyzerDiagnostic } from "../../core/analyzer-diagnostic.js";
 import { sendWorkerReply } from "./send-worker-reply.js";
 import { exactFields } from "./envelope.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
   type AnalysisReuseSession,
-} from "../analysis-reuse.js";
+} from "../../core/analysis-reuse.js";
 import {
   importAnalysisSourceCapture,
   withAnalysisSourceCapture,
@@ -116,8 +117,7 @@ async function executeAndReply(message: Record<string, unknown>) {
   const identity = { version: 1, sessionId, jobId: message.jobId as string };
   controller = new AbortController();
   const request = message.request as AnalyzerRequest;
-  if (TYPESCRIPT_PARSER_CHECK_IDS.includes(request?.checkId))
-    loaded.add("syntax");
+  if (TYPESCRIPT_PARSER_CHECK_IDS.has(request?.checkId)) loaded.add("syntax");
   if (request?.checkId === "formatting") loaded.add("formatting");
   const run = () =>
     withAnalysisReuseSession(reuse!, () =>
@@ -146,7 +146,8 @@ async function execute(request: AnalyzerRequest, controller: AbortController) {
       const { format } = await import("prettier");
       const { prettierParserFor } =
         await import("../prettier/supported-path.js");
-      const { prettierOptions } = await import("../prettier/settings.js");
+      const { prettierOptions } =
+        await import("../../config/settings/formatting.js");
       phase = "execution";
       controller.signal.throwIfAborted();
       const parser = prettierParserFor(request.input.file);

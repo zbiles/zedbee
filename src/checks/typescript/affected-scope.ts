@@ -9,7 +9,7 @@ import {
   programResolvedDependencies,
 } from "./compiler-host.js";
 import type { SnapshotProjectCoverage } from "./project-coverage.js";
-import type { ScopeReason } from "../scope-reason.js";
+import type { ScopeReason } from "../../core/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
   if (!ts.isExternalModule(source)) return true;
@@ -41,8 +41,15 @@ export async function selectAffectedScope(
   if (context.mergeComparison) return { kind: "broad", reason: "merge" };
   const classification = await classifyCompilerChanges(context);
   if (
-    context.changeSet.isEmpty ||
     !classification.complete ||
+    context.changeSet.isEmpty ||
+    (classification.sourcePaths.size === 0 &&
+      !classification.requiresBroadComparison &&
+      classification.localNpmInputs.size === 0 &&
+      classification.unclassifiedPaths.size === 0)
+  )
+    return { kind: "broad", reason: "unavailable" };
+  if (
     classification.sourcePaths.size === 0 ||
     classification.requiresBroadComparison ||
     classification.localNpmInputs.size > 0 ||

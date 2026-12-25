@@ -1,0 +1,241 @@
+import { resolve } from "node:path";
+import * as ts from "typescript";
+import { isContainedPath } from "../../inspection/read-json.js";
+import {
+  URL_SCHEME,
+  WINDOWS_PATH as WINDOWS_DRIVE_PATH,
+} from "../project/import-specifier.js";
+import {
+  compilerNodeIdentity,
+  dependencyFileAllowed,
+  directoryKey,
+  isSnapshotPath,
+  type SnapshotProgramState,
+} from "./compiler-host-state.js";
+import { dependencyResolutionContainingFile } from "./dependency-resolution-path.js";
+
+/** Resolves a path the compiler gave relative to the project's lookup base. */
+export type AbsolutePath = (path: string) => string;
+
+interface ResolutionCaches {
+  readonly snapshot: ts.ModuleResolutionCache;
+  readonly installed: ts.ModuleResolutionCache;
+}
+
+/** How one program resolves modules. */
+interface ModuleResolution {
+  readonly state: SnapshotProgramState;
+  readonly absolutePath: AbsolutePath;
+  readonly moduleHost: ts.ModuleResolutionHost;
+  readonly snapshotModuleHost: ts.ModuleResolutionHost;
+  readonly cachesFor: (options: ts.CompilerOptions) => ResolutionCaches;
+}
+
+export function isBareSpecifier(specifier: string): boolean {
+  if (specifier.startsWith("node:")) return true;
+  return (
+    !specifier.startsWith(".") &&
+    !specifier.startsWith("/") &&
+    !WINDOWS_DRIVE_PATH.test(specifier) &&
+    !URL_SCHEME.test(specifier)
+  );
+}
+
+/** Sees the captured files and the installation. */
+export function createModuleHost(
+  state: SnapshotProgramState,
+  absolutePath: AbsolutePath,
+): ts.ModuleResolutionHost {
+  const { repositoryRoot, packageRoot, typescriptLibraryRoot } = state;
+  const { dependencies, files, snapshotDirectories } = state;
+  return {
+    fileExists: (path) => {
+      const absolute = absolutePath(path);
+      return files.has(absolute) || dependencyFileAllowed(state, absolute);
+    },
+    readFile: (path) => {
+      const absolute = absolutePath(path);
+      const local = files.get(absolute);
+      if (local !== undefined) return local;
+      return dependencyFileAllowed(state, absolute)
+        ? dependencies.readFile(absolute)
+        : undefined;
+    },
+    directoryExists: (path) => {
+      const absolute = absolutePath(path);
+      if (snapshotDirectories.has(directoryKey(absolute))) return true;
+      if (isContainedPath(repositoryRoot, absolute)) return true;
+      return (
+        (isContainedPath(packageRoot, absolute) ||
+          isContainedPath(typescriptLibraryRoot, absolute)) &&
+        dependencies.directoryExists(absolute)
+      );
+    },
+    getDirectories: (path) => {
+      const absolute = absolutePath(path);
+      return isContainedPath(repositoryRoot, absolute) ||
+        isContainedPath(typescriptLibraryRoot, absolute)
+        ? dependencies.getDirectories(absolute)
+        : [];
+    },
+    realpath: (path) => {
+      const absolute = absolutePath(path);
+      return files.has(absolute) || isSnapshotPath(state, absolute)
+        ? absolute
+        : dependencies.realpath(absolute);
+    },
+  };
+}
+
+// Resolve project aliases and relative imports in the captured tree first.
+// Installed packages are resolved separately from the original project path,
+// so a snapshot's temporary location cannot select a different installation.
+function createSnapshotModuleHost(
+  { files, snapshotDirectories }: SnapshotProgramState,
+  absolutePath: AbsolutePath,
+): ts.ModuleResolutionHost {
+  return {
+    fileExists: (path) => files.has(absolutePath(path)),
+    readFile: (path) => files.get(absolutePath(path)),
+    directoryExists: (path) =>
+      snapshotDirectories.has(directoryKey(absolutePath(path))),
+    realpath: (path) => absolutePath(path),
+  };
+}
+
+// Keep snapshot and installed-package lookups separate. A host belongs to a
+// single immutable program; resolution caches must never outlive it or be
+// shared with another snapshot or compiler-options object.
+function createResolutionCaches(
+  lookupDirectory: string,
+): (options: ts.CompilerOptions) => ResolutionCaches {
+  const resolutionCaches = new WeakMap<ts.CompilerOptions, ResolutionCaches>();
+  return (resolutionOptions) => {
+    let caches = resolutionCaches.get(resolutionOptions);
+    if (caches === undefined) {
+      const canonical = ts.sys.useCaseSensitiveFileNames
+        ? (name: string) => name
+        : (name: string) => name.toLowerCase();
+      caches = {
+        snapshot: ts.createModuleResolutionCache(
+          lookupDirectory,
+          canonical,
+          resolutionOptions,
+        ),
+        installed: ts.createModuleResolutionCache(
+          lookupDirectory,
+          canonical,
+          resolutionOptions,
+        ),
+      };
+      resolutionCaches.set(resolutionOptions, caches);
+    }
+    return caches;
+  };
+}
+
+function rememberEdge(
+  { snapshotRoot, edges }: SnapshotProgramState,
+  containingFile: string,
+  resolvedFileName: string,
+): void {
+  const from = compilerNodeIdentity(snapshotRoot, containingFile);
+  const to = compilerNodeIdentity(snapshotRoot, resolvedFileName);
+  const targets = edges.get(from) ?? new Set<string>();
+  targets.add(to);
+  edges.set(from, targets);
+}
+
+/** Resolves one import: captured files first, then installed packages. */
+function resolveSpecifier(
+  resolution: ModuleResolution,
+  specifier: string,
+  containingFile: string,
+  redirectedReference: ts.ResolvedProjectReference | undefined,
+  resolutionOptions: ts.CompilerOptions,
+  mode: ts.ResolutionMode,
+): ts.ResolvedModuleWithFailedLookupLocations {
+  const { state, absolutePath, moduleHost, snapshotModuleHost } = resolution;
+  const caches = resolution.cachesFor(resolutionOptions);
+  const fromSnapshot = state.files.has(absolutePath(containingFile));
+  const localResolution = ts.resolveModuleName(
+    specifier,
+    containingFile,
+    resolutionOptions,
+    fromSnapshot ? snapshotModuleHost : moduleHost,
+    fromSnapshot ? caches.snapshot : caches.installed,
+    redirectedReference,
+    mode,
+  );
+  if (localResolution.resolvedModule !== undefined) {
+    rememberEdge(
+      state,
+      containingFile,
+      localResolution.resolvedModule.resolvedFileName,
+    );
+    return localResolution;
+  }
+  if (!isBareSpecifier(specifier)) return localResolution;
+  const syntheticContaining = dependencyResolutionContainingFile(
+    state.repositoryRoot,
+    state.snapshotRoot,
+    containingFile,
+    state.workspaceAlias,
+  );
+  const resolved = ts.resolveModuleName(
+    specifier,
+    syntheticContaining,
+    resolutionOptions,
+    moduleHost,
+    caches.installed,
+    redirectedReference,
+    mode,
+  );
+  if (
+    resolved.resolvedModule === undefined ||
+    !state.dependencies.packageFileExists(
+      resolve(resolved.resolvedModule.resolvedFileName),
+    )
+  ) {
+    return { resolvedModule: undefined };
+  }
+  rememberEdge(state, containingFile, resolved.resolvedModule.resolvedFileName);
+  return resolved;
+}
+
+/** Builds one program's `resolveModuleNameLiterals`, with its own caches. */
+export function createModuleResolver(
+  state: SnapshotProgramState,
+  lookupDirectory: string,
+  absolutePath: AbsolutePath,
+  moduleHost: ts.ModuleResolutionHost,
+): NonNullable<ts.CompilerHost["resolveModuleNameLiterals"]> {
+  const resolution: ModuleResolution = {
+    state,
+    absolutePath,
+    moduleHost,
+    snapshotModuleHost: createSnapshotModuleHost(state, absolutePath),
+    cachesFor: createResolutionCaches(lookupDirectory),
+  };
+  return (
+    moduleLiterals,
+    containingFile,
+    redirectedReference,
+    resolutionOptions,
+    containingSourceFile,
+  ) =>
+    moduleLiterals.map((literal) =>
+      resolveSpecifier(
+        resolution,
+        literal.text,
+        containingFile,
+        redirectedReference,
+        resolutionOptions,
+        ts.getModeForUsageLocation(
+          containingSourceFile,
+          literal,
+          resolutionOptions,
+        ),
+      ),
+    );
+}

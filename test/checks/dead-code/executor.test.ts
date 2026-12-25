@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeKnipReply } from "../../../src/checks/dead-code/executor.js";
-import { DEPENDENCY_LIMITS } from "../../../src/cache/dependency-inputs.js";
+import { DEPENDENCY_LIMITS } from "../../../src/checks/cache/dependency-inputs.js";
 
 describe("fixed Knip worker protocol", () => {
   it.each([

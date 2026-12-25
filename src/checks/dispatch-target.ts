@@ -1,18 +1,16 @@
+import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { physicalWorkspacePath } from "./workspace-comparison.js";
 import { resultForProgress } from "./progress-result.js";
 import { recordPerformance } from "../diagnostics/scan-performance.js";
 import type { ResolvedCheckPolicy } from "../config/schema.js";
 import type { FilePolicyResolver } from "../config/file-policy.js";
 import type { CheckResult } from "../core/types.js";
-import type { CheckFixCandidate } from "../fixes/types.js";
+import type { CheckFixCandidate } from "./fix-candidate.js";
 import { checkLabel } from "../core/check-label.js";
-import { displayResultForPolicy } from "../policy/evaluate.js";
-import { sanitizeFixCandidates } from "../fixes/sanitize.js";
-import type {
-  CheckExecutionResult,
-  CheckRunContext,
-  CheckTarget,
-} from "./adapter.js";
+import { displayResultForPolicy } from "./display-policy.js";
+import { sanitizeFixCandidates } from "./sanitize-fix-candidates.js";
+import type { CheckExecutionResult, CheckRunContext } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import { observationCheckResult } from "./observation-result.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
 import { incompleteResult } from "./incomplete-result.js";
@@ -66,6 +64,7 @@ export async function executeDispatchTarget(
   });
   let result: CheckResult;
   let runContext: CheckRunContext | undefined;
+  let observedScope: import("../core/scope-reason.js").ScopeReason | undefined;
   const durationMs = (): number => Math.max(0, clock() - started);
   const label = checkLabel(adapter.id);
   const metadata = managedCheckMetadata(adapter.id);
@@ -104,6 +103,7 @@ export async function executeDispatchTarget(
     let adapterResult: CheckResult | undefined;
     if (adapter.output === "observations") {
       const observations = await collectObservations(adapter, runContext);
+      observedScope = observations.scopeReason;
       try {
         adapterResult = await observationCheckResult(
           adapter.id,
@@ -163,6 +163,15 @@ export async function executeDispatchTarget(
             remediation:
               "Check the analyzer installation and selected input, then retry.",
           });
+  }
+  if (
+    result.error?.code === "COMPARISON_INSTALLATION_UNAVAILABLE" &&
+    runContext !== undefined &&
+    (observedScope === undefined || observedScope === "inputs")
+  ) {
+    const evidence = await stagedBroadEvidence(runContext, adapter.id);
+    if (evidence !== undefined)
+      result = { ...result, scopeReason: "inputs", coverageEvidence: evidence };
   }
   const policyDisplayResult = displayResultForPolicy(
     result,

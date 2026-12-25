@@ -1,6 +1,6 @@
 import koffi from "koffi";
 import { WINDOWS_JOB_TERMINATION_EXIT_CODE } from "./exit-status.js";
-import { createOwnedWindowsJobHandle } from "../../service/windows-pipe.js";
+import { createOwnedWindowsJobHandle } from "../../runtime/windows-pipe.js";
 
 // This module is dynamically loaded only on Windows. Handles are unnamed and
 // noninheritable: neither a worker nor its native CLI descendants can keep the

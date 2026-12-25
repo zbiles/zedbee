@@ -6,7 +6,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/checks/prettier/settings.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

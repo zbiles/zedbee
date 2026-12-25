@@ -10,9 +10,9 @@ import type {
   FixPlanFile,
   FixPlanItem,
   FixPlanSummary,
-  FixableCheckId,
   WorkingFilePreview,
 } from "./types.js";
+import type { FixableCheckId } from "../checks/fix-candidate.js";
 
 export function fixesFor(item: FixPlanItem): number {
   return item.fixes ?? (item.scope === "finding" ? item.findingIds.length : 1);

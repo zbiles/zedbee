@@ -9,7 +9,7 @@ import { resolveConfig } from "../../src/config/profiles.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../src/checks/analysis-reuse.js";
+} from "../../src/core/analysis-reuse.js";
 import type { CheckRunContext } from "../../src/checks/adapter.js";
 
 const debt = "export function debt(a) { if (a) return a; return 0; }";

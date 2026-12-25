@@ -52,7 +52,7 @@ async function openLease(path: string): Promise<OwnedLock> {
   if (process.platform === "win32") {
     // LockFileEx owns a noninherited, ACL-verified handle that denies deletion.
     const lease = (
-      await import("../service/windows-pipe.js")
+      await import("../runtime/windows-pipe.js")
     ).openWindowsStateLease(path);
     try {
       const metadata = await lstat(path);

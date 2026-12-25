@@ -1,6 +1,8 @@
+import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { exactFields } from "../checks/runner/envelope.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
-import { ServiceUnavailableError, isServiceConcurrency } from "./protocol.js";
+import { isServiceConcurrency } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { ServiceState, type StateLease } from "./state.js";
 import {
   serviceIdentity,
@@ -67,7 +69,11 @@ export async function acquireServiceExecutor(
   // discovery still requires the caller's complete identity before connecting.
   const candidate = record
     ? undefined
-    : startCandidate(location, pendingIdentity, options.concurrency ?? 2);
+    : startCandidate(
+        location,
+        pendingIdentity,
+        options.concurrency ?? analyzerWorkerCount(),
+      );
   void candidate?.catch(() => {});
   let identity: ServiceIdentity;
   try {
@@ -137,7 +143,7 @@ export async function acquireServiceExecutor(
             (await startCandidate(
               identity,
               Promise.resolve(identity),
-              options.concurrency ?? 2,
+              options.concurrency ?? analyzerWorkerCount(),
             )) === "ready";
         }
       }

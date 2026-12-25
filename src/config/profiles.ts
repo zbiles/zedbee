@@ -1,8 +1,9 @@
+import { PROFILE_CHECKS } from "../core/check-definitions.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import {
   DEFAULT_ACCESSIBILITY_SETTINGS,
   validateAccessibilitySettings,
-} from "../checks/react/accessibility-settings.js";
+} from "./settings/accessibility.js";
 import {
   CHECK_IDS,
   type CheckId,
@@ -18,23 +19,23 @@ import {
   type ResolvedConfig,
   type ResolvedPolicyOverride,
 } from "./schema.js";
-import { normalizeAgentGuidance } from "../reporting/agent-guidance.js";
+import { normalizeAgentGuidance } from "./agent-guidance.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   formattingSettingsSchema,
   type FormattingEngine,
   type FormattingSettings,
-} from "../checks/prettier/settings.js";
+} from "./settings/formatting.js";
 import {
   DEFAULT_DUPLICATION_SETTINGS,
   duplicationSettingsSchema,
   type DuplicationSettings,
-} from "../checks/duplication/settings.js";
+} from "./settings/duplication.js";
 import {
   freezeRuleSettings,
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "../checks/eslint/rule-settings.js";
+} from "./settings/eslint-rules.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,
@@ -44,30 +45,6 @@ import {
   isConfigurableRuleCheckId,
   managedPolicyScalarKeys,
 } from "./settings-registry.js";
-
-const FAST_CHECKS = new Set<CheckId>([
-  "formatting",
-  "lint",
-  "cyclomaticComplexity",
-  "readabilityComplexity",
-  "structuralSecurity",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
-const RECOMMENDED_CHECKS = new Set<CheckId>([
-  ...FAST_CHECKS,
-  "types",
-  "secrets",
-]);
-const THOROUGH_CHECKS = new Set<CheckId>(CHECK_IDS);
-
-const PROFILE_ENABLED_CHECKS: Readonly<
-  Record<ProfileId, ReadonlySet<CheckId>>
-> = {
-  fast: FAST_CHECKS,
-  recommended: RECOMMENDED_CHECKS,
-  thorough: THOROUGH_CHECKS,
-};
 
 type MutableCheckPolicies = {
   -readonly [K in keyof ResolvedCheckPolicies]: ResolvedCheckPolicies[K];
@@ -81,7 +58,7 @@ type MutableCheckPathOrigins = {
 };
 
 function baseChecks(profile: ProfileId): MutableCheckPolicies {
-  const enabled = PROFILE_ENABLED_CHECKS[profile];
+  const enabled = PROFILE_CHECKS[profile];
   const common = (checkId: CheckId) => ({
     severity: enabled.has(checkId) ? ("error" as const) : ("off" as const),
     when: "relevant" as const,

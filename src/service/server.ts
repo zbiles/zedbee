@@ -4,15 +4,15 @@ import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutionSession,
 } from "../checks/runner/executor.js";
-import { removeLeaseUnlessDeferred, type StateLease } from "./state.js";
 import {
-  ByteBudget,
-  GLOBAL_BYTES,
-  ServiceUnavailableError,
-} from "./protocol.js";
+  removeLeaseUnlessDeferred,
+  type StateLease,
+  type ServiceState,
+} from "./state.js";
+import { ByteBudget, GLOBAL_BYTES } from "./protocol.js";
+import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { listenPrivate, type ServiceConnection } from "./transport.js";
 import { RETAINED_RESULT_BYTES } from "./large-result.js";
-import type { ServiceState } from "./state.js";
 import {
   acceptServiceConnection,
   type ServiceConnectionHost,

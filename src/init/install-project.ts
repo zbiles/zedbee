@@ -9,7 +9,7 @@ import {
   type DiscoveredWorkspace,
 } from "../inspection/workspaces.js";
 import { resolveHookCommand } from "../hooks/command.js";
-import { isContainedPath } from "../inspection/paths.js";
+import { isContainedPath } from "../core/repository-path.js";
 import { discoverProjectPrettier } from "./prettier-discovery.js";
 
 export interface ProjectInstallTarget {

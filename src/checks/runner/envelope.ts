@@ -1,10 +1,12 @@
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-  ANALYZER_FAILURE_CATEGORIES,
   sanitizeAnalyzerDiagnostic,
-  type AnalyzerFailureCategory,
 } from "../diagnostics.js";
+import {
+  ANALYZER_FAILURE_CATEGORIES,
+  type AnalyzerFailureCategory,
+} from "../../core/analyzer-diagnostic.js";
 import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,

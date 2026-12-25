@@ -32,6 +32,7 @@ export function compilerPolicyInputPaths(
 }
 export interface CompilerChangeClassification {
   readonly sourcePaths: ReadonlySet<string>;
+  readonly broadPaths: ReadonlySet<string>;
   readonly unclassifiedPaths: ReadonlySet<string>;
   readonly localNpmInputs: ReadonlySet<string>;
   readonly separateNpmRoots: ReadonlySet<string>;
@@ -45,12 +46,14 @@ async function acquireCompilerChanges(
   context.signal?.throwIfAborted();
   const paths = changedCompilerPaths(context.changeSet);
   const sourcePaths = new Set<string>();
+  const broadPaths = new Set<string>();
   const unclassifiedPaths = new Set<string>();
   const localNpmInputs = new Set<string>();
   const inspections = [context.baselineInspection, context.targetInspection];
   if (inspections.some((inspection) => inspection.workspaces.length > 32)) {
     return {
       sourcePaths,
+      broadPaths,
       unclassifiedPaths,
       localNpmInputs,
       separateNpmRoots: new Set(),
@@ -106,6 +109,7 @@ async function acquireCompilerChanges(
       if (!complete)
         return {
           sourcePaths,
+          broadPaths,
           unclassifiedPaths,
           localNpmInputs,
           separateNpmRoots,
@@ -126,23 +130,28 @@ async function acquireCompilerChanges(
       separateNpmRoots.has(posix.dirname(path))
     ) {
       localNpmInputs.add(path);
+      broadPaths.add(path);
     } else if (
       configurations.has(path) ||
       dependencies.has(path) ||
       COMPILER_DEPENDENCY.test(name) ||
       COMPILER_CONFIGURATION.test(name) ||
       /\.d\.[cm]?ts$/iu.test(path)
-    )
+    ) {
       requiresBroadComparison = true;
-    else if (
+      broadPaths.add(path);
+    } else if (
       !sourcePaths.has(path) &&
       !isOrdinaryCompilerPath(path) &&
       !ordinaryDocs.has(path)
-    )
+    ) {
       unclassifiedPaths.add(path);
+      broadPaths.add(path);
+    }
   }
   return {
     sourcePaths,
+    broadPaths,
     unclassifiedPaths,
     localNpmInputs,
     separateNpmRoots,

@@ -1,4 +1,4 @@
-import { normalizeRepositoryRelativePath } from "../../attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
 import type { StructuralParseFailures } from "../../core/types.js";
 import { typescriptDiagnosticMessage } from "../typescript/diagnostic-message.js";
 

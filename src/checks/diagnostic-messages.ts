@@ -1,12 +1,10 @@
+import { checksWhere } from "../core/check-definitions.js";
 import type { CheckObservationSet } from "./adapter.js";
 import type { Observation } from "../core/types.js";
 
-export const SOURCE_BEARING_MESSAGES: ReadonlySet<string> = new Set([
-  "types",
-  "lint",
-  "reactCorrectness",
-  "reactAccessibility",
-]);
+export const SOURCE_BEARING_MESSAGES: ReadonlySet<string> = checksWhere(
+  ({ messagesQuoteSource }) => messagesQuoteSource,
+);
 
 /** Revalidate old/custom cache prose as well as freshly collected diagnostics. */
 export function createDiagnosticMessageSanitizer() {

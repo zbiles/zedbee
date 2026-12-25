@@ -8,7 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../src/checks/analysis-reuse.js";
+} from "../../src/core/analysis-reuse.js";
 import * as ts from "typescript";
 import {
   collectChangedEntities,

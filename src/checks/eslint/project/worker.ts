@@ -1,4 +1,4 @@
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "./supported-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";

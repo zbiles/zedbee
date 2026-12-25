@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { CheckResult } from "../../src/core/types.js";
-import { renderJson } from "../../src/renderers/json.js";
+import { renderJson } from "../../src/reporting/json.js";
 import { renderText } from "../../src/renderers/text.js";
 import { createReport } from "../helpers/scan-report.js";
 

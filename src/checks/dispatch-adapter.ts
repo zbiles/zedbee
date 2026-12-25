@@ -3,15 +3,14 @@ import { compareCodeUnits } from "../core/compare.js";
 import type {
   CheckAdapter,
   CheckApplicability,
-  CheckTarget,
   ObservationCheckAdapter,
   LegacyCheckResultAdapter,
   PythonCheckAdapter,
   CheckFixProvider,
 } from "./adapter.js";
-import { normalizeRepositoryRelativePath } from "../attribution/fingerprint.js";
+import { type CheckTarget, sanitizeCheckTarget } from "../core/check-target.js";
+import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
 import { isCanonicalText } from "../core/canonical-text.js";
-import { sanitizeCheckTarget } from "./sanitize-target.js";
 
 export type AdapterSnapshot =
   | Readonly<{
@@ -134,6 +133,19 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
               .sort(compareCodeUnits),
           ),
         };
+  const unownedPaths = candidate.unownedPaths;
+  if (unownedPaths !== undefined && !Array.isArray(unownedPaths))
+    throw new TypeError("Adapter returned invalid unowned paths");
+  const unowned =
+    unownedPaths === undefined
+      ? {}
+      : {
+          unownedPaths: Object.freeze(
+            unownedPaths
+              .map(normalizeRepositoryRelativePath)
+              .sort(compareCodeUnits),
+          ),
+        };
   const independentTargets = candidate.independentTargets;
   if (independentTargets !== undefined && !Array.isArray(independentTargets))
     throw new TypeError("Adapter returned invalid independent targets");
@@ -175,6 +187,7 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
       ...independent,
       ...unchangedLint,
       ...coverage,
+      ...unowned,
     });
   }
   if (applies !== true) {
@@ -242,6 +255,7 @@ export function snapshotApplicability(value: unknown): CheckApplicability {
     ...independent,
     ...unchangedLint,
     ...coverage,
+    ...unowned,
     ...(networkDisclosure === undefined ? {} : { networkDisclosure }),
   });
 }

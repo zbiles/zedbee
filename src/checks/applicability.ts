@@ -1,3 +1,4 @@
+import { CHECK_DEFINITIONS } from "../core/check-definitions.js";
 import { isChangedSourceLintScope } from "./eslint/scope.js";
 import { projectLintScopeIsNarrow } from "./eslint/project/scope.js";
 import {
@@ -10,12 +11,13 @@ import pLimit from "p-limit";
 import type { CheckId } from "../config/schema.js";
 import type {
   CheckApplicability,
-  CheckTarget,
   ExecutionClass,
   InspectionContext,
 } from "./adapter.js";
+import type { CheckTarget } from "../core/check-target.js";
 import type { WorkspaceInspection } from "../inspection/types.js";
 import { compareCodeUnits } from "../core/compare.js";
+import { workspaceContainsFile } from "../inspection/workspace-owner.js";
 import { isFormattingCandidate } from "./prettier/supported-path.js";
 import { createFilePolicyResolver } from "../config/file-policy.js";
 import {
@@ -42,17 +44,7 @@ const ROOT: CheckTarget = Object.freeze({
   relativeRoot: ".",
 });
 export function executionClassFor(checkId: CheckId): ExecutionClass {
-  if (checkId === "vulnerabilities") return "network";
-  return [
-    "lint",
-    "types",
-    "secrets",
-    "duplication",
-    "dependencyArchitecture",
-    "deadCode",
-  ].includes(checkId)
-    ? "project-analysis"
-    : "lightweight";
+  return CHECK_DEFINITIONS[checkId].executionClass;
 }
 const targetFor = (workspace: WorkspaceInspection): CheckTarget => ({
   id: workspace.relativeRoot,
@@ -183,14 +175,14 @@ export function hasOnlyChangedPythonFiles(context: InspectionContext): boolean {
     files.some(({ status }) => status !== "deleted") &&
     files.every(
       ({ path, previousPath }) =>
-        /\.py$/iu.test(path) &&
-        (previousPath === undefined || /\.py$/iu.test(previousPath)),
+        /\.pyi?$/iu.test(path) &&
+        (previousPath === undefined || /\.pyi?$/iu.test(previousPath)),
     )
   );
 }
 
 export const PYTHON_SOURCE_SKIP_REASON =
-  "This check does not analyze Python source files";
+  "The JavaScript/TypeScript check does not analyze Python files";
 
 /** Applicability is metadata only; it never opens an analyzer or executes config. */
 async function inspectManagedCheckTargets(
@@ -230,7 +222,7 @@ async function inspectManagedCheckTargets(
       : {
           applies: false,
           reason: hasOnlyChangedPythonFiles(context)
-            ? "Managed formatting does not support Python files"
+            ? "The non-Python formatting check does not analyze Python files"
             : "No supported changed files",
         };
   }
@@ -366,8 +358,7 @@ export async function inspectManagedCheck(
 ): Promise<CheckApplicability> {
   context = projectWorkspaceComparison(context, checkId);
   const applicability = await inspectManagedCheckTargets(checkId, context);
-  if (["formatting", "secrets", "vulnerabilities"].includes(checkId))
-    return applicability;
+  if (CHECK_DEFINITIONS[checkId].target === "repository") return applicability;
   const policyForFile = workspaceComparisonFilePolicy(context);
   const inspection = context.targetInspection;
   const unowned = new Set(inspection.unownedSourceFiles ?? []);
@@ -388,7 +379,34 @@ export async function inspectManagedCheck(
     )
     .map(({ path }) => path)
     .sort(compareCodeUnits);
-  return uncoveredPaths.length === 0
-    ? applicability
-    : { ...applicability, uncoveredPaths };
+  const lostCoverage: string[] = [];
+  const unownedPaths: string[] = [];
+  for (const path of uncoveredPaths) {
+    const change = context.changeSet.files.get(path);
+    const previousPath = change?.previousPath ?? path;
+    const hadOwner = context.baselineInspection.workspaces.some((workspace) =>
+      [workspace.relativeRoot, workspace.canonicalRelativeRoot].some(
+        (root) =>
+          root !== undefined && workspaceContainsFile(root, previousPath),
+      ),
+    );
+    const filePolicy = policyForFile(checkId, path, "target");
+    const strictTypedLint =
+      checkId === "lint" &&
+      MANAGED_TYPESCRIPT_PATH.test(path) &&
+      policyForFile("lint", path, "target").typeInformation === "required";
+    if (
+      inspection.workspaces.length === 0 ||
+      hadOwner ||
+      filePolicy.when === "always" ||
+      strictTypedLint
+    )
+      lostCoverage.push(path);
+    else unownedPaths.push(path);
+  }
+  return {
+    ...applicability,
+    ...(lostCoverage.length ? { uncoveredPaths: lostCoverage } : {}),
+    ...(unownedPaths.length ? { unownedPaths } : {}),
+  };
 }
