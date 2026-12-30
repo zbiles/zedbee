@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   wrapLabeledTerminalWords,
   terminalCellWidth,
-} from "../../../../src/shared/ui/text/cells.js";
+} from "../../../src/shared/text/cells.js";
 it("wraps a field at forty columns with a single label", () => {
   const lines = wrapLabeledTerminalWords(
     "  Issue: ",

@@ -8,7 +8,7 @@ import { validateReportDisplayStrings } from "../../../../core/checks/results/sa
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../../../../shared/ui/text/cells.js";
+} from "../../../../shared/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
 import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { ScanReport } from "../scan-report.js";

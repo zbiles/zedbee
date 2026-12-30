@@ -6,7 +6,7 @@ import {
   repairFindingForMode,
 } from "../comparison-repair.js";
 import type { ScanReport } from "../scan-report.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../shared/ui/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../../shared/text/cells.js";
 import type { TerminalPresentation } from "../presentation.js";
 import { buildReportCallouts } from "../sections/callouts.js";
 import { presentIncompleteChecks } from "../sections/incomplete-checks.js";

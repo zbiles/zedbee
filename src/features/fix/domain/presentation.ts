@@ -16,7 +16,7 @@ import { displayProse } from "../../../shared/display-text.js";
 import {
   type TerminalTextTone,
   terminalText,
-} from "../../../shared/ui/text/style.js";
+} from "../../../shared/text/style.js";
 import { projectPublicFixPlan } from "./public-plan.js";
 
 import { presentFixResult } from "./result-presentation.js";

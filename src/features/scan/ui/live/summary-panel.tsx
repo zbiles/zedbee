@@ -1,10 +1,13 @@
 import { Box, Text } from "ink";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import type { ThemeTone } from "../../../../shared/ui/theme.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
-import type { LiveStatus } from "../../state/live/check-status.js";
 import type { ScanProgress } from "../../state/live/progress.js";
 import { SummaryChip } from "./summary-chip.js";
+import {
+  type StatusCounts,
+  barTone,
+  countStatuses,
+} from "../../state/live/status-counts.js";
 
 const CHIPS = [
   { status: "PASS", label: "pass", tone: "pass" },
@@ -14,28 +17,6 @@ const CHIPS = [
 
 const CHIP_GAP = 1;
 const MINIMUM_INLINE_WIDTH = 23;
-
-type StatusCounts = Readonly<Record<LiveStatus, number>>;
-
-function countStatuses({ states }: ScanProgress): StatusCounts {
-  const counts: Record<LiveStatus, number> = {
-    QUEUED: 0,
-    RUNNING: 0,
-    PASS: 0,
-    WARN: 0,
-    FAIL: 0,
-    SKIPPED: 0,
-    INCOMPLETE: 0,
-  };
-  for (const { status } of states.values()) counts[status] += 1;
-  return counts;
-}
-
-function barTone(counts: StatusCounts): ThemeTone {
-  if (counts.FAIL > 0) return "failure";
-  if (counts.WARN > 0 || counts.INCOMPLETE > 0) return "warning";
-  return counts.PASS === 0 && counts.SKIPPED > 0 ? "muted" : "pass";
-}
 
 function ProgressBar({
   counts,

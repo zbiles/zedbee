@@ -6,7 +6,7 @@ import {
   terminalCellWidth,
   truncateTerminalCells,
   wrapLabeledTerminalWords,
-} from "../../../../../shared/ui/text/cells.js";
+} from "../../../../../shared/text/cells.js";
 import { findingCheckLabel } from "../../sections/check-label.js";
 
 export function descriptionLines(

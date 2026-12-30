@@ -1,14 +1,16 @@
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import type { InitFormattingChoice, InitProposal } from "../../domain/types.js";
+import type { InitFormattingChoice } from "../../domain/types.js";
 import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
 import type { ThemeTone } from "../../../../shared/ui/theme.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { formattingFocusIndex } from "../../state/focus.js";
 import { offeredFormattingChoices } from "../../state/formatting-options.js";
 import type { SetupSectionProps } from "../../state/setup/section-props.js";
-
-type FormattingDetection = InitProposal["formattingDetection"];
+import {
+  detectionLines,
+  type FormattingDetection,
+} from "../../state/setup/formatting-detection.js";
 
 const FORMATTING_LABELS: Readonly<Record<InitFormattingChoice, string>> = {
   copy: "Copy my settings — one-time import into Zedbee's Prettier.",
@@ -39,23 +41,6 @@ function FormattingLine({
       </TonedText>
     </Box>
   );
-}
-
-function detectionLines(detection: FormattingDetection): readonly string[] {
-  if (detection === undefined || detection.length === 0) {
-    return [
-      "No project Prettier setup detected; Zedbee keeps its managed formatter.",
-    ];
-  }
-  return detection.map((entry) => {
-    const location =
-      entry.projectRoot === "." ? "repository root" : entry.projectRoot;
-    const description =
-      entry.status === "missing"
-        ? `Prettier setup detected in ${location}, but no installation was found`
-        : `Detected Prettier${entry.version === undefined ? "" : ` ${entry.version}`} in ${location} (${entry.status})`;
-    return `${description}.${entry.executableConfig ? " Executable configuration detected." : ""}`;
-  });
 }
 
 function ProjectPrettierTrust({

@@ -15,6 +15,7 @@ const GROUPS = new Set(["shared", "core", "features"]);
 const LAYERS = [
   "shared/settings",
   "shared",
+  "shared/text",
   "shared/ui",
   "shared/command",
   "core/platform",
@@ -163,7 +164,39 @@ function boundaryProblems(path: string, text: string): string[] {
     });
 }
 
+/** Packages that draw the terminal screens. */
+const SCREEN_PACKAGES = new Set(["ink", "react"]);
+
+/** Why a layer may not use this module, if it mixes rules with screens. */
+function mixedConcern(from: string, specifier: string): string | undefined {
+  const source = featureFile(from);
+  if (source === undefined) return undefined;
+  const drawsScreens = source.layer === "ui" || source.layer === "state";
+  if (!drawsScreens && source.layer !== "cli")
+    return SCREEN_PACKAGES.has(specifier) || specifier.includes("shared/ui/")
+      ? "uses screen code"
+      : undefined;
+  return source.layer === "ui" && specifier.startsWith("node:")
+    ? "reaches the system"
+    : undefined;
+}
+
 describe("feature boundaries", () => {
+  it("keep screens and business rules apart", () => {
+    expect(
+      SOURCE_FILES.flatMap((path) =>
+        importedSpecifiers(path, readFileSync(path, "utf8")).flatMap(
+          (specifier) => {
+            const problem = mixedConcern(path, specifier);
+            return problem === undefined
+              ? []
+              : [`${relative(SOURCE_ROOT, path)} ${problem}: ${specifier}`];
+          },
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("are crossed only through each feature's index.ts, from the top down", () => {
     expect(
       SOURCE_FILES.flatMap((path) =>

@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { terminalCellWidth } from "../../../src/shared/ui/text/cells.js";
+import { terminalCellWidth } from "../../../src/shared/text/cells.js";
 import { renderText } from "../../../src/features/reports/domain/formats/text.js";
 import type { TerminalPresentation } from "../../../src/features/reports/domain/presentation.js";
 import { ScanResultDashboard } from "../../../src/features/scan/ui/result/dashboard.js";

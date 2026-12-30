@@ -1,7 +1,7 @@
 import {
   Environment,
   type EnvironmentVariables,
-} from "../../settings/environment.js";
+} from "../settings/environment.js";
 
 export type TerminalTextTone =
   "primary" | "secondary" | "reason" | "pass" | "warning" | "failure";

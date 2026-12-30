@@ -1,5 +1,5 @@
 import { Environment } from "../settings/environment.js";
-import { normalizeTerminalWidth } from "../ui/terminal-width.js";
+import { normalizeTerminalWidth } from "../text/terminal-width.js";
 
 /** Where a command that only prints writes its output. */
 export interface CommandOutput {

@@ -4,7 +4,6 @@ import type {
   InitHookChoice,
   ResolvedHookChoice,
 } from "../../../hooks/index.js";
-import type { InitProposal } from "../../domain/types.js";
 import { focusMarker, yesNoChoice } from "../../../../shared/ui/choice-row.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 import {
@@ -13,6 +12,10 @@ import {
   WORKTREE_HOOK_FOCUS_INDEX,
 } from "../../state/focus.js";
 import type { SetupSectionProps } from "../../state/setup/section-props.js";
+import {
+  canChooseOwner,
+  fixedMethodText,
+} from "../../state/setup/hook-method.js";
 
 const HOOK_METHODS: Readonly<Record<ResolvedHookChoice, string>> = {
   none: "None",
@@ -169,14 +172,6 @@ function OwnershipQuestions({
   );
 }
 
-function fixedMethodText({ hook, hookSelection }: InitProposal): string {
-  if (hookSelection === "tracked")
-    return "Tracked hooks and worktree support selected.";
-  return hook === "raw"
-    ? "Local — this checkout only"
-    : "Reuse the existing hook integration.";
-}
-
 /** How the hook installs when there is no ownership to choose. */
 function FixedMethod({
   proposal,
@@ -196,13 +191,6 @@ function FixedMethod({
         {fixedMethodText(proposal)}
       </TonedText>
     </Box>
-  );
-}
-
-function canChooseOwner({ hookChoices }: InitProposal): boolean {
-  return (
-    hookChoices?.includes("tracked") === true &&
-    (hookChoices.includes("raw") || hookChoices.includes("husky"))
   );
 }
 

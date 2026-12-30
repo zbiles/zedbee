@@ -1,5 +1,5 @@
 import { opaqueTemporaryReportPath } from "../../reports/index.js";
-import { chunkTerminalCells } from "../../../shared/ui/text/cells.js";
+import { chunkTerminalCells } from "../../../shared/text/cells.js";
 
 /** A labeled report path, split so each line fits without word wrapping. */
 export function reportPathLines(
