@@ -1,4 +1,4 @@
-import { startTelemetry } from "../../telemetry/client.js";
+import type { startTelemetry } from "../../telemetry/client.js";
 import type { CommandTelemetry } from "../../telemetry/command-run.js";
 import type { executeAgentCommand } from "../agent/command.js";
 import type { executeFixCommand } from "../fix/command.js";

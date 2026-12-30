@@ -1,6 +1,6 @@
 import type { FixableCheckId } from "../../checks/results/fix-candidate.js";
 import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
-import { buildFixPlan } from "../../fixes/build-plan.js";
+import type { buildFixPlan } from "../../fixes/build-plan.js";
 import type { PreparedFixPlan, FixResult, FixPlan } from "../../fixes/types.js";
 import type {
   TemporaryReportResult,
