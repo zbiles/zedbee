@@ -1,3 +1,4 @@
+import type { AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
 import type {
   CheckFixCandidate,
   FixableCheckId,
@@ -39,7 +40,7 @@ export interface FixPlanFile {
 }
 
 export interface FixPlanCheckIssue {
-  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: AnalyzerDiagnostic;
   readonly code: string;
   readonly message: string;
   readonly path?: string;
@@ -91,7 +92,7 @@ export interface PreparedFixPlan {
 export type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
-  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: AnalyzerDiagnostic;
   readonly kind: FixIssueKind;
   readonly file: string;
   readonly checkIds: readonly FixableCheckId[];

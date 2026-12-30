@@ -1,3 +1,4 @@
+import type { CheckTarget } from "../../catalog/check-target.js";
 import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
@@ -32,7 +33,7 @@ export interface PreparedCheckDispatch {
   readonly hasJobs: boolean;
   readonly scheduledTargets: readonly {
     checkId: string;
-    target: import("../../catalog/check-target.js").CheckTarget;
+    target: CheckTarget;
   }[];
 }
 

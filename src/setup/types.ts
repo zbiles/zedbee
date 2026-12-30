@@ -1,3 +1,4 @@
+import type { ImportCaptureProvenance } from "../checks/prettier/project-import-capture.js";
 import type { ProfileId } from "../configuration/profile-ids.js";
 import type {
   ResolvedHookChoice,
@@ -46,7 +47,7 @@ export interface ExecutableEvaluatedConfig {
   readonly path: string;
   readonly sha256: string;
   /** Bounded repository + dependency input inventory captured before execution. */
-  readonly capture?: import("../checks/prettier/project-import-capture.js").ImportCaptureProvenance;
+  readonly capture?: ImportCaptureProvenance;
 }
 
 export type InitOsvUnavailable = "block" | "warn";
