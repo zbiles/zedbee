@@ -10,17 +10,12 @@ import { ImportDependencyCapture } from "./project-import-dependencies.js";
 import { mirrorSnapshot } from "./snapshot-mirror.js";
 import {
   attachDependencyLink,
+  type DependencyLinkInput,
   planDependencyLinks,
 } from "./workspace-dependency-links.js";
 
-export interface ProjectWorkspaceInput {
-  /** Canonical live checkout root; used only to locate installed dependency roots. */
-  readonly repositoryRoot: string;
-  readonly snapshotRoot: string;
+export interface ProjectWorkspaceInput extends DependencyLinkInput {
   readonly projectRoot: string;
-  /** One-time setup import: freeze dependency bytes rather than link live packages. */
-  readonly captureImportSources?: boolean;
-  readonly importConfigPaths?: readonly string[];
 }
 
 export interface ProjectWorkspace {
