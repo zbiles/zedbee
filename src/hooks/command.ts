@@ -11,13 +11,7 @@ import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js"
 import { discoverWorkspaces } from "../project/workspaces.js";
 
 import { installedHookCommand } from "./installed-command.js";
-
-export type ScanHookName = "pre-commit" | "pre-merge-commit";
-
-export const SCAN_HOOK_NAMES = Object.freeze([
-  "pre-commit",
-  "pre-merge-commit",
-] as const);
+import type { ScanHookName } from "./scan-hook-names.js";
 
 export class HookInstallationError extends Error {
   constructor(

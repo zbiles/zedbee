@@ -5,9 +5,9 @@ import {
   TRACKED_HUSKY_STAGING_COMMANDS,
   TRACKED_HUSKY_STAGING_INTRO,
 } from "../install.js";
-import { SCAN_HOOK_NAMES } from "../command.js";
 import { customGitHookPath } from "../managers/custom-hook-path.js";
 import { readHuskyHook } from "../managers/husky-state.js";
+import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
 import type { InitHookActivation } from "../types.js";
 import { activeDirectly } from "./integration.js";
 

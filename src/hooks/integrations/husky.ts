@@ -1,5 +1,5 @@
 import type { InitFileChange } from "../../shared/file-change.js";
-import { resolveInstalledCliCommand, SCAN_HOOK_NAMES } from "../command.js";
+import { resolveInstalledCliCommand } from "../command.js";
 import {
   hooksPathValue,
   huskyLineEndingChange,
@@ -12,6 +12,7 @@ import {
 import { shellQuote } from "../installed-command.js";
 import { managedUpdateReason, updateHuskyHook } from "../managers/husky.js";
 import { managedHookUpdateNotice } from "../notice-messages.js";
+import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
 import { changedFile, exists } from "./hook-files.js";
 import {
   huskyActivation,

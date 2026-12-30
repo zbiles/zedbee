@@ -4,11 +4,11 @@ import {
   initFileChange,
   type InitFileChange,
 } from "../../shared/file-change.js";
-import { SCAN_HOOK_NAMES, type ScanHookName } from "../command.js";
 import { hasHookExecutePermission } from "../install.js";
 import { customGitHookPath } from "../managers/custom-hook-path.js";
 import { updateRawGitHook } from "../managers/raw-git.js";
 import { resolveRawGitHookPath } from "../managers/raw-hook-path.js";
+import { SCAN_HOOK_NAMES, type ScanHookName } from "../scan-hook-names.js";
 import { hookFileAt } from "./hook-files.js";
 import {
   activeDirectly,

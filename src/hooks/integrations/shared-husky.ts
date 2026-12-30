@@ -2,7 +2,6 @@ import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { GitClient } from "../../git/client.js";
-import { SCAN_HOOK_NAMES } from "../command.js";
 import { hooksPathValue } from "../install.js";
 import {
   delegatesToPreCommit,
@@ -11,6 +10,7 @@ import {
 } from "../managers/husky.js";
 import { readHuskyHook } from "../managers/husky-state.js";
 import { sharedHookOwner } from "../managers/shared-owner.js";
+import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
 /** The main checkout whose Husky hooks Git runs for this linked worktree. */

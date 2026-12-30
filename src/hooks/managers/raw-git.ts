@@ -1,4 +1,4 @@
-import type { ScanHookName } from "../command.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 import { updateHuskyHook } from "./husky.js";
 
 export function updateRawGitHook(

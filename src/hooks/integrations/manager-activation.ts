@@ -1,6 +1,6 @@
-import { SCAN_HOOK_NAMES, type ScanHookName } from "../command.js";
 import { hasHookExecutePermission } from "../install.js";
 import { resolveRawGitHookPath } from "../managers/raw-hook-path.js";
+import { SCAN_HOOK_NAMES, type ScanHookName } from "../scan-hook-names.js";
 import type { InitHookActivation } from "../types.js";
 import { hookFileAt } from "./hook-files.js";
 

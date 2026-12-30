@@ -2,7 +2,7 @@ import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { GitClient } from "../../git/client.js";
-import type { ScanHookName } from "../command.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
   return new Error("Zedbee refused an unsafe hook target.");

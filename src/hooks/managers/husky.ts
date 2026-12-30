@@ -1,4 +1,3 @@
-import type { ScanHookName } from "../command.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
 import {
@@ -6,6 +5,7 @@ import {
   generatedHookLine,
   installedHookPreflight,
 } from "../installed-command.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 
 const SCAN_FAILURE_GUARD = " || exit $?";
 
