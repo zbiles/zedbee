@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { execa } from "execa";
 import ts from "typescript";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
-import { superviseRun } from "../../scripts/run-with-deadline.mjs";
+import { superviseRun } from "../../scripts/release/supervised-run.mjs";
 import vitestConfig from "../../vitest.config.js";
 
 const testRoot = resolve(import.meta.dirname, "..");
@@ -24,8 +24,7 @@ function vitestApi(
   expression: ts.Expression,
   bindings: ReadonlyMap<string, string>,
 ): string | undefined {
-  if (ts.isIdentifier(expression))
-    return bindings.get(expression.text);
+  if (ts.isIdentifier(expression)) return bindings.get(expression.text);
   if (ts.isCallExpression(expression))
     return vitestApi(expression.expression, bindings);
   if (ts.isPropertyAccessExpression(expression))
@@ -33,7 +32,9 @@ function vitestApi(
   return undefined;
 }
 
-function propertyName(property: ts.ObjectLiteralElementLike): string | undefined {
+function propertyName(
+  property: ts.ObjectLiteralElementLike,
+): string | undefined {
   if (!property.name) return undefined;
   if (ts.isComputedPropertyName(property.name))
     return ts.isStringLiteral(property.name.expression)
@@ -71,13 +72,15 @@ function timeoutOverrides(path: string, contents: string): string[] {
       const option =
         api === undefined
           ? undefined
-          : node.arguments.slice(1).find(
-              (argument) =>
-                ts.isObjectLiteralExpression(argument) &&
-                argument.properties.some(
-                  (property) => propertyName(property) === "timeout",
-                ),
-            );
+          : node.arguments
+              .slice(1)
+              .find(
+                (argument) =>
+                  ts.isObjectLiteralExpression(argument) &&
+                  argument.properties.some(
+                    (property) => propertyName(property) === "timeout",
+                  ),
+              );
       const positional =
         api !== undefined && hookApis.has(api)
           ? node.arguments[1]
@@ -115,10 +118,7 @@ describe("test-run deadline", () => {
     const overrides: string[] = [];
     for (const path of files) {
       overrides.push(
-        ...timeoutOverrides(
-          path,
-          await readFile(join(testRoot, path), "utf8"),
-        ),
+        ...timeoutOverrides(path, await readFile(join(testRoot, path), "utf8")),
       );
     }
     expect(overrides).toEqual([]);

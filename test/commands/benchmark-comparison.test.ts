@@ -11,10 +11,8 @@ import {
   selectPerformanceBase,
 } from "../../bench/compare.mjs";
 
-import {
-  assertPerformanceEvidence,
-  verificationSteps,
-} from "../../scripts/release-check.mjs";
+import { assertPerformanceEvidence } from "../../scripts/release/release-readiness.mjs";
+import { verificationSteps } from "../../scripts/release/verification-steps.mjs";
 
 function report(commit = "a".repeat(40), coldMs = 1_000, warmMs = 500) {
   return {

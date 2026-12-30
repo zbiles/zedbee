@@ -24,11 +24,8 @@ const generateScriptPath = join(
   "scripts",
   "generate-production-licenses.mjs",
 );
-const inventoryScriptPath = join(
-  projectRoot,
-  "scripts",
-  "production-license-inventory.mjs",
-);
+const licensingModule = (name: string) =>
+  pathToFileURL(join(projectRoot, "scripts", "licensing", name)).href;
 const fixtureRoot = join(projectRoot, "test", "fixtures", "licensing");
 
 type LicenseResult =
@@ -41,14 +38,16 @@ type Lockfile = {
   packages: Record<string, Record<string, unknown>>;
 };
 
-const { evaluateLicense, generateThirdPartyNotices } = (await import(
-  pathToFileURL(checkScriptPath).href
+const { evaluateLicense } = (await import(
+  licensingModule("license-policy.mjs")
+)) as { evaluateLicense(license: string | undefined): LicenseResult };
+const { generateThirdPartyNotices } = (await import(
+  licensingModule("license-artifacts.mjs")
 )) as {
-  evaluateLicense(license: string | undefined): LicenseResult;
   generateThirdPartyNotices(root: string): Promise<string>;
 };
-const { buildProductionInventory, findProductionDependencies } = (await import(
-  pathToFileURL(inventoryScriptPath).href
+const { buildProductionInventory } = (await import(
+  licensingModule("production-inventory.mjs")
 )) as {
   buildProductionInventory(root: string): Promise<{
     schemaVersion: number;
@@ -62,6 +61,10 @@ const { buildProductionInventory, findProductionDependencies } = (await import(
       dependencyPath: string[];
     }>;
   }>;
+};
+const { findProductionDependencies } = (await import(
+  licensingModule("production-dependencies.mjs")
+)) as {
   findProductionDependencies(
     lockfile: Lockfile,
     vendoredDependencies?: Record<string, string>,

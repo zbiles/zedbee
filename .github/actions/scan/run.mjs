@@ -1,5 +1,5 @@
 import { exactVersion } from "../../../plugins/swarm/scripts/download-cli.mjs";
-import { commandInvocation } from "../../../scripts/command-invocation.mjs";
+import { commandInvocation } from "../../../scripts/shared/command-invocation.mjs";
 import { validScanVerdict } from "./verdict.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";

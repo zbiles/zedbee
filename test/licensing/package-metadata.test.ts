@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { releaseReadiness } from "../../scripts/release-check.mjs";
+import { releaseReadiness } from "../../scripts/release/release-readiness.mjs";
 import { NODE_ENGINE_RANGE } from "../../src/platform/node-support.js";
 
 const root = resolve(import.meta.dirname, "../..");

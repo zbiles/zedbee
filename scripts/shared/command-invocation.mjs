@@ -1,5 +1,6 @@
-import { lstatSync, readFileSync, realpathSync } from "node:fs";
+import { lstatSync, realpathSync } from "node:fs";
 import { basename, delimiter, dirname, join, resolve } from "node:path";
+import { readJson } from "./json-file.mjs";
 
 function validatedNpmCli(candidate) {
   if (typeof candidate !== "string" || candidate.length === 0) return undefined;
@@ -7,9 +8,7 @@ function validatedNpmCli(candidate) {
     const canonical = realpathSync(candidate);
     const cliDirectory = dirname(canonical);
     const packageRoot = dirname(cliDirectory);
-    const packageMetadata = JSON.parse(
-      readFileSync(join(packageRoot, "package.json"), "utf8"),
-    );
+    const packageMetadata = readJson(join(packageRoot, "package.json"));
     if (
       basename(canonical).toLowerCase() !== "npm-cli.js" ||
       basename(cliDirectory).toLowerCase() !== "bin" ||
@@ -45,12 +44,17 @@ export function resolveNpmCliPath(options = {}) {
     const validated = validatedNpmCli(candidate);
     if (validated !== undefined) return validated;
   }
-  throw new Error("Verification could not locate npm's JavaScript entry point.");
+  throw new Error(
+    "Verification could not locate npm's JavaScript entry point.",
+  );
 }
 
 export function commandInvocation(command, args, options = {}) {
   if (command !== "npm") {
-    return Object.freeze({ executable: command, args: Object.freeze([...args]) });
+    return Object.freeze({
+      executable: command,
+      args: Object.freeze([...args]),
+    });
   }
   const nodeExecutable = options.nodeExecutable ?? process.execPath;
   const npmCliPath =

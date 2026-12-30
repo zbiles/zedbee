@@ -8,7 +8,8 @@ const root = resolve(import.meta.dirname, "../..");
 describe("third-party notices", () => {
   it("derives notices from npm dependencies without managed executable sections", async () => {
     const { generateThirdPartyNotices } = (await import(
-      pathToFileURL(resolve(root, "scripts/check-production-licenses.mjs")).href
+      pathToFileURL(resolve(root, "scripts/licensing/license-artifacts.mjs"))
+        .href
     )) as {
       generateThirdPartyNotices(root: string): Promise<string>;
     };
