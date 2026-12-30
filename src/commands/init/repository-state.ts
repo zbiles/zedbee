@@ -3,10 +3,8 @@ import { join } from "node:path";
 import { readWorkingTreeConfig } from "../../configuration/load-config.js";
 import { CONFIG_FILENAME } from "../../configuration/selection-path.js";
 import { resolveLocalSchemaReference } from "../../hooks/command.js";
-import {
-  type DetectedHookIntegration,
-  detectHookIntegration,
-} from "../../hooks/detect.js";
+import { detectHookIntegration } from "../../hooks/detect.js";
+import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import {
   type GithubWorkflowPreparation,

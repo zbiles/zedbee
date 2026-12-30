@@ -6,7 +6,7 @@ import type {
   TemporaryReportResult,
   TemporaryReportStore,
 } from "../../reports/temporary/common.js";
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import type {
   DiagnosticTimings,
   DiagnosticEntry,

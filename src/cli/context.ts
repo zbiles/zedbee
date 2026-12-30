@@ -1,5 +1,6 @@
 import { Environment } from "../settings/environment.js";
-import type { CommandTelemetry, startTelemetry } from "../telemetry/client.js";
+import type { startTelemetry } from "../telemetry/client.js";
+import type { CommandTelemetry } from "../telemetry/command-run.js";
 import type { UpdateNotice } from "../updates/metadata.js";
 import type { executeAgentCommand } from "../commands/agent/command.js";
 import type { executeFixCommand } from "../commands/fix/command.js";

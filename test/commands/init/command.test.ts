@@ -33,8 +33,8 @@ import type {
   InitCommandIO,
 } from "../../../src/commands/init/run.js";
 import { TelemetryStore } from "../../../src/telemetry/state.js";
-import { applyInitProposal } from "../../../src/setup/write-config.js";
-import { createInitProposal } from "../../../src/setup/recommend.js";
+import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
+import { createInitProposal } from "../../../src/setup/proposal.js";
 import { initFileChange } from "../../../src/shared/file-change.js";
 import type { InitProposal } from "../../../src/setup/types.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";

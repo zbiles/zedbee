@@ -37,6 +37,7 @@ export interface TemporaryReportResult {
 export interface TemporaryReportStore {
   maintain(request: TemporaryReportRequest): Promise<TemporaryReportResult>;
 }
+
 export interface TimedTemporaryReportStore extends TemporaryReportStore {
   readTiming(request: ScanTimingRequest): Promise<number | undefined>;
   writeTiming(
@@ -53,6 +54,14 @@ export interface ScanTimingRequest {
 export interface TemporaryReportUserIdentity {
   readonly uid: number;
   readonly username: string;
+}
+
+/** One locked pass over a repository's report directory. */
+export interface MaintenanceRun {
+  readonly repositoryDirectory: string;
+  readonly nowMs: number;
+  readonly warnings: ReportMaintenanceWarning[];
+  readonly diagnostics?: ReportMaintenanceDiagnostics | undefined;
 }
 
 export function warning(

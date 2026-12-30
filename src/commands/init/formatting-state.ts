@@ -3,8 +3,8 @@ import {
   type FormattingSetup,
   resolveFormattingSetup,
   ProjectPrettierTrustRequiredError,
-  evaluateExecutableProjectConfigs,
 } from "../../setup/prettier/formatter-setup.js";
+import { evaluateExecutableProjectConfigs } from "../../setup/prettier/executable-imports.js";
 import type {
   EvaluatedExecutableImports,
   InitFormattingScope,

@@ -28,9 +28,10 @@ import {
   createTemporaryReportStore,
   syncTemporaryReportDirectory,
 } from "../../../src/reports/temporary/store.js";
-import { rollbackReport } from "../../../src/reports/temporary/lifecycle.js";
+import { rollbackReport } from "../../../src/reports/temporary/report-files.js";
 
 const uuidControl = vi.hoisted(() => ({ values: [] as string[] }));
+
 const filesystemControl = vi.hoisted(() => ({
   lstatFailures: new Map<string, string>(),
   openFailures: new Map<string, string>(),
@@ -104,6 +105,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 
 const REPORT_NAME =
   /^zedbee-(?:scan-report|fix-plan)-[0-9]{14}(?:-[0-9]+)?\.json$/u;
+
 const LOCK_FILE_NAME = ".lifecycle.lock";
 const execFileAsync = promisify(execFile);
 

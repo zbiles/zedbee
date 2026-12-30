@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import { formatInitProposal } from "../../src/setup/format-proposal.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { configFileSchema } from "../../src/configuration/schema.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
+
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",
   packageManager: "npm",
   lockfiles: [],
   workspaces: [],
 };
+
 const options = {
   repositoryRoot: "/repo",
   profile: "recommended" as const,
@@ -22,12 +24,14 @@ const options = {
   formattingProjectRoots: ["web"],
   formattingRootProject: false,
 };
+
 function policy(after: string) {
   return createFilePolicyResolver(
     resolveConfig(configFileSchema.parse(parse(after))),
     { files: new Map(), isEmpty: true, containsAddedLine: () => false },
   );
 }
+
 describe("setup formatting", () => {
   it("keeps root project source native and setup data managed across repeat review", async () => {
     const rootOptions = {

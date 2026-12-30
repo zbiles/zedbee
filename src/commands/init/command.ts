@@ -11,8 +11,8 @@ import { TelemetryStore } from "../../telemetry/state.js";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
-import { createInitProposal } from "../../setup/recommend.js";
-import { applyInitProposal } from "../../setup/write-config.js";
+import { createInitProposal } from "../../setup/proposal.js";
+import { applyInitProposal } from "../../setup/apply-proposal.js";
 import type {
   InitCommandDependencies,
   InitCommandOptions,

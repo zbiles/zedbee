@@ -13,7 +13,7 @@ import type {
   InitProposal,
   EvaluatedExecutableImports,
 } from "../../setup/types.js";
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import type { InitPromptOptions } from "../shared/ink-options.js";
 
 export interface InitCommandOptions {

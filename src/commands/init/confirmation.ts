@@ -1,6 +1,6 @@
 import { Environment } from "../../settings/environment.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
-import { createInitProposal } from "../../setup/recommend.js";
+import { createInitProposal } from "../../setup/proposal.js";
 import {
   type InitSelectionContext,
   type InitSelection,

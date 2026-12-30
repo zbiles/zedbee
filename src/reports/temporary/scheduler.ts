@@ -8,13 +8,13 @@ import {
   readBoundedRegularFile,
 } from "./filesystem.js";
 import { acquireLock, releaseLock, type OwnedLock } from "./lock.js";
+import { isTrackedReportName } from "./report-files.js";
 import {
-  isTrackedReportName,
   loadState,
-  removeExpiredReports,
   serializeState,
   STATE_FILE_NAME,
-} from "./lifecycle.js";
+} from "./lifecycle-state.js";
+import { removeExpiredReports } from "./expired-reports.js";
 import { errorCode, warning, type ReportMaintenanceWarning } from "./common.js";
 
 interface Entry {
@@ -26,17 +26,73 @@ interface Entry {
   ino: string;
 }
 
+interface ScheduleRequest {
+  /** The user's managed directory, holding one directory per repository. */
+  readonly root: string;
+  readonly currentDirectory: string;
+  readonly nowMs: number;
+  readonly maxAgeMs: number;
+  readonly reportPath: string | undefined;
+  readonly platform: NodeJS.Platform;
+  readonly warnings: ReportMaintenanceWarning[];
+}
+
+/** Lets other checkouts expire this report if this one never runs again. */
+async function registerReport(
+  scheduler: string,
+  { currentDirectory, nowMs, maxAgeMs, reportPath, warnings }: ScheduleRequest,
+): Promise<void> {
+  if (reportPath === undefined || nowMs > Number.MAX_SAFE_INTEGER - maxAgeMs)
+    return;
+  const file = await lstat(reportPath, { bigint: true });
+  if (!file.isFile() || file.isSymbolicLink()) return;
+  const registered = await register(scheduler, {
+    directory: basename(currentDirectory),
+    fileName: basename(reportPath),
+    createdAtMs: nowMs,
+    expiresAtMs: nowMs + maxAgeMs,
+    dev: file.dev.toString(),
+    ino: file.ino.toString(),
+  });
+  if (!registered)
+    warnings.push(
+      warning(
+        "TEMP_REPORT_CLEANUP_FAILED",
+        "Cross-checkout cleanup registration is full; this report remains eligible for cleanup in its own checkout.",
+      ),
+    );
+}
+
+/** Visits the next few slots and remembers where the following run resumes. */
+async function visitNextSlots(
+  scheduler: string,
+  request: ScheduleRequest,
+): Promise<void> {
+  const cursorPath = join(scheduler, "cursor.json");
+  const cursor = await readCursor(cursorPath);
+  if (cursor === undefined) return;
+  for (let i = 0; i < LIMITS.reports.cleanupBatch; i++) {
+    await visitSlot(
+      slotPath(scheduler, (cursor + i) % LIMITS.reports.scheduleSlots),
+      request,
+    );
+  }
+  await atomicReplace(
+    scheduler,
+    cursorPath,
+    JSON.stringify(
+      (cursor + LIMITS.reports.cleanupBatch) % LIMITS.reports.scheduleSlots,
+    ),
+    request.warnings,
+  );
+}
+
 // Registration claims a slot independently of the scheduler lock. No directory
 // enumeration is needed: later runs walk a small, fixed set of slot names.
 export async function scheduleReportMaintenance(
-  root: string,
-  currentDirectory: string,
-  nowMs: number,
-  maxAgeMs: number,
-  reportPath: string | undefined,
-  platform: NodeJS.Platform,
-  warnings: ReportMaintenanceWarning[],
+  request: ScheduleRequest,
 ): Promise<void> {
+  const { root, platform, warnings } = request;
   let schedulerLock: OwnedLock | undefined;
   try {
     const scheduler = await ensureManagedDirectory(
@@ -44,50 +100,9 @@ export async function scheduleReportMaintenance(
       ".report-scheduler-v1",
       platform,
     );
-    if (
-      reportPath !== undefined &&
-      nowMs <= Number.MAX_SAFE_INTEGER - maxAgeMs
-    ) {
-      const file = await lstat(reportPath, { bigint: true });
-      if (file.isFile() && !file.isSymbolicLink()) {
-        const registered = await register(scheduler, {
-          directory: basename(currentDirectory),
-          fileName: basename(reportPath),
-          createdAtMs: nowMs,
-          expiresAtMs: nowMs + maxAgeMs,
-          dev: file.dev.toString(),
-          ino: file.ino.toString(),
-        });
-        if (!registered)
-          warnings.push(
-            warning(
-              "TEMP_REPORT_CLEANUP_FAILED",
-              "Cross-checkout cleanup registration is full; this report remains eligible for cleanup in its own checkout.",
-            ),
-          );
-      }
-    }
+    await registerReport(scheduler, request);
     schedulerLock = await acquireLock(scheduler, warnings, 0);
-    const cursorPath = join(scheduler, "cursor.json");
-    const cursor = await readCursor(cursorPath);
-    if (cursor === undefined) return;
-    for (let i = 0; i < LIMITS.reports.cleanupBatch; i++) {
-      await visitSlot(
-        slotPath(scheduler, (cursor + i) % LIMITS.reports.scheduleSlots),
-        root,
-        currentDirectory,
-        nowMs,
-        platform,
-      );
-    }
-    await atomicReplace(
-      scheduler,
-      cursorPath,
-      JSON.stringify(
-        (cursor + LIMITS.reports.cleanupBatch) % LIMITS.reports.scheduleSlots,
-      ),
-      warnings,
-    );
+    await visitNextSlots(scheduler, request);
   } catch {
     // Opportunistic maintenance must not change the scan result.
   } finally {
@@ -112,10 +127,7 @@ async function readCursor(path: string): Promise<number | undefined> {
 
 async function visitSlot(
   path: string,
-  root: string,
-  currentDirectory: string,
-  nowMs: number,
-  platform: NodeJS.Platform,
+  { root, currentDirectory, nowMs, platform }: ScheduleRequest,
 ): Promise<void> {
   try {
     const entry: unknown = JSON.parse(
@@ -236,7 +248,8 @@ async function cleanEntry(
       platform,
     );
     lock = await acquireLock(directory, warnings, 0);
-    const state = await loadState(directory, warnings, nowMs);
+    const run = { repositoryDirectory: directory, nowMs, warnings };
+    const state = await loadState(run);
     if (warnings.length) return false;
     const tracked = state.reports.find(
       (r) =>
@@ -254,11 +267,9 @@ async function cleanEntry(
       if (!file.isFile() || file.isSymbolicLink()) return false;
       if (!matchesIdentity(file, entry)) return true;
       const reports = await removeExpiredReports(
-        directory,
+        run,
         [tracked],
-        nowMs,
         entry.expiresAtMs - entry.createdAtMs,
-        warnings,
       );
       if (warnings.length || reports.length) return false;
     }

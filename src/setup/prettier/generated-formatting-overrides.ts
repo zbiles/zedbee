@@ -2,11 +2,11 @@ import {
   applyEdits,
   createScanner,
   findNodeAtLocation,
-  modify,
   parse,
   parseTree,
 } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
+import { setJsoncValue } from "../jsonc-edit.js";
 
 function removeGeneratedOverride(source: string, index: number): string {
   const root = parseTree(source);
@@ -43,7 +43,6 @@ export function reconcileGeneratedOverrides(
   source: string,
   owns: (entry: unknown) => boolean,
   desired: readonly Record<string, unknown>[],
-  options: Parameters<typeof modify>[3],
 ): string {
   const overrides: unknown = (parse(source) as { overrides?: unknown })
     .overrides;
@@ -71,16 +70,10 @@ export function reconcileGeneratedOverrides(
     source =
       replacement === undefined
         ? removeGeneratedOverride(source, index)
-        : applyEdits(
-            source,
-            modify(source, ["overrides", index], replacement, options),
-          );
+        : setJsoncValue(source, ["overrides", index], replacement);
   }
   for (const entry of remaining) {
-    source = applyEdits(
-      source,
-      modify(source, ["overrides", -1], entry, options),
-    );
+    source = setJsoncValue(source, ["overrides", -1], entry);
   }
   return source;
 }

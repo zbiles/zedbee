@@ -51,7 +51,7 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
     limitations: [],
     files: runtime,
   };
-  const { applyInitProposal } = await import("./write-config.js");
+  const { applyInitProposal } = await import("./apply-proposal.js");
   await applyInitProposal(proposal);
 }
 

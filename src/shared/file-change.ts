@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+
 export interface InitFileChange {
   readonly relativePath: string;
   /** Internal validated destination for Git metadata outside a linked worktree. */
@@ -40,13 +41,20 @@ export function exactFilePreview(
   ].join("\n");
 }
 
+/** A path shown to the user and, for linked Git metadata, where it really is. */
+export interface FileChangeTarget {
+  readonly relativePath: string;
+  readonly absolutePath?: string | undefined;
+}
+
 export function initFileChange(
-  relativePath: string,
+  target: string | FileChangeTarget,
   before: string | null,
   after: string,
   mode: number,
-  absolutePath?: string,
 ): InitFileChange {
+  const { relativePath, absolutePath }: FileChangeTarget =
+    typeof target === "string" ? { relativePath: target } : target;
   return Object.freeze({
     relativePath,
     ...(absolutePath === undefined ? {} : { absolutePath }),

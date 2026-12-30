@@ -6,7 +6,6 @@ import {
   realpath,
   rm,
   symlink,
-  writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,16 +13,14 @@ import { execa } from "execa";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { resolveHookCommand } from "../../src/hooks/command.js";
-import {
-  detectHookIntegration,
-  type DetectedHookIntegration,
-} from "../../src/hooks/detect.js";
+import { detectHookIntegration } from "../../src/hooks/detect.js";
+import type { DetectedHookIntegration } from "../../src/hooks/integrations/integration.js";
 import { installTrackedHooks } from "../../src/setup/tracked-hooks.js";
 import { hasZedbeeScanCommand } from "../../src/hooks/managers/husky.js";
 import { managedHookInvocation } from "../../src/hooks/installed-command.js";
 import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
 import { initFileChange } from "../../src/shared/file-change.js";
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import {
   createGitRepository,
@@ -354,11 +351,13 @@ describe("both commit hook setup", () => {
       change.relativePath.endsWith("pre-merge-commit"),
     )!;
     const forged = initFileChange(
-      ".git/hooks/pre-merge-commit",
+      {
+        relativePath: ".git/hooks/pre-merge-commit",
+        absolutePath: join(repo.root, "outside.txt"),
+      },
       null,
       merge.after,
       0o755,
-      join(repo.root, "outside.txt"),
     );
     await expect(
       applyInitProposal({

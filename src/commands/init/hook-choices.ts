@@ -1,7 +1,5 @@
-import {
-  detectHookIntegration,
-  type DetectedHookIntegration,
-} from "../../hooks/detect.js";
+import { detectHookIntegration } from "../../hooks/detect.js";
+import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 
 export interface HookChoiceRequest {
