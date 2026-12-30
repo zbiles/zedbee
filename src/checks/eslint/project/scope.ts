@@ -11,7 +11,7 @@ import type { RepositoryInspection } from "../../../project/types.js";
 import { readContainedFile } from "../../../project/read-json.js";
 import type { InspectionContext } from "../../contract/adapter.js";
 import type { CheckTarget } from "../../../catalog/check-target.js";
-import type { ResolvedCheckPolicy } from "../../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../../configuration/resolved-config.js";
 import { isChangedSourceLintScope } from "../scope.js";
 import { SUPPORTED_ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
 

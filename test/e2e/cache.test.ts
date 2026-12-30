@@ -16,7 +16,7 @@ import {
 } from "../../src/checks/cache/store.js";
 import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,

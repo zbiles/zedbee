@@ -9,11 +9,7 @@ import {
   hasDiagnosticDetailSession,
   needsContextualDiagnosticDetails,
 } from "../results/diagnostic-details.js";
-import {
-  CHECK_IDS,
-  type CheckId,
-  type ResolvedCheckPolicy,
-} from "../../configuration/schema.js";
+import { CHECK_IDS, type CheckId } from "../../configuration/schema.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import {
@@ -69,6 +65,7 @@ function cacheInspection(
 }
 
 const LINT_SOURCE_PATH = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/u;
+
 const FILE_BEHAVIOR_CHECKS = checksWhere(
   ({ typescriptParser }) => typescriptParser,
 );

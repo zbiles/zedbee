@@ -26,10 +26,8 @@ import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { createObservationCacheEngineIdentityResolver } from "../../../src/checks/contract/engine-identity.js";
 import { duplicationAdapter } from "../../../src/checks/duplication/adapter.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type {
-  CheckId,
-  ResolvedConfig,
-} from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import type { RepositoryInspection } from "../../../src/project/types.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
@@ -41,10 +39,12 @@ vi.mock("node:fs", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs")>();
   return { ...actual, createReadStream: vi.fn(actual.createReadStream) };
 });
+
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
   return { ...actual, readdir: vi.fn(actual.readdir) };
 });
+
 vi.mock("node:crypto", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:crypto")>();
   return {
@@ -56,6 +56,7 @@ vi.mock("node:crypto", async (importOriginal) => {
     }),
   };
 });
+
 vi.mock("../../../src/configuration/file-policy.js", async (importOriginal) => {
   const actual =
     await importOriginal<
@@ -66,6 +67,7 @@ vi.mock("../../../src/configuration/file-policy.js", async (importOriginal) => {
     createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
   };
 });
+
 beforeEach(() => vi.clearAllMocks());
 
 function contextFor(

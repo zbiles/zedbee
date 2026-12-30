@@ -18,11 +18,11 @@ import pLimit from "p-limit";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
+import type { CheckId } from "../../configuration/schema.js";
 import type {
-  CheckId,
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../configuration/schema.js";
+} from "../../configuration/resolved-config.js";
 import {
   immutableConfigurationSnapshot,
   snapshotManagedPolicy,
@@ -33,7 +33,9 @@ import type { ChangeSet } from "../../git/change-set.js";
 import { isGitObjectId } from "../../git/comparison/base-ref.js";
 import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import type { ScanMode } from "../../catalog/scan-mode.js";
+
 export { observationCacheEngineIdentity } from "../contract/engine-identity.js";
+
 export {
   isCacheableObservationCheck,
   type CacheableObservationCheckId,
@@ -179,6 +181,7 @@ type SnapshotInputIdentity =
   | { readonly path: string; readonly kind: "directory" }
   | { readonly path: string; readonly kind: "symlink"; readonly target: string }
   | { readonly path: string; readonly kind: "file"; readonly digest: string };
+
 interface SnapshotCacheIdentity {
   readonly root: string;
   readonly digest: string;

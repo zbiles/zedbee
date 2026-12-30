@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,

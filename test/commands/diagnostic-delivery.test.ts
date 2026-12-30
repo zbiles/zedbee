@@ -3,10 +3,8 @@ import {
   executeScanCommand,
   type ScanCommandDependencies,
 } from "../../src/commands/scan/command.js";
-import {
-  executeFixCommand,
-  type FixCommandDependencies,
-} from "../../src/commands/fix/command.js";
+import { executeFixCommand } from "../../src/commands/fix/command.js";
+import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
 import {
@@ -29,12 +27,14 @@ const diagnostic: AnalyzerDiagnostic = {
   exitCode: 1,
   signal: "SIGTERM",
 };
+
 const hostileDiagnostic = {
   ...diagnostic,
   cause: "fixture-secret-marker",
   source: "fixture-secret-marker",
   environment: "/private/fixture-secret-marker",
 };
+
 const report = createReport({
   outcome: "incomplete",
   exitCode: 2,
@@ -52,6 +52,7 @@ const report = createReport({
     },
   ],
 });
+
 function terminal() {
   const stdout: string[] = [];
   const stderr: string[] = [];
@@ -70,6 +71,7 @@ function terminal() {
     },
   };
 }
+
 function scanDependencies(): ScanCommandDependencies {
   return {
     resolveRepositoryRoot: async () => "/private/fixture-secret-marker",
@@ -87,6 +89,7 @@ function scanDependencies(): ScanCommandDependencies {
     }),
   };
 }
+
 function prepared(): PreparedFixPlan {
   return {
     repositoryRoot: "/private/fixture-secret-marker",
@@ -118,6 +121,7 @@ function prepared(): PreparedFixPlan {
     },
   };
 }
+
 function fixDependencies(): FixCommandDependencies {
   return {
     resolveRepositoryRoot: async () => "/repo",

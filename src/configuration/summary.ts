@@ -1,11 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { resolveConfig } from "./profiles.js";
-import {
-  CHECK_IDS,
-  type CheckId,
-  type ProfileId,
-  type ResolvedConfig,
-} from "./schema.js";
+import { CHECK_IDS, type CheckId, type ProfileId } from "./schema.js";
+import type { ResolvedConfig } from "./resolved-config.js";
 
 /** Bounded policy metadata; never includes configuration paths or settings. */
 export interface ConfigurationSummary {

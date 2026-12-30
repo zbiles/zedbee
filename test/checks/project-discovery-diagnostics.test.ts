@@ -12,10 +12,8 @@ import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
-import type {
-  CheckId,
-  ResolvedConfig,
-} from "../../src/configuration/schema.js";
+import type { CheckId } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";

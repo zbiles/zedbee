@@ -7,16 +7,15 @@ import { collectMetricEntitySpans } from "../../../src/findings/attribution/enti
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import type {
-  CheckId,
-  ResolvedCheckPolicy,
-} from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../../src/configuration/resolved-config.js";
 import type { Observation } from "../../../src/findings/types.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 
 const metricWork = vi.hoisted(() => ({ entityIdentityReads: 0 }));
+
 vi.mock(
   "../../../src/findings/attribution/entities.js",
   async (importOriginal) => {

@@ -24,7 +24,7 @@ import type {
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
-import type { ResolvedComplexityPolicy } from "../../configuration/schema.js";
+import type { ResolvedComplexityPolicy } from "../../configuration/resolved-config.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { createManagedEslint } from "../eslint/load-engine.js";
 import { managedConfig } from "../eslint/managed-config.js";
@@ -37,7 +37,6 @@ import {
   pairClassMetricObservations,
   type ComplexitySnapshot,
 } from "./pair-class-metrics.js";
-import { COMPILER_SOURCE } from "../compiler/paths.js";
 
 function lineStarts(source: string): readonly number[] {
   const starts = [0];
@@ -531,10 +530,12 @@ export const cyclomaticComplexityAdapter = createComplexityAdapter(
   "cyclomaticComplexity",
   "cyclomatic-complexity",
 );
+
 export const readabilityComplexityAdapter = createComplexityAdapter(
   "readabilityComplexity",
   "readability-complexity",
 );
+
 export const complexityAdapters = Object.freeze([
   cyclomaticComplexityAdapter,
   readabilityComplexityAdapter,

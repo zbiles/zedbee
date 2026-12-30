@@ -1,12 +1,12 @@
-import { access, mkdir, readFile, symlink, writeFile } from "node:fs/promises";
+import { access, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import {
-  executeInitCommand,
-  type InitCommandOptions,
-  type InitCommandDependencies,
-} from "../../src/commands/init/command.js";
+import { executeInitCommand } from "../../src/commands/init/command.js";
+import type {
+  InitCommandOptions,
+  InitCommandDependencies,
+} from "../../src/commands/init/run.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { applyInitProposal } from "../../src/setup/write-config.js";
@@ -14,11 +14,13 @@ import type { InitProposal } from "../../src/setup/types.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const path = ".github/workflows/zedbee.yml";
+
 async function fixture() {
   const repo = await createGitRepository("zedbee-init-workflow-");
   await repo.write("package.json", '{"name":"fixture","private":true}\n');
   return repo;
 }
+
 async function setup(
   root: string,
   workflow?: "github" | "none",

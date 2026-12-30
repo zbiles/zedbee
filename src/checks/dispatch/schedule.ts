@@ -1,6 +1,6 @@
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { CheckResult } from "../../findings/types.js";
-import type { ResolvedCheckPolicy } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import type { CheckExecutionResult } from "../contract/adapter.js";
 import type { createDispatchObservationCollector } from "./cache.js";
 import type { DispatchContext } from "./context.js";

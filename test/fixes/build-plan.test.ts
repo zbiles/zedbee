@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
-import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import type { CheckResult, Finding } from "../../src/findings/types.js";
 import type { ChangeSet } from "../../src/git/change-set.js";

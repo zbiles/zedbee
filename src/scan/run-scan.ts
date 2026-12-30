@@ -17,10 +17,11 @@ import { freezeResult } from "../shared/freeze-result.js";
 import type { SelectedIndexComparison } from "../git/comparison/selected.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
+
 export { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
 import type { DispatchOptions } from "../checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../checks/dispatch/events.js";
-import type { ResolvedConfig } from "../configuration/schema.js";
+import type { ResolvedConfig } from "../configuration/resolved-config.js";
 import {
   summarizeConfiguration,
   type ConfigurationSummary,
@@ -108,6 +109,7 @@ const DEFAULT_DEPENDENCIES: RunScanDependencies = {
   createObservationCache: () =>
     new ObservationCacheStore({ root: new UserDirectories().observationCache }),
 };
+
 function dispatchOptions(
   onEvent: RunScanOptions["onEvent"],
   networkDisclosures: NetworkDisclosure[],

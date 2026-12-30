@@ -15,7 +15,7 @@ import {
   type DiagnosticProbe,
 } from "../../../src/doctor/diagnostics.js";
 import { OsvUnavailableError } from "../../../src/checks/vulnerabilities/osv/errors.js";
-import { ConfigError } from "../../../src/configuration/load-config.js";
+import { ConfigError } from "../../../src/configuration/config-error.js";
 import { NODE_ENGINE_RANGE } from "../../../src/platform/node-support.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 

@@ -9,7 +9,7 @@ import {
   requireProjectPrettierTrust,
 } from "../checks/prettier/project-trust.js";
 import { createFilePolicyResolver } from "../configuration/file-policy.js";
-import { loadConfigFromIndex } from "../configuration/load-config.js";
+import { loadConfigFromIndex } from "../configuration/git-config.js";
 import { readStagedChangeSet } from "../git/change-set.js";
 import { GitClient } from "../git/client.js";
 import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js";

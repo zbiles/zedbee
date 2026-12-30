@@ -1,12 +1,5 @@
 import { LIMITS } from "../../../src/settings/limits.js";
-import {
-  cp,
-  mkdir,
-  readFile,
-  realpath,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { cp, mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
@@ -18,7 +11,7 @@ import {
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ResolvedConfig } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { persistProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createGitRepository } from "../../helpers/git-repository.js";

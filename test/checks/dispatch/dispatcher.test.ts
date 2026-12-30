@@ -5,10 +5,8 @@ import type {
   Finding,
   Observation,
 } from "../../../src/findings/types.js";
-import type {
-  CheckId,
-  ResolvedConfig,
-} from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import type { SnapshotPair } from "../../../src/git/snapshot/build.js";

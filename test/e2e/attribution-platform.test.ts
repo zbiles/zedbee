@@ -3,12 +3,12 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import type {
   ResolvedComplexityPolicy,
   ResolvedDuplicationPolicy,
-} from "../../src/configuration/schema.js";
+} from "../../src/configuration/resolved-config.js";
 import type { Observation } from "../../src/findings/types.js";
 import {
   readCommitChangeSet,
@@ -27,6 +27,7 @@ import { createGitRepository } from "../helpers/git-repository.js";
 import { collectMetricEntitySpans } from "../../src/findings/attribution/entities.js";
 
 const CHECK_ID = "cyclomaticComplexity";
+
 const PARSER_ENTITY = collectMetricEntitySpans(
   "export function parseOrder(value: number) { return value; }",
   "src/parser.ts",

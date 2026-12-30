@@ -1,10 +1,8 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as formatDiff from "../../../src/checks/prettier/format-diff.js";
 import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
-import type {
-  ConfigFile,
-  ResolvedConfig,
-} from "../../../src/configuration/schema.js";
+import type { ConfigFile } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";

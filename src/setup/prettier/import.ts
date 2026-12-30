@@ -1,5 +1,5 @@
 import { LIMITS } from "../../settings/limits.js";
-import type { PathExclusion } from "../../configuration/schema.js";
+import type { PathExclusion } from "../../configuration/resolved-config.js";
 import { posix } from "node:path";
 import JSON5 from "json5";
 import { parse as parseToml } from "smol-toml";
@@ -28,6 +28,7 @@ import {
 } from "./discovery.js";
 import { editorConfigImport } from "./editorconfig.js";
 import { isRecord } from "../../shared/is-record.js";
+
 const SUPPORTED_OPTION_KEYS = new Set(Object.keys(DEFAULT_FORMATTING_SETTINGS));
 const SUPPORTED_SETTINGS_SCHEMA = formattingSettingsSchema.partial();
 

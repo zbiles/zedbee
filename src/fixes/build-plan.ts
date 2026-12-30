@@ -6,6 +6,7 @@ import {
 } from "./working-preview.js";
 import { publicPlan, planChecks } from "./public-plan.js";
 import { addFormattingForExactCandidates } from "../checks/prettier/fix-provider.js";
+
 export { renderFixPlanJson } from "./public-plan.js";
 import { freezeResult } from "../shared/freeze-result.js";
 import { readonlyMap } from "../shared/immutable-map.js";
@@ -14,9 +15,9 @@ import type {
   CheckAdapter,
   CheckExecutionResult,
 } from "../checks/contract/adapter.js";
-import { dispatchChecks } from "../checks/dispatch/dispatcher.js";
-import { loadConfigFromIndex } from "../configuration/load-config.js";
-import type { ResolvedConfig } from "../configuration/schema.js";
+import type { dispatchChecks } from "../checks/dispatch/dispatcher.js";
+import { loadConfigFromIndex } from "../configuration/git-config.js";
+import type { ResolvedConfig } from "../configuration/resolved-config.js";
 import { type ChangeSet, readStagedChangeSet } from "../git/change-set.js";
 import { GitClient } from "../git/client.js";
 import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot/build.js";
@@ -34,7 +35,7 @@ import {
   AnalysisSessionCleanupError,
   phaseFailure,
 } from "../scan/analysis-failure.js";
-import { type PreparedFixPlan } from "./types.js";
+import type { PreparedFixPlan } from "./types.js";
 import {
   FIXABLE_CHECK_IDS,
   type CheckFixCandidate,

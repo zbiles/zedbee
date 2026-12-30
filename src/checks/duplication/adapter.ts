@@ -39,7 +39,7 @@ import {
   parseJscpdReport,
 } from "./normalize-clone.js";
 import { jscpdOptions } from "../../configuration/checks/duplication.js";
-import type { ResolvedDuplicationPolicy } from "../../configuration/schema.js";
+import type { ResolvedDuplicationPolicy } from "../../configuration/resolved-config.js";
 
 type MissingFragment = ReturnType<typeof missingCloneFragmentLocations>[number];
 

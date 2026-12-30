@@ -24,7 +24,7 @@ import { normalizeOsvInventory } from "./normalize.js";
 import { createOsvClient, osvQueryKey } from "./osv/client.js";
 import { OsvAnalysisError, OsvUnavailableError } from "./osv/errors.js";
 import type { OsvClient, OsvPackageQuery } from "./osv/types.js";
-import type { ResolvedCheckPolicies } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
 
 export interface VulnerabilitiesAdapterDependencies {
   readonly parseInventory: typeof parseLockfileInventory;

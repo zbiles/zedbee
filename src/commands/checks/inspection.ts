@@ -27,7 +27,8 @@ import {
   createFilePolicyResolver,
   type FilePolicyResolver,
 } from "../../configuration/file-policy.js";
-import type { CheckId, ResolvedConfig } from "../../configuration/schema.js";
+import type { CheckId } from "../../configuration/schema.js";
+import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { readStagedChangeSet, type ChangeSet } from "../../git/change-set.js";
 import type { GitClient } from "../../git/client.js";

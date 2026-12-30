@@ -2,11 +2,11 @@ import { checksWhere } from "../../catalog/check-definitions.js";
 import { PYTHON_TARGET_ID } from "../python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+import type { CheckId } from "../../configuration/schema.js";
 import type {
-  CheckId,
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../configuration/schema.js";
+} from "../../configuration/resolved-config.js";
 import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
 import { resolveTargetPolicy } from "../../configuration/target-policy.js";
 import type { ChangeSet } from "../../git/change-set.js";

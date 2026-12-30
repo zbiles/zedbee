@@ -4,14 +4,14 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../project/types.js";
+import type { CheckId } from "./schema.js";
 import type {
-  CheckId,
   ResolvedCheckPolicy,
   ResolvedConfig,
   ResolvedCheckPolicies,
   ResolvedCheckPolicyPatch,
   ResolvedPolicyOverride,
-} from "./schema.js";
+} from "./resolved-config.js";
 import { freezeRuleSettings } from "./freeze-rule-settings.js";
 
 function policyCandidates(
@@ -204,6 +204,7 @@ export function mergePolicyPatch<K extends CheckId>(
   policy: Readonly<ResolvedCheckPolicies[K]>,
   patch: ResolvedCheckPolicyPatch,
 ): Readonly<ResolvedCheckPolicies[K]>;
+
 export function mergePolicyPatch(
   policy: Readonly<ResolvedCheckPolicy>,
   patch: ResolvedCheckPolicyPatch,

@@ -25,13 +25,12 @@ import {
   prepareMetricAttribution,
   type MetricDeltaPolicy,
 } from "../../findings/attribution/metrics.js";
-import {
-  type CheckId,
-  type ResolvedCheckPolicy,
-  type ResolvedComplexityPolicy,
-  type ResolvedDuplicationPolicy,
-  CHECK_IDS,
-} from "../../configuration/schema.js";
+import { type CheckId, CHECK_IDS } from "../../configuration/schema.js";
+import type {
+  ResolvedCheckPolicy,
+  ResolvedComplexityPolicy,
+  ResolvedDuplicationPolicy,
+} from "../../configuration/resolved-config.js";
 import { compareFindings } from "../../findings/summarize.js";
 import type {
   ChangedEntity,

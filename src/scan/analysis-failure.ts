@@ -2,7 +2,7 @@ import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import { RepositoryInspectionError } from "../project/types.js";
-import { ConfigError } from "../configuration/load-config.js";
+import { ConfigError } from "../configuration/config-error.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,

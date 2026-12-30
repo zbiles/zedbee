@@ -1,8 +1,9 @@
-import { type ComparisonContext } from "../../findings/comparison-context.js";
+import type { ComparisonContext } from "../../findings/comparison-context.js";
 import { configuredTypesForProgram } from "../typescript/compiler-options-provenance.js";
 import type * as ts from "typescript";
-import type { DiagnosticMessagePolicy } from "../../configuration/schema.js";
+import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
 import { builtinModules, createRequire } from "node:module";
+
 const typescriptVersion: string = createRequire(import.meta.url)(
   "typescript/package.json",
 ).version;
@@ -14,6 +15,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../project/types.js";
+
 export function sanitizeComparisonContext(value: unknown): ComparisonContext {
   if (typeof value !== "object" || value === null || Array.isArray(value))
     throw new TypeError("Invalid comparison context");
@@ -54,6 +56,7 @@ export function sanitizeComparisonContext(value: unknown): ComparisonContext {
     throw new TypeError("Invalid comparison evidence");
   return Object.freeze({ ...v }) as unknown as ComparisonContext;
 }
+
 export function comparisonContext(
   status: ComparisonContext["status"] = "comparable",
   reason: ComparisonContext["reason"] = "captured-inputs",
@@ -67,6 +70,7 @@ export function comparisonContext(
     analyzerRevision: "comparison-context-v1",
   });
 }
+
 function packageName(specifier: string): string | undefined {
   if (
     !/^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+(?:\/[a-z0-9._/-]+)?$/iu.test(
@@ -79,6 +83,7 @@ function packageName(specifier: string): string | undefined {
     ? specifier.split("/").slice(0, 2).join("/")
     : specifier.split("/")[0];
 }
+
 /** Proves that every declared package is installed, so no diagnostic below can
  * name an absent one and the installation-only semantic pass can be skipped.
  * Declarations the programs never imported, such as lint plugins, are looked up
@@ -183,6 +188,7 @@ function installationReady(
     return false;
   }
 }
+
 /** An unresolved lookup alone does not prove a missing install. Require an
  * applicable declaration and captured absent package manifests. */
 export async function assertRequiredInstallation(options: {

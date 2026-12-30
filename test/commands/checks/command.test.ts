@@ -9,10 +9,8 @@ import {
   type ChecksCommandDependencies,
   type ChecksCommandIO,
 } from "../../../src/commands/checks/command.js";
-import {
-  CHECK_IDS,
-  type ResolvedConfig,
-} from "../../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
@@ -1177,6 +1175,7 @@ it("lists default check metadata when optional accessibility mappings are unset"
       ?.configuration.values,
   ).toEqual({});
 });
+
 it("describes project lint ownership instead of claiming project config is never loaded", async () => {
   const io = terminal();
   const config = resolveConfig({

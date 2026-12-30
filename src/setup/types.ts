@@ -1,14 +1,11 @@
-import {
-  type ResolvedHookChoice,
-  type InitHookChoice,
-  type InitHookActivation,
-} from "../hooks/types.js";
-import { type InitFileChange } from "../shared/file-change.js";
 import type {
-  PathExclusion,
-  CheckId,
-  ProfileId,
-} from "../configuration/schema.js";
+  ResolvedHookChoice,
+  InitHookChoice,
+  InitHookActivation,
+} from "../hooks/types.js";
+import type { InitFileChange } from "../shared/file-change.js";
+import type { CheckId, ProfileId } from "../configuration/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
 import type { Environment } from "../project/types.js";
@@ -51,6 +48,7 @@ export interface ExecutableEvaluatedConfig {
   /** Bounded repository + dependency input inventory captured before execution. */
   readonly capture?: import("../checks/prettier/project-import-capture.js").ImportCaptureProvenance;
 }
+
 export type InitOsvUnavailable = "block" | "warn";
 
 export const OSV_NETWORK_DISCLOSURE =

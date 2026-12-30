@@ -34,7 +34,7 @@ import type {
 } from "../checks/contract/adapter.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
 import {
-  dispatchChecks,
+  type dispatchChecks,
   prepareCheckDispatch,
   executePreparedCheckDispatch,
   type DispatchOptions,
@@ -44,18 +44,18 @@ import type { ScanEvent, ScanPhase } from "../checks/dispatch/events.js";
 import {
   loadConfigFromCommit,
   loadConfigFromIndex,
-} from "../configuration/load-config.js";
+} from "../configuration/git-config.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
 } from "../configuration/file-policy.js";
 import { MANAGED_SOURCE_PATH } from "../project/source-paths.js";
 import { isCheckId } from "../catalog/check-ids.js";
+import type { CheckId } from "../configuration/schema.js";
 import type {
-  CheckId,
   ResolvedConfig,
   PathExclusion,
-} from "../configuration/schema.js";
+} from "../configuration/resolved-config.js";
 import { projectWorkspaceComparison } from "../checks/project/workspace-comparison.js";
 import { selectedChangedPaths } from "../checks/project/changed-file-paths.js";
 import {
@@ -211,12 +211,14 @@ export interface AnalysisSessionState {
   configuredPathExclusions: readonly PathExclusion[];
   appliedPathExclusions: readonly PathExclusion[];
 }
+
 interface PreparedSource {
   readonly config: ResolvedConfig;
   readonly git: GitClient;
   readonly signal: AbortSignal;
   readonly changeSet: ChangeSet;
 }
+
 export type AnalysisSession =
   | (PreparedSource & { readonly kind: "empty" })
   | (PreparedSource & {
@@ -255,9 +257,11 @@ export interface AnalysisSessionOptions {
   dependencies?: AnalysisSessionDependencies;
   dispatchOptions?: () => DispatchOptions;
 }
+
 export interface AnalysisCleanupFailure {
   readonly temporaryPath?: ValidatedSnapshotPath;
 }
+
 export type AnalysisSessionOutcome<T> = {
   readonly state: AnalysisSessionState;
   readonly cleanupFailure?: AnalysisCleanupFailure;

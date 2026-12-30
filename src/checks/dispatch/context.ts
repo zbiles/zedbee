@@ -3,13 +3,13 @@ import {
   type ChangeSet,
   type ChangedFile,
 } from "../../git/change-set.js";
-import {
-  CHECK_IDS,
-  type ResolvedCheckPolicy,
-  type ResolvedCheckPolicyPatch,
-  type ResolvedPolicyOverride,
-  type ResolvedConfig,
-} from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../configuration/schema.js";
+import type {
+  ResolvedCheckPolicy,
+  ResolvedCheckPolicyPatch,
+  ResolvedPolicyOverride,
+  ResolvedConfig,
+} from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import {

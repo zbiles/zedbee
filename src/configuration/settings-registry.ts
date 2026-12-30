@@ -3,11 +3,11 @@ import {
   type AccessibilitySettings,
 } from "./checks/accessibility.js";
 import { compareCodeUnits } from "../shared/compare.js";
+import type { CheckId } from "./schema.js";
 import type {
-  CheckId,
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
-} from "./schema.js";
+} from "./resolved-config.js";
 import type { ManagedSettingsDefinition } from "./settings-definition.js";
 import {
   FORMATTING_SETTINGS_DEFINITION,
@@ -29,11 +29,13 @@ export const CONFIGURABLE_CHECK_IDS = [
 ] as const satisfies readonly CheckId[];
 
 export type ConfigurableCheckId = (typeof CONFIGURABLE_CHECK_IDS)[number];
+
 export const CONFIGURABLE_RULE_CHECK_IDS = [
   "lint",
   "reactCorrectness",
   "reactAccessibility",
 ] as const satisfies readonly ConfigurableCheckId[];
+
 export type ConfigurableRuleCheckId =
   (typeof CONFIGURABLE_RULE_CHECK_IDS)[number];
 

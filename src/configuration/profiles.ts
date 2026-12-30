@@ -1,50 +1,37 @@
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
-import {
-  DEFAULT_ACCESSIBILITY_SETTINGS,
-  validateAccessibilitySettings,
-} from "./checks/accessibility.js";
+import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
 import {
   CHECK_IDS,
   type CheckId,
-  type CheckPolicyInput,
-  type CheckSeverity,
-  type CheckTiming,
   type ConfigFile,
-  type PathExclusion,
   type ProfileId,
-  type ResolvedCheckPolicies,
-  type ResolvedCheckPolicy,
-  type ResolvedCheckPolicyPatch,
-  type ResolvedConfig,
-  type ResolvedPolicyOverride,
 } from "./schema.js";
+import type { CheckPolicyInput } from "./schema/checks.js";
+import type {
+  PathExclusion,
+  ResolvedCheckPolicies,
+  ResolvedCheckPolicy,
+  ResolvedCheckPolicyPatch,
+  ResolvedConfig,
+  ResolvedPolicyOverride,
+} from "./resolved-config.js";
 import { normalizeAgentGuidance } from "./agent-guidance.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
-  formattingSettingsSchema,
   type FormattingEngine,
-  type FormattingSettings,
 } from "./checks/formatting.js";
+import { DEFAULT_DUPLICATION_SETTINGS } from "./checks/duplication.js";
+import type { SettingOrigin } from "./settings-definition.js";
 import {
-  DEFAULT_DUPLICATION_SETTINGS,
-  duplicationSettingsSchema,
-  type DuplicationSettings,
-} from "./checks/duplication.js";
-import {
-  freezeRuleSettings,
-  validateManagedRuleConfiguration,
-  type RuleCheckId,
-} from "./checks/eslint-rules.js";
-import type {
-  EslintRuleConfiguration,
-  ResolvedConfigurationOrigins,
-  SettingOrigin,
-} from "./settings-definition.js";
-import {
-  isConfigurableRuleCheckId,
-  managedPolicyScalarKeys,
-} from "./settings-registry.js";
+  recordPatchOrigins,
+  emptyOrigins,
+  freezeOrigins,
+  type MutableCheckPathOrigins,
+  originForRepository,
+  profileOrigins,
+} from "./origins.js";
+import { policyInput, policyPatch, resolvePolicy } from "./resolve-policy.js";
 
 type MutableCheckPolicies = {
   -readonly [K in keyof ResolvedCheckPolicies]: ResolvedCheckPolicies[K];
@@ -52,10 +39,6 @@ type MutableCheckPolicies = {
 
 /** Working copy in which every check key holds the broad union. */
 type MutableAllCheckPolicies = Record<CheckId, ResolvedCheckPolicy>;
-
-type MutableCheckPathOrigins = {
-  -readonly [K in keyof ResolvedCheckPolicies]: Record<string, SettingOrigin>;
-};
 
 function baseChecks(profile: ProfileId): MutableCheckPolicies {
   const enabled = PROFILE_CHECKS[profile];
@@ -111,168 +94,6 @@ function baseChecks(profile: ProfileId): MutableCheckPolicies {
   };
 }
 
-function isRuleCheckId(checkId: CheckId): checkId is RuleCheckId {
-  return isConfigurableRuleCheckId(checkId);
-}
-
-function settingsPatch(
-  checkId: CheckId,
-  settings: NonNullable<ResolvedCheckPolicyPatch["settings"]>,
-): ResolvedCheckPolicyPatch["settings"] {
-  return checkId === "reactAccessibility"
-    ? validateAccessibilitySettings(settings)
-    : Object.freeze({ ...settings });
-}
-
-function rulesPatch(
-  checkId: CheckId,
-  rules: NonNullable<ResolvedCheckPolicyPatch["rules"]>,
-): ResolvedCheckPolicyPatch["rules"] {
-  if (!isRuleCheckId(checkId)) {
-    throw new TypeError(`${checkId} does not support managed rule overrides`);
-  }
-  return validateManagedRuleConfiguration(checkId, rules);
-}
-
-function policyPatch(
-  checkId: CheckId,
-  input: CheckPolicyInput,
-): ResolvedCheckPolicyPatch {
-  if (typeof input === "string") {
-    return { severity: input };
-  }
-
-  const objectInput = input as ResolvedCheckPolicyPatch;
-  const patch: {
-    severity?: CheckSeverity;
-    entryPoints?: readonly string[];
-    when?: CheckTiming;
-    max?: number;
-    threshold?: number;
-    engine?: FormattingEngine;
-    settings?: ResolvedCheckPolicyPatch["settings"];
-    rules?: ResolvedCheckPolicyPatch["rules"];
-    blockWorsening?: boolean;
-    onUnavailable?: "block" | "warn";
-    typeInformation?: "required" | "when-available";
-  } = {};
-  if (objectInput.entryPoints !== undefined)
-    patch.entryPoints = Object.freeze([...objectInput.entryPoints]);
-  if (objectInput.severity !== undefined) patch.severity = objectInput.severity;
-  if (objectInput.when !== undefined) patch.when = objectInput.when;
-  if (objectInput.max !== undefined) patch.max = objectInput.max;
-  if (objectInput.threshold !== undefined)
-    patch.threshold = objectInput.threshold;
-  if (objectInput.engine !== undefined) patch.engine = objectInput.engine;
-  if (objectInput.settings !== undefined) {
-    patch.settings = settingsPatch(checkId, objectInput.settings);
-  }
-  if (objectInput.rules !== undefined) {
-    patch.rules = rulesPatch(checkId, objectInput.rules);
-  }
-  if (objectInput.blockWorsening !== undefined) {
-    patch.blockWorsening = objectInput.blockWorsening;
-  }
-  if (objectInput.onUnavailable !== undefined) {
-    patch.onUnavailable = objectInput.onUnavailable;
-  }
-  if (objectInput.typeInformation !== undefined) {
-    patch.typeInformation = objectInput.typeInformation;
-  }
-  return Object.freeze(patch) as ResolvedCheckPolicyPatch;
-}
-
-function freezeRules(
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): Readonly<Record<string, EslintRuleConfiguration>> {
-  return freezeRuleSettings(rules);
-}
-
-function freezeFormattingSettings(
-  settings: Readonly<FormattingSettings>,
-): Readonly<FormattingSettings> {
-  return Object.freeze(formattingSettingsSchema.parse(settings));
-}
-
-function freezeDuplicationSettings(
-  settings: Readonly<DuplicationSettings>,
-): Readonly<DuplicationSettings> {
-  return Object.freeze(duplicationSettingsSchema.parse(settings));
-}
-
-function resolvePolicy(
-  checkId: CheckId,
-  base: ResolvedCheckPolicy,
-  patchInput: ResolvedCheckPolicyPatch | undefined,
-): ResolvedCheckPolicy {
-  const patch = patchInput ?? {};
-  switch (checkId) {
-    case "formatting": {
-      const basePolicy = base as ResolvedCheckPolicies["formatting"];
-      const settingsPatch = patch.settings as
-        Partial<FormattingSettings> | undefined;
-      const engine = patch.engine ?? basePolicy.engine;
-      if (engine === "project" && settingsPatch !== undefined) {
-        throw new TypeError(
-          'Managed formatting settings cannot be combined with engine "project".',
-        );
-      }
-      return Object.freeze({
-        ...basePolicy,
-        ...patch,
-        engine,
-        settings: freezeFormattingSettings({
-          ...basePolicy.settings,
-          ...settingsPatch,
-        }),
-      });
-    }
-    case "duplication": {
-      const basePolicy = base as ResolvedCheckPolicies["duplication"];
-      const settingsPatch = patch.settings as
-        Partial<DuplicationSettings> | undefined;
-      return Object.freeze({
-        ...basePolicy,
-        ...patch,
-        settings: freezeDuplicationSettings({
-          ...basePolicy.settings,
-          ...settingsPatch,
-        }),
-      });
-    }
-    case "reactAccessibility": {
-      const basePolicy = base as ResolvedCheckPolicies["reactAccessibility"];
-      return Object.freeze({
-        ...basePolicy,
-        ...patch,
-        settings: validateAccessibilitySettings({
-          ...basePolicy.settings,
-          ...patch.settings,
-        }),
-        rules: freezeRules({ ...basePolicy.rules, ...patch.rules }),
-      });
-    }
-    case "lint":
-    case "reactCorrectness": {
-      const basePolicy = base as ResolvedCheckPolicies[typeof checkId];
-      return Object.freeze({
-        ...basePolicy,
-        ...patch,
-        rules: freezeRules({ ...basePolicy.rules, ...patch.rules }),
-      });
-    }
-    default:
-      return Object.freeze({ ...base, ...patch });
-  }
-}
-
-function policyInput(
-  checks: NonNullable<ConfigFile["checks"]>,
-  checkId: CheckId,
-): CheckPolicyInput | undefined {
-  return checks[checkId] as CheckPolicyInput | undefined;
-}
-
 function formattingInputFields(
   input: CheckPolicyInput | undefined,
 ): { engine?: FormattingEngine; settings?: unknown } | undefined {
@@ -306,69 +127,6 @@ function assertFormattingEngineConsistency(file: ConfigFile | undefined): void {
       );
     }
   }
-}
-
-function emptyOrigins(): MutableCheckPathOrigins {
-  return Object.fromEntries(
-    CHECK_IDS.map((checkId) => [checkId, {}]),
-  ) as MutableCheckPathOrigins;
-}
-
-function freezeOrigins(
-  origins: MutableCheckPathOrigins,
-): ResolvedConfigurationOrigins {
-  return Object.freeze(
-    Object.fromEntries(
-      CHECK_IDS.map((checkId) => [
-        checkId,
-        Object.freeze({ ...origins[checkId] }),
-      ]),
-    ),
-  ) as ResolvedConfigurationOrigins;
-}
-
-function recordOrigin(
-  origins: MutableCheckPathOrigins,
-  checkId: CheckId,
-  key: string,
-  origin: SettingOrigin,
-): void {
-  origins[checkId][key] = origin;
-}
-
-function originForRepository(configPath: string | undefined): SettingOrigin {
-  return Object.freeze(
-    configPath === undefined
-      ? { kind: "repository" as const }
-      : { kind: "repository" as const, configPath },
-  );
-}
-
-function policyOriginKeys(
-  checkId: CheckId,
-  policy: ResolvedCheckPolicy | ResolvedCheckPolicyPatch,
-): readonly string[] {
-  const keys = ["severity", "when", ...managedPolicyScalarKeys(checkId)].filter(
-    (key) => Object.hasOwn(policy, key),
-  );
-  if ("settings" in policy && policy.settings !== undefined) {
-    keys.push(...Object.keys(policy.settings).map((key) => `settings.${key}`));
-  }
-  if ("rules" in policy && policy.rules !== undefined) {
-    keys.push(...Object.keys(policy.rules).map((key) => `rules.${key}`));
-  }
-  return keys;
-}
-
-function recordPatchOrigins(
-  origins: Record<CheckId, Record<string, SettingOrigin>>,
-  checkId: CheckId,
-  patch: ResolvedCheckPolicyPatch | undefined,
-  origin: SettingOrigin,
-): void {
-  if (patch === undefined) return;
-  for (const key of policyOriginKeys(checkId, patch))
-    recordOrigin(origins, checkId, key, origin);
 }
 
 function resolveOverrides(
@@ -434,23 +192,6 @@ function resolvePathExclusions(
       reason: entry.reason.trim(),
     };
   });
-}
-
-function profileOrigins(
-  checks: ResolvedCheckPolicies,
-  profile: ProfileId,
-): MutableCheckPathOrigins {
-  const origins = emptyOrigins();
-  const profileOrigin: SettingOrigin = Object.freeze({
-    kind: "profile",
-    profile,
-  });
-  for (const checkId of CHECK_IDS) {
-    for (const key of policyOriginKeys(checkId, checks[checkId])) {
-      recordOrigin(origins, checkId, key, profileOrigin);
-    }
-  }
-  return origins;
 }
 
 function applyRepositoryPolicies(

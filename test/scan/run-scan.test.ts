@@ -1,5 +1,4 @@
 import {
-  chmod,
   mkdir,
   mkdtemp,
   realpath,
@@ -9,16 +8,14 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckResult } from "../../src/findings/types.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
-import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
-import {
-  ConfigError,
-  loadConfigFromCommit,
-} from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
+import { ConfigError } from "../../src/configuration/config-error.js";
 import { GitClient, type GitOutput } from "../../src/git/client.js";
 import { GitCommandError } from "../../src/git/errors.js";
 import type { ChangeSet } from "../../src/git/change-set.js";

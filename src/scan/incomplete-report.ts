@@ -8,7 +8,7 @@ import type {
   ScanPresentationPolicy,
   ScanReport,
 } from "./report.js";
-import type { PathExclusion } from "../configuration/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,

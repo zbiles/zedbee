@@ -2,11 +2,11 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { loadConfig } from "../../src/configuration/load-config.js";
 import {
-  loadConfig,
   loadConfigFromCommit,
   loadConfigFromIndex,
-} from "../../src/configuration/load-config.js";
+} from "../../src/configuration/git-config.js";
 import { GitClient } from "../../src/git/client.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

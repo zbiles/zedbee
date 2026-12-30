@@ -1,4 +1,4 @@
-import { type CheckTarget } from "../../catalog/check-target.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import type {
   CheckResult,
   Finding,
@@ -7,7 +7,7 @@ import type {
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../configuration/schema.js";
+} from "../../configuration/resolved-config.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import type { SnapshotPair } from "../../git/snapshot/build.js";
 import type { RepositoryInspection } from "../../project/types.js";

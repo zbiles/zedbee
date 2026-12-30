@@ -1,7 +1,8 @@
 import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
-import { ConfigError, loadConfig } from "../configuration/load-config.js";
+import { loadConfig } from "../configuration/load-config.js";
+import { ConfigError } from "../configuration/config-error.js";
 import {
   escapeLabelControls,
   inspectWorkspaceInstallations,

@@ -1,4 +1,4 @@
-import type { ResolvedCheckPolicy } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import { checkLabel } from "../../catalog/check-label.js";
 import type {

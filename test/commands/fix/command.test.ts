@@ -15,10 +15,12 @@ import * as commandExecutor from "../../../src/commands/shared/executor.js";
 import {
   executeFixCommand,
   parseFixCheck,
-  type FixCommandDependencies,
-  type FixCommandIO,
 } from "../../../src/commands/fix/command.js";
-import { type PreparedFixPlan } from "../../../src/fixes/types.js";
+import type {
+  FixCommandDependencies,
+  FixCommandIO,
+} from "../../../src/commands/fix/run.js";
+import type { PreparedFixPlan } from "../../../src/fixes/types.js";
 import { FIXABLE_CHECK_IDS } from "../../../src/checks/results/fix-candidate.js";
 
 function plan(

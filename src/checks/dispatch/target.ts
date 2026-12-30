@@ -2,7 +2,7 @@ import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { physicalWorkspacePath } from "../project/workspace-comparison.js";
 import { resultForProgress } from "../results/progress-result.js";
 import { recordPerformance } from "../../performance/scan-performance.js";
-import type { ResolvedCheckPolicy } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import type { CheckResult } from "../../findings/types.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";

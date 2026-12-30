@@ -1,9 +1,10 @@
 import { isConfigurableRuleCheckId } from "../../configuration/settings-registry.js";
-import { type ResolvedCheckPolicy } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import { type CheckId, isCheckId } from "../../catalog/check-ids.js";
 import type { CheckResult, Finding } from "../../findings/types.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+
 function applySeverity(
   finding: Finding,
   policy: ResolvedCheckPolicy,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import type { CheckResult } from "../../src/findings/types.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {

@@ -27,11 +27,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
-import {
-  executeInitCommand,
-  type InitCommandDependencies,
-  type InitCommandIO,
-} from "../../../src/commands/init/command.js";
+import { executeInitCommand } from "../../../src/commands/init/command.js";
+import type {
+  InitCommandDependencies,
+  InitCommandIO,
+} from "../../../src/commands/init/run.js";
 import { TelemetryStore } from "../../../src/telemetry/state.js";
 import { applyInitProposal } from "../../../src/setup/write-config.js";
 import { createInitProposal } from "../../../src/setup/recommend.js";
@@ -45,6 +45,7 @@ function packageRoot(): string {
 }
 
 const roots: string[] = [];
+
 afterEach(async () => {
   await Promise.allSettled(
     roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),

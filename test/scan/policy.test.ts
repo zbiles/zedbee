@@ -1,6 +1,6 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
-import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
 import type {
