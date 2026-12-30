@@ -149,6 +149,10 @@ describe("installed CLI fix guidance", () => {
         `${project}/node_modules/zedbee/dist/cli.cjs`,
         "require('node:fs').writeFileSync('invocation.json', JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)}));",
       );
+      await repository.write(
+        `${project}/node_modules/zedbee/dist/checkout/start.mjs`,
+        "import {writeFileSync} from 'node:fs'; writeFileSync('invocation.json', JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)}));",
+      );
       const prefix = await resolveInstalledCliCommand(repository.root);
       expect(prefix).toEqual([
         "node",
