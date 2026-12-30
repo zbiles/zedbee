@@ -3,12 +3,12 @@ import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 import { hasWorkspaceAliases } from "../project/workspace-comparison.js";
 import { realpath } from "node:fs/promises";
 import { recordPerformance } from "../../performance/scan-performance.js";
+import { captureDiagnosticDetails } from "../results/diagnostic-capture.js";
 import {
-  captureDiagnosticDetails,
   retainDiagnosticDetails,
   hasDiagnosticDetailSession,
   needsContextualDiagnosticDetails,
-} from "../results/diagnostic-details.js";
+} from "../results/diagnostic-session.js";
 import {
   CHECK_IDS,
   type CheckId,

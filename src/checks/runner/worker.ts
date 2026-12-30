@@ -1,4 +1,4 @@
-import { captureDiagnosticDetails } from "../results/diagnostic-details.js";
+import { captureDiagnosticDetails } from "../results/diagnostic-capture.js";
 import { restoreCheckContext, markAnalyzerWorker } from "./context.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,

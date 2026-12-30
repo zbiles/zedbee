@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import ts from "typescript";
+import { captureDiagnosticDetails } from "../../../src/checks/results/diagnostic-capture.js";
 import {
-  captureDiagnosticDetails,
   retainDiagnosticDetails,
   applyDiagnosticDetails,
   withDiagnosticDetailSession,
-} from "../../../src/checks/results/diagnostic-details.js";
+} from "../../../src/checks/results/diagnostic-session.js";
 import { convertTypescriptDiagnostic } from "../../../src/checks/typescript/convert-diagnostic.js";
 import { fingerprintObservation } from "../../../src/findings/attribution/fingerprint.js";
 
@@ -97,7 +97,7 @@ it.each([
   "reviews %s prose using captured context",
   async (rule, original, content, redacted) => {
     const { recordDiagnosticDetail } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+      await import("../../../src/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: rule.startsWith("typescript/") ? "types" : "lint",
@@ -156,7 +156,7 @@ it("does not reuse details across scan sessions", async () => {
 
 it("retains warm-cache eligibility for clean and unsupported diagnostics", async () => {
   const { needsContextualDiagnosticDetails } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-session.js");
   const set = {
     checkId: "types",
     target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
@@ -217,8 +217,10 @@ it.each([
 ] as const)(
   "restores reviewed %s vocabulary and requests fresh context on cache hits",
   async (rule, original) => {
-    const { recordDiagnosticDetail, needsContextualDiagnosticDetails } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+    const { recordDiagnosticDetail } =
+      await import("../../../src/checks/results/diagnostic-capture.js");
+    const { needsContextualDiagnosticDetails } =
+      await import("../../../src/checks/results/diagnostic-session.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: rule.startsWith("typescript/") ? "types" : "reactCorrectness",
@@ -262,7 +264,7 @@ it.each([
   "withholds custom React entity options and control characters: %s",
   async (original) => {
     const { recordDiagnosticDetail } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+      await import("../../../src/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: "reactCorrectness",
@@ -311,7 +313,7 @@ it.each([
   "reviews TS2591 identifiers without bypassing sensitive context: %s",
   async (name, source, redacted) => {
     const { recordDiagnosticDetail } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+      await import("../../../src/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const original = `Cannot find name '${name}'. Do you need to install type definitions for node? Try \`npm i --save-dev @types/node\` and then add 'node' to the types field in your tsconfig.`;
     const observation = {
@@ -359,7 +361,7 @@ it.each([
 it("keeps a 4096-character cut valid when it lands on a space", async () => {
   await withDiagnosticDetailSession(async () => {
     const { recordDiagnosticDetail } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+      await import("../../../src/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const prefix = "Cannot find name '";
     const original = `${prefix}${"a".repeat(4095 - prefix.length)} b'.`;
@@ -414,7 +416,7 @@ it.each([
   ],
 ])("explains withheld %s %s diagnostics", async (check, rule, message) => {
   const { recordDiagnosticDetail } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-capture.js");
   const root = "/tmp/diagnostic-test";
   const observation = {
     check,
@@ -450,7 +452,7 @@ it.each([
 
 it("retains a useful source-free fallback when an unsupported diagnostic is reused", async () => {
   const { retainDiagnosticDetails } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-session.js");
   const { fingerprintObservation } =
     await import("../../../src/findings/attribution/fingerprint.js");
   const observation = {
@@ -495,7 +497,7 @@ it.each([
   "reviews prop validation names without exposing secrets",
   async (name, source, redacted) => {
     const { recordDiagnosticDetail } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+      await import("../../../src/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: "reactCorrectness",
@@ -533,7 +535,7 @@ it.each([
 
 it("retains a reviewed primitive while withholding a redundant union literal", async () => {
   const { recordDiagnosticDetail } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-capture.js");
   const root = "/tmp/diagnostic-test";
   const observation = {
     check: "lint",
@@ -568,13 +570,13 @@ it("retains a reviewed primitive while withholding a redundant union literal", a
   );
   expect(set.diagnosticDetails?.[0]?.redaction?.redacted).toBe(true);
   const { needsContextualDiagnosticDetails } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-session.js");
   expect(needsContextualDiagnosticDetails(set)).toBe(true);
 });
 
 it("only skips contextual reruns when every supported target is explicitly paired", async () => {
   const { needsContextualDiagnosticDetails } =
-    await import("../../../src/checks/results/diagnostic-details.js");
+    await import("../../../src/checks/results/diagnostic-session.js");
   const item = {
     check: "types",
     rule: "typescript/TS2305",
@@ -652,8 +654,10 @@ it.each([
 ] as const)(
   "reviews unsafe lint detail without exposing literals: %s",
   async (rule, original, source, expected) => {
-    const { recordDiagnosticDetail, needsContextualDiagnosticDetails } =
-      await import("../../../src/checks/results/diagnostic-details.js");
+    const { recordDiagnosticDetail } =
+      await import("../../../src/checks/results/diagnostic-capture.js");
+    const { needsContextualDiagnosticDetails } =
+      await import("../../../src/checks/results/diagnostic-session.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: "lint",

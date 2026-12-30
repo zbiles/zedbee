@@ -8,7 +8,6 @@ import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerOperation,
   type AnalyzerFailureCategory,
-  type EslintFailureDetails,
 } from "../../findings/analyzer-diagnostic.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { managedCheckMetadata } from "../contract/metadata.js";

@@ -7,10 +7,8 @@ import {
 } from "../results/fix-candidate.js";
 import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
-import {
-  sanitizeEslintAnalysis,
-  sanitizeCheckResult,
-} from "../results/sanitize-result.js";
+import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";
+import { sanitizeCheckResult } from "../results/sanitize-result.js";
 import type { CheckId } from "../../configuration/schema.js";
 import type {
   CheckResult,

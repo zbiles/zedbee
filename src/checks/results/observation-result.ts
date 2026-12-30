@@ -24,7 +24,7 @@ import {
   snapshotSet,
   type SnapshotSet,
 } from "./observation-set.js";
-import { sanitizeEslintAnalysis } from "./sanitize-result.js";
+import { sanitizeEslintAnalysis } from "./sanitize-eslint-analysis.js";
 import { sourceMoves } from "./source-moves.js";
 
 type ComparisonContext = ReturnType<typeof sanitizeComparisonContext>;

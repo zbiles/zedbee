@@ -1,4 +1,4 @@
-import { recordDiagnosticDetail } from "../results/diagnostic-details.js";
+import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import type { Linter } from "eslint";
 import { createHash } from "node:crypto";
 import type {
