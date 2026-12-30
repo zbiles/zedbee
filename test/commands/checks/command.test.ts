@@ -1,6 +1,6 @@
 import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { readFileSync } from "node:fs";
-import { configurationOverrideLine } from "../../../src/checks/contract/configuration-presentation.js";
+import { configurationOverrideLine } from "../../../src/commands/checks/configuration-presentation.js";
 import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";

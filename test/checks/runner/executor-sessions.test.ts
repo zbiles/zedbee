@@ -7,7 +7,7 @@ import {
   capturedSourceInput,
   withAnalysisSourceCapture,
 } from "../../../src/project/source-capture.js";
-import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
 import { exportAnalysisSourceCapture } from "../../../src/project/source-transport.js";
 import { importAnalysisSourceCapture } from "../../../src/project/source-transport.js";
 import { readContainedFile } from "../../../src/project/read-contained-file.js";

@@ -16,7 +16,7 @@ export {
   signalExitCode,
 } from "../../reports/output-format.js";
 import { createTemporaryReportStore } from "../../reports/temporary/store.js";
-import { createTextScanProgress } from "../../reports/text-scan-progress.js";
+import { createTextScanProgress } from "./text-scan-progress.js";
 import { hasAnalysisCleanupFailure } from "../../scan/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
 import type { ScanReport } from "../../scan/report.js";

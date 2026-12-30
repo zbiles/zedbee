@@ -1,18 +1,21 @@
-import type { GitClient } from "../client.js";
-import { resolveIndexBaseline } from "../comparison/index-baseline.js";
-import type { CommitRange } from "../diff-options.js";
+import type { GitClient } from "../../src/git/client.js";
+import { resolveIndexBaseline } from "../../src/git/comparison/index-baseline.js";
+import type { CommitRange } from "../../src/git/diff-options.js";
 import {
   assertResolvedIndex,
   readCommitEntries,
   readIndexEntries,
   symlinkPathsOf,
-} from "./entries.js";
-import { materializeEntries } from "./materialize.js";
+} from "../../src/git/snapshot/entries.js";
+import { materializeEntries } from "../../src/git/snapshot/materialize.js";
 import {
   cleanupConstructionFailure,
   createOwnedSnapshotRoot,
-} from "./owned-root.js";
-import type { SnapshotPair, UnsupportedIndexEntry } from "./pair.js";
+} from "../../src/git/snapshot/owned-root.js";
+import type {
+  SnapshotPair,
+  UnsupportedIndexEntry,
+} from "../../src/git/snapshot/pair.js";
 
 /**
  * One-step-at-a-time builders. Tests compare the concurrent builders against

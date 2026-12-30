@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { parseEditorConfig } from "../../checks/prettier/editorconfig.js";
+import { parseEditorConfig } from "./editorconfig-syntax.js";
 import type { ImportedFormattingOverride } from "../../checks/prettier/project-types.js";
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 import { readContainedFile } from "../../project/read-contained-file.js";

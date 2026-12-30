@@ -1,8 +1,8 @@
-import { LIMITS } from "../settings/limits.js";
-import type { ScanEvent, ScanPhase } from "../checks/dispatch/events.js";
-import { checkLabel } from "../catalog/check-label.js";
-import { displayLabel } from "../shared/display-text.js";
-import { SCAN_PHASE_LABELS } from "./sections/scan-phase-labels.js";
+import { LIMITS } from "../../settings/limits.js";
+import type { ScanEvent, ScanPhase } from "../../checks/dispatch/events.js";
+import { checkLabel } from "../../catalog/check-label.js";
+import { displayLabel } from "../../shared/display-text.js";
+import { SCAN_PHASE_LABELS } from "../../reports/sections/scan-phase-labels.js";
 
 /** Text output is also used by hooks whose stdout and stderr are captured. */
 export function createTextScanProgress(write: (line: string) => void) {

@@ -10,7 +10,7 @@ import {
   hasIdentity,
   isUnchangedDirectory,
   validateManagedDirectory,
-} from "./private-temporary-directory.js";
+} from "../project/private-temporary-directory.js";
 import { lstat, open, readFile, readdir, rm, rmdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 

@@ -13,7 +13,7 @@ import {
   BrandedCommandPanel,
 } from "../../../../terminal/branded-command-frame.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
-import { ReportNotices } from "../../../shared/report-notices.js";
+import { ReportNotices } from "../report-notices.js";
 import { Callouts } from "./callouts.js";
 import { HookUpdatePanel } from "./hook-update-panel.js";
 import { OutcomePanel } from "./outcome-panel.js";

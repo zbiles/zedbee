@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { OutcomeStrip } from "../../../src/commands/shared/outcome-strip.js";
-import { createFinding, createReport } from "../../helpers/scan-report.js";
+import { OutcomeStrip } from "../../../../src/commands/scan/screens/outcome-strip.js";
+import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
 function maxLineWidth(frame: string): number {
   return Math.max(...frame.split("\n").map((line) => [...line].length));

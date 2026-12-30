@@ -14,7 +14,7 @@ import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
 } from "../../../src/findings/analysis-reuse.js";
-import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };

@@ -1,5 +1,5 @@
 import { defined } from "./defined.js";
-import { sha256Hex } from "../shared/sha256.js";
+import { sha256Hex } from "./sha256.js";
 
 export interface InitFileChange {
   readonly relativePath: string;

@@ -7,12 +7,12 @@ import { CheckIncompleteError } from "../results/incomplete-error.js";
 import {
   installationReady,
   type InstallationScope,
-} from "./installation-readiness.js";
+} from "../project/installation-readiness.js";
 import {
   packagesNamedBy,
   projectDiagnostics,
-} from "./missing-package-diagnostic.js";
-import { relatedWorkspaces } from "./related-workspaces.js";
+} from "../project/missing-package-diagnostic.js";
+import { relatedWorkspaces } from "../project/related-workspaces.js";
 
 interface RequiredInstallationOptions extends InstallationScope {
   readonly side: "baseline" | "target";
@@ -120,7 +120,7 @@ async function missingInstallationError(
     INSTALLATION_MESSAGE,
     INSTALLATION_CONTEXTUAL_PREFIX,
     INSTALLATION_REMEDIATION,
-  } = await import("./installation-diagnostic.js");
+  } = await import("../project/installation-diagnostic.js");
   const labels =
     options.diagnosticMessages === "source-free"
       ? undefined

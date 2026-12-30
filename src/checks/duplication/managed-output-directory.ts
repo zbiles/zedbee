@@ -9,7 +9,7 @@ import {
   hasIdentity,
   isUnchangedDirectory,
   validateManagedDirectory,
-} from "./private-temporary-directory.js";
+} from "../project/private-temporary-directory.js";
 import { join } from "node:path";
 import { lstat, open, readdir, realpath, rm } from "node:fs/promises";
 import { LIMITS } from "../../settings/limits.js";

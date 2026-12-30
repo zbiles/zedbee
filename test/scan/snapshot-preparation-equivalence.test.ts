@@ -8,7 +8,7 @@ import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
-} from "../../src/git/snapshot/serial-build.js";
+} from "../helpers/serial-snapshot-build.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

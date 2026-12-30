@@ -1,5 +1,5 @@
-import { HEADINGS } from "../../reports/headings.js";
-import { gatesCommit } from "../../catalog/scan-mode.js";
+import { HEADINGS } from "../../../reports/headings.js";
+import { gatesCommit } from "../../../catalog/scan-mode.js";
 import {
   noCompletedChecksText,
   allowedScanDetail,
@@ -8,19 +8,19 @@ import {
   scanOutcomeHeading,
   scanResultCountLine,
   coverageLine,
-} from "../../reports/sections/check-coverage.js";
+} from "../../../reports/sections/check-coverage.js";
 import {
   emptyChangesCopy,
   scanSourceIdentityLine,
-} from "../../reports/sections/source-identity.js";
+} from "../../../reports/sections/source-identity.js";
 import { Box } from "ink";
-import type { Finding } from "../../findings/types.js";
-import type { ScanReport } from "../../scan/report.js";
-import { terminalCellWidth } from "../../terminal/text/cells.js";
-import { PixelBee } from "../../terminal/pixels/bee.js";
-import { TonedText } from "../../terminal/toned-text.js";
-import { OutcomeSummary, outcomeTone } from "./outcome-summary.js";
-import { countNoun } from "../../shared/count-label.js";
+import type { Finding } from "../../../findings/types.js";
+import type { ScanReport } from "../../../scan/report.js";
+import { terminalCellWidth } from "../../../terminal/text/cells.js";
+import { PixelBee } from "../../../terminal/pixels/bee.js";
+import { TonedText } from "../../../terminal/toned-text.js";
+import { OutcomeSummary, outcomeTone } from "../../shared/outcome-summary.js";
+import { countNoun } from "../../../shared/count-label.js";
 
 function copyFor(
   report: ScanReport,

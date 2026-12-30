@@ -37,7 +37,7 @@ import {
   buildCommitSnapshotPair,
   buildSnapshotPairOptimized,
 } from "../../../src/git/snapshot/build.js";
-import { buildSnapshotPairSerial as buildSnapshotPair } from "../../../src/git/snapshot/serial-build.js";
+import { buildSnapshotPairSerial as buildSnapshotPair } from "../../helpers/serial-snapshot-build.js";
 import { countSnapshotFileLines } from "../../../src/git/snapshot/count-lines.js";
 import type { SnapshotPair } from "../../../src/git/snapshot/pair.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";

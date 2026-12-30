@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { jscpdOptions } from "../../configuration/checks/duplication.js";
 import { LIMITS } from "../../settings/limits.js";
-import { createManagedOutputDirectory } from "../project/managed-output-directory.js";
-import { writeManagedJsonConfig } from "../project/managed-json-config.js";
+import { createManagedOutputDirectory } from "./managed-output-directory.js";
+import { writeManagedJsonConfig } from "./managed-json-config.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,

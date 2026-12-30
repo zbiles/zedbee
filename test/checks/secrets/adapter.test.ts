@@ -8,7 +8,7 @@ import { createSecretsAdapter } from "../../../src/checks/secrets/adapter.js";
 import { SECRET_LINT_CONFIG } from "../../../src/checks/secrets/config.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import * as readJson from "../../../src/project/read-contained-file.js";

@@ -5,7 +5,7 @@ import type {
   TerminalPresentation,
 } from "../../reports/presentation.js";
 import type { createTemporaryReportStore } from "../../reports/temporary/store.js";
-import type { createTextScanProgress } from "../../reports/text-scan-progress.js";
+import type { createTextScanProgress } from "./text-scan-progress.js";
 import type { ScanReport } from "../../scan/report.js";
 import type {
   ReportingSurface,
