@@ -128,6 +128,7 @@ const MANAGED_HOOKS_FILES = hookAssetFiles.map(
 const FIXED_PACKAGE_FILES = Object.freeze([
   ...MANAGED_HOOKS_FILES,
   "dist/checkout/start.mjs",
+  "dist/checkout/install-record.mjs",
   "dist/checkout/worktree-packages.mjs",
   "dist/checkout/worktree-packages.d.mts",
   "dist/setup/install-dependency.mjs",
@@ -176,6 +177,7 @@ export const REQUIRED_PACKAGE_FILES = Object.freeze([
   "licenses/reviewed-obligations.json",
   ...reviewedOverrideTexts,
   "dist/checkout/start.mjs",
+  "dist/checkout/install-record.mjs",
   "dist/checkout/worktree-packages.mjs",
   "dist/checkout/worktree-packages.d.mts",
   "dist/setup/install-dependency.mjs",
