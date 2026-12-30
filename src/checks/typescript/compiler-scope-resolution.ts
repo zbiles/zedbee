@@ -12,7 +12,7 @@ import {
 } from "./compiler-scope-snapshot.js";
 import { dependencyResolutionContainingFile } from "./dependency-resolution-path.js";
 
-export interface ResolutionHosts {
+interface ResolutionHosts {
   readonly libraryRoot: string;
   /** Sees only the captured snapshot. */
   readonly snapshotHost: Typescript.ModuleResolutionHost;

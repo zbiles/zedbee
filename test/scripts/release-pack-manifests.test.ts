@@ -4,9 +4,10 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 
 it("invalidates only npm's generated hidden lock before packing", async () => {
-  const module = await import("../../scripts/release-pack-manifests.mjs").catch(
-    () => undefined,
-  );
+  const module =
+    await import("../../scripts/packaging/pack-manifests.mjs").catch(
+      () => undefined,
+    );
   expect(module?.refreshPackManifests).toBeTypeOf("function");
   const root = await mkdtemp(join(tmpdir(), "zedbee-pack-manifests-"));
   try {
@@ -37,15 +38,10 @@ it("invalidates only npm's generated hidden lock before packing", async () => {
 it("packs the same manifest-filtered bundled files from fresh and used npm trees", async () => {
   const { execFileSync } = await import("node:child_process");
   const { utimes } = await import("node:fs/promises");
-  const commandModule = ["../../scripts", "command-invocation.mjs"].join("/");
-  const { commandInvocation } = (await import(commandModule)) as {
-    commandInvocation(
-      command: string,
-      args: string[],
-    ): { executable: string; args: string[] };
-  };
+  const { commandInvocation } =
+    await import("../../scripts/shared/command-invocation.mjs");
   const { refreshPackManifests } =
-    await import("../../scripts/release-pack-manifests.mjs");
+    await import("../../scripts/packaging/pack-manifests.mjs");
   const root = await mkdtemp(join(tmpdir(), "zedbee-pack-fresh-tree-"));
   const project = join(root, "project"),
     dependency = join(root, "dependency"),

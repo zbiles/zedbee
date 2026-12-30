@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 
 const script = (name: string) =>
-  new URL(`../../scripts/${name}.mjs`, import.meta.url).href;
+  new URL(`../../scripts/packaging/${name}.mjs`, import.meta.url).href;
 
 async function fixture() {
   const root = await realpath(
@@ -106,7 +106,7 @@ async function fixture() {
 it("keeps an exact private helper when the public helper advances", async () => {
   const { root, manifest, lockfile, inventory } = await fixture();
   const { assertVendoredDependencyLock, copyVendoredDependencies } =
-    await import(script("vendored-dependencies"));
+    await import(script("vendored-inventory"));
   expect(() =>
     assertVendoredDependencyLock(manifest, lockfile, inventory),
   ).not.toThrow();
@@ -119,7 +119,7 @@ it("keeps an exact private helper when the public helper advances", async () => 
 it("rejects missing, stale, unrelated and escaping private helper records", async () => {
   const { manifest, lockfile, inventory } = await fixture();
   const { assertVendoredDependencyLock } = await import(
-    script("vendored-dependencies")
+    script("vendored-inventory")
   );
   expect(() =>
     assertVendoredDependencyLock(manifest, lockfile, inventory),
@@ -148,7 +148,7 @@ it("rejects missing, stale, unrelated and escaping private helper records", asyn
 it("refuses modified or path-escaping private helper files before copying them", async () => {
   const { root, inventory } = await fixture();
   const { copyVendoredDependencies } = await import(
-    script("vendored-dependencies")
+    script("vendored-inventory")
   );
   await writeFile(
     join(root, "node_modules/tool/node_modules/helper/index.js"),
@@ -165,10 +165,10 @@ it("refuses modified or path-escaping private helper files before copying them",
 it("generates a reviewed private helper from the installed dependency resolution", async () => {
   const { root, manifest, lockfile } = await fixture();
   const { buildVendoredInventory } = await import(
-    script("generate-vendored-dependencies")
+    script("vendored-inventory-builder")
   );
   const { assertVendoredDependencyLock, copyVendoredDependencies } =
-    await import(script("vendored-dependencies"));
+    await import(script("vendored-inventory"));
   const inventory = buildVendoredInventory(root);
   expect(inventory.packages).toEqual(
     expect.arrayContaining([
@@ -206,7 +206,7 @@ it("requires a private helper's shared runtime to match the reviewed bundle", as
     "resolve-pkg-maps": "^1.0.0",
   };
   const { assertVendoredDependencyLock } = await import(
-    script("vendored-dependencies")
+    script("vendored-inventory")
   );
   expect(() =>
     assertVendoredDependencyLock(manifest, lockfile, inventory),

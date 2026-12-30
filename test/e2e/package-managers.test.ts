@@ -7,12 +7,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   packageManagerInstall,
   type PackageManager,
-} from "../../scripts/release-check.mjs";
+} from "../../scripts/release/verification-steps.mjs";
 import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = join(import.meta.dirname, "../..");
@@ -39,24 +39,7 @@ let tarball: string;
 
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-managers-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarball = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
-    {
-      cwd: root,
-      reject: false,
-      stdin: "ignore",
-      env: { npm_config_cache: join(scratch, "pack-cache") },
-    },
-  );
-  expect(packed.exitCode, packed.stderr).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarball = join(scratch, metadata[0]!.filename);
+  tarball = (await packedTarball(root)).path;
 });
 
 afterAll(async () => {

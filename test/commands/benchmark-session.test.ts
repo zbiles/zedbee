@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { withPhaseSession } from "../../bench/phase-session.mjs";
+import { withPhaseSession } from "../../bench/phases/phase-session.mjs";
 
 import type { AnalyzerExecutionSession } from "../../src/checks/runner/executor-types.js";
 import { createLocalAnalyzerExecutor } from "../../dist/checks/runner/executor.js";

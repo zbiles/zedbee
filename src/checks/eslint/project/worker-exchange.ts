@@ -49,7 +49,7 @@ function parseReply(
   };
 }
 
-export interface WorkerExchangeInput {
+interface WorkerExchangeInput {
   readonly child: ChildProcess;
   readonly owner: ProjectProcessOwner;
   readonly workerEntry: string;

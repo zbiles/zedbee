@@ -59,7 +59,7 @@ function boundedPreview(
   return { text: `${text}... [truncated]`, truncated: true };
 }
 
-export function terminalValuePreview(value: unknown): string {
+function terminalValuePreview(value: unknown): string {
   const rendered = JSON.stringify(value);
   return boundedPreview(
     terminalSafeText(rendered === undefined ? "null" : rendered),
@@ -94,7 +94,7 @@ export function configurationValueLine(
   }`;
 }
 
-export function effectiveSettingsLines(
+function effectiveSettingsLines(
   configuration: CheckConfigurationDescription,
   prefix: string,
 ): readonly string[] {

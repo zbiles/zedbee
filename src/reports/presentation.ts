@@ -16,8 +16,7 @@ import type { TemporaryReportRequest } from "./temporary/common.js";
 import type { TemporaryReportResult } from "./temporary/common.js";
 import type { TemporaryReportStore } from "./temporary/common.js";
 
-export type TerminalReportStatus =
-  "available" | "unavailable" | "not-requested";
+type TerminalReportStatus = "available" | "unavailable" | "not-requested";
 
 export interface TerminalPresentation {
   readonly maintenanceDiagnostics?: Readonly<ReportMaintenanceDiagnostics>;

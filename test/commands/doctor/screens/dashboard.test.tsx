@@ -1,17 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-afterEach(() => {
-  if (originalForceColor === undefined) delete process.env.FORCE_COLOR;
-  else process.env.FORCE_COLOR = originalForceColor;
-  vi.resetModules();
-});
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
+forceColorInEachTest();
 
 describe("DoctorDashboard", () => {
   it("uses Zedbee status colors within one full-width Doctor panel", async () => {

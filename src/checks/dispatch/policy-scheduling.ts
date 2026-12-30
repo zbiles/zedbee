@@ -125,7 +125,7 @@ function actualRelevantPaths(
   );
 }
 
-export interface ScheduledTarget {
+interface ScheduledTarget {
   readonly checkId: CheckId;
   readonly target: CheckTarget;
   readonly targetPolicy: Readonly<ResolvedCheckPolicy>;

@@ -14,7 +14,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { windowsManagerInvocation } from "../../src/setup/install-dependency.mjs";
-import { preparePlugin } from "../../scripts/prepare-plugin.mjs";
+import { preparePlugin } from "../../scripts/plugin/plugin-package.mjs";
 
 describe("packed Swarm installer", () => {
   it.skipIf(process.platform === "win32").each(["SIGINT", "SIGTERM"] as const)(

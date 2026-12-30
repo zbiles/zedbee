@@ -16,7 +16,7 @@ interface QueryEntry {
   readonly seenTokens: ReadonlySet<string>;
 }
 
-export interface AdvisoryIdQuery {
+interface AdvisoryIdQuery {
   readonly request: OsvRequest;
   readonly url: string;
   readonly batchSize: number;

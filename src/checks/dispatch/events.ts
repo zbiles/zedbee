@@ -6,26 +6,26 @@ interface CheckEventBase {
   timestamp: number;
 }
 
-export interface CheckQueuedEvent extends CheckEventBase {
+interface CheckQueuedEvent extends CheckEventBase {
   type: "check-queued";
 }
 
-export interface CheckRunningEvent extends CheckEventBase {
+interface CheckRunningEvent extends CheckEventBase {
   type: "check-running";
 }
 
-export interface CheckCompletedEvent extends CheckEventBase {
+interface CheckCompletedEvent extends CheckEventBase {
   type: "check-completed";
   result: CheckResult;
 }
 
-export interface NetworkDisclosureEvent extends CheckEventBase {
+interface NetworkDisclosureEvent extends CheckEventBase {
   type: "network-disclosure";
   services: readonly string[];
   metadata: readonly string[];
 }
 
-export interface GitSoftTimeoutEvent extends CheckEventBase {
+interface GitSoftTimeoutEvent extends CheckEventBase {
   type: "git-soft-timeout";
 }
 
@@ -43,22 +43,22 @@ export type ScanPhase =
   | "policy-evaluation"
   | "cleanup";
 
-export interface ScanPhaseEvent extends CheckEventBase {
+interface ScanPhaseEvent extends CheckEventBase {
   type: "scan-phase";
   phase: ScanPhase;
 }
 
-export interface ScanColdReferenceEvent extends CheckEventBase {
+interface ScanColdReferenceEvent extends CheckEventBase {
   type: "scan-cold-reference";
   workload: "simple" | "multi";
 }
 
-export interface ScanTimingHistoryEvent extends CheckEventBase {
+interface ScanTimingHistoryEvent extends CheckEventBase {
   type: "scan-timing-history";
   durationMs: number;
 }
 
-export interface MergeParentEvent extends CheckEventBase {
+interface MergeParentEvent extends CheckEventBase {
   type: "merge-parent";
   parent: number;
   total: number;
@@ -72,7 +72,7 @@ export function checkProgressStatus(result: CheckResult) {
   return result.findings.length ? "WARN" : "PASS";
 }
 
-export interface ParentCheckSettledEvent extends CheckEventBase {
+interface ParentCheckSettledEvent extends CheckEventBase {
   type: "parent-check-settled";
   status: ReturnType<typeof checkProgressStatus>;
 }

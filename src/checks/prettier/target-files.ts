@@ -17,7 +17,7 @@ import { LIMITS } from "../../settings/limits.js";
 import { incompleteResult } from "../results/incomplete-result.js";
 import { collectProjectFormattingInventory } from "./project-inventory.js";
 
-export function relevantFiles(context: CheckRunContext): string[] {
+function relevantFiles(context: CheckRunContext): string[] {
   return [...context.changeSet.files.values()]
     .filter(
       (file) => file.status !== "deleted" && isSupportedPrettierPath(file.path),
@@ -26,7 +26,7 @@ export function relevantFiles(context: CheckRunContext): string[] {
     .sort(compareCodeUnits);
 }
 
-export async function allSupportedFiles(
+async function allSupportedFiles(
   root: string,
   directory = root,
 ): Promise<string[]> {

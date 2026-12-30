@@ -1,12 +1,12 @@
-import { afterEach, expect, it } from "vitest";
-import { existsSync, mkdtempSync, rmSync } from "node:fs";
+import { expect, it } from "vitest";
+import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { executeTelemetryCommand } from "../../src/commands/telemetry/command.js";
-const roots: string[] = [];
-afterEach(() =>
-  roots.splice(0).forEach((p) => rmSync(p, { recursive: true, force: true })),
-);
+import { removedAfterEach } from "../helpers/removed-after-each.js";
+
+const roots = removedAfterEach();
+
 it("status creates no state, opt-out survives enable overrides, and management produces valid JSON", () => {
   const root = mkdtempSync(join(tmpdir(), "telemetry-settings-"));
   roots.push(root);

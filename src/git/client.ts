@@ -17,7 +17,7 @@ import {
 import type { GitResourcePolicy } from "./resource-policy.js";
 import type { GitBlobVisitor } from "./snapshot/batch-object-stream.js";
 
-export interface GitRunOptions {
+interface GitRunOptions {
   cwd?: string;
   env?: Readonly<Record<string, string>>;
   signal?: AbortSignal;
@@ -31,7 +31,7 @@ export interface GitOutput {
   exitCode: number;
 }
 
-export interface GitBinaryOutput {
+interface GitBinaryOutput {
   stdout: Buffer;
   stderr: string;
   exitCode: number;
@@ -42,7 +42,7 @@ type InjectedGitCommand = (
   options: Readonly<{ signal?: AbortSignal }>,
 ) => Promise<GitOutput>;
 
-export interface GitClientOptions {
+interface GitClientOptions {
   environment?: Readonly<Record<string, string>>;
   selectedComparison?: Readonly<{
     indexPath: string;

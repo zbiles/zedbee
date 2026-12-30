@@ -1,0 +1,9 @@
+export const PLUGIN_FILES: readonly string[];
+export function checkPlugin(
+  root?: string,
+  options?: { write?: boolean },
+): Promise<Record<string, any>>;
+export function preparePlugin(
+  outputDirectory: string,
+  root?: string,
+): Promise<{ archive: string; version: string; files: string[] }>;

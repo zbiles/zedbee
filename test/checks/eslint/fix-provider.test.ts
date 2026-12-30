@@ -5,10 +5,9 @@ import { observationCheckResult } from "../../../src/checks/results/observation-
 import { createLintAdapter } from "../../../src/checks/eslint/lint-adapter.js";
 import { createManagedEslint } from "../../../src/checks/eslint/load-engine.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../project/fixture.js";
 import { planManagedEslintFixes } from "../../../src/checks/eslint/fix-provider.js";
 import {
   createAnalysisReuseSession,
@@ -16,36 +15,16 @@ import {
 } from "../../../src/findings/analysis-reuse.js";
 import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
-
-function changeSet(files: readonly ChangedFile[]): ChangeSet {
-  const changed = new Map(files.map((file) => [file.path, file]));
-  return {
-    files: changed,
-    isEmpty: changed.size === 0,
-    containsAddedLine(file, line) {
-      return (
-        changed
-          .get(file)
-          ?.addedRanges.some(
-            (range) => line >= range.start && line <= range.end,
-          ) ?? false
-      );
-    },
-  };
-}
 
 describe("planManagedEslintFixes", () => {
   it.each([false, true, "sources"])(
     "plans only reported official lint fixes and never ESLint suggestions (session=%s)",
     async (reuse) => {
       const run = async () => {
-        const [baseline, staged, live] = await Promise.all([
-          createInspectionFixture(),
-          createInspectionFixture(),
-          createInspectionFixture(),
-        ]);
+        const { baseline, staged, live } = await createInspectionFixtures();
         const cleanSource = "export const used = 1;\n";
         const fixableSource = "export const used = 1;;\nconst unused = 2;\n";
         const unreportedSource = "export const preexisting = 1;;\n";
@@ -59,7 +38,7 @@ describe("planManagedEslintFixes", () => {
         }
         await staged.write("src/value.js", fixableSource);
 
-        const changes = changeSet([
+        const changes = changeSetOf([
           {
             path: "src/value.js",
             status: "modified",

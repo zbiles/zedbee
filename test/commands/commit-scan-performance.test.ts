@@ -10,10 +10,9 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import {
-  parseBenchmarkArguments,
-  runCommitScanBenchmark,
-} from "../../bench/commit-scan-performance.mjs";
+import { parseBenchmarkArguments } from "../../bench/commit-scan/arguments.mjs";
+
+import { runCommitScanBenchmark } from "../../bench/commit-scan/commit-scan-benchmark.mjs";
 
 import { createGitRepository } from "../helpers/git-repository.js";
 

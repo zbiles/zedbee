@@ -6,7 +6,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -35,7 +35,7 @@ it("preserves a consumer's locked Prettier and CLI when installing packed Zedbee
       const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
       return join(scratch, metadata[0]!.filename);
     };
-    const tarball = sharedPackedTarball()?.path ?? (await pack(root));
+    const { path: tarball } = await packedTarball(root);
     // A real older formatter with a compatible range reproduces npm's
     // replacement of a consumer lock entry by Zedbee's managed version.
     const olderPrettier = await pack(join(root, "node_modules/prettier-3-0-3"));

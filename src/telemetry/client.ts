@@ -14,11 +14,11 @@ import { sendTelemetry, type TelemetrySend } from "./transport.js";
 
 const NOOP: CommandTelemetry = { summary() {}, finish() {}, async flush() {} };
 
-export function launchTelemetrySender(env: EnvironmentVariables): void {
+function launchTelemetrySender(env: EnvironmentVariables): void {
   launchBackgroundNode(new URL("./worker.js", import.meta.url), env);
 }
 
-export interface StartTelemetryOptions extends CommandDescription {
+interface StartTelemetryOptions extends CommandDescription {
   /** Monotonic command start when collection is deferred until setup applies. */
   startedAt?: number;
   env: EnvironmentVariables;

@@ -25,7 +25,7 @@ import { pendingFailure } from "./project-requests.js";
 import type { ProjectFormatterSession } from "./project-session.js";
 import { superviseWorker } from "./project-supervision.js";
 
-export interface ProjectFormatterInput {
+interface ProjectFormatterInput {
   readonly checkoutRoot: string;
   readonly snapshotRoot: string;
   readonly projectRoot: string;

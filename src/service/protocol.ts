@@ -5,7 +5,7 @@ import { LIMITS } from "../settings/limits.js";
 
 export const HEX = /^[a-f0-9]{64}$/u;
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
-export type ServiceConcurrency = 1 | 2 | 4;
+type ServiceConcurrency = 1 | 2 | 4;
 
 export function isServiceConcurrency(
   value: unknown,
@@ -175,7 +175,7 @@ export function encodeFrame(
 }
 
 /** What one side proves: its role, for this service and both fresh nonces. */
-export interface ServiceChallenge {
+interface ServiceChallenge {
   readonly role: "client" | "server";
   readonly identity: string;
   readonly clientNonce: string;

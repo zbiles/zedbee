@@ -21,7 +21,7 @@ import {
 import { collectIgnoreExclusions } from "./ignore-exclusions.js";
 import { loadScope } from "./project-config.js";
 
-export interface PrettierSettingsImportPreview {
+interface PrettierSettingsImportPreview {
   readonly pathExclusions?: readonly PathExclusion[];
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];

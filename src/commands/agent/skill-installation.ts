@@ -18,7 +18,7 @@ const AGENT_DIRECTORIES: Readonly<Record<SkillAgent, string>> = {
   claude: ".claude",
 };
 
-export type SkillState = "missing" | "current" | "different";
+type SkillState = "missing" | "current" | "different";
 
 /** One repository's copy of the skill. Symbolic links are never followed. */
 export class SkillInstallation {

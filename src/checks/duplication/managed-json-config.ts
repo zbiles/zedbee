@@ -14,7 +14,7 @@ import {
 import { lstat, open, readFile, readdir, rm, rmdir } from "node:fs/promises";
 import { basename, join } from "node:path";
 
-export interface ManagedConfigFile {
+interface ManagedConfigFile {
   readonly path: string;
   cleanup(): Promise<void>;
 }

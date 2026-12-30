@@ -18,7 +18,7 @@ import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js
 import { NO_ATTRIBUTION } from "./range.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
-export interface ObservationComparisonEvidence {
+interface ObservationComparisonEvidence {
   readonly changedPaths: readonly string[];
   readonly changedEntityIdentities: readonly string[];
   readonly repositoryDelta: boolean;

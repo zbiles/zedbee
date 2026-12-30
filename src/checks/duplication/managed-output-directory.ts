@@ -17,7 +17,7 @@ import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 
 const MANAGED_ARTIFACT_NAME = /^[a-z0-9][a-z0-9._-]*$/u;
 
-export interface ManagedOutputDirectory {
+interface ManagedOutputDirectory {
   readonly path: string;
   readJson(name: string): Promise<unknown>;
   readText(name: string): Promise<string>;

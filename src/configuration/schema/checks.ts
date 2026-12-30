@@ -162,9 +162,9 @@ function policySchema<T extends z.ZodType>(objectSchema: T) {
   return z.union([checkSeveritySchema, objectSchema]);
 }
 
-export const simplePolicySchema = policySchema(simplePolicyObjectSchema);
+const simplePolicySchema = policySchema(simplePolicyObjectSchema);
 
-export const deadCodePolicySchema = policySchema(
+const deadCodePolicySchema = policySchema(
   simplePolicyObjectSchema.extend({
     entryPoints: z
       .array(
@@ -187,34 +187,28 @@ export const deadCodePolicySchema = policySchema(
   }),
 );
 
-export const lintPolicySchema = policySchema(rulePolicyObjectSchema("lint"));
+const lintPolicySchema = policySchema(rulePolicyObjectSchema("lint"));
 
-export const reactCorrectnessPolicySchema = policySchema(
+const reactCorrectnessPolicySchema = policySchema(
   rulePolicyObjectSchema("reactCorrectness"),
 );
 
-export const reactAccessibilityPolicySchema = policySchema(
+const reactAccessibilityPolicySchema = policySchema(
   rulePolicyObjectSchema("reactAccessibility"),
 );
 
-export const formattingPolicySchema = policySchema(
-  formattingPolicyObjectSchema,
-);
+const formattingPolicySchema = policySchema(formattingPolicyObjectSchema);
 
-export const cyclomaticComplexityPolicySchema = policySchema(
+const cyclomaticComplexityPolicySchema = policySchema(
   complexityPolicyObjectSchema(20),
 );
 
-export const readabilityComplexityPolicySchema = policySchema(
+const readabilityComplexityPolicySchema = policySchema(
   complexityPolicyObjectSchema(15),
 );
 
-export const duplicationPolicySchema = policySchema(
-  duplicationPolicyObjectSchema,
-);
-export const vulnerabilityPolicySchema = policySchema(
-  vulnerabilityPolicyObjectSchema,
-);
+const duplicationPolicySchema = policySchema(duplicationPolicyObjectSchema);
+const vulnerabilityPolicySchema = policySchema(vulnerabilityPolicyObjectSchema);
 
 function describedPolicy<T extends z.ZodType>(schema: T, description: string) {
   return schema.optional().meta({ description });

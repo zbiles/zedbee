@@ -1,6 +1,6 @@
 import { Environment } from "./environment.js";
 
-export interface ChildEnvironmentOptions {
+interface ChildEnvironmentOptions {
   /** Directory the child sees as its home and temporary folder. */
   readonly home: string;
   /** Pass the caller's language settings instead of the neutral "C" locale. */

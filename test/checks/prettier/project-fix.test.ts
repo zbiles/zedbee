@@ -1,3 +1,4 @@
+import { fixPlanFile } from "../../helpers/fix-plan.js";
 import { buildFixPlan } from "../../../src/fixes/build-plan.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -104,8 +105,11 @@ function planFor(
       target: "index",
       selectedChecks: ["formatting"],
       exitCode: 0,
+      checks: [],
       summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-      files: [{ path: "value.ts", fixes: 1, hasUnstagedChanges: true }],
+      files: [
+        fixPlanFile({ path: "value.ts", fixes: 1, hasUnstagedChanges: true }),
+      ],
       items: [],
     },
     workingFiles: new Map([

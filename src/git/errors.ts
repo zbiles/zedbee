@@ -1,4 +1,4 @@
-export type GitErrorCode =
+type GitErrorCode =
   | "GIT_ABORTED"
   | "GIT_COMMAND_FAILED"
   | "GIT_HARD_TIMEOUT"

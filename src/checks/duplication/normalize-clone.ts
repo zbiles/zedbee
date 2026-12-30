@@ -64,7 +64,7 @@ function normalizedTokenHash(fragment: string): string {
   return sha256Hex(tokens.join(","));
 }
 
-export function normalizeCloneFragment(
+function normalizeCloneFragment(
   input: JscpdFileFragment,
   source: ReportSource,
 ): NormalizedCloneFragment {
