@@ -1,21 +1,15 @@
+import { lineAt, lineStarts } from "../../shared/line-starts.js";
+
 /** Converts source offsets to one-based lines and code-point columns. */
 export class SourceLines {
-  readonly #starts = [0];
+  readonly #starts: readonly number[];
 
   constructor(private readonly source: string) {
-    for (let i = 0; i < source.length; i++)
-      if (source[i] === "\n") this.#starts.push(i + 1);
+    this.#starts = lineStarts(source);
   }
 
   lineAt(pos: number): number {
-    let lo = 0,
-      hi = this.#starts.length;
-    while (lo + 1 < hi) {
-      const mid = (lo + hi) >>> 1;
-      if (this.#starts[mid]! <= pos) lo = mid;
-      else hi = mid;
-    }
-    return lo + 1;
+    return lineAt(this.#starts, pos);
   }
 
   columnAt(pos: number): number {
