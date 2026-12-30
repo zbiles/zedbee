@@ -1,3 +1,4 @@
+import { isExactFixCheck } from "./fix-candidate.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayLabel } from "../../shared/display-text.js";
@@ -114,7 +115,7 @@ function compareEdits(left: ExactFixEdit, right: ExactFixEdit): number {
 
 function sanitizeExactCandidate(input: CandidateRecord): ExactFileFixCandidate {
   const checkId = ownData(input, "checkId");
-  if (checkId !== "lint" && checkId !== "reactCorrectness") {
+  if (!isExactFixCheck(checkId)) {
     throw new TypeError("Expected an exact-file fixable check id");
   }
   const file = normalizeRepositoryRelativePath(

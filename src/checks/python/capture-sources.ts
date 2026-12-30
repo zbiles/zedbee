@@ -8,8 +8,12 @@ import { LIMITS } from "../../settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";
-import { engineCheck, isEnabled } from "./analysis-side.js";
-import { pythonChangedPaths } from "./selection.js";
+import { engineCheck } from "./analysis-side.js";
+import {
+  pythonChangedPaths,
+  comparesBaseline,
+  pythonAnalyzes,
+} from "./selection.js";
 import type { PythonCheck, PythonSnapshotFile } from "./snapshot-contract.js";
 
 interface SelectedFile {
@@ -23,12 +27,8 @@ function analyzes(
   path: string,
   side: SnapshotSide,
 ): boolean {
-  if (id === "formatting") {
-    if (side === "baseline") return false;
-    if (context.policyForFile("formatting", path, side).engine === "project")
-      return false;
-  }
-  return isEnabled(context, id, path, side);
+  if (side === "baseline" && !comparesBaseline(id)) return false;
+  return pythonAnalyzes(id, path, context.policyForFile, side);
 }
 
 function selectFiles(

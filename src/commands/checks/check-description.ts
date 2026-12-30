@@ -84,7 +84,10 @@ export function describeCheck(
       : {}),
     targets: Object.freeze([...runtime.targets]),
     executionClass: runtime.executionClass,
-    network: id !== "vulnerabilities" ? "none" : "online-package-metadata-only",
+    network:
+      executionClassFor(id) === "network"
+        ? "online-package-metadata-only"
+        : "none",
     engine: describeEngine(id, selected, context),
     ...(id === "formatting"
       ? {

@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import { hasOnlyFields } from "../../shared/is-record.js";
 import {
   executeAnalyzerRequest,
@@ -123,7 +124,8 @@ async function executeAndReply(message: Record<string, unknown>) {
   controller = new AbortController();
   const request = message.request as AnalyzerRequest;
   if (TYPESCRIPT_PARSER_CHECK_IDS.has(request?.checkId)) loaded.add("syntax");
-  if (request?.checkId === "formatting") loaded.add("formatting");
+  if (checkDefinition(request?.checkId)?.engine === "prettier")
+    loaded.add("formatting");
   const run = () =>
     withAnalysisReuseSession(reuse!, () =>
       withAnalyzerRetentionState(retention, () =>

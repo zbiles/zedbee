@@ -1,3 +1,4 @@
+import { usesCompiler } from "../../catalog/check-definitions.js";
 import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
@@ -112,7 +113,7 @@ export function needsContextualDiagnosticDetails(
   const needsDetail = (o: Observation) =>
     supportsContextualRule(o.rule) && o.message.includes("[source]");
   if (!set.targetObservations.some(needsDetail)) return false;
-  if (!allowPaired || !["types", "lint"].includes(set.checkId)) return true;
+  if (!allowPaired || !usesCompiler(set.checkId)) return true;
   const key = (o: Observation): string | undefined =>
     o.comparisonIdentity === undefined
       ? undefined

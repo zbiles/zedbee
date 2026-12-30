@@ -1,3 +1,5 @@
+import { usesProjectEngine } from "../../configuration/project-engine.js";
+import { usesCompiler } from "../../catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import {
@@ -14,10 +16,8 @@ export async function stagedBroadEvidence(
     context.baseComparison ||
     context.mergeComparison ||
     context.policy.when === "always" ||
-    (checkId !== "types" && checkId !== "lint") ||
-    (checkId === "lint" &&
-      "engine" in context.policy &&
-      context.policy.engine === "project")
+    !usesCompiler(checkId) ||
+    usesProjectEngine(context.policy)
   )
     return undefined;
   try {

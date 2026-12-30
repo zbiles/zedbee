@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { Observation } from "../../findings/types.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
@@ -91,7 +92,7 @@ export async function pairBySourceMove(
   sources: ObservationSources,
   { checkId, signal }: { checkId: string; signal: AbortSignal },
 ): Promise<SnapshotSet> {
-  if (checkId !== "reactCorrectness")
+  if (checkDefinition(checkId)?.movableRules === undefined)
     return {
       ...set,
       baseline: pairSourceMoveMetrics(set.baseline, set.target, moves),

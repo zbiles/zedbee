@@ -1,3 +1,5 @@
+import { usesProjectEngine } from "../configuration/project-engine.js";
+import { checkDefinition } from "../catalog/check-definitions.js";
 import type { ScanMode } from "../catalog/scan-mode.js";
 import {
   type ArtifactKind,
@@ -39,8 +41,8 @@ function decisionForEntry(
         // Project parser and ignore classification must happen inside the
         // trusted formatter session; managed extensions cannot decide it.
         if (
-          checkId === "formatting" &&
-          policyForFile("formatting", entry.path, "target").engine === "project"
+          checkDefinition(checkId)?.projectEngine === "prettier" &&
+          usesProjectEngine(policyForFile(checkId, entry.path, "target"))
         )
           return false;
         return (

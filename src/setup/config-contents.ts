@@ -1,3 +1,4 @@
+import { checkDefinition } from "../catalog/check-definitions.js";
 import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
@@ -49,7 +50,7 @@ function newChecks({
           CHECK_IDS.map((check) => [
             check,
             checks.includes(check)
-              ? check === "vulnerabilities"
+              ? checkDefinition(check)?.executionClass === "network"
                 ? { severity: "error", onUnavailable: osvUnavailable }
                 : "error"
               : "off",

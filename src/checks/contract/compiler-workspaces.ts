@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { resolveWorkspaceLintPolicy } from "../../configuration/target-policy.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
@@ -96,7 +97,7 @@ async function workspaceRelevance(
   workspace: WorkspaceInspection,
   endpoints: ChangedEndpoints,
 ): Promise<Relevance> {
-  const isLint = checkId === "lint";
+  const isLint = checkDefinition(checkId)?.compiler === "typed-rules";
   if (
     isLint &&
     !always &&

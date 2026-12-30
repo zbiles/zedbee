@@ -1,4 +1,7 @@
-import { checksWhere } from "../../catalog/check-definitions.js";
+import {
+  checksWhere,
+  checkDefinition,
+} from "../../catalog/check-definitions.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import {
   deadCodePolicyPath,
@@ -38,7 +41,11 @@ export async function entryCaptureInputs(
   dispatchContext: SessionDispatchContext,
   prepared: PreparedCheckDispatch | undefined,
 ): Promise<readonly (readonly string[])[]> {
-  if (!prepared?.scheduledTargets.some(({ checkId }) => checkId === "deadCode"))
+  if (
+    !prepared?.scheduledTargets.some(
+      ({ checkId }) => checkDefinition(checkId)?.entryPoints,
+    )
+  )
     return [[], []];
   const { repositoryRoot } = run.options;
   const { config } = dispatchContext;
@@ -107,7 +114,7 @@ export function localSourcePaths(
             snapshotSide,
           ),
         ];
-        if (checkId === "secrets") return changed;
+        if (checkDefinition(checkId)?.files === "any") return changed;
         return [
           ...changed.filter(
             (path) => MANAGED_SOURCE_PATH.test(path) && sourceSet.has(path),

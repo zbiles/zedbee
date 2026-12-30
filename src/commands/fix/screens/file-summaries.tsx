@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../../catalog/check-definitions.js";
 import { groupItemsByFile } from "../../../fixes/public-plan.js";
 import { Box, Text } from "ink";
 import type {
@@ -50,7 +51,9 @@ function ApplyLine({
     return (
       <TonedText tone="warning" color={color}>
         APPLY —
-        {applicableItems.some((item) => item.checkId === "formatting")
+        {applicableItems.some(
+          (item) => checkDefinition(item.checkId)?.fixes === "format-file",
+        )
           ? " format current working file (includes unstaged changes)"
           : " exact fixes preserve unrelated unstaged changes"}
       </TonedText>

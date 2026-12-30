@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
 import {
@@ -31,7 +32,9 @@ function changedPathsOutsideWorkspaces(
   const { unownedSourceFiles, workspaces } = context.targetInspection;
   const unowned = new Set(unownedSourceFiles ?? []);
   const supported =
-    checkId === "types" ? MANAGED_TYPESCRIPT_PATH : MANAGED_SOURCE_PATH;
+    checkDefinition(checkId)?.compiler === "program"
+      ? MANAGED_TYPESCRIPT_PATH
+      : MANAGED_SOURCE_PATH;
   return [...context.changeSet.files.values()]
     .filter(
       ({ path, status }) =>
@@ -61,13 +64,14 @@ function losesCoverage(
   policyForFile: FilePolicy,
   path: string,
 ): boolean {
+  const policy = policyForFile(checkId, path, "target");
   return (
     context.targetInspection.workspaces.length === 0 ||
     hadBaselineOwner(context, path) ||
-    policyForFile(checkId, path, "target").when === "always" ||
-    (checkId === "lint" &&
-      MANAGED_TYPESCRIPT_PATH.test(path) &&
-      policyForFile("lint", path, "target").typeInformation === "required")
+    policy.when === "always" ||
+    ("typeInformation" in policy &&
+      policy.typeInformation === "required" &&
+      MANAGED_TYPESCRIPT_PATH.test(path))
   );
 }
 

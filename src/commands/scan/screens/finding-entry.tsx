@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../../catalog/check-definitions.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
 import type { Finding } from "../../../findings/types.js";
@@ -86,7 +87,8 @@ function SourceExcerpt({
   const excerpt = finding.sourceExcerpt;
   if (excerpt === undefined) return null;
   const label = `${excerpt.line} │ `;
-  const redacted = finding.check === "secrets" || excerpt.redacted;
+  const redacted =
+    checkDefinition(finding.check)?.redactsSource || excerpt.redacted;
   return (
     <DetailRow
       label={label}

@@ -51,7 +51,8 @@ export function sanitizeAnalyzerDiagnostic(
         value.exitCode < 0 ||
         value.exitCode > 0xffffffff)) ||
     (value.signal !== undefined && !SIGNALS.has(value.signal)) ||
-    (value.failure !== undefined && value.checkId !== "lint")
+    (value.failure !== undefined &&
+      checkDefinition(value.checkId)?.projectEngine !== "eslint")
   )
     throw new TypeError("Invalid analyzer diagnostic");
   return Object.freeze({

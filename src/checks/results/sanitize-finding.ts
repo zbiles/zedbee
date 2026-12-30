@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import {
   ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST,
@@ -144,7 +145,7 @@ export function sanitizeFinding(finding: Finding): Finding {
           sourceExcerpt: sanitizeSourceExcerpt(
             finding.sourceExcerpt,
             location,
-            check === "secrets",
+            checkDefinition(check)?.redactsSource === true,
           ),
         }),
     ...(finding.messageRedaction === undefined

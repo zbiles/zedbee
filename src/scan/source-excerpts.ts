@@ -1,3 +1,4 @@
+import { checkDefinition } from "../catalog/check-definitions.js";
 import pLimit from "p-limit";
 import type { CheckResult, Finding, SourceExcerpt } from "../findings/types.js";
 import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
@@ -63,7 +64,7 @@ function requestedLines(
       const line = finding.location?.startLine;
       const file = finding.location?.file;
       if (
-        finding.check === "secrets" ||
+        checkDefinition(finding.check)?.redactsSource ||
         file === undefined ||
         !isLineNumber(line) ||
         secrets.covers(file, line)
@@ -123,7 +124,7 @@ async function sourceExcerpt(
   if (!isLineNumber(line)) return undefined;
   const file = finding.location?.file;
   if (
-    finding.check === "secrets" ||
+    checkDefinition(finding.check)?.redactsSource ||
     (file !== undefined && secrets.covers(file, line))
   )
     return Object.freeze({ line, redacted: true, truncated: false });

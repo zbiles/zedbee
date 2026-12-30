@@ -1,3 +1,4 @@
+import { checkDefinition, checksWhere } from "../catalog/check-definitions.js";
 import { pathMatcher } from "../shared/path-matcher.js";
 import type { CheckTarget } from "../catalog/check-target.js";
 import type {
@@ -233,9 +234,13 @@ function assertProjectOwnedPolicy(
       (patch) =>
         patch.rules !== undefined || patch.typeInformation !== undefined,
     ) ||
-    ["reactCorrectness", "reactAccessibility"].some((checkId) =>
+    [
+      ...checksWhere(
+        (definition) => definition.replacedByProjectEslint === true,
+      ),
+    ].some((checkId) =>
       explicit(
-        checkId as CheckId,
+        checkId,
         (key) =>
           key === "severity" ||
           key.startsWith("rules.") ||
@@ -366,7 +371,7 @@ export function assertProjectEslintConfiguration(
       config.exclusions.some(
         (exclusion) =>
           exclusion.checks.some(
-            (id) => id === "reactCorrectness" || id === "reactAccessibility",
+            (id) => checkDefinition(id)?.replacedByProjectEslint,
           ) &&
           (exclusion.syntax === "gitignore" ||
             scopeMayReachWorkspace(exclusion.files, workspace, inspection)),

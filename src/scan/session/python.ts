@@ -7,7 +7,10 @@ import {
   createPythonAdapters,
 } from "../../checks/python/adapters.js";
 import { discoverPythonInstallation } from "../../checks/python/installation.js";
-import { pythonChangedPaths } from "../../checks/python/selection.js";
+import {
+  pythonChangedPaths,
+  pythonAnalyzes,
+} from "../../checks/python/selection.js";
 import { createPythonAnalysis } from "../../checks/python/session.js";
 import { CheckIncompleteError } from "../../checks/results/incomplete-error.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
@@ -36,14 +39,9 @@ function uncoveredPythonFiles(
 ): number {
   return new Set(
     paths.filter((path) =>
-      PYTHON_CHECKS.some((checkId) => {
-        const policy = policyForFile(checkId, path, "target");
-        return (
-          policy.severity !== "off" &&
-          (checkId !== "formatting" ||
-            policyForFile("formatting", path, "target").engine !== "project")
-        );
-      }),
+      PYTHON_CHECKS.some((checkId) =>
+        pythonAnalyzes(checkId, path, policyForFile),
+      ),
     ),
   ).size;
 }

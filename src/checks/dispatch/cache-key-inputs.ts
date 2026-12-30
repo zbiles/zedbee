@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import { checksWhere } from "../../catalog/check-definitions.js";
+import { checksWhere, usesCompiler } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { CHECK_IDS, type CheckId } from "../../configuration/schema.js";
 import type { RepositoryInspection } from "../../project/types.js";
@@ -47,7 +47,7 @@ const FILE_BEHAVIOR_CHECKS = checksWhere(
 );
 
 function isFileBehaviorPath(checkId: CheckId, path: string): boolean {
-  return checkId === "lint"
+  return usesCompiler(checkId)
     ? LINT_SOURCE_PATH.test(path)
     : REACT_COMPLEXITY_SOURCE_PATH.test(path);
 }

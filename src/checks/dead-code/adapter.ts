@@ -189,7 +189,7 @@ async function collectDeadCode(
       context,
       context.target,
       "all",
-      "deadCode",
+      { entryPoints: true },
     ),
   };
 }

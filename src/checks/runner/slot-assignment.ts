@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { AnalyzerRequest } from "./protocol.js";
 import { TYPESCRIPT_PARSER_CHECK_IDS } from "./protocol.js";
 import type { LocalJob } from "./local-session.js";
@@ -5,7 +6,7 @@ import type { SupervisedWorkerSlot } from "./worker-slot.js";
 
 function affinity(request: AnalyzerRequest): string {
   return TYPESCRIPT_PARSER_CHECK_IDS.has(request.checkId) ||
-    request.checkId === "types"
+    checkDefinition(request.checkId)?.engine === "typescript"
     ? "syntax"
     : request.checkId;
 }
