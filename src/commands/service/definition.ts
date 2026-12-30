@@ -1,8 +1,8 @@
 import {
   defineCommand,
   type CommandGroup,
-} from "../shared/command-definition.js";
-import { formatFlag, type FormatOptions } from "../shared/flags.js";
+} from "../../shared/command/command-definition.js";
+import { formatFlag, type FormatOptions } from "../../shared/command/flags.js";
 
 function serviceCommand(name: "status" | "stop", description: string) {
   return defineCommand<FormatOptions>({

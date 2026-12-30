@@ -3,14 +3,14 @@ import { existsSync, realpathSync } from "node:fs";
 import { enableCompileCache } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CommandDependencies } from "./commands/shared/command-context.js";
+import type { CommandDependencies } from "./app/command-dependencies.js";
 import { UserDirectories } from "./shared/settings/directories.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,
   dependencies: CommandDependencies = {},
 ): Promise<number> {
-  return (await import("./cli/program.js")).runCli(argv, dependencies);
+  return (await import("./app/program.js")).runCli(argv, dependencies);
 }
 
 export async function main(
@@ -18,9 +18,9 @@ export async function main(
 ): Promise<number> {
   // Node reuses compiled code between runs; it carries on if this fails.
   enableCompileCache(new UserDirectories().compiledCode);
-  let implementation: typeof import("./cli/program.js");
+  let implementation: typeof import("./app/program.js");
   try {
-    implementation = await import("./cli/program.js");
+    implementation = await import("./app/program.js");
   } catch (error) {
     if (
       argv.includes("--hook-invocation") &&

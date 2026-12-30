@@ -1,7 +1,7 @@
 import { readFile, realpath } from "node:fs/promises";
 import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import { SkillInstallation, type SkillAgent } from "./skill-installation.js";
-import type { CommandOutput } from "../shared/command-io.js";
+import type { CommandOutput } from "../../shared/command/command-io.js";
 
 export interface AgentCommandOptions {
   readonly cwd: string;

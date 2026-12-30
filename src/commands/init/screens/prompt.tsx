@@ -1,7 +1,7 @@
 import type { InitProposal } from "../../../setup/types.js";
 import { runAlternateScreenPrompt } from "../../../shared/ui/alternate-screen-prompt.js";
 import { alternateScreenRenderOptions } from "../../../shared/ui/alternate-screen-render.js";
-import type { InitPromptOptions } from "../../shared/ink-options.js";
+import type { InitPromptOptions } from "./prompt-options.js";
 import type { InitPromptCallbacks } from "../run.js";
 import { InitApp } from "./app.js";
 

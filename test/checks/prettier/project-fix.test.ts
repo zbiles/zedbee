@@ -20,7 +20,7 @@ import {
 import type { PreparedFixPlan } from "../../../src/fixes/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { writeWorkingFile } from "../../../src/fixes/write-working-file.js";
-import { AnalysisSessionCleanupError } from "../../../src/scan/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../../src/checks/runner/cleanup-failure.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../", import.meta.url),

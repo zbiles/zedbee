@@ -1,4 +1,4 @@
-import { SNAPSHOT_CLEANUP_MESSAGE } from "../scan/incomplete-report.js";
+import { SNAPSHOT_CLEANUP_MESSAGE } from "../checks/runner/cleanup-failure.js";
 import { defined } from "../shared/defined.js";
 import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
@@ -6,7 +6,7 @@ import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
 import { validateReportableSnapshotPath } from "../core/git/snapshot/path.js";
 import { opaqueTemporaryReportPath } from "../reports/report-path.js";
 import type { ReportMaintenanceWarning } from "../reports/temporary/common.js";
-import type { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
+import type { AnalysisSessionCleanupError } from "../checks/runner/cleanup-failure.js";
 import { LIMITS } from "../shared/settings/limits.js";
 import { displayProse } from "../shared/display-text.js";
 import {

@@ -37,7 +37,7 @@ import {
   settleSnapshotWork,
 } from "../../core/git/snapshot/work.js";
 import { inspectRepository } from "../../core/project/inspect-repository.js";
-import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../checks/runner/cleanup-failure.js";
 import { phaseFailure } from "../../scan/analysis-failure.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../../checks/contract/descriptors.js";
 

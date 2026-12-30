@@ -6,7 +6,7 @@ import { coldScanReference } from "./cold-scan-reference.js";
 import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
 import type { PreparedScanRun } from "./run.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 import { sha256Hex } from "../../shared/sha256.js";
 
 type ScanObserver<

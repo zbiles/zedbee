@@ -14,7 +14,7 @@ import {
   type TerminalSize,
 } from "../../../shared/ui/use-terminal-size.js";
 import { TerminalViewport } from "../../../shared/ui/viewport.js";
-import type { InitPromptOptions } from "../../shared/ink-options.js";
+import type { InitPromptOptions } from "./prompt-options.js";
 import type { InitOperationState } from "../operation.js";
 import { deriveInitChoices, useInitForm, useSelectedProposal } from "./form.js";
 import { handleInitInput } from "./input.js";

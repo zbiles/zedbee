@@ -18,7 +18,7 @@ import {
 } from "../../../shared/ui/use-terminal-size.js";
 import { useViewportScroll } from "../../../shared/ui/use-viewport-scroll.js";
 import { TerminalViewport } from "../../../shared/ui/viewport.js";
-import type { FixPromptOptions } from "../../shared/ink-options.js";
+import type { FixPromptOptions } from "./prompt-options.js";
 import { CheckStatusPanel } from "./check-status-panel.js";
 import { FixActions } from "./fix-actions.js";
 import { FixPlanPanel } from "./fix-plan-panel.js";

@@ -1,9 +1,9 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
+import type { CommandIO } from "../../../src/shared/command/command-io.js";
 import { render } from "ink-testing-library";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { executeScanCommand } from "../../../src/commands/scan/command.js";
-import type { InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
+import type { InkRenderOptions } from "../../../src/commands/scan/screens/ink-options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,

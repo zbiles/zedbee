@@ -1,3 +1,4 @@
+import type { TelemetryCommandContext } from "../../telemetry/command-context.js";
 import type { ProfileId } from "../../core/configuration/profile-ids.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Option } from "commander";
@@ -11,7 +12,7 @@ import type {
   InitWorkflowChoice,
 } from "../../setup/types.js";
 import { defined } from "../../shared/defined.js";
-import { defineCommand } from "../shared/command-definition.js";
+import { defineCommand } from "../../shared/command/command-definition.js";
 import {
   animationsFlag,
   colorFlag,
@@ -22,7 +23,7 @@ import {
   type ColorOptions,
   type FormatOptions,
   type TrustOptions,
-} from "../shared/flags.js";
+} from "../../shared/command/flags.js";
 
 interface InitOptions
   extends
@@ -91,56 +92,58 @@ const INTEGRATION_OPTIONS = [
   ).choices(["managed", "project"]),
 ];
 
-export const initCommand = defineCommand<InitOptions>({
-  name: "init",
-  description:
-    "preview and safely initialize Zedbee policy, hooks, and GitHub workflow",
-  options: [
-    ...POLICY_OPTIONS,
-    ...INTEGRATION_OPTIONS,
-    trustFlag(
-      ["prettier", "eslint", "eslint-messages"],
-      "allow running the project's own tools: prettier (this run only), eslint, eslint-messages",
-    ),
-    yesFlag("apply the exact proposal without an interactive prompt"),
-    formatFlag(),
-    colorFlag(),
-    animationsFlag(),
-  ],
-  updateNotice: true,
-  async run({ trust, format, lint, messages, ...options }, context) {
-    const startedAt = performance.now();
-    const execute =
-      context.dependencies.executeInitCommand ??
-      (await import("./command.js")).executeInitCommand;
-    let telemetryStarted: Promise<void> | undefined;
-    const exitCode = await execute(
-      defined({
-        ...options,
-        cwd: context.cwd,
-        format: format === "json" ? ("json" as const) : ("text" as const),
-        eslintEngine: lint,
-        diagnosticMessages: messages,
-        trustProjectPrettier: trust?.includes("prettier") === true,
-        trustProjectEslint: trust?.includes("eslint"),
-        allowProjectEslintMessages: trust?.includes("eslint-messages"),
-        signal: context.signal,
-        telemetrySummary: (value: TelemetrySummary) => {
-          // Setup must save the user's choice before telemetry creates state
-          // or queues any event. Cancelled/previewed setup collects nothing.
-          if (value.outcome !== "completed") return;
-          telemetryStarted = context
-            .startTelemetry({
-              command: "init",
-              env: context.io.env,
-              startedAt,
-            })
-            .then(() => context.telemetry?.summary(value));
-        },
-      }),
-      context.io,
-    );
-    await telemetryStarted;
-    return exitCode;
-  },
-});
+export const initCommand = (
+  executeInitCommand?: typeof import("./command.js").executeInitCommand,
+) =>
+  defineCommand<InitOptions, TelemetryCommandContext>({
+    name: "init",
+    description:
+      "preview and safely initialize Zedbee policy, hooks, and GitHub workflow",
+    options: [
+      ...POLICY_OPTIONS,
+      ...INTEGRATION_OPTIONS,
+      trustFlag(
+        ["prettier", "eslint", "eslint-messages"],
+        "allow running the project's own tools: prettier (this run only), eslint, eslint-messages",
+      ),
+      yesFlag("apply the exact proposal without an interactive prompt"),
+      formatFlag(),
+      colorFlag(),
+      animationsFlag(),
+    ],
+    updateNotice: true,
+    async run({ trust, format, lint, messages, ...options }, context) {
+      const startedAt = performance.now();
+      const execute =
+        executeInitCommand ?? (await import("./command.js")).executeInitCommand;
+      let telemetryStarted: Promise<void> | undefined;
+      const exitCode = await execute(
+        defined({
+          ...options,
+          cwd: context.cwd,
+          format: format === "json" ? ("json" as const) : ("text" as const),
+          eslintEngine: lint,
+          diagnosticMessages: messages,
+          trustProjectPrettier: trust?.includes("prettier") === true,
+          trustProjectEslint: trust?.includes("eslint"),
+          allowProjectEslintMessages: trust?.includes("eslint-messages"),
+          signal: context.signal,
+          telemetrySummary: (value: TelemetrySummary) => {
+            // Setup must save the user's choice before telemetry creates state
+            // or queues any event. Cancelled/previewed setup collects nothing.
+            if (value.outcome !== "completed") return;
+            telemetryStarted = context
+              .startTelemetry({
+                command: "init",
+                env: context.io.env,
+                startedAt,
+              })
+              .then(() => context.telemetry?.summary(value));
+          },
+        }),
+        context.io,
+      );
+      await telemetryStarted;
+      return exitCode;
+    },
+  });

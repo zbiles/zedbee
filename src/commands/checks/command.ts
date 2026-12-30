@@ -22,7 +22,7 @@ import type {
 } from "./contract.js";
 import { renderText } from "./text.js";
 import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,

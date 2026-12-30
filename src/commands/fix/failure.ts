@@ -5,10 +5,10 @@ import {
 } from "../../fixes/presentation.js";
 import { FixApplyCleanupError } from "../../fixes/apply-errors.js";
 import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
-import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../checks/runner/cleanup-failure.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
-import { SNAPSHOT_CLEANUP_WARNING } from "../shared/diagnostics.js";
+import { SNAPSHOT_CLEANUP_WARNING } from "../../reports/command-diagnostics.js";
 import { LIMITS } from "../../shared/settings/limits.js";
 
 function cleanupDiagnosis(

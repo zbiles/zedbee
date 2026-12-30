@@ -1,8 +1,5 @@
-import type {
-  CommandContext,
-  CommandDependencies,
-} from "../commands/shared/command-context.js";
-import { processIO, type CommandIO } from "../commands/shared/command-io.js";
+import type { TelemetryCommandContext } from "../telemetry/command-context.js";
+import { processIO, type CommandIO } from "../shared/command/command-io.js";
 import { signalExitCode } from "../reports/output-format.js";
 import type { startTelemetry } from "../telemetry/client.js";
 import type { CommandTelemetry } from "../telemetry/command-run.js";
@@ -10,7 +7,7 @@ import type { CommandTelemetry } from "../telemetry/command-run.js";
 type InterruptSignal = "SIGINT" | "SIGTERM";
 
 /** One CLI run: what commands read, and what happens around them. */
-export class Invocation implements CommandContext {
+export class Invocation implements TelemetryCommandContext {
   readonly cwd = process.cwd();
   readonly io: CommandIO = processIO();
   exitCode = 0;
@@ -18,7 +15,7 @@ export class Invocation implements CommandContext {
   private interruptedBy: InterruptSignal | undefined;
   private startedTelemetry: CommandTelemetry | undefined;
 
-  constructor(readonly dependencies: CommandDependencies) {}
+  constructor(private readonly replacedTelemetry?: typeof startTelemetry) {}
 
   get signal(): AbortSignal {
     return this.controller.signal;
@@ -42,7 +39,7 @@ export class Invocation implements CommandContext {
     options: Parameters<typeof startTelemetry>[0],
   ): Promise<void> {
     const start =
-      this.dependencies.startTelemetry ??
+      this.replacedTelemetry ??
       (await import("../telemetry/client.js")).startTelemetry;
     this.startedTelemetry = start(options);
   }

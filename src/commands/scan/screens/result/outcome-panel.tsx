@@ -12,7 +12,7 @@ import {
 import type { ScanReport } from "../../../../scan/report.js";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { OutcomeSummary } from "../../../shared/outcome-summary.js";
+import { OutcomeSummary } from "../outcome-summary.js";
 import { countNoun, countLabel } from "../../../../shared/count-label.js";
 
 const OUTCOME_SYMBOLS: Readonly<Record<ScanReport["outcome"], string>> = {

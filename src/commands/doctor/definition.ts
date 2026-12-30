@@ -1,5 +1,5 @@
 import { defined } from "../../shared/defined.js";
-import { defineCommand } from "../shared/command-definition.js";
+import { defineCommand } from "../../shared/command/command-definition.js";
 import {
   colorFlag,
   configFlag,
@@ -9,7 +9,7 @@ import {
   type ConfigOptions,
   type FormatOptions,
   type TrustOptions,
-} from "../shared/flags.js";
+} from "../../shared/command/flags.js";
 
 export const doctorCommand = defineCommand<
   FormatOptions & ConfigOptions & ColorOptions & TrustOptions<"prettier">

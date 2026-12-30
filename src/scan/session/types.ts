@@ -12,7 +12,7 @@ import type { ValidatedSnapshotPath } from "../../core/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../core/project/types.js";
 import type { ActiveScanPhase } from "../analysis-failure.js";
 import type { ChangeSummary } from "../change-summary.js";
-import type { ScanFailureInput } from "../incomplete-report.js";
+import type { ScanFailureInput } from "../../checks/runner/cleanup-failure.js";
 import type { ScanSourceIdentity } from "../source-mode.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 

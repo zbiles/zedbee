@@ -14,16 +14,10 @@ import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
 } from "./source-mode.js";
-
-export const SNAPSHOT_CLEANUP_MESSAGE =
-  "Zedbee could not remove its temporary snapshot.";
-
-export interface ScanFailureInput {
-  readonly code: string;
-  readonly message: string;
-  readonly path?: string;
-  readonly remediation: string;
-}
+import {
+  type ScanFailureInput,
+  SNAPSHOT_CLEANUP_MESSAGE,
+} from "../checks/runner/cleanup-failure.js";
 
 export interface ScanReportContext {
   readonly repositoryRoot: string;

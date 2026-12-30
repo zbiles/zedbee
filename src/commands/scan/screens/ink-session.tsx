@@ -10,7 +10,7 @@ import {
   renderStaticInk,
   type StaticInkOptions,
 } from "../../../shared/ui/render-static.js";
-import type { InkRenderOptions, InkSession } from "../../shared/ink-options.js";
+import type { InkRenderOptions, InkSession } from "./ink-options.js";
 import { ScanApp, type ScanAppProps } from "./app.js";
 import { createScanProgress, updateScanProgress } from "./live/progress.js";
 import { ScanResultDashboard } from "./result/dashboard.js";

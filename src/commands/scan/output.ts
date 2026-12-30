@@ -9,7 +9,7 @@ import type { ReportMaintenanceWarning } from "../../reports/temporary/common.js
 import type { ScanReport } from "../../scan/report.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 function renderMaintenanceWarnings(
   warnings: readonly ReportMaintenanceWarning[],

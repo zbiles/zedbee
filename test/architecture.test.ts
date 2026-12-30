@@ -16,6 +16,7 @@ const LAYERS = [
   "shared/settings",
   "shared",
   "shared/ui",
+  "shared/command",
   "core/platform",
   "checkout",
   "core/catalog",
@@ -26,8 +27,8 @@ const LAYERS = [
   "core/performance",
   "hooks",
   "checks",
-  "scan",
   "service",
+  "scan",
   "setup",
   "telemetry",
   "reports",
@@ -35,7 +36,7 @@ const LAYERS = [
   "updates",
   "doctor",
   "commands",
-  "cli",
+  "app",
 ] as const;
 
 /** Files directly in `src` are entry points. They may import every layer. */

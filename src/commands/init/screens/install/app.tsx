@@ -9,7 +9,7 @@ import { PlainWordmark } from "../../../../shared/ui/pixels/wordmark.js";
 import { isCancellationInput } from "../../../../shared/ui/prompt-input.js";
 import { useTerminalSize } from "../../../../shared/ui/use-terminal-size.js";
 import { TerminalViewport } from "../../../../shared/ui/viewport.js";
-import type { InitPromptOptions } from "../../../shared/ink-options.js";
+import type { InitPromptOptions } from "../prompt-options.js";
 import { ProjectPanel } from "./project-panel.js";
 import {
   useProjectInstall,

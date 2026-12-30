@@ -7,12 +7,12 @@ import type {
   TemporaryReportStore,
 } from "../../reports/temporary/common.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 import type {
   DiagnosticTimings,
   DiagnosticEntry,
-} from "../shared/diagnostics.js";
-import type { FixPromptOptions } from "../shared/ink-options.js";
+} from "../../reports/command-diagnostics.js";
+import type { FixPromptOptions } from "./screens/prompt-options.js";
 
 export interface FixCommandOptions {
   readonly telemetrySummary?: (value: TelemetrySummary) => void;

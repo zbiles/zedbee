@@ -11,7 +11,7 @@ import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../src/scan/cleanup-failure.js";
+} from "../../src/checks/runner/cleanup-failure.js";
 import type { AnalyzerDiagnostic } from "../../src/core/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";

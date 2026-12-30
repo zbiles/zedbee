@@ -24,7 +24,7 @@ import { inspectRepository } from "../core/project/inspect-repository.js";
 import type { RepositoryInspection } from "../core/project/types.js";
 import { phaseFailure } from "../scan/analysis-failure.js";
 import { withAnalysisSession } from "../scan/analysis-session.js";
-import { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../checks/runner/cleanup-failure.js";
 import { type PolicyDecision, evaluatePolicy } from "../scan/policy.js";
 import {
   type AnalysisSessionDependencies,

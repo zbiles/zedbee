@@ -9,8 +9,8 @@ import { join } from "node:path";
 import {
   retainCleanupFailure,
   AnalysisSessionCleanupError,
-} from "../../../src/scan/cleanup-failure.js";
-import * as commandExecutor from "../../../src/commands/shared/executor.js";
+} from "../../../src/checks/runner/cleanup-failure.js";
+import * as commandExecutor from "../../../src/service/command-executor.js";
 import { executeFixCommand } from "../../../src/commands/fix/command.js";
 import {
   plan,

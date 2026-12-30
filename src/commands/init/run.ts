@@ -14,8 +14,8 @@ import type {
   EvaluatedExecutableImports,
 } from "../../setup/types.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
-import type { CommandIO } from "../shared/command-io.js";
-import type { InitPromptOptions } from "../shared/ink-options.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
+import type { InitPromptOptions } from "./screens/prompt-options.js";
 
 export interface InitCommandOptions {
   readonly telemetrySummary?: (value: TelemetrySummary) => void;

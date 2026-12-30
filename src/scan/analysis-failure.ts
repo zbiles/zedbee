@@ -10,7 +10,7 @@ import { SnapshotError } from "../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../core/project/metadata-limit.js";
 import { RepositoryInspectionError } from "../core/project/types.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
-import type { ScanFailureInput } from "./incomplete-report.js";
+import type { ScanFailureInput } from "../checks/runner/cleanup-failure.js";
 
 export type ActiveScanPhase =
   | "configuration"

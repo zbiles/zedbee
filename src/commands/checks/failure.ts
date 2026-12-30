@@ -6,8 +6,8 @@ import {
 } from "../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../core/project/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
-import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
-import type { CommandIO } from "../shared/command-io.js";
+import { AnalysisSessionCleanupError } from "../../checks/runner/cleanup-failure.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 function reportSnapshotConstructionFailure(
   error: SnapshotConstructionCleanupError,

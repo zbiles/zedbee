@@ -18,7 +18,7 @@ import {
   terminalText,
   type TerminalTextTone,
 } from "../../shared/ui/text/style.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 type DoctorOutputFormat = "auto" | "text" | "json";
 

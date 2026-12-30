@@ -1,7 +1,7 @@
 import {
   defineCommand,
   type CommandGroup,
-} from "../shared/command-definition.js";
+} from "../../shared/command/command-definition.js";
 
 export const hooksCommands: CommandGroup = {
   name: "hooks",

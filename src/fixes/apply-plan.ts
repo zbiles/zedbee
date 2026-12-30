@@ -5,7 +5,7 @@ import type {
 } from "../checks/runner/executor-types.js";
 import { createLocalAnalyzerExecutor } from "../checks/runner/executor.js";
 import { withAnalyzerExecutionSession } from "../checks/runner/session.js";
-import { retainCleanupFailure } from "../scan/cleanup-failure.js";
+import { retainCleanupFailure } from "../checks/runner/cleanup-failure.js";
 import type {
   ApplyContext,
   ApplyFixPlanDependencies,

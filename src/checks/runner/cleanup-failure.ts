@@ -1,6 +1,3 @@
-import { SNAPSHOT_CLEANUP_MESSAGE } from "./incomplete-report.js";
-import type { ScanFailureInput } from "./incomplete-report.js";
-
 /** Keeps safe diagnoses together without losing the original internal cause. */
 export class AnalysisSessionCleanupError extends Error {
   readonly temporaryPath?: string;
@@ -49,4 +46,13 @@ export function hasAnalysisCleanupFailure(error: unknown): boolean {
     "value" in descriptor &&
     descriptor.value instanceof AnalysisSessionCleanupError
   );
+}
+export const SNAPSHOT_CLEANUP_MESSAGE =
+  "Zedbee could not remove its temporary snapshot.";
+
+export interface ScanFailureInput {
+  readonly code: string;
+  readonly message: string;
+  readonly path?: string;
+  readonly remediation: string;
 }

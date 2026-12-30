@@ -16,13 +16,13 @@ import type {
   CommandTelemetry,
   TelemetrySummary,
 } from "../../telemetry/command-run.js";
-import type { InkRenderOptions, InkSession } from "../shared/ink-options.js";
+import type { InkRenderOptions, InkSession } from "./screens/ink-options.js";
 import type {
   DiagnosticEntry,
   DiagnosticTimings,
-} from "../shared/diagnostics.js";
-import { createCommandExecutor } from "../shared/executor.js";
-import type { CommandIO } from "../shared/command-io.js";
+} from "../../reports/command-diagnostics.js";
+import { createCommandExecutor } from "../../service/command-executor.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 type TemporaryReportStore = ReturnType<typeof createTemporaryReportStore>;
 

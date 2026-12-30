@@ -8,7 +8,7 @@ import { withAnalysisSession } from "./analysis-session.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "./cleanup-failure.js";
+} from "../checks/runner/cleanup-failure.js";
 import {
   type ScanReportContext,
   createIncompleteReport,

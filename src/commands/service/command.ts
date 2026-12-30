@@ -1,7 +1,7 @@
 import { jsonDocument } from "../../shared/json-document.js";
-import type { OutputFormat } from "../shared/flags.js";
+import type { OutputFormat } from "../../shared/command/flags.js";
 import { serviceStatus, stopService } from "../../service/client.js";
-import type { CommandOutput } from "../shared/command-io.js";
+import type { CommandOutput } from "../../shared/command/command-io.js";
 
 /** Management does not acquire an executor or start analysis. */
 export async function executeServiceCommand(

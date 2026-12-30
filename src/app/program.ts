@@ -8,33 +8,38 @@ import { initCommand } from "../commands/init/definition.js";
 import { pythonCommands } from "../commands/python/definition.js";
 import { scanCommand } from "../commands/scan/definition.js";
 import { serviceCommands } from "../commands/service/definition.js";
-import type { CommandDependencies } from "../commands/shared/command-context.js";
+import type { CommandDependencies } from "./command-dependencies.js";
 import type {
   CommandDefinition,
   CommandGroup,
-} from "../commands/shared/command-definition.js";
+} from "../shared/command/command-definition.js";
 import { telemetryCommands } from "../commands/telemetry/definition.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { Invocation } from "./invocation.js";
 import { runCommand } from "./run-command.js";
 
+type AppCommand = CommandDefinition<object, Invocation>;
+type AppCommandGroup = CommandGroup<Invocation>;
+
 /** Every command, in the order `--help` lists them. */
-const COMMANDS: readonly (CommandDefinition | CommandGroup)[] = [
-  initCommand,
-  scanCommand,
-  fixCommand,
+const commands = (
+  dependencies: CommandDependencies,
+): readonly (AppCommand | AppCommandGroup)[] => [
+  initCommand(dependencies.executeInitCommand),
+  scanCommand(dependencies.executeScanCommand),
+  fixCommand(dependencies.executeFixCommand),
   checksCommand,
   doctorCommand,
   hooksCommands,
   pythonCommands,
-  agentCommands,
+  agentCommands(dependencies.executeAgentCommand),
   serviceCommands,
   telemetryCommands,
 ];
 
 function register(
   parent: Command,
-  definition: CommandDefinition | CommandGroup,
+  definition: AppCommand | AppCommandGroup,
   invocation: Invocation,
   isTopLevel = true,
 ): void {
@@ -68,8 +73,9 @@ export async function runCli(
     .description("Diff-aware pre-commit scanning for JavaScript and TypeScript")
     .showHelpAfterError()
     .exitOverride();
-  const invocation = new Invocation(dependencies);
-  for (const definition of COMMANDS) register(program, definition, invocation);
+  const invocation = new Invocation(dependencies.startTelemetry);
+  for (const definition of commands(dependencies))
+    register(program, definition, invocation);
   const stopListening = invocation.listenForInterrupts();
   let completed = false;
   try {

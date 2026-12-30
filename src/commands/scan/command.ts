@@ -12,18 +12,18 @@ import { selectOutputFormat } from "../../reports/output-format.js";
 
 import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import { createTextScanProgress } from "./text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../scan/cleanup-failure.js";
+import { hasAnalysisCleanupFailure } from "../../checks/runner/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
 import type { ScanReport } from "../../scan/report.js";
 import type { ReportingSurface } from "../../scan/reporting-options.js";
 import { runScan } from "../../scan/run-scan.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
-import type { InkRenderOptions } from "../shared/ink-options.js";
+import type { InkRenderOptions } from "./screens/ink-options.js";
 import {
   SNAPSHOT_CLEANUP_WARNING,
   timeCommandStage,
   writeCommandDiagnostics,
-} from "../shared/diagnostics.js";
+} from "../../reports/command-diagnostics.js";
 import { isRebase } from "./rebase-output.js";
 import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import { runScanOptions } from "./options.js";
@@ -38,7 +38,7 @@ import {
   type ScanCommandOptions,
   type ScanRun,
 } from "./run.js";
-import type { CommandIO } from "../shared/command-io.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 
 export type OutputFormat = ReportingSurface;
 

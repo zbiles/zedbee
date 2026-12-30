@@ -19,7 +19,7 @@ import type { ScanReport } from "../../../scan/report.js";
 import { terminalCellWidth } from "../../../shared/ui/text/cells.js";
 import { PixelBee } from "../../../shared/ui/pixels/bee.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
-import { OutcomeSummary, outcomeTone } from "../../shared/outcome-summary.js";
+import { OutcomeSummary, outcomeTone } from "./outcome-summary.js";
 import { countNoun } from "../../../shared/count-label.js";
 
 function copyFor(

@@ -1,5 +1,5 @@
 import { jsonDocument } from "../../shared/json-document.js";
-import type { OutputFormat } from "../shared/flags.js";
+import type { OutputFormat } from "../../shared/command/flags.js";
 import { TelemetryStore } from "../../telemetry/state.js";
 import { TelemetryDetailsStore } from "../../telemetry/details-store.js";
 import { telemetryContext } from "../../telemetry/policy.js";
@@ -8,7 +8,7 @@ import {
   Environment,
   type EnvironmentVariables,
 } from "../../shared/settings/environment.js";
-import type { CommandOutput } from "../shared/command-io.js";
+import type { CommandOutput } from "../../shared/command/command-io.js";
 
 export function executeTelemetryCommand(
   operation: "status" | "enable" | "disable",

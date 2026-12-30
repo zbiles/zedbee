@@ -1,4 +1,4 @@
-import type { CommandDefinition } from "../commands/shared/command-definition.js";
+import type { CommandDefinition } from "../shared/command/command-definition.js";
 import type { TelemetryCommand, TelemetryEvent } from "../telemetry/schema.js";
 import type { Invocation } from "./invocation.js";
 import { prepareUpdateNotice } from "./update-notice.js";
@@ -49,7 +49,7 @@ async function packagesReady(invocation: Invocation): Promise<boolean> {
 
 /** Runs one command with telemetry before it and an update notice after it. */
 export async function runCommand(
-  definition: CommandDefinition,
+  definition: CommandDefinition<object, Invocation>,
   options: CommonOptions,
   {
     argument,

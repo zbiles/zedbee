@@ -14,7 +14,7 @@ import { writeWorkingFile } from "../../src/fixes/write-working-file.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { createInspectionFixture } from "../core/project/fixture.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
-import { AnalysisSessionCleanupError } from "../../src/scan/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../src/checks/runner/cleanup-failure.js";
 import { digest, prepared } from "./apply-plan-fixture.js";
 
 describe("applyFixPlan", () => {

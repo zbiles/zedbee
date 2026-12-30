@@ -1,17 +1,17 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { createCommandExecutor } from "../../../src/commands/shared/executor.js";
-import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
-import { executeScanCommand } from "../../../src/commands/scan/command.js";
-import { main } from "../../../src/cli.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../src/scan/session/dependencies.js";
-import { withAnalysisSession } from "../../../src/scan/analysis-session.js";
-import { deferred } from "../../helpers/deferred.js";
+import { createCommandExecutor } from "../../src/service/command-executor.js";
+import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import { main } from "../../src/cli.js";
+import { createGitRepository } from "../helpers/git-repository.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
+import { withAnalysisSession } from "../../src/scan/analysis-session.js";
+import { deferred } from "../helpers/deferred.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 
-vi.mock("../../../src/service/client.js", async (original) => ({
-  ...(await original<typeof import("../../../src/service/client.js")>()),
+vi.mock("../../src/service/client.js", async (original) => ({
+  ...(await original<typeof import("../../src/service/client.js")>()),
   acquireServiceExecutor: acquire,
 }));
 

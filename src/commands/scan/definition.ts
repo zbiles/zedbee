@@ -1,10 +1,11 @@
+import type { TelemetryCommandContext } from "../../telemetry/command-context.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Option } from "commander";
 import { isGitObjectId } from "../../core/git/comparison/base-ref.js";
 import type { RequestedOutputFormat } from "../../scan/reporting-options.js";
 import { Environment } from "../../shared/settings/environment.js";
 import { defined } from "../../shared/defined.js";
-import { defineCommand } from "../shared/command-definition.js";
+import { defineCommand } from "../../shared/command/command-definition.js";
 import {
   animationsFlag,
   colorFlag,
@@ -17,7 +18,7 @@ import {
   type ColorOptions,
   type ConfigOptions,
   type TrustOptions,
-} from "../shared/flags.js";
+} from "../../shared/command/flags.js";
 
 interface ScanOptions
   extends
@@ -101,38 +102,40 @@ function isAutomaticPullMerge(options: ScanOptions): boolean {
   );
 }
 
-export const scanCommand = defineCommand<ScanOptions>({
-  name: "scan",
-  description: "scan staged changes, the working tree, or a committed target",
-  options: [...TARGET_OPTIONS, ...REPORT_OPTIONS, ...EXECUTION_OPTIONS],
-  updateNotice: true,
-  needsPackages: true,
-  skip: (options) =>
-    isAutomaticPullMerge(options)
-      ? "Swarm skipped the automatic pull merge."
-      : undefined,
-  async run(options, context) {
-    const execute =
-      context.dependencies.executeScanCommand ??
-      (await import("./command.js")).executeScanCommand;
-    const { base, config, trust, cache, ...rest } = options;
-    return execute(
-      defined({
-        ...rest,
-        cwd: context.cwd,
-        baseRef: base,
-        configPath: config,
-        cache: cache ? undefined : (false as const),
-        projectPrettierTrust: trust?.includes("prettier"),
-        signal: context.signal,
-        telemetrySummary: (value: TelemetrySummary) =>
-          context.telemetry?.summary(value),
-        telemetryObserver:
-          context.telemetry?.scanReport === undefined
-            ? undefined
-            : context.telemetry,
-      }),
-      context.io,
-    );
-  },
-});
+export const scanCommand = (
+  executeScanCommand?: typeof import("./command.js").executeScanCommand,
+) =>
+  defineCommand<ScanOptions, TelemetryCommandContext>({
+    name: "scan",
+    description: "scan staged changes, the working tree, or a committed target",
+    options: [...TARGET_OPTIONS, ...REPORT_OPTIONS, ...EXECUTION_OPTIONS],
+    updateNotice: true,
+    needsPackages: true,
+    skip: (options) =>
+      isAutomaticPullMerge(options)
+        ? "Swarm skipped the automatic pull merge."
+        : undefined,
+    async run(options, context) {
+      const execute =
+        executeScanCommand ?? (await import("./command.js")).executeScanCommand;
+      const { base, config, trust, cache, ...rest } = options;
+      return execute(
+        defined({
+          ...rest,
+          cwd: context.cwd,
+          baseRef: base,
+          configPath: config,
+          cache: cache ? undefined : (false as const),
+          projectPrettierTrust: trust?.includes("prettier"),
+          signal: context.signal,
+          telemetrySummary: (value: TelemetrySummary) =>
+            context.telemetry?.summary(value),
+          telemetryObserver:
+            context.telemetry?.scanReport === undefined
+              ? undefined
+              : context.telemetry,
+        }),
+        context.io,
+      );
+    },
+  });
