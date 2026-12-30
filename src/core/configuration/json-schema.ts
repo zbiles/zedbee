@@ -1,7 +1,4 @@
 import { CONFIGURABLE_RULE_CHECK_IDS } from "./settings-registry.js";
-import { readFile, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { pathToFileURL } from "node:url";
 import { format } from "prettier";
 import { z } from "zod";
 import {
@@ -11,11 +8,6 @@ import {
 import { configFileSchema } from "./schema.js";
 
 type ConfigJsonSchema = Record<string, unknown>;
-
-const schemaPath = resolve(
-  import.meta.dirname,
-  "../../../schema/zedbee.schema.json",
-);
 
 const RULE_CONFIGURATION_DEFINITION = "managedEslintRuleConfiguration";
 
@@ -137,42 +129,5 @@ export async function serializeConfigJsonSchema(): Promise<string> {
   return format(JSON.stringify(generateConfigJsonSchema(), null, 2), {
     parser: "json",
     endOfLine: "lf",
-  });
-}
-
-async function main(): Promise<void> {
-  const mode = process.argv[2];
-  const generated = await serializeConfigJsonSchema();
-
-  if (mode === "--write") {
-    await writeFile(schemaPath, generated, "utf8");
-    process.stdout.write("Configuration schema updated.\n");
-    return;
-  }
-
-  if (mode === "--check") {
-    const checkedIn = await readFile(schemaPath, "utf8").catch(() => "");
-    if (checkedIn !== generated) {
-      throw new Error(
-        "Configuration schema is stale; run npm run schema:generate.",
-      );
-    }
-    process.stdout.write("Configuration schema is current.\n");
-    return;
-  }
-
-  throw new Error("Expected --write or --check.");
-}
-
-const entryPoint = process.argv[1]
-  ? pathToFileURL(resolve(process.argv[1])).href
-  : undefined;
-
-if (entryPoint === import.meta.url) {
-  main().catch((error: unknown) => {
-    process.stderr.write(
-      `${error instanceof Error ? error.message : "Schema command failed."}\n`,
-    );
-    process.exitCode = 1;
   });
 }
