@@ -1,9 +1,7 @@
 import { deadCodePolicyPath } from "../dead-code/entry-configuration.js";
 import { changedCompilerPaths } from "../compiler/paths.js";
-import {
-  entryOwner,
-  viteInputPathsForInspection,
-} from "../dead-code/vite-entrypoints.js";
+import { viteInputPathsForInspection } from "../dead-code/vite-inputs.js";
+import { owningWorkspace } from "../../project/workspace-owner.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { ChangeSet } from "../../git/change-set.js";
@@ -19,10 +17,12 @@ const changes = new WeakMap<
   ChangeSet,
   { changed: ReadonlySet<string>; deleted: ReadonlySet<string> }
 >();
+
 const removedWorkspaceInputs = new WeakMap<
   ChangeSet,
   WeakMap<RepositoryInspection, boolean>
 >();
+
 const workspaceIndexes = new WeakMap<
   RepositoryInspection,
   ReadonlyMap<string, WorkspaceInspection>
@@ -115,7 +115,8 @@ export async function projectInputsMayHaveChanged(
         context.config.checks.deadCode.entryPoints ?? []
       ).filter(
         (path) =>
-          entryOwner(inspection, path)?.relativeRoot === target.relativeRoot,
+          owningWorkspace(inspection.workspaces, path)?.relativeRoot ===
+          target.relativeRoot,
       );
       if (
         (

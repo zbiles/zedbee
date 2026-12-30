@@ -1,10 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectComplexityObservations } from "../../../src/checks/complexity/adapter.js";
+import { collectComplexityObservations } from "../../../src/checks/complexity/collect-observations.js";
 import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
 import { pairClassMetricObservations } from "../../../src/checks/complexity/pair-class-metrics.js";
 import type { Observation } from "../../../src/findings/types.js";
 
 const work = vi.hoisted(() => ({ offsets: 0 }));
+
 vi.mock(
   "../../../src/findings/attribution/entities.js",
   async (importOriginal) => {

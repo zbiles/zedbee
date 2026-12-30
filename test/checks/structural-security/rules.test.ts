@@ -1,9 +1,7 @@
 import { Lang, parse, SgNode, SgRoot } from "@ast-grep/napi";
 import { describe, expect, it, vi } from "vitest";
-import {
-  collectStructuralSecurityObservations,
-  structuralRules,
-} from "../../../src/checks/structural-security/rules.js";
+import { collectStructuralSecurityObservations } from "../../../src/checks/structural-security/collect-observations.js";
+import { structuralRules } from "../../../src/checks/structural-security/rules.js";
 
 describe("collectStructuralSecurityObservations", () => {
   it.each([

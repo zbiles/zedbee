@@ -14,6 +14,7 @@ import {
   parseBenchmarkArguments,
   runCommitScanBenchmark,
 } from "../../bench/commit-scan-performance.mjs";
+
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("rejects incomplete, unknown and unbounded benchmark options", () => {

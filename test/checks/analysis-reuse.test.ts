@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Linter, SourceCode } from "eslint";
+import { Linter, type SourceCode } from "eslint";
 import tseslint from "typescript-eslint";
 import ts from "typescript";
 import {
@@ -8,8 +8,8 @@ import {
   withAnalysisReuseSession,
 } from "../../src/findings/analysis-reuse.js";
 import { managedConfig } from "../../src/checks/eslint/managed-config.js";
+import { collectComplexityObservations } from "../../src/checks/complexity/collect-observations.js";
 import {
-  collectComplexityObservations,
   cyclomaticComplexityAdapter,
   readabilityComplexityAdapter,
 } from "../../src/checks/complexity/adapter.js";
@@ -44,6 +44,7 @@ afterEach(restoreAnalysisProbes);
 
 const branch =
   "export function branch(value: boolean) { if (value) return 1; return 0; }";
+
 const upstreamParser =
   tseslint.parser as unknown as typeof import("@typescript-eslint/parser");
 
