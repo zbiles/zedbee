@@ -3,10 +3,8 @@ import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { createHash } from "node:crypto";
 import type { InspectionContext } from "../contract/adapter.js";
 import type { RepositoryInspection } from "../../project/types.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 import {
   captureSnapshotRegistry,

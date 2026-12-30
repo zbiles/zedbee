@@ -503,7 +503,7 @@ it("normalizes repeated dependency lookups once per captured view and still vali
   );
   const view = new CapturedDependencies({ repositoryRoot: f.root });
   const normalize = vi.spyOn(
-    view as unknown as { identify(path: string): string },
+    (view as unknown as { roots: { identify(path: string): string } }).roots,
     "identify",
   );
   for (let i = 0; i < 1000; i++) {
@@ -529,10 +529,11 @@ it("evicts optional lookup acceleration before denying mandatory capture metadat
     true,
   );
   // Exercise the boundary without allocating 32 MiB of artificial probe strings.
-  const budget = view as unknown as {
-    metadataBytes: number;
-    lookupBytes: number;
-  };
+  const budget = (
+    view as unknown as {
+      store: { metadataBytes: number; lookupBytes: number };
+    }
+  ).store;
   expect(budget.lookupBytes).toBeGreaterThan(0);
   budget.metadataBytes = LIMITS.dependencyInputs.metadataBytes - 800;
   expect(

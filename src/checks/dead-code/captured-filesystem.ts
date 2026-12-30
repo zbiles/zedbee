@@ -3,10 +3,8 @@ import type * as NodeFs from "node:fs";
 import { posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { createRequire } from "node:module";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {} from "../cache/dependency-inputs.js";
 import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 

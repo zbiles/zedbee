@@ -1,8 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {} from "../cache/dependency-inputs.js";
 

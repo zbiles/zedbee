@@ -22,10 +22,8 @@ import type {
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,

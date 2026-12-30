@@ -1,6 +1,10 @@
 import { compareCodeUnits } from "../../shared/compare.js";
 import { createHash } from "node:crypto";
 
+export function sha256Hex(value: string | Buffer): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);
   if (typeof value !== "object" || value === null) return value;
@@ -12,7 +16,5 @@ function stable(value: unknown): unknown {
 }
 
 export function stableDigest(value: unknown): string {
-  return createHash("sha256")
-    .update(JSON.stringify(stable(value)), "utf8")
-    .digest("hex");
+  return sha256Hex(JSON.stringify(stable(value)));
 }
