@@ -28,7 +28,7 @@ import {
   createTemporaryReportStore,
   syncTemporaryReportDirectory,
 } from "../../../src/reports/temporary/store.js";
-import { rollbackReport } from "../../../src/reports/temporary/lifecycle.js";
+import { rollbackReport } from "../../../src/reports/temporary/report-files.js";
 
 const uuidControl = vi.hoisted(() => ({ values: [] as string[] }));
 const filesystemControl = vi.hoisted(() => ({

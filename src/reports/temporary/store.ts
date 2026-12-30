@@ -1,6 +1,5 @@
-import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
-import { lstat, realpath, unlink } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { scheduleReportMaintenance } from "./scheduler.js";
@@ -12,16 +11,12 @@ import {
   type ReportMaintenanceDiagnostics,
   type TemporaryReportRequest,
   type TemporaryReportResult,
-  type TemporaryReportStore,
   type TimedTemporaryReportStore,
   type TemporaryReportUserIdentity,
   type ScanTimingRequest,
+  type MaintenanceRun,
 } from "./common.js";
-import {
-  atomicReplace,
-  ensureManagedDirectory,
-  readBoundedRegularFile,
-} from "./filesystem.js";
+import { atomicReplace, ensureManagedDirectory } from "./filesystem.js";
 import {
   acquireLock,
   LockTimeoutError,
@@ -30,14 +25,21 @@ import {
 } from "./lock.js";
 import {
   loadState,
-  removeExpiredReports,
-  reportTimestamp,
-  rollbackReport,
   serializeState,
   STATE_FILE_NAME,
-  writeUniqueReport,
   type ReportLifecycleState,
-} from "./lifecycle.js";
+} from "./lifecycle-state.js";
+import { removeExpiredReports } from "./expired-reports.js";
+import {
+  reportTimestamp,
+  rollbackReport,
+  writeUniqueReport,
+} from "./report-files.js";
+import {
+  isRecordableTiming,
+  readScanTiming,
+  writeScanTiming,
+} from "./scan-timing.js";
 export type {
   ReportMaintenanceWarningCode,
   ReportMaintenanceDiagnostics,
@@ -60,13 +62,6 @@ function userNamespace(identity: TemporaryReportUserIdentity): string {
     .update(identity.username, "utf8")
     .digest("hex")
     .slice(0, 32)}`;
-}
-
-interface MaintenanceRun {
-  readonly repositoryDirectory: string;
-  readonly nowMs: number;
-  readonly warnings: ReportMaintenanceWarning[];
-  readonly diagnostics: ReportMaintenanceDiagnostics | undefined;
 }
 
 function initialDiagnostics(
@@ -104,11 +99,17 @@ function validatedNow(
   return nowMs;
 }
 
+/** The settings one store applies to every request. */
+interface StoreContext {
+  readonly temporaryRoot: string;
+  readonly userIdentity: TemporaryReportUserIdentity | undefined;
+  readonly now: () => number;
+  readonly platform: NodeJS.Platform;
+}
+
 async function repositoryReportDirectory(
-  temporaryRoot: string,
+  { temporaryRoot, userIdentity, platform }: StoreContext,
   repositoryRoot: string,
-  userIdentity: TemporaryReportUserIdentity | undefined,
-  platform: NodeJS.Platform,
 ): Promise<string> {
   const [canonicalTemporaryRoot, canonicalRepositoryRoot] = await Promise.all([
     realpath(temporaryRoot),
@@ -141,7 +142,7 @@ async function writeRequestedReport(
   reportKind: "scan-report" | "fix-plan",
   reports: ReportLifecycleState["reports"][number][],
 ): Promise<string | undefined> {
-  const { repositoryDirectory, nowMs, warnings, diagnostics } = run;
+  const { nowMs, warnings, diagnostics } = run;
   const capacityProbe: ReportLifecycleState = {
     schemaVersion: 2,
     reports: [
@@ -160,13 +161,7 @@ async function writeRequestedReport(
     return undefined;
   }
   try {
-    const report = await writeUniqueReport(
-      repositoryDirectory,
-      json,
-      reportKind,
-      nowMs,
-      warnings,
-    );
+    const report = await writeUniqueReport(run, json, reportKind);
     if (diagnostics) diagnostics.write = "written";
     reports.push({
       fileName: report.fileName,
@@ -225,167 +220,120 @@ function startFailureWarning(
   );
 }
 
+/** Timing is an estimate, so a busy or unusable directory only skips it. */
+async function withTimingDirectory<T>(
+  context: StoreContext,
+  request: ScanTimingRequest,
+  action: (directory: string, nowMs: number) => Promise<T>,
+): Promise<T | undefined> {
+  if (!/^[a-f0-9]{64}$/u.test(request.scope)) return undefined;
+  const warnings: ReportMaintenanceWarning[] = [];
+  let lock: OwnedLock | undefined;
+  try {
+    const nowMs = validatedNow(request, context.now);
+    const directory = await repositoryReportDirectory(
+      context,
+      request.repositoryRoot,
+    );
+    lock = await acquireLock(directory, warnings, 0);
+    return await action(directory, nowMs);
+  } catch {
+    return undefined;
+  } finally {
+    if (lock !== undefined) await releaseLock(lock, warnings).catch(() => {});
+  }
+}
+
+/** Expires old reports, writes the requested one and records both. */
+async function updateReports(
+  run: MaintenanceRun,
+  request: TemporaryReportRequest,
+): Promise<string | undefined> {
+  const previousState = await loadState(run);
+  const reports = [
+    ...(await removeExpiredReports(
+      run,
+      previousState.reports,
+      request.maxAgeMs,
+    )),
+  ];
+  const reportPath =
+    request.json === undefined
+      ? undefined
+      : await writeRequestedReport(
+          run,
+          request.json,
+          request.reportKind ?? "scan-report",
+          reports,
+        );
+  return persistState(run, reports, reportPath);
+}
+
+async function maintainReports(
+  context: StoreContext,
+  request: TemporaryReportRequest,
+): Promise<TemporaryReportResult> {
+  const warnings: ReportMaintenanceWarning[] = [];
+  const diagnostics = initialDiagnostics(request);
+  let reportPath: string | undefined;
+  let ownedLock: OwnedLock | undefined;
+  /** Set once the lock is held; only then is later cleanup scheduled. */
+  let run: MaintenanceRun | undefined;
+  try {
+    const nowMs = validatedNow(request, context.now);
+    const repositoryDirectory = await repositoryReportDirectory(
+      context,
+      request.repositoryRoot,
+    );
+    ownedLock = await acquireLock(repositoryDirectory, warnings);
+    run = { repositoryDirectory, nowMs, warnings, diagnostics };
+    reportPath = await updateReports(run, request);
+  } catch (error) {
+    warnings.push(startFailureWarning(error, request));
+    reportPath = undefined;
+  } finally {
+    if (ownedLock !== undefined) {
+      await releaseLock(ownedLock, warnings);
+    }
+  }
+  if (run !== undefined) {
+    await scheduleReportMaintenance({
+      root: dirname(run.repositoryDirectory),
+      currentDirectory: run.repositoryDirectory,
+      nowMs: run.nowMs,
+      maxAgeMs: request.maxAgeMs,
+      reportPath,
+      platform: context.platform,
+      warnings,
+    });
+  }
+  return result(warnings, reportPath, diagnostics);
+}
+
 export function createTemporaryReportStore(options?: {
   readonly temporaryRoot?: string;
   readonly userIdentity?: TemporaryReportUserIdentity;
   readonly now?: () => number;
   readonly platform?: NodeJS.Platform;
 }): TimedTemporaryReportStore {
-  const configuredTemporaryRoot = options?.temporaryRoot ?? tmpdir();
-  const configuredUserIdentity = options?.userIdentity;
-  const now = options?.now ?? Date.now;
-  const platform = options?.platform ?? process.platform;
-
-  async function timing<T>(
-    request: ScanTimingRequest,
-    action: (directory: string, nowMs: number) => Promise<T>,
-  ): Promise<T | undefined> {
-    if (!/^[a-f0-9]{64}$/u.test(request.scope)) return undefined;
-    const warnings: ReportMaintenanceWarning[] = [];
-    let lock: OwnedLock | undefined;
-    try {
-      const nowMs = validatedNow(request, now);
-      const directory = await repositoryReportDirectory(
-        configuredTemporaryRoot,
-        request.repositoryRoot,
-        configuredUserIdentity,
-        platform,
-      );
-      lock = await acquireLock(directory, warnings, 0);
-      return await action(directory, nowMs);
-    } catch {
-      return undefined;
-    } finally {
-      if (lock !== undefined) await releaseLock(lock, warnings).catch(() => {});
-    }
-  }
-
+  const context: StoreContext = {
+    temporaryRoot: options?.temporaryRoot ?? tmpdir(),
+    userIdentity: options?.userIdentity,
+    now: options?.now ?? Date.now,
+    platform: options?.platform ?? process.platform,
+  };
   return Object.freeze({
-    async readTiming(request: ScanTimingRequest): Promise<number | undefined> {
-      return timing(request, async (directory, nowMs) => {
-        const value = JSON.parse(
-          await readBoundedRegularFile(
-            join(directory, ".scan-timing.json"),
-            1024,
-          ),
-        ) as Record<string, unknown>;
-        if (
-          value.schemaVersion !== 1 ||
-          typeof value.createdAtMs !== "number" ||
-          !Number.isSafeInteger(value.createdAtMs) ||
-          value.createdAtMs > nowMs ||
-          typeof value.durationMs !== "number" ||
-          !Number.isFinite(value.durationMs) ||
-          value.durationMs < 0 ||
-          value.durationMs > LIMITS.reports.timingMs
-        )
-          return undefined;
-        if (nowMs - value.createdAtMs >= request.maxAgeMs) {
-          const path = join(directory, ".scan-timing.json");
-          const metadata = await lstat(path);
-          if (metadata.isFile() && !metadata.isSymbolicLink())
-            await unlink(path);
-          return undefined;
-        }
-        if (value.scope !== request.scope) return undefined;
-        return value.durationMs;
-      });
+    async readTiming(request) {
+      return withTimingDirectory(context, request, (directory, nowMs) =>
+        readScanTiming(directory, nowMs, request),
+      );
     },
-    async writeTiming(
-      request: ScanTimingRequest & { readonly durationMs: number },
-    ): Promise<void> {
-      if (
-        request.maxAgeMs === 0 ||
-        !Number.isFinite(request.durationMs) ||
-        request.durationMs < 0 ||
-        request.durationMs > LIMITS.reports.timingMs
-      )
-        return;
-      await timing(request, async (directory, nowMs) => {
-        await atomicReplace(
-          directory,
-          join(directory, ".scan-timing.json"),
-          JSON.stringify({
-            schemaVersion: 1,
-            scope: request.scope,
-            createdAtMs: nowMs,
-            durationMs: request.durationMs,
-          }),
-          [],
+    async writeTiming(request) {
+      if (isRecordableTiming(request))
+        await withTimingDirectory(context, request, (directory, nowMs) =>
+          writeScanTiming(directory, nowMs, request),
         );
-      });
     },
-    async maintain(
-      request: TemporaryReportRequest,
-    ): Promise<TemporaryReportResult> {
-      const warnings: ReportMaintenanceWarning[] = [];
-      const diagnostics = initialDiagnostics(request);
-      let reportPath: string | undefined;
-      let ownedLock: OwnedLock | undefined;
-      let scheduledDirectory: string | undefined;
-      let scheduledNow: number | undefined;
-      try {
-        const nowMs = validatedNow(request, now);
-        const repositoryDirectory = await repositoryReportDirectory(
-          configuredTemporaryRoot,
-          request.repositoryRoot,
-          configuredUserIdentity,
-          platform,
-        );
-        ownedLock = await acquireLock(repositoryDirectory, warnings);
-        scheduledDirectory = repositoryDirectory;
-        scheduledNow = nowMs;
-        const run: MaintenanceRun = {
-          repositoryDirectory,
-          nowMs,
-          warnings,
-          diagnostics,
-        };
-        const previousState = await loadState(
-          repositoryDirectory,
-          warnings,
-          nowMs,
-          diagnostics,
-        );
-        const reports = [
-          ...(await removeExpiredReports(
-            repositoryDirectory,
-            previousState.reports,
-            nowMs,
-            request.maxAgeMs,
-            warnings,
-            diagnostics,
-          )),
-        ];
-        if (request.json !== undefined) {
-          reportPath = await writeRequestedReport(
-            run,
-            request.json,
-            request.reportKind ?? "scan-report",
-            reports,
-          );
-        }
-        reportPath = await persistState(run, reports, reportPath);
-      } catch (error) {
-        warnings.push(startFailureWarning(error, request));
-        reportPath = undefined;
-      } finally {
-        if (ownedLock !== undefined) {
-          await releaseLock(ownedLock, warnings);
-        }
-      }
-      if (scheduledDirectory !== undefined && scheduledNow !== undefined) {
-        await scheduleReportMaintenance(
-          dirname(scheduledDirectory),
-          scheduledDirectory,
-          scheduledNow,
-          request.maxAgeMs,
-          reportPath,
-          platform,
-          warnings,
-        );
-      }
-      return result(warnings, reportPath, diagnostics);
-    },
-  });
+    maintain: (request) => maintainReports(context, request),
+  } satisfies TimedTemporaryReportStore);
 }
