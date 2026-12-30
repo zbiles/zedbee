@@ -97,6 +97,7 @@ async function verifySharedPackedInstall(
 declare module "vitest" {
   export interface ProvidedContext {
     sharedGitTemplate: string;
+    sharedRunDirectory: string;
     sharedPackedNodeModules: string | null;
     sharedPackedTarball: string | null;
     sharedPackedTarballFiles: readonly string[] | null;
@@ -125,6 +126,15 @@ export default async function setup(project: TestProject) {
       stdin: "ignore",
     });
     project.provide("sharedGitTemplate", gitTemplate);
+
+    // Holds the setup that test files share through helpers/once-per-run.ts.
+    const runDirectory = join(scratch, "once-per-run");
+    await mkdir(runDirectory);
+    project.provide("sharedRunDirectory", runDirectory);
+    project.onTestsRerun(async () => {
+      await rm(runDirectory, { recursive: true, force: true });
+      await mkdir(runDirectory);
+    });
 
     if (!useSharedInstall) {
       project.provide("sharedPackedNodeModules", null);

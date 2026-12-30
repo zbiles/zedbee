@@ -5,6 +5,7 @@ import type {
   FixtureTimings,
   Measurement,
 } from "./benchmark-types.mjs";
+
 import type * as Format from "./history-format.mjs";
 
 const { phaseLabels } = await loadModule<typeof Format>(

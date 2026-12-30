@@ -10,6 +10,7 @@ import { loadModule } from "../support/load-module.mjs";
 import type * as BuildIdentity from "./build-identity.mjs";
 import type * as Cli from "./cli-measurement.mjs";
 import type { CoordinatorOptions } from "./coordinator-options.mjs";
+
 import type * as Fixture from "./repository-fixture.mjs";
 
 const { selectBuilds } = await loadModule<typeof BuildIdentity>(

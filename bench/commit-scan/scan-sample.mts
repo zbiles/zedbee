@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { validScanVerdict } from "../../.github/actions/scan/verdict.mjs";
 import { loadModule } from "../support/load-module.mjs";
 import type { CommitBenchmarkOptions } from "./arguments.mjs";
+
 import type { BenchmarkCli, CliFeatures } from "./benchmark-cli.mjs";
+
 import type { BenchmarkFixture } from "./benchmark-fixture.mjs";
+
 import type * as Observer from "./process-observer.mjs";
 
 const { observeProcesses } = await loadModule<typeof Observer>(

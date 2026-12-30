@@ -5,6 +5,7 @@ import { writeJson } from "../../scripts/shared/json-file.mjs";
 import { loadModule } from "../support/load-module.mjs";
 import { median } from "../support/statistics.mjs";
 import type { CommitBenchmarkOptions } from "./arguments.mjs";
+
 import type * as Cli from "./benchmark-cli.mjs";
 import type * as Fixture from "./benchmark-fixture.mjs";
 import type * as Sample from "./scan-sample.mjs";

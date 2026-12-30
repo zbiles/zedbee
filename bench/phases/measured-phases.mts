@@ -10,6 +10,7 @@ import { inspectRepository } from "../../dist/project/inspect-repository.js";
 import { renderJson } from "../../dist/reports/formats/json.js";
 import { loadModule } from "../support/load-module.mjs";
 import type { loadBenchmarkAdapters } from "./phase-adapters.mjs";
+
 import type * as Fixture from "./phase-fixture.mjs";
 
 const { writeFixture } = await loadModule<typeof Fixture>(

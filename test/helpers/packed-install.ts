@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { inject } from "vitest";
 import { currentTestSignal } from "./current-test-signal.js";
+import { oncePerRun } from "./once-per-run.js";
 
 const CACHE_KEY_PREFIX = "make-fetch-happen:request-cache:";
 
@@ -31,11 +32,34 @@ export interface SharedPackedTarball {
   readonly files: readonly string[];
 }
 
-export function sharedPackedTarball(): SharedPackedTarball | null {
+/** The packed Zedbee release. The first test file to ask packs it for the run. */
+export async function packedTarball(
+  packageRoot: string,
+): Promise<SharedPackedTarball> {
   const path = inject("sharedPackedTarball");
   const files = inject("sharedPackedTarballFiles");
-  if (path === null || files === null) return null;
-  return { path, files };
+  if (path !== null && files !== null) return { path, files };
+  return oncePerRun("packed-tarball", async (directory) => {
+    const packed = await execa(
+      "npm",
+      ["pack", "--json", "--ignore-scripts", "--pack-destination", directory],
+      {
+        cwd: packageRoot,
+        env: { npm_config_cache: join(directory, "npm-cache") },
+        reject: false,
+        stdin: "ignore",
+      },
+    );
+    if (packed.exitCode !== 0)
+      throw new Error(`Could not pack Zedbee: ${packed.stderr}`);
+    const [metadata] = JSON.parse(packed.stdout) as [
+      { filename: string; files: Array<{ path: string }> },
+    ];
+    return {
+      path: join(directory, metadata.filename),
+      files: metadata.files.map(({ path }) => path).sort(),
+    };
+  });
 }
 
 async function npmCache(): Promise<string> {

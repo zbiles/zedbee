@@ -1,18 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CheckDescription } from "../../../../src/checks/contract/description.js";
+import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-afterEach(() => {
-  if (originalForceColor === undefined) delete process.env.FORCE_COLOR;
-  else process.env.FORCE_COLOR = originalForceColor;
-  vi.resetModules();
-});
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
+forceColorInEachTest();
 
 const checks: readonly CheckDescription[] = [
   {

@@ -6,6 +6,7 @@ import { main } from "../../../src/cli.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../src/scan/session/dependencies.js";
 import { withAnalysisSession } from "../../../src/scan/analysis-session.js";
+import { deferred } from "../../helpers/deferred.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 
@@ -18,16 +19,6 @@ afterEach(() => {
   vi.restoreAllMocks();
   acquire.mockReset();
 });
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (error: Error) => void;
-  const promise = new Promise<T>((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-}
 
 it("shares one prepared acquisition across concurrent opens without opening a source session early", async () => {
   const local = createLocalAnalyzerExecutor();

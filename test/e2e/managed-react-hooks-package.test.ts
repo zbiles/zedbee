@@ -5,7 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -19,22 +19,7 @@ it("runs the corrected managed Hooks rule from the installed tarball in both env
       join(project, "package.json"),
       JSON.stringify({ name: "hooks-consumer", private: true }),
     );
-    let tarball = sharedPackedTarball()?.path;
-    if (!tarball) {
-      const packed = await execa(
-        "npm",
-        [
-          "pack",
-          root,
-          "--json",
-          "--ignore-scripts",
-          "--pack-destination",
-          scratch,
-        ],
-        { cwd: root, env: { npm_config_cache: join(scratch, "pack-cache") } },
-      );
-      tarball = join(scratch, JSON.parse(packed.stdout)[0].filename as string);
-    }
+    const { path: tarball } = await packedTarball(root);
     await installPackedFixture(
       tarball,
       root,

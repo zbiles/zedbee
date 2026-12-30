@@ -1,20 +1,7 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { forceColorInEachTest } from "../../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
-
-afterEach(() => {
-  if (originalForceColor === undefined) {
-    delete process.env.FORCE_COLOR;
-  } else {
-    process.env.FORCE_COLOR = originalForceColor;
-  }
-  vi.resetModules();
-});
+forceColorInEachTest();
 
 describe("PixelBee", () => {
   it("renders the compact bee as six proportional half-block rows", async () => {

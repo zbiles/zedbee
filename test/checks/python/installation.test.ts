@@ -1,23 +1,21 @@
-import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
+import { mkdtemp, mkdir, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import pins from "../../../src/checks/python/pins.json" with { type: "json" };
 import { discoverPythonInstallation } from "../../../src/checks/python/installation.js";
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
 
-const roots: string[] = [];
+const roots = removedAfterEach();
+
 async function project(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "zedbee-python-test-"));
   roots.push(root);
   return root;
 }
-afterEach(async () => {
-  await Promise.all(
-    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
-});
+
 describe("optional Python installation", () => {
   it("is absent when the companion is not installed", async () => {
     expect(await discoverPythonInstallation(await project())).toEqual({

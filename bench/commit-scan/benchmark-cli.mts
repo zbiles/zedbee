@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execa } from "execa";
 import type { CommitBenchmarkOptions } from "./arguments.mjs";
+
 import type { BenchmarkFixture } from "./benchmark-fixture.mjs";
 
 const COMMAND_TIMEOUT_MS = 600_000;
