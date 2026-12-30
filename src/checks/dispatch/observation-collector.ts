@@ -3,6 +3,7 @@ import {
   checkDefinition,
   usesCompiler,
 } from "../../catalog/check-definitions.js";
+import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import { sameCheckTarget } from "../../catalog/check-target.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { recordPerformance } from "../../performance/scan-performance.js";
@@ -22,10 +23,7 @@ import {
 } from "../contract/metadata.js";
 import { hasWorkspaceAliases } from "../project/workspace-comparison.js";
 import { captureDiagnosticDetails } from "../results/diagnostic-capture.js";
-import {
-  createDiagnosticMessageSanitizer,
-  SOURCE_BEARING_MESSAGES,
-} from "../results/diagnostic-messages.js";
+import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
 import {
   hasDiagnosticDetailSession,
   needsContextualDiagnosticDetails,
@@ -34,7 +32,7 @@ import {
 import type { AdapterSnapshot } from "./adapter.js";
 import { DispatchCacheKeys } from "./cache-key-inputs.js";
 import type { DispatchContext } from "./context.js";
-import type { DispatchOptions } from "./dispatcher.js";
+import type { DispatchOptions } from "./options.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 type ObservationAdapter = Extract<AdapterSnapshot, { output: "observations" }>;

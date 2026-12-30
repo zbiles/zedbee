@@ -1,10 +1,9 @@
-import { checksWhere } from "../../catalog/check-definitions.js";
+import {
+  checkDefinition,
+  SOURCE_BEARING_MESSAGES,
+} from "../../catalog/check-definitions.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
 import type { Observation } from "../../findings/types.js";
-
-export const SOURCE_BEARING_MESSAGES: ReadonlySet<string> = checksWhere(
-  ({ messagesQuoteSource }) => messagesQuoteSource,
-);
 
 /** Revalidate old/custom cache prose as well as freshly collected diagnostics. */
 export function createDiagnosticMessageSanitizer() {
@@ -22,9 +21,9 @@ export function createDiagnosticMessageSanitizer() {
     ]);
     let message = messages.get(key);
     if (message === undefined) {
-      if (observation.check === "types") {
+      if (checkDefinition(observation.check)?.engine === "typescript") {
         const { typescriptDiagnosticMessage } =
-          await import("../typescript/convert-diagnostic.js");
+          await import("../typescript/diagnostic-message.js");
         const code = /^typescript\/TS(\d+)$/u.exec(observation.rule)?.[1];
         message = typescriptDiagnosticMessage(
           code === undefined ? -1 : Number(code),

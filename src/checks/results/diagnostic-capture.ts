@@ -1,5 +1,5 @@
 import { defined } from "../../shared/defined.js";
-import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
+import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import type { Observation } from "../../findings/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";

@@ -5,7 +5,6 @@ import {
 } from "../../checks/python/adapters.js";
 import { executionClassFor } from "../../checks/contract/applicability.js";
 import type { CheckId } from "../../configuration/schema.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
   type SelectedAnalyzers,
@@ -14,18 +13,7 @@ import {
 } from "./engines.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
 import { CATALOG } from "./catalog.js";
-import type { FormattingEngines } from "./engines.js";
-import type { SelectedCheckApplicability } from "./inspection.js";
-
-/** What describing each check needs. */
-export interface ChecksDescriptionContext {
-  readonly config: ResolvedConfig;
-  readonly applicability: SelectedCheckApplicability;
-  /** Installed package versions already read, by package name. */
-  readonly engineVersions: Map<string, string>;
-  readonly formatting: FormattingEngines;
-  readonly lintUsesProject: boolean;
-}
+import type { ChecksDescriptionContext } from "./contract.js";
 
 function describeLimitation(
   id: CheckId,

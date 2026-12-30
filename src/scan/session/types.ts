@@ -1,5 +1,5 @@
 import type { CheckExecutionResult } from "../../checks/contract/adapter.js";
-import type { DispatchOptions } from "../../checks/dispatch/dispatcher.js";
+import type { DispatchOptions } from "../../checks/dispatch/options.js";
 import type { ScanEvent } from "../../checks/dispatch/events.js";
 import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
 import type { CheckId } from "../../configuration/schema.js";

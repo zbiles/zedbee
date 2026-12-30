@@ -5,10 +5,8 @@ import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import {
-  executeChecksCommand,
-  type ChecksCommandDependencies,
-} from "../../../src/commands/checks/command.js";
+import { executeChecksCommand } from "../../../src/commands/checks/command.js";
+import type { ChecksCommandDependencies } from "../../../src/commands/checks/contract.js";
 import { CHECK_IDS } from "../../../src/configuration/schema.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";

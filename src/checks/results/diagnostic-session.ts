@@ -1,5 +1,5 @@
 import { usesCompiler } from "../../catalog/check-definitions.js";
-import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
+import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
   type DiagnosticDetail,

@@ -1,5 +1,5 @@
 import { defined } from "../shared/defined.js";
-import type { DispatchOptions } from "../checks/dispatch/dispatcher.js";
+import type { DispatchOptions } from "../checks/dispatch/options.js";
 import type { ScanEvent } from "../checks/dispatch/events.js";
 import { summarizeChecks } from "../findings/summarize.js";
 import type { SelectedIndexComparison } from "../git/comparison/selected.js";

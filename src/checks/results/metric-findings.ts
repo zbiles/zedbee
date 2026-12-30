@@ -26,7 +26,7 @@ export function effectiveMetricPolicy(
   if (metric === "severity") return undefined;
 
   const isComplexity = metric === "complexity";
-  const isDuplication = metric === "duplication";
+  const isDuplication = metric === "cloned-share";
   const limit = isComplexity
     ? (policy as ResolvedComplexityPolicy).max
     : isDuplication

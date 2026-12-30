@@ -55,8 +55,7 @@ function priority(finding: Finding): number {
       ACTIONABLE_COMPILER_CODES.has(finding.rule.replace("typescript/", "")))
   )
     return 0;
-  if (finding.check === "secrets" || finding.check === "structuralSecurity")
-    return 1;
+  if (checkDefinition(finding.check)?.urgent) return 1;
   if (
     finding.rule.startsWith("@typescript-eslint/no-unsafe-") ||
     IMPLICIT_ANY_RULES.has(finding.rule)

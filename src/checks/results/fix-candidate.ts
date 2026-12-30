@@ -21,6 +21,15 @@ export function isExactFixCheck(checkId: unknown): checkId is ExactFixCheckId {
   );
 }
 
+export function isFormatFixCheck(
+  checkId: unknown,
+): checkId is FormatFixCheckId {
+  return (
+    typeof checkId === "string" &&
+    checkDefinition(checkId)?.fixes === "format-file"
+  );
+}
+
 export interface ExactFixEdit {
   readonly findingId: string;
   readonly severity: "warning" | "error";

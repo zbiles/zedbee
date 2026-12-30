@@ -40,7 +40,7 @@ export interface CheckDefinition {
   /** Uses the TypeScript compiler: always, or only for type-aware rules. */
   readonly compiler?: "program" | "typed-rules";
   /** What a finding's metric means, and so which policy limit it obeys. */
-  readonly metric?: "complexity" | "duplication" | "severity";
+  readonly metric?: "complexity" | "cloned-share" | "severity";
   /** What a finding's entity names: a function, or an analyzer's own id. */
   readonly entity?: "syntax" | "analyzer";
   /** Starts from configured and framework entry points. */
@@ -197,7 +197,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     observationInputs: "snapshot-only",
     typescriptParser: false,
     messagesQuoteSource: false,
-    metric: "duplication",
+    metric: "cloned-share",
   },
   dependencyArchitecture: {
     label: "Dependency architecture",
@@ -317,3 +317,8 @@ export const PROFILE_CHECKS: Readonly<
   recommended: checksWhere(({ profile }) => profile !== "thorough"),
   thorough: checksWhere(() => true),
 });
+
+/** Checks whose messages may quote source, so are shown only after review. */
+export const SOURCE_BEARING_MESSAGES: ReadonlySet<string> = checksWhere(
+  ({ messagesQuoteSource }) => messagesQuoteSource,
+);

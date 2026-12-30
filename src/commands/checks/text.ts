@@ -1,7 +1,7 @@
 import { configurationTextLines } from "../../checks/contract/configuration-presentation.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
 import { terminalText } from "../../terminal/text/style.js";
-import type { ChecksCommandResult } from "./command.js";
+import type { ChecksCommandResult } from "./contract.js";
 
 export function renderText(
   result: ChecksCommandResult,

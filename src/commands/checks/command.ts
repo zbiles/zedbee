@@ -7,65 +7,22 @@ import {
 import type { CheckDescription } from "../../checks/contract/description.js";
 import { loadConfigFromIndex } from "../../configuration/git-config.js";
 import { CHECK_IDS } from "../../configuration/schema.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import { GitClient } from "../../git/client.js";
 import { captureSelectedIndexComparison } from "../../git/comparison/selected.js";
-import type { discoverProjectPrettier } from "../../setup/prettier/discovery.js";
 import { terminalColorEnabled } from "../../terminal/text/style.js";
-import {
-  inspectConfiguredChecks,
-  type SelectedCheckApplicability,
-} from "./inspection.js";
+import { inspectConfiguredChecks } from "./inspection.js";
 import { reportChecksFailure } from "./failure.js";
 import { resolveFormattingEngines, configuresEngine } from "./engines.js";
-import {
-  describeCheck,
-  type ChecksDescriptionContext,
-} from "./check-description.js";
+import { describeCheck } from "./check-description.js";
+import type {
+  ChecksCommandResult,
+  ChecksCommandOptions,
+  ChecksCommandDependencies,
+  ChecksDescriptionContext,
+} from "./contract.js";
 import { renderText } from "./text.js";
 import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import type { CommandIO } from "../shared/command-io.js";
-
-export type {
-  CheckApplicabilityDescription,
-  CheckConfigurationDescription,
-  CheckDescription,
-  EffectiveSettingDescription,
-} from "../../checks/contract/description.js";
-
-export type ChecksOutputFormat = "auto" | "text" | "json";
-
-export interface ChecksCommandOptions {
-  readonly cwd: string;
-  readonly format: ChecksOutputFormat;
-  readonly color: boolean;
-  readonly configPath?: string;
-}
-
-export interface ChecksCommandResult {
-  readonly exitCode: 0 | 2;
-  readonly checks: readonly CheckDescription[];
-}
-
-export interface ChecksCommandDependencies {
-  resolveRepositoryRoot(cwd: string): Promise<string>;
-  loadConfig(
-    repositoryRoot: string,
-    configPath: string | undefined,
-    git: GitClient,
-  ): Promise<ResolvedConfig>;
-  inspectChecks(
-    repositoryRoot: string,
-    config: ResolvedConfig,
-    git: GitClient,
-  ): Promise<SelectedCheckApplicability>;
-  captureIndexComparison?: typeof captureSelectedIndexComparison;
-  discoverProjectPrettier?: typeof discoverProjectPrettier;
-  renderDashboard?(
-    checks: readonly CheckDescription[],
-    options: { readonly width: number; readonly color: boolean },
-  ): Promise<void>;
-}
 
 const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,

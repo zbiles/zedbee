@@ -6,7 +6,7 @@ import type { CheckExecutionResult } from "../contract/adapter.js";
 import type { CollectObservations } from "./observation-collector.js";
 import type { DispatchContext } from "./context.js";
 import { executionResult } from "./execution-result.js";
-import type { DispatchOptions } from "./dispatcher.js";
+import type { DispatchOptions } from "./options.js";
 import type { ScanEvent } from "./events.js";
 import {
   incompleteResult,

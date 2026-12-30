@@ -40,7 +40,7 @@ function filePolicyFor(
     (policyForFile.pathExclusionsForFile?.(checkId, file, "target").length ??
       0) > 0;
   if (excluded) return undefined;
-  return checkDefinition(checkId)?.metric === "duplication"
+  return checkDefinition(checkId)?.metric === "cloned-share"
     ? policy
     : policyForFile(checkId, file, "target");
 }

@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
@@ -128,8 +129,7 @@ export function convertEslintMessage(
     check,
     rule,
     identity: identity(rule, normalizedLocation),
-    ...(check === "lint" ||
-    (check === "reactCorrectness" && rule === "react/no-unescaped-entities")
+    ...(check === "lint" || checkDefinition(check)?.movableRules?.includes(rule)
       ? {
           comparisonIdentity: sha256Hex(
             check === "lint"

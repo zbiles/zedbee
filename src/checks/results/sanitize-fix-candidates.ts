@@ -1,4 +1,4 @@
-import { isExactFixCheck } from "./fix-candidate.js";
+import { isExactFixCheck, isFormatFixCheck } from "./fix-candidate.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayLabel } from "../../shared/display-text.js";
@@ -189,7 +189,7 @@ function sanitizeSelection(value: unknown): FormattingFixSelection {
 function sanitizeFormatCandidate(
   input: CandidateRecord,
 ): FormatFileFixCandidate {
-  if (ownData(input, "checkId") !== "formatting") {
+  if (!isFormatFixCheck(ownData(input, "checkId"))) {
     throw new TypeError("Expected a formatting check id");
   }
   const file = normalizeRepositoryRelativePath(
