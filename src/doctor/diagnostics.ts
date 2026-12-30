@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../checks/secrets/config.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../core/configuration/checks/formatting.js";
-import { acquireServiceExecutor } from "../service/client.js";
+import { acquireServiceExecutor } from "../features/service/index.js";
 import { parseLockfileInventory } from "../checks/vulnerabilities/inventory/parse-lockfile.js";
 import { createOsvClient } from "../checks/vulnerabilities/osv/client.js";
 import { GitClient } from "../core/git/client.js";

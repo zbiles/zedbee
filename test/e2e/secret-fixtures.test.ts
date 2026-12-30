@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { renderJson } from "../../src/features/reports/domain/formats/json.js";
 

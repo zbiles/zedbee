@@ -7,7 +7,7 @@ import type {
   InitCommandOptions,
   InitCommandDependencies,
 } from "../../src/commands/init/run.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
 import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import type { InitProposal } from "../../src/setup/types.js";

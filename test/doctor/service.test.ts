@@ -11,8 +11,8 @@ import {
   acquireServiceExecutor,
   serviceStatus,
   stopService,
-} from "../../src/service/client.js";
-import { removeServiceFixture } from "../service/fixture-cleanup.js";
+} from "../../src/features/service/domain/client.js";
+import { removeServiceFixture } from "../features/service/domain/fixture-cleanup.js";
 
 const context = { cwd: "/not-a-repository", environment: {} };
 

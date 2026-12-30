@@ -1,4 +1,4 @@
-import { selectOutputFormat } from "./output-format.js";
+import { selectOutputFormat } from "../../../shared/command/output-format.js";
 
 export function useStaticDashboard(
   format: "auto" | "text" | "json",

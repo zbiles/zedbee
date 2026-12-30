@@ -15,10 +15,10 @@ import {
 } from "../../../../src/features/hooks/domain/command.js";
 import { emptyStagedGuidance } from "../../../../src/features/reports/domain/sections/source-identity.js";
 import { fixCommandText } from "../../../../src/features/reports/domain/fix-command.js";
-import { executeScanCommand } from "../../../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { createElement } from "react";
 import { render } from "ink-testing-library";
-import { ScanApp } from "../../../../src/commands/scan/screens/app.js";
+import { ScanApp } from "../../../../src/features/scan/ui/app.js";
 
 function reportFor(prefix?: readonly string[]) {
   const finding = createFinding({

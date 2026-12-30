@@ -6,8 +6,8 @@ import { fixCommand } from "../commands/fix/definition.js";
 import { hooksCommands } from "../commands/hooks/definition.js";
 import { initCommand } from "../commands/init/definition.js";
 import { pythonCommands } from "../commands/python/definition.js";
-import { scanCommand } from "../commands/scan/definition.js";
-import { serviceCommands } from "../commands/service/definition.js";
+import { scanCommand } from "../features/scan/cli/definition.js";
+import { serviceCommands } from "../features/service/cli/definition.js";
 import type { CommandDependencies } from "./command-dependencies.js";
 import type {
   CommandDefinition,

@@ -22,15 +22,16 @@ import { buildSnapshotPair } from "../core/git/snapshot/build.js";
 import type { SnapshotPair } from "../core/git/snapshot/pair.js";
 import { inspectRepository } from "../core/project/inspect-repository.js";
 import type { RepositoryInspection } from "../core/project/types.js";
-import { phaseFailure } from "../scan/analysis-failure.js";
-import { withAnalysisSession } from "../scan/analysis-session.js";
-import { AnalysisSessionCleanupError } from "../checks/runner/cleanup-failure.js";
-import { type PolicyDecision, evaluatePolicy } from "../scan/policy.js";
 import {
+  phaseFailure,
+  withAnalysisSession,
+  type PolicyDecision,
+  evaluatePolicy,
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-} from "../scan/session/dependencies.js";
-import type { AnalysisSession } from "../scan/session/types.js";
+  type AnalysisSession,
+} from "../features/scan/index.js";
+import { AnalysisSessionCleanupError } from "../checks/runner/cleanup-failure.js";
 import { freezeResult } from "../shared/freeze-result.js";
 import { readonlyMap } from "../shared/immutable-map.js";
 import { planCandidates } from "./plan-candidates.js";

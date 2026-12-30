@@ -38,7 +38,7 @@ import {
 } from "../../core/git/snapshot/work.js";
 import { inspectRepository } from "../../core/project/inspect-repository.js";
 import { AnalysisSessionCleanupError } from "../../checks/runner/cleanup-failure.js";
-import { phaseFailure } from "../../scan/analysis-failure.js";
+import { phaseFailure } from "../../features/scan/index.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../../checks/contract/descriptors.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<

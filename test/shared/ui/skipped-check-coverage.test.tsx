@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { terminalCellWidth } from "../../../src/shared/ui/text/cells.js";
 import { renderText } from "../../../src/features/reports/domain/formats/text.js";
 import type { TerminalPresentation } from "../../../src/features/reports/domain/presentation.js";
-import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
+import { ScanResultDashboard } from "../../../src/features/scan/ui/result/dashboard.js";
 import { createReport } from "../../helpers/scan-report.js";
 
 const scopedTarget = "workspace-for-international-storefront-integration-tests";

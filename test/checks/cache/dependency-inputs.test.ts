@@ -7,7 +7,7 @@ import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/core/git/change-set.js";
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../src/scan/policy.js";
+import { evaluatePolicy } from "../../../src/features/scan/domain/policy.js";
 import { createInspectionFixture } from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { readdir, readFile, rm, stat, unlink, utimes } from "node:fs/promises";

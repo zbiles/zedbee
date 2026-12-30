@@ -12,11 +12,11 @@ import { renderText } from "../../../../src/features/reports/domain/formats/text
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
 import { terminalCellWidth } from "../../../../src/shared/ui/text/cells.js";
-import { ScanResultDashboard } from "../../../../src/commands/scan/screens/result/dashboard.js";
+import { ScanResultDashboard } from "../../../../src/features/scan/ui/result/dashboard.js";
 import { defaultDiagnosticProbe } from "../../../../src/doctor/diagnostics.js";
 import { GitClient } from "../../../../src/core/git/client.js";
 import { resolveHookCommand } from "../../../../src/features/hooks/domain/command.js";
-import { executeScanCommand } from "../../../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
 
 const presentation = {

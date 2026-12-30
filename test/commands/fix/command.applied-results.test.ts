@@ -10,7 +10,7 @@ import {
   retainCleanupFailure,
   AnalysisSessionCleanupError,
 } from "../../../src/checks/runner/cleanup-failure.js";
-import * as commandExecutor from "../../../src/service/command-executor.js";
+import * as commandExecutor from "../../../src/features/service/domain/command-executor.js";
 import { executeFixCommand } from "../../../src/commands/fix/command.js";
 import {
   plan,

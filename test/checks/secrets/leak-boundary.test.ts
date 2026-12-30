@@ -11,7 +11,7 @@ import type {
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { renderJson } from "../../../src/features/reports/domain/formats/json.js";
 import { renderText } from "../../../src/features/reports/domain/formats/text.js";
-import { enrichSourceExcerpts } from "../../../src/scan/source-excerpts.js";
+import { enrichSourceExcerpts } from "../../../src/features/scan/domain/source-excerpts.js";
 import { createInspectionFixtures } from "../../core/project/fixture.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
@@ -148,7 +148,7 @@ describe("Secretlint leak boundary", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../src/commands/scan/screens/findings-list.js");
+      await import("../../../src/features/scan/ui/findings-list.js");
     const ink = render(
       React.createElement(FindingsList, {
         findings: reportedCheck!.findings,

@@ -4,7 +4,7 @@ import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { ObservationCheckAdapter } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../src/checks/dispatch/events.js";
-import { evaluatePolicy } from "../../../src/scan/policy.js";
+import { evaluatePolicy } from "../../../src/features/scan/domain/policy.js";
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { createInspectionFixture } from "../../core/project/fixture.js";
 import { collectMetricEntitySpans } from "../../../src/core/findings/attribution/entities.js";

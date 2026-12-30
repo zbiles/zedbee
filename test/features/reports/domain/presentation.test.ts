@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { compareFindings } from "../../../../src/core/findings/summarize.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../src/core/catalog/supported-eslint-version.js";
-import { omitSourceExcerpts } from "../../../../src/scan/source-excerpts.js";
+import { omitSourceExcerpts } from "../../../../src/features/scan/domain/source-excerpts.js";
 import type {
   Finding,
   CheckResult,

@@ -328,7 +328,8 @@ it("bounds graph edges before resolution and validates differing snapshot inputs
 it("actual index scans skip independent targets, preserve new errors and match broad results", async () => {
   const { createGitRepository } =
     await import("../../helpers/git-repository.js");
-  const { runScan } = await import("../../../src/scan/run-scan.js");
+  const { runScan } =
+    await import("../../../src/features/scan/domain/run-scan.js");
   const repo = await createGitRepository();
   const checks = {
     lint: "error",

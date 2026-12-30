@@ -1,5 +1,5 @@
 import { applyFixPlan } from "../../fixes/apply-plan.js";
-import { createCommandExecutor } from "../../service/command-executor.js";
+import { createCommandExecutor } from "../../features/service/index.js";
 import {
   writeCommandDiagnostics,
   SNAPSHOT_CLEANUP_WARNING,

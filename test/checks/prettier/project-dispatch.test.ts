@@ -2,7 +2,7 @@ import { cp, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { runScan } from "../../../src/scan/run-scan.js";
+import { runScan } from "../../../src/features/scan/domain/run-scan.js";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
 import type { ConfigFile } from "../../../src/core/configuration/schema.js";
 import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";

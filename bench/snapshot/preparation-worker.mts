@@ -48,7 +48,10 @@ export async function measurePreparation(
   const {
     withAnalysisSession,
     DEFAULT_ANALYSIS_SESSION_DEPENDENCIES: defaults,
-  } = await importBuilt(implementationRoot, "scan/analysis-session.js");
+  } = await importBuilt(
+    implementationRoot,
+    "features/scan/domain/analysis-session.js",
+  );
   const { createLocalAnalyzerExecutor } = await importBuilt(
     implementationRoot,
     "checks/runner/executor.js",

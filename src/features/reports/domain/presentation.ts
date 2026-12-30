@@ -1,13 +1,13 @@
+import type {
+  ReportingSurface as OutputFormat,
+  RequestedOutputFormat,
+} from "../../../shared/command/output-format.js";
 import { defined } from "../../../shared/defined.js";
 import { comparePreviewFindings } from "./sections/finding-priority.js";
 import { compareFindings } from "../../../core/findings/summarize.js";
 import type { Finding } from "../../../core/findings/types.js";
 import { renderJson } from "./formats/json.js";
 import type { ScanReport } from "./scan-report.js";
-import type {
-  ReportingSurface as OutputFormat,
-  RequestedOutputFormat,
-} from "./reporting-options.js";
 import { parseTemporaryReportMaxAge } from "../../../core/configuration/report-age.js";
 import { validateTemporaryReportPath } from "../data/report-path.js";
 import type { ReportMaintenanceWarning } from "../data/temporary/common.js";

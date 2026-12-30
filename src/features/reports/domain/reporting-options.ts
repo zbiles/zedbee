@@ -1,8 +1,7 @@
 import type { SourceExcerptPolicy } from "../../../core/configuration/resolved-config.js";
 
 export type SourceExcerptOverride = "include" | "exclude";
-export type RequestedOutputFormat = "auto" | "ink" | "text" | "json" | "sarif";
-export type ReportingSurface = Exclude<RequestedOutputFormat, "auto">;
+import type { ReportingSurface } from "../../../shared/command/output-format.js";
 
 export function shouldIncludeSourceExcerpts(
   policy: SourceExcerptPolicy,

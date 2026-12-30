@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ObservationCheckAdapter } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../src/checks/dispatch/events.js";
-import { evaluatePolicy } from "../../../src/scan/policy.js";
+import { evaluatePolicy } from "../../../src/features/scan/domain/policy.js";
 import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import { executeDispatchTarget } from "../../../src/checks/dispatch/target.js";
 import {

@@ -1,7 +1,7 @@
 import { fixPlanItem } from "../helpers/fix-plan.js";
 import { describe, expect, it } from "vitest";
-import { executeScanCommand } from "../../src/commands/scan/command.js";
-import type { ScanCommandDependencies } from "../../src/commands/scan/run.js";
+import { executeScanCommand } from "../../src/features/scan/cli/command.js";
+import type { ScanCommandDependencies } from "../../src/features/scan/cli/run.js";
 import { executeFixCommand } from "../../src/commands/fix/command.js";
 import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/features/reports/domain/formats/json.js";

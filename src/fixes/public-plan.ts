@@ -2,7 +2,7 @@ import { defined } from "../shared/defined.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import type { FixableCheckId } from "../checks/results/fix-candidate.js";
-import type { PolicyDecision } from "../scan/policy.js";
+import type { PolicyDecision } from "../features/scan/index.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { freezeResult } from "../shared/freeze-result.js";
 import type {
