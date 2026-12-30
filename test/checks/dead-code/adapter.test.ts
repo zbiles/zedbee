@@ -18,7 +18,7 @@ import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
-import { writeManagedJsonConfig } from "../../../src/checks/project/config-boundary.js";
+import { writeManagedJsonConfig } from "../../../src/checks/project/managed-json-config.js";
 import { parseKnipReport } from "../../../src/checks/dead-code/parse-report.js";
 import { validateDependencyInputs } from "../../../src/checks/cache/captured-dependencies.js";
 

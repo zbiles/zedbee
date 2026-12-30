@@ -4,7 +4,7 @@ import {
   MANAGED_TYPESCRIPT_PATH,
 } from "../../project/source-paths.js";
 import { findWorkspace } from "../../project/workspaces.js";
-import { verifyComparisonInputs } from "../project/comparison-context.js";
+import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";

@@ -1,12 +1,12 @@
 import { expect, it, vi } from "vitest";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
+import { assertRequiredInstallation } from "../../../src/checks/project/required-installation.js";
 import {
-  assertRequiredInstallation,
   comparisonContext,
   sanitizeComparisonContext,
-  verifyComparisonInputs,
 } from "../../../src/checks/project/comparison-context.js";
+import { verifyComparisonInputs } from "../../../src/checks/project/comparison-inputs.js";
 
 it.each(["contextual", "source-free"] as const)(
   "identifies a missing declared package according to the %s message policy",
@@ -111,7 +111,7 @@ it.each([
     const { inspectRepository } =
       await import("../../../src/project/inspect-repository.js");
     const { assertRequiredInstallation } =
-      await import("../../../src/checks/project/comparison-context.js");
+      await import("../../../src/checks/project/required-installation.js");
     const inspection = await inspectRepository(f.root);
     const program = {
       getOptionsDiagnostics: () => [

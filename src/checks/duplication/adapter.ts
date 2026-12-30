@@ -29,10 +29,8 @@ import type {
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
-import {
-  createManagedOutputDirectory,
-  writeManagedJsonConfig,
-} from "../project/config-boundary.js";
+import { createManagedOutputDirectory } from "../project/managed-output-directory.js";
+import { writeManagedJsonConfig } from "../project/managed-json-config.js";
 import {
   isPercentage,
   missingCloneFragmentLocations,
