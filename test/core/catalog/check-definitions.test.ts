@@ -5,7 +5,7 @@ import {
   PROFILE_CHECKS,
 } from "../../../src/core/catalog/check-definitions.js";
 import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
-import { TELEMETRY_CHECK_IDS } from "../../../src/telemetry/schema.js";
+import { TELEMETRY_CHECK_IDS } from "../../../src/features/telemetry/domain/schema.js";
 
 it("defines every check once, in the public order", () => {
   expect(Object.keys(CHECK_DEFINITIONS)).toEqual([...CHECK_IDS]);

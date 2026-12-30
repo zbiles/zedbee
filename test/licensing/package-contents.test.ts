@@ -134,9 +134,9 @@ describe("package contents", () => {
       assertRequiredPackageFiles,
       REQUIRED_PACKAGE_FILES,
     } = await import(pathToFileURL(allowlistPath).href);
-    const metadata = "dist/checks/python/pins.json";
+    const metadata = "dist/features/python/domain/pins.json";
     const options = {
-      sourcePaths: ["src/checks/python/installation.ts"],
+      sourcePaths: ["src/features/python/domain/installation.ts"],
       reviewedOverridePaths: [],
     };
     expect(REQUIRED_PACKAGE_FILES).toContain(metadata);
@@ -147,9 +147,9 @@ describe("package contents", () => {
       ),
     ).toThrow(metadata);
     for (const path of [
-      "dist/checks/python/ruff",
-      "dist/checks/python/ruff.exe",
-      "dist/checks/python/parser.js",
+      "dist/features/python/domain/ruff",
+      "dist/features/python/domain/ruff.exe",
+      "dist/features/python/domain/parser.js",
       "node_modules/zedbee-python/parser.js",
       "node_modules/zedbee-python-darwin-arm64/ruff",
     ]) {

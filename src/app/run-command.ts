@@ -1,5 +1,8 @@
 import type { CommandDefinition } from "../shared/command/command-definition.js";
-import type { TelemetryCommand, TelemetryEvent } from "../telemetry/schema.js";
+import type {
+  TelemetryCommand,
+  TelemetryEvent,
+} from "../features/telemetry/index.js";
 import type { Invocation } from "./invocation.js";
 import { prepareUpdateNotice } from "./update-notice.js";
 
@@ -19,7 +22,7 @@ async function startTelemetry(
   // The telemetry contract has no working-tree mode; collect nothing
   // rather than record these scans as staged.
   if (command === "init" || options.workingTree === true) return;
-  const { TELEMETRY_COMMANDS } = await import("../telemetry/schema.js");
+  const { TELEMETRY_COMMANDS } = await import("../features/telemetry/index.js");
   if (!TELEMETRY_COMMANDS.includes(command as TelemetryCommand)) return;
   await invocation.startTelemetry({
     command: command as TelemetryCommand,

@@ -1,7 +1,9 @@
-import { selectOutputFormat } from "../reports/output-format.js";
-import type { RequestedOutputFormat } from "../scan/reporting-options.js";
+import {
+  selectOutputFormat,
+  type RequestedOutputFormat,
+} from "../shared/command/output-format.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
-import { terminalColorEnabled } from "../shared/ui/text/style.js";
+import { terminalColorEnabled } from "../shared/text/style.js";
 import type { Invocation } from "./invocation.js";
 
 interface NoticeOptions {
@@ -16,7 +18,7 @@ export async function prepareUpdateNotice(
   { io, cwd }: Pick<Invocation, "io" | "cwd">,
 ): Promise<() => Promise<void>> {
   const { getUpdateNotice, renderUpdateNotice } =
-    await import("../updates/notification.js");
+    await import("../features/updates/index.js");
   const notice = getUpdateNotice({
     env: io.env,
     isTTY: io.stdoutIsTTY,

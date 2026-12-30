@@ -13,9 +13,9 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import {
   type ObservationCache,
   ObservationCacheStore,
-} from "../../src/checks/cache/store.js";
-import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
-import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+} from "../../src/core/checks/cache/store.js";
+import type { CheckAdapter } from "../../src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
 import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import {
@@ -29,18 +29,18 @@ import {
   buildSnapshotPair,
 } from "../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/scan/policy.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { evaluatePolicy } from "../../src/features/scan/domain/policy.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import type {
   RunScanDependencies,
   RunScanOptions,
-} from "../../src/scan/run-scan-options.js";
+} from "../../src/features/scan/domain/run-scan-options.js";
 import {
   copyGitRepository,
   createGitRepository,
 } from "../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/features/scan/domain/session/dependencies.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/features/check-engine/domain/descriptors.js";
 
 function stableReport(report: Awaited<ReturnType<typeof runScan>>) {
   return {

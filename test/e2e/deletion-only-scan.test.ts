@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 
 it("reports only staged deletions after failed staging without touching untracked content", async () => {
   const repo = await createGitRepository();
@@ -64,7 +64,7 @@ it("does not claim all checks were disabled when selected targets are excluded",
   const repo = await createGitRepository();
   const { CHECK_IDS } = await import("../../src/core/catalog/check-ids.js");
   const { allowedScanDetail } =
-    await import("../../src/reports/sections/check-coverage.js");
+    await import("../../src/features/reports/domain/sections/check-coverage.js");
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
