@@ -17,13 +17,20 @@ const TEST_FILES = ["core", "features", "shared"].flatMap((group) =>
     .filter((path) => /\.test\.tsx?$/u.test(path)),
 );
 
-/** The source files a test imports. */
+/** Check names and default settings, which tests use without testing them. */
+const BACKGROUND = /^core\/(?:catalog|configuration)(?:\/|$)/u;
+
+/** The project files a test imports, apart from background ones. */
 function testedFiles(path: string): string[] {
   const { importedFiles } = ts.preProcessFile(readFileSync(path, "utf8"));
   const files = importedFiles
     .filter(({ fileName }) => fileName.startsWith("."))
     .map(({ fileName }) => resolve(dirname(path), fileName))
-    .filter((target) => !relative(SOURCE_ROOT, target).startsWith(".."));
+    .filter(
+      (target) =>
+        BACKGROUND.test(folderUnder(TEST_ROOT, path)) ||
+        !BACKGROUND.test(folderUnder(SOURCE_ROOT, target)),
+    );
   return [...new Set(files)];
 }
 
@@ -38,8 +45,10 @@ describe("test folders", () => {
   it("hold the tests of their own source files", () => {
     const misplaced = TEST_FILES.flatMap((path) => {
       const [only, ...others] = testedFiles(path);
+      // A helper or a second source file means no single folder owns the test.
       if (only === undefined || others.length > 0) return [];
       const expected = folderUnder(SOURCE_ROOT, only);
+      if (expected.startsWith("..")) return [];
       return folderUnder(TEST_ROOT, path) === expected
         ? []
         : [`${relative(TEST_ROOT, path)} belongs in ${expected}`];
