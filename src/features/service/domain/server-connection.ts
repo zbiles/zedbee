@@ -1,11 +1,11 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../core/checks/results/incomplete-error.js";
+} from "../../../core/checks/failures/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,

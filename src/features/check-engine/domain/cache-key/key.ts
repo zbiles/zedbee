@@ -5,7 +5,7 @@ import { isGitObjectId } from "../../../../core/git/comparison/base-ref.js";
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import { stableDigest } from "./stable-digest.js";
-import type { DependencyInputManifest } from "../../../../core/checks/cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "../../../../core/checks/contract/dependency-manifest.js";
 import {
   type SnapshotCacheIdentity,
   type SnapshotIdentityPair,

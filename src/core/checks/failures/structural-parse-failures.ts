@@ -2,7 +2,7 @@ import { defined } from "../../../shared/defined.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { StructuralParseFailures } from "../../findings/types.js";
-import { typescriptDiagnosticMessage } from "../compiler/diagnostic-message.js";
+import { typescriptDiagnosticMessage } from "./typescript-message.js";
 
 const EXPECTED_TOKENS = new Set([
   "(",

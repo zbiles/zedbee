@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { relatedWorkspaces } from "./related-workspaces.js";
+import { relatedWorkspaces } from "../project/related-workspaces.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -51,7 +51,7 @@ export async function reviewedInstallationLabels(
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??
       (await captureSnapshotRegistry(inspection.snapshotRoot, paths));
     const { detectDiagnosticSecrets, diagnosticCredentialValues } =
-      await import("../results/diagnostic-secret-review.js");
+      await import("./diagnostic-secret-review.js");
     const labels = `${name} ${workspace.relativeRoot}`;
     for (const path of paths) {
       const source = await readContainedFile(registry, path, {

@@ -13,8 +13,8 @@ import type {
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { projectInputsMayHaveChanged } from "../../../core/checks/project/project-inputs.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { prepareSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
 import { loadSnapshotProgramInput } from "../../../core/checks/compiler/config/config.js";
 import { validateContainedRegistry, validateSpecifier } from "./containment.js";

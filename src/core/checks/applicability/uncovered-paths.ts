@@ -7,7 +7,7 @@ import {
 } from "../../project/source-paths.js";
 import { workspaceContainsFile } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import { workspaceComparisonFilePolicy } from "../project/workspace-comparison.js";
+import { workspaceComparisonFilePolicy } from "../contract/workspace-comparison.js";
 import type {
   CheckApplicability,
   InspectionContext,

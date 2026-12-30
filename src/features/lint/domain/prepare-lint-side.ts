@@ -11,8 +11,8 @@ import {
 } from "../../../core/project/source-paths.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import { analyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { analyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import type { PreparedLintSide } from "./lint-batches.js";
 import { snapshotLabel } from "./lint-failure.js";

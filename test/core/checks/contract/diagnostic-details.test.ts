@@ -115,7 +115,7 @@ it("retains warm-cache eligibility for clean and unsupported diagnostics", async
 
 it("rejects malformed and unbounded private detail envelopes", async () => {
   const { sanitizeDiagnosticDetails } =
-    await import("../../../../src/core/checks/results/diagnostic-details.js");
+    await import("../../../../src/core/checks/contract/diagnostic-details.js");
   expect(() =>
     sanitizeDiagnosticDetails(Array.from({ length: 257 }, () => ({}))),
   ).toThrow();

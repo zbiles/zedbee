@@ -10,8 +10,8 @@ import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type {
   DependencyInputManifest,
   DependencyProbe,
-} from "../cache/dependency-inputs.js";
-import { packageName } from "./package-name.js";
+} from "../contract/dependency-manifest.js";
+import { packageName } from "../project/package-name.js";
 
 /** The programs of one workspace and where their packages may be installed. */
 export interface InstallationScope {

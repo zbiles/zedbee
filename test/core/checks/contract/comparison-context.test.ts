@@ -5,8 +5,8 @@ import { assertRequiredInstallation } from "../../../../src/core/checks/compiler
 import {
   comparisonContext,
   sanitizeComparisonContext,
-} from "../../../../src/core/checks/project/comparison-context.js";
-import { verifyComparisonInputs } from "../../../../src/core/checks/project/comparison-inputs.js";
+} from "../../../../src/core/checks/contract/comparison-context.js";
+import { verifyComparisonInputs } from "../../../../src/core/checks/cache/comparison-inputs.js";
 
 it.each(["contextual", "source-free"] as const)(
   "identifies a missing declared package according to the %s message policy",

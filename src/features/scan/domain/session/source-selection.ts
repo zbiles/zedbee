@@ -10,7 +10,7 @@ import {
 import { viteInputPathsForInspection } from "../../../../core/checks/project/vite-inputs.js";
 import type { PreparedCheckDispatch } from "../../../check-engine/index.js";
 import { selectedChangedPaths } from "../../../../core/checks/project/changed-file-paths.js";
-import { projectWorkspaceComparison } from "../../../../core/checks/project/workspace-comparison.js";
+import { projectWorkspaceComparison } from "../../../../core/checks/contract/workspace-comparison.js";
 import type { CheckId } from "../../../../core/catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../../../core/project/source-paths.js";

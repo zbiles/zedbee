@@ -1,7 +1,7 @@
 import { builtinModules } from "node:module";
 import type * as ts from "typescript";
-import { configuredTypesForProgram } from "../compiler/compiler-options-provenance.js";
-import { packageName } from "./package-name.js";
+import { configuredTypesForProgram } from "./compiler-options-provenance.js";
+import { packageName } from "../project/package-name.js";
 
 const CANNOT_FIND_NODE_NAME = 2591;
 const CANNOT_FIND_TYPES = 2688;

@@ -1,8 +1,8 @@
-import type { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { CapturedDependencies } from "./captured-dependencies.js";
 import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
 import type { ComparisonContext } from "../../findings/comparison-context.js";
-import { CheckIncompleteError } from "../results/incomplete-error.js";
-import { comparisonContext } from "./comparison-context.js";
+import { CheckIncompleteError } from "../failures/incomplete-error.js";
+import { comparisonContext } from "../contract/comparison-context.js";
 
 type CaptureFailure = NonNullable<ReturnType<CapturedDependencies["failure"]>>;
 

@@ -3,7 +3,7 @@ import type { Finding } from "../../../../../src/core/findings/types.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import type { CheckRunContext } from "../../../../../src/core/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { CheckFixCandidate } from "../../../../../src/core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../../../src/core/checks/contract/fix-candidate.js";
 import {
   createConfig,
   createContext,

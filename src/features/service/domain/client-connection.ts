@@ -1,6 +1,6 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
-import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,

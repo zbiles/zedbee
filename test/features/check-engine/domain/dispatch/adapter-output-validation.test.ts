@@ -8,7 +8,7 @@ import { resolveConfig } from "../../../../../src/core/configuration/profiles.js
 import type { ObservationCheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { comparisonContext } from "../../../../../src/core/checks/project/comparison-context.js";
+import { comparisonContext } from "../../../../../src/core/checks/contract/comparison-context.js";
 import {
   createConfig,
   createContext,

@@ -5,7 +5,7 @@ import {
   mergeLineRanges,
   type LineRange,
 } from "../../../core/git/change-set.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 const comparisonTimeoutMs = 2_000;
 const diffModule = createRequire(import.meta.url).resolve("diff");

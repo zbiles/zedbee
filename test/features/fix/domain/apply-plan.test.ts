@@ -6,7 +6,7 @@ import * as analyzerRunner from "../../../../src/features/check-workers/data/run
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../src/core/checks/results/diagnostics.js";
+} from "../../../../src/core/checks/failures/analyzer-diagnostics.js";
 import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";

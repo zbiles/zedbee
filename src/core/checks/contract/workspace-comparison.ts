@@ -3,7 +3,7 @@ import { checkDefinition } from "../../catalog/check-definitions.js";
 import { posix } from "node:path";
 import { changeSetFromMap, type ChangedFile } from "../../git/change-set.js";
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { InspectionContext } from "../contract/adapter.js";
+import type { InspectionContext } from "./adapter.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import {
   workspaceContainsFile,

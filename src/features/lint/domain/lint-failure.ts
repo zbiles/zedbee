@@ -5,12 +5,12 @@ import type {
   EslintFailureDetails,
 } from "../../../core/findings/analyzer-diagnostic.js";
 import { MANAGED_TYPESCRIPT_PATH } from "../../../core/project/source-paths.js";
-import { analyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { analyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   ManagedEslintFailure,
   eslintFailureDetails,
-} from "../../../core/checks/results/eslint-failure.js";
+} from "../../../core/checks/failures/eslint-failure.js";
 
 /** Where a lint batch failure is reported; shared by collect and planFixes. */
 export interface LintBatchScope {

@@ -9,7 +9,7 @@ import {
 import { readContainedFile } from "../../project/read-contained-file.js";
 import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
-import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { CheckIncompleteError } from "../failures/incomplete-error.js";
 
 export function deadCodePolicyPath(
   repositoryRoot: string,

@@ -1,6 +1,6 @@
 import * as fsPromises from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import { projectInputsMayHaveChanged } from "../../../../src/core/checks/project/project-inputs.js";
+import { projectInputsMayHaveChanged } from "../../../../src/core/checks/applicability/project-inputs.js";
 import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";

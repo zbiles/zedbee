@@ -9,8 +9,8 @@ import { readUncaptured } from "./dependency-files.js";
 import {
   isInstalledDependencyPath,
   sanitizeDependencyInputManifest,
-  type DependencyInputManifest,
 } from "./dependency-inputs.js";
+import type { DependencyInputManifest } from "../contract/dependency-manifest.js";
 import {
   DependencyRoots,
   type DependencyCaptureContext,

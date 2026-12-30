@@ -17,7 +17,7 @@ import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import { pairLocationObservations } from "../../../../core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
 import { runProjectEslint } from "./engine.js";

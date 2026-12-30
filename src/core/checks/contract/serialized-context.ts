@@ -1,4 +1,4 @@
-import { workspaceComparisonFilePolicy } from "../project/workspace-comparison.js";
+import { workspaceComparisonFilePolicy } from "./workspace-comparison.js";
 import { changeSetFromMap } from "../../git/change-set.js";
 import type { CheckRunContext } from "./adapter.js";
 import type { ChangedFile } from "../../git/change-set.js";

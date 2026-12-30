@@ -1,6 +1,6 @@
 import { defined } from "../../../shared/defined.js";
 import { localScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
 import { managedCheckMetadata } from "../../../core/checks/contract/metadata.js";
 

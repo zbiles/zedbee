@@ -9,7 +9,7 @@ import {
   isContainedPath,
 } from "../../../shared/repository-path.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
-import { ManagedEslintFailure } from "../../../core/checks/results/eslint-failure.js";
+import { ManagedEslintFailure } from "../../../core/checks/failures/eslint-failure.js";
 import {
   analysisKey,
   analysisStore,

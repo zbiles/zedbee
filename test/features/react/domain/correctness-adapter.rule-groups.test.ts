@@ -5,7 +5,7 @@ import {
   createManagedEslint,
   type ManagedEslintOptions,
 } from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type {

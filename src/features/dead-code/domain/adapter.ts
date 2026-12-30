@@ -10,7 +10,7 @@ import type { WorkspaceInspection } from "../../../core/project/types.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
-import type { DependencyInputManifest } from "../../../core/checks/cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "../../../core/checks/contract/dependency-manifest.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -18,8 +18,8 @@ import type {
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { projectInputsMayHaveChanged } from "../../../core/checks/project/project-inputs.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { loadSnapshotAliases } from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";

@@ -1,6 +1,6 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { diffChars } from "diff";
-import type { ExactFixEdit } from "../../../core/checks/results/fix-candidate.js";
+import type { ExactFixEdit } from "../../../core/checks/contract/fix-candidate.js";
 
 export function exactFixesOverlap(
   left: ExactFixEdit,

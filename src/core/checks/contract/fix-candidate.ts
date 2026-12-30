@@ -3,7 +3,7 @@ import type {
   FormatFixCheckId,
 } from "../../catalog/fixable-checks.js";
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
-import type { FormattingFixSelection } from "../contract/project-prettier.js";
+import type { FormattingFixSelection } from "./project-prettier.js";
 
 export interface ExactFixEdit {
   readonly findingId: string;

@@ -8,7 +8,7 @@ import { writeManagedJsonConfig } from "../data/managed-json-config.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../core/checks/results/diagnostics.js";
+} from "../../../core/checks/failures/analyzer-diagnostics.js";
 import { isAnalyzerWorker } from "../../../core/checks/contract/serialized-context.js";
 
 const JSCPD_REPORT = "jscpd-report.json";

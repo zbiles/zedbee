@@ -21,7 +21,7 @@ import {
 import type {
   FormatFileFixCandidate,
   CheckFixCandidate,
-} from "../../../core/checks/results/fix-candidate.js";
+} from "../../../core/checks/contract/fix-candidate.js";
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
 
 function isFixableFormattingFinding(finding: Finding): finding is Finding & {

@@ -12,17 +12,17 @@ import type {
   CheckRunContext,
 } from "../../../../core/checks/contract/adapter.js";
 import { managedCheckMetadata } from "../../../../core/checks/contract/metadata.js";
-import { physicalWorkspacePath } from "../../../../core/checks/project/workspace-comparison.js";
+import { physicalWorkspacePath } from "../../../../core/checks/contract/workspace-comparison.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../core/checks/results/diagnostics.js";
+} from "../../../../core/checks/failures/analyzer-diagnostics.js";
 import { displayResultForPolicy } from "../../../../core/checks/results/display-policy.js";
-import type { CheckFixCandidate } from "../../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../../core/checks/contract/fix-candidate.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../../core/checks/results/incomplete-error.js";
+} from "../../../../core/checks/failures/incomplete-error.js";
 import {
   incompleteResult,
   type IncompleteResultInput,

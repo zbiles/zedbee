@@ -15,7 +15,7 @@ import type {
   ExactFileFixCandidate,
   ExactFixEdit,
   FormatFileFixCandidate,
-} from "./fix-candidate.js";
+} from "../contract/fix-candidate.js";
 
 type CandidateRecord = Record<PropertyKey, unknown>;
 

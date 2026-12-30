@@ -1,4 +1,4 @@
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 export function incompletePythonAnalysis(): CheckIncompleteError {
   return new CheckIncompleteError({

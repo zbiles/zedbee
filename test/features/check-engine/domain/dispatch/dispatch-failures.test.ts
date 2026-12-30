@@ -3,12 +3,12 @@ import type { ObservationCheckAdapter } from "../../../../../src/core/checks/con
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
 import { evaluatePolicy } from "../../../../../src/features/scan/domain/policy.js";
-import { CheckIncompleteError } from "../../../../../src/core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../../src/core/checks/failures/incomplete-error.js";
 import { executeDispatchTarget } from "../../../../../src/features/check-engine/domain/dispatch/target.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../../src/core/checks/results/diagnostics.js";
+} from "../../../../../src/core/checks/failures/analyzer-diagnostics.js";
 import {
   createConfig,
   createContext,

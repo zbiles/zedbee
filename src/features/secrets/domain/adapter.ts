@@ -9,7 +9,7 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
 import { SecretContentError } from "./content-error.js";

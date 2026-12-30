@@ -13,7 +13,7 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { RepositoryInspection } from "../../../core/project/types.js";
 import { parseLockfileInventory } from "./inventory/parse-lockfile.js";
 import {

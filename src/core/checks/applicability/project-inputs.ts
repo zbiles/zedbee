@@ -1,6 +1,6 @@
-import { deadCodePolicyPath } from "./entry-configuration.js";
+import { deadCodePolicyPath } from "../project/entry-configuration.js";
 import { changedCompilerPaths } from "../compiler/paths.js";
-import { viteInputPathsForInspection } from "./vite-inputs.js";
+import { viteInputPathsForInspection } from "../project/vite-inputs.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import type { CheckTarget } from "../../catalog/check-target.js";

@@ -6,7 +6,7 @@ import {
 } from "../../../core/findings/coverage-evidence.js";
 import type { CheckResult, Finding } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";
 import {
   engineCheck,

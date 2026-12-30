@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
 
-import { verifyComparisonInputs } from "../../../../src/core/checks/project/comparison-inputs.js";
+import { verifyComparisonInputs } from "../../../../src/core/checks/cache/comparison-inputs.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 
 it("keeps a complete validated dependency witness beyond twenty thousand probes", async () => {
