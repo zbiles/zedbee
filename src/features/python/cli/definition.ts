@@ -16,7 +16,7 @@ export const pythonCommands: CommandGroup = {
       async run(_options, { cwd, io }) {
         try {
           const { installPythonRuntime } =
-            await import("../../../checks/python/installation.js");
+            await import("../domain/installation.js");
           await installPythonRuntime(cwd);
         } catch (error) {
           io.writeStderr(

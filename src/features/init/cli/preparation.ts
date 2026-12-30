@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { hasProjectEslintTrust } from "../../../checks/eslint/project/trust.js";
+import { hasProjectEslintTrust } from "../../lint/index.js";
 import { effectiveInitProfile } from "../domain/recommended-checks.js";
 import type {
   InitSelectionContext,

@@ -141,8 +141,8 @@ it.each([".", "web"])(
       assert.equal(inkRequire.resolve('react'), own.resolve('react'));
       const reconcilerRequire = createRequire(inkRequire.resolve('react-reconciler'));
       assert.equal(reconcilerRequire.resolve('react'), own.resolve('react'));
-      const { managedKnipEntry } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/checks/dead-code/managed-knip.js')));
-      const { readInstalledPackageVersion, observationCacheEngineIdentity } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/checks/contract/engine-identity.js')));
+      const { managedKnipEntry } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/core/checks/contract/managed-knip.js')));
+      const { readInstalledPackageVersion, observationCacheEngineIdentity } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/core/checks/contract/engine-identity.js')));
       assert.equal(readInstalledPackageVersion('knip'), ${JSON.stringify(zedbee.vendoredDependencies.knip)});
       assert.ok(observationCacheEngineIdentity('deadCode').startsWith('knip@' + ${JSON.stringify(zedbee.vendoredDependencies.knip)} + '+'));
       const knipRequire = createRequire(managedKnipEntry);

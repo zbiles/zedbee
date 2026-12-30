@@ -1,4 +1,4 @@
-import pythonPins from "../../../checks/python/pins.json" with { type: "json" };
+import { pythonPins } from "../../python/index.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import type {
   ChecksDescriptionContext,
@@ -7,9 +7,9 @@ import type {
 } from "./contract.js";
 import { describeManagedEngine } from "./catalog.js";
 import { inspectProjectPrettierDiscovery } from "../../init/index.js";
-import { PYTHON_TARGET_ID } from "../../../checks/python/adapters.js";
+import { PYTHON_TARGET_ID } from "../../python/index.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { CheckDescription } from "../../../checks/contract/description.js";
+import type { CheckDescription } from "../../../core/checks/contract/description.js";
 import type { ChecksCommandDependencies } from "./contract.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
 

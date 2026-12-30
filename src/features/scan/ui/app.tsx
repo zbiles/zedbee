@@ -1,6 +1,6 @@
 import { Box } from "ink";
 import { gatesCommit } from "../../../core/catalog/scan-mode.js";
-import type { ScanEvent } from "../../../checks/dispatch/events.js";
+import type { ScanEvent } from "../../check-engine/index.js";
 import {
   type TerminalPresentation,
   repairFindingForMode,

@@ -4,7 +4,7 @@ import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import { displayRepositoryPath } from "../../../../shared/display-text.js";
 import { SCOPE_REASONS } from "../../../../core/catalog/scope-reason.js";
 import type { CheckResult, Finding } from "../../../../core/findings/types.js";
-import { validateReportDisplayStrings } from "../../../../checks/results/sanitize-result.js";
+import { validateReportDisplayStrings } from "../../../../core/checks/results/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,

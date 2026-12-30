@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CheckExecutionResult } from "../../../../../src/checks/contract/adapter.js";
+import type { CheckExecutionResult } from "../../../../../src/core/checks/contract/adapter.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import type { IncompleteDisposition } from "../../../../../src/core/findings/types.js";
 import { evaluatePolicy } from "../../../../../src/features/scan/domain/policy.js";

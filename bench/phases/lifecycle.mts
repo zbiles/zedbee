@@ -1,7 +1,7 @@
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createLocalAnalyzerExecutor } from "../../dist/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../dist/features/check-engine/data/runner/executor.js";
 import type { ScanReport } from "../../dist/features/reports/domain/scan-report.js";
 import { runScan } from "../../dist/features/scan/domain/run-scan.js";
 import {

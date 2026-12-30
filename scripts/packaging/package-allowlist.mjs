@@ -37,7 +37,7 @@ const REQUIRED_FIXED_FILES = Object.freeze([
   ...hookAssetFiles.map((file) => `${HOOKS_OUTPUT}/${file}`),
   ...VENDORED_FILES,
   ...COPIED_RUNTIME_FILES.map(({ output }) => output),
-  "dist/checks/python/pins.json",
+  "dist/features/python/domain/pins.json",
   "SECURITY.md",
   "DISCLOSURE",
   "LICENSE",
@@ -64,9 +64,9 @@ const REQUIRED_COMPILED_FILES = Object.freeze([
   "dist/features/service/domain/identity-parallel.js",
   "dist/features/service/domain/client.js",
   "dist/features/service/cli/command.js",
-  "dist/checks/runner/executor.js",
-  "dist/checks/dead-code/knip-worker.js",
-  "dist/checks/dead-code/executor.js",
+  "dist/features/check-engine/data/runner/executor.js",
+  "dist/features/dead-code/domain/knip-worker.js",
+  "dist/features/dead-code/domain/executor.js",
 ]);
 
 const ALLOWED_FILES = Object.freeze([

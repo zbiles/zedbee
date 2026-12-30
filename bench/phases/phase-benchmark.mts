@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
-import { createLocalAnalyzerExecutor } from "../../dist/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../dist/features/check-engine/data/runner/executor.js";
 import { loadModule } from "../support/load-module.mjs";
 import { isPhaseRegression } from "../support/regression-limits.mjs";
 import { median } from "../support/statistics.mjs";

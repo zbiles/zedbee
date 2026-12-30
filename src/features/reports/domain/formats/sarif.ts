@@ -1,7 +1,7 @@
 import { defined } from "../../../../shared/defined.js";
 import { JSON_VERSION } from "../../../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../comparison-repair.js";
-import { validateReportDisplayStrings } from "../../../../checks/results/sanitize-result.js";
+import { validateReportDisplayStrings } from "../../../../core/checks/results/sanitize-result.js";
 import { fixCommandArguments } from "../fix-command.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import { ZEDBEE_VERSION } from "../../../../shared/package-version.js";

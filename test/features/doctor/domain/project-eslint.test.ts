@@ -49,7 +49,7 @@ it.each(["parent", "child", "unsupported"] as const)(
   "selects the %s flat configuration consistently across probes and execution",
   async (kind) => {
     const { findProjectEslintConfig } =
-      await import("../../../../src/checks/eslint/project/config-file.js");
+      await import("../../../../src/features/lint/data/project/config-file.js");
     const repo = await createGitRepository();
     await repo.write("app/.eslintrc.json", "{}");
     if (kind !== "unsupported")

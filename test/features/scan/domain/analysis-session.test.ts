@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { dispatchChecks } from "../../../../src/checks/dispatch/dispatcher.js";
+import type { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
 import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
@@ -10,9 +10,9 @@ import {
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults,
   type AnalysisSessionDependencies,
 } from "../../../../src/features/scan/domain/session/dependencies.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
-import { activeAnalyzerExecutionSession } from "../../../../src/checks/runner/session.js";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
+import { activeAnalyzerExecutionSession } from "../../../../src/features/check-engine/data/runner/session.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import {
   configuration,
   repositoryFixture,

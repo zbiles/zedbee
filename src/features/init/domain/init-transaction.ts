@@ -1,4 +1,4 @@
-import { ProjectPrettierTrustRollbackError } from "../../../checks/prettier/project-trust.js";
+import { ProjectPrettierTrustRollbackError } from "../../formatting/index.js";
 
 export class InitRollbackError extends Error {
   constructor(readonly incompletePaths: readonly string[]) {

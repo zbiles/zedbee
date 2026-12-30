@@ -3,7 +3,7 @@ import { LIMITS } from "../../../shared/settings/limits.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
-import { stopProcessGroup } from "../../../checks/runner/process-group.js";
+import { stopProcessGroup } from "../../../core/checks/processes/process-group.js";
 
 /** Independent OS witnesses, never socket closure, authorize source cleanup. */
 export class ClientOwnership {

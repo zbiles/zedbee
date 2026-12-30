@@ -4,7 +4,7 @@ import { LIMITS } from "../../../../shared/settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
-} from "../../../../checks/prettier/project-version.js";
+} from "../../../formatting/index.js";
 import { realpath } from "node:fs/promises";
 import { dirname, posix, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";

@@ -1,15 +1,15 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import { AnalyzerJobError } from "../../../checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../checks/results/incomplete-error.js";
+} from "../../../core/checks/results/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
-} from "../../../checks/runner/envelope.js";
+} from "../../check-engine/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { HEX, proof, throwFirstRejection, verifyProof } from "./protocol.js";

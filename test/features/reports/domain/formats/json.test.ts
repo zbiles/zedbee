@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { sanitizeCheckResult } from "../../../../../src/checks/results/sanitize-result.js";
+import { sanitizeCheckResult } from "../../../../../src/core/checks/results/sanitize-result.js";
 import { validateReportableSnapshotPath } from "../../../../../src/core/git/snapshot/path.js";
 import { renderJson } from "../../../../../src/features/reports/domain/formats/json.js";
 import { serializeNetworkDisclosures } from "../../../../../src/features/reports/domain/sections/network-disclosure-fields.js";

@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createCommandExecutor } from "../../../../src/features/service/domain/command-executor.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
 import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { main } from "../../../../src/cli.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";

@@ -2,25 +2,29 @@ import { dirname } from "node:path";
 import type {
   CheckAdapter,
   InspectionContext,
-} from "../../../checks/contract/adapter.js";
-import { executionClassFor } from "../../../checks/contract/applicability.js";
-import type { CheckApplicabilityDescription } from "../../../checks/contract/description.js";
-import { inspectionContext } from "../../../checks/dispatch/context.js";
+} from "../../../core/checks/contract/adapter.js";
+import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
+import type { CheckApplicabilityDescription } from "../../../core/checks/contract/description.js";
 import {
+  inspectionContext,
   resolveInspectionPolicy,
   resolveScheduledTargetPolicy,
-} from "../../../checks/dispatch/policy-scheduling.js";
-import { formattingRequirements } from "../../../checks/prettier/formatting-requirements.js";
-import { ProjectPrettierFailureError } from "../../../checks/prettier/project-error.js";
-import { resolveProjectPrettierInstallation } from "../../../checks/prettier/project-installation.js";
+  AnalysisSessionCleanupError,
+  DEFAULT_CHECK_ADAPTERS,
+} from "../../check-engine/index.js";
+import {
+  formattingRequirements,
+  ProjectPrettierFailureError,
+  resolveProjectPrettierInstallation,
+} from "../../formatting/index.js";
 import {
   createPythonAdapters,
   PYTHON_TARGET_ID,
-} from "../../../checks/python/adapters.js";
-import { discoverPythonInstallation } from "../../../checks/python/installation.js";
-import type { PythonInstallation } from "../../../checks/python/staged-runtime.js";
-import { pythonChangedPaths } from "../../../checks/python/selection.js";
-import { projectWorkspaceComparison } from "../../../checks/project/workspace-comparison.js";
+  discoverPythonInstallation,
+  type PythonInstallation,
+  pythonChangedPaths,
+} from "../../python/index.js";
+import { projectWorkspaceComparison } from "../../../core/checks/project/workspace-comparison.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
@@ -37,9 +41,7 @@ import {
   settleSnapshotWork,
 } from "../../../core/git/snapshot/work.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
 import { phaseFailure } from "../../scan/index.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../checks/contract/descriptors.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,

@@ -11,8 +11,8 @@ import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js
 import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { loadConfig } from "../../../../src/core/configuration/load-config.js";
-import { dispatchChecks } from "../../../../src/checks/dispatch/dispatcher.js";
-import { lintAdapter } from "../../../../src/checks/eslint/lint-adapter.js";
+import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
 import {
   terminal,
   dependencies,

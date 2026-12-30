@@ -5,13 +5,13 @@ import {
   type ArtifactKind,
   type CheckInputContract,
   inputContractFor,
-} from "../../../checks/contract/input-contract.js";
+} from "../../../core/checks/applicability/input-contract.js";
 import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { UnsupportedIndexEntry } from "../../../core/git/snapshot/pair.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import type { ScanFailureInput } from "../../../checks/runner/cleanup-failure.js";
+import type { ScanFailureInput } from "../../check-engine/index.js";
 
 interface UnsupportedInputDecision {
   readonly path: string;

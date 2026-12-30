@@ -1,5 +1,5 @@
-import { prettierParserFor } from "../../../checks/prettier/supported-path.js";
-import { runAnalyzerJob } from "../../../checks/runner/run-job.js";
+import { prettierParserFor } from "../../../core/checks/applicability/formatting-paths.js";
+import { runAnalyzerJob } from "../../check-engine/index.js";
 import type { FormattingSettings } from "../../../core/configuration/checks/formatting.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 

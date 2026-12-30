@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { CheckExecutionResult } from "../../../../src/checks/contract/adapter.js";
+import type { CheckExecutionResult } from "../../../../src/core/checks/contract/adapter.js";
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { CheckResult } from "../../../../src/core/findings/types.js";

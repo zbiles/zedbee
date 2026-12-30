@@ -4,7 +4,7 @@ import {
   projectPrettierTrustKey,
   requireProjectPrettierTrust,
   persistProjectPrettierTrust,
-} from "../../../../src/checks/prettier/project-trust.js";
+} from "../../../../src/features/formatting/data/project-trust.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { executeInitCommand } from "../../../../src/features/init/cli/command.js";

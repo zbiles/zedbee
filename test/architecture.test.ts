@@ -25,8 +25,22 @@ const LAYERS = [
   "core/findings",
   "core/configuration",
   "core/performance",
+  "core/checks",
   "features/hooks",
-  "checks",
+  "features/formatting",
+  "features/vulnerabilities",
+  "features/managed-eslint",
+  "features/lint",
+  "features/complexity",
+  "features/react",
+  "features/types",
+  "features/structural-security",
+  "features/secrets",
+  "features/duplication",
+  "features/dependency-architecture",
+  "features/dead-code",
+  "features/python",
+  "features/check-engine",
   "features/reports",
   "features/telemetry",
   "features/service",
@@ -37,7 +51,6 @@ const LAYERS = [
   "features/doctor",
   "features/updates",
   "features/agent",
-  "features/python",
   "app",
 ] as const;
 
@@ -212,7 +225,7 @@ describe("source folder layers", () => {
   it("allows an import from an earlier folder", () => {
     expect(
       wrongWayImports(
-        join(SOURCE_ROOT, "checks", "a.ts"),
+        join(SOURCE_ROOT, "app", "a.ts"),
         'import { a } from "../shared/a.js";',
       ),
     ).toEqual([]);
@@ -328,7 +341,7 @@ const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
 
 /** Returns TypeScript's unnamed `resolveModuleNameLiterals` callback. */
 const CONTEXTUAL_CALLBACK_FILES = [
-  "checks/typescript/compiler-host-resolution.ts",
+  "core/checks/compiler/host/compiler-host-resolution.ts",
 ];
 
 /** Describes each function longer than the limit. */

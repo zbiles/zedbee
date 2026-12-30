@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
 import { scanSourceIdentityLine } from "../../../../src/features/reports/domain/sections/source-identity.js";

@@ -1,7 +1,7 @@
 import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { ScanEvent } from "../../../../../src/checks/dispatch/events.js";
+import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
 import { findingCheckLabel } from "../../../../../src/features/reports/domain/sections/check-label.js";
 import { checkLabel } from "../../../../../src/core/catalog/check-label.js";
 import { LiveDashboard } from "../../../../../src/features/scan/ui/live/dashboard.js";

@@ -1,4 +1,4 @@
-import { resultForProgress } from "../../../checks/results/progress-result.js";
+import { resultForProgress } from "../../../core/checks/results/progress-result.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { CheckResult } from "../../../core/findings/types.js";
 import type { ChangeSet } from "../../../core/git/change-set.js";

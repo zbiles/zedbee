@@ -1,12 +1,12 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
-import { AnalyzerJobError } from "../../../checks/results/diagnostics.js";
-import { CheckIncompleteError } from "../../../checks/results/incomplete-error.js";
+import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
+import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
   jobFailure,
-} from "../../../checks/runner/envelope.js";
-import type { AnalyzerRequest } from "../../../checks/runner/protocol.js";
+  type AnalyzerRequest,
+} from "../../check-engine/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { ClientOwnership } from "./client-ownership.js";

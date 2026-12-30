@@ -1,14 +1,14 @@
 import { defined } from "../../../shared/defined.js";
-import type { DispatchOptions } from "../../../checks/dispatch/options.js";
-import type { ScanEvent } from "../../../checks/dispatch/events.js";
+import {
+  type DispatchOptions,
+  type ScanEvent,
+  AnalysisSessionCleanupError,
+  retainCleanupFailure,
+} from "../../check-engine/index.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
 import { phaseFailure } from "./analysis-failure.js";
 import { withAnalysisSession } from "./analysis-session.js";
-import {
-  AnalysisSessionCleanupError,
-  retainCleanupFailure,
-} from "../../../checks/runner/cleanup-failure.js";
 import {
   type ScanReportContext,
   createIncompleteReport,

@@ -1,10 +1,10 @@
 import { join } from "node:path";
-import { ObservationCacheStore } from "../../../../src/checks/cache/store.js";
+import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
 
 it.each([1, 2, 4] as const)(
   "suppresses existing JSX runtime debt with partial retention (%i workers)",

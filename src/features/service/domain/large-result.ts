@@ -1,6 +1,6 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { AnalyzerCapacityError } from "../../../checks/runner/envelope.js";
+import { AnalyzerCapacityError } from "../../check-engine/index.js";
 import { type ByteBudget, decodeJson } from "./protocol.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 

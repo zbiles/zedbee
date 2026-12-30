@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import type {
   ImportableNativeConfig,
   ImportedFormattingOverride,
-} from "../../../../checks/prettier/project-types.js";
+} from "../../../../core/checks/contract/project-prettier.js";
 import type { FormattingSettings } from "../../../../core/configuration/checks/formatting.js";
 import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
 import { isRecord } from "../../../../shared/is-record.js";

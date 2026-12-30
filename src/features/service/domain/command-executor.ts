@@ -1,8 +1,10 @@
-import type { AnalyzerExecutor } from "../../../checks/runner/executor-types.js";
-import { analyzerWorkerCount } from "../../../checks/runner/worker-count.js";
-import { createLocalAnalyzerExecutor } from "../../../checks/runner/executor.js";
+import {
+  type AnalyzerExecutor,
+  analyzerWorkerCount,
+  createLocalAnalyzerExecutor,
+  AnalysisSessionCleanupError,
+} from "../../check-engine/index.js";
 import { acquireServiceExecutor } from "./client.js";
-import { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
 
 /** Command-owned lazy connection: help/empty-index paths never start a service. */
 export function createCommandExecutor(service = true): AnalyzerExecutor {

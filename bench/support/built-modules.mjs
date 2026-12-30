@@ -4,7 +4,10 @@ import { pathToFileURL } from "node:url";
 
 /** Where earlier releases, which the benchmarks compare against, kept a module. */
 function earlierPaths(path) {
-  const flat = path.replace(/^features\/(\w+)\/domain\//u, "$1/");
+  const flat = path
+    .replace(/^core\/checks\//u, "checks/")
+    .replace(/^features\/check-engine\/data\//u, "checks/")
+    .replace(/^features\/(\w+)\/domain\//u, "$1/");
   return [flat, flat.replace(/^checks\/cache\//u, "cache/")];
 }
 
@@ -18,5 +21,5 @@ export function importBuilt(root, path) {
 
 /** Saved analysis results, wherever this version keeps them. */
 export function importObservationCache(root) {
-  return importBuilt(root, "checks/cache/store.js");
+  return importBuilt(root, "core/checks/cache/store.js");
 }

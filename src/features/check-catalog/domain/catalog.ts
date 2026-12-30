@@ -1,5 +1,5 @@
-import { readInstalledPackageVersion } from "../../../checks/contract/engine-identity.js";
-import type { CheckDescription } from "../../../checks/contract/description.js";
+import { readInstalledPackageVersion } from "../../../core/checks/contract/engine-identity.js";
+import type { CheckDescription } from "../../../core/checks/contract/description.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 
 interface CatalogEntry {

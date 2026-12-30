@@ -1,11 +1,11 @@
 import { realpath } from "node:fs/promises";
-import { formattingRequirements } from "../../../checks/prettier/formatting-requirements.js";
-import { openProjectFormatter } from "../../../checks/prettier/project-engine.js";
-import { resolveProjectPrettierInstallation } from "../../../checks/prettier/project-installation.js";
 import {
+  formattingRequirements,
+  openProjectFormatter,
+  resolveProjectPrettierInstallation,
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
-} from "../../../checks/prettier/project-trust.js";
+} from "../../formatting/index.js";
 import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
 import { readStagedChangeSet } from "../../../core/git/read-change-set.js";

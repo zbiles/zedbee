@@ -1,13 +1,16 @@
-import type { AnalyzerExecutor } from "../../../checks/runner/executor-types.js";
+import {
+  type AnalyzerExecutor,
+  DEFAULT_CHECK_ADAPTERS,
+  type dispatchChecks,
+  AnalysisSessionCleanupError,
+} from "../../check-engine/index.js";
 import { defined } from "../../../shared/defined.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,
-} from "../../../checks/contract/adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../checks/contract/descriptors.js";
-import type { dispatchChecks } from "../../../checks/dispatch/dispatcher.js";
-import { addFormattingForExactCandidates } from "../../../checks/prettier/fix-provider.js";
-import { type CheckFixCandidate } from "../../../checks/results/fix-candidate.js";
+} from "../../../core/checks/contract/adapter.js";
+import { addFormattingForExactCandidates } from "../../formatting/index.js";
+import { type CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
@@ -31,7 +34,6 @@ import {
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
   type AnalysisSession,
 } from "../../scan/index.js";
-import { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
 import { freezeResult } from "../../../shared/freeze-result.js";
 import { readonlyMap } from "../../../shared/immutable-map.js";
 import { planCandidates } from "./plan-candidates.js";

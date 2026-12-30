@@ -5,9 +5,9 @@ import {
   withScanPerformance,
   recordPerformance,
 } from "../../../src/core/performance/scan-performance.js";
-import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
-import { runAnalyzerJob } from "../../../src/checks/runner/run-job.js";
-import { withAnalyzerExecutionSession } from "../../../src/checks/runner/session.js";
+import { createLocalAnalyzerExecutor } from "../../../src/features/check-engine/data/runner/executor.js";
+import { runAnalyzerJob } from "../../../src/features/check-engine/data/runner/run-job.js";
+import { withAnalyzerExecutionSession } from "../../../src/features/check-engine/data/runner/session.js";
 
 test("keeps elapsed, queue, and execution separate and source-free", () => {
   const r = new ScanPerformanceRecorder();

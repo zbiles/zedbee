@@ -1,7 +1,7 @@
 import { defined } from "../../../shared/defined.js";
-import { sanitizeComparisonContext } from "../../../checks/project/comparison-context.js";
-import { sanitizeEslintAnalysis } from "../../../checks/results/sanitize-eslint-analysis.js";
-import { sanitizeFormattingCoverage } from "../../../checks/results/sanitize-formatting.js";
+import { sanitizeComparisonContext } from "../../../core/checks/project/comparison-context.js";
+import { sanitizeEslintAnalysis } from "../../../core/checks/results/sanitize-eslint-analysis.js";
+import { sanitizeFormattingCoverage } from "../../../core/checks/results/sanitize-formatting.js";
 import { sanitizeCoverageEvidence } from "../../../core/findings/coverage-evidence.js";
 import type {
   CheckResult,

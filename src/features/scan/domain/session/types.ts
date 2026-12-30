@@ -1,7 +1,10 @@
-import type { CheckExecutionResult } from "../../../../checks/contract/adapter.js";
-import type { DispatchOptions } from "../../../../checks/dispatch/options.js";
-import type { ScanEvent } from "../../../../checks/dispatch/events.js";
-import type { AnalyzerExecutor } from "../../../../checks/runner/executor-types.js";
+import type { CheckExecutionResult } from "../../../../core/checks/contract/adapter.js";
+import type {
+  DispatchOptions,
+  ScanEvent,
+  AnalyzerExecutor,
+  ScanFailureInput,
+} from "../../../check-engine/index.js";
 import type { CheckId } from "../../../../core/catalog/check-ids.js";
 import type { PathExclusion } from "../../../../core/configuration/resolved-config.js";
 import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
@@ -15,7 +18,6 @@ import type {
   ChangeSummary,
   ScanSourceIdentity,
 } from "../../../reports/index.js";
-import type { ScanFailureInput } from "../../../../checks/runner/cleanup-failure.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 
 export interface AnalysisSessionState {

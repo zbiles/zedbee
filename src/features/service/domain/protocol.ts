@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { AnalyzerCapacityError } from "../../../checks/runner/envelope.js";
+import { AnalyzerCapacityError } from "../../check-engine/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 

@@ -1,9 +1,9 @@
 import { expect, it, vi } from "vitest";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
 
-vi.mock("../../../../src/checks/python/installation.js", () => ({
+vi.mock("../../../../src/features/python/domain/installation.js", () => ({
   discoverPythonInstallation: async () => ({
     status: "available",
     executable: "/verified/ruff",
@@ -12,7 +12,7 @@ vi.mock("../../../../src/checks/python/installation.js", () => ({
   }),
 }));
 
-vi.mock("../../../../src/checks/python/engine.js", () => ({
+vi.mock("../../../../src/features/python/domain/engine.js", () => ({
   analyzePythonSnapshot: async (input: { files: { path: string }[] }) => ({
     files: input.files.map((file) => ({ path: file.path, diagnostics: [] })),
   }),

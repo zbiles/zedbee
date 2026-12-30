@@ -1,4 +1,4 @@
-import type { ImportedFormattingOverride } from "../../../../checks/prettier/project-types.js";
+import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
 import type { FormattingSettings } from "../../../../core/configuration/checks/formatting.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { supportedSettings } from "./copyable-settings.js";

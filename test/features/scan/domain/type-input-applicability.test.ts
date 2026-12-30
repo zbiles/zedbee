@@ -234,7 +234,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
   await repo.git(["add", "tsconfig.json"]);
   const entries = new Map<
     string,
-    import("../../../../src/checks/contract/adapter.js").CheckObservationSet
+    import("../../../../src/core/checks/contract/adapter.js").CheckObservationSet
   >();
   let hits = 0;
   const cache = {
@@ -245,7 +245,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
     },
     set: async (
       key: string,
-      entry: import("../../../../src/checks/contract/adapter.js").CheckObservationSet,
+      entry: import("../../../../src/core/checks/contract/adapter.js").CheckObservationSet,
     ) => {
       entries.set(key, entry);
     },

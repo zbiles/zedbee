@@ -5,7 +5,13 @@ import {
   workspaceLabel,
 } from "./workspace-installation.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
-import { findProjectEslintConfig } from "../../../checks/eslint/project/config-file.js";
+import {
+  findProjectEslintConfig,
+  hasProjectEslintTrust,
+  createProjectEslintInstallationResolver,
+  ProjectEslintFailureError,
+  type ProjectEslintInstallation,
+} from "../../lint/index.js";
 import { loadConfig } from "../../../core/configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
@@ -13,12 +19,6 @@ import {
 } from "../../../core/configuration/target-policy.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
-import { hasProjectEslintTrust } from "../../../checks/eslint/project/trust.js";
-import { createProjectEslintInstallationResolver } from "../../../checks/eslint/project/installation.js";
-import {
-  ProjectEslintFailureError,
-  type ProjectEslintInstallation,
-} from "../../../checks/eslint/project/types.js";
 
 interface ProjectEslintWorkspaceReport {
   readonly description: string;

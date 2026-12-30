@@ -1,11 +1,11 @@
 import { formatWorkingSource } from "./format-working-source.js";
-import type {
-  AnalyzerExecutionSession,
-  AnalyzerExecutor,
-} from "../../../checks/runner/executor-types.js";
-import { createLocalAnalyzerExecutor } from "../../../checks/runner/executor.js";
-import { withAnalyzerExecutionSession } from "../../../checks/runner/session.js";
-import { retainCleanupFailure } from "../../../checks/runner/cleanup-failure.js";
+import {
+  type AnalyzerExecutionSession,
+  type AnalyzerExecutor,
+  createLocalAnalyzerExecutor,
+  withAnalyzerExecutionSession,
+  retainCleanupFailure,
+} from "../../check-engine/index.js";
 import type {
   ApplyContext,
   ApplyFixPlanDependencies,

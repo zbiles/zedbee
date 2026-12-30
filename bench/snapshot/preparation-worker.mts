@@ -54,7 +54,7 @@ export async function measurePreparation(
   );
   const { createLocalAnalyzerExecutor } = await importBuilt(
     implementationRoot,
-    "checks/runner/executor.js",
+    "features/check-engine/data/runner/executor.js",
   );
   const timings: Timings = {};
   const dependencies = timedDependencies(defaults, timings);

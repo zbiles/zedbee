@@ -2,7 +2,7 @@ import type {
   ReportingSurface,
   RequestedOutputFormat,
 } from "../../../shared/command/output-format.js";
-import type { AnalyzerExecutor } from "../../../checks/runner/executor-types.js";
+import type { AnalyzerExecutor } from "../../check-engine/index.js";
 import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
 import type {
   PreparePresentationOptions,

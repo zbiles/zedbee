@@ -1,4 +1,4 @@
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
 import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";

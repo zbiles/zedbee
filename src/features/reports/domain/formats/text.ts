@@ -1,5 +1,5 @@
 import { HEADINGS } from "../headings.js";
-import { validateReportDisplayStrings } from "../../../../checks/results/sanitize-result.js";
+import { validateReportDisplayStrings } from "../../../../core/checks/results/sanitize-result.js";
 import type { Finding } from "../../../../core/findings/types.js";
 import {
   reportForComparisonRepairs,

@@ -10,7 +10,7 @@ import type {
   ExactFileFixCandidate,
   ExactFixEdit,
   FormatFileFixCandidate,
-} from "../../../checks/results/fix-candidate.js";
+} from "../../../core/checks/results/fix-candidate.js";
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
 
 interface FixPlanItemDraft {

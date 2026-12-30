@@ -1,9 +1,11 @@
 import { sha256Hex } from "../../../../shared/sha256.js";
 import { realpath } from "node:fs/promises";
-import { readBoundedImportFile } from "../../../../checks/prettier/project-import-capture.js";
+import {
+  readBoundedImportFile,
+  createProjectWorkspace,
+} from "../../../formatting/index.js";
 import { join } from "node:path";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import { createProjectWorkspace } from "../../../../checks/prettier/project-workspace.js";
 import type { ExecutableEvaluatedConfig } from "../types.js";
 
 const STALE =
