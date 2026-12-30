@@ -6,8 +6,8 @@ import {
   type FindingGroup,
   type ScanDetails,
   isTelemetryCheckId,
-} from "./schema.js";
-import { allowedFindingRule } from "./finding-rules.js";
+} from "../contract/schema.js";
+import { allowedFindingRule } from "../contract/finding-rules.js";
 type BreakdownKey =
   | "finding_breakdown_version"
   | "finding_breakdown_status"

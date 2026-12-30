@@ -2,7 +2,7 @@ import { Box, Text } from "ink";
 import {
   OSV_NETWORK_DISCLOSURE,
   type InitProposal,
-} from "../../domain/types.js";
+} from "../../contract/types.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 const HEADING = "NETWORK DISCLOSURE: ";

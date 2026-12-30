@@ -9,5 +9,5 @@ export {
   TELEMETRY_COMMANDS,
   type TelemetryCommand,
   type TelemetryEvent,
-} from "./domain/schema.js";
-export { TelemetryStore } from "./domain/state.js";
+} from "./contract/schema.js";
+export { TelemetryStore } from "./data/state.js";

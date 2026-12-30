@@ -8,7 +8,7 @@ import { evaluateExecutableProjectConfigs } from "../domain/prettier/executable-
 import type {
   EvaluatedExecutableImports,
   InitFormattingScope,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import type { InitRun } from "./run.js";
 
 /** Discovered formatting plus what this invocation may do with it. */

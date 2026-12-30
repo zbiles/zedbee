@@ -24,7 +24,7 @@ import {
   type InitNetworkCheck,
   type InitOsvUnavailable,
   type InitProposal,
-} from "./types.js";
+} from "../contract/types.js";
 
 function initLimitations(
   options: CreateInitProposalOptions,

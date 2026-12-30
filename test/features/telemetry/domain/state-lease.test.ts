@@ -18,8 +18,8 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { TelemetryStore } from "../../../../src/features/telemetry/domain/state.js";
-import { TelemetryDetailsStore } from "../../../../src/features/telemetry/domain/details-store.js";
+import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
+import { TelemetryDetailsStore } from "../../../../src/features/telemetry/data/details-store.js";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -35,7 +35,7 @@ function fixture() {
   return { root, directory, store: new TelemetryStore(directory) };
 }
 const stateModule = new URL(
-  "../../../../src/features/telemetry/domain/state.ts",
+  "../../../../src/features/telemetry/data/state.ts",
   import.meta.url,
 ).href;
 function child(directory: string, script: string) {

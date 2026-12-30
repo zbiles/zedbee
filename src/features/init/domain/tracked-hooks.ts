@@ -8,7 +8,7 @@ import { isFileNotFound } from "../../../shared/path-errors.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
-import type { InitProposal } from "./types.js";
+import type { InitProposal } from "../contract/types.js";
 
 /** `zedbee/hooks` resolves here, so the whole hook surface stays public. */
 export {

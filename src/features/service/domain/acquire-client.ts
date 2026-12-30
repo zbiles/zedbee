@@ -1,15 +1,15 @@
 import { analyzerWorkerCount } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import type { ServiceClient } from "./client-connection.js";
-import { startCandidate } from "./client-startup.js";
-import { connectService } from "./connect-service.js";
+import type { ServiceClient } from "../data/client-connection.js";
+import { startCandidate } from "../data/client-startup.js";
+import { connectService } from "../data/connect-service.js";
 import {
   type ServiceIdentity,
   serviceIdentity,
   serviceLocation,
-} from "./identity.js";
-import { ServiceState } from "./state.js";
+} from "../data/identity.js";
+import { ServiceState } from "../data/state.js";
 import { decodeStatus, expectStopped } from "./status-reply.js";
 
 /** Retire a service left by another installation, once its sessions finish. */

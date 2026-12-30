@@ -3,7 +3,7 @@ import { sha256Hex } from "../../../../shared/sha256.js";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
 import type { Observation } from "../../../../core/findings/types.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../../shared/display-text.js";
-import type { ProjectEslintDiagnostic } from "./types.js";
+import type { ProjectEslintDiagnostic } from "../../contract/project/types.js";
 
 type ProjectDiagnostic = ProjectEslintDiagnostic;
 

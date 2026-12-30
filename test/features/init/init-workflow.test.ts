@@ -10,7 +10,7 @@ import type {
 import { runScan } from "../../../src/features/scan/domain/run-scan.js";
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { applyInitProposal } from "../../../src/features/init/domain/apply-proposal.js";
-import type { InitProposal } from "../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../src/features/init/contract/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 const path = ".github/workflows/zedbee.yml";

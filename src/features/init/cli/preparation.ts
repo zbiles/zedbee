@@ -5,7 +5,7 @@ import type {
   InitSelectionContext,
   InitSelection,
 } from "../domain/selection-policy.js";
-import type { InitWorkflowChoice } from "../domain/types.js";
+import type { InitWorkflowChoice } from "../contract/types.js";
 import {
   type InitFormattingState,
   resolveInitFormatting,

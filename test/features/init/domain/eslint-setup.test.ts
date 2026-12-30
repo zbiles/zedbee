@@ -1,5 +1,5 @@
 import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import { hasProjectEslintTrust } from "../../../../src/features/lint/domain/project/trust.js";
+import { hasProjectEslintTrust } from "../../../../src/features/lint/data/project/trust.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
 import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";

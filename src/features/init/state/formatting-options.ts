@@ -1,4 +1,4 @@
-import type { InitFormattingChoice, InitProposal } from "../domain/types.js";
+import type { InitFormattingChoice, InitProposal } from "../contract/types.js";
 
 const FORMATTING_CHOICES: readonly InitFormattingChoice[] = [
   "copy",

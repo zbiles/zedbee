@@ -2,16 +2,16 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/domain/state.js";
+import { ServiceState } from "../../../../src/features/service/data/state.js";
 import { startServiceServer } from "../../../../src/features/service/domain/server.js";
 import {
   acquireServiceExecutor,
   stopService,
 } from "../../../../src/features/service/domain/client.js";
-import { connectService } from "../../../../src/features/service/domain/connect-service.js";
+import { connectService } from "../../../../src/features/service/data/connect-service.js";
 import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import { serviceIdentity } from "../../../../src/features/service/domain/identity.js";
-import { ServiceConnection } from "../../../../src/features/service/domain/transport.js";
+import { serviceIdentity } from "../../../../src/features/service/data/identity.js";
+import { ServiceConnection } from "../../../../src/features/service/data/transport.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 import { deferred } from "../../../helpers/deferred.js";
 

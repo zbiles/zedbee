@@ -4,12 +4,12 @@ import {
   Environment,
   type EnvironmentVariables,
 } from "../../../shared/settings/environment.js";
-import { callerContext } from "./ai-context.js";
+import { callerContext } from "../data/ai-context.js";
 import { CommandRun, type CommandTelemetry } from "./command-run.js";
 import { DirectDelivery, QueuedDelivery } from "./delivery.js";
 import { baseEvent, type CommandDescription } from "./event-fields.js";
 import { telemetryContext } from "./policy.js";
-import { TelemetryStore } from "./state.js";
+import { TelemetryStore } from "../data/state.js";
 import { sendTelemetry, type TelemetrySend } from "./transport.js";
 
 const NOOP: CommandTelemetry = { summary() {}, finish() {}, async flush() {} };

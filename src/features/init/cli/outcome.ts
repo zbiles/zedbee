@@ -5,7 +5,7 @@ import {
   renderInteractiveResult,
   renderText,
 } from "../domain/presentation.js";
-import type { InitProposal } from "../domain/types.js";
+import type { InitProposal } from "../contract/types.js";
 import type { applyInitProposal } from "../domain/apply-proposal.js";
 import type { InitRun } from "./run.js";
 

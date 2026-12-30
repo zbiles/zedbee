@@ -3,12 +3,12 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Environment } from "../../shared/settings/environment.js";
 import { UserDirectories } from "../../shared/settings/directories.js";
-import { TelemetryStore } from "./domain/state.js";
+import { TelemetryStore } from "./data/state.js";
 import { sendTelemetry, type TelemetrySend } from "./domain/transport.js";
 import {
   TelemetryDetailsStore,
   enrichTelemetryEvent,
-} from "./domain/details-store.js";
+} from "./data/details-store.js";
 import { telemetryBatches } from "./domain/batch.js";
 export async function drainTelemetry(
   store: TelemetryStore,

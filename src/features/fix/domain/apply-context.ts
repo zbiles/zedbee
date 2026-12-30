@@ -1,7 +1,7 @@
 import type { formatWorkingSource } from "./format-working-source.js";
 import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import type { ApplyFixProgress } from "./apply-progress.js";
-import type { ProjectFixFormattingOwner } from "./project-formatting.js";
+import type { ProjectFixFormattingOwner } from "../data/project-formatting.js";
 import type { PreparedFixPlan } from "../contract/types.js";
 import type {
   WriteWorkingFileRequest,

@@ -1,12 +1,12 @@
 import {
   baselineUsesProjectEslint,
   loadBaselineConfig,
-} from "./baseline-selection.js";
+} from "../../data/project/baseline-selection.js";
 import {
   type ProjectEslintInput,
   ProjectEslintFailureError,
   type ProjectEslintResult,
-} from "./types.js";
+} from "../../contract/project/types.js";
 import { findWorkspace } from "../../../../core/project/workspace-owner.js";
 import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
 import type { SnapshotSide } from "../../../../core/configuration/file-policy.js";
@@ -20,12 +20,12 @@ import type {
 import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import { pairLocationObservations } from "../../../../core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
-import { runProjectEslint } from "./engine.js";
+import { runProjectEslint } from "../../data/project/engine.js";
 import {
   requireProjectEslintTrust,
   projectEslintSourceMessagesAllowed,
-} from "./trust.js";
-import { createProjectEslintInstallationResolver } from "./installation.js";
+} from "../../data/project/trust.js";
+import { createProjectEslintInstallationResolver } from "../../data/project/installation.js";
 import type {
   EslintAnalysis,
   Observation,

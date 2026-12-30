@@ -19,7 +19,7 @@ import { capturePythonSources } from "./capture-sources.js";
 import { pythonComplexityFindings } from "./complexity-findings.js";
 import { analyzePythonSnapshot } from "./engine.js";
 import { pythonFormatFindings } from "./format-findings.js";
-import type { PythonInstallation } from "./staged-runtime.js";
+import type { PythonInstallation } from "../data/staged-runtime.js";
 import { pythonRuleFindings } from "./rule-findings.js";
 
 type AvailableInstallation = Extract<

@@ -11,12 +11,12 @@ import {
 import {
   allowedFindingRule,
   findingLabel,
-} from "../../../../src/features/telemetry/domain/finding-rules.js";
+} from "../../../../src/features/telemetry/contract/finding-rules.js";
 import {
   scanDetailsSchema,
   telemetryEventSchema,
   telemetryV1EventSchema,
-} from "../../../../src/features/telemetry/domain/schema.js";
+} from "../../../../src/features/telemetry/contract/schema.js";
 
 const context = {
   ai_detection_version: 1 as const,

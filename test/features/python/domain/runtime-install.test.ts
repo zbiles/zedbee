@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ZEDBEE_VERSION } from "../../../../src/shared/package-version.js";
 import { removedAfterEach } from "../../../helpers/removed-after-each.js";
 
-vi.mock("../../../../src/features/python/domain/pins.json", () => ({
+vi.mock("../../../../src/features/python/data/pins.json", () => ({
   default: {
     parserAsset: "zedbee-python-parser.js",
     parserSha256:
@@ -25,7 +25,7 @@ vi.mock("../../../../src/features/python/domain/pins.json", () => ({
 import {
   discoverPythonInstallation,
   installPythonRuntime,
-} from "../../../../src/features/python/domain/installation.js";
+} from "../../../../src/features/python/data/installation.js";
 
 const roots = removedAfterEach();
 

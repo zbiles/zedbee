@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import type { CallerContext, RepositoryToolContext } from "./ai-context.js";
+import type {
+  CallerContext,
+  RepositoryToolContext,
+} from "../data/ai-context.js";
 import { fitScanDetails, type FindingBreakdown } from "./finding-summary.js";
 import type { TelemetryContext } from "./policy.js";
 import type {
   ScanDetails,
   TelemetryCommand,
   TelemetryEvent,
-} from "./schema.js";
+} from "../contract/schema.js";
 
 export const FINISHED_EVENTS: Record<
   TelemetryCommand,

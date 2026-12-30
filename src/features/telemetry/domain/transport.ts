@@ -1,5 +1,8 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { telemetryBatchSchema, type TelemetryEvent } from "./schema.js";
+import {
+  telemetryBatchSchema,
+  type TelemetryEvent,
+} from "../contract/schema.js";
 export const TELEMETRY_ENDPOINT = "https://telemetry.zedbee.dev/v1/events";
 export type TelemetrySend = (
   events: readonly TelemetryEvent[],

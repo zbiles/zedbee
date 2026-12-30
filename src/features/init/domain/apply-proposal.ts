@@ -12,10 +12,10 @@ import {
   validateGitConfig,
   validateChange,
   type ValidatedInitChange,
-} from "./change-targets.js";
-import { InitTransaction } from "./init-transaction.js";
-import { assertOwned, atomicReplace } from "./owned-write.js";
-import { verifyExecutableImportProvenance } from "./prettier/import-provenance.js";
+} from "../data/change-targets.js";
+import { InitTransaction } from "../data/init-transaction.js";
+import { assertOwned, atomicReplace } from "../data/owned-write.js";
+import { verifyExecutableImportProvenance } from "../data/prettier/import-provenance.js";
 import {
   assertProjectEslintPreflight,
   persistTrustGrants,
@@ -24,7 +24,7 @@ import type {
   ApplyInitDependencies,
   ApplyResult,
   InitProposal,
-} from "./types.js";
+} from "../contract/types.js";
 
 async function assertHooksPathFresh(
   root: string,
