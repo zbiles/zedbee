@@ -8,7 +8,7 @@ import {
   installTrackedHooks,
 } from "../../src/setup/tracked-hooks.js";
 import { createInitProposal } from "../../src/setup/proposal.js";
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

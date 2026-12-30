@@ -22,7 +22,6 @@ import type { ResolvedHookChoice } from "./types.js";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
-  mergeHookCommand,
   managedUpdateReason,
 } from "./managers/husky.js";
 

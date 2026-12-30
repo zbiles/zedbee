@@ -21,7 +21,7 @@ import { hasZedbeeScanCommand } from "../../src/hooks/managers/husky.js";
 import { managedHookInvocation } from "../../src/hooks/installed-command.js";
 import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
 import { initFileChange } from "../../src/shared/file-change.js";
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import {
   createGitRepository,

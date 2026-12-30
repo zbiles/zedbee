@@ -13,7 +13,7 @@ import { HookInstallationError } from "../hooks/command.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
 import { RepositoryInspectionError } from "../project/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
-import { InitRollbackError } from "./write-config.js";
+import { InitRollbackError } from "./init-transaction.js";
 import { sanitizeSourceLine } from "../shared/source-line.js";
 import { CONFIG_FILENAME } from "../configuration/selection-path.js";
 import type { InitProposal } from "./types.js";

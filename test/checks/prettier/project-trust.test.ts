@@ -2,7 +2,7 @@ import { GitClient } from "../../../src/git/client.js";
 import { canonicalTrustRoot } from "../../../src/git/common-directory.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInitProposal } from "../../../src/setup/proposal.js";
-import { applyInitProposal } from "../../../src/setup/write-config.js";
+import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";

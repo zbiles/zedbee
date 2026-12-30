@@ -8,9 +8,9 @@ import { hasProjectEslintTrust } from "../../checks/eslint/project/trust.js";
 import {
   resolveFormattingSetup,
   type FormattingSetup,
-  evaluateExecutableProjectConfigs,
   ProjectPrettierTrustRequiredError,
 } from "../../setup/prettier/formatter-setup.js";
+import { evaluateExecutableProjectConfigs } from "../../setup/prettier/executable-imports.js";
 import {
   publicProposal,
   renderText,
@@ -63,7 +63,7 @@ import { formatInitProposal } from "../../setup/format-proposal.js";
 import { createInitProposal } from "../../setup/proposal.js";
 import { effectiveInitProfile } from "../../setup/recommended-checks.js";
 import type { InitHookChoice } from "../../hooks/types.js";
-import { applyInitProposal } from "../../setup/write-config.js";
+import { applyInitProposal } from "../../setup/apply-proposal.js";
 import type { CheckId, ProfileId } from "../../configuration/schema.js";
 
 export interface InitCommandOptions {

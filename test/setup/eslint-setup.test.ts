@@ -1,4 +1,4 @@
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import { hasProjectEslintTrust } from "../../src/checks/eslint/project/trust.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
