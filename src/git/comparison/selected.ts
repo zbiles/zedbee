@@ -1,4 +1,4 @@
-import { isFileNotFound } from "../../shared/path-errors.js";
+import { ifPresent } from "../../shared/path-errors.js";
 import { mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -24,13 +24,8 @@ export class SelectedIndexCleanupError extends Error {
   }
 }
 
-async function mergeHeads(path: string): Promise<string | undefined> {
-  try {
-    return await readFile(path, "utf8");
-  } catch (error) {
-    if (isFileNotFound(error)) return undefined;
-    throw error;
-  }
+function mergeHeads(path: string): Promise<string | undefined> {
+  return ifPresent(readFile(path, "utf8"));
 }
 
 type RunOptions = { readonly signal?: AbortSignal };

@@ -1,3 +1,4 @@
+import { countLabel } from "../../shared/count-label.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import type {
@@ -48,6 +49,12 @@ function mayUseProjectEngine(
     context.config.overrides.some(
       (override) => override.checks.formatting?.engine === "project",
     )
+  );
+}
+
+function allIgnored(count: number): CheckResult {
+  return skipped(
+    `All ${countLabel(count, "target file")} were ignored or unsupported under the project formatter`,
   );
 }
 
@@ -106,21 +113,8 @@ export const prettierAdapter: AttributedCheckAdapter = {
       ignored,
     );
     // An all-ignored run must not be presented as having checked those files.
-    if (
-      projectFiles.length > 0 &&
-      managedFiles.length === 0 &&
-      checked.size === 0 &&
-      ignored.length > 0
-    ) {
-      return {
-        ...skipped(
-          `All ${ignored.length} target file${
-            ignored.length === 1 ? "" : "s"
-          } were ignored or unsupported under the project formatter`,
-        ),
-        formattingCoverage,
-      };
-    }
+    if (managedFiles.length === 0 && checked.size === 0 && ignored.length > 0)
+      return { ...allIgnored(ignored.length), formattingCoverage };
 
     return {
       checkId: "formatting",

@@ -1,4 +1,4 @@
-import { isFileNotFound } from "../../shared/path-errors.js";
+import { ifPresent } from "../../shared/path-errors.js";
 import { lstat, readFile } from "node:fs/promises";
 import { invalidSelection } from "./index-baseline.js";
 
@@ -15,13 +15,8 @@ export interface IndexState {
 export async function indexState(
   path: string,
 ): Promise<IndexState | undefined> {
-  let before;
-  try {
-    before = await lstat(path, { bigint: true });
-  } catch (error) {
-    if (isFileNotFound(error)) return undefined;
-    throw error;
-  }
+  const before = await ifPresent(lstat(path, { bigint: true }));
+  if (before === undefined) return undefined;
   // Once an index was observed, disappearance is a capture failure, not the
   // legitimate initial-commit/no-index case.
   if (!before.isFile() || before.isSymbolicLink()) return invalidSelection();

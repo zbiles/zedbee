@@ -1,3 +1,5 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
+import { ifPresent, lstatIfPresent } from "../../shared/path-errors.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import { randomInt, randomUUID } from "node:crypto";
@@ -120,7 +122,7 @@ async function readCursor(path: string): Promise<number | undefined> {
       ? value
       : undefined;
   } catch (error) {
-    return errorCode(error) === "ENOENT" ? 0 : undefined;
+    return isFileNotFound(error) ? 0 : undefined;
   }
 }
 
@@ -159,7 +161,7 @@ async function isStaleLocalEntry(
       file.isFile() && !file.isSymbolicLink() && !matchesIdentity(file, entry)
     );
   } catch (error) {
-    return errorCode(error) === "ENOENT";
+    return isFileNotFound(error);
   }
 }
 
@@ -220,6 +222,31 @@ function validEntry(value: unknown): value is Entry {
   );
 }
 
+async function reportFolderState(
+  root: string,
+  name: string,
+): Promise<"missing" | "unsafe" | "managed"> {
+  const path = join(root, name);
+  const folder = await lstatIfPresent(path);
+  if (folder === undefined) return "missing";
+  return folder.isDirectory() &&
+    !folder.isSymbolicLink() &&
+    dirname(await realpath(path)) === root
+    ? "managed"
+    : "unsafe";
+}
+
+/** Another file may since have taken the report's name; that one is not ours. */
+async function reportFileState(
+  path: string,
+  entry: Entry,
+): Promise<"missing" | "unsafe" | "replaced" | "present"> {
+  const file = await ifPresent(lstat(path, { bigint: true }));
+  if (file === undefined) return "missing";
+  if (!file.isFile() || file.isSymbolicLink()) return "unsafe";
+  return matchesIdentity(file, entry) ? "present" : "replaced";
+}
+
 async function cleanEntry(
   root: string,
   entry: Entry,
@@ -229,20 +256,8 @@ async function cleanEntry(
   let lock: OwnedLock | undefined;
   const warnings: ReportMaintenanceWarning[] = [];
   try {
-    const candidate = join(root, entry.directory);
-    let dir;
-    try {
-      dir = await lstat(candidate);
-    } catch (error) {
-      if (errorCode(error) === "ENOENT") return true;
-      throw error;
-    }
-    if (
-      !dir.isDirectory() ||
-      dir.isSymbolicLink() ||
-      dirname(await realpath(candidate)) !== root
-    )
-      return false;
+    const folder = await reportFolderState(root, entry.directory);
+    if (folder !== "managed") return folder === "missing";
     const directory = await ensureManagedDirectory(
       root,
       entry.directory,
@@ -257,16 +272,10 @@ async function cleanEntry(
         r.fileName === entry.fileName && r.createdAtMs === entry.createdAtMs,
     );
     if (!tracked) return true;
-    const filePath = join(directory, entry.fileName);
-    let file;
-    try {
-      file = await lstat(filePath, { bigint: true });
-    } catch (error) {
-      if (errorCode(error) !== "ENOENT") throw error;
-    }
-    if (file !== undefined) {
-      if (!file.isFile() || file.isSymbolicLink()) return false;
-      if (!matchesIdentity(file, entry)) return true;
+    const file = await reportFileState(join(directory, entry.fileName), entry);
+    if (file === "unsafe") return false;
+    if (file === "replaced") return true;
+    if (file === "present") {
       const reports = await removeExpiredReports(
         run,
         [tracked],
