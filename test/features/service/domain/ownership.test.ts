@@ -6,7 +6,7 @@ import { ServiceState } from "../../../../src/features/service/domain/state.js";
 import { startServiceServer } from "../../../../src/features/service/domain/server.js";
 import { connectService } from "../../../../src/features/service/domain/connect-service.js";
 import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 
 const request = {
@@ -44,7 +44,8 @@ it("retains the client witness after failed native cleanup and waits for indepen
     await stop();
   };
   if (process.platform === "win32") {
-    const native = await import("../../../../src/checks/runner/windows-job.js");
+    const native =
+      await import("../../../../src/core/checks/processes/windows-job.js");
     const fail = vi
       .spyOn(native, "stopWindowsJob")
       .mockRejectedValueOnce(new Error("Injected native cleanup failure"));
@@ -61,7 +62,7 @@ it("retains the client witness after failed native cleanup and waits for indepen
     restores.push(() => open.mockRestore());
   } else {
     const native =
-      await import("../../../../src/checks/runner/process-group.js");
+      await import("../../../../src/core/checks/processes/process-group.js");
     const original = native.stopProcessGroup;
     let failed = false;
     const stop = vi

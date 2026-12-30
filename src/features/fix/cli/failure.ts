@@ -8,7 +8,7 @@ import {
 } from "../domain/presentation.js";
 import { FixApplyCleanupError } from "../domain/apply-errors.js";
 import { FixApplyInterruptedError } from "../domain/apply-errors.js";
-import { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
 import { LIMITS } from "../../../shared/settings/limits.js";

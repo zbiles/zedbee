@@ -1,6 +1,6 @@
 import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { expect, it } from "vitest";
-import { sanitizeDependencyInputManifest } from "../../../../src/checks/cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cache/dependency-inputs.js";
 import {
   ByteBudget,
   encodeFrame,

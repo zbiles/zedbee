@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import type {
   ImportableNativeConfig,
   ImportedFormattingOverride,
-} from "../../../../checks/prettier/project-types.js";
+} from "../../../../core/checks/contract/project-prettier.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,

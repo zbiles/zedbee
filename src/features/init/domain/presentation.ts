@@ -6,9 +6,11 @@ import {
   ProjectEslintSetupError,
   PROJECT_ESLINT_DISCLOSURE,
 } from "./eslint-setup.js";
-import { ImportCaptureError } from "../../../checks/prettier/project-import-capture.js";
-import { ProjectWorkspaceLayoutError } from "../../../checks/prettier/workspace-layout-error.js";
-import { ProjectPrettierFailureError } from "../../../checks/prettier/project-error.js";
+import {
+  ImportCaptureError,
+  ProjectWorkspaceLayoutError,
+  ProjectPrettierFailureError,
+} from "../../formatting/index.js";
 import { ExecutableImportStaleError } from "./prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
 import { HookInstallationError } from "../../hooks/index.js";

@@ -1,4 +1,4 @@
-import { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
 import type { FixResult } from "../contract/types.js";
 
 export class FixPlanStaleError extends Error {

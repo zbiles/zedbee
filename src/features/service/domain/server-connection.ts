@@ -1,18 +1,19 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import { AnalyzerJobError } from "../../../checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../checks/results/incomplete-error.js";
+} from "../../../core/checks/results/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
-} from "../../../checks/runner/envelope.js";
+} from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { HEX, proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import { proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import {
   type ServerConnectionState,
@@ -43,7 +44,7 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
     value.type === "hello" &&
     value.identity === host.identity &&
     typeof value.nonce === "string" &&
-    HEX.test(value.nonce)
+    SHA256_HEX.test(value.nonce)
   ) {
     connection.phase = 1;
     connection.clientNonce = value.nonce;
@@ -88,7 +89,7 @@ function acknowledge(
     hasOnlyFields(value, ["id", "op", "eventId"]) &&
     value.op === "ack" &&
     typeof value.eventId === "string" &&
-    HEX.test(value.eventId) &&
+    SHA256_HEX.test(value.eventId) &&
     Number.isSafeInteger(value.id) &&
     (value.id as number) > connection.lastId
   ))

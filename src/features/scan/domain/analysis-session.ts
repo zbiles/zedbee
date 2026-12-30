@@ -1,6 +1,6 @@
 import { defined } from "../../../shared/defined.js";
-import type { ScanPhase } from "../../../checks/dispatch/events.js";
-import { withAnalyzerExecutionSession } from "../../../checks/runner/session.js";
+import { withAnalyzerExecutionSession } from "../../check-workers/index.js";
+import { type ScanPhase } from "../../check-engine/index.js";
 import type { ActiveScanPhase } from "./analysis-failure.js";
 import { announceScanPhase } from "./progress.js";
 import {

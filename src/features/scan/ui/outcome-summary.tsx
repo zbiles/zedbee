@@ -8,18 +8,8 @@ import {
   selectedChangesLine,
   type ScanReport,
 } from "../../reports/index.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
-
-const OUTCOME_TONES: Readonly<Record<ScanReport["outcome"], ThemeTone>> = {
-  pass: "pass",
-  blocked: "failure",
-  incomplete: "warning",
-};
-
-export function outcomeTone(report: ScanReport): ThemeTone {
-  return OUTCOME_TONES[report.outcome];
-}
+import { outcomeTone } from "../state/outcome-tone.js";
 
 /** The outcome, what was scanned, the counts and what they leave out. */
 export function OutcomeSummary({

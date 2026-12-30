@@ -3,7 +3,7 @@ import {
   type RequestedOutputFormat,
 } from "../shared/command/output-format.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
-import { terminalColorEnabled } from "../shared/ui/text/style.js";
+import { terminalColorEnabled } from "../shared/text/style.js";
 import type { Invocation } from "./invocation.js";
 
 interface NoticeOptions {

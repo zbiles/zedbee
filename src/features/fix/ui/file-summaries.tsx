@@ -1,21 +1,10 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { groupItemsByFile } from "../domain/public-plan.js";
 import { Box, Text } from "ink";
 import type { FixPlan, FixPlanFile, FixPlanItem } from "../contract/types.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { PanelItems } from "../../../shared/ui/panel-items.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
-import { countLabel } from "../../../shared/count-label.js";
-
-function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {
-  const blocking = items.reduce((count, item) => count + item.blocking, 0);
-  const warnings = items.reduce((count, item) => count + item.warnings, 0);
-  return [
-    countLabel(fixes, "fix", "fixes"),
-    ...(blocking > 0 ? [countLabel(blocking, "blocking", "blocking")] : []),
-    ...(warnings > 0 ? [countLabel(warnings, "warning")] : []),
-  ].join(" · ");
-}
+import { applyEffect, skippedItems } from "../state/file-summary.js";
 
 /** What applying does to this file, with care for its unstaged changes. */
 function ApplyLine({
@@ -27,24 +16,14 @@ function ApplyLine({
   readonly items: readonly FixPlanItem[];
   readonly color: boolean;
 }) {
-  const applicableItems = items.filter((item) => item.status !== "skipped");
-  const fixes = file.applicableFixes;
-  if (fixes <= 0) return null;
-  if (file.hasUnstagedChanges) {
-    return (
-      <TonedText tone="warning" color={color}>
-        APPLY —
-        {applicableItems.some(
-          (item) => checkDefinition(item.checkId)?.fixes === "format-file",
-        )
-          ? " format current working file (includes unstaged changes)"
-          : " exact fixes preserve unrelated unstaged changes"}
-      </TonedText>
-    );
-  }
+  const effect = applyEffect(file, items);
+  if (effect === undefined) return null;
   return (
-    <TonedText tone="secondary" color={color}>
-      APPLY — {fixCountsText(fixes, applicableItems)}
+    <TonedText
+      tone={file.hasUnstagedChanges ? "warning" : "secondary"}
+      color={color}
+    >
+      APPLY — {effect}
     </TonedText>
   );
 }
@@ -64,17 +43,15 @@ function FileSummary({
         {file.path}
       </TonedText>
       <ApplyLine file={file} items={items} color={color} />
-      {items
-        .filter((item) => item.status === "skipped")
-        .map((item) => (
-          <TonedText
-            key={`${item.checkId}:${item.findingIds.join(":")}`}
-            tone="failure"
-            color={color}
-          >
-            SKIP — {item.reason ?? "Managed exact fix is unavailable."}
-          </TonedText>
-        ))}
+      {skippedItems(items).map((item) => (
+        <TonedText
+          key={`${item.checkId}:${item.findingIds.join(":")}`}
+          tone="failure"
+          color={color}
+        >
+          SKIP — {item.reason ?? "Managed exact fix is unavailable."}
+        </TonedText>
+      ))}
       <Text> </Text>
     </Box>
   );

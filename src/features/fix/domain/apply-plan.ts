@@ -1,11 +1,11 @@
-import { formatWorkingSource } from "../../../checks/prettier/fix-provider.js";
-import type {
-  AnalyzerExecutionSession,
-  AnalyzerExecutor,
-} from "../../../checks/runner/executor-types.js";
-import { createLocalAnalyzerExecutor } from "../../../checks/runner/executor.js";
-import { withAnalyzerExecutionSession } from "../../../checks/runner/session.js";
-import { retainCleanupFailure } from "../../../checks/runner/cleanup-failure.js";
+import { formatWorkingSource } from "./format-working-source.js";
+import {
+  type AnalyzerExecutionSession,
+  type AnalyzerExecutor,
+  createLocalAnalyzerExecutor,
+  withAnalyzerExecutionSession,
+  retainCleanupFailure,
+} from "../../check-workers/index.js";
 import type {
   ApplyContext,
   ApplyFixPlanDependencies,

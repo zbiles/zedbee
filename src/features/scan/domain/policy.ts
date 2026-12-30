@@ -1,5 +1,5 @@
-import type { CheckExecutionResult } from "../../../checks/contract/adapter.js";
-import { displayResultForPolicy } from "../../../checks/results/display-policy.js";
+import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
+import { displayResultForPolicy } from "../../../core/checks/results/display-policy.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { CheckResult, RunSummary } from "../../../core/findings/types.js";

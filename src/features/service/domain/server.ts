@@ -1,11 +1,11 @@
 import { randomBytes } from "node:crypto";
 import type { Server } from "node:net";
 import { performance } from "node:perf_hooks";
-import type {
-  AnalyzerExecutionSession,
-  AnalyzerExecutor,
-} from "../../../checks/runner/executor-types.js";
-import { createLocalAnalyzerExecutor } from "../../../checks/runner/executor.js";
+import {
+  type AnalyzerExecutionSession,
+  type AnalyzerExecutor,
+  createLocalAnalyzerExecutor,
+} from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { ByteBudget } from "./protocol.js";

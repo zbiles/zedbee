@@ -1,9 +1,6 @@
 import { defined } from "../../../shared/defined.js";
-import {
-  PYTHON_TARGET_ID,
-  PYTHON_CHECKS,
-} from "../../../checks/python/adapters.js";
-import { executionClassFor } from "../../../checks/contract/applicability.js";
+import { PYTHON_TARGET_ID, PYTHON_CHECKS } from "../../python/index.js";
+import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
@@ -11,7 +8,7 @@ import {
   describeEngine,
   describeEffectiveFormattingEngines,
 } from "./engines.js";
-import type { CheckDescription } from "../../../checks/contract/description.js";
+import type { CheckDescription } from "../../../core/checks/contract/description.js";
 import { CATALOG } from "./catalog.js";
 import type { ChecksDescriptionContext } from "./contract.js";
 

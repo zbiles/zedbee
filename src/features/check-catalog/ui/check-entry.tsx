@@ -5,12 +5,16 @@ import {
   configurationSummary,
   configurationValueLine,
 } from "../domain/configuration-presentation.js";
-import type { CheckDescription } from "../../../checks/contract/description.js";
+import type { CheckDescription } from "../../../core/checks/contract/description.js";
 import { displayRepositoryPath } from "../../../shared/display-text.js";
 import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
-
-const FORMATTING_SETTING_PREFIX = "settings.";
+import {
+  applicabilityDisplay,
+  customizedValues,
+  formattingSettings,
+  severityTone,
+} from "../state/check-entry.js";
 
 interface EntryProps {
   readonly check: CheckDescription;
@@ -31,22 +35,6 @@ function Detail({
       {children}
     </TonedText>
   );
-}
-
-function applicabilityDisplay(
-  applicability: CheckDescription["applicability"],
-): { readonly label: string; readonly tone: ThemeTone } {
-  if (applicability === "incomplete")
-    return { label: "● INCOMPLETE", tone: "warning" };
-  if (applicability === "applicable")
-    return { label: "● APPLICABLE", tone: "pass" };
-  return { label: "○ NOT APPLICABLE", tone: "muted" };
-}
-
-function severityTone(severity: string): ThemeTone {
-  if (severity === "error") return "failure";
-  if (severity === "warn") return "warning";
-  return "muted";
 }
 
 function EntryHeading({ check, color }: EntryProps) {
@@ -118,32 +106,25 @@ function FormattingSettings({ check, color }: EntryProps) {
     <>
       <Text> </Text>
       <Detail color={color}>Effective settings:</Detail>
-      {Object.entries(check.configuration.values)
-        .filter(([key]) => key.startsWith(FORMATTING_SETTING_PREFIX))
-        .map(([key, value]) => (
-          <Detail
-            key={key}
-            tone={value.source === "repository" ? "warning" : "secondary"}
-            color={color}
-          >
-            {configurationValueLine(
-              key.slice(FORMATTING_SETTING_PREFIX.length),
-              value,
-            )}
-          </Detail>
-        ))}
+      {formattingSettings(check).map(({ key, name, value }) => (
+        <Detail
+          key={key}
+          tone={value.source === "repository" ? "warning" : "secondary"}
+          color={color}
+        >
+          {configurationValueLine(name, value)}
+        </Detail>
+      ))}
     </>
   );
 }
 
 function CustomizedValues({ check, color }: EntryProps) {
-  return Object.entries(check.configuration.values)
-    .filter(([, value]) => value.customized)
-    .map(([key, value]) => (
-      <Detail key={key} tone="warning" color={color}>
-        {configurationValueLine(key, value)}
-      </Detail>
-    ));
+  return customizedValues(check).map(([key, value]) => (
+    <Detail key={key} tone="warning" color={color}>
+      {configurationValueLine(key, value)}
+    </Detail>
+  ));
 }
 
 function ConfigurationLines({ check, color }: EntryProps) {

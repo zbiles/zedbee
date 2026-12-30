@@ -2,7 +2,7 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import type { AnalyzerExecutor } from "../../../../src/checks/runner/executor-types.js";
+import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
 import {
   createDefaultDiagnosticProbe,
   runDiagnostics,

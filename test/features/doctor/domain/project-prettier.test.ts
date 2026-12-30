@@ -6,7 +6,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import {
   persistProjectPrettierTrust,
   readProjectPrettierTrust,
-} from "../../../../src/checks/prettier/project-trust.js";
+} from "../../../../src/features/formatting/data/project-trust.js";
 import { createDefaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { markerExists } from "../../../helpers/marker-exists.js";

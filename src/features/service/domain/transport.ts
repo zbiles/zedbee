@@ -2,7 +2,7 @@ import { isFileNotFound } from "../../../shared/path-errors.js";
 import { chmod, lstat, unlink } from "node:fs/promises";
 import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
-import { AnalyzerCapacityError } from "../../../checks/runner/envelope.js";
+import { AnalyzerCapacityError } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { ResultAssembler } from "./large-result.js";

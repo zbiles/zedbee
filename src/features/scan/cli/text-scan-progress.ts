@@ -1,5 +1,5 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
-import type { ScanEvent, ScanPhase } from "../../../checks/dispatch/events.js";
+import type { ScanEvent, ScanPhase } from "../../check-engine/index.js";
 import { checkLabel } from "../../../core/catalog/check-label.js";
 import { displayLabel } from "../../../shared/display-text.js";
 import { SCAN_PHASE_LABELS } from "../../reports/index.js";

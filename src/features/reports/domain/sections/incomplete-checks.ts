@@ -1,4 +1,4 @@
-import { INSTALLATION_CONTEXTUAL_PREFIX } from "../../../../checks/project/installation-diagnostic.js";
+import { INSTALLATION_CONTEXTUAL_PREFIX } from "../../../../core/checks/project/installation-diagnostic.js";
 import type {
   CheckResult,
   StructuralParseFailures,

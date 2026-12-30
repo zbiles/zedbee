@@ -1,56 +1,18 @@
 import {
-  HEADINGS,
   REPORT_PATH_PREFIX,
   type TerminalPresentation,
-  managedFixGuidanceLines,
-  nextStepsLines,
-  buildScanResultSections,
   type ScanReport,
 } from "../../reports/index.js";
-import { defined } from "../../../shared/defined.js";
 import { Box, Text } from "ink";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { reportPathLines } from "../state/report-path-lines.js";
+import { stepLines } from "../state/next-step-lines.js";
 
-interface NextStepsProps {
+export interface NextStepsProps {
   readonly report: ScanReport;
   readonly presentation: TerminalPresentation;
   readonly width: number;
   readonly color: boolean;
-}
-
-/** The heading, then the lines, of the steps this presentation calls for. */
-function stepLines({
-  report,
-  presentation,
-}: NextStepsProps): readonly string[] {
-  const { automaticFixes } = buildScanResultSections(report, presentation);
-  const { installedCliCommand } = report;
-  if (!presentation.abbreviated) {
-    const managedFixes = managedFixGuidanceLines(
-      automaticFixes,
-      installedCliCommand,
-    );
-    return managedFixes.length === 0
-      ? []
-      : [HEADINGS.nextStep, ...managedFixes];
-  }
-  if (
-    presentation.reportPath === undefined ||
-    presentation.maximumAge === undefined
-  ) {
-    return [];
-  }
-  return nextStepsLines({
-    outcome: report.outcome,
-    mode: report.mode,
-    shown: presentation.findings.length,
-    total: presentation.totalFindingCount,
-    reportPath: presentation.reportPath,
-    maximumAge: presentation.maximumAge,
-    automaticFixes,
-    ...defined({ installedCliCommand }),
-  });
 }
 
 function StepLine({

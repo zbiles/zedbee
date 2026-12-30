@@ -4,11 +4,11 @@ import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import { displayRepositoryPath } from "../../../../shared/display-text.js";
 import { SCOPE_REASONS } from "../../../../core/catalog/scope-reason.js";
 import type { CheckResult, Finding } from "../../../../core/findings/types.js";
-import { validateReportDisplayStrings } from "../../../../checks/results/sanitize-result.js";
+import { validateReportDisplayStrings } from "../../../../core/checks/results/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../../../../shared/ui/text/cells.js";
+} from "../../../../shared/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
 import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { ScanReport } from "../scan-report.js";

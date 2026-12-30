@@ -6,11 +6,11 @@ import { isCheckId } from "../../../../core/catalog/check-ids.js";
 import {
   deadCodePolicyPath,
   snapshotEntryPoints,
-} from "../../../../checks/dead-code/entry-configuration.js";
-import { viteInputPathsForInspection } from "../../../../checks/dead-code/vite-inputs.js";
-import type { PreparedCheckDispatch } from "../../../../checks/dispatch/dispatcher.js";
-import { selectedChangedPaths } from "../../../../checks/project/changed-file-paths.js";
-import { projectWorkspaceComparison } from "../../../../checks/project/workspace-comparison.js";
+} from "../../../../core/checks/project/entry-configuration.js";
+import { viteInputPathsForInspection } from "../../../../core/checks/project/vite-inputs.js";
+import type { PreparedCheckDispatch } from "../../../check-engine/index.js";
+import { selectedChangedPaths } from "../../../../core/checks/project/changed-file-paths.js";
+import { projectWorkspaceComparison } from "../../../../core/checks/project/workspace-comparison.js";
 import type { CheckId } from "../../../../core/catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../../../core/project/source-paths.js";

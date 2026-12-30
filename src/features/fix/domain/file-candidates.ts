@@ -1,7 +1,7 @@
 import type {
   CheckFixCandidate,
   ExactFixEdit,
-} from "../../../checks/results/fix-candidate.js";
+} from "../../../core/checks/results/fix-candidate.js";
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { exactFixesOverlap } from "./exact-edits.js";

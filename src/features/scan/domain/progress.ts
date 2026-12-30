@@ -1,4 +1,4 @@
-import type { ScanEvent, ScanPhase } from "../../../checks/dispatch/events.js";
+import type { ScanEvent, ScanPhase } from "../../check-engine/index.js";
 
 /** Presentation observers cannot change analysis or prevent resource cleanup. */
 export function announceScanPhase(

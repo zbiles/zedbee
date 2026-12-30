@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import * as processGroups from "../../../../src/checks/runner/process-group.js";
+import * as processGroups from "../../../../src/core/checks/processes/process-group.js";
 import { ClientOwnership } from "../../../../src/features/service/domain/client-ownership.js";
 import type { StateLease } from "../../../../src/features/service/domain/state.js";
 

@@ -1,0 +1,86 @@
+import { defined } from "../../../shared/defined.js";
+import { relatedWorkspaces } from "./related-workspaces.js";
+import type {
+  RepositoryInspection,
+  WorkspaceInspection,
+} from "../../project/types.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { reviewedNpmInstallRoot } from "./npm-install-root.js";
+
+export const INSTALLATION_MESSAGE =
+  "This checkout cannot resolve a package required by the workspace's declared dependencies.";
+
+export const INSTALLATION_CONTEXTUAL_PREFIX = "This checkout cannot resolve '";
+
+export const INSTALLATION_REMEDIATION =
+  "Restore dependencies in this checkout using the repository's package-manager instructions, then rerun the scan.";
+
+/** Only final local reports receive identifiers. Review immutable declaration
+ * context and the proposed labels before crossing the analyzer result boundary.
+ * All heavy imports remain lazy, and failure withholds details. */
+export async function reviewedInstallationLabels(
+  inspection: RepositoryInspection,
+  workspace: WorkspaceInspection,
+  name: string,
+  repositoryRoot: string,
+): Promise<
+  | Readonly<{ name: string; workspace: string; npmInstallRoot?: string }>
+  | undefined
+> {
+  if (
+    name.length > 214 ||
+    !/^(?:@[a-z0-9._-]+\/)?[a-z0-9][a-z0-9._-]*$/iu.test(name) ||
+    workspace.relativeRoot.length > 512 ||
+    !/^[a-z0-9._/-]+$/iu.test(workspace.relativeRoot)
+  )
+    return undefined;
+  try {
+    const related = relatedWorkspaces(inspection, workspace);
+    const owners = related.filter((w) =>
+      w.dependencyDeclarations.some((d) => d.name === name),
+    );
+    if (owners.length === 0 || related.length > 16) return undefined;
+    const { capturedSourceRegistry } =
+      await import("../../project/source-capture.js");
+    const { captureSnapshotRegistry } =
+      await import("../../project/capture-snapshot-registry.js");
+    const { readContainedFile } =
+      await import("../../project/read-contained-file.js");
+    const paths = owners.map((w) => w.manifestPath);
+    const registry =
+      capturedSourceRegistry(inspection.snapshotRoot, paths) ??
+      (await captureSnapshotRegistry(inspection.snapshotRoot, paths));
+    const { detectDiagnosticSecrets, diagnosticCredentialValues } =
+      await import("../results/diagnostic-secret-review.js");
+    const labels = `${name} ${workspace.relativeRoot}`;
+    for (const path of paths) {
+      const source = await readContainedFile(registry, path, {
+        maxBytes: LIMITS.installedPackages.configBytes,
+      });
+      const messages = await detectDiagnosticSecrets(source, path);
+      for (const range of messages) {
+        if (!range) return undefined;
+        const value = source.slice(range[0], range[1]);
+        if (!value || labels.includes(value)) return undefined;
+      }
+      for (const value of diagnosticCredentialValues(source))
+        if (labels.includes(value)) return undefined;
+    }
+    const direct = await detectDiagnosticSecrets(labels, "diagnostic.txt");
+    if (direct.length !== 0) return undefined;
+    const npmInstallRoot = await reviewedNpmInstallRoot({
+      inspection,
+      target: workspace.relativeRoot,
+      related,
+      owners,
+      repositoryRoot,
+    }).catch(() => undefined);
+    return {
+      name,
+      workspace: workspace.relativeRoot,
+      ...defined({ npmInstallRoot }),
+    };
+  } catch {
+    return undefined;
+  }
+}

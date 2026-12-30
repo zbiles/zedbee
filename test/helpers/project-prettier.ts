@@ -14,10 +14,10 @@ import {
   buildSnapshotPair,
 } from "../../src/core/git/snapshot/build.js";
 import type { SnapshotPair } from "../../src/core/git/snapshot/pair.js";
-import { openProjectFormatter } from "../../src/checks/prettier/project-engine.js";
-import { resolveProjectPrettierInstallation } from "../../src/checks/prettier/project-installation.js";
-import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";
-import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
+import { openProjectFormatter } from "../../src/features/formatting/domain/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../../src/features/formatting/domain/project-installation.js";
+import type { ProjectFormatterSession } from "../../src/features/formatting/domain/project-session.js";
+import { requireProjectPrettierTrust } from "../../src/features/formatting/data/project-trust.js";
 import {
   createGitRepository,
   type TestGitRepository,

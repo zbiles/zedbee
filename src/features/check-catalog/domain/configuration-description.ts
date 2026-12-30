@@ -12,8 +12,8 @@ import {
   isConfigurableRuleCheckId,
 } from "../../../core/configuration/settings-registry.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import type { EffectiveSettingDescription } from "../../../checks/contract/description.js";
-import type { CheckConfigurationDescription } from "../../../checks/contract/description.js";
+import type { EffectiveSettingDescription } from "../../../core/checks/contract/description.js";
+import type { CheckConfigurationDescription } from "../../../core/checks/contract/description.js";
 
 function orderedRecord<T>(
   entries: readonly (readonly [string, T])[],

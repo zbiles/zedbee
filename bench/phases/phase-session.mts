@@ -1,5 +1,5 @@
-import type { AnalyzerExecutor } from "../../src/checks/runner/executor-types.js";
-import { withAnalyzerExecutionSession } from "../../dist/checks/runner/session.js";
+import type { AnalyzerExecutor } from "../../src/features/check-workers/data/executor-types.js";
+import { withAnalyzerExecutionSession } from "../../dist/features/check-workers/data/session.js";
 
 /** Phase samples share a session, just as analyzer jobs within one scan do. */
 export async function withPhaseSession<T>(

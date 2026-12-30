@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import type { Linter } from "eslint";
-import { managedConfig } from "./checks/eslint/managed-config.js";
+import { managedConfig } from "./features/managed-eslint/index.js";
 import { IGNORED_DIRECTORY_NAMES } from "./core/project/ignored-directories.js";
 
 export interface SwarmConfigOptions {

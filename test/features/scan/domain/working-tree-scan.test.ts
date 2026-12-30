@@ -2,7 +2,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
-import { ObservationCacheStore } from "../../../../src/checks/cache/store.js";
+import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";

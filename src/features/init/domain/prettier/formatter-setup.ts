@@ -1,6 +1,6 @@
 import { folderLabel } from "../../../../shared/repository-path.js";
 import { defined } from "../../../../shared/defined.js";
-import { readProjectPrettierTrust } from "../../../../checks/prettier/project-trust.js";
+import { readProjectPrettierTrust } from "../../../formatting/index.js";
 import type {
   InitFormattingDetection,
   InitFormattingImport,

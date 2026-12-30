@@ -1,11 +1,13 @@
-import { snapshotIdentity } from "../../../checks/prettier/project-snapshot-identity.js";
+import {
+  snapshotIdentity,
+  openProjectFormatter,
+  resolveProjectPrettierInstallation,
+  type ProjectFormatterSession,
+  requireProjectPrettierTrust,
+} from "../../formatting/index.js";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
-import { openProjectFormatter } from "../../../checks/prettier/project-engine.js";
-import { resolveProjectPrettierInstallation } from "../../../checks/prettier/project-installation.js";
-import type { ProjectFormatterSession } from "../../../checks/prettier/project-session.js";
-import { requireProjectPrettierTrust } from "../../../checks/prettier/project-trust.js";
-import type { FormattingFixSelection } from "../../../checks/prettier/project-types.js";
+import type { FormattingFixSelection } from "../../../core/checks/contract/project-prettier.js";
 import { GitClient } from "../../../core/git/client.js";
 import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
 import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";

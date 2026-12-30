@@ -26,11 +26,13 @@ import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
-import { SECRET_LINT_CONFIG } from "../../../checks/secrets/config.js";
+import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../../service/index.js";
-import { parseLockfileInventory } from "../../../checks/vulnerabilities/inventory/parse-lockfile.js";
-import { createOsvClient } from "../../../checks/vulnerabilities/osv/client.js";
+import {
+  parseLockfileInventory,
+  createOsvClient,
+} from "../../vulnerabilities/index.js";
 import { GitClient } from "../../../core/git/client.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import {

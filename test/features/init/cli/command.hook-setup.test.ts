@@ -2,7 +2,7 @@ import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../../src/features/hooks/d
 import { TRACKED_HOOK_NAMES } from "../../../../src/features/hooks/domain/install.js";
 import { installTrackedHooks } from "../../../../src/features/init/domain/tracked-hooks.js";
 import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { projectPrettierTrustKey } from "../../../../src/checks/prettier/project-trust.js";
+import { projectPrettierTrustKey } from "../../../../src/features/formatting/data/project-trust.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";

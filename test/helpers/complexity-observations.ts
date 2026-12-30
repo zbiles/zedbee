@@ -4,8 +4,8 @@ import {
   analysisStore,
 } from "../../src/core/findings/analysis-reuse.js";
 import type { Observation } from "../../src/core/findings/types.js";
-import { managedConfig } from "../../src/checks/eslint/managed-config.js";
-import { observationsFromMessages } from "../../src/checks/complexity/metric-observations.js";
+import { managedConfig } from "../../src/features/managed-eslint/domain/managed-config.js";
+import { observationsFromMessages } from "../../src/features/complexity/domain/metric-observations.js";
 
 const metricMessages = Symbol("in-memory complexity traversal");
 

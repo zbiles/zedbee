@@ -13,7 +13,7 @@ import {
   runDiagnostics,
   type DiagnosticProbe,
 } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { OsvUnavailableError } from "../../../../src/checks/vulnerabilities/osv/errors.js";
+import { OsvUnavailableError } from "../../../../src/features/vulnerabilities/domain/osv/errors.js";
 import { ConfigError } from "../../../../src/core/configuration/config-error.js";
 import { NODE_ENGINE_RANGE } from "../../../../src/core/platform/node-support.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";

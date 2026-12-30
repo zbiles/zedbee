@@ -3,7 +3,7 @@ import { posix } from "node:path";
 import {
   COMPILER_DEPENDENCY,
   TYPESCRIPT_SOURCE,
-} from "../../../checks/compiler/paths.js";
+} from "../../../core/checks/compiler/paths.js";
 import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import type { ChangeSet } from "../../../core/git/change-set.js";
 import type { GitClient } from "../../../core/git/client.js";
