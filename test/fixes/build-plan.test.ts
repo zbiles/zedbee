@@ -14,9 +14,9 @@ import type { RepositoryInspection } from "../../src/project/types.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,
-  renderFixPlanJson,
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";

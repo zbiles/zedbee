@@ -1,5 +1,5 @@
 import { LIMITS } from "../settings/limits.js";
-import { renderFixPlanJson } from "./build-plan.js";
+import { renderFixPlanJson } from "./public-plan.js";
 import { type PreparedFixPlan } from "./types.js";
 import type {
   TemporaryReportStore,

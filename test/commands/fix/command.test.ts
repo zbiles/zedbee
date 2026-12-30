@@ -3,7 +3,7 @@ import { execa } from "execa";
 import {
   FixApplyCleanupError,
   FixApplyInterruptedError,
-} from "../../../src/fixes/apply-plan.js";
+} from "../../../src/fixes/apply-errors.js";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

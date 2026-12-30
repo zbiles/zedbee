@@ -9,10 +9,8 @@ import {
 } from "../../src/commands/fix/command.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
-import {
-  renderFixPlanJson,
-  FixPlanCleanupError,
-} from "../../src/fixes/build-plan.js";
+import { FixPlanCleanupError } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,

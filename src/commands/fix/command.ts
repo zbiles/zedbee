@@ -12,11 +12,11 @@ import { maintainPlan } from "../../fixes/plan-store.js";
 import type { TelemetrySummary } from "../../telemetry/client.js";
 import { validConfigPath } from "../../configuration/selection-path.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
+import { applyFixPlan } from "../../fixes/apply-plan.js";
 import {
-  applyFixPlan,
   FixApplyCleanupError,
   FixApplyInterruptedError,
-} from "../../fixes/apply-plan.js";
+} from "../../fixes/apply-errors.js";
 import { createCommandExecutor } from "../shared/executor.js";
 import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
 import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
@@ -337,7 +337,7 @@ async function writeFixResult(
     io.writeStdout(resultText(run, prepared.publicPlan, result));
   if (format === "json") {
     io.writeStdout(
-      `${JSON.stringify(publicPlan(prepared.publicPlan, true, result), null, 2)}\n`,
+      `${JSON.stringify(publicPlan(prepared.publicPlan, true, { result }), null, 2)}\n`,
     );
   } else if (useStaticDashboard(options.format, io)) {
     await deliverDashboard(
@@ -436,7 +436,7 @@ function reportFixFailure(run: FixRun, error: unknown): void {
       diagnosticEntries.push(...retainedResult.issues);
     if (formatFor(options) === "json") {
       io.writeStdout(
-        `${JSON.stringify(publicPlan(applying.publicPlan, true, retainedResult, details, options.signal?.aborted === true), null, 2)}\n`,
+        `${JSON.stringify(publicPlan(applying.publicPlan, true, { result: retainedResult, cleanupFailure: details, interrupted: options.signal?.aborted === true }), null, 2)}\n`,
       );
     } else {
       io.writeStdout(resultText(run, applying.publicPlan, retainedResult));
