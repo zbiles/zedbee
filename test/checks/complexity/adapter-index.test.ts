@@ -4,7 +4,7 @@ import {
 } from "../../helpers/source-identity.js";
 import { Linter } from "eslint";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { collectComplexityObservations } from "../../../src/checks/complexity/adapter.js";
+import { collectComplexityObservations } from "../../../src/checks/complexity/collect-observations.js";
 import { managedConfig } from "../../../src/checks/eslint/managed-config.js";
 
 afterEach(() => vi.restoreAllMocks());

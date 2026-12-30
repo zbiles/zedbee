@@ -8,8 +8,8 @@ import {
   withAnalysisReuseSession,
 } from "../../src/findings/analysis-reuse.js";
 import { managedConfig } from "../../src/checks/eslint/managed-config.js";
+import { collectComplexityObservations } from "../../src/checks/complexity/collect-observations.js";
 import {
-  collectComplexityObservations,
   cyclomaticComplexityAdapter,
   readabilityComplexityAdapter,
 } from "../../src/checks/complexity/adapter.js";

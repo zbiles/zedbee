@@ -1,0 +1,112 @@
+import type { Linter } from "eslint";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { Observation } from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import { validatedBatchResults } from "../eslint/batch-results.js";
+import { createManagedEslint } from "../eslint/load-engine.js";
+import { selectManagedSources } from "../project/managed-source-selection.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import type { ComplexityMetricName } from "./metric-message.js";
+import {
+  observationsFromMessages,
+  type ComplexityCheckId,
+} from "./metric-observations.js";
+import type { ComplexitySnapshot } from "./pair-class-metrics.js";
+
+export interface ComplexityMetric {
+  readonly checkId: ComplexityCheckId;
+  readonly name: ComplexityMetricName;
+}
+
+function fileObservations(
+  file: string,
+  result: {
+    readonly source: string;
+    readonly messages: readonly Linter.LintMessage[];
+  },
+  metricName: ComplexityMetricName,
+  limit: number,
+): Observation[] {
+  try {
+    return observationsFromMessages(
+      file,
+      result.source,
+      result.messages,
+      limit,
+    ).filter(({ metric }) => metric?.name === metricName);
+  } catch (error) {
+    throw new CheckIncompleteError({
+      code: "COMPLEXITY_FILE_ANALYSIS_FAILED",
+      message: `Complexity analysis could not complete for a source file: ${error instanceof Error ? error.message : String(error)}`,
+      path: file,
+      remediation:
+        "Verify that the file contains valid JavaScript or TypeScript, then retry. If the project accepts the syntax, report a Zedbee analyzer compatibility issue.",
+    });
+  }
+}
+
+/** Measure one snapshot's selected files, noting each in `evidence`. */
+export async function collectSnapshotMetrics(
+  context: CheckRunContext,
+  side: SnapshotSide,
+  metric: ComplexityMetric,
+  selectedPaths: ReadonlySet<string>,
+  evidence?: string[],
+): Promise<ComplexitySnapshot> {
+  const baseline = side === "baseline";
+  const inspection = baseline
+    ? context.baselineInspection
+    : context.targetInspection;
+  const canonicalRoot = await canonicalizeSnapshotRoot(
+    baseline ? context.snapshots.baselineDir : context.snapshots.targetDir,
+  );
+  if (canonicalRoot !== inspection.snapshotRoot)
+    throw new Error("Complexity analysis failed.");
+  const policies = selectManagedSources({
+    checkId: metric.checkId,
+    inspection,
+    target: context.target,
+    side,
+    selectedPaths,
+    policyForFile: context.policyForFile,
+  });
+  const files = [...policies.keys()];
+  if (evidence !== undefined) for (const file of files) evidence.push(file);
+  if (files.length === 0) return { observations: [], files: {} };
+  const engine = createManagedEslint({
+    cwd: canonicalRoot,
+    mode: "complexity",
+    managedIgnores: [],
+  });
+  const results = await engine.lintFiles(files);
+  const observations: Observation[] = [];
+  const sources: Record<string, string> = {};
+  for (const { file, result } of validatedBatchResults(
+    canonicalRoot,
+    files,
+    results,
+  )) {
+    const { source, messages } = result;
+    if (messages.length === 0) continue;
+    if (source === undefined) throw new Error("Complexity analysis failed.");
+    sources[file] = source;
+    const limit = policies.get(file)?.max ?? Number.POSITIVE_INFINITY;
+    for (const observation of fileObservations(
+      file,
+      { source, messages },
+      metric.name,
+      limit,
+    ))
+      observations.push(observation);
+  }
+  return {
+    observations: Object.freeze(
+      observations.sort((left, right) =>
+        compareCodeUnits(left.identity, right.identity),
+      ),
+    ),
+    files: sources,
+  };
+}
