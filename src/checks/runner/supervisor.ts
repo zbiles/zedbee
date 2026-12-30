@@ -9,6 +9,7 @@ import {
   type ProcessExitStatus,
 } from "./exit-status.js";
 import { fileURLToPath } from "node:url";
+import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
 import type { WindowsJob } from "./windows-job.js";
 import {
   processGroupAlive,
@@ -31,14 +32,33 @@ let windowsTerminationRequested = false;
 let posixTerminationRequested = false;
 let releaseWorker: (() => void) | undefined;
 
+function failureReply(category: AnalyzerFailureCategory) {
+  return { version: 1, ok: false, category };
+}
+
+function exitReply(category: AnalyzerFailureCategory, exit: ProcessExitStatus) {
+  return {
+    ...failureReply(category),
+    ...(exit.code === null ? {} : { exitCode: exit.code }),
+    ...(exit.signal === null ? {} : { signal: exit.signal }),
+  };
+}
+/** Replies with a failure and discards the worker without a grace period. */
+function fail(category: AnalyzerFailureCategory): void {
+  reply = failureReply(category);
+  stop(false);
+}
+
 function groupAlive(): boolean {
   return pid !== undefined && processGroupAlive(pid);
 }
+
 function signalGroup(signal: NodeJS.Signals): void {
   if (pid === undefined) return;
   if (!workerClosed) posixTerminationRequested = true;
   signalProcessGroup(pid, signal);
 }
+
 function complete(): void {
   if (finished) return;
   finished = true;
@@ -52,54 +72,47 @@ function complete(): void {
           : posixTerminationRequested,
     })
   ) {
-    reply = {
-      version: 1,
-      ok: false,
-      category: "abnormal-exit",
-      ...(workerExit.code === null ? {} : { exitCode: workerExit.code }),
-      ...(workerExit.signal === null ? {} : { signal: workerExit.signal }),
-    };
+    reply = exitReply("abnormal-exit", workerExit);
   }
   if (timer) clearTimeout(timer);
   if (poll) clearInterval(poll);
   try {
     windowsJob?.close();
   } catch {
-    reply = { version: 1, ok: false, category: "cleanup" };
+    reply = failureReply("cleanup");
   }
   if (process.connected)
     process.send?.(
       {
         type: "result",
-        response: reply ?? {
-          version: 1,
-          ok: false,
-          category: "invalid-response",
-        },
+        response: reply ?? failureReply("invalid-response"),
       } as Serializable,
       () => process.disconnect?.(),
     );
 }
+
 function forceWindows(): void {
   try {
     windowsJob?.terminate();
     windowsTerminationRequested = true;
     checkWindowsStopped();
   } catch {
-    reply = { version: 1, ok: false, category: "cleanup" };
+    reply = failureReply("cleanup");
     // The parent owns an outer Job Object and confirms its empty state even
     // when this supervisor fails; closing our last handle also kills the tree.
     complete();
   }
 }
+
 function checkWindowsStopped(): void {
   try {
     if (workerClosed && (windowsJob?.activeProcesses() ?? 0) === 0) complete();
   } catch {
-    reply = { version: 1, ok: false, category: "cleanup" };
+    reply = failureReply("cleanup");
     complete();
   }
 }
+
 function stop(cancelled: boolean): void {
   if (stopping) return;
   stopping = true;
@@ -126,10 +139,11 @@ function stop(cancelled: boolean): void {
     if (workerClosed && !groupAlive()) complete();
   }, 20);
 }
-const cancel = () => {
-  reply = { version: 1, ok: false, category: "cancellation" };
+
+function cancel(): void {
+  reply = failureReply("cancellation");
   stop(true);
-};
+}
 process.on("disconnect", cancel);
 process.on("SIGTERM", cancel);
 process.on("SIGINT", cancel);
@@ -138,43 +152,54 @@ if (process.platform === "win32") process.on("SIGBREAK", cancel);
 // Caller may have died while Node or its source loader was starting.
 if (!process.connected) process.exit(0);
 let starting = false;
-process.on("message", async (message: unknown) => {
-  const input = message as {
-    type?: string;
-    workerEntry?: string;
-    execArgv?: string[];
-    request?: unknown;
-  };
-  if (input.type === "job" || input.type === "release") {
-    if (!worker || !worker.connected || stopping) {
-      reply = { version: 1, ok: false, category: "invalid-response" };
+process.on("message", (message: unknown) => receive(message));
+
+interface OwnerMessage {
+  type?: string;
+  workerEntry?: string;
+  execArgv?: string[];
+  request?: unknown;
+}
+interface StartMessage extends OwnerMessage {
+  workerEntry: string;
+  execArgv: string[];
+}
+
+async function receive(message: unknown): Promise<void> {
+  const input = message as OwnerMessage;
+  switch (input.type) {
+    case "job":
+    case "release":
+      forwardToWorker(message as Serializable);
+      return;
+    case "stop":
       stop(false);
-    } else worker.send(message as Serializable, () => {});
-    return;
+      return;
+    case "ownership-ack":
+      if (!stopping) releaseWorker?.();
+      releaseWorker = undefined;
+      return;
+    case "cancel":
+      cancel();
+      return;
+    case "start":
+      if (
+        !worker &&
+        !starting &&
+        !stopping &&
+        typeof input.workerEntry === "string" &&
+        Array.isArray(input.execArgv)
+      )
+        await start(input as StartMessage);
   }
-  if (input.type === "stop") {
-    stop(false);
-    return;
-  }
-  if (input.type === "ownership-ack") {
-    if (!stopping) releaseWorker?.();
-    releaseWorker = undefined;
-    return;
-  }
-  if (input.type === "cancel") {
-    reply = { version: 1, ok: false, category: "cancellation" };
-    stop(true);
-    return;
-  }
-  if (
-    worker ||
-    starting ||
-    stopping ||
-    input.type !== "start" ||
-    typeof input.workerEntry !== "string" ||
-    !Array.isArray(input.execArgv)
-  )
-    return;
+}
+
+function forwardToWorker(message: Serializable): void {
+  if (!worker || !worker.connected || stopping) fail("invalid-response");
+  else worker.send(message, () => {});
+}
+
+async function start(input: StartMessage): Promise<void> {
   starting = true;
   if (process.platform === "win32") {
     try {
@@ -182,101 +207,112 @@ process.on("message", async (message: unknown) => {
       if (stopping) return;
       windowsJob = createWindowsJob();
     } catch {
-      reply = { version: 1, ok: false, category: "startup" };
+      reply = failureReply("startup");
       complete();
       return;
     }
   }
+  const started = spawnBootstrap(input.execArgv);
+  worker = started;
+  pid = started.pid;
+  started.on("error", () => fail("startup"));
+  let owned = false;
+  started.on("message", async (response) => {
+    const type = (response as { type?: unknown } | null)?.type;
+    if (!owned && type === "ready-for-ownership") {
+      owned = offerOwnership(started, input);
+      return;
+    }
+    // Results are provisional; the executor validates matching result/ready
+    // messages. Only cleanup completion below can settle a retired tree.
+    process.send?.({
+      type: "worker-message",
+      message:
+        type === "released" && (await mustRetire())
+          ? { ...(response as object), retire: true }
+          : response,
+    } as Serializable);
+  });
+  started.on("close", workerStopped);
+}
+
+function spawnBootstrap(execArgv: readonly string[]): ChildProcess {
   const bootstrap = fileURLToPath(
     new URL(
       `./bootstrap.${import.meta.url.endsWith(".ts") ? "ts" : "js"}`,
       import.meta.url,
     ),
   );
-  worker = spawn(process.execPath, [...input.execArgv, bootstrap], {
+  return spawn(process.execPath, [...execArgv, bootstrap], {
     stdio: ["ignore", "ignore", "ignore", "ipc"],
     detached: process.platform !== "win32",
     windowsHide: true,
     serialization: "advanced",
   });
-  pid = worker.pid;
-  worker.on("error", () => {
-    reply = { version: 1, ok: false, category: "startup" };
-    stop(false);
-  });
+}
+
+/** Reports the worker's identity; true once it belongs to this supervisor. */
+function offerOwnership(started: ChildProcess, input: StartMessage): boolean {
+  if (stopping) return false;
   let owned = false;
-  worker.on("message", async (response) => {
-    if (
-      !owned &&
-      (response as { type?: string })?.type === "ready-for-ownership"
-    ) {
-      if (stopping) return;
-      try {
-        if (pid === undefined) throw new Error("Missing worker PID");
-        windowsJob?.assign(pid);
-        owned = true;
-        releaseWorker = () => {
-          const request = input.request;
-          input.request = undefined;
-          worker!.send(
-            {
-              type: "owned-start",
-              workerEntry: input.workerEntry,
-              request,
-            } as Serializable,
-            (error) => {
-              if (error && reply === undefined) {
-                reply = { version: 1, ok: false, category: "startup" };
-                stop(false);
-              }
-            },
-          );
-        };
-        // Do not release engine code until the caller has retained this group
-        // identity. The envelope cannot be forged by a worker response.
-        process.send?.({ type: "worker-owned", pid });
-      } catch {
-        reply = { version: 1, ok: false, category: "startup" };
-        // Assignment failed before any engine code could execute.
-        worker!.kill("SIGKILL");
-        stop(false);
-      }
-      return;
-    }
-    if ((response as { type?: unknown })?.type === "released") {
-      // A reset acknowledgement cannot release snapshots while an inherited
-      // native CLI descendant is still alive. Retire the complete owned tree.
-      let retire = true;
-      try {
-        retire =
-          process.platform === "win32"
-            ? (windowsJob?.activeProcesses() ?? 2) > 1
-            : await processGroupHasDescendants(pid!);
-      } catch {
-        /* Missing inventory evidence permits retirement, never reuse. */
-      }
-      if (retire) response = { ...(response as object), retire: true };
-    }
-    // Results are provisional; the executor validates matching result/ready
-    // messages. Only cleanup completion below can settle a retired tree.
-    process.send?.({
-      type: "worker-message",
-      message: response,
-    } as Serializable);
-  });
-  worker.on("close", (exitCode, signal) => {
-    workerClosed = true;
-    workerExit = { code: exitCode, signal };
-    if (reply === undefined)
-      reply = {
-        version: 1,
-        ok: false,
-        category: exitCode === 0 ? "invalid-response" : "abnormal-exit",
-        ...(exitCode === null ? {} : { exitCode }),
-        ...(signal === null ? {} : { signal }),
-      };
-    if (!stopping) stop(false);
-    if (process.platform === "win32") checkWindowsStopped();
-    else if (!groupAlive()) complete();
-  });
-});
+  try {
+    if (pid === undefined) throw new Error("Missing worker PID");
+    windowsJob?.assign(pid);
+    owned = true;
+    releaseWorker = () => startOwnedWorker(started, input);
+    // Do not release engine code until the caller has retained this group
+    // identity. The envelope cannot be forged by a worker response.
+    process.send?.({ type: "worker-owned", pid });
+  } catch {
+    reply = failureReply("startup");
+    // Assignment failed before any engine code could execute.
+    started.kill("SIGKILL");
+    stop(false);
+  }
+  return owned;
+}
+
+function startOwnedWorker(started: ChildProcess, input: StartMessage): void {
+  const request = input.request;
+  input.request = undefined;
+  started.send(
+    {
+      type: "owned-start",
+      workerEntry: input.workerEntry,
+      request,
+    } as Serializable,
+    (error) => {
+      if (error && reply === undefined) fail("startup");
+    },
+  );
+}
+
+/**
+ * A reset acknowledgement cannot release snapshots while an inherited native
+ * CLI descendant is still alive. Retire the complete owned tree.
+ */
+async function mustRetire(): Promise<boolean> {
+  try {
+    return process.platform === "win32"
+      ? (windowsJob?.activeProcesses() ?? 2) > 1
+      : await processGroupHasDescendants(pid!);
+  } catch {
+    /* Missing inventory evidence permits retirement, never reuse. */
+    return true;
+  }
+}
+
+function workerStopped(
+  exitCode: number | null,
+  signal: NodeJS.Signals | null,
+): void {
+  workerClosed = true;
+  workerExit = { code: exitCode, signal };
+  reply ??= exitReply(
+    exitCode === 0 ? "invalid-response" : "abnormal-exit",
+    workerExit,
+  );
+  if (!stopping) stop(false);
+  if (process.platform === "win32") checkWindowsStopped();
+  else if (!groupAlive()) complete();
+}

@@ -1,66 +1,27 @@
-import {
-  spawn,
-  type ChildProcess,
-  type Serializable,
-} from "node:child_process";
+import type { ChildProcess, Serializable } from "node:child_process";
 import { existsSync } from "node:fs";
-import { randomBytes } from "node:crypto";
-import { fileURLToPath } from "node:url";
-import { dirname } from "node:path";
+import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
 import {
   decodeWorkerResponse,
   deliverJobTiming,
-  isJobTimingMs,
   exactFields,
+  isJobTimingMs,
   jobFailure,
   matchingIdentity,
   reportJobTiming,
-  type JobIdentity,
 } from "./envelope.js";
-import { stopProcessGroup } from "./process-group.js";
-import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
+import { stoppedJobFailure, stopWorkerTree } from "./stopped-worker.js";
+import { spawnSupervisor, startMessage } from "./supervisor-process.js";
 import type { WindowsJob } from "./windows-job.js";
-import type { AnalyzerJobOptions } from "./run-job.js";
-import type { AnalyzerRequest } from "./protocol.js";
-export type WorkerOutcome = { result: unknown } | { error: Error };
-export type AnalyzerTreeWitness =
-  | { readonly id: string; readonly kind: "posix"; readonly pgid: number }
-  | { readonly id: string; readonly kind: "windows"; readonly jobName: string };
-export interface WorkerOwnershipHooks {
-  acquire(witness: AnalyzerTreeWitness): Promise<void>;
-  release(witness: AnalyzerTreeWitness): Promise<void>;
-}
-export interface WorkerSession {
-  readonly id: string;
-  readonly closed: boolean;
-  releaseFailure?: Error;
-  readonly ownership?: WorkerOwnershipHooks | undefined;
-}
-export interface WorkerJob extends JobIdentity {
-  readonly request: AnalyzerRequest;
-  readonly options: AnalyzerJobOptions;
-  readonly session: WorkerSession;
-  provisional?: WorkerOutcome | undefined;
-  complete(outcome: WorkerOutcome): void;
-}
-const source = import.meta.url.endsWith(".ts");
-const extension = source ? "ts" : "js";
-export const defaultWorkerEntry = fileURLToPath(
-  new URL(`./worker.${extension}`, import.meta.url),
-);
-const supervisorEntry = fileURLToPath(
-  new URL(`./supervisor.${extension}`, import.meta.url),
-);
-const execArgv = source ? ["--import", import.meta.resolve("tsx")] : [];
+import type { WorkerJob, WorkerSession } from "./worker-job.js";
+import { WorkerTreeOwnership } from "./worker-ownership.js";
+
 /** One supervised process connection. Scheduling and admission belong to its owner. */
 export class SupervisedWorkerSlot {
   private child?: ChildProcess;
   private windowsJob?: WindowsJob;
   private workerGroup?: number;
-  private readonly witnessId = randomBytes(32).toString("hex");
-  private jobName?: string;
-  private witness?: AnalyzerTreeWitness;
-  private witnessOwner?: WorkerSession | undefined;
+  private readonly ownership = new WorkerTreeOwnership();
   private acknowledgingRelease = false;
   job?: WorkerJob | undefined;
   session?: WorkerSession | undefined;
@@ -88,6 +49,7 @@ export class SupervisedWorkerSlot {
       this.finish = resolve;
     });
   }
+
   private jobOrSlotFailure(
     category: AnalyzerFailureCategory,
     message: string,
@@ -96,10 +58,12 @@ export class SupervisedWorkerSlot {
       ? jobFailure(this.job.request, category)
       : new Error(message);
   }
+
   private holdChildOpen(): void {
     this.child?.ref();
     this.child?.channel?.ref();
   }
+
   async dispatch(envelope: unknown): Promise<void> {
     if (!this.child) await this.start(envelope);
     else {
@@ -113,81 +77,33 @@ export class SupervisedWorkerSlot {
       }
       this.holdChildOpen();
       this.child.send(envelope as Serializable, (error) => {
-        if (error)
-          this.stop(
-            this.jobOrSlotFailure("startup", "Analyzer process failed."),
-          );
+        if (error) this.stopStartup();
       });
     }
   }
-  private async acquireOwnership(): Promise<void> {
-    const session = this.session;
-    if (!session?.ownership || this.witnessOwner === session) return;
-    if (this.workerGroup === undefined)
-      throw new Error("Missing owned worker.");
-    this.witness ??= this.jobName
-      ? { id: this.witnessId, kind: "windows", jobName: this.jobName }
-      : { id: this.witnessId, kind: "posix", pgid: this.workerGroup };
-    // Record before awaiting: a lost ACK still requires retirement/release.
-    this.witnessOwner = session;
-    await session.ownership.acquire(this.witness);
-    if (this.stopping || session.closed)
-      throw new Error("Analyzer ownership ended.");
+
+  private acquireOwnership(): Promise<void> {
+    return this.ownership.acquire(
+      this.session,
+      this.workerGroup,
+      () => this.stopping,
+    );
   }
-  private async releaseOwnership(): Promise<void> {
-    const owner = this.witnessOwner;
-    if (owner?.ownership && this.witness)
-      await owner.ownership.release(this.witness);
-    this.witnessOwner = undefined;
-  }
+
   private async start(envelope: unknown): Promise<void> {
-    const slot = this;
-    const job = slot.job!;
+    // Nothing may be awaited between this last cancellation check and the spawn:
+    // a stop in between would find no supervisor to tell.
     try {
-      if (!existsSync(slot.entry)) throw new Error("Missing worker");
-      if (process.platform === "win32") {
-        if (slot.session?.ownership)
-          slot.jobName = `Local\\zedbee-${slot.witnessId}`;
-        slot.windowsJob = (await import("./windows-job.js")).createWindowsJob(
-          slot.jobName,
-        );
-      }
-      if (slot.stopping || job.options.signal?.aborted || job.session.closed)
-        throw new Error("Cancelled");
+      if (!existsSync(this.entry)) throw new Error("Missing worker");
+      if (process.platform === "win32") await this.openWindowsJob();
+      if (this.isStartCancelled()) throw new Error("Cancelled");
     } catch {
-      let cleanupFailed = false;
-      try {
-        slot.windowsJob?.close();
-      } catch {
-        cleanupFailed = true;
-      }
-      job.complete({
-        error: jobFailure(
-          job.request,
-          cleanupFailed
-            ? "cleanup"
-            : job.options.signal?.aborted || job.session.closed
-              ? "cancellation"
-              : "startup",
-        ),
-      });
-      slot.job = undefined;
-      this.onClosed();
-      slot.finish();
+      this.failStart();
       return;
     }
-    const child = spawn(process.execPath, [...execArgv, supervisorEntry], {
-      // Retained local/API workers can outlive the caller's repository directory.
-      // Analysis still uses only the explicit inspected roots in each request.
-      cwd: dirname(supervisorEntry),
-      stdio: ["ignore", "ignore", "ignore", "ipc"],
-      windowsHide: true,
-      serialization: "advanced",
-    });
-    slot.child = child;
-    child.on("error", () =>
-      this.stop(this.jobOrSlotFailure("startup", "Analyzer process failed.")),
-    );
+    const child = spawnSupervisor();
+    this.child = child;
+    child.on("error", () => this.stopStartup());
     child.on("message", (message) => this.message(message));
     child.on("close", (code, signal) => {
       void this.stopped(code, signal);
@@ -195,28 +111,57 @@ export class SupervisedWorkerSlot {
     child.once("spawn", () => {
       try {
         if (child.pid === undefined) throw new Error("Missing supervisor");
-        slot.windowsJob?.assign(child.pid);
-        child.send(
-          {
-            type: "start",
-            workerEntry: slot.entry,
-            execArgv,
-            request: envelope,
-          } as Serializable,
-          (error) => {
-            if (error)
-              this.stop(
-                this.jobOrSlotFailure("startup", "Analyzer process failed."),
-              );
-          },
-        );
+        this.windowsJob?.assign(child.pid);
+        child.send(startMessage(this.entry, envelope), (error) => {
+          if (error) this.stopStartup();
+        });
         envelope = undefined;
       } catch {
-        this.stop(this.jobOrSlotFailure("startup", "Analyzer process failed."));
+        this.stopStartup();
         child.kill("SIGKILL");
       }
     });
   }
+
+  private async openWindowsJob(): Promise<void> {
+    const jobName = this.session?.ownership
+      ? this.ownership.nameWindowsJob()
+      : undefined;
+    this.windowsJob = (await import("./windows-job.js")).createWindowsJob(
+      jobName,
+    );
+  }
+
+  private isStartCancelled(): boolean {
+    const { options, session } = this.job!;
+    return this.stopping || options.signal?.aborted === true || session.closed;
+  }
+
+  /** Settles the job of a slot whose supervisor was never spawned. */
+  private failStart(): void {
+    const job = this.job!;
+    let cleanupFailed = false;
+    try {
+      this.windowsJob?.close();
+    } catch {
+      cleanupFailed = true;
+    }
+    const cancelled = job.options.signal?.aborted || job.session.closed;
+    job.complete({
+      error: jobFailure(
+        job.request,
+        cleanupFailed ? "cleanup" : cancelled ? "cancellation" : "startup",
+      ),
+    });
+    this.job = undefined;
+    this.onClosed();
+    this.finish();
+  }
+
+  private stopStartup(): void {
+    this.stop(this.jobOrSlotFailure("startup", "Analyzer process failed."));
+  }
+
   private message(value: unknown): void {
     if (this.stopping) {
       if (exactFields(value, ["type", "response"]) && value.type === "result")
@@ -238,11 +183,13 @@ export class SupervisedWorkerSlot {
     if (this.releasing) this.acceptReleased(this.releasing, value.message);
     else this.acceptJobEvent(value.message);
   }
+
   private invalidResponse(): void {
     this.stop(
       this.jobOrSlotFailure("invalid-response", "Invalid analyzer response."),
     );
   }
+
   private acceptWorkerOwned(value: unknown): boolean {
     if (
       !exactFields(value, ["type", "pid"]) ||
@@ -261,6 +208,7 @@ export class SupervisedWorkerSlot {
       .catch(() => this.invalidResponse());
     return true;
   }
+
   private acceptReleased(
     releasing: { readonly sessionId: string },
     event: unknown,
@@ -281,7 +229,8 @@ export class SupervisedWorkerSlot {
       return;
     }
     this.acknowledgingRelease = true;
-    void this.releaseOwnership()
+    void this.ownership
+      .release()
       .then(() => {
         if (this.stopping) return;
         this.session = undefined;
@@ -297,6 +246,7 @@ export class SupervisedWorkerSlot {
       // cleanup is not itself a source-cleanup failure for another session.
       .catch(() => this.stop());
   }
+
   private acceptJobEvent(event: unknown): void {
     const job = this.job;
     if (!job) {
@@ -322,6 +272,7 @@ export class SupervisedWorkerSlot {
     }
     this.invalidResponse();
   }
+
   private acceptResult(job: WorkerJob, event: Record<string, unknown>): void {
     try {
       if (event.workerMs !== undefined) {
@@ -336,15 +287,16 @@ export class SupervisedWorkerSlot {
       this.invalidResponse();
     }
   }
+
   stop(failure?: Error, cancelled = false): void {
-    const slot = this;
-    if (failure && !slot.failure) slot.failure = failure;
-    if (slot.stopping) return;
-    slot.stopping = true;
-    slot.holdChildOpen();
-    if (slot.child?.connected)
-      slot.child.send({ type: cancelled ? "cancel" : "stop" }, () => {});
+    if (failure && !this.failure) this.failure = failure;
+    if (this.stopping) return;
+    this.stopping = true;
+    this.holdChildOpen();
+    if (this.child?.connected)
+      this.child.send({ type: cancelled ? "cancel" : "stop" }, () => {});
   }
+
   private async stopped(
     code: number | null,
     signal: string | null,
@@ -369,20 +321,11 @@ export class SupervisedWorkerSlot {
     }
     this.onAvailable();
   }
+
   private async stopOwnedTree(): Promise<void> {
     try {
-      if (process.platform !== "win32" && this.workerGroup !== undefined)
-        await stopProcessGroup(this.workerGroup);
-      if (this.windowsJob)
-        await (
-          await import("./windows-job.js")
-        ).stopWindowsJob(this.windowsJob);
+      await stopWorkerTree(this.workerGroup, this.windowsJob);
     } catch {
-      try {
-        this.windowsJob?.close();
-      } catch {
-        /* Preserve cleanup failure and best-effort kill-on-close. */
-      }
       this.failure = this.jobOrSlotFailure(
         "cleanup",
         "Analyzer cleanup failed.",
@@ -391,65 +334,55 @@ export class SupervisedWorkerSlot {
       if (this.session) this.session.releaseFailure = this.failure;
     }
   }
+
   /** False when the ownership owner vanished before acknowledging release. */
   private async releaseStoppedOwnership(): Promise<boolean> {
     try {
       // A failed native stop/query is not a healthy release. The client must
       // retain its independent group/Job witness for loss-time cleanup even
       // though this retired slot reports a cleanup error to its session.
-      if (!this.cleanupFailure) await this.releaseOwnership();
+      if (!this.cleanupFailure) await this.ownership.release();
       return true;
     } catch {
       // Actual tree cleanup above is still required even if the client vanished.
-      this.witnessOwner = undefined;
+      this.ownership.abandon();
       return false;
     }
   }
+
   private failStoppedJob(code: number | null, signal: string | null): void {
     const job = this.job;
     if (!job) return;
-    let error = this.failure;
-    if (!error && this.response !== undefined) {
-      try {
-        const outcome = decodeWorkerResponse(job.request, this.response);
-        if ("error" in outcome) error = outcome.error;
-      } catch {
-        /* Invalid response remains a failure below. */
-      }
-    }
-    error ??= jobFailure(
-      job.request,
-      code !== 0 || signal !== null ? "abnormal-exit" : "invalid-response",
-      code,
-      signal,
-    );
+    const error =
+      this.failure ?? stoppedJobFailure(job, this.response, code, signal);
     job.complete({ error });
     this.job = undefined;
   }
+
   release(): Promise<void> {
-    const slot = this;
-    if (slot.releasing) return slot.releasing.promise;
-    if (slot.stopping) return slot.closed;
-    if (!slot.session) return Promise.resolve();
-    if (slot.job) {
-      this.stop(jobFailure(slot.job.request, "cancellation"), true);
-      return slot.closed;
+    if (this.releasing) return this.releasing.promise;
+    if (this.stopping) return this.closed;
+    if (!this.session) return Promise.resolve();
+    if (this.job) {
+      this.stop(jobFailure(this.job.request, "cancellation"), true);
+      return this.closed;
     }
     let resolve!: () => void, reject!: (error: unknown) => void;
     const promise = new Promise<void>((yes, no) => {
       resolve = yes;
       reject = no;
     });
-    slot.releasing = { sessionId: slot.session!.id, promise, resolve, reject };
-    slot.holdChildOpen();
-    slot.child!.send(
-      { version: 1, type: "release", sessionId: slot.session!.id },
+    this.releasing = { sessionId: this.session!.id, promise, resolve, reject };
+    this.holdChildOpen();
+    this.child!.send(
+      { version: 1, type: "release", sessionId: this.session!.id },
       (error) => {
         if (error) this.stop(new Error("Analyzer release failed."));
       },
     );
     return promise;
   }
+
   async shutdown(): Promise<void> {
     this.stop();
     await this.closed;

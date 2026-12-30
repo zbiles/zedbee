@@ -6,6 +6,7 @@ import {
 } from "../results/diagnostics.js";
 import {
   ANALYZER_FAILURE_CATEGORIES,
+  type AnalyzerDiagnostic,
   type AnalyzerFailureCategory,
 } from "../../findings/analyzer-diagnostic.js";
 import {
@@ -139,6 +140,79 @@ export function jobFailure(
     ),
   );
 }
+function incompleteDetails(
+  request: AnalyzerRequest,
+  value: unknown,
+): CheckIncompleteErrorOptions | undefined {
+  if (
+    value !== undefined &&
+    !exactFields(value, [
+      "code",
+      "message",
+      "remediation",
+      "path",
+      "paths",
+      "parseFailures",
+      "snapshot",
+      "projectPaths",
+      "disposition",
+      "diagnostic",
+    ])
+  )
+    throw jobFailure(request, "invalid-response");
+  return value as CheckIncompleteErrorOptions | undefined;
+}
+
+/** The worker's own diagnostic, which must describe this very request. */
+function suppliedDiagnostic(
+  request: AnalyzerRequest,
+  category: unknown,
+  incomplete: CheckIncompleteErrorOptions | undefined,
+): AnalyzerDiagnostic | undefined {
+  if (incomplete?.diagnostic === undefined) return undefined;
+  const supplied = sanitizeAnalyzerDiagnostic(incomplete.diagnostic);
+  if (
+    supplied.checkId !== request.checkId ||
+    supplied.operation !== request.operation ||
+    supplied.category !== category
+  )
+    throw jobFailure(request, "invalid-response");
+  return supplied;
+}
+
+function decodeFailure(
+  request: AnalyzerRequest,
+  value: Record<string, unknown>,
+): Error {
+  const category = value.category as AnalyzerFailureCategory;
+  if ("result" in value || !ANALYZER_FAILURE_CATEGORIES.includes(category))
+    throw jobFailure(request, "invalid-response");
+  const incomplete = incompleteDetails(request, value.incomplete);
+  const supplied = suppliedDiagnostic(request, category, incomplete);
+  const snapshot =
+    incomplete?.snapshot === undefined
+      ? supplied?.snapshot
+      : incomplete.snapshot === "last-commit"
+        ? ("baseline" as const)
+        : ("target" as const);
+  const diagnostic = {
+    ...analyzerDiagnostic(
+      request.checkId,
+      request.operation,
+      category,
+      value.exitCode as number | undefined,
+      value.signal as string | undefined,
+    ),
+    ...(supplied?.failure === undefined ? {} : { failure: supplied.failure }),
+    ...(snapshot === undefined ? {} : { snapshot }),
+  };
+  if (value.signal !== undefined && diagnostic.signal !== value.signal)
+    throw jobFailure(request, "invalid-response");
+  return incomplete === undefined
+    ? new AnalyzerJobError(diagnostic)
+    : new CheckIncompleteError({ ...incomplete, diagnostic });
+}
+
 /** Validate the entire provisional payload before accepting reset/ready. */
 export function decodeWorkerResponse<R extends AnalyzerRequest>(
   request: R,
@@ -158,77 +232,12 @@ export function decodeWorkerResponse<R extends AnalyzerRequest>(
     typeof value.ok !== "boolean"
   )
     throw jobFailure(request, "invalid-response");
-  if (value.ok) {
-    if (!exactFields(value, ["version", "ok", "result"]))
-      throw jobFailure(request, "invalid-response");
-    return { result: validateAnalyzerResult(request, value.result) };
-  }
-  if (
-    "result" in value ||
-    !ANALYZER_FAILURE_CATEGORIES.includes(
-      value.category as AnalyzerFailureCategory,
-    )
-  )
+  if (!value.ok) return { error: decodeFailure(request, value) };
+  if (!exactFields(value, ["version", "ok", "result"]))
     throw jobFailure(request, "invalid-response");
-  const incomplete = value.incomplete as
-    CheckIncompleteErrorOptions | undefined;
-  if (
-    incomplete !== undefined &&
-    !exactFields(incomplete, [
-      "code",
-      "message",
-      "remediation",
-      "path",
-      "paths",
-      "parseFailures",
-      "snapshot",
-      "projectPaths",
-      "disposition",
-      "diagnostic",
-    ])
-  )
-    throw jobFailure(request, "invalid-response");
-  const supplied =
-    incomplete?.diagnostic === undefined
-      ? undefined
-      : sanitizeAnalyzerDiagnostic(incomplete.diagnostic);
-  if (
-    supplied !== undefined &&
-    (supplied.checkId !== request.checkId ||
-      supplied.operation !== request.operation ||
-      supplied.category !== value.category)
-  )
-    throw jobFailure(request, "invalid-response");
-  const diagnostic = {
-    ...analyzerDiagnostic(
-      request.checkId,
-      request.operation,
-      value.category as AnalyzerFailureCategory,
-      value.exitCode as number | undefined,
-      value.signal as string | undefined,
-    ),
-    ...(supplied?.failure === undefined ? {} : { failure: supplied.failure }),
-    ...(supplied?.snapshot === undefined
-      ? {}
-      : { snapshot: supplied.snapshot }),
-    ...(incomplete?.snapshot === undefined
-      ? {}
-      : {
-          snapshot:
-            incomplete.snapshot === "last-commit"
-              ? ("baseline" as const)
-              : ("target" as const),
-        }),
-  };
-  if (value.signal !== undefined && diagnostic.signal !== value.signal)
-    throw jobFailure(request, "invalid-response");
-  return {
-    error:
-      incomplete === undefined
-        ? new AnalyzerJobError(diagnostic)
-        : new CheckIncompleteError({ ...incomplete, diagnostic }),
-  };
+  return { result: validateAnalyzerResult(request, value.result) };
 }
+
 /** Timing values are bounded safe integers, in milliseconds. */
 export function isJobTimingMs(value: unknown): value is number {
   return (
