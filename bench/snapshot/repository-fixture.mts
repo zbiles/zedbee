@@ -66,7 +66,7 @@ async function writeProject(root: string): Promise<void> {
   await writeFile(
     join(root, ".zedbeerc.jsonc"),
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECKS.map((id) => [id, id === "types" ? "error" : "off"]),
