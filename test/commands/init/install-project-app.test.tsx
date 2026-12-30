@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { waitForAssertion } from "../../helpers/wait-for-assertion.js";
-import { InstallProjectApp } from "../../../src/commands/init/install-project-app.js";
+import { InstallProjectApp } from "../../../src/commands/init/screens/install/app.js";
 
 const targets = [
   {

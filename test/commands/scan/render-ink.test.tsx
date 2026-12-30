@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   inkMaxFps,
   openInkSession,
-} from "../../../src/commands/scan/render-ink.js";
+} from "../../../src/commands/scan/screens/ink-session.js";
 import { executeScanCommand } from "../../../src/commands/scan/command.js";
 import type { RunScanOptions } from "../../../src/scan/run-scan.js";
 import type { ScanReport } from "../../../src/scan/report.js";

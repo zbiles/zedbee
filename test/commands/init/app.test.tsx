@@ -18,10 +18,12 @@ import type { InitHookChoice } from "../../../src/hooks/types.js";
 import type { InitFileChange } from "../../../src/shared/file-change.js";
 import {
   InitApp,
-  initMaxFps,
-  initRenderOptions,
   type InitAppProps,
-} from "../../../src/commands/init/app.js";
+} from "../../../src/commands/init/screens/app.js";
+import {
+  alternateScreenMaxFps as initMaxFps,
+  alternateScreenRenderOptions as initRenderOptions,
+} from "../../../src/terminal/alternate-screen-render.js";
 import { pixelBeeWidth } from "../../../src/terminal/pixels/bee.js";
 import { pixelWordmarkWidth } from "../../../src/terminal/pixels/wordmark.js";
 
@@ -1816,7 +1818,7 @@ describe("runInitPrompt mouse fallback", () => {
 
     try {
       const { runInitPrompt } =
-        await import("../../../src/commands/init/app.js");
+        await import("../../../src/commands/init/screens/prompt.js");
       await expect(
         runInitPrompt(
           proposal,

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { TerminalPresentation } from "../../../src/reports/presentation.js";
 import { terminalCellWidth } from "../../../src/terminal/text/cells.js";
 import type { ScanReport } from "../../../src/scan/report.js";
-import { ScanResultDashboard } from "../../../src/commands/scan/result-dashboard.js";
+import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
 import {
   createFinding,
   createMissingExportFinding,

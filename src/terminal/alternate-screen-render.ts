@@ -1,11 +1,17 @@
+import { LIMITS } from "../settings/limits.js";
+
 export const CURSOR_HOME = "\u001b[H";
 
-export function alternateScreenRenderOptions(maxFps: number) {
+export function alternateScreenMaxFps(): number {
+  return LIMITS.terminal.framesPerSecond;
+}
+
+export function alternateScreenRenderOptions() {
   let homeTemporaryScreen = true;
   return Object.freeze({
     exitOnCtrlC: false,
     patchConsole: false,
-    maxFps,
+    maxFps: alternateScreenMaxFps(),
     alternateScreen: true,
     onRender() {
       if (!homeTemporaryScreen) return;

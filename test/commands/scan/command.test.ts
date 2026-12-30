@@ -17,7 +17,7 @@ import type {
   TerminalPresentation,
 } from "../../../src/reports/presentation.js";
 import type { ScanReport } from "../../../src/scan/report.js";
-import { ScanResultDashboard } from "../../../src/commands/scan/result-dashboard.js";
+import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 
 function io(

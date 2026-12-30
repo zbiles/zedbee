@@ -59,7 +59,7 @@ const DEFAULT_DEPENDENCIES: ScanCommandDependencies = {
   readScanTiming: TEMPORARY_REPORT_STORE.readTiming,
   writeScanTiming: TEMPORARY_REPORT_STORE.writeTiming,
   async openInk(options, onError) {
-    const { openInkSession } = await import("./render-ink.js");
+    const { openInkSession } = await import("./screens/ink-session.js");
     return openInkSession(options, onError);
   },
   async preparePresentation(report, options) {

@@ -53,7 +53,7 @@ describe("IncompleteList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { IncompleteList } =
-      await import("../../../src/commands/scan/incomplete-list.js");
+      await import("../../../src/commands/scan/screens/incomplete-list.js");
     const second: CheckResult = {
       checkId: "types",
       status: "incomplete",
@@ -94,7 +94,7 @@ describe("IncompleteList", () => {
       const React = await import("react");
       const { render } = await import("ink-testing-library");
       const { IncompleteList } =
-        await import("../../../src/commands/scan/incomplete-list.js");
+        await import("../../../src/commands/scan/screens/incomplete-list.js");
       const frame = render(
         React.createElement(IncompleteList, {
           checks,
@@ -119,7 +119,7 @@ describe("IncompleteList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { IncompleteList } =
-      await import("../../../src/commands/scan/incomplete-list.js");
+      await import("../../../src/commands/scan/screens/incomplete-list.js");
     const frame = render(
       React.createElement(IncompleteList, {
         checks,
@@ -152,7 +152,7 @@ it("renders parse locations and both omission counts in a narrow terminal", asyn
   const React = await import("react");
   const { render } = await import("ink-testing-library");
   const { IncompleteList } =
-    await import("../../../src/commands/scan/incomplete-list.js");
+    await import("../../../src/commands/scan/screens/incomplete-list.js");
   const { incompleteSectionLines } =
     await import("../../../src/reports/formats/incomplete.js");
   const { presentIncompleteChecks } =
@@ -209,7 +209,7 @@ it("groups matching installation failures in the final Ink dashboard", async () 
   const React = await import("react");
   const { render } = await import("ink-testing-library");
   const { ScanResultDashboard } =
-    await import("../../../src/commands/scan/result-dashboard.js");
+    await import("../../../src/commands/scan/screens/result/dashboard.js");
   const { createReport } = await import("../../helpers/scan-report.js");
   const incomplete: CheckResult[] = ["e2e", "extension"].flatMap((target) =>
     ["lint", "types"].map((checkId) => ({

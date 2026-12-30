@@ -18,7 +18,7 @@ describe("InitApp profile colors", () => {
   it("renders the selected profile white and the others gray", async () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { InitApp } = await import("../../src/commands/init/app.js");
+    const { InitApp } = await import("../../src/commands/init/screens/app.js");
     const proposal: InitProposal = {
       repositoryRoot: "/repo",
       profile: "recommended",

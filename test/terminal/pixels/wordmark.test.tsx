@@ -103,7 +103,7 @@ describe("PixelWordmark", () => {
     const { BrandedCommandFrame } =
       await import("../../../src/terminal/branded-command-frame.js");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const { pixelBeeWidth } =
       await import("../../../src/terminal/pixels/bee.js");
     const { pixelWordmarkWidth } =
@@ -151,7 +151,7 @@ describe("PixelWordmark", () => {
     const { BrandedCommandFrame } =
       await import("../../../src/terminal/branded-command-frame.js");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const { pixelBeeWidth } =
       await import("../../../src/terminal/pixels/bee.js");
     const { pixelWordmarkWidth } =
@@ -203,7 +203,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -230,7 +230,8 @@ describe("PixelWordmark", () => {
     vi.resetModules();
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { ScanApp } = await import("../../../src/commands/scan/app.js");
+    const { ScanApp } =
+      await import("../../../src/commands/scan/screens/app.js");
     const { createReport } = await import("../../helpers/scan-report.js");
     const frame = render(
       React.createElement(ScanApp, {
@@ -252,7 +253,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [
@@ -300,7 +301,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [],
@@ -343,7 +344,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -367,7 +368,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -399,7 +400,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [
@@ -467,7 +468,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const finding = (severity: "warning" | "error") => ({
       id: `finding-${severity}`,
       check: "lint",
@@ -548,7 +549,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../src/commands/scan/live-dashboard.js");
+      await import("../../../src/commands/scan/screens/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [

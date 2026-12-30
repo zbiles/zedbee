@@ -5,11 +5,9 @@ import { render as renderInk } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { FixPlan } from "../../../src/fixes/types.js";
-import {
-  FixApp,
-  fixRenderOptions,
-  isFixCancellationInput,
-} from "../../../src/commands/fix/app.js";
+import { FixApp } from "../../../src/commands/fix/screens/app.js";
+import { alternateScreenRenderOptions as fixRenderOptions } from "../../../src/terminal/alternate-screen-render.js";
+import { isCancellationInput as isFixCancellationInput } from "../../../src/terminal/prompt-input.js";
 
 const plan: FixPlan = {
   schemaVersion: 1,
@@ -670,7 +668,8 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } = await import("../../../src/commands/fix/app.js");
+      const { runFixPrompt } =
+        await import("../../../src/commands/fix/screens/prompt.js");
       await expect(
         runFixPrompt(plan, { width: 80, color: false, animations: false }),
       ).rejects.toThrow("wait failed after mouse activation");
@@ -718,7 +717,8 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } = await import("../../../src/commands/fix/app.js");
+      const { runFixPrompt } =
+        await import("../../../src/commands/fix/screens/prompt.js");
       const pending = runFixPrompt(plan, {
         width: 80,
         color: false,
@@ -752,7 +752,8 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } = await import("../../../src/commands/fix/app.js");
+      const { runFixPrompt } =
+        await import("../../../src/commands/fix/screens/prompt.js");
       await expect(
         runFixPrompt(plan, {
           width: 80,

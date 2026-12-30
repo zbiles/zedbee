@@ -174,7 +174,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../src/commands/checks/dashboard.js");
+      await import("../../../src/commands/checks/screens/dashboard.js");
     const frame = render(
       React.createElement(ChecksDashboard, {
         width: 100,
@@ -245,7 +245,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../src/commands/checks/dashboard.js");
+      await import("../../../src/commands/checks/screens/dashboard.js");
     const frame = render(
       React.createElement(ChecksDashboard, {
         width: 40,
@@ -289,7 +289,7 @@ describe("ChecksDashboard", () => {
 
     try {
       const { runInkChecks } =
-        await import("../../../src/commands/checks/dashboard.js");
+        await import("../../../src/commands/checks/screens/dashboard.js");
       await runInkChecks(checks, { width: 100, color: true });
     } finally {
       stdout.mockRestore();
@@ -332,7 +332,7 @@ describe("ChecksDashboard", () => {
 
     try {
       const { runInkChecks } =
-        await import("../../../src/commands/checks/dashboard.js");
+        await import("../../../src/commands/checks/screens/dashboard.js");
       await runInkChecks(hostileChecks, { width: 70, color: false });
     } finally {
       stdout.mockRestore();
@@ -364,7 +364,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../src/commands/checks/dashboard.js");
+      await import("../../../src/commands/checks/screens/dashboard.js");
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);

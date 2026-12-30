@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { InitApp } from "../../src/commands/init/app.js";
+import { InitApp } from "../../src/commands/init/screens/app.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
 const base: InitProposal = {

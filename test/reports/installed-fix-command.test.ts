@@ -18,7 +18,7 @@ import { fixCommandText } from "../../src/reports/fix-command.js";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
 import { createElement } from "react";
 import { render } from "ink-testing-library";
-import { ScanApp } from "../../src/commands/scan/app.js";
+import { ScanApp } from "../../src/commands/scan/screens/app.js";
 
 function reportFor(prefix?: readonly string[]) {
   const finding = createFinding({

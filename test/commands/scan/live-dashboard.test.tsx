@@ -6,7 +6,7 @@ import {
   checkLabel,
   findingCheckLabel,
 } from "../../../src/reports/sections/check-label.js";
-import { LiveDashboard } from "../../../src/commands/scan/live-dashboard.js";
+import { LiveDashboard } from "../../../src/commands/scan/screens/live/dashboard.js";
 import { pixelBeeWidth } from "../../../src/terminal/pixels/bee.js";
 import { pixelWordmarkWidth } from "../../../src/terminal/pixels/wordmark.js";
 import { createFinding } from "../../helpers/scan-report.js";
