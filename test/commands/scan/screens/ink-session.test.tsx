@@ -1,16 +1,16 @@
-import { LIMITS } from "../../../src/settings/limits.js";
+import { LIMITS } from "../../../../src/settings/limits.js";
 import { performance } from "node:perf_hooks";
 import { describe, expect, it, vi } from "vitest";
 import {
   inkMaxFps,
   openInkSession,
-} from "../../../src/commands/scan/screens/ink-session.js";
-import { executeScanCommand } from "../../../src/commands/scan/command.js";
-import type { RunScanOptions } from "../../../src/scan/run-scan.js";
-import type { ScanReport } from "../../../src/scan/report.js";
-import type { prepareTerminalPresentation } from "../../../src/reports/presentation.js";
-import type { TemporaryReportStore } from "../../../src/reports/temporary/store.js";
-import { createFinding, createReport } from "../../helpers/scan-report.js";
+} from "../../../../src/commands/scan/screens/ink-session.js";
+import { executeScanCommand } from "../../../../src/commands/scan/command.js";
+import type { RunScanOptions } from "../../../../src/scan/run-scan.js";
+import type { ScanReport } from "../../../../src/scan/report.js";
+import type { prepareTerminalPresentation } from "../../../../src/reports/presentation.js";
+import type { TemporaryReportStore } from "../../../../src/reports/temporary/store.js";
+import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
 // Exercise the real command/renderer boundary, with analysis and storage fixtures.
 async function runInkScan(

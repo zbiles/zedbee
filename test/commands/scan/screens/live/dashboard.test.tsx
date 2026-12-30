@@ -1,15 +1,15 @@
 import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { ScanEvent } from "../../../src/checks/dispatch/events.js";
+import type { ScanEvent } from "../../../../../src/checks/dispatch/events.js";
 import {
   checkLabel,
   findingCheckLabel,
-} from "../../../src/reports/sections/check-label.js";
-import { LiveDashboard } from "../../../src/commands/scan/screens/live/dashboard.js";
-import { pixelBeeWidth } from "../../../src/terminal/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../src/terminal/pixels/wordmark.js";
-import { createFinding } from "../../helpers/scan-report.js";
+} from "../../../../../src/reports/sections/check-label.js";
+import { LiveDashboard } from "../../../../../src/commands/scan/screens/live/dashboard.js";
+import { pixelBeeWidth } from "../../../../../src/terminal/pixels/bee.js";
+import { pixelWordmarkWidth } from "../../../../../src/terminal/pixels/wordmark.js";
+import { createFinding } from "../../../../helpers/scan-report.js";
 
 function maxLineWidth(frame: string): number {
   return Math.max(...frame.split("\n").map((line) => [...line].length));

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { CheckResult } from "../../../src/findings/types.js";
+import type { CheckResult } from "../../../../src/findings/types.js";
 
 const originalForceColor = process.env.FORCE_COLOR;
 const cleanupPath = "/private/tmp/zedbee-snapshot-validated-123";
@@ -53,7 +53,7 @@ describe("IncompleteList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { IncompleteList } =
-      await import("../../../src/commands/scan/screens/incomplete-list.js");
+      await import("../../../../src/commands/scan/screens/incomplete-list.js");
     const second: CheckResult = {
       checkId: "types",
       status: "incomplete",
@@ -94,7 +94,7 @@ describe("IncompleteList", () => {
       const React = await import("react");
       const { render } = await import("ink-testing-library");
       const { IncompleteList } =
-        await import("../../../src/commands/scan/screens/incomplete-list.js");
+        await import("../../../../src/commands/scan/screens/incomplete-list.js");
       const frame = render(
         React.createElement(IncompleteList, {
           checks,
@@ -119,7 +119,7 @@ describe("IncompleteList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { IncompleteList } =
-      await import("../../../src/commands/scan/screens/incomplete-list.js");
+      await import("../../../../src/commands/scan/screens/incomplete-list.js");
     const frame = render(
       React.createElement(IncompleteList, {
         checks,
@@ -152,11 +152,11 @@ it("renders parse locations and both omission counts in a narrow terminal", asyn
   const React = await import("react");
   const { render } = await import("ink-testing-library");
   const { IncompleteList } =
-    await import("../../../src/commands/scan/screens/incomplete-list.js");
+    await import("../../../../src/commands/scan/screens/incomplete-list.js");
   const { incompleteSectionLines } =
-    await import("../../../src/reports/formats/incomplete.js");
+    await import("../../../../src/reports/formats/incomplete.js");
   const { presentIncompleteChecks } =
-    await import("../../../src/reports/sections/incomplete-checks.js");
+    await import("../../../../src/reports/sections/incomplete-checks.js");
   const check: CheckResult = {
     checkId: "structuralSecurity",
     status: "incomplete",
@@ -209,8 +209,8 @@ it("groups matching installation failures in the final Ink dashboard", async () 
   const React = await import("react");
   const { render } = await import("ink-testing-library");
   const { ScanResultDashboard } =
-    await import("../../../src/commands/scan/screens/result/dashboard.js");
-  const { createReport } = await import("../../helpers/scan-report.js");
+    await import("../../../../src/commands/scan/screens/result/dashboard.js");
+  const { createReport } = await import("../../../helpers/scan-report.js");
   const incomplete: CheckResult[] = ["e2e", "extension"].flatMap((target) =>
     ["lint", "types"].map((checkId) => ({
       checkId,

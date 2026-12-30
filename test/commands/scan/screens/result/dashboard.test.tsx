@@ -1,16 +1,16 @@
 import { render } from "ink-testing-library";
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
-import type { TerminalPresentation } from "../../../src/reports/presentation.js";
-import { terminalCellWidth } from "../../../src/terminal/text/cells.js";
-import type { ScanReport } from "../../../src/scan/report.js";
-import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
+import type { TerminalPresentation } from "../../../../../src/reports/presentation.js";
+import { terminalCellWidth } from "../../../../../src/terminal/text/cells.js";
+import type { ScanReport } from "../../../../../src/scan/report.js";
+import { ScanResultDashboard } from "../../../../../src/commands/scan/screens/result/dashboard.js";
 import {
   createFinding,
   createMissingExportFinding,
   createReport,
   missingExportPath,
-} from "../../helpers/scan-report.js";
+} from "../../../../helpers/scan-report.js";
 
 const reportPath = "/private/tmp/zedbee-reports/hash/complete.json";
 
@@ -711,7 +711,7 @@ describe("ScanResultDashboard", () => {
 
 it("keeps omitted independent security groups visible when a tiny preview is full", async () => {
   const { prepareTerminalPresentation } =
-    await import("../../../src/reports/presentation.js");
+    await import("../../../../../src/reports/presentation.js");
   const missing = createFinding({
     id: "missing",
     check: "types",
@@ -766,8 +766,9 @@ it.each([
   "preserves configured %s guidance in text and Ink",
   async (kind, custom, expected) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../../src/configuration/agent-guidance.js");
-    const { renderText } = await import("../../../src/reports/formats/text.js");
+      await import("../../../../../src/configuration/agent-guidance.js");
+    const { renderText } =
+      await import("../../../../../src/reports/formats/text.js");
     const base = createReport();
     const report = {
       ...base,

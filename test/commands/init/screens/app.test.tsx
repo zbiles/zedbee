@@ -1,5 +1,5 @@
-import type { InitSelection } from "../../../src/setup/selection-policy.js";
-import { waitForAssertion } from "../../helpers/wait-for-assertion.js";
+import type { InitSelection } from "../../../../src/setup/selection-policy.js";
+import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
 import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
@@ -9,23 +9,23 @@ import {
   CHECK_IDS,
   type CheckId,
   type ProfileId,
-} from "../../../src/configuration/schema.js";
+} from "../../../../src/configuration/schema.js";
 import type {
   InitFormattingChoice,
   InitProposal,
-} from "../../../src/setup/types.js";
-import type { InitHookChoice } from "../../../src/hooks/types.js";
-import type { InitFileChange } from "../../../src/shared/file-change.js";
+} from "../../../../src/setup/types.js";
+import type { InitHookChoice } from "../../../../src/hooks/types.js";
+import type { InitFileChange } from "../../../../src/shared/file-change.js";
 import {
   InitApp,
   type InitAppProps,
-} from "../../../src/commands/init/screens/app.js";
+} from "../../../../src/commands/init/screens/app.js";
 import {
   alternateScreenMaxFps as initMaxFps,
   alternateScreenRenderOptions as initRenderOptions,
-} from "../../../src/terminal/alternate-screen-render.js";
-import { pixelBeeWidth } from "../../../src/terminal/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../src/terminal/pixels/wordmark.js";
+} from "../../../../src/terminal/alternate-screen-render.js";
+import { pixelBeeWidth } from "../../../../src/terminal/pixels/bee.js";
+import { pixelWordmarkWidth } from "../../../../src/terminal/pixels/wordmark.js";
 
 const ENABLE_MOUSE = "\u001b[?1000h\u001b[?1006h";
 const DISABLE_MOUSE = "\u001b[?1006l\u001b[?1000l";
@@ -1818,7 +1818,7 @@ describe("runInitPrompt mouse fallback", () => {
 
     try {
       const { runInitPrompt } =
-        await import("../../../src/commands/init/screens/prompt.js");
+        await import("../../../../src/commands/init/screens/prompt.js");
       await expect(
         runInitPrompt(
           proposal,

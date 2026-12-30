@@ -18,7 +18,7 @@ describe("DoctorDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../../src/commands/doctor/screens/dashboard.js");
+      await import("../../../../src/commands/doctor/screens/dashboard.js");
     const frame = render(
       React.createElement(DoctorDashboard, {
         width: 100,
@@ -60,7 +60,7 @@ describe("DoctorDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../../src/commands/doctor/screens/dashboard.js");
+      await import("../../../../src/commands/doctor/screens/dashboard.js");
     const frame = render(
       React.createElement(DoctorDashboard, {
         width: 40,
@@ -99,7 +99,7 @@ describe("DoctorDashboard", () => {
 
     try {
       const { runInkDoctor } =
-        await import("../../../src/commands/doctor/screens/dashboard.js");
+        await import("../../../../src/commands/doctor/screens/dashboard.js");
       await runInkDoctor(
         [{ id: "git", status: "pass", message: "Git is ready." }],
         { width: 100, color: true },

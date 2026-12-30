@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { FixPlan, FixResult } from "../../../src/fixes/types.js";
+import type { FixPlan, FixResult } from "../../../../src/fixes/types.js";
 
 const plan: FixPlan = {
   schemaVersion: 1,
@@ -66,7 +66,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../src/commands/fix/screens/result-dashboard.js");
+      await import("../../../../src/commands/fix/screens/result-dashboard.js");
     const frame = render(
       React.createElement(FixResultDashboard, {
         plan,
@@ -100,7 +100,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../src/commands/fix/screens/result-dashboard.js");
+      await import("../../../../src/commands/fix/screens/result-dashboard.js");
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
@@ -153,7 +153,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../src/commands/fix/screens/result-dashboard.js");
+      await import("../../../../src/commands/fix/screens/result-dashboard.js");
     const frame = render(
       React.createElement(FixResultDashboard, {
         plan,
