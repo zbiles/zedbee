@@ -17,13 +17,11 @@ import { createFilePolicyResolver } from "../../../src/configuration/file-policy
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/change-set.js";
-import * as changeSetModule from "../../../src/git/change-set.js";
-import {
-  buildSnapshotPair,
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../../src/git/snapshot/build.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import * as changeSetModule from "../../../src/git/read-change-set.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { SnapshotError } from "../../../src/git/snapshot/path.js";
+import { SnapshotConstructionCleanupError } from "../../../src/git/snapshot/construction-error.js";
 import * as snapshotModule from "../../../src/git/snapshot/build.js";
 import {
   SNAPSHOT_PREFIX,

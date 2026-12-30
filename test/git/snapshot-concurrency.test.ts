@@ -91,7 +91,10 @@ describe("snapshot side overlap", () => {
         signal.removeEventListener("abort", onAbort);
       }
     };
-    const observed = buildCommitSnapshotPair(repo.root, git, oid, oid).then(
+    const observed = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    }).then(
       () => {
         returned = true;
         return undefined;
@@ -158,7 +161,10 @@ describe("snapshot side overlap", () => {
         });
       }
     };
-    const pending = buildCommitSnapshotPair(repo.root, git, oid, oid);
+    const pending = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    });
     await began;
     // After each side's first visitor, serial writes cannot reach visitor 3.
     // Release in finally so a failed assertion never strands a real Git child.
@@ -193,7 +199,10 @@ describe("snapshot side overlap", () => {
       await held;
       return original(...parameters);
     };
-    const pending = buildCommitSnapshotPair(repo.root, git, oid, oid);
+    const pending = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    });
     try {
       await began;
       expect(started).toBe(2);

@@ -631,10 +631,10 @@ describe("shared analysis session", () => {
             },
           };
         },
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
-          signals.push(signal);
+        addIndexLineRanges: async (git, changes, excluded, options) => {
+          signals.push(options?.signal);
           order.push("ranges");
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async (_adapters, context) => {
           signals.push(context.signal);
@@ -677,9 +677,9 @@ describe("shared analysis session", () => {
       let exclusions: string[] = [];
       await analyze(consumer, repository.root, {
         ...defaults,
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
+        addIndexLineRanges: async (git, changes, excluded, options) => {
           exclusions = [...excluded!].sort();
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async (_adapters, context) => {
           ranges = context.changeSet.files.get("value.ts")?.addedRanges;
@@ -717,9 +717,9 @@ describe("shared analysis session", () => {
       let exclusions: string[] = [];
       await analyze(consumer, repository.root, {
         ...defaults,
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
+        addIndexLineRanges: async (git, changes, excluded, options) => {
           exclusions = [...excluded!].sort();
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async () => [],
       });

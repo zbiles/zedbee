@@ -12,12 +12,10 @@ import {
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
 import { GitClient } from "../git/client.js";
-import {
-  buildSnapshotPair,
-  SnapshotConstructionCleanupError,
-  type SnapshotError,
-  type SnapshotPair,
-} from "../git/snapshot/build.js";
+import { buildSnapshotPair } from "../git/snapshot/build.js";
+import { type SnapshotError } from "../git/snapshot/path.js";
+import { SnapshotConstructionCleanupError } from "../git/snapshot/construction-error.js";
+import { type SnapshotPair } from "../git/snapshot/pair.js";
 import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import { compareCodeUnits } from "../shared/compare.js";

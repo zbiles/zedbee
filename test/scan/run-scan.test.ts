@@ -28,11 +28,10 @@ import {
   type BaseComparison,
   type BaseComparisonErrorCode,
 } from "../../src/git/comparison/base.js";
-import {
-  type SnapshotPair,
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../src/git/snapshot/build.js";
+import { type SnapshotPair } from "../../src/git/snapshot/pair.js";
+import { SnapshotConstructionCleanupError } from "../../src/git/snapshot/construction-error.js";
+import type { CommitRange } from "../../src/git/diff-options.js";
+import { SnapshotError } from "../../src/git/snapshot/path.js";
 import { validateSnapshotPath } from "../../src/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
@@ -450,14 +449,12 @@ describe("runScan", () => {
       buildCommitSnapshots: async (
         root: string,
         git: GitClient,
-        baseline: string,
-        target: string,
+        range: CommitRange,
       ) => {
-        expect([root, git, baseline, target]).toEqual([
+        expect([root, git, range]).toEqual([
           "/repo",
           configuredGit,
-          baselineCommit,
-          targetCommit,
+          { baselineCommit, targetCommit },
         ]);
         calls.push("build commit snapshots");
         return commitSnapshots;

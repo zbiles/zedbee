@@ -5,7 +5,7 @@ import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import type { CheckRunContext } from "../contract/adapter.js";
-import type { UnsupportedIndexEntry } from "../../git/snapshot/build.js";
+import type { UnsupportedIndexEntry } from "../../git/snapshot/pair.js";
 import {
   ContainedFileSizeError,
   readContainedFile,

@@ -13,7 +13,7 @@ import type { Observation } from "../../src/findings/types.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
 import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {

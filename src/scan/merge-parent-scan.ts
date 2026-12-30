@@ -68,8 +68,7 @@ function parentDependencies(
         const pair = await dependencies.buildMergeBaseline(
           root,
           client,
-          parent,
-          run.sharedTarget,
+          { baselineRef: parent, target: run.sharedTarget },
           signal,
         );
         return run.borrowTarget(pair, () => pair.cleanup());
@@ -77,8 +76,7 @@ function parentDependencies(
       const pair = await dependencies.buildCommitSnapshots(
         root,
         client,
-        parent,
-        tree,
+        { baselineCommit: parent, targetCommit: tree },
         signal,
       );
       if (dependencies.buildMergeBaseline === undefined)

@@ -62,12 +62,14 @@ import {
   addCommitLineRanges,
   addStagedLineRanges,
   addWholeFileLineRanges,
+} from "../git/line-ranges.js";
+import {
   discoverCommitChangeSet,
   discoverStagedChangeSet,
-  type ChangeSet,
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../git/change-set.js";
+} from "../git/read-change-set.js";
+import { type ChangeSet } from "../git/change-set.js";
 import { resolveBaseComparison } from "../git/comparison/base.js";
 import { safeRequestedBase } from "../git/comparison/base-ref.js";
 import { GitClient } from "../git/client.js";
@@ -81,10 +83,10 @@ import {
   buildCommitSnapshotPair,
   buildMergeBaselineSnapshot,
   buildSnapshotPair,
-  countSnapshotFileLines,
-  SnapshotConstructionCleanupError,
-  type SnapshotPair,
 } from "../git/snapshot/build.js";
+import { countSnapshotFileLines } from "../git/snapshot/count-lines.js";
+import { SnapshotConstructionCleanupError } from "../git/snapshot/construction-error.js";
+import { type SnapshotPair } from "../git/snapshot/pair.js";
 import {
   validateReportableSnapshotPath,
   type ValidatedSnapshotPath,
@@ -508,8 +510,10 @@ async function buildSessionSnapshots(
       : await dependencies.buildCommitSnapshots(
           options.repositoryRoot,
           git,
-          baseComparison.baselineCommit,
-          baseComparison.targetCommit,
+          {
+            baselineCommit: baseComparison.baselineCommit,
+            targetCommit: baseComparison.targetCommit,
+          },
           options.signal,
         );
   const snapshots = resources.snapshots;
@@ -554,20 +558,14 @@ async function addSplitLineRanges(
   for (const path of wholeFilePaths) excludedPaths.add(path);
   const ranged =
     baseComparison === undefined
-      ? await dependencies.addIndexLineRanges!(
-          git,
-          changeSet,
-          excludedPaths,
-          options.signal,
-        )
-      : await dependencies.addCommitLineRanges!(
-          git,
-          changeSet,
-          excludedPaths,
-          baseComparison.baselineCommit,
-          baseComparison.targetCommit,
-          options.signal,
-        );
+      ? await dependencies.addIndexLineRanges!(git, changeSet, excludedPaths, {
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
+        })
+      : await dependencies.addCommitLineRanges!(git, changeSet, excludedPaths, {
+          baselineCommit: baseComparison.baselineCommit,
+          targetCommit: baseComparison.targetCommit,
+          ...(options.signal === undefined ? {} : { signal: options.signal }),
+        });
   if (wholeFilePaths.length === 0) return ranged;
   const limit = pLimit(8);
   const counts = await joinSnapshotReaders(

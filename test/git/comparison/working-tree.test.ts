@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
 import {
   captureWorkingTreeComparison,
   WorkingTreeCaptureError,

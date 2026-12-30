@@ -6,7 +6,7 @@ import {
   type CheckInputContract,
 } from "../checks/contract/input-contract.js";
 import { compareCodeUnits } from "../shared/compare.js";
-import type { UnsupportedIndexEntry } from "../git/snapshot/build.js";
+import type { UnsupportedIndexEntry } from "../git/snapshot/pair.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 import type { ScanMode } from "../catalog/scan-mode.js";
 

@@ -11,7 +11,7 @@ import type {
 } from "../../../src/configuration/schema.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import type { SnapshotPair } from "../../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../../src/git/snapshot/pair.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,

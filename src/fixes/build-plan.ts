@@ -17,9 +17,11 @@ import type {
 import { dispatchChecks } from "../checks/dispatch/dispatcher.js";
 import { loadConfigFromIndex } from "../configuration/load-config.js";
 import type { ResolvedConfig } from "../configuration/schema.js";
-import { type ChangeSet, readStagedChangeSet } from "../git/change-set.js";
+import { type ChangeSet } from "../git/change-set.js";
+import { readStagedChangeSet } from "../git/read-change-set.js";
 import { GitClient } from "../git/client.js";
-import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot/build.js";
+import { buildSnapshotPair } from "../git/snapshot/build.js";
+import { type SnapshotPair } from "../git/snapshot/pair.js";
 import { inspectRepository } from "../project/inspect-repository.js";
 import type { RepositoryInspection } from "../project/types.js";
 import { evaluatePolicy, type PolicyDecision } from "../scan/policy.js";

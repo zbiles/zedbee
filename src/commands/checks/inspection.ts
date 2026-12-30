@@ -29,7 +29,8 @@ import {
 } from "../../configuration/file-policy.js";
 import type { CheckId, ResolvedConfig } from "../../configuration/schema.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { readStagedChangeSet, type ChangeSet } from "../../git/change-set.js";
+import { readStagedChangeSet } from "../../git/read-change-set.js";
+import { type ChangeSet } from "../../git/change-set.js";
 import type { GitClient } from "../../git/client.js";
 import { buildSnapshotPair } from "../../git/snapshot/build.js";
 import {

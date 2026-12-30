@@ -9,10 +9,8 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import { type ChangeSet } from "../../../src/git/change-set.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import type { RepositoryInspection } from "../../../src/project/types.js";

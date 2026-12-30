@@ -30,10 +30,8 @@ import {
 import { compareCodeUnits } from "../../shared/compare.js";
 import { GitClient } from "../../git/client.js";
 import { captureSelectedIndexComparison } from "../../git/comparison/selected.js";
-import {
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../git/snapshot/build.js";
+import { SnapshotConstructionCleanupError } from "../../git/snapshot/construction-error.js";
+import { SnapshotError } from "../../git/snapshot/path.js";
 import { validateReportableSnapshotPath } from "../../git/snapshot/path.js";
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
 import {

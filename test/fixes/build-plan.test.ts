@@ -8,10 +8,8 @@ import { resolveConfig } from "../../src/configuration/profiles.js";
 import type { CheckResult, Finding } from "../../src/findings/types.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { GitClient } from "../../src/git/client.js";
-import {
-  buildSnapshotPair,
-  type SnapshotPair,
-} from "../../src/git/snapshot/build.js";
+import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
+import { type SnapshotPair } from "../../src/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import {
   buildFixPlan,

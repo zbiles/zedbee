@@ -11,7 +11,7 @@ import {
 } from "../../src/checks/runner/context.js";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
-import type { SnapshotPair } from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
 

@@ -8,7 +8,7 @@ import {
   type BaseComparisonErrorCode,
 } from "../git/comparison/base.js";
 import { GitCommandError } from "../git/errors.js";
-import { SnapshotError } from "../git/snapshot/build.js";
+import { SnapshotError } from "../git/snapshot/path.js";
 import type { ScanMode } from "../catalog/scan-mode.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 

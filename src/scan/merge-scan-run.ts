@@ -1,7 +1,7 @@
 import { indexSourceIdentity } from "./source-mode.js";
 import { phaseFailure } from "./analysis-failure.js";
 import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
-import type { SnapshotPair } from "../git/snapshot/build.js";
+import type { SnapshotPair } from "../git/snapshot/pair.js";
 import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
 import {
   type ScanReport,
