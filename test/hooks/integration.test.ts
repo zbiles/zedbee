@@ -20,7 +20,7 @@ import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
 import { updateLefthookConfig } from "../../src/hooks/managers/lefthook.js";
 import { updateSimpleGitHooksManifest } from "../../src/hooks/managers/simple-git-hooks.js";
 import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

@@ -12,7 +12,6 @@ import type {
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
 import type { Environment } from "../project/types.js";
-import type { ModificationOptions } from "jsonc-parser";
 
 export type InitWorkflowChoice = "github" | "none";
 
@@ -55,11 +54,6 @@ export type InitOsvUnavailable = "block" | "warn";
 
 export const OSV_NETWORK_DISCLOSURE =
   "Online vulnerability checks send package names, exact versions, and ecosystem identifiers to api.osv.dev; source code and file hashes are not sent.";
-
-/** jsonc-parser edit options used for every `.zedbeerc.jsonc` edit made by init. */
-export const INIT_JSONC_EDIT_OPTIONS: ModificationOptions = {
-  formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
-};
 
 export interface InitNetworkCheck {
   readonly id: "vulnerabilities";

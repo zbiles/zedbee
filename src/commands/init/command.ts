@@ -60,10 +60,8 @@ import {
   prepareGithubWorkflow,
 } from "../../setup/github-workflow.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
-import {
-  createInitProposal,
-  effectiveInitProfile,
-} from "../../setup/recommend.js";
+import { createInitProposal } from "../../setup/proposal.js";
+import { effectiveInitProfile } from "../../setup/recommended-checks.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 import { applyInitProposal } from "../../setup/write-config.js";
 import type { CheckId, ProfileId } from "../../configuration/schema.js";

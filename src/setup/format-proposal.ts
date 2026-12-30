@@ -1,12 +1,13 @@
 import { format } from "prettier";
-import { applyEdits, modify, parse } from "jsonc-parser";
+import { parse } from "jsonc-parser";
 import { configFileSchema } from "../configuration/schema.js";
 import { resolveConfig } from "../configuration/profiles.js";
 import { createFilePolicyResolver } from "../configuration/file-policy.js";
 import { CONFIG_FILENAME } from "../configuration/selection-path.js";
 import { prettierOptions } from "../configuration/checks/formatting.js";
 import { initFileChange } from "../shared/file-change.js";
-import { INIT_JSONC_EDIT_OPTIONS, type InitProposal } from "./types.js";
+import { setJsoncValue } from "./jsonc-edit.js";
+import type { InitProposal } from "./types.js";
 
 /** Format inert setup data before binding the review, hashes, and writes. */
 export async function formatInitProposal(
@@ -33,21 +34,13 @@ export async function formatInitProposal(
         const index = Array.isArray(parsed.overrides)
           ? parsed.overrides.length
           : 0;
-        source = applyEdits(
-          source,
-          modify(
-            source,
-            ["overrides", index],
-            {
-              files: [".zedbeerc.jsonc"],
-              checks: {
-                formatting: { engine: "managed", severity: policy.severity },
-              },
-              generated: "prettier-engine",
-            },
-            INIT_JSONC_EDIT_OPTIONS,
-          ),
-        );
+        source = setJsoncValue(source, ["overrides", index], {
+          files: [".zedbeerc.jsonc"],
+          checks: {
+            formatting: { engine: "managed", severity: policy.severity },
+          },
+          generated: "prettier-engine",
+        });
       }
       const after = await format(source, {
         ...prettierOptions(policy.settings),
