@@ -1,4 +1,4 @@
-import { formatWorkingSource } from "../../../checks/prettier/fix-provider.js";
+import { formatWorkingSource } from "./format-working-source.js";
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutor,

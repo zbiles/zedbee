@@ -1,4 +1,4 @@
-import type { formatWorkingSource } from "../../../checks/prettier/fix-provider.js";
+import type { formatWorkingSource } from "./format-working-source.js";
 import type { AnalyzerExecutor } from "../../../checks/runner/executor-types.js";
 import type { ApplyFixProgress } from "./apply-progress.js";
 import type { ProjectFixFormattingOwner } from "./project-formatting.js";

@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
 import {
-  formatWorkingSource,
   planPrettierFixes,
 } from "../../../src/checks/prettier/fix-provider.js";
+import { formatWorkingSource } from "../../../src/features/fix/domain/format-working-source.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { Finding } from "../../../src/core/findings/types.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";

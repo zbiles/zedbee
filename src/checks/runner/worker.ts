@@ -20,7 +20,7 @@ import {
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
 } from "../../core/project/source-capture.js";
-import { withAnalyzerRetentionState } from "./session.js";
+import { withAnalyzerRetentionState } from "./retention.js";
 import type { Serializable } from "node:child_process";
 
 markAnalyzerWorker();

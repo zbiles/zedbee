@@ -20,7 +20,7 @@ import {
 } from "../../../src/checks/eslint/managed-config.js";
 import type { FilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
 import { managedReactCorrectnessConfig } from "../../../src/checks/react/config.js";
-import { withAnalyzerRetentionState } from "../../../src/checks/runner/session.js";
+import { withAnalyzerRetentionState } from "../../../src/checks/runner/retention.js";
 
 const require = createRequire(import.meta.url);
 const jsxA11yPlugin = require("eslint-plugin-jsx-a11y") as ESLint.Plugin;

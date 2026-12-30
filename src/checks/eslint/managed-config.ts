@@ -17,7 +17,7 @@ import type {
 import type { EslintRuleConfiguration } from "../../core/configuration/settings-definition.js";
 import type { CheckId } from "../../core/catalog/check-ids.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { markUnresettableAnalyzerState } from "../runner/session.js";
+import { markUnresettableAnalyzerState } from "../runner/retention.js";
 import { cyclomaticHotspotRule } from "../complexity/cyclomatic-hotspot-rule.js";
 import { readabilityComplexityRule } from "../complexity/readability-rule.js";
 import {
