@@ -22,7 +22,7 @@ import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../../src/core/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/core/git/comparison/base.js";
+import { resolveBaseComparison } from "../../src/features/scan/data/comparison/base.js";
 import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,

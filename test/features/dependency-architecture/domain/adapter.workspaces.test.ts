@@ -3,7 +3,7 @@ import type { CheckRunContext } from "../../../../src/core/checks/contract/adapt
 import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
 import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";

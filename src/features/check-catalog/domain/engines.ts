@@ -9,7 +9,7 @@ import { describeManagedEngine } from "./catalog.js";
 import { inspectProjectPrettierDiscovery } from "../../init/index.js";
 import { PYTHON_TARGET_ID } from "../../python/index.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { CheckDescription } from "../../../core/checks/contract/description.js";
+import type { CheckDescription } from "../contract/description.js";
 import type { ChecksCommandDependencies } from "./contract.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
 

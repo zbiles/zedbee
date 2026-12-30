@@ -15,8 +15,8 @@ import { compareCodeUnits } from "../../../../shared/compare.js";
 import {
   changeSetCacheDigest,
   createObservationCacheKeyBuilder,
-} from "../../../../core/checks/cache/key.js";
-import { createEffectiveBehaviorFingerprint } from "../../../../core/checks/cache/behavior-fingerprint.js";
+} from "../cache-key/key.js";
+import { createEffectiveBehaviorFingerprint } from "../cache-key/behavior-fingerprint.js";
 
 import type {
   CheckObservationSet,

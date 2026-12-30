@@ -11,7 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { createObservationCacheKey } from "../../../../src/core/checks/cache/key.js";
+import { createObservationCacheKey } from "../../../../src/features/check-engine/domain/cache-key/key.js";
 import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 

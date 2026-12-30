@@ -1,6 +1,6 @@
 import { analyzeTypescriptSnapshots } from "../../../helpers/typescript-snapshots.js";
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
 
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";

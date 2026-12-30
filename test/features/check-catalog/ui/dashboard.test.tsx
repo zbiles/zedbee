@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CheckDescription } from "../../../../src/core/checks/contract/description.js";
+import type { CheckDescription } from "../../../../src/features/check-catalog/contract/description.js";
 import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
 forceColorInEachTest();

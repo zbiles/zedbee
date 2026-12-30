@@ -1,4 +1,4 @@
-import { attributeMetricDelta } from "../../../../src/core/findings/attribution/metrics.js";
+import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
 import { assertSourceSafeEntityObservation } from "../../../../src/core/findings/attribution/source-identity.js";
 import {
   sourceEntityName,

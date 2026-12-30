@@ -1,7 +1,7 @@
 import type { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { CheckIncompleteError } from "../../../../src/core/checks/results/incomplete-error.js";
 import {
   createLintAdapter,

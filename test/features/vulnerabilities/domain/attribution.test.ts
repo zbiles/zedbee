@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { normalizeOsvInventory } from "../../../../src/features/vulnerabilities/domain/normalize.js";
 import { parseNpmLockfile } from "../../../../src/features/vulnerabilities/domain/inventory/parse-npm.js";
 import type { DependencyRecord } from "../../../../src/features/vulnerabilities/contract/inventory/types.js";

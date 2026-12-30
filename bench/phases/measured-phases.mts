@@ -1,8 +1,8 @@
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { createObservationCacheKey } from "../../dist/core/checks/cache/key.js";
-import { observationCheckResult } from "../../dist/core/checks/results/observation-result.js";
+import { createObservationCacheKey } from "../../dist/features/check-engine/domain/cache-key/key.js";
+import { observationCheckResult } from "../../dist/features/check-engine/domain/results/observation-result.js";
 import { structuralSecurityAdapter } from "../../dist/features/structural-security/domain/adapter.js";
 import { createFilePolicyResolver } from "../../dist/core/configuration/file-policy.js";
 import { resolveConfig } from "../../dist/core/configuration/profiles.js";

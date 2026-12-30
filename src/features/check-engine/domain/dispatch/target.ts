@@ -27,7 +27,7 @@ import {
   incompleteResult,
   type IncompleteResultInput,
 } from "../../../../core/checks/results/incomplete-result.js";
-import { observationCheckResult } from "../../../../core/checks/results/observation-result.js";
+import { observationCheckResult } from "../results/observation-result.js";
 import { resultForProgress } from "../../../../core/checks/results/progress-result.js";
 import { sanitizeFixCandidates } from "../../../../core/checks/results/sanitize-fix-candidates.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";

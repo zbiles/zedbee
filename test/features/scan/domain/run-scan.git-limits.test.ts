@@ -3,7 +3,7 @@ import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { loadConfigFromCommit } from "../../../../src/core/configuration/git-config.js";
 import { GitClient, type GitOutput } from "../../../../src/core/git/client.js";
 import { GitCommandError } from "../../../../src/core/git/errors.js";
-import { resolveBaseComparison } from "../../../../src/core/git/comparison/base.js";
+import { resolveBaseComparison } from "../../../../src/features/scan/data/comparison/base.js";
 import {
   runScan,
   nonEmptyChangeSet,

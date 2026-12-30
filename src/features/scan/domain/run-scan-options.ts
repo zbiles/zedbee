@@ -7,8 +7,8 @@ import type { CheckExecutionResult } from "../../../core/checks/contract/adapter
 import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import type { ScanEvent } from "../../check-engine/index.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { ConfigurationSummary } from "../../../core/configuration/summary.js";
-import { captureWorkingTreeComparison } from "../../../core/git/comparison/working-tree.js";
+import type { ConfigurationSummary } from "./configuration-summary.js";
+import { captureWorkingTreeComparison } from "../data/comparison/working-tree.js";
 import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
 import { type PolicyDecision, evaluatePolicy } from "./policy.js";

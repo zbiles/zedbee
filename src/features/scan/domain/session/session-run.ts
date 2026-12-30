@@ -5,7 +5,7 @@ import type {
 import type { ScanPhase } from "../../../check-engine/index.js";
 import { defined } from "../../../../shared/defined.js";
 import { safeRequestedBase } from "../../../../core/git/comparison/base-ref.js";
-import type { resolveBaseComparison } from "../../../../core/git/comparison/base.js";
+import type { resolveBaseComparison } from "../../data/comparison/base.js";
 import type { SelectedIndexComparison } from "../../../../core/git/comparison/selected.js";
 import type { SnapshotPair } from "../../../../core/git/snapshot/pair.js";
 import type { ActiveScanPhase } from "../analysis-failure.js";

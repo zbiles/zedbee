@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { createLintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
 import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";

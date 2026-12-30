@@ -3,8 +3,8 @@ import { ConfigError } from "../../../core/configuration/config-error.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,
-} from "../../../core/git/comparison/base.js";
-import { WorkingTreeCaptureError } from "../../../core/git/comparison/working-tree.js";
+} from "../data/comparison/base.js";
+import { WorkingTreeCaptureError } from "../data/comparison/working-tree.js";
 import { GitCommandError } from "../../../core/git/errors.js";
 import { SnapshotError } from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/project/metadata-limit.js";
