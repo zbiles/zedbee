@@ -42,39 +42,33 @@ function report(percentage: number): NormalizedDuplicationReport {
 }
 describe("duplication occurrence comparison", () => {
   it("carries baseline debt across an equal threshold only when significant source is unchanged", () => {
-    const same = compareCloneOccurrences(
-      report(50),
-      report(51),
-      index("foo bar"),
-      index("foo  bar"),
+    const same = compareCloneOccurrences({
+      baseline: { report: report(50), sources: index("foo bar") },
+      target: { report: report(51), sources: index("foo  bar") },
       changes,
-      50,
-    );
+      threshold: 50,
+    });
     expect(same.baselineObservations).toHaveLength(2);
     expect(
       same.targetObservations.map((item) => item.comparisonIdentity),
     ).toEqual(same.baselineObservations.map((item) => item.comparisonIdentity));
-    const changed = compareCloneOccurrences(
-      report(50),
-      report(51),
-      index("foo bar"),
-      index("foo baz"),
+    const changed = compareCloneOccurrences({
+      baseline: { report: report(50), sources: index("foo bar") },
+      target: { report: report(51), sources: index("foo baz") },
       changes,
-      50,
-    );
+      threshold: 50,
+    });
     expect(changed.baselineObservations).toHaveLength(0);
     expect(changed.targetObservations).toHaveLength(2);
   });
   it("retains the target threshold gate at equality", () => {
     expect(
-      compareCloneOccurrences(
-        report(50),
-        report(50),
-        index("foo bar"),
-        index("foo bar"),
+      compareCloneOccurrences({
+        baseline: { report: report(50), sources: index("foo bar") },
+        target: { report: report(50), sources: index("foo bar") },
         changes,
-        50,
-      ).targetObservations,
+        threshold: 50,
+      }).targetObservations,
     ).toEqual([]);
   });
 });

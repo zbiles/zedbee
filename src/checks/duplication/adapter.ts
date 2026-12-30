@@ -1,306 +1,119 @@
-import { LIMITS } from "../../settings/limits.js";
-import { findWorkspace } from "../../project/workspaces.js";
-import { inspectManagedCheck } from "../contract/applicability.js";
-import { fileURLToPath } from "node:url";
-import { join } from "node:path";
-import { execa } from "execa";
-import { isAnalyzerWorker } from "../runner/context.js";
-import {
-  AnalyzerJobError,
-  analyzerDiagnostic,
-} from "../results/diagnostics.js";
-import { duplicationInputPaths } from "./input-paths.js";
-import type { NormalizedDuplicationReport } from "./types.js";
-import { loadDuplicationSources } from "./source-tokens.js";
-import { forEachConcurrently } from "./concurrency.js";
-import { compareCloneOccurrences } from "./clone-comparison.js";
-import {
-  canonicalizeSnapshotRoot,
-  digestContainedLineRange,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { ResolvedDuplicationPolicy } from "../../configuration/schema.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { compareCloneOccurrences } from "./clone-comparison.js";
 import {
-  createManagedOutputDirectory,
-  writeManagedJsonConfig,
-} from "../project/config-boundary.js";
+  collectCloneReport,
+  type SnapshotCloneReport,
+} from "./clone-report.js";
+import { isPercentage } from "./normalize-clone.js";
 import {
-  isPercentage,
-  missingCloneFragmentLocations,
-  parseJscpdReport,
-} from "./normalize-clone.js";
-import { jscpdOptions } from "../../configuration/checks/duplication.js";
-import type { ResolvedDuplicationPolicy } from "../../configuration/schema.js";
+  loadDuplicationSources,
+  type DuplicationSourceIndex,
+} from "./source-tokens.js";
 
-type MissingFragment = ReturnType<typeof missingCloneFragmentLocations>[number];
-
-export async function createFallbackTokenHashes(
-  registry: SnapshotRegistry,
-  missingFragments: readonly MissingFragment[],
-  digest: typeof digestContainedLineRange = digestContainedLineRange,
-): Promise<ReadonlyMap<number, string>> {
-  const uniqueRanges = new Map<
-    string,
-    {
-      readonly location: MissingFragment["location"];
-      readonly indexes: number[];
-    }
-  >();
-  for (const { index, location } of missingFragments) {
-    const key = JSON.stringify([
-      location.file,
-      location.startLine,
-      location.endLine,
-    ]);
-    const existing = uniqueRanges.get(key);
-    if (existing === undefined) {
-      uniqueRanges.set(key, { location, indexes: [index] });
-    } else {
-      existing.indexes.push(index);
-    }
-  }
-
-  const ranges = [...uniqueRanges.values()];
-  const hashes = new Map<number, string>();
-  await forEachConcurrently(
-    ranges,
-    LIMITS.concurrency.fallbackDigests,
-    async (range) => {
-      const hash = await digest(
-        registry,
-        range.location.file,
-        range.location.startLine,
-        range.location.endLine,
-      );
-      for (const index of range.indexes) hashes.set(index, hash);
-    },
-  );
-  return hashes;
-}
-
-const JSCPD_REPORT = "jscpd-report.json";
-
-function threshold(policyThreshold: number | undefined): number {
-  if (!isPercentage(policyThreshold)) {
-    throw new TypeError(
-      "Duplication analysis requires a percentage threshold.",
-    );
-  }
-  return policyThreshold;
-}
-
-async function collectSide(
-  snapshotRoot: string,
-  inspection: RepositoryInspection,
-  target: CheckTarget,
-  policyThreshold: number,
-  settings: ReturnType<typeof jscpdOptions>,
-  signal: AbortSignal,
-): Promise<{
-  report: NormalizedDuplicationReport;
-  files: readonly string[];
-  root: string;
-}> {
-  const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
-  if (canonicalRoot !== inspection.snapshotRoot) {
-    throw new Error("Duplication analysis failed.");
-  }
-  const workspace = findWorkspace(inspection, target.relativeRoot);
-  const sourceFiles =
-    workspace === undefined
-      ? []
-      : await duplicationInputPaths(inspection, workspace);
-  if (workspace === undefined || sourceFiles.length === 0)
-    return {
-      report: { percentage: 0, clones: [] },
-      files: [],
-      root: canonicalRoot,
-    };
-
-  const output = await createManagedOutputDirectory("jscpd", [JSCPD_REPORT]);
-  try {
-    const managed = await writeManagedJsonConfig("jscpd", {
-      ...jscpdOptions(settings),
-      format: ["javascript", "jsx", "typescript", "tsx"],
-      reporters: ["json"],
-      output: output.path,
-      threshold: policyThreshold,
-      silent: true,
-      gitignore: true,
-      // Explicit file arguments can otherwise yield ambiguous report basenames.
-      absolute: true,
-    });
-    try {
-      const cliPath = fileURLToPath(import.meta.resolve("jscpd/run-jscpd.js"));
-      const result = await execa(
-        process.execPath,
-        [
-          cliPath,
-          "--config",
-          managed.path,
-          ...sourceFiles.map((path) => join(canonicalRoot, path)),
-        ],
-        {
-          cwd: canonicalRoot,
-          shell: false,
-          reject: false,
-          stdin: "ignore",
-          forceKillAfterDelay: LIMITS.processes.terminationGraceMs,
-          killDescendants: !isAnalyzerWorker(),
-          cancelSignal: signal,
-        },
-      );
-      if (result.exitCode !== 0 && result.exitCode !== 1) {
-        throw new Error("Duplication analysis failed.", {
-          cause: new AnalyzerJobError(
-            analyzerDiagnostic(
-              "duplication",
-              "collect",
-              "abnormal-exit",
-              result.exitCode,
-              result.signal,
-            ),
-          ),
-        });
-      }
-      const rawReport = await output.readJson(JSCPD_REPORT);
-      const missingFragments = missingCloneFragmentLocations(
-        rawReport,
-        canonicalRoot,
-        workspace.relativeRoot,
-        sourceFiles,
-      );
-      const allowed = new Set(sourceFiles);
-      if (
-        missingFragments.some(({ location }) => !allowed.has(location.file))
-      ) {
-        throw new Error("Duplication analysis failed.");
-      }
-      let fallbackTokenHashes: ReadonlyMap<number, string> = new Map();
-      if (missingFragments.length > 0) {
-        const registry = await captureSnapshotRegistry(canonicalRoot, [
-          ...new Set(missingFragments.map(({ location }) => location.file)),
-        ]);
-        fallbackTokenHashes = await createFallbackTokenHashes(
-          registry,
-          missingFragments,
-        );
-      }
-      const report = parseJscpdReport(
-        rawReport,
-        canonicalRoot,
-        workspace.relativeRoot,
-        sourceFiles,
-        fallbackTokenHashes,
-      );
-      if (
-        report.clones.some((clone) =>
-          clone.fragments.some(({ file }) => !allowed.has(file)),
-        )
-      ) {
-        throw new Error("Duplication analysis failed.");
-      }
-      return { report, files: sourceFiles, root: canonicalRoot };
-    } finally {
-      await managed.cleanup();
-    }
-  } finally {
-    await output.cleanup();
-  }
-}
+type Sides<T> = readonly [baseline: T, target: T];
 
 function settledValue<T>(result: PromiseSettledResult<T>): T {
   if (result.status === "rejected") throw result.reason;
   return result.value;
 }
 
+async function collectReports(
+  context: CheckRunContext,
+  policy: ResolvedDuplicationPolicy,
+): Promise<Sides<SnapshotCloneReport>> {
+  const [baseline, target] = await Promise.allSettled([
+    collectCloneReport(context, "baseline", policy),
+    collectCloneReport(context, "target", policy),
+  ]);
+  return [settledValue(baseline), settledValue(target)];
+}
+
+function fragmentFiles({ report }: SnapshotCloneReport): readonly string[] {
+  return [
+    ...new Set(
+      report.clones.flatMap((clone) => clone.fragments.map(({ file }) => file)),
+    ),
+  ];
+}
+
+/** Tokenize both sides: only files with clones, unless every file must match. */
+async function loadSources(
+  sides: Sides<SnapshotCloneReport>,
+  fullInventory: boolean,
+  signal: AbortSignal,
+): Promise<Sides<DuplicationSourceIndex>> {
+  const [baseline, target] = sides;
+  const filesOf = (side: SnapshotCloneReport): readonly string[] =>
+    fullInventory ? side.files : fragmentFiles(side);
+  const baselineFiles = filesOf(baseline);
+  const targetFiles = filesOf(target);
+  const [baselineRegistry, targetRegistry] = await Promise.all([
+    captureSnapshotRegistry(baseline.root, baselineFiles),
+    captureSnapshotRegistry(target.root, targetFiles),
+  ]);
+  return Promise.all([
+    loadDuplicationSources(baselineRegistry, baselineFiles, signal),
+    loadDuplicationSources(targetRegistry, targetFiles, signal),
+  ]);
+}
+
+async function collectDuplication(
+  context: CheckRunContext,
+): Promise<CheckObservationSet> {
+  const policy = context.policy as ResolvedDuplicationPolicy;
+  const { threshold } = policy;
+  if (!isPercentage(threshold)) {
+    throw new TypeError(
+      "Duplication analysis requires a percentage threshold.",
+    );
+  }
+  const sides = await collectReports(context, policy);
+  const [baseline, target] = sides;
+  if (
+    target.report.percentage <= threshold ||
+    target.report.clones.length === 0
+  ) {
+    return {
+      checkId: "duplication",
+      target: context.target,
+      baselineObservations: [],
+      targetObservations: [],
+    };
+  }
+  const [baselineSources, targetSources] = await loadSources(
+    sides,
+    baseline.report.percentage <= threshold,
+    context.signal,
+  );
+  return {
+    checkId: "duplication",
+    target: context.target,
+    ...compareCloneOccurrences({
+      baseline: { report: baseline.report, sources: baselineSources },
+      target: { report: target.report, sources: targetSources },
+      changes: context.changeSet,
+      threshold,
+      mode: policy.settings.mode,
+    }),
+  };
+}
+
 export const duplicationAdapter: ObservationCheckAdapter = {
   id: "duplication",
   output: "observations",
-  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
+  inspect: (context: InspectionContext) =>
     inspectManagedCheck("duplication", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
-      const policy = context.policy as ResolvedDuplicationPolicy;
-      const policyThreshold = threshold(policy.threshold);
-      const [baselineResult, targetResult] = await Promise.allSettled([
-        collectSide(
-          context.snapshots.baselineDir,
-          context.baselineInspection,
-          context.target,
-          policyThreshold,
-          policy.settings,
-          context.signal,
-        ),
-        collectSide(
-          context.snapshots.targetDir,
-          context.targetInspection,
-          context.target,
-          policyThreshold,
-          policy.settings,
-          context.signal,
-        ),
-      ]);
-      const baseline = settledValue(baselineResult);
-      const target = settledValue(targetResult);
-      if (
-        target.report.percentage <= policyThreshold ||
-        target.report.clones.length === 0
-      ) {
-        return {
-          checkId: "duplication",
-          target: context.target,
-          baselineObservations: [],
-          targetObservations: [],
-        };
-      }
-      const fullInventory = baseline.report.percentage <= policyThreshold;
-      const fragmentFiles = (report: NormalizedDuplicationReport): string[] => [
-        ...new Set(
-          report.clones.flatMap((clone) =>
-            clone.fragments.map(({ file }) => file),
-          ),
-        ),
-      ];
-      const baselineFiles = fullInventory
-        ? baseline.files
-        : fragmentFiles(baseline.report);
-      const targetFiles = fullInventory
-        ? target.files
-        : fragmentFiles(target.report);
-      const [baselineRegistry, targetRegistry] = await Promise.all([
-        captureSnapshotRegistry(baseline.root, baselineFiles),
-        captureSnapshotRegistry(target.root, targetFiles),
-      ]);
-      const [baselineSources, targetSources] = await Promise.all([
-        loadDuplicationSources(baselineRegistry, baselineFiles, context.signal),
-        loadDuplicationSources(targetRegistry, targetFiles, context.signal),
-      ]);
-      const { baselineObservations, targetObservations } =
-        compareCloneOccurrences(
-          baseline.report,
-          target.report,
-          baselineSources,
-          targetSources,
-          context.changeSet,
-          policyThreshold,
-          policy.settings.mode,
-        );
-      return {
-        checkId: "duplication",
-        target: context.target,
-        baselineObservations,
-        targetObservations,
-      };
+      return await collectDuplication(context);
     } catch (error) {
       throw new Error("Duplication analysis failed.", { cause: error });
     }
