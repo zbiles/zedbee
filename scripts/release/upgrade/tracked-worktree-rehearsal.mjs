@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { reportingHook } from "./hook-report.mjs";
+import { parseHookReport, reportingHook } from "./hook-report.mjs";
 
 /** Switch to tracked hooks and return the hook files init proposed. */
 function initializeTrackedHook({ hook, cliJson }) {
@@ -45,12 +45,13 @@ function commitTrackedHook({ git }, { executable, data }) {
   return git(["rev-parse", "HEAD"]);
 }
 
-/** Neither a commit nor a merge may pass before Swarm is installed. */
-function assertUninstalledWorktreeBlocks(linkedGit, linked, base) {
+/** Without packages, neither a commit nor a merge may pass unchecked. */
+function assertUninstalledWorktreeBlocks({ linkedGit, linked, base, env }) {
   const assertSetupBlocked = (args) => {
     const output = linkedGit(args, {
       expectedStatuses: [1],
       combinedOutput: true,
+      env: { ...env, ZEDBEE_WORKTREE_INSTALL: "off" },
     });
     assert.match(output, /Zedbee could not start/u);
     assert.match(output, /web\/node_modules\/zedbee/u);
@@ -83,20 +84,32 @@ function assertUninstalledWorktreeBlocks(linkedGit, linked, base) {
   ]);
 }
 
+/** The first commit installs the worktree's own packages, then is checked. */
+function assertFirstCommitInstalls({ linkedGit, linked, base }) {
+  linkedGit(["merge", "--abort"]);
+  writeFileSync(join(linked, "first.md"), "First worktree change.\n");
+  linkedGit(["add", "first.md"]);
+  const output = linkedGit(
+    ["commit", "--no-gpg-sign", "-m", "First worktree commit"],
+    { combinedOutput: true },
+  );
+  assert.match(output, /Packages installed/u);
+  assert.equal(parseHookReport(output).outcome, "pass");
+  assert.equal(linkedGit(["rev-parse", "HEAD^"]), base);
+}
+
 /** Tracked hooks must work in a new worktree without any setup there. */
 export function rehearseTrackedWorktree(consumer) {
-  const { git, iteration } = consumer;
+  const { git, iteration, env } = consumer;
   const base = commitTrackedHook(consumer, initializeTrackedHook(consumer));
   const linked = join(iteration, "fresh-linked-worktree");
   git(["worktree", "add", "--detach", linked, base]);
   try {
-    assertUninstalledWorktreeBlocks(
-      (args, overrides) => git(args, { cwd: linked, ...overrides }),
-      linked,
-      base,
-    );
+    const linkedGit = (args, overrides) =>
+      git(args, { cwd: linked, ...overrides });
+    assertUninstalledWorktreeBlocks({ linkedGit, linked, base, env });
+    assertFirstCommitInstalls({ linkedGit, linked, base });
   } finally {
-    // The blocked merge intentionally leaves an in-progress merge in this fixture.
     git(["worktree", "remove", "--force", linked]);
   }
 }

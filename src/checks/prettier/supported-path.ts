@@ -22,7 +22,7 @@ const PARSERS = {
 
 type SupportedExtension = keyof typeof PARSERS;
 
-export type PrettierParser = (typeof PARSERS)[SupportedExtension];
+type PrettierParser = (typeof PARSERS)[SupportedExtension];
 
 export function prettierParserFor(file: string): PrettierParser | undefined {
   if (isGeneratedLockfile(file)) {

@@ -9,7 +9,7 @@ function pathMatcher(pattern: string): (path: string) => boolean {
 }
 
 /** The filters TypeScript passes to a host's `readDirectory`. */
-export interface CapturedDirectoryQuery {
+interface CapturedDirectoryQuery {
   readonly extensions: readonly string[];
   readonly excludes: readonly string[] | undefined;
   readonly includes: readonly string[] | undefined;

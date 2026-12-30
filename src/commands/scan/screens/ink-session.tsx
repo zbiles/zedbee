@@ -15,7 +15,7 @@ import { ScanApp, type ScanAppProps } from "./app.js";
 import { createScanProgress, updateScanProgress } from "./live/progress.js";
 import { ScanResultDashboard } from "./result/dashboard.js";
 
-export interface InkSessionDependencies {
+interface InkSessionDependencies {
   readonly interactive?: boolean;
   readonly wait?: (milliseconds: number) => Promise<void>;
 }

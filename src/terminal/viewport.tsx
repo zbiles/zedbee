@@ -11,7 +11,7 @@ export interface TerminalViewportMetrics {
   readonly visibleHeight: number;
 }
 
-export interface TerminalViewportProps {
+interface TerminalViewportProps {
   readonly width: number;
   readonly height: number;
   readonly offset: number;

@@ -12,7 +12,7 @@ const packageNameCache = new WeakMap<
   Promise<ReadonlySet<string> | undefined>
 >();
 
-export function capturedPackageNames(
+function capturedPackageNames(
   inspection: RepositoryInspection,
   registry: SnapshotRegistry,
   signal?: AbortSignal,
@@ -56,7 +56,7 @@ export function capturedPackageNames(
 
 /** An installed package is external only if its resolved directory is not a
  * checkout source directory. Missing or ambiguous installation state widens. */
-export async function externalPackage(
+async function externalPackage(
   root: string,
   file: string,
   specifier: string,
@@ -92,7 +92,7 @@ export async function externalPackage(
 }
 
 /** Calls whose target cannot be read from the source text. */
-export function hasDynamicImports(source: string): boolean {
+function hasDynamicImports(source: string): boolean {
   return (
     /\b(?:require|import)\s*\(\s*(?!['"])/u.test(source) ||
     /\b(?:require\s*\.\s*resolve|import\s*\.\s*meta\s*\.\s*resolve)\s*\(/u.test(

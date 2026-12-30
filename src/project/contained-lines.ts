@@ -8,7 +8,7 @@ import {
 } from "./open-contained-file.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 
-export interface ContainedLineReadOptions extends ContainedFileReadHooks {
+interface ContainedLineReadOptions extends ContainedFileReadHooks {
   readonly maxCodePoints: number;
 }
 

@@ -14,7 +14,7 @@ import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import { unsafeSecretFile } from "./content-error.js";
 import { readTextSource, type SecretTextSource } from "./read-text-source.js";
 
-export interface SecretSourcePair {
+interface SecretSourcePair {
   readonly baseline?: SecretTextSource;
   readonly target?: SecretTextSource;
 }

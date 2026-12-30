@@ -70,7 +70,7 @@ export interface ObservationCache {
   set(key: string, value: CheckObservationSet): Promise<void>;
 }
 
-export interface ObservationCacheStoreOptions {
+interface ObservationCacheStoreOptions {
   readonly root: string;
   readonly maxEntries?: number;
   readonly maxBytes?: number;

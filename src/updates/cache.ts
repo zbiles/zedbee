@@ -15,7 +15,7 @@ import { randomUUID } from "node:crypto";
 import { dirname } from "node:path";
 import { releaseMetadata, type ReleaseMetadata } from "./metadata.js";
 
-export interface UpdateCache {
+interface UpdateCache {
   readonly checkedAt: number;
   readonly metadata: ReleaseMetadata | null;
 }

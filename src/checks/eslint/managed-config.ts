@@ -61,7 +61,7 @@ export interface ManagedConfigOptions {
   readonly trackAnalyzerState?: boolean;
 }
 
-export interface FileRuleGroup {
+interface FileRuleGroup {
   readonly fingerprint: string;
   readonly accessibilitySettings?: Readonly<AccessibilitySettings>;
   readonly files: readonly string[];

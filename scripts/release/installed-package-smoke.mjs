@@ -149,9 +149,8 @@ function assertInitialization({ fixture, cliJson }) {
     "utf8",
   );
   if (
-    !hook.includes(
-      `node './${INSTALLED_PACKAGE}/dist/cli.js' scan --hook-invocation`,
-    ) ||
+    !hook.includes(`start='${INSTALLED_PACKAGE}/dist/checkout/start.mjs'`) ||
+    !hook.includes("scan --hook-invocation") ||
     !hook.includes("git rev-parse --show-toplevel")
   ) {
     throw new Error(

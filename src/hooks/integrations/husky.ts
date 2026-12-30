@@ -31,7 +31,7 @@ import { sharedHuskyIntegration, sharedHuskyOwner } from "./shared-husky.js";
  * How setup treats an existing Husky runtime: `refresh` keeps it tracked when
  * it already is, `tracked` commits it, `repository` never touches it.
  */
-export type HuskyRuntimeMode = "refresh" | "tracked" | "repository";
+type HuskyRuntimeMode = "refresh" | "tracked" | "repository";
 
 /** Explicit tracked setup may only replace no hooks path or the tracked one. */
 async function assertTrackedHuskyTarget(

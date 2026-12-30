@@ -103,7 +103,7 @@ export interface CheckRunContext extends InspectionContext {
   readonly signal: AbortSignal;
 }
 
-export type CheckFixProvider = (
+type CheckFixProvider = (
   context: CheckRunContext,
   findings: readonly Finding[],
 ) => Promise<readonly CheckFixCandidate[]>;

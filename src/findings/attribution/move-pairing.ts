@@ -21,7 +21,7 @@ export interface Pairing {
   readonly usedAfter: Set<SourceMoveEntity>;
 }
 
-export interface SideGroup {
+interface SideGroup {
   baseline: SourceMoveEntity[];
   target: SourceMoveEntity[];
 }

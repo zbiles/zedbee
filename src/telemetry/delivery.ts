@@ -12,7 +12,7 @@ import type { TelemetryStore } from "./state.js";
 import type { TelemetrySend } from "./transport.js";
 
 /** An event, with the optional detail a finished scan adds to it. */
-export interface OutgoingEvent {
+interface OutgoingEvent {
   readonly event: TelemetryV1Event;
   readonly scanDetails?: ScanDetails | undefined;
   readonly performance?: ScanPerformanceTelemetry | undefined;

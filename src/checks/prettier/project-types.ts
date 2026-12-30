@@ -35,8 +35,7 @@ export const PROJECT_PRETTIER_ERROR_CODES = [
   "PROJECT_PRETTIER_PLAN_STALE",
 ] as const;
 
-export type ProjectPrettierErrorCode =
-  (typeof PROJECT_PRETTIER_ERROR_CODES)[number];
+type ProjectPrettierErrorCode = (typeof PROJECT_PRETTIER_ERROR_CODES)[number];
 
 export interface ProjectPrettierFailure {
   readonly code: ProjectPrettierErrorCode;
@@ -45,7 +44,7 @@ export interface ProjectPrettierFailure {
   readonly file?: string;
 }
 
-export type ProjectFormatIgnored = {
+type ProjectFormatIgnored = {
   readonly kind: "ignored";
   readonly reason: "prettierignore" | "gitignore" | "unsupported";
 };

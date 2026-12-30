@@ -8,7 +8,7 @@ import type { Observation } from "../../findings/types.js";
 
 const INVALID_RESULT = "Secretlint returned an invalid result";
 
-export interface NormalizeSecretlintInput {
+interface NormalizeSecretlintInput {
   readonly messages: readonly SecretLintCoreResultMessage[];
   readonly source: string;
   readonly reportPath: string;

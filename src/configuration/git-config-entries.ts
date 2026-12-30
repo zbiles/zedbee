@@ -16,7 +16,7 @@ export interface IndexEntry {
   readonly path: string;
 }
 
-export interface TreeEntry {
+interface TreeEntry {
   readonly mode: string;
   readonly type: string;
   readonly objectId: string;
@@ -31,10 +31,7 @@ function splitRecord(record: string): { header: string; path: string } {
     : { header: record.slice(0, separator), path: record.slice(separator + 1) };
 }
 
-export function parseIndexEntries(
-  output: string,
-  configPath: string,
-): IndexEntry[] {
+function parseIndexEntries(output: string, configPath: string): IndexEntry[] {
   return output
     .split("\0")
     .filter((record) => record !== "")
@@ -53,7 +50,7 @@ export function parseIndexEntries(
     });
 }
 
-export function literalPathspec(path: string): string {
+function literalPathspec(path: string): string {
   return `:(literal)${path}`;
 }
 

@@ -43,7 +43,7 @@ export function exactFilePreview(
 }
 
 /** A path shown to the user and, for linked Git metadata, where it really is. */
-export interface FileChangeTarget {
+interface FileChangeTarget {
   readonly relativePath: string;
   readonly absolutePath?: string | undefined;
 }

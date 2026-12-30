@@ -22,7 +22,7 @@ const PROBE_QUERY: OsvPackageQuery = Object.freeze({
   ecosystem: "npm",
 });
 
-export interface OsvClientOptions extends Partial<OsvTransportOptions> {
+interface OsvClientOptions extends Partial<OsvTransportOptions> {
   readonly batchSize?: number;
   readonly detailConcurrency?: number;
   readonly maxPages?: number;

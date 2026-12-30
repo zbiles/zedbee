@@ -26,7 +26,7 @@ function assignedName(node: SyntaxNode, source: string): string | undefined {
   return target ? source.slice(target.from, target.to) : undefined;
 }
 
-export interface FunctionIdentity {
+interface FunctionIdentity {
   readonly name: string;
   readonly identity: string;
   /** Where the definition is reported: its name, or the lambda itself. */

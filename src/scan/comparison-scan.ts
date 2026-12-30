@@ -29,7 +29,7 @@ import type {
 } from "./session/types.js";
 import { enrichSourceExcerpts, omitSourceExcerpts } from "./source-excerpts.js";
 
-export interface ComparisonScanInput {
+interface ComparisonScanInput {
   readonly options: RunScanOptions;
   readonly dependencies: RunScanDependencies;
   readonly startedAt: string;

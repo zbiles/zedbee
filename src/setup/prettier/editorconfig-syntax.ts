@@ -1,7 +1,7 @@
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 
 export type EditorProperties = Record<string, string>;
-export interface EditorSection {
+interface EditorSection {
   readonly pattern: string;
   readonly properties: EditorProperties;
 }

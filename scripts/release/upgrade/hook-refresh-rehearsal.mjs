@@ -20,8 +20,11 @@ function diagnostic({ cliJson }, id) {
   );
 }
 
-function countManagedBlocks(body) {
-  return (body.match(/Zedbee could not start/gu) ?? []).length;
+/** One scan, started the current way, with nothing left of the old command. */
+function assertRefreshedHook(body) {
+  assert.equal(body.split("scan --hook-invocation").length - 1, 1);
+  assert.match(body, /dist\/checkout\/start\.mjs/u);
+  assert.doesNotMatch(body, /dist\/cli\.js/u);
 }
 
 function assertProjectFormatting(consumer) {
@@ -36,10 +39,10 @@ function refreshHooks({ fixture, hook, stockHook, cliJson }) {
   writeFileSync(hook, stockHook);
   assert.equal(cliJson([...REFRESH_COMMAND, "--yes"]).applied, true);
   const refreshedBody = readFileSync(hook, "utf8");
-  assert.equal(countManagedBlocks(refreshedBody), 1);
+  assertRefreshedHook(refreshedBody);
   assert.match(refreshedBody, /existing project command/u);
   const mergeHook = join(fixture, ".husky", "pre-merge-commit");
-  assert.equal(countManagedBlocks(readFileSync(mergeHook, "utf8")), 1);
+  assertRefreshedHook(readFileSync(mergeHook, "utf8"));
   const preview = cliJson(REFRESH_COMMAND);
   assert.ok(
     preview.proposal.files.every(
@@ -142,7 +145,8 @@ export function rehearseHookRefresh(consumer) {
   assertRefreshedState(consumer);
   writeFileSync(hook, reportingHook(refreshedBody));
   git(["add", "--all"]);
-  git(["commit", "--no-gpg-sign", "-m", "Refresh existing hooks"]);
+  // The upgrade already committed these hooks, so a second refresh adds nothing.
+  assert.equal(git(["diff", "--cached", "--name-only"]), "");
   commitFromLinkedWorktree(consumer);
   commitBesideLintDebt(consumer);
 }

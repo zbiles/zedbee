@@ -69,7 +69,7 @@ export function programObservations(
     );
 }
 
-export interface TypesSideRequest {
+interface TypesSideRequest {
   readonly context: CheckRunContext;
   readonly coverage: SnapshotProjectCoverage;
   readonly target: CheckTarget;

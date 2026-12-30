@@ -1,7 +1,7 @@
 import { defined } from "../../shared/defined.js";
 import { validateTemporaryReportPath } from "../report-path.js";
 
-export type ReportMaintenanceWarningCode =
+type ReportMaintenanceWarningCode =
   "TEMP_REPORT_WRITE_FAILED" | "TEMP_REPORT_CLEANUP_FAILED";
 
 export interface ReportMaintenanceWarning {

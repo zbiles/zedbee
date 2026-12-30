@@ -1,3 +1,4 @@
+import { fixPlanFile } from "../helpers/fix-plan.js";
 import { createHash } from "node:crypto";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 
@@ -19,8 +20,9 @@ export function prepared(
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 0,
+      checks: [],
       summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-      files: [{ path: file, fixes: 1, hasUnstagedChanges: true }],
+      files: [fixPlanFile({ path: file, fixes: 1, hasUnstagedChanges: true })],
       items: [],
     },
     workingFiles: new Map([

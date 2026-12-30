@@ -32,7 +32,7 @@ export interface ProjectPrettierDiscovery {
   readonly status: "available" | "missing" | "unsupported";
 }
 
-export const DATA_CONFIG_FILE_NAMES = [
+const DATA_CONFIG_FILE_NAMES = [
   ".prettierrc",
   ".prettierrc.json",
   ".prettierrc.json5",

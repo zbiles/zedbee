@@ -10,7 +10,7 @@ interface InstallationGap {
   readonly kind: "missing" | "unverified";
 }
 
-export interface WorkspaceInstallationReadiness {
+interface WorkspaceInstallationReadiness {
   readonly status: "pass" | "warning";
   readonly summary: string;
 }

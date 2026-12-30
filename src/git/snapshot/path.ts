@@ -14,7 +14,7 @@ export type ValidatedSnapshotPath = string & {
   readonly [validatedSnapshotPath]: true;
 };
 
-export type SnapshotErrorCode =
+type SnapshotErrorCode =
   | "INVALID_INDEX_PATH"
   | "INVALID_TEMP_PATH"
   | "UNRESOLVED_INDEX"

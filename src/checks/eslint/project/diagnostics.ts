@@ -5,7 +5,7 @@ import type { Observation } from "../../../findings/types.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
 import type { ProjectEslintDiagnostic } from "./types.js";
 
-export type ProjectDiagnostic = ProjectEslintDiagnostic;
+type ProjectDiagnostic = ProjectEslintDiagnostic;
 
 export function convertProjectEslintDiagnostic(
   input: ProjectDiagnostic,

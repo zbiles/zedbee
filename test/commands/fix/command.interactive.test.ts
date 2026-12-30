@@ -1,3 +1,4 @@
+import { fixPlanFile, fixPlanItem } from "../../helpers/fix-plan.js";
 import { describe, expect, it, vi } from "vitest";
 import { executeFixCommand } from "../../../src/commands/fix/command.js";
 import {
@@ -150,41 +151,25 @@ describe("executeFixCommand", () => {
     const prepared = plan({
       summary: { fixes: 2, files: 2, blocking: 1, warnings: 1, skipped: 1 },
       files: [
-        {
+        fixPlanFile({
           path: "src/overlap.ts",
           fixes: 1,
           applicableFixes: 0,
           skippedFixes: 1,
           hasUnstagedChanges: true,
-        },
-        {
-          path: "src/safe.ts",
-          fixes: 1,
-          applicableFixes: 1,
-          skippedFixes: 0,
-          hasUnstagedChanges: false,
-        },
+          status: "skipped",
+        }),
+        fixPlanFile({ path: "src/safe.ts", fixes: 1 }),
       ],
       items: [
-        {
-          checkId: "lint",
+        fixPlanItem({
           file: "src/overlap.ts",
           findingIds: ["overlap"],
-          scope: "finding",
           blocking: 1,
-          warnings: 0,
           status: "skipped",
           reason: "Working changes overlap a managed exact fix.",
-        },
-        {
-          checkId: "lint",
-          file: "src/safe.ts",
-          findingIds: ["safe"],
-          scope: "finding",
-          blocking: 0,
-          warnings: 1,
-          status: "applicable",
-        },
+        }),
+        fixPlanItem({ file: "src/safe.ts", findingIds: ["safe"], warnings: 1 }),
       ],
     });
     const deps = dependencies(prepared);

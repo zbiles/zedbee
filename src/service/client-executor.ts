@@ -17,7 +17,7 @@ import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
-export interface ServiceSessionConnection {
+interface ServiceSessionConnection {
   request(
     op: string,
     fields?: Record<string, unknown>,

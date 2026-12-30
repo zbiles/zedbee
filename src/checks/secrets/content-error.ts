@@ -1,6 +1,6 @@
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 
-export type SecretContentErrorCode =
+type SecretContentErrorCode =
   "SECRET_FILE_INVALID_UTF8" | "SECRET_FILE_TOO_LARGE" | "SECRET_FILE_UNSAFE";
 
 export class SecretContentError extends Error {

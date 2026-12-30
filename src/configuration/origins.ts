@@ -35,7 +35,7 @@ export function freezeOrigins(
   ) as ResolvedConfigurationOrigins;
 }
 
-export function recordOrigin(
+function recordOrigin(
   origins: MutableCheckPathOrigins,
   checkId: CheckId,
   key: string,
@@ -54,7 +54,7 @@ export function originForRepository(
   );
 }
 
-export function policyOriginKeys(
+function policyOriginKeys(
   checkId: CheckId,
   policy: ResolvedCheckPolicy | ResolvedCheckPolicyPatch,
 ): readonly string[] {
