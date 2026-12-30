@@ -79,13 +79,13 @@ export async function loadSessionConfig(
     requestedBase: baseComparison.requestedBase,
   });
   run.enterPhase("configuration");
-  const config = await dependencies.loadCommitConfig(
-    options.repositoryRoot,
-    bootstrapGit,
-    baseComparison.targetCommit,
-    options.configPath,
-    options.signal,
-  );
+  const config = await dependencies.loadCommitConfig({
+    repositoryRoot: options.repositoryRoot,
+    git: bootstrapGit,
+    targetCommit: baseComparison.targetCommit,
+    explicitConfigPath: options.configPath,
+    signal: options.signal,
+  });
   return { config: withDiagnosticPolicy(config, options), baseComparison };
 }
 

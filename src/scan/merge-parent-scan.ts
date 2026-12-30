@@ -59,7 +59,13 @@ function parentDependencies(
       cleanup: async () => {},
     }),
     loadIndexConfig: (root, client, configPath, signal) =>
-      dependencies.loadCommitConfig(root, client, tree, configPath, signal),
+      dependencies.loadCommitConfig({
+        repositoryRoot: root,
+        git: client,
+        targetCommit: tree,
+        explicitConfigPath: configPath,
+        signal,
+      }),
     discoverIndexChangeSet: async () => changeSet,
     readIndexChangeSet: async () => changeSet,
     addIndexLineRanges: async () => changeSet,

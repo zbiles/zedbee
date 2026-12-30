@@ -1,23 +1,17 @@
 import { isMissingPathError } from "../shared/path-errors.js";
 import { upgradeConfigSource } from "./upgrade-config.js";
 import { LIMITS } from "../settings/limits.js";
-import { CONFIG_FILENAME } from "./selection-path.js";
+import {
+  CONFIG_FILENAME,
+  UNSUPPORTED_CONFIG_FILENAMES,
+} from "./selection-path.js";
 import { constants } from "node:fs";
 import { access, open } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { resolveConfig } from "./profiles.js";
 import type { ResolvedConfig } from "./resolved-config.js";
-import { ConfigError } from "./config-error.js";
+import { ConfigError, unsupportedConfigFile } from "./config-error.js";
 import { parseConfigSource } from "./parse-config.js";
-import { unsupportedGitConfig } from "./git-config.js";
-
-export const UNSUPPORTED_CONFIG_FILENAMES = [
-  ".zedbeerc.js",
-  ".zedbeerc.cjs",
-  ".zedbeerc.mjs",
-  ".zedbeerc.ts",
-  ".zedbeerc.json",
-] as const;
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -91,7 +85,7 @@ export async function loadConfig(
     );
     const unsupportedIndex = present.indexOf(true);
     if (unsupportedIndex !== -1) {
-      throw unsupportedGitConfig(
+      throw unsupportedConfigFile(
         repositoryRoot,
         UNSUPPORTED_CONFIG_FILENAMES[unsupportedIndex]!,
       );
