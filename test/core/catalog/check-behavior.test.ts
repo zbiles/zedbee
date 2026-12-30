@@ -13,18 +13,19 @@ const SOURCE_ROOT = fileURLToPath(new URL("../../../src", import.meta.url));
  */
 const OWNERS = [
   // Each check's own analyzer.
-  "checks/eslint/",
-  "checks/prettier/",
-  "checks/python/",
-  "checks/react/",
+  "features/lint/",
+  "features/managed-eslint/",
+  "features/formatting/",
+  "features/python/",
+  "features/react/",
   // Builds one adapter per check, where the id selects its type.
-  "checks/contract/descriptors.ts",
-  "checks/runner/registry.ts",
+  "features/check-engine/domain/descriptors.ts",
+  "features/check-workers/data/registry.ts",
   // Words that describe each check.
-  "commands/checks/",
+  "features/check-catalog/",
   // Settings that exist only for some checks.
   "core/configuration/",
-  "setup/eslint-setup.ts",
+  "features/init/domain/eslint-setup.ts",
   // Selects the events the telemetry schema allows.
   "features/telemetry/domain/finding-rules.ts",
 ];

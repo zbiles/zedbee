@@ -1,7 +1,7 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { Worker } from "node:worker_threads";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { HEX } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 
 /** The metadata worker entry: the .mjs shim under tsx, the built .js otherwise. */
 export function identityWorkerEntry(): URL {
@@ -61,7 +61,7 @@ class FileHashWorker {
       Array.isArray(value.hashes) &&
       value.hashes.length === this.files.length &&
       value.hashes.every(
-        (hash: unknown) => typeof hash === "string" && HEX.test(hash),
+        (hash: unknown) => typeof hash === "string" && SHA256_HEX.test(hash),
       )
     ) {
       this.phase = "hashed";

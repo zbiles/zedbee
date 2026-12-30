@@ -1,9 +1,10 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { HEX, throwFirstRejection } from "./protocol.js";
+import { throwFirstRejection } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
-import { stopProcessGroup } from "../../../checks/runner/process-group.js";
+import { stopProcessGroup } from "../../../core/checks/processes/process-group.js";
 
 /** Independent OS witnesses, never socket closure, authorize source cleanup. */
 export class ClientOwnership {
@@ -64,9 +65,9 @@ export class ClientOwnership {
   private async acceptEvent(value: Record<string, unknown>): Promise<void> {
     if (
       typeof value.eventId !== "string" ||
-      !HEX.test(value.eventId) ||
+      !SHA256_HEX.test(value.eventId) ||
       typeof value.sessionId !== "string" ||
-      !HEX.test(value.sessionId)
+      !SHA256_HEX.test(value.sessionId)
     )
       throw new ServiceUnavailableError();
     const id = value.sessionId;
@@ -108,7 +109,7 @@ export class ClientOwnership {
       this.trees.size >= 4 ||
       !hasOnlyFields(witness, ["id", "kind", "pgid", "jobName"]) ||
       typeof witness.id !== "string" ||
-      !HEX.test(witness.id) ||
+      !SHA256_HEX.test(witness.id) ||
       this.trees.has(witness.id)
     )
       throw new ServiceUnavailableError();

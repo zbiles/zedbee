@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
-import { convertTypescriptDiagnostic } from "../../../../../src/checks/typescript/convert-diagnostic.js";
+import { convertTypescriptDiagnostic } from "../../../../../src/features/types/domain/convert-diagnostic.js";
 import type { SourceExcerpt } from "../../../../../src/core/findings/types.js";
 import { renderSarif } from "../../../../../src/features/reports/domain/formats/sarif.js";
 import {

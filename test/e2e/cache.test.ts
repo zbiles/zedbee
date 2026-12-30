@@ -13,9 +13,9 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import {
   type ObservationCache,
   ObservationCacheStore,
-} from "../../src/checks/cache/store.js";
-import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
-import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+} from "../../src/core/checks/cache/store.js";
+import type { CheckAdapter } from "../../src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
 import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import {
@@ -40,7 +40,7 @@ import {
   createGitRepository,
 } from "../helpers/git-repository.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/features/scan/domain/session/dependencies.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/features/check-engine/domain/descriptors.js";
 
 function stableReport(report: Awaited<ReturnType<typeof runScan>>) {
   return {

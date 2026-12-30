@@ -4,7 +4,7 @@ import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
 import {
   INSTALLATION_MESSAGE,
   INSTALLATION_REMEDIATION,
-} from "../../../../src/checks/project/installation-diagnostic.js";
+} from "../../../../src/core/checks/project/installation-diagnostic.js";
 import type { CheckResult } from "../../../../src/core/findings/types.js";
 import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/scan/domain/session/dependencies.js";

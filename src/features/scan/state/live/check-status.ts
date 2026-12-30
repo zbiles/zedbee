@@ -1,4 +1,4 @@
-import type { ScanEvent } from "../../../../checks/dispatch/events.js";
+import type { ScanEvent } from "../../../check-engine/index.js";
 import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { ThemeTone } from "../../../../shared/ui/theme.js";
 

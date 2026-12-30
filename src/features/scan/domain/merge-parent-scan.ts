@@ -1,4 +1,4 @@
-import { checkProgressStatus } from "../../../checks/dispatch/events.js";
+import { checkProgressStatus } from "../../check-engine/index.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import {
   type ChangeSet,

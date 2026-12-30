@@ -8,7 +8,8 @@ const SOURCE_ROOT = fileURLToPath(new URL("../../../src", import.meta.url));
 /** The only files that may mention the variable object, and why. */
 const ALLOWED = {
   "shared/settings/environment.ts": "the one place variables are read",
-  "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
+  "features/init/data/install-dependency.mjs":
+    "also ships alone inside the agent plugin",
   "checkout/worktree-packages.mjs": "runs before any package is installed",
   "features/hooks/domain/install.ts":
     "text of a script written into the user's project",

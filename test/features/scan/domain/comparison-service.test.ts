@@ -9,7 +9,7 @@ import {
   acquireServiceExecutor,
   stopService,
 } from "../../../../src/features/service/domain/client.js";
-import { ObservationCacheStore } from "../../../../src/checks/cache/store.js";
+import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 
 it("compares identical worktrees using their own installation through one service", async () => {

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { configFileSchema } from "../../../src/core/configuration/schema.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
-import { groupFilesByRules } from "../../../src/checks/eslint/managed-config.js";
+import { groupFilesByRules } from "../../../src/features/managed-eslint/domain/managed-config.js";
 import {
   managedSettingDefinition,
   snapshotManagedPolicy,

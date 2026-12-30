@@ -1,4 +1,4 @@
-import type { PreparedCheckDispatch } from "../../../../checks/dispatch/dispatcher.js";
+import type { PreparedCheckDispatch } from "../../../check-engine/index.js";
 import type { RepositoryInspection } from "../../../../core/project/types.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { scanTimingScope, stagedLineCounts } from "../timing-scope.js";

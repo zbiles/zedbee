@@ -1,8 +1,10 @@
-import type { AnalyzerExecutionSession } from "../../../checks/runner/executor-types.js";
+import {
+  type AnalyzerExecutionSession,
+  AnalyzerCapacityError,
+  type AnalyzerRequest,
+} from "../../check-workers/index.js";
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
-import { AnalyzerCapacityError } from "../../../checks/runner/envelope.js";
-import type { AnalyzerRequest } from "../../../checks/runner/protocol.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import {
   exchange,

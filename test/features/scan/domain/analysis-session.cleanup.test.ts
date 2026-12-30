@@ -1,12 +1,12 @@
 import { access } from "node:fs/promises";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { CheckAdapter } from "../../../../src/checks/contract/adapter.js";
+import type { CheckAdapter } from "../../../../src/core/checks/contract/adapter.js";
 import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { withAnalysisSession } from "../../../../src/features/scan/domain/analysis-session.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults } from "../../../../src/features/scan/domain/session/dependencies.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
-import type { AnalyzerExecutor } from "../../../../src/checks/runner/executor-types.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
 import {
   repositoryFixture,
   consumers,

@@ -1,6 +1,8 @@
-import type { CheckAdapter } from "../../../../checks/contract/adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../../checks/contract/descriptors.js";
-import type { dispatchChecks } from "../../../../checks/dispatch/dispatcher.js";
+import type { CheckAdapter } from "../../../../core/checks/contract/adapter.js";
+import {
+  DEFAULT_CHECK_ADAPTERS,
+  type dispatchChecks,
+} from "../../../check-engine/index.js";
 import { loadConfigFromCommit } from "../../../../core/configuration/git-config.js";
 import { loadConfigFromIndex } from "../../../../core/configuration/git-config.js";
 import { GitClient } from "../../../../core/git/client.js";

@@ -1,6 +1,5 @@
 import { Box } from "ink";
-import { gatesCommit } from "../../../core/catalog/scan-mode.js";
-import type { ScanEvent } from "../../../checks/dispatch/events.js";
+import type { ScanEvent } from "../../check-engine/index.js";
 import {
   type TerminalPresentation,
   repairFindingForMode,
@@ -16,6 +15,7 @@ import { IncompleteList } from "./incomplete-list.js";
 import { LiveDashboard } from "./live/dashboard.js";
 import type { ScanProgress } from "../state/live/progress.js";
 import { NextSteps } from "./next-steps.js";
+import { instructionFor } from "../state/instruction.js";
 
 export interface ScanAppProps {
   events?: readonly ScanEvent[];
@@ -27,21 +27,6 @@ export interface ScanAppProps {
   animations: boolean;
   report?: ScanReport;
   presentation?: TerminalPresentation;
-}
-
-function instructionFor({ outcome, mode }: ScanReport): string {
-  if (outcome === "pass") {
-    return gatesCommit(mode) ? "✓ Commit allowed." : "✓ Scan passed.";
-  }
-  if (outcome !== "blocked") {
-    return "✕ Restore the incomplete check, then scan again.";
-  }
-  if (mode === "base") {
-    return "✕ Resolve the findings above, then scan the updated committed changes.";
-  }
-  return gatesCommit(mode)
-    ? "✕ Resolve the findings above, then stage the result."
-    : "✕ Resolve the findings above, then scan the working tree again.";
 }
 
 function Instruction({

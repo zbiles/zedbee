@@ -8,8 +8,8 @@
   },
   "exports": {
     "./hooks": {
-      "types": "./dist/setup/tracked-hooks.d.ts",
-      "import": "./dist/setup/tracked-hooks.js"
+      "types": "./dist/features/init/domain/tracked-hooks.d.ts",
+      "import": "./dist/features/init/domain/tracked-hooks.js"
     },
     ".": {
       "types": "./dist/index.d.ts",

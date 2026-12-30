@@ -1,8 +1,8 @@
+import { withAnalyzerExecutionSession } from "../../../check-workers/index.js";
 import {
   executePreparedCheckDispatch,
   prepareCheckDispatch,
-} from "../../../../checks/dispatch/dispatcher.js";
-import { withAnalyzerExecutionSession } from "../../../../checks/runner/session.js";
+} from "../../../check-engine/index.js";
 import { type AnalyzeInput, buildDispatchContext } from "./dispatch-context.js";
 import { openSessionExecution } from "./execution.js";
 import { isPythonTarget, openPythonSession } from "./python.js";

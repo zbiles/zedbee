@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { fileURLToPath } from "node:url";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import type { ProfileId } from "../../../../src/core/configuration/profile-ids.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderText } from "../../../../src/features/reports/domain/formats/text.js";

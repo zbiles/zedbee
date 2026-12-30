@@ -1,18 +1,18 @@
-import type { CheckAdapter } from "../../../../checks/contract/adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../../checks/contract/descriptors.js";
-import type { PreparedCheckDispatch } from "../../../../checks/dispatch/dispatcher.js";
+import type { CheckAdapter } from "../../../../core/checks/contract/adapter.js";
+import {
+  DEFAULT_CHECK_ADAPTERS,
+  type PreparedCheckDispatch,
+} from "../../../check-engine/index.js";
 import {
   PYTHON_CHECKS,
   PYTHON_TARGET_ID,
   createPythonAdapters,
-} from "../../../../checks/python/adapters.js";
-import { discoverPythonInstallation } from "../../../../checks/python/installation.js";
-import {
+  discoverPythonInstallation,
   pythonChangedPaths,
   pythonAnalyzes,
-} from "../../../../checks/python/selection.js";
-import { createPythonAnalysis } from "../../../../checks/python/session.js";
-import { CheckIncompleteError } from "../../../../checks/results/incomplete-error.js";
+  createPythonAnalysis,
+} from "../../../python/index.js";
+import { CheckIncompleteError } from "../../../../core/checks/results/incomplete-error.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 

@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import * as api from "../../../../src/index.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
