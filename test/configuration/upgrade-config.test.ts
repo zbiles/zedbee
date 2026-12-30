@@ -49,3 +49,28 @@ it("points outdated settings at init", () => {
     }),
   );
 });
+
+it("keeps every comment around the unwrapped Git settings", () => {
+  const upgraded = upgradeConfigSource(`{
+  "schemaVersion": 1,
+  // before resources
+  "resources": {
+    // why we raised this, really
+    "git": { "softTimeout": "5s" }, // slow disk
+    // after git
+  },
+  "profile": "fast"
+}
+`);
+  expect(parseConfigSource(upgraded, ".zedbeerc.jsonc")).toMatchObject({
+    profile: "fast",
+    git: { warnAfter: "5s" },
+  });
+  for (const comment of [
+    "before resources",
+    "why we raised this, really",
+    "slow disk",
+    "after git",
+  ])
+    expect(upgraded).toContain(`// ${comment}`);
+});

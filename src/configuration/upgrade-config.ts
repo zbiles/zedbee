@@ -1,5 +1,6 @@
 import {
   applyEdits,
+  createScanner,
   findNodeAtLocation,
   type JSONPath,
   parse,
@@ -33,17 +34,45 @@ function renameKey(source: string, path: JSONPath, name: string): string {
       ]);
 }
 
-/** `resources` only ever held `git`, so its contents take its place. */
+/** Offset of a comma after the value in `text`, ignoring comments. */
+function trailingComma(text: string): number | undefined {
+  const scanner = createScanner(text, true);
+  scanner.scan();
+  const offset = scanner.getTokenOffset();
+  return text[offset] === "," ? offset : undefined;
+}
+
+/** `resources` only ever held `git`, so its contents and comments replace it. */
 function unwrapResources(source: string): string {
   const root = parseTree(source, [], { allowTrailingComma: true });
   const wrapper = root && findNodeAtLocation(root, ["resources"]);
   const git = root && findNodeAtLocation(root, ["resources", "git"]);
-  if (wrapper === undefined || git === undefined) return source;
+  const property = wrapper?.parent;
+  if (
+    wrapper === undefined ||
+    git === undefined ||
+    property === undefined ||
+    wrapper.children?.length !== 1
+  )
+    return source;
+  const end = wrapper.offset + wrapper.length;
+  const gitEnd = git.offset + git.length;
+  const before = source
+    .slice(wrapper.offset + 1, gitEnd)
+    .trimStart()
+    // The contents move out one level.
+    .replaceAll("\n  ", "\n");
+  let after = source.slice(gitEnd, end - 1);
+  const comma = trailingComma(after);
+  if (comma !== undefined)
+    after = after.slice(0, comma) + after.slice(comma + 1);
+  // A line comment must keep the line break that ends it.
+  if (!after.includes("//")) after = after.trimEnd();
   return applyEdits(source, [
     {
-      offset: wrapper.offset,
-      length: wrapper.length,
-      content: source.slice(git.offset, git.offset + git.length),
+      offset: property.offset,
+      length: end - property.offset,
+      content: before + after,
     },
   ]);
 }
@@ -70,5 +99,5 @@ export function upgradeConfigSource(source: string): string {
     (current, [from, to]) => renameKey(current, from, to),
     source,
   );
-  return setVersion(renameKey(unwrapResources(renamed), ["resources"], "git"));
+  return setVersion(unwrapResources(renamed));
 }
