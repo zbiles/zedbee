@@ -20,7 +20,7 @@ import {
 import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { writeWorkingFile } from "../../../../src/features/fix/data/write-working-file.js";
-import { AnalysisSessionCleanupError } from "../../../../src/features/check-engine/data/runner/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../../../src/features/check-workers/data/cleanup-failure.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../../", import.meta.url),

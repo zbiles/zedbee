@@ -1,4 +1,4 @@
-import { analyzerWorkerCount } from "../../check-engine/index.js";
+import { analyzerWorkerCount } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { ServiceClient } from "./client-connection.js";

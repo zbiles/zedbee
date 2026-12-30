@@ -5,7 +5,7 @@ import {
   type AnalyzerExecutionSession,
   type AnalyzerExecutor,
   createLocalAnalyzerExecutor,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { ByteBudget } from "./protocol.js";

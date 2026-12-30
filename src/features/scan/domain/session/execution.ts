@@ -1,8 +1,8 @@
 import {
-  type PreparedCheckDispatch,
   createLocalAnalyzerExecutor,
   analyzerWorkerCount,
-} from "../../../check-engine/index.js";
+} from "../../../check-workers/index.js";
+import { type PreparedCheckDispatch } from "../../../check-engine/index.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 import {

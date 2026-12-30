@@ -8,7 +8,7 @@ import {
   sanitizeCacheableObservationSet,
 } from "../../../../src/core/checks/cache/store.js";
 import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";

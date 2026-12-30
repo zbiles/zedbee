@@ -1,4 +1,4 @@
-import type { AnalyzerExecutor } from "../../check-engine/index.js";
+import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";

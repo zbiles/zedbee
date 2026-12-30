@@ -1,8 +1,8 @@
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutor,
-  ScanPhase,
-} from "../../../check-engine/index.js";
+} from "../../../check-workers/index.js";
+import type { ScanPhase } from "../../../check-engine/index.js";
 import { defined } from "../../../../shared/defined.js";
 import { safeRequestedBase } from "../../../../core/git/comparison/base-ref.js";
 import type { resolveBaseComparison } from "../../../../core/git/comparison/base.js";

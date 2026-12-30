@@ -9,7 +9,7 @@ import { join } from "node:path";
 import {
   retainCleanupFailure,
   AnalysisSessionCleanupError,
-} from "../../../../src/features/check-engine/data/runner/cleanup-failure.js";
+} from "../../../../src/features/check-workers/data/cleanup-failure.js";
 import * as commandExecutor from "../../../../src/features/service/domain/command-executor.js";
 import { executeFixCommand } from "../../../../src/features/fix/cli/command.js";
 import {

@@ -9,7 +9,7 @@ import {
 } from "../../../../src/core/findings/analysis-reuse.js";
 import { ManagedEslintFailure } from "../../../../src/core/checks/results/eslint-failure.js";
 import { serializeCheckContext } from "../../../../src/core/checks/contract/serialized-context.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { createReport } from "../../../helpers/scan-report.js";
@@ -52,7 +52,7 @@ describe("lintAdapter", () => {
             {
               workerEntry: fileURLToPath(
                 new URL(
-                  "../../check-engine/data/runner/fixtures/lint-failure-worker.mjs",
+                  "../../check-workers/data/fixtures/lint-failure-worker.mjs",
                   import.meta.url,
                 ),
               ),

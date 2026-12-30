@@ -3,7 +3,7 @@ import { sanitizeCoverageEvidence } from "../../../../src/core/findings/coverage
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import { omitSourceExcerpts } from "../../../../src/features/scan/domain/source-excerpts.js";
 import { sanitizeCacheableObservationSet } from "../../../../src/core/checks/cache/store.js";
-import { validateAnalyzerResult } from "../../../../src/features/check-engine/data/runner/protocol.js";
+import { validateAnalyzerResult } from "../../../../src/features/check-workers/data/protocol.js";
 
 it("bounds and carries safe coverage through result copies without persisting it", () => {
   const evidence = sanitizeCoverageEvidence({

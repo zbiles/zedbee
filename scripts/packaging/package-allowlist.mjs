@@ -64,7 +64,7 @@ const REQUIRED_COMPILED_FILES = Object.freeze([
   "dist/features/service/domain/identity-parallel.js",
   "dist/features/service/domain/client.js",
   "dist/features/service/cli/command.js",
-  "dist/features/check-engine/data/runner/executor.js",
+  "dist/features/check-workers/data/executor.js",
   "dist/features/dead-code/domain/knip-worker.js",
   "dist/features/dead-code/domain/executor.js",
 ]);
