@@ -353,13 +353,30 @@ function startupSpecifiers(path: string): string[] {
 const HELPER_ENTRIES = [
   "core/checks/processes/bootstrap.ts",
   "features/check-workers/data/supervisor.ts",
-  "features/dead-code/domain/knip-worker.ts",
+  "features/dead-code/data/knip-worker.ts",
   "features/formatting/data/project-worker.ts",
   "features/lint/data/project/worker.ts",
   "features/service/data/identity-worker.ts",
   "features/telemetry/worker.ts",
   "features/updates/worker.ts",
 ];
+
+/** Modules that reach files, processes, threads or the network. */
+const SYSTEM_MODULE =
+  /^(?:execa|node:(?:child_process|dgram|fs|http|http2|https|net|os|tls|worker_threads)(?:\/.+)?)$/u;
+
+describe("system access", () => {
+  it("stays in the data and command layers", () => {
+    const problems = SOURCE_FILES.flatMap((path) => {
+      const layer = featureFile(path)?.layer ?? "";
+      if (!["contract", "domain", "state", "ui"].includes(layer)) return [];
+      return startupSpecifiers(path)
+        .filter((specifier) => SYSTEM_MODULE.test(specifier))
+        .map((specifier) => `${relative(SOURCE_ROOT, path)}: ${specifier}`);
+    });
+    expect(problems.sort()).toEqual([]);
+  });
+});
 
 describe("helper processes", () => {
   it("start without loading another feature", () => {

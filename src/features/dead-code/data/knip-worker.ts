@@ -5,16 +5,13 @@ import { parentPort, workerData } from "node:worker_threads";
 import { withAnalysisSourceCapture } from "../../../core/project/source-capture.js";
 import { importAnalysisSourceCapture } from "../../../core/project/source-transport.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import {
-  createKnipFilesystem,
-  INERT_TSCONFIG,
-} from "../data/captured-filesystem.js";
+import { createKnipFilesystem, INERT_TSCONFIG } from "./captured-filesystem.js";
 import type { KnipJob } from "./executor.js";
 import { clearKnipBindings, installKnipBindings } from "./knip-bindings.js";
 import { reportFor } from "./knip-report.js";
 import { managedKnipEntry } from "../../../core/checks/contract/managed-knip.js";
-import { MANAGED_CONFIG, VIRTUAL_ROOT } from "../data/virtual-snapshot.js";
-import { loadCapturedResolver } from "../data/wasi.js";
+import { MANAGED_CONFIG, VIRTUAL_ROOT } from "./virtual-snapshot.js";
+import { loadCapturedResolver } from "./wasi.js";
 
 const require = createRequire(import.meta.url);
 

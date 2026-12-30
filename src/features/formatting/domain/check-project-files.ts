@@ -8,7 +8,7 @@ import {
   requireProjectPrettierTrust,
 } from "../data/project-trust.js";
 import { attributeFormatting } from "./formatting-findings.js";
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import type { CheckResult, Finding } from "../../../core/findings/types.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
@@ -181,7 +181,7 @@ async function openProject(
   const opened = await orFailureResult(
     async () =>
       openProjectFormatter({
-        checkoutRoot: await realpath(repositoryRoot),
+        checkoutRoot: await canonicalPath(repositoryRoot),
         snapshotRoot,
         projectRoot,
         installation,

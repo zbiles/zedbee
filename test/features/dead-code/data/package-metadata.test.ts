@@ -4,7 +4,7 @@ import {
   CapturedDependencies,
   validateDependencyInputs,
 } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { createPackageMetadataReader } from "../../../../src/features/dead-code/domain/package-metadata.js";
+import { createPackageMetadataReader } from "../../../../src/features/dead-code/data/package-metadata.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 
 describe("Knip package command metadata", () => {

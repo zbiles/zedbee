@@ -4,10 +4,8 @@ import {
   trackedRuntimeChanges,
   validateLocalHookMigration,
 } from "../../hooks/index.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
 import { Environment } from "../../../shared/settings/environment.js";
-import { lstat } from "node:fs/promises";
-import { join } from "node:path";
+import { isGitCheckout } from "../data/git-checkout.js";
 import type { InitProposal } from "../contract/types.js";
 
 /** `zedbee/hooks` resolves here, so the whole hook surface stays public. */
@@ -37,12 +35,7 @@ class TrackedHookActivationError extends Error {}
 /** Installs only trusted bundled dispatcher data; never runs project scripts. */
 export async function installTrackedHooks(root = process.cwd()): Promise<void> {
   if (Environment.current.inCi || Environment.current.huskyDisabled) return;
-  try {
-    await lstat(join(root, ".git"));
-  } catch (error) {
-    if (isFileNotFound(error)) return;
-    throw error;
-  }
+  if (!(await isGitCheckout(root))) return;
   const before = await hooksPathValue(root);
   if (before !== null && before !== HOOK_PATHS.huskyRuntime)
     throw new TrackedHookActivationError(

@@ -22,9 +22,8 @@ import {
   probeOsvConnectivity,
   type VulnerabilityProbeDependencies,
 } from "./vulnerability-diagnostics.js";
-import { readFile } from "node:fs/promises";
+import { noticesArePresent } from "../data/license-notices.js";
 import { basename } from "node:path";
-import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
@@ -313,13 +312,6 @@ async function probeSecretlint(
         "Reinstall Zedbee from a verified package and run zedbee doctor again.",
     };
   }
-}
-
-async function noticesArePresent(): Promise<boolean> {
-  const noticesPath = fileURLToPath(
-    new URL("../../../../THIRD_PARTY_NOTICES.md", import.meta.url),
-  );
-  return (await readFile(noticesPath, "utf8")).trim().length > 0;
 }
 
 async function probeLicenseNotices(): Promise<Diagnostic> {

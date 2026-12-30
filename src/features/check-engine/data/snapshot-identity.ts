@@ -1,19 +1,19 @@
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { readlink, realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../../../core/project/capture-snapshot-registry.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { compareCodeUnits } from "../../../shared/compare.js";
 import pLimit from "p-limit";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";
 import { stableDigest } from "./stable-digest.js";
 import { isAbsolute, posix } from "node:path";
 import {
   dependencyPathParts,
   isInstalledDependencyPath,
-} from "../../../../core/checks/cache/dependency-inputs.js";
-import type { DependencyProbe } from "../../../../core/checks/contract/dependency-manifest.js";
+} from "../../../core/checks/cache/dependency-inputs.js";
+import type { DependencyProbe } from "../../../core/checks/contract/dependency-manifest.js";
 
 type SnapshotInputIdentity =
   | { readonly path: string; readonly kind: "directory" }

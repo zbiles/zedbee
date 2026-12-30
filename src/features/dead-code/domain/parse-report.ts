@@ -3,20 +3,8 @@ import { canonicalText as text } from "../../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { ISSUE_TYPES } from "../contract/knip-config.js";
 import { sourceEntityName } from "../../../core/findings/attribution/source-identity.js";
-
-export const ISSUE_TYPES = [
-  "files",
-  "dependencies",
-  "devDependencies",
-  "unlisted",
-  "unresolved",
-  "exports",
-  "types",
-  "nsExports",
-  "nsTypes",
-  "duplicates",
-] as const;
 
 type IssueType = (typeof ISSUE_TYPES)[number];
 

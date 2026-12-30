@@ -1,4 +1,4 @@
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import {
   formattingRequirements,
   openProjectFormatter,
@@ -140,7 +140,7 @@ async function formatProbeFile(
     targetDir,
   );
   const session = await openProjectFormatter({
-    checkoutRoot: await realpath(root),
+    checkoutRoot: await canonicalPath(root),
     snapshotRoot: targetDir,
     projectRoot: entry.projectRoot,
     installation,

@@ -4,7 +4,7 @@ import type { DependencyCaptureContext } from "../../../core/checks/cache/depend
 import { sanitizeDependencyInputManifest } from "../../../core/checks/cache/dependency-inputs.js";
 import type { DependencyInputManifest } from "../../../core/checks/contract/dependency-manifest.js";
 import type { AnalysisSourceCaptureTransport } from "../../../core/project/source-transport-validation.js";
-import type { ManagedKnipConfig } from "./managed-config.js";
+import type { ManagedKnipConfig } from "../contract/knip-config.js";
 
 export interface KnipJob {
   readonly context: DependencyCaptureContext;
@@ -56,7 +56,7 @@ export async function runCapturedKnip(
   signal.throwIfAborted();
   const entry = new URL(
     import.meta.url.endsWith(".ts")
-      ? "../../../../dist/features/dead-code/domain/knip-worker.js"
+      ? "../../../../dist/features/dead-code/data/knip-worker.js"
       : "./knip-worker.js",
     import.meta.url,
   );

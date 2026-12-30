@@ -1,6 +1,6 @@
 import { posix } from "node:path";
-import { ISSUE_TYPES as KNIP_ISSUE_TYPES } from "./parse-report.js";
-import { VIRTUAL_ROOT } from "../data/virtual-snapshot.js";
+import { ISSUE_TYPES as KNIP_ISSUE_TYPES } from "../contract/knip-config.js";
+import { VIRTUAL_ROOT } from "./virtual-snapshot.js";
 
 const ISSUE_TYPES = new Set<string>(KNIP_ISSUE_TYPES);
 

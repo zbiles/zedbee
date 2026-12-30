@@ -7,7 +7,7 @@ import {
 } from "../../../shared/settings/environment.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
 import { launchBackgroundNode } from "../../../core/platform/background-node.js";
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
 import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
 import { discoverWorkspaces } from "../../../core/project/workspaces.js";
@@ -87,13 +87,13 @@ function installCommand(
 /** Resolve the declared dependency's owner only when an update is displayed. */
 export async function updateCommand(cwd: string): Promise<string> {
   try {
-    const root = await realpath(await resolveGitRepositoryRoot(cwd));
+    const root = await canonicalPath(await resolveGitRepositoryRoot(cwd));
     const registry = await captureWorkingTreeRegistry(root);
     const projects = await discoverWorkspaces(registry);
     const declared = projects.filter(({ manifest }) =>
       manifest.dependencyNames.has("zedbee"),
     );
-    const current = await realpath(cwd);
+    const current = await canonicalPath(cwd);
     if (!isContainedPath(root, current)) throw new Error("outside checkout");
     const location = relativeRepositoryPath(root, current) || ".";
     const project =
