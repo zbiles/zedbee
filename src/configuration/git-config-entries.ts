@@ -1,3 +1,4 @@
+import { parseIntentToAddPaths } from "../git/index-debug.js";
 import { ConfigError } from "./config-error.js";
 import { LIMITS } from "../settings/limits.js";
 import type { GitClient } from "../git/client.js";
@@ -16,35 +17,6 @@ export interface TreeEntry {
   readonly type: string;
   readonly objectId: string;
   readonly path: string;
-}
-
-const INTENT_TO_ADD_FLAG = 0x20000000;
-const INDEX_DEBUG_METADATA =
-  /^  ctime: \d+:\d+\n  mtime: \d+:\d+\n  dev: \d+\tino: \d+\n  uid: \d+\tgid: \d+\n  size: \d+\tflags: ([\da-f]+)(?:\n|$)/u;
-
-export function parseIntentToAddPaths(
-  output: string,
-  configPath: string,
-): ReadonlySet<string> {
-  const paths = new Set<string>();
-  let remaining = output;
-  while (remaining !== "") {
-    const pathEnd = remaining.indexOf("\0");
-    if (pathEnd === -1) {
-      throw unreadableGitConfig(configPath, "the Git index");
-    }
-    const path = remaining.slice(0, pathEnd);
-    const metadata = remaining.slice(pathEnd + 1);
-    const match = INDEX_DEBUG_METADATA.exec(metadata);
-    if (match === null) {
-      throw unreadableGitConfig(configPath, "the Git index");
-    }
-    if ((Number.parseInt(match[1]!, 16) & INTENT_TO_ADD_FLAG) !== 0) {
-      paths.add(path);
-    }
-    remaining = metadata.slice(match[0].length);
-  }
-  return paths;
 }
 
 export function parseIndexEntries(
@@ -92,7 +64,9 @@ export async function indexedEntries(
       ...(signal === undefined ? {} : { signal }),
     }),
   ]);
-  const intentToAdd = parseIntentToAddPaths(debug.stdout, configPath);
+  const intentToAdd = parseIntentToAddPaths(debug.stdout);
+  if (intentToAdd === undefined)
+    throw unreadableGitConfig(configPath, "the Git index");
   const grouped = new Map<string, IndexEntry[]>();
   for (const entry of parseIndexEntries(result.stdout, configPath)) {
     if (intentToAdd.has(entry.path)) continue;

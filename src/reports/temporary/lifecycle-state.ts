@@ -1,8 +1,8 @@
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
-import { readBoundedRegularFile } from "./filesystem.js";
 import { LOCK_FILE_NAME } from "./lock.js";
 import { isTrackedReportName, trackedReportPath } from "./report-files.js";
 import { isOrdinaryTimingFile, TIMING_FILE_NAME } from "./scan-timing.js";
@@ -198,10 +198,12 @@ export async function loadState(
   const { repositoryDirectory, nowMs, diagnostics } = run;
   try {
     const parsed = parseState(
-      await readBoundedRegularFile(
-        join(repositoryDirectory, STATE_FILE_NAME),
-        LIMITS.reports.stateBytes,
-      ),
+      (
+        await readRegularFile(
+          join(repositoryDirectory, STATE_FILE_NAME),
+          LIMITS.reports.stateBytes,
+        )
+      ).toString("utf8"),
     );
     if (parsed.schemaVersion === 2) {
       if (diagnostics) diagnostics.state = "loaded";

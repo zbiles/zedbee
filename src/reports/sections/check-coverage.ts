@@ -12,6 +12,7 @@ import { comparePreviewFindings } from "./finding-priority.js";
 import { checkLabel } from "./check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
+import { countLabel, countNoun } from "../../shared/count-label.js";
 
 export function checkCoverage(
   report: ScanReport,
@@ -24,10 +25,12 @@ export function checkCoverage(
       .length,
   };
 }
+
 export function coverageLine(report: ScanReport): string {
   const { completed, skipped, incomplete } = checkCoverage(report);
-  return `${completed} ${completed === 1 ? "check" : "checks"} run · ${skipped} skipped · ${incomplete} incomplete`;
+  return `${countLabel(completed, "check")} run · ${skipped} skipped · ${incomplete} incomplete`;
 }
+
 export function skippedCheckSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
@@ -168,7 +171,7 @@ export function blockedFindingLines(
   }
   const remaining = report.summary.failed - findings.length;
   if (remaining > 0) {
-    const label = remaining === 1 ? "finding" : "findings";
+    const label = countNoun(remaining, "finding");
     lines.push(
       ...wrapTerminalWords(
         `${remaining} more blocking ${label}. See the detailed findings.`,
@@ -194,7 +197,7 @@ export function scanResultCountLine(
     passed === 0 && checkCoverage(report).completed === 0
       ? noCompletedChecksText(report)
       : `${passed} passed`;
-  return `${passedText} · ${warnings} ${warnings === 1 ? "warning" : "warnings"}${includeFailed ? ` · ${failed} failed` : ""}`;
+  return `${passedText} · ${countLabel(warnings, "warning")}${includeFailed ? ` · ${failed} failed` : ""}`;
 }
 
 export function broadScopeSummaries(

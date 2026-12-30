@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import { readWorkingTreeConfig } from "../../configuration/load-config.js";
@@ -24,7 +25,7 @@ export async function existingConfig(
     }
     return await readWorkingTreeConfig(path);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
+    if (isFileNotFound(error)) return null;
     throw error;
   }
 }

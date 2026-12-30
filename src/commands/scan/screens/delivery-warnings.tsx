@@ -3,6 +3,7 @@ import type { TerminalPresentation } from "../../../reports/presentation.js";
 import type { ReportMaintenanceWarning } from "../../../reports/temporary/store.js";
 import { TonedText } from "../../../terminal/toned-text.js";
 import { reportPathLines } from "./report-path-lines.js";
+import { countNoun } from "../../../shared/count-label.js";
 
 function MaintenanceWarning({
   warning,
@@ -76,7 +77,7 @@ export function DeliveryFallback({
 }) {
   if (presentation?.completeOutputFallback !== true) return null;
   const count = presentation.totalFindingCount;
-  const findingLabel = count === 1 ? "finding is" : "findings are";
+  const findingLabel = countNoun(count, "finding is", "findings are");
   return (
     <Box flexDirection="column" width={width} marginTop={1}>
       <TonedText bold tone="warning" color={color}>

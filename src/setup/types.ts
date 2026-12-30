@@ -60,7 +60,29 @@ export interface InitNetworkCheck {
   readonly onUnavailable: InitOsvUnavailable;
 }
 
-export interface InitProposal {
+/** What the person chose or confirmed; a proposal repeats it unchanged. */
+interface InitChoices {
+  readonly eslintEngine?: "managed" | "project";
+  readonly eslintConflicts?: readonly string[];
+  readonly projectEslintMessages?: "redacted" | "full";
+  readonly projectEslintTrustRoots?: readonly string[];
+  readonly projectEslintTrustConfirmed?: boolean;
+  readonly projectEslintMessagesConfirmed?: boolean;
+  readonly formatting?: InitFormattingChoice;
+  readonly formattingScope?: InitFormattingScope;
+  readonly formattingScopeRoots?: readonly string[];
+  readonly formattingImport?: InitFormattingImport;
+  readonly formattingDetection?: readonly InitFormattingDetection[];
+  /** Every discovered project root that project mode enables. */
+  readonly projectPrettierTrustRoots?: readonly string[];
+  /** Set only when the executable-code disclosure was separately confirmed. */
+  readonly projectPrettierTrustConfirmed?: boolean;
+  /** Roots whose local grants a managed/off switch withdraws. */
+  readonly projectPrettierRevokeRoots?: readonly string[];
+  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
+}
+
+export interface InitProposal extends InitChoices {
   readonly diagnosticMessages?: "contextual" | "source-free";
   readonly workflow?: InitWorkflowChoice;
   readonly workflowAvailable?: boolean;
@@ -84,28 +106,10 @@ export interface InitProposal {
   readonly osvUnavailable: InitOsvUnavailable;
   readonly networkChecks: readonly InitNetworkCheck[];
   readonly limitations: readonly string[];
-  readonly eslintEngine?: "managed" | "project";
-  readonly eslintConflicts?: readonly string[];
-  readonly projectEslintMessages?: "redacted" | "full";
-  readonly projectEslintTrustRoots?: readonly string[];
-  readonly projectEslintTrustConfirmed?: boolean;
-  readonly projectEslintMessagesConfirmed?: boolean;
-  readonly formatting?: InitFormattingChoice;
-  readonly formattingScope?: InitFormattingScope;
-  readonly formattingScopeRoots?: readonly string[];
-  readonly formattingImport?: InitFormattingImport;
-  readonly formattingDetection?: readonly InitFormattingDetection[];
-  /** Every discovered project root that project mode enables. */
-  readonly projectPrettierTrustRoots?: readonly string[];
-  /** Set only when the executable-code disclosure was separately confirmed. */
-  readonly projectPrettierTrustConfirmed?: boolean;
-  /** Roots whose local grants a managed/off switch withdraws. */
-  readonly projectPrettierRevokeRoots?: readonly string[];
-  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
   readonly files: readonly InitFileChange[];
 }
 
-export interface CreateInitProposalOptions {
+export interface CreateInitProposalOptions extends InitChoices {
   readonly diagnosticMessages?: "contextual" | "source-free";
   readonly workflow?: InitWorkflowChoice;
   readonly workflowAvailable?: boolean;
@@ -124,25 +128,10 @@ export interface CreateInitProposalOptions {
   readonly hooksPathChange?:
     Readonly<{ before: string | null; after: ".husky/_" }> | undefined;
   readonly hookActivation?: InitHookActivation;
-  readonly eslintEngine?: "managed" | "project";
-  readonly eslintConflicts?: readonly string[];
-  readonly projectEslintMessages?: "redacted" | "full";
-  readonly projectEslintTrustRoots?: readonly string[];
-  readonly projectEslintTrustConfirmed?: boolean;
-  readonly projectEslintMessagesConfirmed?: boolean;
-  readonly formatting?: InitFormattingChoice;
-  readonly formattingScope?: InitFormattingScope;
-  readonly formattingScopeRoots?: readonly string[];
-  readonly formattingImport?: InitFormattingImport;
-  readonly formattingDetection?: readonly InitFormattingDetection[];
   /** Nested project roots that receive generated engine overrides. */
   readonly formattingProjectRoots?: readonly string[];
   /** Whether the repository root itself runs the project engine. */
   readonly formattingRootProject?: boolean;
-  readonly projectPrettierTrustRoots?: readonly string[];
-  readonly projectPrettierTrustConfirmed?: boolean;
-  readonly projectPrettierRevokeRoots?: readonly string[];
-  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
 }
 
 export interface ApplyResult {

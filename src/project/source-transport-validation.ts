@@ -1,3 +1,4 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { isAbsolute, resolve } from "node:path";
 import { LIMITS } from "../settings/limits.js";
 import {
@@ -16,18 +17,6 @@ export interface AnalysisSourceCaptureTransport {
     readonly entries: readonly SnapshotRegistryEntry[];
     readonly files: readonly (readonly [string, CapturedSourceInput])[];
   }[];
-}
-
-function fields(
-  value: unknown,
-  allowed: readonly string[],
-): value is Record<string, unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.keys(value).every((key) => allowed.includes(key))
-  );
 }
 
 const ENTRY_FIELDS = [
@@ -79,7 +68,7 @@ function transportString(
 
 function transportIdentity(item: unknown): boolean {
   return (
-    fields(item, ["device", "inode"]) &&
+    hasOnlyFields(item, ["device", "inode"]) &&
     typeof item.device === "bigint" &&
     typeof item.inode === "bigint" &&
     item.device >= 0n &&
@@ -95,7 +84,7 @@ function transportEntry(
   root: string,
 ): item is SnapshotRegistryEntry {
   if (
-    !fields(item, ENTRY_FIELDS) ||
+    !hasOnlyFields(item, ENTRY_FIELDS) ||
     !transportString(budget, item.repositoryPath) ||
     !transportString(budget, item.absolutePath) ||
     !transportString(budget, item.canonicalPath)
@@ -172,7 +161,7 @@ function validateTransportFile(
   if (
     !transportString(budget, path) ||
     paths.has(path) ||
-    !fields(file, FILE_FIELDS)
+    !hasOnlyFields(file, FILE_FIELDS)
   )
     return invalidTransport();
   if (!isTransportFilePath(path, root)) return invalidTransport();
@@ -228,7 +217,7 @@ function validateTransportRoot(
   aliases: Set<string>,
 ): void {
   if (
-    !fields(root, ROOT_FIELDS) ||
+    !hasOnlyFields(root, ROOT_FIELDS) ||
     !transportString(budget, root.snapshotRoot) ||
     !isAbsolute(root.snapshotRoot) ||
     !Array.isArray(root.aliases) ||
@@ -258,7 +247,7 @@ export function validateSourceTransport(
   value: unknown,
 ): asserts value is AnalysisSourceCaptureTransport {
   if (
-    !fields(value, ["version", "roots"]) ||
+    !hasOnlyFields(value, ["version", "roots"]) ||
     value.version !== 1 ||
     !Array.isArray(value.roots)
   )

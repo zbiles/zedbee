@@ -1,8 +1,9 @@
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { lstat, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 import type { ScanTimingRequest } from "./common.js";
-import { atomicReplace, readBoundedRegularFile } from "./filesystem.js";
+import { atomicReplace } from "./filesystem.js";
 
 export const TIMING_FILE_NAME = ".scan-timing.json";
 
@@ -11,7 +12,9 @@ export async function isOrdinaryTimingFile(
 ): Promise<boolean> {
   try {
     const value = JSON.parse(
-      await readBoundedRegularFile(join(directory, TIMING_FILE_NAME), 1024),
+      (await readRegularFile(join(directory, TIMING_FILE_NAME), 1024)).toString(
+        "utf8",
+      ),
     );
     return (
       value !== null &&
@@ -36,10 +39,9 @@ export async function readScanTiming(
   request: ScanTimingRequest,
 ): Promise<number | undefined> {
   const path = join(directory, TIMING_FILE_NAME);
-  const value = JSON.parse(await readBoundedRegularFile(path, 1024)) as Record<
-    string,
-    unknown
-  >;
+  const value = JSON.parse(
+    (await readRegularFile(path, 1024)).toString("utf8"),
+  ) as Record<string, unknown>;
   if (
     value.schemaVersion !== 1 ||
     typeof value.createdAtMs !== "number" ||

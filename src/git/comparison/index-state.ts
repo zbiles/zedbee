@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, readFile } from "node:fs/promises";
 import { invalidSelection } from "./index-baseline.js";
 
@@ -18,7 +19,7 @@ export async function indexState(
   try {
     before = await lstat(path, { bigint: true });
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
   // Once an index was observed, disappearance is a capture failure, not the

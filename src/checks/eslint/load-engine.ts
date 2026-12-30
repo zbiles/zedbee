@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { LIMITS } from "../../settings/limits.js";
 import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
@@ -68,7 +69,7 @@ async function assertInspectorPath(
       throw invalidInspectorPath(path);
     }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") throw error;
+    if (!isFileNotFound(error)) throw error;
   }
 }
 

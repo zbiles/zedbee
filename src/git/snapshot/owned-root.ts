@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -46,7 +47,7 @@ export async function createOwnedSnapshotRoot(): Promise<OwnedSnapshotRoot> {
       try {
         await lstat(canonicalParent);
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+        if (isFileNotFound(error)) {
           cleaned = true;
           return;
         }

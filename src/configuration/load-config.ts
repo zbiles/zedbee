@@ -1,3 +1,4 @@
+import { isMissingPathError } from "../shared/path-errors.js";
 import { upgradeConfigSource } from "./upgrade-config.js";
 import { LIMITS } from "../settings/limits.js";
 import { CONFIG_FILENAME } from "./selection-path.js";
@@ -23,10 +24,7 @@ async function exists(path: string): Promise<boolean> {
     await access(path);
     return true;
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOENT" || code === "ENOTDIR") {
-      return false;
-    }
+    if (isMissingPathError(error)) return false;
     throw error;
   }
 }

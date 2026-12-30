@@ -4,7 +4,7 @@ import type {
 } from "../commands/shared/command-context.js";
 import { processIO, type CommandIO } from "../commands/shared/command-io.js";
 import { signalExitCode } from "../reports/output-format.js";
-import { startTelemetry } from "../telemetry/client.js";
+import type { startTelemetry } from "../telemetry/client.js";
 import type { CommandTelemetry } from "../telemetry/command-run.js";
 
 type InterruptSignal = "SIGINT" | "SIGTERM";

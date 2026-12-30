@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -18,7 +19,7 @@ export async function exists(
     await lstat(join(root, relativePath));
     return true;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+    if (isFileNotFound(error)) return false;
     throw error;
   }
 }

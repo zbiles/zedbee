@@ -20,7 +20,7 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 
 export interface CommitBenchmarkOptions {

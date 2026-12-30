@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { GitClient } from "../client.js";
@@ -27,7 +28,7 @@ async function refIsAbsent(
     await lstat(resolve(git.repositoryRoot, path.stdout));
     return false;
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") return false;
+    if (!isFileNotFound(error)) return false;
   }
   const refs = await git.tryRun(
     ["for-each-ref", "--format=%(refname)", ref],

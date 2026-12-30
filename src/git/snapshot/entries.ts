@@ -1,3 +1,4 @@
+import { parseIntentToAddPaths } from "../index-debug.js";
 import { dirname } from "node:path";
 import type { GitClient } from "../client.js";
 import { containedPath, invalidSelectedPath } from "./contained-path.js";
@@ -64,29 +65,6 @@ function parseTreeEntries(output: string): SnapshotEntry[] {
     if (match[2] !== expectedType) return invalidSelectedPath();
     return { mode: match[1], objectId: match[3]!, path: match[4]! };
   });
-}
-
-const INTENT_TO_ADD_FLAG = 0x20000000;
-
-const INDEX_DEBUG_METADATA =
-  /^  ctime: \d+:\d+\n  mtime: \d+:\d+\n  dev: \d+\tino: \d+\n  uid: \d+\tgid: \d+\n  size: \d+\tflags: ([\da-f]+)(?:\n|$)/;
-
-export function parseIntentToAddPaths(output: string): Set<string> {
-  const paths = new Set<string>();
-  let remaining = output;
-  while (remaining !== "") {
-    const pathEnd = remaining.indexOf("\0");
-    if (pathEnd === -1) throw new Error("Git returned invalid index metadata.");
-    const path = remaining.slice(0, pathEnd);
-    const metadata = remaining.slice(pathEnd + 1);
-    const match = INDEX_DEBUG_METADATA.exec(metadata);
-    if (match === null) throw new Error("Git returned invalid index metadata.");
-    if ((Number.parseInt(match[1]!, 16) & INTENT_TO_ADD_FLAG) !== 0) {
-      paths.add(path);
-    }
-    remaining = metadata.slice(match[0].length);
-  }
-  return paths;
 }
 
 export function validateEntryPaths(
@@ -161,6 +139,8 @@ export async function readIndexEntries(
   const intentToAdd = parseIntentToAddPaths(
     (await git.run(["ls-files", "--debug", "-z"], options)).stdout,
   );
+  if (intentToAdd === undefined)
+    throw new Error("Git returned invalid index metadata.");
   return staged.filter((entry) => !intentToAdd.has(entry.path));
 }
 

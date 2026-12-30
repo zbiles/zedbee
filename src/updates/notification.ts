@@ -1,3 +1,4 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
 import { resolveGitRepositoryRoot } from "../git/repository-root.js";
 import { LIMITS } from "../settings/limits.js";
 import {
@@ -6,7 +7,6 @@ import {
 } from "../settings/environment.js";
 import { UserDirectories } from "../settings/directories.js";
 import { launchBackgroundNode } from "../platform/background-node.js";
-import { relative, sep } from "node:path";
 import { realpath } from "node:fs/promises";
 import { isContainedPath } from "../shared/repository-path.js";
 import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
@@ -95,7 +95,7 @@ export async function updateCommand(cwd: string): Promise<string> {
     );
     const current = await realpath(cwd);
     if (!isContainedPath(root, current)) throw new Error("outside checkout");
-    const location = relative(root, current).split(sep).join("/") || ".";
+    const location = relativeRepositoryPath(root, current) || ".";
     const project =
       owningWorkspace(declared, `${location}/`) ??
       (declared.length === 1 ? declared[0] : undefined);

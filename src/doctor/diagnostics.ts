@@ -33,6 +33,7 @@ import {
   isSupportedNodeVersion,
   NODE_ENGINE_RANGE,
 } from "../platform/node-support.js";
+import { countLabel } from "../shared/count-label.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [
   "git",
@@ -280,7 +281,7 @@ async function probeWorkspaceInspection(
   return {
     id: "workspace-inspection",
     status: readiness.status,
-    message: `Workspace inspection found ${count} workspace${count === 1 ? "" : "s"}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
+    message: `Workspace inspection found ${countLabel(count, "workspace")}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
     remediation: `${readiness.status === "warning" ? "Restore the reported workspace's declared typings in this checkout using its package manager and review any unsupported installation layout. " : ""}Run zedbee scan to verify the selected HEAD/index comparison; readiness does not establish which typings a scan requires.`,
   };
 }

@@ -19,13 +19,14 @@ import { terminalCellWidth } from "../../terminal/text/cells.js";
 import { PixelBee } from "../../terminal/pixels/bee.js";
 import { TonedText } from "../../terminal/toned-text.js";
 import { OutcomeSummary, outcomeTone } from "./outcome-summary.js";
+import { countNoun } from "../../shared/count-label.js";
 
 function copyFor(
   report: ScanReport,
   narrow: boolean,
 ): readonly [string, string, string] {
   const { passed, warnings } = report.summary;
-  const warningLabel = warnings === 1 ? "warning" : "warnings";
+  const warningLabel = countNoun(warnings, "warning");
   if (report.outcome === "blocked") {
     return [
       gatesCommit(report.mode) ? "THAT STINGS" : scanOutcomeHeading(report),

@@ -1,12 +1,9 @@
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { link, lstat, open, realpath, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
-import {
-  atomicReplace,
-  ensureManagedDirectory,
-  readBoundedRegularFile,
-} from "./filesystem.js";
+import { atomicReplace, ensureManagedDirectory } from "./filesystem.js";
 import { acquireLock, releaseLock, type OwnedLock } from "./lock.js";
 import { isTrackedReportName } from "./report-files.js";
 import {
@@ -113,7 +110,9 @@ export async function scheduleReportMaintenance(
 
 async function readCursor(path: string): Promise<number | undefined> {
   try {
-    const value: unknown = JSON.parse(await readBoundedRegularFile(path, 32));
+    const value: unknown = JSON.parse(
+      (await readRegularFile(path, 32)).toString("utf8"),
+    );
     return typeof value === "number" &&
       Number.isSafeInteger(value) &&
       value >= 0 &&
@@ -131,7 +130,9 @@ async function visitSlot(
 ): Promise<void> {
   try {
     const entry: unknown = JSON.parse(
-      await readBoundedRegularFile(path, LIMITS.reports.registrationBytes),
+      (await readRegularFile(path, LIMITS.reports.registrationBytes)).toString(
+        "utf8",
+      ),
     );
     if (!validEntry(entry)) return;
     if (entry.directory === basename(currentDirectory)) {

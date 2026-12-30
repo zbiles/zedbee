@@ -4,6 +4,7 @@ import {
   HOOK_UPDATE_TITLE,
 } from "../../../hooks/notice-messages.js";
 import type { ScanReport } from "../../../scan/report.js";
+import { countNoun } from "../../../shared/count-label.js";
 import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import { skippedCheckSummaries } from "../../sections/check-coverage.js";
@@ -103,7 +104,7 @@ export function deliveryFallbackLines(
 ): string[] {
   if (presentation?.completeOutputFallback !== true) return [];
   const count = presentation.totalFindingCount;
-  const findingLabel = count === 1 ? "finding is" : "findings are";
+  const findingLabel = countNoun(count, "finding is", "findings are");
   return [
     "",
     "REPORT DELIVERY WARNING",

@@ -1,5 +1,6 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { readdir } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
@@ -38,7 +39,7 @@ export async function allSupportedFiles(
     if (entry.isDirectory()) {
       files.push(...(await allSupportedFiles(root, fullPath)));
     } else if (entry.isFile()) {
-      const repositoryPath = relative(root, fullPath).split(sep).join("/");
+      const repositoryPath = relativeRepositoryPath(root, fullPath);
       if (isSupportedPrettierPath(repositoryPath)) {
         files.push(repositoryPath);
       }

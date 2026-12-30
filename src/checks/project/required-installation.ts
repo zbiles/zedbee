@@ -1,4 +1,5 @@
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { dirname, join, relative, resolve } from "node:path";
 import type * as ts from "typescript";
 import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
 import { isContainedPath } from "../../shared/repository-path.js";
@@ -52,7 +53,7 @@ function failedLookups(
     searched.push(
       path === root
         ? `packages:${name}/package.json`
-        : `repository:${relative(root, manifestPath).split(sep).join("/")}`,
+        : `repository:${relativeRepositoryPath(root, manifestPath)}`,
     );
     if (dependencies.fileExists(manifestPath)) return undefined;
     if (path === root || dirname(path) === path) return searched;

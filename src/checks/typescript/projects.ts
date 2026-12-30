@@ -1,4 +1,4 @@
-import { relative, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -54,7 +54,7 @@ export async function loadSnapshotProjectSet({
       program
         .getSourceFiles()
         .map((source) =>
-          relative(canonicalRoot, source.fileName).split(sep).join("/"),
+          relativeRepositoryPath(canonicalRoot, source.fileName),
         ),
     ),
   );

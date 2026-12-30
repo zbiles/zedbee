@@ -1,5 +1,6 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { existsSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import type {
@@ -61,7 +62,7 @@ async function resolveOptions(
         config: configPath,
         editorconfig: true,
       })) ?? {},
-    configFile: relative(treeRoot, configPath).split(sep).join("/"),
+    configFile: relativeRepositoryPath(treeRoot, configPath),
   };
 }
 

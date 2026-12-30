@@ -3,6 +3,16 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** True for a record that has no fields beyond those named. */
+export function hasOnlyFields(
+  value: unknown,
+  fields: readonly string[],
+): value is Record<string, unknown> {
+  return (
+    isRecord(value) && Object.keys(value).every((key) => fields.includes(key))
+  );
+}
+
 /** Narrows any non-null object (arrays included) or throws naming the field. */
 export function requireObject(
   value: unknown,

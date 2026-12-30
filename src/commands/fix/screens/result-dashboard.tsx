@@ -13,6 +13,7 @@ import { PanelItems } from "../../../terminal/panel-items.js";
 import { renderStaticInk } from "../../../terminal/render-static.js";
 import type { ThemeTone } from "../../../terminal/theme.js";
 import { TonedText } from "../../../terminal/toned-text.js";
+import { countNoun } from "../../../shared/count-label.js";
 
 const NEXT_STEP_PREFIX =
   "Review Zedbee's changes, stage the ones you want to keep, then run ";
@@ -68,8 +69,8 @@ function AlreadyFixedNote({
     <Box flexDirection="column" paddingX={2}>
       <TonedText tone="secondary" color={color}>
         {count}{" "}
-        {count === 1 ? "file already contains" : "files already contain"} their
-        planned fixes in the working tree.
+        {countNoun(count, "file already contains", "files already contain")}{" "}
+        their planned fixes in the working tree.
       </TonedText>
       <TonedText tone="warning" color={color}>
         Stage the files you want to keep before running{" "}

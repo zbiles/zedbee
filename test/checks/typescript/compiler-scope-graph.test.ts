@@ -166,7 +166,7 @@ it.each([
   "alias-reconnect",
   "missing",
 ] as const)("keeps %s installed/type boundaries conservative", async (kind) => {
-  const { f, context, workspace } = await fixture(
+  const { f, context } = await fixture(
     kind === "alias-reconnect"
       ? 'export {value} from "fixture-package";'
       : "export const local=1;",
