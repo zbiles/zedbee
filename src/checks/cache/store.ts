@@ -1,10 +1,10 @@
-import type { ScopeReason } from "../../catalog/scope-reason.js";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
+import type { ScopeReason } from "../../core/catalog/scope-reason.js";
+import type { ComparisonContext } from "../../core/findings/comparison-context.js";
 import { defined } from "../../shared/defined.js";
 import { lstatIfPresent } from "../../shared/path-errors.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
-import { LIMITS } from "../../settings/limits.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { sanitizeScopeReason } from "../../core/catalog/scope-reason.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { randomBytes } from "node:crypto";
@@ -23,15 +23,15 @@ import type { CheckObservationSet } from "../contract/adapter.js";
 import {
   type CheckTarget,
   sanitizeCheckTarget,
-} from "../../catalog/check-target.js";
-import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
-import { assertSourceSafeEntityObservation } from "../../findings/attribution/source-identity.js";
+} from "../../core/catalog/check-target.js";
+import { normalizeObservation } from "../../core/findings/attribution/fingerprint.js";
+import { assertSourceSafeEntityObservation } from "../../core/findings/attribution/source-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "../contract/metadata.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,

@@ -7,18 +7,18 @@ import {
   ProjectEslintFailureError,
   type ProjectEslintResult,
 } from "./types.js";
-import { findWorkspace } from "../../../project/workspace-owner.js";
-import type { ResolvedConfig } from "../../../configuration/resolved-config.js";
-import type { SnapshotSide } from "../../../configuration/file-policy.js";
+import { findWorkspace } from "../../../core/project/workspace-owner.js";
+import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
+import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import { contextSnapshot } from "../../project/snapshot-side.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
 import { realpath } from "node:fs/promises";
 import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../../contract/adapter.js";
 import { CheckIncompleteError } from "../../results/incomplete-error.js";
-import { pairLocationObservations } from "../../../findings/attribution/pair-locations.js";
+import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
 import { runProjectEslint } from "./engine.js";
 import {
@@ -26,9 +26,12 @@ import {
   projectEslintSourceMessagesAllowed,
 } from "./trust.js";
 import { createProjectEslintInstallationResolver } from "./installation.js";
-import type { EslintAnalysis, Observation } from "../../../findings/types.js";
-import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
-import { coverageEvidence } from "../../../findings/coverage-evidence.js";
+import type {
+  EslintAnalysis,
+  Observation,
+} from "../../../core/findings/types.js";
+import { MANAGED_SOURCE_PATH } from "../../../core/project/source-paths.js";
+import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
 import { selectedChangedPaths } from "../../project/changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
 import { pairingSources } from "./pairing-sources.js";

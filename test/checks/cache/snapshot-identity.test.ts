@@ -8,8 +8,8 @@ import { createObservationCacheKeyBuilder } from "../../../src/checks/cache/key.
 import type { ObservationCache } from "../../../src/checks/cache/store.js";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { contextFor, adapter, adapterFor } from "./key-fixture.js";
 
 // Count real filesystem work without replacing reads or registry validation.
@@ -35,16 +35,19 @@ vi.mock("node:crypto", async (importOriginal) => {
   };
 });
 
-vi.mock("../../../src/configuration/file-policy.js", async (importOriginal) => {
-  const actual =
-    await importOriginal<
-      typeof import("../../../src/configuration/file-policy.js")
-    >();
-  return {
-    ...actual,
-    createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
-  };
-});
+vi.mock(
+  "../../../src/core/configuration/file-policy.js",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../../src/core/configuration/file-policy.js")
+      >();
+    return {
+      ...actual,
+      createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
+    };
+  },
+);
 
 beforeEach(() => vi.clearAllMocks());
 

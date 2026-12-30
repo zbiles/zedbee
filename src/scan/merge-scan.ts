@@ -1,15 +1,15 @@
 import { resultForProgress } from "../checks/results/progress-result.js";
-import { summarizeChecks } from "../findings/summarize.js";
-import type { CheckResult } from "../findings/types.js";
-import type { ChangeSet } from "../git/change-set.js";
+import { summarizeChecks } from "../core/findings/summarize.js";
+import type { CheckResult } from "../core/findings/types.js";
+import type { ChangeSet } from "../core/git/change-set.js";
 import {
   MergeComparisonError,
   resolveMergeComparison,
-} from "../git/comparison/merge.js";
-import type { SelectedIndexComparison } from "../git/comparison/selected.js";
-import { bootstrapGitPolicy } from "../git/resource-policy.js";
-import { joinSnapshotReaders } from "../git/snapshot/work.js";
-import { Environment } from "../settings/environment.js";
+} from "../core/git/comparison/merge.js";
+import type { SelectedIndexComparison } from "../core/git/comparison/selected.js";
+import { bootstrapGitPolicy } from "../core/git/resource-policy.js";
+import { joinSnapshotReaders } from "../core/git/snapshot/work.js";
+import { Environment } from "../shared/settings/environment.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { mergeChecks } from "./merge-checks.js";
 import {

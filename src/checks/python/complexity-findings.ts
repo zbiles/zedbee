@@ -1,6 +1,6 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import type { Finding } from "../../findings/types.js";
-import type { ChangedFile } from "../../git/change-set.js";
+import type { Finding } from "../../core/findings/types.js";
+import type { ChangedFile } from "../../core/git/change-set.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
   engineCheck,

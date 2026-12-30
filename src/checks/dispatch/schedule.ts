@@ -1,7 +1,7 @@
 import { defined } from "../../shared/defined.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { CheckResult } from "../../findings/types.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { CheckResult } from "../../core/findings/types.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
 import type { CheckExecutionResult } from "../contract/adapter.js";
 import type { CollectObservations } from "./observation-collector.js";
 import type { DispatchContext } from "./context.js";

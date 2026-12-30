@@ -4,7 +4,7 @@ import { enableCompileCache } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { CommandDependencies } from "./commands/shared/command-context.js";
-import { UserDirectories } from "./settings/directories.js";
+import { UserDirectories } from "./shared/settings/directories.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,

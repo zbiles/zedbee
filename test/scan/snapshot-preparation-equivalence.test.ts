@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";

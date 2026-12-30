@@ -2,9 +2,9 @@ import { Box } from "ink";
 import {
   PROFILE_IDS,
   type ProfileId,
-} from "../../../../configuration/profile-ids.js";
-import { focusMarker } from "../../../../terminal/choice-row.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+} from "../../../../core/configuration/profile-ids.js";
+import { focusMarker } from "../../../../shared/ui/choice-row.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { PROFILE_FOCUS_INDEX } from "../focus.js";
 import type { SetupSectionProps } from "./section-props.js";
 

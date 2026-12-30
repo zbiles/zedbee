@@ -1,11 +1,11 @@
 import { posix } from "node:path";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
+} from "../../core/project/types.js";
+import { owningWorkspace } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { SnapshotAliases } from "../typescript/aliases.js";
 import { prepareSnapshotAliases } from "../typescript/prepare-aliases.js";

@@ -1,10 +1,10 @@
 import { cleanupFailureDetails } from "../../fixes/presentation.js";
-import { SnapshotConstructionCleanupError } from "../../git/snapshot/construction-error.js";
+import { SnapshotConstructionCleanupError } from "../../core/git/snapshot/construction-error.js";
 import {
   validateReportableSnapshotPath,
   SnapshotError,
-} from "../../git/snapshot/path.js";
-import { metadataSizeFailure } from "../../project/metadata-limit.js";
+} from "../../core/git/snapshot/path.js";
+import { metadataSizeFailure } from "../../core/project/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
 import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 import type { CommandIO } from "../shared/command-io.js";

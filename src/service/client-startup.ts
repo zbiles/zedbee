@@ -1,8 +1,8 @@
 import { hasOnlyFields } from "../shared/is-record.js";
 import { type ChildProcess, spawn } from "node:child_process";
 import { dirname } from "node:path";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import type { ServiceIdentity } from "./identity.js";
 
 type StartupResult = "ready" | "busy";

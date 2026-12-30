@@ -6,11 +6,14 @@ import type {
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { reactAccessibilityAdapter } from "../../../src/checks/react/accessibility-adapter.js";
-import { configFileSchema } from "../../../src/configuration/schema.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixtures } from "../../project/fixture.js";
+import { configFileSchema } from "../../../src/core/configuration/schema.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type {
+  ChangeSet,
+  ChangedFile,
+} from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixtures } from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function accessibilityContext(dependencies: Record<string, string>) {

@@ -1,7 +1,7 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { createSnapshotProgram } from "../../../src/checks/typescript/compiler-host.js";
 
 const options: ts.CompilerOptions = {

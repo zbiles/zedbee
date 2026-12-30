@@ -1,7 +1,7 @@
 import { defined } from "../../shared/defined.js";
-import { parseTemporaryReportMaxAge } from "../../configuration/report-age.js";
+import { parseTemporaryReportMaxAge } from "../../core/configuration/report-age.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
-import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
+import { localScanDiagnostics } from "../../core/performance/local-scan-diagnostics.js";
 import { coldScanReference } from "./cold-scan-reference.js";
 import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";

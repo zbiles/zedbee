@@ -2,7 +2,7 @@ import { symlink, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runScan } from "../../src/scan/run-scan.js";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 async function fixture() {

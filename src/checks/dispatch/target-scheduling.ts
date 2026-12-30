@@ -1,8 +1,8 @@
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import { checkLabel } from "../../catalog/check-label.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import { recordPerformance } from "../../performance/scan-performance.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import { recordPerformance } from "../../core/performance/scan-performance.js";
 import type { CheckApplicability } from "../contract/adapter.js";
 import { immutablePolicy } from "./context.js";
 import type { InspectedAdapter } from "./inspection.js";

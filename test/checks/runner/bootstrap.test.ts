@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
 
 const entry = fileURLToPath(
   new URL("../../../src/checks/runner/bootstrap.ts", import.meta.url),

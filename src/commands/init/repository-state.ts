@@ -1,12 +1,12 @@
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
-import { readWorkingTreeConfig } from "../../configuration/load-config.js";
-import { CONFIG_FILENAME } from "../../configuration/selection-path.js";
+import { readWorkingTreeConfig } from "../../core/configuration/load-config.js";
+import { CONFIG_FILENAME } from "../../core/configuration/selection-path.js";
 import { resolveLocalSchemaReference } from "../../hooks/command.js";
 import { detectHookIntegration } from "../../hooks/detect.js";
 import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import {
   type GithubWorkflowPreparation,
   prepareGithubWorkflow,

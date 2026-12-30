@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
 import { join } from "node:path";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { snapshotEntryPoints } from "../../../src/checks/dead-code/entry-configuration.js";
 import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../src/core/project/source-capture.js";
 
 it("reads arbitrary selected policy paths from immutable captured bytes", async () => {
   const f = await createInspectionFixture();

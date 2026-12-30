@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { runScan } from "../../../src/scan/run-scan.js";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
-import type { ConfigFile } from "../../../src/configuration/schema.js";
-import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
+import type { ConfigFile } from "../../../src/core/configuration/schema.js";
+import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));

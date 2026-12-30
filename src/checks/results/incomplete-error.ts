@@ -3,11 +3,11 @@ import { sanitizeStructuralParseFailures } from "../structural-security/parse-fa
 import type {
   StructuralParseFailures,
   IncompleteDisposition,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { displayLabel, displayProse } from "../../shared/display-text.js";
 import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
-import { type AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
+import { type AnalyzerDiagnostic } from "../../core/findings/analyzer-diagnostic.js";
 
 export interface CheckIncompleteErrorOptions {
   readonly diagnostic?: AnalyzerDiagnostic;

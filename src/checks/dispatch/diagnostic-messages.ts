@@ -1,9 +1,9 @@
 import {
   checkDefinition,
   SOURCE_BEARING_MESSAGES,
-} from "../../catalog/check-definitions.js";
+} from "../../core/catalog/check-definitions.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 
 /** Revalidate old/custom cache prose as well as freshly collected diagnostics. */
 export function createDiagnosticMessageSanitizer() {

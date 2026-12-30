@@ -1,7 +1,7 @@
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";

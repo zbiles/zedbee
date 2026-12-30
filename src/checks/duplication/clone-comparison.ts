@@ -1,6 +1,6 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import type { Observation } from "../../findings/types.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import type { Observation } from "../../core/findings/types.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
 import {
   fileContinuity,

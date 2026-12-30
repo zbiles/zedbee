@@ -1,12 +1,12 @@
-import { LIMITS } from "../../../settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
 import { posix } from "node:path";
 import {
   ProjectEslintFailureError,
   type ProjectEslintDiagnostic,
   type ProjectEslintResult,
 } from "./types.js";
-import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../../core/project/source-paths.js";
 import { isRecord } from "../../../shared/is-record.js";
 export function projectEslintMessageText(
   message: string,

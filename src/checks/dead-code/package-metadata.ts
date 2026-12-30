@@ -1,4 +1,4 @@
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { resolve } from "node:path";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 

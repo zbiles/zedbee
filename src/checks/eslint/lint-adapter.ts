@@ -1,27 +1,27 @@
 import { defined } from "../../shared/defined.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";
-import type { Finding } from "../../findings/types.js";
+import type { Finding } from "../../core/findings/types.js";
 import type {
   InspectionContext,
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 import { collectLintSide } from "./collect-lint-side.js";
 import { prepareLintSide } from "./prepare-lint-side.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import { isChangedSourceLintScope } from "./scope.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { compilerInputRelevance } from "../compiler/inputs.js";
-import { pairLocationObservations } from "../../findings/attribution/pair-locations.js";
+import { pairLocationObservations } from "../../core/findings/attribution/pair-locations.js";
 import { createManagedEslint } from "./load-engine.js";
 import { planManagedEslintFixes } from "./fix-provider.js";
 import { captureAnalysisDependencies } from "../typescript/reuse-inputs.js";

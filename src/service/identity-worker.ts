@@ -5,7 +5,7 @@ import {
   hashIdentityFiles,
   validateIdentityObservations,
 } from "./identity-content.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 
 // Fixed installed metadata entry; installation paths are data, never code.
 if (isMainThread || !parentPort) throw new Error("Metadata worker required");

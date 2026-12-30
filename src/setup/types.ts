@@ -1,16 +1,16 @@
 import type { ImportCaptureProvenance } from "../checks/prettier/project-import-capture.js";
-import type { ProfileId } from "../configuration/profile-ids.js";
+import type { ProfileId } from "../core/configuration/profile-ids.js";
 import type {
   ResolvedHookChoice,
   InitHookChoice,
   InitHookActivation,
 } from "../hooks/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
-import type { CheckId } from "../catalog/check-ids.js";
-import type { PathExclusion } from "../configuration/resolved-config.js";
-import type { FormattingSettings } from "../configuration/checks/formatting.js";
+import type { CheckId } from "../core/catalog/check-ids.js";
+import type { PathExclusion } from "../core/configuration/resolved-config.js";
+import type { FormattingSettings } from "../core/configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
-import type { Environment } from "../project/types.js";
+import type { Environment } from "../core/project/types.js";
 
 export type InitWorkflowChoice = "github" | "none";
 

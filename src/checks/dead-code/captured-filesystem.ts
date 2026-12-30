@@ -1,9 +1,9 @@
 import type * as NodeFs from "node:fs";
 import { posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {

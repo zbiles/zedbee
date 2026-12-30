@@ -1,8 +1,8 @@
 import { defined } from "../../shared/defined.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import type { CheckResult } from "../../findings/types.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import type { CheckResult } from "../../core/findings/types.js";
 import type { CheckExecutionResult } from "../contract/adapter.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";
 import { sanitizeCheckResult } from "../results/sanitize-result.js";

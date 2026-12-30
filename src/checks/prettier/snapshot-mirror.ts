@@ -9,7 +9,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import { ProjectWorkspaceLayoutError } from "./workspace-layout-error.js";

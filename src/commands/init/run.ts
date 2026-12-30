@@ -1,8 +1,8 @@
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { ProfileId } from "../../configuration/profile-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { ProfileId } from "../../core/configuration/profile-ids.js";
 import type { InitHookChoice } from "../../hooks/types.js";
-import type { RepositoryInspection } from "../../project/types.js";
-import type { EnvironmentVariables } from "../../settings/environment.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
+import type { EnvironmentVariables } from "../../shared/settings/environment.js";
 import type { ProjectInstallTarget } from "../../setup/install-project.js";
 import type { InitSelection } from "../../setup/selection-policy.js";
 import type {

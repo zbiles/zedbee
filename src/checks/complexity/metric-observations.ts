@@ -1,11 +1,14 @@
 import { defined } from "../../shared/defined.js";
 import type { Linter } from "eslint";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
-} from "../../findings/attribution/entities.js";
-import type { Observation } from "../../findings/types.js";
+} from "../../core/findings/attribution/entities.js";
+import type { Observation } from "../../core/findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { lineStarts } from "../../shared/line-starts.js";
 import {

@@ -2,14 +2,14 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { collectChangedEntities } from "../../src/findings/attribution/entities.js";
+import { collectChangedEntities } from "../../src/core/findings/attribution/entities.js";
 import {
   ObservationCacheStore,
   sanitizeCacheableObservationSet,
 } from "../../src/checks/cache/store.js";
 import { parseKnipReport } from "../../src/checks/dead-code/parse-report.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
 import { runScan } from "../../src/scan/run-scan.js";

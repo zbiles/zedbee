@@ -1,5 +1,5 @@
 import { diffLines } from "diff";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 
 /** How far an unchanged span of baseline lines moved, or undefined if edited. */
 export type LineDelta = (

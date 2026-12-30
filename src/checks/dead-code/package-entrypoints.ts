@@ -1,7 +1,7 @@
 import { posix } from "node:path";
-import { readJsonData } from "../../project/read-json.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import { readJsonData } from "../../core/project/read-json.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { URL_SCHEME } from "../project/import-specifier.js";
 import { packageExportTargets } from "../project/package-export-targets.js";

@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { Box, type DOMElement } from "ink";
-import { ActionButton } from "../../../terminal/action-button.js";
+import { ActionButton } from "../../../shared/ui/action-button.js";
 
 export function InitActionButton({
   label,

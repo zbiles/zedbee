@@ -5,7 +5,7 @@ import { displayLabel } from "../../shared/display-text.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "../../core/configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "../prettier/project-types.js";
 import type {
   CheckFixCandidate,

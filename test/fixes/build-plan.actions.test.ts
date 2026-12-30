@@ -5,7 +5,7 @@ import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js"
 import { buildFixPlan } from "../../src/fixes/build-plan.js";
 import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   config,

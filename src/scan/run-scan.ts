@@ -1,12 +1,12 @@
 import type { ScanEvent } from "../checks/dispatch/events.js";
 import { applyDiagnosticDetails } from "../checks/results/diagnostic-session.js";
 import { withDiagnosticDetailSession } from "../checks/results/diagnostic-session.js";
-import type { SelectedIndexComparison } from "../git/comparison/selected.js";
-import { localScanDiagnostics } from "../performance/local-scan-diagnostics.js";
+import type { SelectedIndexComparison } from "../core/git/comparison/selected.js";
+import { localScanDiagnostics } from "../core/performance/local-scan-diagnostics.js";
 import {
   ScanPerformanceRecorder,
   withScanPerformance,
-} from "../performance/scan-performance.js";
+} from "../core/performance/scan-performance.js";
 import { freezeResult } from "../shared/freeze-result.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { reportForComparisonRepairs } from "./comparison-repair.js";

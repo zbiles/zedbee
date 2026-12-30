@@ -3,11 +3,11 @@ import type { FixPlanCheck, FixPlanCheckIssue } from "../../../fixes/types.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../terminal/branded-command-frame.js";
-import { PanelItems } from "../../../terminal/panel-items.js";
-import { StatusRow } from "../../../terminal/status-row.js";
-import type { ThemeTone } from "../../../terminal/theme.js";
-import { TonedText } from "../../../terminal/toned-text.js";
+} from "../../../shared/ui/branded-command-frame.js";
+import { PanelItems } from "../../../shared/ui/panel-items.js";
+import { StatusRow } from "../../../shared/ui/status-row.js";
+import type { ThemeTone } from "../../../shared/ui/theme.js";
+import { TonedText } from "../../../shared/ui/toned-text.js";
 import { countLabel } from "../../../shared/count-label.js";
 
 const STATUS_DISPLAY: Readonly<

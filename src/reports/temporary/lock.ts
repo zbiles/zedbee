@@ -1,5 +1,5 @@
-import { LIMITS } from "../../settings/limits.js";
-import { openKernelFileLease } from "../../platform/kernel-lease.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { openKernelFileLease } from "../../core/platform/kernel-lease.js";
 import { constants } from "node:fs";
 import { lstat, open, type FileHandle } from "node:fs/promises";
 import { join } from "node:path";
@@ -47,7 +47,7 @@ async function openLease(path: string): Promise<OwnedLock> {
   if (process.platform === "win32") {
     // LockFileEx owns a noninherited, ACL-verified handle that denies deletion.
     const lease = (
-      await import("../../platform/windows/pipe.js")
+      await import("../../core/platform/windows/pipe.js")
     ).openWindowsStateLease(path);
     try {
       const metadata = await lstat(path);

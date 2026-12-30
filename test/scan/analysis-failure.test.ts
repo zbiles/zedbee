@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ConfigError } from "../../src/configuration/config-error.js";
+import { ConfigError } from "../../src/core/configuration/config-error.js";
 import { phaseFailure } from "../../src/scan/analysis-failure.js";
 
 it("tells a project with earlier settings to rerun init", () => {

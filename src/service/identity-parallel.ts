@@ -1,6 +1,6 @@
 import { hasOnlyFields } from "../shared/is-record.js";
 import { Worker } from "node:worker_threads";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 import { HEX } from "./protocol.js";
 
 /** The metadata worker entry: the .mjs shim under tsx, the built .js otherwise. */

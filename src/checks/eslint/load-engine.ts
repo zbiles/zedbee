@@ -1,8 +1,8 @@
 import { isFileNotFound } from "../../shared/path-errors.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
 import { isAbsolute, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
@@ -10,15 +10,18 @@ import {
 } from "../../shared/repository-path.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
 import { ManagedEslintFailure } from "./failure.js";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../project/source-capture.js";
+} from "../../core/project/source-capture.js";
 
 export interface ManagedEslintOptions extends ManagedConfigOptions {
   readonly cwd: string;

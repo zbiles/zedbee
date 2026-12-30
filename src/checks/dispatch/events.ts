@@ -1,4 +1,4 @@
-import type { CheckResult } from "../../findings/types.js";
+import type { CheckResult } from "../../core/findings/types.js";
 
 interface CheckEventBase {
   checkId: string;

@@ -7,7 +7,7 @@ import { startServiceServer } from "../../src/service/server.js";
 import { connectService } from "../../src/service/connect-service.js";
 import { executorForConnection } from "../../src/service/client-executor.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 
 const request = {
   version: 1,
@@ -49,7 +49,7 @@ it("retains the client witness after failed native cleanup and waits for indepen
       .spyOn(native, "stopWindowsJob")
       .mockRejectedValueOnce(new Error("Injected native cleanup failure"));
     restores.push(() => fail.mockRestore());
-    const witnesses = await import("../../src/platform/windows/pipe.js");
+    const witnesses = await import("../../src/core/platform/windows/pipe.js");
     const original = witnesses.openWindowsJobWitness;
     const open = vi
       .spyOn(witnesses, "openWindowsJobWitness")

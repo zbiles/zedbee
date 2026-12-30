@@ -12,7 +12,7 @@ import { connectService } from "../../src/service/connect-service.js";
 import { executorForConnection } from "../../src/service/client-executor.js";
 import { serviceIdentity } from "../../src/service/identity.js";
 import { ServiceConnection } from "../../src/service/transport.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 import { deferred } from "../helpers/deferred.js";
 
 it.each([

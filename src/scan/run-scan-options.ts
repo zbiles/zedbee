@@ -5,11 +5,11 @@ import {
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import type { ScanEvent } from "../checks/dispatch/events.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor-types.js";
-import type { ResolvedConfig } from "../configuration/resolved-config.js";
-import type { ConfigurationSummary } from "../configuration/summary.js";
-import { captureWorkingTreeComparison } from "../git/comparison/working-tree.js";
-import type { ScanPerformanceSummary } from "../performance/scan-performance.js";
-import { UserDirectories } from "../settings/directories.js";
+import type { ResolvedConfig } from "../core/configuration/resolved-config.js";
+import type { ConfigurationSummary } from "../core/configuration/summary.js";
+import { captureWorkingTreeComparison } from "../core/git/comparison/working-tree.js";
+import type { ScanPerformanceSummary } from "../core/performance/scan-performance.js";
+import { UserDirectories } from "../shared/settings/directories.js";
 import { type PolicyDecision, evaluatePolicy } from "./policy.js";
 import type {
   ReportingSurface,

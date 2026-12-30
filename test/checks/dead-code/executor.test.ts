@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../src/settings/limits.js";
+import { LIMITS } from "../../../src/shared/settings/limits.js";
 import { describe, expect, it } from "vitest";
 import { sanitizeKnipReply } from "../../../src/checks/dead-code/executor.js";
 import {} from "../../../src/checks/cache/dependency-inputs.js";

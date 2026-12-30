@@ -11,7 +11,7 @@ import {
   createManagedEslint,
   type ManagedEslintOptions,
 } from "../../../src/checks/eslint/load-engine.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 

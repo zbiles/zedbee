@@ -1,16 +1,16 @@
 import { HEADINGS } from "../headings.js";
-import { gatesCommit } from "../../catalog/scan-mode.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { gatesCommit } from "../../core/catalog/scan-mode.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
-import { SCOPE_REASONS } from "../../catalog/scope-reason.js";
-import type { CheckResult, Finding } from "../../findings/types.js";
+import { SCOPE_REASONS } from "../../core/catalog/scope-reason.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../../terminal/text/cells.js";
+} from "../../shared/ui/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
-import { checkLabel } from "../../catalog/check-label.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
 import { countLabel, countNoun } from "../../shared/count-label.js";

@@ -4,9 +4,9 @@ import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
   BrandedCommandPanel,
-} from "../../../terminal/branded-command-frame.js";
-import { PanelItems } from "../../../terminal/panel-items.js";
-import { renderStaticInk } from "../../../terminal/render-static.js";
+} from "../../../shared/ui/branded-command-frame.js";
+import { PanelItems } from "../../../shared/ui/panel-items.js";
+import { renderStaticInk } from "../../../shared/ui/render-static.js";
 import { CheckEntry } from "./check-entry.js";
 
 export function ChecksDashboard({

@@ -2,7 +2,7 @@ import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import { stringify } from "yaml";
-import type { RepositoryInspection } from "../project/types.js";
+import type { RepositoryInspection } from "../core/project/types.js";
 import { initFileChange, type InitFileChange } from "../shared/file-change.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { type Step, dependencySteps } from "./workflow-dependencies.js";

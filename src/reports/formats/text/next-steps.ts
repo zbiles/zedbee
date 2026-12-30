@@ -1,9 +1,12 @@
 import { HEADINGS } from "../../headings.js";
 import { REPORT_PATH_PREFIX } from "../../headings.js";
 import { defined } from "../../../shared/defined.js";
-import type { Finding, ManagedAutomaticFix } from "../../../findings/types.js";
+import type {
+  Finding,
+  ManagedAutomaticFix,
+} from "../../../core/findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../shared/ui/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import { validateTemporaryReportPath } from "../../report-path.js";
 import type { ReportCalloutLine } from "../../sections/callouts.js";

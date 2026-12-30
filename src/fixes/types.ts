@@ -1,4 +1,4 @@
-import type { AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../core/findings/analyzer-diagnostic.js";
 import type {
   CheckFixCandidate,
   FixableCheckId,

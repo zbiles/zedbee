@@ -1,11 +1,11 @@
 import { defined } from "../../shared/defined.js";
 import { FIXABLE_CHECK_IDS } from "../../checks/results/fix-candidate.js";
-import { validConfigPath } from "../../configuration/selection-path.js";
+import { validConfigPath } from "../../core/configuration/selection-path.js";
 import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
 import { maintainPlan } from "../../fixes/plan-store.js";
 import type { PreparedFixPlan, FixResult } from "../../fixes/types.js";
-import { Environment } from "../../settings/environment.js";
-import { LIMITS } from "../../settings/limits.js";
+import { Environment } from "../../shared/settings/environment.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { timeCommandStage } from "../shared/diagnostics.js";
 import { formatFor } from "./output.js";
 import {

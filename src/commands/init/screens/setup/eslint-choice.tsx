@@ -5,7 +5,7 @@ import {
   PROJECT_ESLINT_MESSAGES_DISCLOSURE,
 } from "../../../../setup/eslint-setup.js";
 import type { InitProposal } from "../../../../setup/types.js";
-import { choiceMark } from "../../../../terminal/choice-row.js";
+import { choiceMark } from "../../../../shared/ui/choice-row.js";
 
 function EslintConflicts({
   conflicts,

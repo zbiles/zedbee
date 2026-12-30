@@ -1,6 +1,6 @@
-import { GitClient } from "../../../src/git/client.js";
-import { canonicalTrustRoot } from "../../../src/git/common-directory.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { GitClient } from "../../../src/core/git/client.js";
+import { canonicalTrustRoot } from "../../../src/core/git/common-directory.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { createInitProposal } from "../../../src/setup/proposal.js";
 import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { rename, writeFile } from "node:fs/promises";

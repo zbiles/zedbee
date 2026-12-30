@@ -1,4 +1,4 @@
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import type { ExecutionClass } from "./adapter.js";
 
 export interface CheckApplicabilityDescription {

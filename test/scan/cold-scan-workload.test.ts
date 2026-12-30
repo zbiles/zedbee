@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { detectColdScanWorkload } from "../../src/scan/cold-scan-workload.js";
-import type { GitClient } from "../../src/git/client.js";
-import type { ChangeSet } from "../../src/git/change-set.js";
-import type { FilePolicyResolver } from "../../src/configuration/file-policy.js";
+import type { GitClient } from "../../src/core/git/client.js";
+import type { ChangeSet } from "../../src/core/git/change-set.js";
+import type { FilePolicyResolver } from "../../src/core/configuration/file-policy.js";
 
 const policy = ((check: string) => ({
   severity: check === "types" ? "error" : "off",

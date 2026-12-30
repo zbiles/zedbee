@@ -1,19 +1,19 @@
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import type {
   Observation,
   StructuralParseFailure,
-} from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+} from "../../core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../project/source-capture.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/source-capture.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
 import type {
   CheckObservationSet,
   CheckRunContext,

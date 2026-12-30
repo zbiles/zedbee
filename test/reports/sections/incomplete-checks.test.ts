@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { CheckResult } from "../../../src/findings/types.js";
+import type { CheckResult } from "../../../src/core/findings/types.js";
 import { renderJson } from "../../../src/reports/formats/json.js";
 import { renderText } from "../../../src/reports/formats/text.js";
 import { createReport } from "../../helpers/scan-report.js";

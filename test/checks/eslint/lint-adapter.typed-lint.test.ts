@@ -4,7 +4,7 @@ import {
   createLintAdapter,
   lintAdapter,
 } from "../../../src/checks/eslint/lint-adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 

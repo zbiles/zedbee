@@ -1,7 +1,7 @@
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import pins from "./pins.json" with { type: "json" };
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import {

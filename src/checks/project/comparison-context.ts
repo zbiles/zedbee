@@ -1,5 +1,5 @@
 import { createRequire } from "node:module";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
+import type { ComparisonContext } from "../../core/findings/comparison-context.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 
 const typescriptVersion: string = createRequire(import.meta.url)(

@@ -1,7 +1,7 @@
 import { dirname } from "node:path";
-import { SelectedIndexCleanupError } from "../../git/comparison/selected.js";
-import { SnapshotConstructionCleanupError } from "../../git/snapshot/construction-error.js";
-import { validateReportableSnapshotPath } from "../../git/snapshot/path.js";
+import { SelectedIndexCleanupError } from "../../core/git/comparison/selected.js";
+import { SnapshotConstructionCleanupError } from "../../core/git/snapshot/construction-error.js";
+import { validateReportableSnapshotPath } from "../../core/git/snapshot/path.js";
 import type { SessionResources, SessionRun } from "./session-run.js";
 import type { AnalysisCleanupFailure } from "./types.js";
 

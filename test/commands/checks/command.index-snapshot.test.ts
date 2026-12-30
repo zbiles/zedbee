@@ -3,18 +3,18 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
-import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
-import { GitClient } from "../../../src/git/client.js";
-import * as changeSetModule from "../../../src/git/read-change-set.js";
-import { SnapshotError } from "../../../src/git/snapshot/path.js";
-import { SnapshotConstructionCleanupError } from "../../../src/git/snapshot/construction-error.js";
-import * as snapshotModule from "../../../src/git/snapshot/build.js";
+import { GitClient } from "../../../src/core/git/client.js";
+import * as changeSetModule from "../../../src/core/git/read-change-set.js";
+import { SnapshotError } from "../../../src/core/git/snapshot/path.js";
+import { SnapshotConstructionCleanupError } from "../../../src/core/git/snapshot/construction-error.js";
+import * as snapshotModule from "../../../src/core/git/snapshot/build.js";
 import {
   SNAPSHOT_PREFIX,
   validateSnapshotPath,
-} from "../../../src/git/snapshot/path.js";
-import * as inspectionModule from "../../../src/project/inspect-repository.js";
+} from "../../../src/core/git/snapshot/path.js";
+import * as inspectionModule from "../../../src/core/project/inspect-repository.js";
 import { terminal } from "./command-fixture.js";
 
 describe("executeChecksCommand", () => {

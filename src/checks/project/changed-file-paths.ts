@@ -1,8 +1,8 @@
-import type { CheckId } from "../../catalog/check-ids.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 
 const sourceFileSets = new WeakMap<
   RepositoryInspection,

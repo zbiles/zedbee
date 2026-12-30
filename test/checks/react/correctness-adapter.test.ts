@@ -12,14 +12,17 @@ import {
   createReactVersionResolver,
   resolveReactVersion,
 } from "../../../src/checks/react/version.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../src/project/types.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type {
+  ChangeSet,
+  ChangedFile,
+} from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "../../../src/core/project/types.js";
 import {
   createInspectionFixtures,
   type InspectionFixture,
-} from "../../project/fixture.js";
+} from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 

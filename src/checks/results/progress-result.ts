@@ -2,7 +2,7 @@ import {
   INSTALLATION_MESSAGE,
   INSTALLATION_REMEDIATION,
 } from "../project/installation-diagnostic.js";
-import type { CheckResult } from "../../findings/types.js";
+import type { CheckResult } from "../../core/findings/types.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
 
 export function resultForProgress(result: CheckResult): CheckResult {

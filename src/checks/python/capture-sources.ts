@@ -1,10 +1,10 @@
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { ContainedFileSizeError } from "../../project/open-contained-file.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { ContainedFileSizeError } from "../../core/project/open-contained-file.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";

@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
 import { dependencyArchitectureAdapter } from "../../../src/checks/dependency-architecture/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { CheckObservationSet } from "../../../src/checks/contract/adapter.js";
 import type { ObservationCache } from "../../../src/checks/cache/store.js";
-import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { GitClient } from "../../../src/core/git/client.js";
+import { readStagedChangeSet } from "../../../src/core/git/read-change-set.js";
+import { buildSnapshotPair } from "../../../src/core/git/snapshot/build.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 describe("cached delta attribution", () => {

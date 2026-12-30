@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

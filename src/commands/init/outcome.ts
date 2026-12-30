@@ -1,5 +1,5 @@
 import { jsonDocument } from "../../shared/json-document.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import {
   publicProposal,
   renderInteractiveResult,

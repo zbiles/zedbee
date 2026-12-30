@@ -3,7 +3,7 @@ import { hasProjectEslintTrust } from "../../src/checks/eslint/project/trust.js"
 import { createGitRepository } from "../helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
 import { createInitProposal } from "../../src/setup/proposal.js";
-import type { RepositoryInspection } from "../../src/project/types.js";
+import type { RepositoryInspection } from "../../src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",

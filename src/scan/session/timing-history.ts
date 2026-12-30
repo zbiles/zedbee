@@ -1,6 +1,6 @@
 import type { PreparedCheckDispatch } from "../../checks/dispatch/dispatcher.js";
-import type { RepositoryInspection } from "../../project/types.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { scanTimingScope, stagedLineCounts } from "../timing-scope.js";
 import type { AnalyzeInput } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";

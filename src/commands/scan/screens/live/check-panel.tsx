@@ -1,10 +1,10 @@
 import { Box, Text } from "ink";
 import { SCAN_PHASE_LABELS } from "../../../../reports/sections/scan-phase-labels.js";
-import { BrandedCommandPanel } from "../../../../terminal/branded-command-frame.js";
-import { PanelItems } from "../../../../terminal/panel-items.js";
-import { StatusRow } from "../../../../terminal/status-row.js";
-import { ZEDBEE_THEME } from "../../../../terminal/theme.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
+import { PanelItems } from "../../../../shared/ui/panel-items.js";
+import { StatusRow } from "../../../../shared/ui/status-row.js";
+import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import {
   runningIcon,
   secondsText,

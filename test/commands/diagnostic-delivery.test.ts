@@ -12,7 +12,7 @@ import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
 } from "../../src/scan/cleanup-failure.js";
-import type { AnalyzerDiagnostic } from "../../src/findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../../src/core/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";
 
@@ -544,7 +544,7 @@ it("includes fix maintenance observations while dropping unreviewed fields", asy
 it("delivers safe scan timings to diagnostics stderr without changing the canonical outcome", async () => {
   const io = terminal();
   const { ScanPerformanceRecorder } =
-    await import("../../src/performance/scan-performance.js");
+    await import("../../src/core/performance/scan-performance.js");
   const { ZEDBEE_VERSION } =
     await import("../../src/shared/package-version.js");
   const recorder = new ScanPerformanceRecorder();

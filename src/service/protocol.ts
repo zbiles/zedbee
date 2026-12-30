@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 
 export const HEX = /^[a-f0-9]{64}$/u;
 const UTF8 = new TextDecoder("utf-8", { fatal: true });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type {
   AttributedCheckAdapter,
   ObservationCheckAdapter,

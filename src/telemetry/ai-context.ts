@@ -2,7 +2,7 @@ import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import { isContainedPath as contained } from "../shared/repository-path.js";
-import type { Environment } from "../settings/environment.js";
+import type { Environment } from "../shared/settings/environment.js";
 import { callerAiToolFields, type ScanDetails } from "./schema.js";
 
 export type CallerContext = Pick<

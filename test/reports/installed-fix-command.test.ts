@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { chmod, realpath, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { managedAutomaticFixFor } from "../../src/findings/attribution/fingerprint.js";
+import { managedAutomaticFixFor } from "../../src/core/findings/attribution/fingerprint.js";
 import { sanitizeCheckResult } from "../../src/checks/results/sanitize-result.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";

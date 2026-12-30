@@ -1,9 +1,9 @@
-import type { Observation } from "../../../findings/types.js";
-import { renamedPaths } from "../../../findings/attribution/renamed-paths.js";
-import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
-import { canonicalizeSnapshotRoot } from "../../../project/snapshot-root.js";
-import { readContainedFile } from "../../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import type { Observation } from "../../../core/findings/types.js";
+import { renamedPaths } from "../../../core/findings/attribution/renamed-paths.js";
+import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";
+import { canonicalizeSnapshotRoot } from "../../../core/project/snapshot-root.js";
+import { readContainedFile } from "../../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
 import type { CheckRunContext } from "../../contract/adapter.js";
 
 async function readSources(

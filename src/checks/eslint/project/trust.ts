@@ -7,7 +7,7 @@ import {
   removeLocalGrant,
   writeLocalGrant,
 } from "../../project-tools/local-grants.js";
-import { canonicalTrustRoot } from "../../../git/common-directory.js";
+import { canonicalTrustRoot } from "../../../core/git/common-directory.js";
 import {
   PROJECT_ESLINT_PERMIT_BRAND,
   type ProjectEslintPermit,

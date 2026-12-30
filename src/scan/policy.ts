@@ -1,8 +1,8 @@
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import { displayResultForPolicy } from "../checks/results/display-policy.js";
-import type { ResolvedConfig } from "../configuration/resolved-config.js";
-import { summarizeChecks } from "../findings/summarize.js";
-import type { CheckResult, RunSummary } from "../findings/types.js";
+import type { ResolvedConfig } from "../core/configuration/resolved-config.js";
+import { summarizeChecks } from "../core/findings/summarize.js";
+import type { CheckResult, RunSummary } from "../core/findings/types.js";
 
 export interface PolicyDecision {
   exitCode: 0 | 1 | 2;

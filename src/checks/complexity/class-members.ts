@@ -1,7 +1,7 @@
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
-} from "../../findings/attribution/entities.js";
+} from "../../core/findings/attribution/entities.js";
 
 /** A measured entity inside a class, described without its file. */
 export interface ClassMember {

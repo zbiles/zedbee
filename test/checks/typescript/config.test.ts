@@ -12,11 +12,11 @@ import { configHost } from "../../../src/checks/typescript/config-host.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/findings/analysis-reuse.js";
+} from "../../../src/core/findings/analysis-reuse.js";
 import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { withAnalysisSourceCapture } from "../../../src/core/project/source-capture.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,

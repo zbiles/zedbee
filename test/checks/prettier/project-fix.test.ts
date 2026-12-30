@@ -7,10 +7,10 @@ import { cp, mkdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../src/git/client.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { GitClient } from "../../../src/core/git/client.js";
+import { buildSnapshotPair } from "../../../src/core/git/snapshot/build.js";
 import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
 import { snapshotIdentity } from "../../../src/checks/prettier/project-snapshot-identity.js";
 import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
 import {

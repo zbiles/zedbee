@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { fixtureContext } from "./compiler-context-fixture.js";
 
 describe("compiler configuration metadata boundaries", () => {

@@ -3,8 +3,8 @@ import type {
   ImportableNativeConfig,
   ImportedFormattingOverride,
 } from "../../checks/prettier/project-types.js";
-import type { FormattingSettings } from "../../configuration/checks/formatting.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import type { FormattingSettings } from "../../core/configuration/checks/formatting.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 import { isRecord } from "../../shared/is-record.js";
 import {
   isPackageManifestConfig,

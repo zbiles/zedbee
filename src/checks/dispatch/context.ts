@@ -3,25 +3,25 @@ import {
   changeSetFromMap,
   type ChangeSet,
   type ChangedFile,
-} from "../../git/change-set.js";
-import { CHECK_IDS } from "../../catalog/check-ids.js";
+} from "../../core/git/change-set.js";
+import { CHECK_IDS } from "../../core/catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
   ResolvedPolicyOverride,
   ResolvedConfig,
-} from "../../configuration/resolved-config.js";
-import { isCheckId } from "../../catalog/check-ids.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
-import { immutableConfigurationSnapshot } from "../../configuration/immutable-configuration.js";
+} from "../../core/configuration/resolved-config.js";
+import { isCheckId } from "../../core/catalog/check-ids.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
+import { snapshotManagedPolicy } from "../../core/configuration/settings-registry.js";
+import { immutableConfigurationSnapshot } from "../../core/configuration/immutable-configuration.js";
 import { readonlyMap } from "../../shared/immutable-map.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import type {
   InspectionContext,
   CheckRunContext,
 } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 
 export type DispatchContext = InspectionContext &
   Pick<CheckRunContext, "snapshots" | "signal"> & {

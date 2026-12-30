@@ -3,7 +3,7 @@ import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import type { ScanEvent } from "../../../../../src/checks/dispatch/events.js";
 import { findingCheckLabel } from "../../../../../src/reports/sections/check-label.js";
-import { checkLabel } from "../../../../../src/catalog/check-label.js";
+import { checkLabel } from "../../../../../src/core/catalog/check-label.js";
 import { LiveDashboard } from "../../../../../src/commands/scan/screens/live/dashboard.js";
 import { createFinding } from "../../../../helpers/scan-report.js";
 import { events } from "./dashboard-fixture.js";

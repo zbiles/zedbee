@@ -7,8 +7,8 @@ import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import type { FixPlan } from "../../../../src/fixes/types.js";
 import { FixApp } from "../../../../src/commands/fix/screens/app.js";
-import { alternateScreenRenderOptions as fixRenderOptions } from "../../../../src/terminal/alternate-screen-render.js";
-import { isCancellationInput as isFixCancellationInput } from "../../../../src/terminal/prompt-input.js";
+import { alternateScreenRenderOptions as fixRenderOptions } from "../../../../src/shared/ui/alternate-screen-render.js";
+import { isCancellationInput as isFixCancellationInput } from "../../../../src/shared/ui/prompt-input.js";
 
 const plan: FixPlan = {
   target: "index",

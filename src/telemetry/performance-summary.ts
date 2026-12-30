@@ -4,7 +4,7 @@ import {
   isTelemetryCheckId,
   type ScanPerformanceTelemetry,
 } from "./schema.js";
-import type { ScanPerformanceSummary } from "../performance/scan-performance.js";
+import type { ScanPerformanceSummary } from "../core/performance/scan-performance.js";
 import type { ScanReport } from "../scan/report.js";
 type ChangedFileBucket = ScanPerformanceTelemetry["changed_file_count_bucket"];
 type IncompleteReason = ScanPerformanceTelemetry["incomplete_reasons"][number];

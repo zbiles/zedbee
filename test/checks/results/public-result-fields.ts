@@ -5,7 +5,7 @@ import type {
   Finding,
   SourceExcerpt,
   SourceLocation,
-} from "../../../src/findings/types.js";
+} from "../../../src/core/findings/types.js";
 
 // These exhaustive registries deliberately make a public result-contract change
 // fail typechecking until the trusted-boundary copier in sanitize-result.ts is updated as well.

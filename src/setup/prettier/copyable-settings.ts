@@ -2,7 +2,7 @@ import {
   DEFAULT_FORMATTING_SETTINGS,
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "../../core/configuration/checks/formatting.js";
 import { isRecord } from "../../shared/is-record.js";
 
 export const SUPPORTED_OPTION_KEYS = new Set(

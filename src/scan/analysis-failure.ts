@@ -1,14 +1,14 @@
-import type { ScanMode } from "../catalog/scan-mode.js";
-import { ConfigError } from "../configuration/config-error.js";
+import type { ScanMode } from "../core/catalog/scan-mode.js";
+import { ConfigError } from "../core/configuration/config-error.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,
-} from "../git/comparison/base.js";
-import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
-import { GitCommandError } from "../git/errors.js";
-import { SnapshotError } from "../git/snapshot/path.js";
-import { metadataSizeFailure } from "../project/metadata-limit.js";
-import { RepositoryInspectionError } from "../project/types.js";
+} from "../core/git/comparison/base.js";
+import { WorkingTreeCaptureError } from "../core/git/comparison/working-tree.js";
+import { GitCommandError } from "../core/git/errors.js";
+import { SnapshotError } from "../core/git/snapshot/path.js";
+import { metadataSizeFailure } from "../core/project/metadata-limit.js";
+import { RepositoryInspectionError } from "../core/project/types.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
-import { validateReportableSnapshotPath } from "../../../src/git/snapshot/path.js";
+import { validateReportableSnapshotPath } from "../../../src/core/git/snapshot/path.js";
 import { renderText } from "../../../src/reports/formats/text.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 

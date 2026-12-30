@@ -1,15 +1,15 @@
 import { jsonDocument } from "../../shared/json-document.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import {
   deliverDashboard,
   useStaticDashboard,
 } from "../../reports/static-dashboard.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
-import { loadConfigFromIndex } from "../../configuration/git-config.js";
-import { CHECK_IDS } from "../../catalog/check-ids.js";
-import { GitClient } from "../../git/client.js";
-import { captureSelectedIndexComparison } from "../../git/comparison/selected.js";
-import { terminalColorEnabled } from "../../terminal/text/style.js";
+import { loadConfigFromIndex } from "../../core/configuration/git-config.js";
+import { CHECK_IDS } from "../../core/catalog/check-ids.js";
+import { GitClient } from "../../core/git/client.js";
+import { captureSelectedIndexComparison } from "../../core/git/comparison/selected.js";
+import { terminalColorEnabled } from "../../shared/ui/text/style.js";
 import { inspectConfiguredChecks } from "./inspection.js";
 import { reportChecksFailure } from "./failure.js";
 import { resolveFormattingEngines, configuresEngine } from "./engines.js";
@@ -21,7 +21,7 @@ import type {
   ChecksDescriptionContext,
 } from "./contract.js";
 import { renderText } from "./text.js";
-import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import type { CommandIO } from "../shared/command-io.js";
 
 const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {

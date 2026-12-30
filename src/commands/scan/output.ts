@@ -1,5 +1,5 @@
 import { HEADINGS } from "../../reports/headings.js";
-import { terminalColorEnabled } from "../../terminal/text/style.js";
+import { terminalColorEnabled } from "../../shared/ui/text/style.js";
 import { renderSarif } from "../../reports/formats/sarif.js";
 import { renderText } from "../../reports/formats/text.js";
 import { renderJson } from "../../reports/formats/json.js";

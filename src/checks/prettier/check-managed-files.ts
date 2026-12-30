@@ -1,6 +1,6 @@
 import * as prettier from "prettier";
-import { prettierOptions } from "../../configuration/checks/formatting.js";
-import type { Finding, CheckResult } from "../../findings/types.js";
+import { prettierOptions } from "../../core/configuration/checks/formatting.js";
+import type { Finding, CheckResult } from "../../core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { incompleteResult } from "../results/incomplete-result.js";

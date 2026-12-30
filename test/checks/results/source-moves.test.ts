@@ -3,13 +3,13 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 import { sourceMoves } from "../../../src/checks/results/source-moves.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/findings/analysis-reuse.js";
+} from "../../../src/core/findings/analysis-reuse.js";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 
 const debt = "export function debt(a) { if (a) return a; return 0; }";

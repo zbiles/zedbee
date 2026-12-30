@@ -4,7 +4,7 @@ import {
   PYTHON_CHECKS,
 } from "../../checks/python/adapters.js";
 import { executionClassFor } from "../../checks/contract/applicability.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
   type SelectedAnalyzers,

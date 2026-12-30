@@ -4,7 +4,7 @@ import type { SecretLintCoreResultMessage } from "@secretlint/types";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayLabel } from "../../shared/display-text.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 
 const INVALID_RESULT = "Secretlint returned an invalid result";
 

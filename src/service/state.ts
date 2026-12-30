@@ -1,7 +1,7 @@
 import { hasOnlyFields } from "../shared/is-record.js";
 import { isFileNotFound } from "../shared/path-errors.js";
-import { LIMITS } from "../settings/limits.js";
-import { openKernelFileLease } from "../platform/kernel-lease.js";
+import { LIMITS } from "../shared/settings/limits.js";
+import { openKernelFileLease } from "../core/platform/kernel-lease.js";
 import { constants, type BigIntStats } from "node:fs";
 import {
   lstat,
@@ -15,7 +15,7 @@ import {
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { randomBytes } from "node:crypto";
 import { HEX } from "./protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 
 export interface ServiceRecord {
   readonly version: 1;
@@ -91,7 +91,7 @@ export class ServiceState {
       if (!stat.isDirectory() || stat.isSymbolicLink())
         throw new ServiceUnavailableError();
       if (process.platform === "win32")
-        (await import("../platform/windows/pipe.js")).verifyWindowsPath(
+        (await import("../core/platform/windows/pipe.js")).verifyWindowsPath(
           path,
           false,
         );
@@ -105,7 +105,7 @@ export class ServiceState {
     if ((await realpath(this.directory)) !== this.directory)
       throw new ServiceUnavailableError();
     if (process.platform === "win32")
-      (await import("../platform/windows/pipe.js")).verifyWindowsPath(
+      (await import("../core/platform/windows/pipe.js")).verifyWindowsPath(
         this.directory,
         true,
       );
@@ -113,7 +113,7 @@ export class ServiceState {
   async prepare(): Promise<void> {
     await this.ancestry();
     if (process.platform === "win32")
-      (await import("../platform/windows/pipe.js")).createWindowsDirectory(
+      (await import("../core/platform/windows/pipe.js")).createWindowsDirectory(
         this.directory,
       );
     else
@@ -125,7 +125,7 @@ export class ServiceState {
   private async checkedFile(path: string, create = false): Promise<FileHandle> {
     await this.checkDirectory();
     if (process.platform === "win32")
-      (await import("../platform/windows/pipe.js")).verifyWindowsPath(
+      (await import("../core/platform/windows/pipe.js")).verifyWindowsPath(
         path,
         true,
       );
@@ -200,7 +200,7 @@ export class ServiceState {
     if (process.platform === "win32") {
       await this.checkDirectory();
       const lease = (
-        await import("../platform/windows/pipe.js")
+        await import("../core/platform/windows/pipe.js")
       ).openWindowsStateLease(path, create);
       return {
         acquire: lease.acquire,
@@ -291,7 +291,7 @@ export class ServiceState {
       try {
         if (process.platform === "win32")
           (
-            await import("../platform/windows/pipe.js")
+            await import("../core/platform/windows/pipe.js")
           ).restrictCreatedWindowsPath(temporary);
         await file.writeFile(JSON.stringify(value));
         await file.sync();

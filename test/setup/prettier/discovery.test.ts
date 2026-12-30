@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { GitClient } from "../../../src/git/client.js";
+import { GitClient } from "../../../src/core/git/client.js";
 import { discoverProjectPrettier } from "../../../src/setup/prettier/discovery.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { markerExists } from "../../helpers/marker-exists.js";
 
 describe("discoverProjectPrettier", () => {

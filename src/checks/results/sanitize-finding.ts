@@ -1,4 +1,4 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import {
   ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST,
@@ -6,13 +6,13 @@ import {
   type Finding,
   type SourceExcerpt,
   type SourceLocation,
-} from "../../findings/types.js";
-import { isDiagnosticRedaction } from "../../findings/diagnostic-redaction.js";
+} from "../../core/findings/types.js";
+import { isDiagnosticRedaction } from "../../core/findings/diagnostic-redaction.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { displayLabel, displayProse } from "../../shared/display-text.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { sanitizeSourceLine } from "../../shared/source-line.js";
-import { normalizeManagedAutomaticFix } from "../../findings/attribution/fingerprint.js";
+import { normalizeManagedAutomaticFix } from "../../core/findings/attribution/fingerprint.js";
 
 const ATTRIBUTION_KINDS = new Set<Attribution["kind"]>(ATTRIBUTION_KIND_LIST);
 

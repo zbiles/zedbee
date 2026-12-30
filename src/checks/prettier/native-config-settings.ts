@@ -2,8 +2,8 @@ import { defined } from "../../shared/defined.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/configuration/checks/formatting.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { isPatternList } from "./project-protocol.js";
 import type { ImportableNativeConfig } from "./project-types.js";
 

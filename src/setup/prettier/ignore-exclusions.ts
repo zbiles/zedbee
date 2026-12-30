@@ -1,8 +1,8 @@
 import { posix } from "node:path";
-import type { PathExclusion } from "../../configuration/resolved-config.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { PathExclusion } from "../../core/configuration/resolved-config.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import type { ProjectPrettierDiscovery } from "./discovery.js";
 
 async function importIgnoreFiles(

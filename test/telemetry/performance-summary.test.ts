@@ -1,8 +1,8 @@
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { TELEMETRY_CHECK_IDS } from "../../src/telemetry/schema.js";
 import { expect, test } from "vitest";
 import { summarizeScanPerformance } from "../../src/telemetry/performance-summary.js";
-import { ScanPerformanceRecorder } from "../../src/performance/scan-performance.js";
+import { ScanPerformanceRecorder } from "../../src/core/performance/scan-performance.js";
 import { performanceTelemetrySchema } from "../../src/telemetry/schema.js";
 test("bounds workspace aggregates and removes unknown failure text", () => {
   const r = new ScanPerformanceRecorder();

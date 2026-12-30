@@ -4,8 +4,8 @@ import {
   pixelClockRows,
   pixelTextRows,
   type PixelLabel,
-} from "../../../../terminal/pixels/clock.js";
-import { ZEDBEE_THEME, type ThemeTone } from "../../../../terminal/theme.js";
+} from "../../../../shared/ui/pixels/clock.js";
+import { ZEDBEE_THEME, type ThemeTone } from "../../../../shared/ui/theme.js";
 
 interface SummaryChipProps {
   readonly count: number;

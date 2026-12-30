@@ -1,5 +1,5 @@
 import type { AnalyzerExecutor } from "../../checks/runner/executor-types.js";
-import type { LocalScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
+import type { LocalScanDiagnostics } from "../../core/performance/local-scan-diagnostics.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,

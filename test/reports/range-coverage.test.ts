@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { rangeCoverageSummaries } from "../../src/reports/sections/check-coverage.js";
-import { coverageEvidence } from "../../src/findings/coverage-evidence.js";
+import { coverageEvidence } from "../../src/core/findings/coverage-evidence.js";
 import type { ScanReport } from "../../src/scan/report.js";
 
 function report(checks: ScanReport["checks"]): ScanReport {

@@ -12,16 +12,16 @@ import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
 } from "../checks/results/fix-candidate.js";
-import { loadConfigFromIndex } from "../configuration/git-config.js";
-import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
-import type { ResolvedConfig } from "../configuration/resolved-config.js";
-import type { ChangeSet } from "../git/change-set.js";
-import { GitClient } from "../git/client.js";
-import { readStagedChangeSet } from "../git/read-change-set.js";
-import { buildSnapshotPair } from "../git/snapshot/build.js";
-import type { SnapshotPair } from "../git/snapshot/pair.js";
-import { inspectRepository } from "../project/inspect-repository.js";
-import type { RepositoryInspection } from "../project/types.js";
+import { loadConfigFromIndex } from "../core/configuration/git-config.js";
+import { parseTemporaryReportMaxAge } from "../core/configuration/report-age.js";
+import type { ResolvedConfig } from "../core/configuration/resolved-config.js";
+import type { ChangeSet } from "../core/git/change-set.js";
+import { GitClient } from "../core/git/client.js";
+import { readStagedChangeSet } from "../core/git/read-change-set.js";
+import { buildSnapshotPair } from "../core/git/snapshot/build.js";
+import type { SnapshotPair } from "../core/git/snapshot/pair.js";
+import { inspectRepository } from "../core/project/inspect-repository.js";
+import type { RepositoryInspection } from "../core/project/types.js";
 import { phaseFailure } from "../scan/analysis-failure.js";
 import { withAnalysisSession } from "../scan/analysis-session.js";
 import { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";

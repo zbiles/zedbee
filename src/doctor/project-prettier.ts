@@ -6,13 +6,13 @@ import {
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
 } from "../checks/prettier/project-trust.js";
-import { createFilePolicyResolver } from "../configuration/file-policy.js";
-import { loadConfigFromIndex } from "../configuration/git-config.js";
-import { readStagedChangeSet } from "../git/read-change-set.js";
-import { GitClient } from "../git/client.js";
+import { createFilePolicyResolver } from "../core/configuration/file-policy.js";
+import { loadConfigFromIndex } from "../core/configuration/git-config.js";
+import { readStagedChangeSet } from "../core/git/read-change-set.js";
+import { GitClient } from "../core/git/client.js";
 import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js";
-import { inspectRepository } from "../project/inspect-repository.js";
-import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { inspectRepository } from "../core/project/inspect-repository.js";
+import { resolveGitRepositoryRoot } from "../core/git/repository-root.js";
 import { withSnapshots } from "./diagnostic-repository.js";
 import type { Diagnostic, DiagnosticContext } from "./diagnostic-types.js";
 

@@ -1,8 +1,8 @@
 import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import { type Socket, connect } from "node:net";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { ServiceClient } from "./client-connection.js";
 import { ByteBudget, HEX, proof, verifyProof } from "./protocol.js";
 import type { ServiceRecord, ServiceState } from "./state.js";

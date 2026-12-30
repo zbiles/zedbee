@@ -1,6 +1,6 @@
-import { normalizeManagedAutomaticFix } from "../findings/attribution/fingerprint.js";
+import { normalizeManagedAutomaticFix } from "../core/findings/attribution/fingerprint.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
-import type { ManagedAutomaticFix } from "../findings/types.js";
+import type { ManagedAutomaticFix } from "../core/findings/types.js";
 
 /** Validate a repo-relative installed CLI before using it in user-facing commands. */
 export function installedCliPath(

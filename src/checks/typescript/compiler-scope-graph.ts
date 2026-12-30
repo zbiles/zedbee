@@ -1,6 +1,6 @@
 import { dirname } from "node:path";
-import type { WorkspaceInspection } from "../../project/types.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 import type { InspectionContext } from "../contract/adapter.js";

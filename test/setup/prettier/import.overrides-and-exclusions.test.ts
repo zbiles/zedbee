@@ -2,13 +2,13 @@ import {
   orderedConfigEntries,
   previewPrettierSettingsImport,
 } from "../../../src/setup/prettier/import.js";
-import { configFileSchema } from "../../../src/configuration/schema.js";
+import { configFileSchema } from "../../../src/core/configuration/schema.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import * as prettier from "prettier";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { copiedSettings } from "./import-fixture.js";
 
 describe("previewPrettierSettingsImport", () => {

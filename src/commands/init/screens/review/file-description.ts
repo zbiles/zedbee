@@ -1,4 +1,4 @@
-import { CONFIG_FILENAME } from "../../../../configuration/selection-path.js";
+import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
 import { GITHUB_WORKFLOW_PATH } from "../../../../setup/github-workflow.js";
 import { HOOK_PATHS } from "../../../../hooks/hook-paths.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";

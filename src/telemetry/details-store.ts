@@ -1,6 +1,6 @@
 import { defined } from "../shared/defined.js";
 import { isFileNotFound } from "../shared/path-errors.js";
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import {
   constants,
   openSync,

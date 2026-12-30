@@ -1,8 +1,8 @@
-import type { CheckResult } from "../../../src/findings/types.js";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
-import type { SnapshotPair } from "../../../src/git/snapshot/pair.js";
+import type { CheckResult } from "../../../src/core/findings/types.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import type { SnapshotPair } from "../../../src/core/git/snapshot/pair.js";
 import type {
   CheckAdapter,
   CheckRunContext,
@@ -10,8 +10,8 @@ import type {
   AttributedCheckAdapter,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../src/catalog/check-target.js";
-import type { RepositoryInspection } from "../../../src/project/types.js";
+import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
+import type { RepositoryInspection } from "../../../src/core/project/types.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 export function createConfig(

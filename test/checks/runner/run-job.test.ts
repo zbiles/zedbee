@@ -11,7 +11,7 @@ import { removedAfterEach } from "../../helpers/removed-after-each.js";
 // deliberate worker exit codes on Windows Node 24.
 import { runAnalyzerJob } from "../../../dist/checks/runner/run-job.js";
 import { AnalyzerJobError } from "../../../dist/checks/results/diagnostics.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../dist/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../dist/core/configuration/checks/formatting.js";
 
 const workerEntry = fileURLToPath(
   new URL("./fixtures/worker.mjs", import.meta.url),

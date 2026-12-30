@@ -1,7 +1,7 @@
 import { HOOK_PATHS } from "../hooks/hook-paths.js";
 import { HOOKS_PATH_SETTING } from "../hooks/hook-paths.js";
 import { isAbsolute, join, resolve } from "node:path";
-import { GitClient } from "../git/client.js";
+import { GitClient } from "../core/git/client.js";
 import { hasZedbeeScanCommand } from "../hooks/managers/husky.js";
 import { readHuskyHook } from "../hooks/managers/husky-state.js";
 import { trackedRuntimePolicy } from "../hooks/install.js";

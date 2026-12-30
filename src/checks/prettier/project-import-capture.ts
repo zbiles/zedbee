@@ -1,5 +1,5 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import { constants, type Stats } from "node:fs";
 import {

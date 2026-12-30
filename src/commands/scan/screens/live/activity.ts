@@ -5,7 +5,7 @@ import {
 import { coldScanReference } from "../../cold-scan-reference.js";
 import { SCAN_PHASE_LABELS } from "../../../../reports/sections/scan-phase-labels.js";
 import { countLabel, countNoun } from "../../../../shared/count-label.js";
-import type { ThemeTone } from "../../../../terminal/theme.js";
+import type { ThemeTone } from "../../../../shared/ui/theme.js";
 import { stateLabel, statusTone } from "./check-status.js";
 
 const VISIBLE_ENTRIES = 6;

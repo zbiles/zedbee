@@ -1,10 +1,10 @@
 import { defined } from "../../shared/defined.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
 import type {
   AnalyzerOperation,
   EslintFailureDetails,
-} from "../../findings/analyzer-diagnostic.js";
-import { MANAGED_TYPESCRIPT_PATH } from "../../project/source-paths.js";
+} from "../../core/findings/analyzer-diagnostic.js";
+import { MANAGED_TYPESCRIPT_PATH } from "../../core/project/source-paths.js";
 import { analyzerDiagnostic } from "../results/diagnostics.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { ManagedEslintFailure, eslintFailureDetails } from "./failure.js";

@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import { unsupportedEntrypoint } from "./entrypoint-error.js";
 import { workspacePrefix } from "./vite-inputs.js";
 

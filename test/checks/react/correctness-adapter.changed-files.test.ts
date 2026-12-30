@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { reactCorrectnessAdapter } from "../../../src/checks/react/correctness-adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 

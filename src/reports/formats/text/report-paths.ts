@@ -2,7 +2,7 @@ import { REPORT_PATH_PREFIX } from "../../headings.js";
 import {
   chunkTerminalCells,
   terminalCellWidth,
-} from "../../../terminal/text/cells.js";
+} from "../../../shared/ui/text/cells.js";
 import { opaqueTemporaryReportPath } from "../../report-path.js";
 
 export function opaquePathLines(

@@ -1,13 +1,13 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
-import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
+import type { ResolvedConfig } from "../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../src/core/configuration/file-policy.js";
 import type {
   Attribution,
   CheckResult,
   Finding,
-} from "../../src/findings/types.js";
+} from "../../src/core/findings/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 
 function config(

@@ -1,7 +1,7 @@
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { ifPresent, lstatIfPresent } from "../../shared/path-errors.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { link, lstat, open, realpath, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";

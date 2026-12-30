@@ -7,13 +7,13 @@ import {
   isGeneratedLockfile,
   isSupportedPrettierPath,
 } from "./supported-path.js";
-import type { prettierOptions } from "../../configuration/checks/formatting.js";
-import type { CheckResult } from "../../findings/types.js";
+import type { prettierOptions } from "../../core/configuration/checks/formatting.js";
+import type { CheckResult } from "../../core/findings/types.js";
 import {
   capturedSourcePaths,
   capturedSourceInput,
-} from "../../project/source-capture.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/source-capture.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { incompleteResult } from "../results/incomplete-result.js";
 import { collectProjectFormattingInventory } from "./project-inventory.js";
 

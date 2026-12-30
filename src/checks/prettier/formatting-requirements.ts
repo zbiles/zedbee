@@ -1,5 +1,5 @@
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import { owningProjectRoot } from "./project-engine.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 

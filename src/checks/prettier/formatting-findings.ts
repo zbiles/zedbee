@@ -1,6 +1,6 @@
-import { managedAutomaticFixFor } from "../../findings/attribution/fingerprint.js";
-import type { Finding } from "../../findings/types.js";
-import type { ChangedFile } from "../../git/change-set.js";
+import { managedAutomaticFixFor } from "../../core/findings/attribution/fingerprint.js";
+import type { Finding } from "../../core/findings/types.js";
+import type { ChangedFile } from "../../core/git/change-set.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { formattingFingerprint } from "./fingerprint.js";
 import {

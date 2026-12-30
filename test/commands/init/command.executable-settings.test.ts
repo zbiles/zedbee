@@ -1,7 +1,7 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
-import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import { configFileSchema } from "../../../src/configuration/schema.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
+import { configFileSchema } from "../../../src/core/configuration/schema.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";

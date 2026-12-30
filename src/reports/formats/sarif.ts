@@ -5,14 +5,14 @@ import { validateReportDisplayStrings } from "../../checks/results/sanitize-resu
 import { fixCommandArguments } from "../fix-command.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
-import { compareFindings } from "../../findings/summarize.js";
+import { compareFindings } from "../../core/findings/summarize.js";
 import type {
   CheckError,
   CheckResult,
   Finding,
   SourceLocation,
-} from "../../findings/types.js";
-import { checkLabel } from "../../catalog/check-label.js";
+} from "../../core/findings/types.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { sanitizeScanSourceIdentity } from "../../scan/source-mode.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";

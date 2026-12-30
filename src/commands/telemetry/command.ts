@@ -3,11 +3,11 @@ import type { OutputFormat } from "../shared/flags.js";
 import { TelemetryStore } from "../../telemetry/state.js";
 import { TelemetryDetailsStore } from "../../telemetry/details-store.js";
 import { telemetryContext } from "../../telemetry/policy.js";
-import { UserDirectories } from "../../settings/directories.js";
+import { UserDirectories } from "../../shared/settings/directories.js";
 import {
   Environment,
   type EnvironmentVariables,
-} from "../../settings/environment.js";
+} from "../../shared/settings/environment.js";
 import type { CommandOutput } from "../shared/command-io.js";
 
 export function executeTelemetryCommand(

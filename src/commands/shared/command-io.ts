@@ -1,4 +1,4 @@
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import { normalizeTerminalWidth } from "../../reports/output-format.js";
 
 /** Where a command that only prints writes its output. */

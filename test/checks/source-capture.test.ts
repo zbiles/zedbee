@@ -2,10 +2,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { realpath, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { captureAnalysisSources } from "../../src/checks/runner/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../src/project/source-capture.js";
-import { captureSnapshotRegistry } from "../../src/project/capture-snapshot-registry.js";
-import { readContainedFile } from "../../src/project/read-contained-file.js";
-import { createInspectionFixture } from "../project/fixture.js";
+import { withAnalysisSourceCapture } from "../../src/core/project/source-capture.js";
+import { captureSnapshotRegistry } from "../../src/core/project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../src/core/project/read-contained-file.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
@@ -15,8 +15,8 @@ import { structuralSecurityAdapter } from "../../src/checks/structural-security/
 import { createSecretsAdapter } from "../../src/checks/secrets/adapter.js";
 import { prettierAdapter } from "../../src/checks/prettier/adapter.js";
 import { lintSource } from "@secretlint/core";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { loadSnapshotProgramInput } from "../../src/checks/typescript/config.js";

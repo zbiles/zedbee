@@ -2,15 +2,15 @@ import type { InitSelection } from "../../../../src/setup/selection-policy.js";
 import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CHECK_IDS } from "../../../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import type { InitProposal } from "../../../../src/setup/types.js";
 import { InitApp } from "../../../../src/commands/init/screens/app.js";
 import {
   alternateScreenMaxFps as initMaxFps,
   alternateScreenRenderOptions as initRenderOptions,
-} from "../../../../src/terminal/alternate-screen-render.js";
-import { pixelBeeWidth } from "../../../../src/terminal/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../../src/terminal/pixels/wordmark.js";
+} from "../../../../src/shared/ui/alternate-screen-render.js";
+import { pixelBeeWidth } from "../../../../src/shared/ui/pixels/bee.js";
+import { pixelWordmarkWidth } from "../../../../src/shared/ui/pixels/wordmark.js";
 import { proposal, DEFAULT_TEST_ROWS, fileChange } from "./app-fixture.js";
 
 function lastVisibleFrame(view: {

@@ -5,7 +5,7 @@ import {
   stopService,
 } from "../../src/service/client.js";
 import { expect, it, onTestFinished } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { createGitRepository } from "../helpers/git-repository.js";

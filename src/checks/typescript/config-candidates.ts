@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 
 /** The config a workspace is expected to declare, whether or not it exists. */
 export function canonicalWorkspaceConfig(

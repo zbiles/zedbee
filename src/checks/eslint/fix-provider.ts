@@ -1,14 +1,14 @@
 import { validatedBatchResults } from "./batch-results.js";
 import type { ESLint, Linter } from "eslint";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { fingerprintObservation } from "../../core/findings/attribution/fingerprint.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { Finding } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { capturedSourceRegistry } from "../../project/source-capture.js";
+import type { Finding } from "../../core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { capturedSourceRegistry } from "../../core/project/source-capture.js";
 import { sanitizeFixCandidatesOfKind } from "../results/sanitize-fix-candidates.js";
 import type {
   ExactFileFixCandidate,

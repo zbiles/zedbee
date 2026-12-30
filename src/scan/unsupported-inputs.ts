@@ -1,15 +1,15 @@
-import { usesProjectEngine } from "../configuration/project-engine.js";
-import { checkDefinition } from "../catalog/check-definitions.js";
-import type { ScanMode } from "../catalog/scan-mode.js";
+import { usesProjectEngine } from "../core/configuration/project-engine.js";
+import { checkDefinition } from "../core/catalog/check-definitions.js";
+import type { ScanMode } from "../core/catalog/scan-mode.js";
 import {
   type ArtifactKind,
   type CheckInputContract,
   inputContractFor,
 } from "../checks/contract/input-contract.js";
-import type { FilePolicyResolver } from "../configuration/file-policy.js";
-import { CHECK_IDS } from "../catalog/check-ids.js";
-import type { CheckId } from "../catalog/check-ids.js";
-import type { UnsupportedIndexEntry } from "../git/snapshot/pair.js";
+import type { FilePolicyResolver } from "../core/configuration/file-policy.js";
+import { CHECK_IDS } from "../core/catalog/check-ids.js";
+import type { CheckId } from "../core/catalog/check-ids.js";
+import type { UnsupportedIndexEntry } from "../core/git/snapshot/pair.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 

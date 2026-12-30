@@ -1,4 +1,4 @@
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   spawn,
   type ChildProcess,
@@ -9,7 +9,7 @@ import {
   type ProcessExitStatus,
 } from "./exit-status.js";
 import { fileURLToPath } from "node:url";
-import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerFailureCategory } from "../../core/findings/analyzer-diagnostic.js";
 import type { WindowsJob } from "./windows-job.js";
 import {
   processGroupAlive,

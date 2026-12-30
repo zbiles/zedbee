@@ -1,8 +1,8 @@
-import { LIMITS } from "../settings/limits.js";
-import { UserDirectories } from "../settings/directories.js";
+import { LIMITS } from "../shared/settings/limits.js";
+import { UserDirectories } from "../shared/settings/directories.js";
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
-import { openKernelFileLease } from "../platform/kernel-lease.js";
+import { openKernelFileLease } from "../core/platform/kernel-lease.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -15,9 +15,9 @@ import { fetchLatestMetadata } from "./metadata.js";
 
 async function openRefreshLease(path: string) {
   if (process.platform === "win32")
-    return (await import("../platform/windows/pipe.js")).openWindowsStateLease(
-      path,
-    );
+    return (
+      await import("../core/platform/windows/pipe.js")
+    ).openWindowsStateLease(path);
   const file = await open(
     path,
     constants.O_CREAT |

@@ -1,6 +1,6 @@
 import { Box, Text } from "ink";
-import { choiceMark, focusMarker } from "../../../../terminal/choice-row.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { formattingScopeFocusIndex, hasFormattingScope } from "../focus.js";
 import type { SetupSectionProps } from "./section-props.js";
 

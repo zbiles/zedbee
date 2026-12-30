@@ -1,5 +1,5 @@
 import pythonPins from "../../checks/python/pins.json" with { type: "json" };
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
+import type { ResolvedConfig } from "../../core/configuration/resolved-config.js";
 import type {
   ChecksDescriptionContext,
   FormattingEngines,
@@ -8,7 +8,7 @@ import type {
 import { describeManagedEngine } from "./catalog.js";
 import { inspectProjectPrettierDiscovery } from "../../setup/prettier/discovery.js";
 import { PYTHON_TARGET_ID } from "../../checks/python/adapters.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
 import type { ChecksCommandDependencies } from "./contract.js";
 import type { SelectedCheckApplicability } from "./inspection.js";

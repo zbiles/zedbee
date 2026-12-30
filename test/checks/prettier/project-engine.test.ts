@@ -7,8 +7,8 @@ import { mkdtemp } from "node:fs/promises";
 import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
 import { requireProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createProjectPrettierFixture } from "../../helpers/project-prettier.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
-import { GitClient } from "../../../src/git/client.js";
+import { buildSnapshotPair } from "../../../src/core/git/snapshot/build.js";
+import { GitClient } from "../../../src/core/git/client.js";
 import { FIXTURE_PLUGIN } from "../../helpers/project-prettier.js";
 
 const repositoryPackageRoot = fileURLToPath(

@@ -1,7 +1,7 @@
-import { canonicalTrustRoot } from "../../git/common-directory.js";
+import { canonicalTrustRoot } from "../../core/git/common-directory.js";
 import { realpath } from "node:fs/promises";
 import { posix, resolve } from "node:path";
-import { GitClient } from "../../git/client.js";
+import { GitClient } from "../../core/git/client.js";
 import {
   GRANTED,
   grantDigest,

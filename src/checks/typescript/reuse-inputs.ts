@@ -1,7 +1,10 @@
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
 
 const captures = Symbol("compiler dependency captures");
 export const compilerPrograms = Symbol("snapshot compiler programs");

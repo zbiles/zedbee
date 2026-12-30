@@ -1,11 +1,11 @@
 import type * as ts from "typescript";
 import { relative, resolve } from "node:path";
-import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { ContainedFileSizeError } from "../../core/project/open-contained-file.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import {
   ScopeConfigGraph,

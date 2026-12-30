@@ -7,17 +7,17 @@ import { collectComplexityObservations } from "../../helpers/complexity-observat
 
 import { complexityAdapters } from "../../../src/checks/complexity/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { CheckId } from "../../../src/catalog/check-ids.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type { CheckId } from "../../../src/core/catalog/check-ids.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../project/fixture.js";
+} from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
-import { collectChangedEntities } from "../../../src/findings/attribution/entities.js";
-import { attributeMetricDelta } from "../../../src/findings/attribution/metrics.js";
+import { collectChangedEntities } from "../../../src/core/findings/attribution/entities.js";
+import { attributeMetricDelta } from "../../../src/core/findings/attribution/metrics.js";
 import { target, complexityContext } from "./adapter-fixture.js";
 
 function perFileLimitChanges(): ChangeSet {

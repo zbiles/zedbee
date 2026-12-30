@@ -1,5 +1,5 @@
 import { defined } from "../shared/defined.js";
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { renderFixPlanJson } from "./public-plan.js";
 import type { PreparedFixPlan } from "./types.js";
 import type { TemporaryReportStore } from "../reports/temporary/common.js";

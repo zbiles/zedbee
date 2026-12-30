@@ -8,11 +8,11 @@ import {
   analyzerDiagnostic,
 } from "../../src/checks/results/diagnostics.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { writeWorkingFile } from "../../src/fixes/write-working-file.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { createInspectionFixture } from "../project/fixture.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { AnalysisSessionCleanupError } from "../../src/scan/cleanup-failure.js";
 import { digest, prepared } from "./apply-plan-fixture.js";

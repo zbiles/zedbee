@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import {
   parseTree,
   type Node as JsonNode,

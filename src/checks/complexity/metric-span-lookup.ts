@@ -1,4 +1,4 @@
-import type { MetricEntitySpan } from "../../findings/attribution/entities.js";
+import type { MetricEntitySpan } from "../../core/findings/attribution/entities.js";
 
 /** Index syntax intervals once; queries visit only possible containing spans. */
 export function metricSpanLookup(

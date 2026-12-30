@@ -4,12 +4,12 @@ import type { ScanEvent } from "../../../checks/dispatch/events.js";
 import type { TerminalPresentation } from "../../../reports/presentation.js";
 import { validateTemporaryReportPath } from "../../../reports/report-path.js";
 import type { ScanReport } from "../../../scan/report.js";
-import { LIMITS } from "../../../settings/limits.js";
-import { CURSOR_HOME } from "../../../terminal/alternate-screen-render.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { CURSOR_HOME } from "../../../shared/ui/alternate-screen-render.js";
 import {
   renderStaticInk,
   type StaticInkOptions,
-} from "../../../terminal/render-static.js";
+} from "../../../shared/ui/render-static.js";
 import type { InkRenderOptions, InkSession } from "../../shared/ink-options.js";
 import { ScanApp, type ScanAppProps } from "./app.js";
 import { createScanProgress, updateScanProgress } from "./live/progress.js";

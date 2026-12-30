@@ -20,7 +20,10 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../project/import-specifier.js";
 import { containedRelativeRequest } from "./config-requests.js";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
 import {
   captureAnalysisDependencies,
   compilerPrograms,

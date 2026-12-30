@@ -1,6 +1,6 @@
 import { defined } from "../../shared/defined.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
@@ -9,13 +9,13 @@ import { realpath } from "node:fs/promises";
 import { dirname, posix, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readJsonData } from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { readJsonData } from "../../core/project/read-json.js";
 import { isContainedPath } from "../../shared/repository-path.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
-import { discoverWorkspaces } from "../../project/workspaces.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { captureWorkingTreeRegistry } from "../../core/project/working-tree-registry.js";
+import { discoverWorkspaces } from "../../core/project/workspaces.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 
 const PRETTIER_PACKAGE_NAME = "prettier";
 const NODE_MODULES = "node_modules";

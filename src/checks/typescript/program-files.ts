@@ -1,20 +1,20 @@
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { posix, resolve, relative } from "node:path";
 import { equalMetadata, metadataFor } from "./snapshot-metadata.js";
-import { LIMITS } from "../../settings/limits.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import {
   capturedSourceRegistry,
   capturedSourceInput,
   capturedSourcePaths,
-} from "../../project/source-capture.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { analysisStore } from "../../findings/analysis-reuse.js";
+} from "../../core/project/source-capture.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../core/project/ignored-directories.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { joinSnapshotReaders } from "../../core/git/snapshot/work.js";
+import { analysisStore } from "../../core/findings/analysis-reuse.js";
 import type * as ts from "typescript";
 
 const preparedInputs = Symbol("validated snapshot compiler inputs");

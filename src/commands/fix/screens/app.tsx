@@ -5,19 +5,19 @@ import type { FixPlan } from "../../../fixes/types.js";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
-} from "../../../terminal/branded-command-frame.js";
+} from "../../../shared/ui/branded-command-frame.js";
 import {
   isCancellationInput,
   viewportScrollDelta,
-} from "../../../terminal/prompt-input.js";
-import { useFocusReveal } from "../../../terminal/use-focus-reveal.js";
-import { useTerminalMouse } from "../../../terminal/use-terminal-mouse.js";
+} from "../../../shared/ui/prompt-input.js";
+import { useFocusReveal } from "../../../shared/ui/use-focus-reveal.js";
+import { useTerminalMouse } from "../../../shared/ui/use-terminal-mouse.js";
 import {
   useTerminalSize,
   type TerminalSize,
-} from "../../../terminal/use-terminal-size.js";
-import { useViewportScroll } from "../../../terminal/use-viewport-scroll.js";
-import { TerminalViewport } from "../../../terminal/viewport.js";
+} from "../../../shared/ui/use-terminal-size.js";
+import { useViewportScroll } from "../../../shared/ui/use-viewport-scroll.js";
+import { TerminalViewport } from "../../../shared/ui/viewport.js";
 import type { FixPromptOptions } from "../../shared/ink-options.js";
 import { CheckStatusPanel } from "./check-status-panel.js";
 import { FixActions } from "./fix-actions.js";

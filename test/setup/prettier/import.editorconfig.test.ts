@@ -2,7 +2,7 @@ import { previewPrettierSettingsImport } from "../../../src/setup/prettier/impor
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as prettier from "prettier";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { copiedSettings } from "./import-fixture.js";
 
 describe("previewPrettierSettingsImport", () => {

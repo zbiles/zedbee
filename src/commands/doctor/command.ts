@@ -4,7 +4,7 @@ import type {
 } from "../../doctor/diagnostic-types.js";
 import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import {
   deliverDashboard,
   useStaticDashboard,
@@ -17,7 +17,7 @@ import {
   terminalColorEnabled,
   terminalText,
   type TerminalTextTone,
-} from "../../terminal/text/style.js";
+} from "../../shared/ui/text/style.js";
 import type { CommandIO } from "../shared/command-io.js";
 
 type DoctorOutputFormat = "auto" | "text" | "json";

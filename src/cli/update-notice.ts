@@ -1,7 +1,7 @@
 import { selectOutputFormat } from "../reports/output-format.js";
 import type { RequestedOutputFormat } from "../scan/reporting-options.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
-import { terminalColorEnabled } from "../terminal/text/style.js";
+import { terminalColorEnabled } from "../shared/ui/text/style.js";
 import type { Invocation } from "./invocation.js";
 
 interface NoticeOptions {

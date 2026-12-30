@@ -16,19 +16,19 @@ import {
 } from "../../src/checks/cache/store.js";
 import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
+import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/git/comparison/base.js";
-import { GitClient } from "../../src/git/client.js";
+} from "../../src/core/git/read-change-set.js";
+import { resolveBaseComparison } from "../../src/core/git/comparison/base.js";
+import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot/build.js";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
+} from "../../src/core/git/snapshot/build.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import type {

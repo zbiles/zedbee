@@ -1,4 +1,4 @@
-import { checkDefinition } from "../../../catalog/check-definitions.js";
+import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { groupItemsByFile } from "../../../fixes/public-plan.js";
 import { Box, Text } from "ink";
 import type {
@@ -6,9 +6,9 @@ import type {
   FixPlanFile,
   FixPlanItem,
 } from "../../../fixes/types.js";
-import { LIMITS } from "../../../settings/limits.js";
-import { PanelItems } from "../../../terminal/panel-items.js";
-import { TonedText } from "../../../terminal/toned-text.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { PanelItems } from "../../../shared/ui/panel-items.js";
+import { TonedText } from "../../../shared/ui/toned-text.js";
 import { countLabel } from "../../../shared/count-label.js";
 
 function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {

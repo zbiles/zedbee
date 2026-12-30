@@ -9,8 +9,8 @@ import {
 } from "./project-trust.js";
 import { attributeFormatting } from "./formatting-findings.js";
 import { realpath } from "node:fs/promises";
-import type { CheckResult, Finding } from "../../findings/types.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { incompleteResult } from "../results/incomplete-result.js";

@@ -4,10 +4,10 @@ import {
   COMPILER_DEPENDENCY,
   TYPESCRIPT_SOURCE,
 } from "../checks/compiler/paths.js";
-import type { FilePolicyResolver } from "../configuration/file-policy.js";
-import type { ChangeSet } from "../git/change-set.js";
-import type { GitClient } from "../git/client.js";
-import { LIMITS } from "../settings/limits.js";
+import type { FilePolicyResolver } from "../core/configuration/file-policy.js";
+import type { ChangeSet } from "../core/git/change-set.js";
+import type { GitClient } from "../core/git/client.js";
+import { LIMITS } from "../shared/settings/limits.js";
 
 /** Unmerged or unusual entries make the listing unusable. */
 function parseIndex(

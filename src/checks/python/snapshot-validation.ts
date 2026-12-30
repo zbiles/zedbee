@@ -1,5 +1,5 @@
 import { isAbsolute } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { incompletePythonAnalysis } from "./analysis-error.js";
 import type {
   PythonSnapshotFile,

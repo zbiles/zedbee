@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { realpath } from "node:fs/promises";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import { loadSnapshotProjectSet } from "../../../src/checks/typescript/projects.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";

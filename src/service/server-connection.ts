@@ -10,8 +10,8 @@ import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
 } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { HEX, proof, throwFirstRejection, verifyProof } from "./protocol.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import {

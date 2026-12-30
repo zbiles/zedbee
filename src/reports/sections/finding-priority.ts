@@ -1,8 +1,8 @@
-import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import type { Finding } from "../../findings/types.js";
+import { PARSING_ERROR_RULE } from "../../core/findings/rule-names.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
+import type { Finding } from "../../core/findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { compareFindings } from "../../findings/summarize.js";
+import { compareFindings } from "../../core/findings/summarize.js";
 import { countNoun } from "../../shared/count-label.js";
 
 // Deliberate code allowlists: arbitrary analyzer prose never establishes causality.

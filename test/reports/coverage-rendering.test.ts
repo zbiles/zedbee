@@ -21,7 +21,7 @@ it.each([40, 80, 120])(
   "adapts saved generated guidance in automatic text at %i columns",
   async (width) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../src/configuration/agent-guidance.js");
+      await import("../../src/core/configuration/agent-guidance.js");
     const report = createReport();
     const withGuidance = {
       ...report,

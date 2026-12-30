@@ -2,8 +2,8 @@ import {
   forkWorkerBootstrap,
   siblingModulePath,
 } from "../project-tools/worker-bootstrap.js";
-import { childEnvironment } from "../../settings/child-environment.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
+import { childEnvironment } from "../../shared/settings/child-environment.js";
+import { owningWorkspace } from "../../core/project/workspace-owner.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type { ChildProcess } from "node:child_process";
 import { resolve } from "node:path";

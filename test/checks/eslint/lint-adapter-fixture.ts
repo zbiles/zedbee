@@ -1,12 +1,12 @@
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../src/catalog/check-target.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import {
   createInspectionFixtures,
   type InspectionFixture,
-} from "../../project/fixture.js";
+} from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { changeSetOf } from "../../helpers/change-set.js";
 

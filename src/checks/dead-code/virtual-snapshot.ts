@@ -3,8 +3,8 @@ import type * as NodeFs from "node:fs";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 
 export const VIRTUAL_ROOT = "/snapshot";

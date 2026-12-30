@@ -3,7 +3,7 @@ import {
   OSV_NETWORK_DISCLOSURE,
   type InitProposal,
 } from "../../../../setup/types.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 const HEADING = "NETWORK DISCLOSURE: ";
 

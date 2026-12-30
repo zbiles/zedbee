@@ -6,11 +6,11 @@ import type {
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
-import type { PathExclusion } from "../../configuration/resolved-config.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
+} from "../../core/configuration/checks/formatting.js";
+import type { PathExclusion } from "../../core/configuration/resolved-config.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureWorkingTreeRegistry } from "../../core/project/working-tree-registry.js";
 import { readPrettierConfigData } from "./config-data.js";
 import { selectedConfigPaths } from "./config-selection.js";
 import {

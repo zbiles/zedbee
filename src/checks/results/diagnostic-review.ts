@@ -1,7 +1,7 @@
-import type { Observation } from "../../findings/types.js";
-import type { DiagnosticRedactionReason } from "../../findings/diagnostic-redaction.js";
+import type { Observation } from "../../core/findings/types.js";
+import type { DiagnosticRedactionReason } from "../../core/findings/diagnostic-redaction.js";
 import { type DiagnosticDetail, safeText } from "./diagnostic-details.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { fingerprintObservation } from "../../core/findings/attribution/fingerprint.js";
 import {
   reviewedReactEntityMessage,
   matchesContextualTemplate,

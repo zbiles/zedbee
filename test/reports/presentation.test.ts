@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { compareFindings } from "../../src/findings/summarize.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../src/catalog/supported-eslint-version.js";
+import { compareFindings } from "../../src/core/findings/summarize.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../src/core/catalog/supported-eslint-version.js";
 import { omitSourceExcerpts } from "../../src/scan/source-excerpts.js";
-import type { Finding, CheckResult } from "../../src/findings/types.js";
+import type { Finding, CheckResult } from "../../src/core/findings/types.js";
 import {
   prepareTerminalPresentation,
   type PreparePresentationOptions,
@@ -11,7 +11,7 @@ import type { TemporaryReportRequest } from "../../src/reports/temporary/common.
 import type { TemporaryReportResult } from "../../src/reports/temporary/common.js";
 import type { TemporaryReportStore } from "../../src/reports/temporary/common.js";
 import { renderJson } from "../../src/reports/formats/json.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/core/configuration/agent-guidance.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
 

@@ -1,10 +1,10 @@
 import { join, posix } from "node:path";
-import { readJsonData } from "../../project/read-json.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readJsonData } from "../../core/project/read-json.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { URL_SCHEME, WINDOWS_PATH } from "../project/import-specifier.js";
 import { packageExportTargetsForConditions } from "../project/package-export-targets.js";

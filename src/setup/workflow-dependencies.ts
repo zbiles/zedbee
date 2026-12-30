@@ -1,14 +1,17 @@
-import { namedPackageManager } from "../project/package-manager.js";
+import { namedPackageManager } from "../core/project/package-manager.js";
 import { defined } from "../shared/defined.js";
 import { posix } from "node:path";
-import { LOCKFILE_MANAGERS } from "../project/package-manager.js";
-import { readContainedFile } from "../project/read-contained-file.js";
-import type { RepositoryInspection, PackageManager } from "../project/types.js";
-import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
-import { parsePackageManifest } from "../project/package-manifest.js";
-import { matchesWorkspacePattern } from "../project/workspace-patterns.js";
-import { readPnpmWorkspacePatterns } from "../project/pnpm-workspace.js";
-import type { SnapshotRegistry } from "../project/snapshot-registry.js";
+import { LOCKFILE_MANAGERS } from "../core/project/package-manager.js";
+import { readContainedFile } from "../core/project/read-contained-file.js";
+import type {
+  RepositoryInspection,
+  PackageManager,
+} from "../core/project/types.js";
+import { captureWorkingTreeRegistry } from "../core/project/working-tree-registry.js";
+import { parsePackageManifest } from "../core/project/package-manifest.js";
+import { matchesWorkspacePattern } from "../core/project/workspace-patterns.js";
+import { readPnpmWorkspacePatterns } from "../core/project/pnpm-workspace.js";
+import type { SnapshotRegistry } from "../core/project/snapshot-registry.js";
 import { isRecord } from "../shared/is-record.js";
 import { compareCodeUnits } from "../shared/compare.js";
 

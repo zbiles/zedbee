@@ -3,11 +3,11 @@ import { format } from "prettier";
 import { parse } from "jsonc-parser";
 import { createInitProposal } from "../../src/setup/proposal.js";
 import { formatInitProposal } from "../../src/setup/format-proposal.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
-import { configFileSchema } from "../../src/configuration/schema.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
-import type { RepositoryInspection } from "../../src/project/types.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
+import { configFileSchema } from "../../src/core/configuration/schema.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../src/core/configuration/file-policy.js";
+import type { RepositoryInspection } from "../../src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",

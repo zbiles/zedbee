@@ -1,7 +1,7 @@
 import { defined } from "../../shared/defined.js";
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";
@@ -17,7 +17,7 @@ import { selectAffectedScope } from "./affected-scope.js";
 import { createSnapshotProjectCoverage } from "./project-coverage.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { captureAnalysisDependencies } from "./reuse-inputs.js";
-import { pairLocationObservations } from "../../findings/attribution/pair-locations.js";
+import { pairLocationObservations } from "../../core/findings/attribution/pair-locations.js";
 
 import { collectSide } from "./collect-side.js";
 

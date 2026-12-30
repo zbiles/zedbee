@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { typescriptAdapter } from "../../../src/checks/typescript/adapter.js";
 
-import type { ChangeSet } from "../../../src/git/change-set.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
 import { target, fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {

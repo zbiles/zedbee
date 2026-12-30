@@ -4,7 +4,7 @@ import type {
   CheckRunContext,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../src/catalog/check-target.js";
+import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../src/checks/dispatch/events.js";
 import {

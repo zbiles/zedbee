@@ -1,9 +1,9 @@
 import { HEADINGS } from "../../headings.js";
-import { gatesCommit } from "../../../catalog/scan-mode.js";
-import type { Finding } from "../../../findings/types.js";
+import { gatesCommit } from "../../../core/catalog/scan-mode.js";
+import type { Finding } from "../../../core/findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
 import { countNoun } from "../../../shared/count-label.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../shared/ui/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import {
   noCompletedChecksText,

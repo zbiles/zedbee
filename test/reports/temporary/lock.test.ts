@@ -51,7 +51,7 @@ it("recovers after a killed lock owner, preserves live ownership, and expires tr
     import { open } from 'node:fs/promises';
     let lease;
     if (process.platform === 'win32') {
-      const native = await import(${JSON.stringify(new URL("../../../src/platform/windows/pipe.ts", import.meta.url).href)});
+      const native = await import(${JSON.stringify(new URL("../../../src/core/platform/windows/pipe.ts", import.meta.url).href)});
       lease = native.openWindowsStateLease(process.argv[1]);
     } else {
       const file = await open(process.argv[1], 'r+');

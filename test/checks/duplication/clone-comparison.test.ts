@@ -5,7 +5,7 @@ import type {
   SourceToken,
 } from "../../../src/checks/duplication/source-tokens.js";
 import type { NormalizedDuplicationReport } from "../../../src/checks/duplication/types.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
 
 const changes: ChangeSet = {
   files: new Map(),

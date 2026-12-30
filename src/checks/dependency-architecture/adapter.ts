@@ -1,9 +1,9 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import type { Observation } from "../../core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
 import type {

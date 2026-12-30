@@ -1,8 +1,8 @@
 import { Box } from "ink";
 import type { IncompleteCheckPresentation } from "../../../reports/sections/incomplete-checks.js";
-import { LabeledValue } from "../../../terminal/labeled-value.js";
-import { ZEDBEE_THEME } from "../../../terminal/theme.js";
-import { TonedText } from "../../../terminal/toned-text.js";
+import { LabeledValue } from "../../../shared/ui/labeled-value.js";
+import { ZEDBEE_THEME } from "../../../shared/ui/theme.js";
+import { TonedText } from "../../../shared/ui/toned-text.js";
 
 /** Fields that say what failed and how to fix it stand out. */
 function fieldTone(label: string): string {

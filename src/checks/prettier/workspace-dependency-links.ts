@@ -1,10 +1,10 @@
 import { pathBelowRoot } from "../../shared/repository-path.js";
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { discoverWorkspaces } from "../../project/workspaces.js";
-import { LIMITS } from "../../settings/limits.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { discoverWorkspaces } from "../../core/project/workspaces.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import { isImportPackageName } from "./project-import-dependencies.js";

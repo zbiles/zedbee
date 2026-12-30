@@ -7,8 +7,8 @@ import {
 } from "../configuration-presentation.js";
 import type { CheckDescription } from "../../../checks/contract/description.js";
 import { displayRepositoryPath } from "../../../shared/display-text.js";
-import type { ThemeTone } from "../../../terminal/theme.js";
-import { TonedText } from "../../../terminal/toned-text.js";
+import type { ThemeTone } from "../../../shared/ui/theme.js";
+import { TonedText } from "../../../shared/ui/toned-text.js";
 
 const FORMATTING_SETTING_PREFIX = "settings.";
 

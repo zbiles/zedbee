@@ -1,6 +1,6 @@
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
+import type { DiagnosticMessagePolicy } from "../../core/configuration/resolved-config.js";
+import type { ComparisonContext } from "../../core/findings/comparison-context.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { comparisonContext } from "./comparison-context.js";
 

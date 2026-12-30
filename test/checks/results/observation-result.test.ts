@@ -1,19 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 import * as fsPromises from "node:fs/promises";
 import { join } from "node:path";
-import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
+import { collectMetricEntitySpans } from "../../../src/core/findings/attribution/entities.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
-import type { Observation } from "../../../src/findings/types.js";
+import type { Observation } from "../../../src/core/findings/types.js";
 import { context, located, metric } from "./observation-fixture.js";
 
 const metricWork = vi.hoisted(() => ({ entityIdentityReads: 0 }));
 
 vi.mock(
-  "../../../src/findings/attribution/entities.js",
+  "../../../src/core/findings/attribution/entities.js",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../../src/findings/attribution/entities.js")
+        typeof import("../../../src/core/findings/attribution/entities.js")
       >();
     return {
       ...actual,

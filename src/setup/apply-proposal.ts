@@ -2,8 +2,8 @@ import { HOOK_PATHS } from "../hooks/hook-paths.js";
 import { HOOKS_PATH_SETTING } from "../hooks/hook-paths.js";
 import { realpath, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
-import { CONFIG_FILENAME } from "../configuration/selection-path.js";
-import { GitClient } from "../git/client.js";
+import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
+import { GitClient } from "../core/git/client.js";
 import { hooksPathValue } from "../hooks/install.js";
 import {
   unsafeTarget,

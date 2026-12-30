@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../src/settings/limits.js";
+import { LIMITS } from "../../../src/shared/settings/limits.js";
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
 import { sanitizeDependencyInputManifest } from "../../../src/checks/cache/dependency-inputs.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 describe("captured dependency view", () => {
   it("strict optional reads refuse an oversized dependency without passthrough", async () => {

@@ -2,7 +2,7 @@ import { analyzableLockfiles } from "./inventory/select-lockfiles.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../git/snapshot/work.js";
+} from "../../core/git/snapshot/work.js";
 import {
   inspectManagedCheck,
   hasDependencyStateDelta,
@@ -14,7 +14,7 @@ import type {
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import { parseLockfileInventory } from "./inventory/parse-lockfile.js";
 import {
   LockfileInventoryError,
@@ -26,7 +26,7 @@ import { createOsvClient } from "./osv/client.js";
 import { osvQueryKey } from "./osv/package-query.js";
 import { OsvAnalysisError, OsvUnavailableError } from "./osv/errors.js";
 import type { OsvClient, OsvPackageQuery } from "./osv/types.js";
-import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
+import type { ResolvedCheckPolicies } from "../../core/configuration/resolved-config.js";
 
 interface VulnerabilitiesAdapterDependencies {
   readonly parseInventory: typeof parseLockfileInventory;

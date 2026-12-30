@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
 import { assertRequiredInstallation } from "../../../src/checks/typescript/required-installation.js";
 import {
@@ -21,7 +21,7 @@ it.each(["contextual", "source-free"] as const)(
       "directory exists\n",
     );
     const { inspectRepository } =
-      await import("../../../src/project/inspect-repository.js");
+      await import("../../../src/core/project/inspect-repository.js");
     const inspection = await inspectRepository(fixture.root);
     const program = {
       getOptionsDiagnostics: () => [
@@ -111,7 +111,7 @@ it.each([
       devDependencies: { "@types/node": "25.0.0" },
     });
     const { inspectRepository } =
-      await import("../../../src/project/inspect-repository.js");
+      await import("../../../src/core/project/inspect-repository.js");
     const { assertRequiredInstallation } =
       await import("../../../src/checks/typescript/required-installation.js");
     const inspection = await inspectRepository(f.root);
@@ -156,7 +156,7 @@ it.each([false, true])(
         version: "1.0.0",
       });
     const { inspectRepository } =
-      await import("../../../src/project/inspect-repository.js");
+      await import("../../../src/core/project/inspect-repository.js");
     const inspection = await inspectRepository(f.root);
     const diagnostics = vi.fn(() => {
       throw Error("Eager semantic work");
@@ -208,7 +208,7 @@ it("does not pollute the canonical capture when an unused declaration has an uns
   });
   await f.symlink(outside.root, "node_modules/example");
   const { inspectRepository } =
-    await import("../../../src/project/inspect-repository.js");
+    await import("../../../src/core/project/inspect-repository.js");
   const inspection = await inspectRepository(f.root);
   const diagnostics = vi.fn(() => []);
   const program = {
@@ -242,7 +242,7 @@ it("proves an unused declaration is installed without spending mandatory capture
     version: "1.0.0",
   });
   const { inspectRepository } =
-    await import("../../../src/project/inspect-repository.js");
+    await import("../../../src/core/project/inspect-repository.js");
   const inspection = await inspectRepository(f.root);
   const semantic = vi.fn(() => []);
   const program = {
@@ -276,7 +276,7 @@ it("keeps the semantic pass when an unused declaration is not installed", async 
     version: "1.0.0",
   });
   const { inspectRepository } =
-    await import("../../../src/project/inspect-repository.js");
+    await import("../../../src/core/project/inspect-repository.js");
   const inspection = await inspectRepository(f.root);
   const semantic = vi.fn(() => []);
   const program = {

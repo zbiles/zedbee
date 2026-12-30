@@ -1,11 +1,11 @@
 import { HOOK_PATHS } from "./hook-paths.js";
-import { Environment } from "../settings/environment.js";
+import { Environment } from "../shared/settings/environment.js";
 import { lefthookFilename } from "./managers/lefthook.js";
 import { realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { sharedHookOwner } from "./managers/shared-owner.js";
 import { parseDocument } from "yaml";
-import { GitClient } from "../git/client.js";
+import { GitClient } from "../core/git/client.js";
 import { isRecord } from "../shared/is-record.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import { resolveInstalledCliCommand } from "./command.js";

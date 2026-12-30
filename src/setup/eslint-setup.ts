@@ -1,12 +1,12 @@
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "jsonc-parser";
-import { configFileSchema } from "../configuration/schema.js";
-import { resolveConfig } from "../configuration/profiles.js";
+import { configFileSchema } from "../core/configuration/schema.js";
+import { resolveConfig } from "../core/configuration/profiles.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../configuration/target-policy.js";
-import type { RepositoryInspection } from "../project/types.js";
+} from "../core/configuration/target-policy.js";
+import type { RepositoryInspection } from "../core/project/types.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import type { CreateInitProposalOptions } from "./types.js";
 

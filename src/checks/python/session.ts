@@ -1,10 +1,10 @@
 import { comparesBaseline } from "./selection.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
 import {
   coverageEvidence,
   type CoverageEvidence,
-} from "../../findings/coverage-evidence.js";
-import type { CheckResult, Finding } from "../../findings/types.js";
+} from "../../core/findings/coverage-evidence.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";

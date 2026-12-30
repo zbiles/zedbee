@@ -6,7 +6,7 @@ import {
   callerContext,
   detectRepositoryTools,
 } from "../../src/telemetry/ai-context.js";
-import { Environment } from "../../src/settings/environment.js";
+import { Environment } from "../../src/shared/settings/environment.js";
 import { removedAfterEach } from "../helpers/removed-after-each.js";
 
 const roots = removedAfterEach();

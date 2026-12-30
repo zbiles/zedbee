@@ -1,17 +1,17 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as formatDiff from "../../../src/checks/prettier/format-diff.js";
 import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
-import type { ConfigFile } from "../../../src/configuration/schema.js";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { ConfigFile } from "../../../src/core/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../src/project/types.js";
+import { GitClient } from "../../../src/core/git/client.js";
+import { readStagedChangeSet } from "../../../src/core/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import { buildSnapshotPair } from "../../../src/core/git/snapshot/build.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "../../../src/core/project/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 

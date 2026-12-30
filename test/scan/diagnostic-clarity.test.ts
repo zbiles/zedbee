@@ -13,7 +13,7 @@ import {
   stopService,
 } from "../../src/service/client.js";
 import { join } from "node:path";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { renderText } from "../../src/reports/formats/text.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
@@ -276,7 +276,7 @@ it("reuses cached checks when supported contextual diagnostics are entirely pre-
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../src/performance/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("../../src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,
@@ -315,7 +315,7 @@ it("preserves a broad-scope reason through a warm observation cache", async () =
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../src/performance/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("../../src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,

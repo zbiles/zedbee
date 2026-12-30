@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CheckResult } from "../../../../src/findings/types.js";
+import type { CheckResult } from "../../../../src/core/findings/types.js";
 import { stripAnsi } from "../../../helpers/terminal-frame.js";
 import { forceColorInEachTest } from "../../../helpers/force-color.js";
 

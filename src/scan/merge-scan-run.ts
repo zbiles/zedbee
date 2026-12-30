@@ -1,11 +1,11 @@
 import { defined } from "../shared/defined.js";
-import { MergeComparisonError } from "../git/comparison/merge.js";
+import { MergeComparisonError } from "../core/git/comparison/merge.js";
 import {
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
-} from "../git/comparison/selected.js";
-import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
-import type { SnapshotPair } from "../git/snapshot/pair.js";
+} from "../core/git/comparison/selected.js";
+import { WorkingTreeCaptureError } from "../core/git/comparison/working-tree.js";
+import type { SnapshotPair } from "../core/git/snapshot/pair.js";
 import { phaseFailure } from "./analysis-failure.js";
 import {
   createIncompleteReport,

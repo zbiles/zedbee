@@ -1,5 +1,5 @@
 import { defined } from "../shared/defined.js";
-import { upgradeConfigSource } from "../configuration/upgrade-config.js";
+import { upgradeConfigSource } from "../core/configuration/upgrade-config.js";
 import { parse } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -12,12 +12,12 @@ import { ProjectPrettierFailureError } from "../checks/prettier/project-error.js
 import { ExecutableImportStaleError } from "./prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
 import { HookInstallationError } from "../hooks/command.js";
-import { metadataSizeFailure } from "../project/metadata-limit.js";
-import { RepositoryInspectionError } from "../project/types.js";
+import { metadataSizeFailure } from "../core/project/metadata-limit.js";
+import { RepositoryInspectionError } from "../core/project/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
 import { InitRollbackError } from "./init-transaction.js";
 import { sanitizeSourceLine } from "../shared/source-line.js";
-import { CONFIG_FILENAME } from "../configuration/selection-path.js";
+import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
 import type { InitProposal } from "./types.js";
 
 export function publicProposal(proposal: InitProposal) {

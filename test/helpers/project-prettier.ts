@@ -8,12 +8,12 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GitClient } from "../../src/git/client.js";
+import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot/build.js";
-import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
+} from "../../src/core/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/core/git/snapshot/pair.js";
 import { openProjectFormatter } from "../../src/checks/prettier/project-engine.js";
 import { resolveProjectPrettierInstallation } from "../../src/checks/prettier/project-installation.js";
 import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";

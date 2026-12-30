@@ -1,10 +1,10 @@
 import { checkProgressStatus } from "../checks/dispatch/events.js";
-import { summarizeChecks } from "../findings/summarize.js";
+import { summarizeChecks } from "../core/findings/summarize.js";
 import {
   type ChangeSet,
   type ChangedFile,
   changeSetFromMap,
-} from "../git/change-set.js";
+} from "../core/git/change-set.js";
 import type { MergeScanRun } from "./merge-scan-run.js";
 import type { ScanReport } from "./report.js";
 import type {

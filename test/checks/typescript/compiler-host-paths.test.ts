@@ -5,7 +5,7 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
 import { createSnapshotProgram } from "../../../src/checks/typescript/compiler-host.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 const captured = vi.hoisted(() => ({ hosts: [] as ts.CompilerHost[] }));
 vi.mock("typescript", async (importOriginal) => {

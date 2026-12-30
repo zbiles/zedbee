@@ -1,5 +1,5 @@
 import { defined } from "../../shared/defined.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
 import { createInitProposal } from "../../setup/proposal.js";
 import {

@@ -3,8 +3,8 @@ import { chmod, lstat, unlink } from "node:fs/promises";
 import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { ResultAssembler } from "./large-result.js";
 import {
   ByteBudget,
@@ -197,7 +197,7 @@ export async function listenPrivate(
   });
   try {
     if (process.platform === "win32")
-      (await import("../platform/windows/pipe.js")).restrictWindowsPipe(
+      (await import("../core/platform/windows/pipe.js")).restrictWindowsPipe(
         endpoint,
       );
     else {

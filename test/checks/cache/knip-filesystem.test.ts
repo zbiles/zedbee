@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { readFile, realpath, stat, unlink, utimes } from "node:fs/promises";
 import { join } from "node:path";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { createKnipFilesystem } from "../../../src/checks/dead-code/captured-filesystem.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
 import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../src/core/project/source-capture.js";
 
 describe("Knip's shared captured filesystem", () => {
   it("marks a swallowed oversized-read error as incomplete", async () => {

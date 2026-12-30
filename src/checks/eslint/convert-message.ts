@@ -1,5 +1,5 @@
-import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { PARSING_ERROR_RULE } from "../../core/findings/rule-names.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
@@ -8,14 +8,14 @@ import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../findings/types.js";
-import { managedAutomaticFixFor } from "../../findings/attribution/fingerprint.js";
+} from "../../core/findings/types.js";
+import { managedAutomaticFixFor } from "../../core/findings/attribution/fingerprint.js";
 import { DISPLAY_TEXT_LIMITS } from "../../shared/display-text.js";
-import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
+import { managedRuleInventory } from "../../core/configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
-} from "../../configuration/settings-registry.js";
+} from "../../core/configuration/settings-registry.js";
 
 // Package-owned rule metadata only; no repository input enters this cache.
 const templatesByRule = new Map<string, Readonly<Record<string, string>>>();

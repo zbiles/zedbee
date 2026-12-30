@@ -1,5 +1,5 @@
 import { defined } from "../../shared/defined.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   type ImportableNativeConfig,
   type ProjectFormatSupport,
@@ -12,7 +12,7 @@ import {
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "../../core/configuration/checks/formatting.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { isRecord } from "../../shared/is-record.js";
 

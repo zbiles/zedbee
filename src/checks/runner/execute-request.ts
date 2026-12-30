@@ -1,8 +1,8 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../../core/findings/analyzer-diagnostic.js";
 import { captureDiagnosticDetails } from "../results/diagnostic-capture.js";
 import { AnalyzerJobError } from "../results/diagnostics.js";
 import {
@@ -35,7 +35,7 @@ async function formatWorkingSource(
   const { format } = await import("prettier");
   const { prettierParserFor } = await import("../prettier/supported-path.js");
   const { prettierOptions } =
-    await import("../../configuration/checks/formatting.js");
+    await import("../../core/configuration/checks/formatting.js");
   begin();
   const parser = prettierParserFor(input.file);
   if (parser === undefined) throw new TypeError("Unsupported formatting input");

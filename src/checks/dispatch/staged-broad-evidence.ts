@@ -1,11 +1,11 @@
-import { usesProjectEngine } from "../../configuration/project-engine.js";
-import { usesCompiler } from "../../catalog/check-definitions.js";
+import { usesProjectEngine } from "../../core/configuration/project-engine.js";
+import { usesCompiler } from "../../core/catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import {
   coverageEvidence,
   type CoverageEvidence,
-} from "../../findings/coverage-evidence.js";
+} from "../../core/findings/coverage-evidence.js";
 
 /** Reuse compiler classification only when staged managed checks can be broad due to inputs. */
 export async function stagedBroadEvidence(

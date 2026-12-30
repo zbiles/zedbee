@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { createPythonAnalysis } from "../../src/checks/python/session.js";
-import { changeSetFromMap } from "../../src/git/change-set.js";
+import { changeSetFromMap } from "../../src/core/git/change-set.js";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 
 vi.mock("../../src/checks/python/engine.js", () => ({

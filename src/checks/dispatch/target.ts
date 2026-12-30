@@ -1,11 +1,11 @@
 import { folderLabel } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
-import { checkLabel } from "../../catalog/check-label.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { ScopeReason } from "../../catalog/scope-reason.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import type { CheckResult } from "../../findings/types.js";
-import { recordPerformance } from "../../performance/scan-performance.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { ScopeReason } from "../../core/catalog/scope-reason.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import type { CheckResult } from "../../core/findings/types.js";
+import { recordPerformance } from "../../core/performance/scan-performance.js";
 import type {
   CheckExecutionResult,
   CheckObservationSet,

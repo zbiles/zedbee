@@ -1,6 +1,6 @@
 import { parse } from "jsonc-parser";
-import { CONFIG_FILENAME } from "../configuration/selection-path.js";
-import type { RepositoryInspection } from "../project/types.js";
+import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
+import type { RepositoryInspection } from "../core/project/types.js";
 import { initFileChange, type InitFileChange } from "../shared/file-change.js";
 import { configContents, type ConfigSelection } from "./config-contents.js";
 import { configureInitEslint } from "./eslint-setup.js";

@@ -5,7 +5,7 @@ import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { deadCodeAdapter } from "../../../src/checks/dead-code/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { target, changes, context } from "./adapter-fixture.js";
 
 async function stagedFindings(runContext: CheckRunContext) {

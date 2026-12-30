@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { captureSelectedIndexComparison } from "../../src/git/comparison/selected.js";
-import { changeSetFromMap } from "../../src/git/change-set.js";
+import { captureSelectedIndexComparison } from "../../src/core/git/comparison/selected.js";
+import { changeSetFromMap } from "../../src/core/git/change-set.js";
 import {
   INSTALLATION_MESSAGE,
   INSTALLATION_REMEDIATION,
 } from "../../src/checks/project/installation-diagnostic.js";
-import type { CheckResult } from "../../src/findings/types.js";
+import type { CheckResult } from "../../src/core/findings/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { runMergeScan } from "../../src/scan/merge-scan.js";

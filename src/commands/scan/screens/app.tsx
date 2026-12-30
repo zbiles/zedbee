@@ -1,10 +1,10 @@
 import { Box } from "ink";
-import { gatesCommit } from "../../../catalog/scan-mode.js";
+import { gatesCommit } from "../../../core/catalog/scan-mode.js";
 import type { ScanEvent } from "../../../checks/dispatch/events.js";
 import type { TerminalPresentation } from "../../../reports/presentation.js";
 import { repairFindingForMode } from "../../../scan/comparison-repair.js";
 import type { ScanReport } from "../../../scan/report.js";
-import { TonedText } from "../../../terminal/toned-text.js";
+import { TonedText } from "../../../shared/ui/toned-text.js";
 import { OutcomeStrip } from "./outcome-strip.js";
 import { ReportNotices } from "./report-notices.js";
 import { networkDisclosureLine } from "../network-disclosure-line.js";

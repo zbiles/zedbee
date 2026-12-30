@@ -1,5 +1,5 @@
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
-import type { AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../core/findings/analyzer-diagnostic.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { freezeResult } from "../shared/freeze-result.js";
 import type { FileCandidates } from "./file-candidates.js";

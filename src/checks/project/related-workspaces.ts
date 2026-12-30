@@ -2,7 +2,7 @@ import { isInFolder } from "../../shared/repository-path.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 
 /** The workspace itself and every workspace whose folder contains it. */
 export function relatedWorkspaces(

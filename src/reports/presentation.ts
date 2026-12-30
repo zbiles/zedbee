@@ -1,14 +1,14 @@
 import { defined } from "../shared/defined.js";
 import { comparePreviewFindings } from "./sections/finding-priority.js";
-import { compareFindings } from "../findings/summarize.js";
-import type { Finding } from "../findings/types.js";
+import { compareFindings } from "../core/findings/summarize.js";
+import type { Finding } from "../core/findings/types.js";
 import { renderJson } from "./formats/json.js";
 import type { ScanReport } from "../scan/report.js";
 import type {
   ReportingSurface as OutputFormat,
   RequestedOutputFormat,
 } from "../scan/reporting-options.js";
-import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
+import { parseTemporaryReportMaxAge } from "../core/configuration/report-age.js";
 import { validateTemporaryReportPath } from "./report-path.js";
 import type { ReportMaintenanceWarning } from "./temporary/common.js";
 import type { ReportMaintenanceDiagnostics } from "./temporary/common.js";

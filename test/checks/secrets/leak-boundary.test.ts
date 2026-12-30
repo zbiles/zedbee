@@ -3,13 +3,16 @@ import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { secretsAdapter } from "../../../src/checks/secrets/adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type {
+  ChangeSet,
+  ChangedFile,
+} from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { renderJson } from "../../../src/reports/formats/json.js";
 import { renderText } from "../../../src/reports/formats/text.js";
 import { enrichSourceExcerpts } from "../../../src/scan/source-excerpts.js";
-import { createInspectionFixtures } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../core/project/fixture.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 

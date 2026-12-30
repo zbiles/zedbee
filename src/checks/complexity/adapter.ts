@@ -1,5 +1,5 @@
 import { ANALYSIS_FAILED } from "./metric-observations.js";
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import type {
   CheckObservationSet,
   CheckRunContext,

@@ -1,5 +1,5 @@
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
@@ -10,7 +10,7 @@ import type {
   CheckExecutionResult,
 } from "../contract/adapter.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { checkLabel } from "../../catalog/check-label.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
 import { adapterBaseContext, type DispatchContext } from "./context.js";
 import { snapshotAdapter } from "./adapter.js";
 import { createDispatchObservationCollector } from "./observation-collector.js";

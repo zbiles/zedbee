@@ -1,5 +1,5 @@
 import { readRegularFile } from "../../shared/read-regular-file.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
@@ -15,9 +15,9 @@ import semver from "semver";
 import {
   ContainedFileSizeError,
   openWithoutFollowing,
-} from "../../project/open-contained-file.js";
+} from "../../core/project/open-contained-file.js";
 import { isContainedPath } from "../../shared/repository-path.js";
-import { readBoundedBytes } from "../../project/read-contained-bytes.js";
+import { readBoundedBytes } from "../../core/project/read-contained-bytes.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type {
   ProjectPrettierFailure,

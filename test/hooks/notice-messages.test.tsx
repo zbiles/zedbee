@@ -11,13 +11,13 @@ import { HUSKY_ACTIVATION_NOTICE } from "../../src/hooks/notice-messages.js";
 import { renderText } from "../../src/reports/formats/text.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
-import { terminalCellWidth } from "../../src/terminal/text/cells.js";
+import { terminalCellWidth } from "../../src/shared/ui/text/cells.js";
 import { ScanResultDashboard } from "../../src/commands/scan/screens/result/dashboard.js";
 import { defaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
-import { GitClient } from "../../src/git/client.js";
+import { GitClient } from "../../src/core/git/client.js";
 import { resolveHookCommand } from "../../src/hooks/command.js";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "../../src/core/configuration/agent-guidance.js";
 
 const presentation = {
   automatic: true,

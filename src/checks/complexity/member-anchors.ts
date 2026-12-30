@@ -1,4 +1,4 @@
-import type { LineRange } from "../../git/change-set.js";
+import type { LineRange } from "../../core/git/change-set.js";
 import type { ClassMember } from "./class-members.js";
 import type { LineDelta } from "./unchanged-lines.js";
 

@@ -1,11 +1,11 @@
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { dirname, resolve } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+} from "../../core/project/types.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import { isContainedPath as within } from "../../shared/repository-path.js";
 import { ProofLimit, type ProofSession } from "./compiler-scope-session.js";
 import { proofDigest, readProofInput } from "./compiler-scope-witnesses.js";

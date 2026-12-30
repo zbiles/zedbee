@@ -2,15 +2,15 @@ import { defined } from "../../shared/defined.js";
 import {
   CHECK_DEFINITIONS,
   checkDefinition,
-} from "../../catalog/check-definitions.js";
+} from "../../core/catalog/check-definitions.js";
 import {
   type AnalyzerDiagnostic,
   ANALYZER_OPERATIONS,
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerOperation,
   type AnalyzerFailureCategory,
-} from "../../findings/analyzer-diagnostic.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+} from "../../core/findings/analyzer-diagnostic.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import { managedCheckMetadata } from "../contract/metadata.js";
 import { readInstalledPackageVersion } from "../contract/engine-identity.js";
 import { sanitizeEslintFailure } from "../eslint/failure.js";

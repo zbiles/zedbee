@@ -7,7 +7,7 @@ import { startServiceServer } from "../../src/service/server.js";
 import { connectService } from "../../src/service/connect-service.js";
 import { executorForConnection } from "../../src/service/client-executor.js";
 import * as executors from "../../src/checks/runner/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<unknown>> = [];
 

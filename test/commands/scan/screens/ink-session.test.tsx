@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../../src/settings/limits.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { performance } from "node:perf_hooks";
 import { describe, expect, it, vi } from "vitest";
 import {

@@ -2,8 +2,12 @@ import { defined } from "../shared/defined.js";
 import { sanitizeComparisonContext } from "../checks/project/comparison-context.js";
 import { sanitizeEslintAnalysis } from "../checks/results/sanitize-eslint-analysis.js";
 import { sanitizeFormattingCoverage } from "../checks/results/sanitize-formatting.js";
-import { sanitizeCoverageEvidence } from "../findings/coverage-evidence.js";
-import type { CheckResult, Finding, SourceExcerpt } from "../findings/types.js";
+import { sanitizeCoverageEvidence } from "../core/findings/coverage-evidence.js";
+import type {
+  CheckResult,
+  Finding,
+  SourceExcerpt,
+} from "../core/findings/types.js";
 
 export function copyFinding(
   finding: Finding,

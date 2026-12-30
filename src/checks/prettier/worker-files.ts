@@ -2,7 +2,7 @@ import { defined } from "../../shared/defined.js";
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import type {
   ProjectFormatResult,

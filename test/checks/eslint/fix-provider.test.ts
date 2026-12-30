@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../src/catalog/check-target.js";
+import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { createLintAdapter } from "../../../src/checks/eslint/lint-adapter.js";
 import { createManagedEslint } from "../../../src/checks/eslint/load-engine.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
-import { createInspectionFixtures } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../core/project/fixture.js";
 import { planManagedEslintFixes } from "../../../src/checks/eslint/fix-provider.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/findings/analysis-reuse.js";
+} from "../../../src/core/findings/analysis-reuse.js";
 import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../src/core/project/source-capture.js";
 import { changeSetOf } from "../../helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };

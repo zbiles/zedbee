@@ -1,7 +1,7 @@
 import { HEADINGS } from "../../../../reports/headings.js";
 import { Box } from "ink";
 import type { ReportCalloutLine } from "../../../../reports/sections/callouts.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 const CALLOUT_HEADINGS: ReadonlySet<string> = new Set([
   "AGENT GUIDANCE",

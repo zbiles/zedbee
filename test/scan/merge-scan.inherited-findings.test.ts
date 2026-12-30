@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { renderJson } from "../../src/reports/formats/json.js";

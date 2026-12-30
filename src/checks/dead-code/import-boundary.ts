@@ -1,9 +1,9 @@
 import { isBuiltin } from "node:module";
 import { join, posix } from "node:path";
-import { readJsonData } from "../../project/read-json.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
+import { readJsonData } from "../../core/project/read-json.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { isRecord } from "../../shared/is-record.js";
 import { URL_SCHEME, WINDOWS_PATH } from "../project/import-specifier.js";
 import { sourceModuleSpecifiers } from "../typescript/module-specifiers.js";

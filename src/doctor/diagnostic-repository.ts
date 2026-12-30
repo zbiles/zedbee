@@ -1,6 +1,6 @@
-import { GitClient } from "../git/client.js";
-import { resolveGitRepositoryRoot } from "../git/repository-root.js";
-import { buildSnapshotPair } from "../git/snapshot/build.js";
+import { GitClient } from "../core/git/client.js";
+import { resolveGitRepositoryRoot } from "../core/git/repository-root.js";
+import { buildSnapshotPair } from "../core/git/snapshot/build.js";
 
 export async function withSnapshots<T>(
   cwd: string,

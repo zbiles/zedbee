@@ -1,6 +1,6 @@
 import { Box, Text } from "ink";
-import { BrandedCommandPanel } from "../../../../terminal/branded-command-frame.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import type { ActivityEntry } from "./activity.js";
 
 const STARTUP_ACTIVITY: readonly ActivityEntry[] = [

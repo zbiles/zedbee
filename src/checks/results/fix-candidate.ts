@@ -2,8 +2,8 @@ import {
   checkDefinition,
   checksWhere,
   type CheckIdWith,
-} from "../../catalog/check-definitions.js";
-import type { FormattingSettings } from "../../configuration/checks/formatting.js";
+} from "../../core/catalog/check-definitions.js";
+import type { FormattingSettings } from "../../core/configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "../prettier/project-types.js";
 
 type ExactFixCheckId = CheckIdWith<"fixes", "exact-file">;

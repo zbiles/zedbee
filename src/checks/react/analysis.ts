@@ -1,16 +1,16 @@
 import { defined } from "../../shared/defined.js";
 import type { ESLint } from "eslint";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import { compareObservations } from "../../findings/observation-order.js";
-import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import { compareObservations } from "../../core/findings/observation-order.js";
+import type { Observation } from "../../core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+} from "../../core/project/types.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { validatedBatchResults } from "../eslint/batch-results.js";

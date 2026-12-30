@@ -1,4 +1,4 @@
-import type { Finding } from "../../../findings/types.js";
+import type { Finding } from "../../../core/findings/types.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import {
   chunkTerminalCells,
@@ -6,7 +6,7 @@ import {
   terminalCellWidth,
   truncateTerminalCells,
   wrapLabeledTerminalWords,
-} from "../../../terminal/text/cells.js";
+} from "../../../shared/ui/text/cells.js";
 import { findingCheckLabel } from "../../sections/check-label.js";
 
 export function descriptionLines(

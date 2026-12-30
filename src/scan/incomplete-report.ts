@@ -1,15 +1,15 @@
 import { defined } from "../shared/defined.js";
 import type { ChangeSummary } from "./change-summary.js";
 import { sanitizeCheckResult } from "../checks/results/sanitize-result.js";
-import { summarizeChecks } from "../findings/summarize.js";
-import type { CheckResult } from "../findings/types.js";
-import type { ValidatedSnapshotPath } from "../git/snapshot/path.js";
+import { summarizeChecks } from "../core/findings/summarize.js";
+import type { CheckResult } from "../core/findings/types.js";
+import type { ValidatedSnapshotPath } from "../core/git/snapshot/path.js";
 import type {
   NetworkDisclosure,
   ScanPresentationPolicy,
   ScanReport,
 } from "./report.js";
-import type { PathExclusion } from "../configuration/resolved-config.js";
+import type { PathExclusion } from "../core/configuration/resolved-config.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,

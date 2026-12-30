@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("../../../src/configuration/schema.js", () => {
+vi.mock("../../../src/core/configuration/schema.js", () => {
   throw new Error("engine-bearing config schema loaded");
 });
 

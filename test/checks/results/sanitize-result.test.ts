@@ -11,8 +11,8 @@ import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result
 import {
   PUBLIC_CHECK_TARGET_FIELDS,
   sanitizeCheckTarget,
-} from "../../../src/catalog/check-target.js";
-import type { CheckResult } from "../../../src/findings/types.js";
+} from "../../../src/core/catalog/check-target.js";
+import type { CheckResult } from "../../../src/core/findings/types.js";
 
 describe("public result sanitizer contract", () => {
   it("requires an intentional sanitizer update for every new public field", () => {
@@ -216,7 +216,7 @@ describe("public result sanitizer contract", () => {
   ])("rejects an invalid or unsafe target %#", (target) => {
     expect(() =>
       sanitizeCheckTarget(
-        target as unknown as import("../../../src/catalog/check-target.js").CheckTarget,
+        target as unknown as import("../../../src/core/catalog/check-target.js").CheckTarget,
       ),
     ).toThrow(/target|repository-relative path/i);
   });

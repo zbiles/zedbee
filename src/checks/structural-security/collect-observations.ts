@@ -1,6 +1,6 @@
 import { extname } from "node:path";
 import { Lang, type SgNode } from "@ast-grep/napi";
-import type { Observation, SourceLocation } from "../../findings/types.js";
+import type { Observation, SourceLocation } from "../../core/findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { structuralSecurityIdentity } from "./fingerprint.js";

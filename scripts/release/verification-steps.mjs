@@ -10,7 +10,7 @@ const LOCAL_STEPS = Object.freeze([
   {
     id: "schema",
     command: "node",
-    args: ["dist/configuration/json-schema.js", "--check"],
+    args: ["dist/core/configuration/json-schema.js", "--check"],
   },
   { id: "licenses", command: "npm", args: ["run", "licenses:check"] },
   {

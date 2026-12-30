@@ -1,7 +1,7 @@
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";

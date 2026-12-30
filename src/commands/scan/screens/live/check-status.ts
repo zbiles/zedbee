@@ -1,6 +1,6 @@
 import type { ScanEvent } from "../../../../checks/dispatch/events.js";
-import { checkLabel } from "../../../../catalog/check-label.js";
-import type { ThemeTone } from "../../../../terminal/theme.js";
+import { checkLabel } from "../../../../core/catalog/check-label.js";
+import type { ThemeTone } from "../../../../shared/ui/theme.js";
 
 export type LiveStatus =
   "QUEUED" | "RUNNING" | "PASS" | "WARN" | "FAIL" | "SKIPPED" | "INCOMPLETE";

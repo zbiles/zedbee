@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { inventoryError } from "./errors.js";

@@ -4,7 +4,7 @@ import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GitClient } from "../git/client.js";
+import { GitClient } from "../core/git/client.js";
 import { initFileChange, type InitFileChange } from "../shared/file-change.js";
 import { generatedHookLine } from "./installed-command.js";
 import { resolveRawGitHookPath } from "./managers/raw-hook-path.js";

@@ -1,13 +1,13 @@
 import { posix } from "node:path";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { joinSnapshotReaders } from "../../core/git/snapshot/work.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import type {
   WorkspaceInspection,
   RepositoryInspection,
-} from "../../project/types.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   type SnapshotAliases,
   normalizedAliasSpecifier,

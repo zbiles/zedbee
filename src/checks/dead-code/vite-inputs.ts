@@ -1,10 +1,10 @@
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
 /** Vite configuration names, in the order Vite looks for them. */

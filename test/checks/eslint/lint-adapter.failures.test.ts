@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/findings/analysis-reuse.js";
+} from "../../../src/core/findings/analysis-reuse.js";
 import { ManagedEslintFailure } from "../../../src/checks/eslint/failure.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";

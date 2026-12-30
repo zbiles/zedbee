@@ -2,7 +2,7 @@ import { resolve, dirname } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import { isContainedPath as within } from "../../shared/repository-path.js";
 import { loadCompilerScopeInputs } from "./compiler-scope-inputs.js";
 import { proveProjectGraph } from "./compiler-scope-project.js";

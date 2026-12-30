@@ -16,7 +16,7 @@ export const HOOKS_OUTPUT = `dist/vendor/react-hooks/${HOOKS_VERSION}`;
 const HOOKS_ANALYSIS = `patches/react-hooks/${HOOKS_VERSION}/analysis.js`;
 const HOOKS_ASSETS = `assets/react-hooks/${HOOKS_VERSION}`;
 const HOOKS_IDENTITY =
-  "src/configuration/react-hooks/managed-hooks-identity.ts";
+  "src/core/configuration/react-hooks/managed-hooks-identity.ts";
 
 export const hookAssetFiles = Object.freeze([
   "index.cjs",

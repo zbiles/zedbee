@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { complexityAdapters } from "../../src/checks/complexity/adapter.js";
 import { structuralSecurityAdapter } from "../../src/checks/structural-security/adapter.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
-import type { CheckId } from "../../src/catalog/check-ids.js";
-import type { ChangeSet } from "../../src/git/change-set.js";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
+import type { CheckId } from "../../src/core/catalog/check-ids.js";
+import type { ChangeSet } from "../../src/core/git/change-set.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
-import { createInspectionFixture } from "../project/fixture.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
 
 const existing =
   "export function existing(input: string) { if (input) return eval(input); return 0; }\n";

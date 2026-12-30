@@ -1,6 +1,6 @@
 import { defined } from "../../shared/defined.js";
 import { hasOnlyFields } from "../../shared/is-record.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
@@ -10,7 +10,7 @@ import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerDiagnostic,
   type AnalyzerFailureCategory,
-} from "../../findings/analyzer-diagnostic.js";
+} from "../../core/findings/analyzer-diagnostic.js";
 import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,

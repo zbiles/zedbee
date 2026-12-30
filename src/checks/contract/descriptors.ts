@@ -1,11 +1,11 @@
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import type {
   ObservationCheckAdapter,
   AttributedCheckAdapter,
   CheckRunContext,
   InspectionContext,
 } from "./adapter.js";
-import type { Finding } from "../../findings/types.js";
+import type { Finding } from "../../core/findings/types.js";
 import { CHECK_METADATA } from "./metadata.js";
 import { inspectManagedCheck } from "./applicability.js";
 import { runAnalyzerJob } from "../runner/run-job.js";

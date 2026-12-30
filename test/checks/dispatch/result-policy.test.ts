@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Observation } from "../../../src/findings/types.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { Observation } from "../../../src/core/findings/types.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { ObservationCheckAdapter } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../src/checks/dispatch/events.js";
 import { evaluatePolicy } from "../../../src/scan/policy.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import { collectMetricEntitySpans } from "../../../src/core/findings/attribution/entities.js";
 import {
   createConfig,
   createContext,

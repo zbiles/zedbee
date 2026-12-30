@@ -1,15 +1,15 @@
 import { isInFolder } from "../../../shared/repository-path.js";
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { LIMITS } from "../../../settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { readRegularFile } from "../../../shared/read-regular-file.js";
 import semver from "semver";
 import { isContainedPath } from "../../../shared/repository-path.js";
-import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
-import { discoverWorkspaces } from "../../../project/workspaces.js";
+import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,

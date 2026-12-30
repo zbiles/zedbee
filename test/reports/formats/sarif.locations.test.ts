@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
 import { convertTypescriptDiagnostic } from "../../../src/checks/typescript/convert-diagnostic.js";
-import type { SourceExcerpt } from "../../../src/findings/types.js";
+import type { SourceExcerpt } from "../../../src/core/findings/types.js";
 import { renderSarif } from "../../../src/reports/formats/sarif.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 

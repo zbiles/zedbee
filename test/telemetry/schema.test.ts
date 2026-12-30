@@ -5,8 +5,8 @@ import {
   TELEMETRY_CHECK_IDS,
 } from "../../src/telemetry/schema.js";
 import { telemetryContext } from "../../src/telemetry/policy.js";
-import { Environment } from "../../src/settings/environment.js";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { Environment } from "../../src/shared/settings/environment.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 
 export function event(overrides: Record<string, unknown> = {}) {
   return {

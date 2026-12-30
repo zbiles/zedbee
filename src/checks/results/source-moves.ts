@@ -1,13 +1,16 @@
-import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
+import { createFilePolicyResolver } from "../../core/configuration/file-policy.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { SourceMoveFile } from "../../core/findings/attribution/move-entities.js";
 import {
   buildSourceMoveMap,
   type SourceMoveMap,
-} from "../../findings/attribution/source-moves.js";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
-import { ContainedFileSizeError } from "../../project/open-contained-file.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/findings/attribution/source-moves.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
+import { ContainedFileSizeError } from "../../core/project/open-contained-file.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
   selectedChangedPaths,

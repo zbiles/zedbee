@@ -1,11 +1,11 @@
-import { usesProjectEngine } from "../../configuration/project-engine.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import { isConfigurableRuleCheckId } from "../../configuration/settings-registry.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import { type CheckId, isCheckId } from "../../catalog/check-ids.js";
-import type { CheckResult, Finding } from "../../findings/types.js";
+import { usesProjectEngine } from "../../core/configuration/project-engine.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
+import { isConfigurableRuleCheckId } from "../../core/configuration/settings-registry.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import { type CheckId, isCheckId } from "../../core/catalog/check-ids.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
 
 function applySeverity(
   finding: Finding,

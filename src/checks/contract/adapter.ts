@@ -1,22 +1,22 @@
-import type { CoverageEvidence } from "../../findings/coverage-evidence.js";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
+import type { CoverageEvidence } from "../../core/findings/coverage-evidence.js";
+import type { ComparisonContext } from "../../core/findings/comparison-context.js";
 import type { DiagnosticDetail } from "../results/diagnostic-details.js";
-import type { ScopeReason } from "../../catalog/scope-reason.js";
-import type { EslintAnalysis } from "../../findings/types.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import type { ScopeReason } from "../../core/catalog/scope-reason.js";
+import type { EslintAnalysis } from "../../core/findings/types.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 import type {
   CheckResult,
   Finding,
   Observation,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../configuration/resolved-config.js";
-import type { ChangeSet } from "../../git/change-set.js";
-import type { SnapshotPair } from "../../git/snapshot/pair.js";
-import type { RepositoryInspection } from "../../project/types.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+} from "../../core/configuration/resolved-config.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
+import type { SnapshotPair } from "../../core/git/snapshot/pair.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 

@@ -3,12 +3,12 @@ import { Box, render, useInput } from "ink";
 import {
   BrandedCommandFrame,
   brandedCommandContentWidth,
-} from "../../../../terminal/branded-command-frame.js";
-import { alternateScreenRenderOptions } from "../../../../terminal/alternate-screen-render.js";
-import { PlainWordmark } from "../../../../terminal/pixels/wordmark.js";
-import { isCancellationInput } from "../../../../terminal/prompt-input.js";
-import { useTerminalSize } from "../../../../terminal/use-terminal-size.js";
-import { TerminalViewport } from "../../../../terminal/viewport.js";
+} from "../../../../shared/ui/branded-command-frame.js";
+import { alternateScreenRenderOptions } from "../../../../shared/ui/alternate-screen-render.js";
+import { PlainWordmark } from "../../../../shared/ui/pixels/wordmark.js";
+import { isCancellationInput } from "../../../../shared/ui/prompt-input.js";
+import { useTerminalSize } from "../../../../shared/ui/use-terminal-size.js";
+import { TerminalViewport } from "../../../../shared/ui/viewport.js";
 import type { InitPromptOptions } from "../../../shared/ink-options.js";
 import { ProjectPanel } from "./project-panel.js";
 import {

@@ -1,4 +1,4 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   TYPESCRIPT_SOURCE,
@@ -9,13 +9,13 @@ import {
   changedCompilerPaths,
 } from "./paths.js";
 import { compilerPolicyInputPaths } from "./change-inputs.js";
-import { recordChangeCategory } from "../../performance/scan-performance.js";
+import { recordChangeCategory } from "../../core/performance/scan-performance.js";
 import { proveCompilerWorkspaceIndependence } from "../typescript/compiler-scope-graph.js";
 import { posix } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "../typescript/configuration-paths.js";
 

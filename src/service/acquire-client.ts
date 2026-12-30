@@ -1,6 +1,6 @@
 import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import type { ServiceClient } from "./client-connection.js";
 import { startCandidate } from "./client-startup.js";
 import { connectService } from "./connect-service.js";

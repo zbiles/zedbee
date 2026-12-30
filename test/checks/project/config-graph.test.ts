@@ -4,9 +4,9 @@ import { SnapshotConfigurationError } from "../../../src/checks/typescript/confi
 import { compilerConfigurationPaths } from "../../../src/checks/typescript/configuration-paths.js";
 import { projectInputsMayHaveChanged } from "../../../src/checks/project/project-inputs.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();

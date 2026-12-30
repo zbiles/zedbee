@@ -1,19 +1,19 @@
-import { namedPackageManager } from "../project/package-manager.js";
+import { namedPackageManager } from "../core/project/package-manager.js";
 import {
   LOCKFILE_MANAGERS,
   PNPM_WORKSPACE_FILE,
-} from "../project/package-manager.js";
+} from "../core/project/package-manager.js";
 import { defined } from "../shared/defined.js";
 import { realpath } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { execa } from "execa";
 import { installArguments, installDependency } from "./install-dependency.mjs";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
-import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../core/project/working-tree-registry.js";
 import {
   discoverWorkspaces,
   type DiscoveredWorkspace,
-} from "../project/workspaces.js";
+} from "../core/project/workspaces.js";
 import { resolveHookCommand } from "../hooks/command.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import { discoverProjectPrettier } from "./prettier/discovery.js";

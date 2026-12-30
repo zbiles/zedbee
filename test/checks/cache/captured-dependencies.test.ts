@@ -8,7 +8,7 @@ import {
   validateDependencyInputs,
 } from "../../../src/checks/cache/captured-dependencies.js";
 import { sanitizeDependencyInputManifest } from "../../../src/checks/cache/dependency-inputs.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 describe("captured dependency view", () => {
   it("captures nested installations and invalidates reuse when their declarations change", async () => {

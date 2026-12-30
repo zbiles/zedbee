@@ -3,7 +3,7 @@ import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
 import { renderJson } from "../../../src/reports/formats/json.js";
 import { renderSarif } from "../../../src/reports/formats/sarif.js";
 import { renderText } from "../../../src/reports/formats/text.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../../src/configuration/agent-guidance.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../../src/core/configuration/agent-guidance.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 
 describe("renderSarif", () => {

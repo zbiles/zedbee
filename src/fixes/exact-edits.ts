@@ -1,4 +1,4 @@
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { diffChars } from "diff";
 import type { ExactFixEdit } from "../checks/results/fix-candidate.js";
 

@@ -13,7 +13,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { createObservationCacheKey } from "../../../src/checks/cache/key.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 async function key(options: {
   targetSource?: string;

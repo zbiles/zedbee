@@ -1,10 +1,10 @@
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
-import { configFileSchema } from "../configuration/schema.js";
-import { resolveConfig } from "../configuration/profiles.js";
-import { createFilePolicyResolver } from "../configuration/file-policy.js";
-import { CONFIG_FILENAME } from "../configuration/selection-path.js";
-import { prettierOptions } from "../configuration/checks/formatting.js";
+import { configFileSchema } from "../core/configuration/schema.js";
+import { resolveConfig } from "../core/configuration/profiles.js";
+import { createFilePolicyResolver } from "../core/configuration/file-policy.js";
+import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
+import { prettierOptions } from "../core/configuration/checks/formatting.js";
 import { initFileChange } from "../shared/file-change.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import type { InitProposal } from "./types.js";

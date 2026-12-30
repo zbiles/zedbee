@@ -1,5 +1,5 @@
 import type { Serializable } from "node:child_process";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import { pendingFailure, ProjectRequests } from "./project-requests.js";
 import {

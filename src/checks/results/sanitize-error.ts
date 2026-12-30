@@ -1,9 +1,9 @@
 import { defined } from "../../shared/defined.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { CheckError } from "../../findings/types.js";
-import type { ValidatedSnapshotPath } from "../../git/snapshot/path.js";
-import { isGitObjectId } from "../../git/comparison/base-ref.js";
+import type { CheckError } from "../../core/findings/types.js";
+import type { ValidatedSnapshotPath } from "../../core/git/snapshot/path.js";
+import { isGitObjectId } from "../../core/git/comparison/base-ref.js";
 import { displayLabel, displayProse } from "../../shared/display-text.js";
 import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
 import { sanitizeStructuralParseFailures } from "../structural-security/parse-failures.js";

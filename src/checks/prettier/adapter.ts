@@ -1,5 +1,5 @@
 import { countLabel } from "../../shared/count-label.js";
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import type {
   CheckRunContext,
@@ -7,7 +7,7 @@ import type {
   CheckApplicability,
   InspectionContext,
 } from "../contract/adapter.js";
-import type { CheckResult, Finding } from "../../findings/types.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
 import { planPrettierFixes } from "./fix-provider.js";
 import type { FormattingProvenance } from "./project-types.js";
 import {

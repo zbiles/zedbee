@@ -1,16 +1,16 @@
 import type { CheckRunContext } from "../contract/adapter.js";
-import type { SourceMoveMap } from "../../findings/attribution/source-moves.js";
+import type { SourceMoveMap } from "../../core/findings/attribution/source-moves.js";
 import type { SnapshotSet } from "./observation-set.js";
 import { workspaceOwns } from "./source-moves.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { RepositoryInspection } from "../../project/types.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../core/project/ignored-directories.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { owningWorkspace } from "../../core/project/workspace-owner.js";
+import { canonicalizeSnapshotRoot } from "../../core/project/snapshot-root.js";
 
 function observationPaths(input: readonly Observation[]): readonly string[] {
   return [

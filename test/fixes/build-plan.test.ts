@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "../../src/findings/types.js";
+import type { Finding } from "../../src/core/findings/types.js";
 import { buildFixPlan } from "../../src/fixes/build-plan.js";
 import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { createGitRepository } from "../helpers/git-repository.js";

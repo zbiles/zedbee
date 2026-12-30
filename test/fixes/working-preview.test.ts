@@ -1,4 +1,4 @@
-import { LIMITS } from "../../src/settings/limits.js";
+import { LIMITS } from "../../src/shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   copyFile,
@@ -10,7 +10,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { GitClient } from "../../src/git/client.js";
+import { GitClient } from "../../src/core/git/client.js";
 import type { BuildFixPlanDependencies } from "../../src/fixes/build-plan.js";
 import type { CheckFixCandidate } from "../../src/checks/results/fix-candidate.js";
 import {

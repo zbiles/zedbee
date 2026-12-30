@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
-import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import {
   terminal,
   dependencies,

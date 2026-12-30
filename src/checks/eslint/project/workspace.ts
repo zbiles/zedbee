@@ -1,7 +1,7 @@
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../settings/limits.js";
-import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";
 import { findProjectEslintConfig } from "./config-file.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join } from "node:path";

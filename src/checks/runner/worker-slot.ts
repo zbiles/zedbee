@@ -1,7 +1,7 @@
 import { hasOnlyFields } from "../../shared/is-record.js";
 import type { ChildProcess, Serializable } from "node:child_process";
 import { existsSync } from "node:fs";
-import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerFailureCategory } from "../../core/findings/analyzer-diagnostic.js";
 import {
   decodeWorkerResponse,
   deliverJobTiming,

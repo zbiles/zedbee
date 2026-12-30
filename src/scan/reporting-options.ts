@@ -1,4 +1,4 @@
-import type { SourceExcerptPolicy } from "../configuration/resolved-config.js";
+import type { SourceExcerptPolicy } from "../core/configuration/resolved-config.js";
 
 export type SourceExcerptOverride = "include" | "exclude";
 export type RequestedOutputFormat = "auto" | "ink" | "text" | "json" | "sarif";

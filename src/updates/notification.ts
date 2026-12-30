@@ -1,19 +1,19 @@
 import { relativeRepositoryPath } from "../shared/repository-path.js";
-import { resolveGitRepositoryRoot } from "../git/repository-root.js";
-import { LIMITS } from "../settings/limits.js";
+import { resolveGitRepositoryRoot } from "../core/git/repository-root.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import {
   Environment,
   type EnvironmentVariables,
-} from "../settings/environment.js";
-import { UserDirectories } from "../settings/directories.js";
-import { launchBackgroundNode } from "../platform/background-node.js";
+} from "../shared/settings/environment.js";
+import { UserDirectories } from "../shared/settings/directories.js";
+import { launchBackgroundNode } from "../core/platform/background-node.js";
 import { realpath } from "node:fs/promises";
 import { isContainedPath } from "../shared/repository-path.js";
-import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
-import { discoverWorkspaces } from "../project/workspaces.js";
-import { owningWorkspace } from "../project/workspace-owner.js";
+import { captureWorkingTreeRegistry } from "../core/project/working-tree-registry.js";
+import { discoverWorkspaces } from "../core/project/workspaces.js";
+import { owningWorkspace } from "../core/project/workspace-owner.js";
 import { projectInstallManager } from "../setup/install-project.js";
-import { terminalText } from "../terminal/text/style.js";
+import { terminalText } from "../shared/ui/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 

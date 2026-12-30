@@ -5,12 +5,12 @@ import {
   renderWarnings,
 } from "../../fixes/presentation.js";
 import type { FixPlan, FixResult } from "../../fixes/types.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import {
   useStaticDashboard,
   deliverDashboard,
 } from "../../reports/static-dashboard.js";
-import { terminalColorEnabled } from "../../terminal/text/style.js";
+import { terminalColorEnabled } from "../../shared/ui/text/style.js";
 import {
   closeExecutor,
   type FixCommandOptions,

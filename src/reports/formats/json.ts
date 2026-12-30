@@ -1,9 +1,9 @@
 import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../../scan/comparison-repair.js";
-import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
-import { compareFindings } from "../../findings/summarize.js";
-import type { CheckResult, Finding } from "../../findings/types.js";
+import { localScanDiagnostics } from "../../core/performance/local-scan-diagnostics.js";
+import { compareFindings } from "../../core/findings/summarize.js";
+import type { CheckResult, Finding } from "../../core/findings/types.js";
 import type { ScanReport } from "../../scan/report.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
 import { compareCodeUnits } from "../../shared/compare.js";

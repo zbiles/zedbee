@@ -1,9 +1,9 @@
-import { checkDefinition } from "../../../../catalog/check-definitions.js";
+import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import { Box } from "ink";
-import { CHECK_IDS } from "../../../../catalog/check-ids.js";
-import type { CheckId } from "../../../../catalog/check-ids.js";
-import { ChoiceRow } from "../../../../terminal/choice-row.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { CHECK_IDS } from "../../../../core/catalog/check-ids.js";
+import type { CheckId } from "../../../../core/catalog/check-ids.js";
+import { ChoiceRow } from "../../../../shared/ui/choice-row.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { firstCheckFocusIndex } from "../focus.js";
 import { controlledByProjectEslint } from "../project-eslint-checks.js";
 import type { SetupSectionProps } from "./section-props.js";

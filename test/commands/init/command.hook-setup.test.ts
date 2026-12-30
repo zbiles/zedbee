@@ -11,7 +11,7 @@ import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { createInitProposal } from "../../../src/setup/proposal.js";
 import { initFileChange } from "../../../src/shared/file-change.js";
 import type { InitProposal } from "../../../src/setup/types.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import {
   packageRoot,
@@ -554,7 +554,7 @@ it.each(["absent", "local", "inherited"] as const)(
       ]);
     }
     const { canonicalTrustRoot } =
-      await import("../../../src/git/common-directory.js");
+      await import("../../../src/core/git/common-directory.js");
     const key = projectPrettierTrustKey(
       await canonicalTrustRoot(repo.root),
       ".",

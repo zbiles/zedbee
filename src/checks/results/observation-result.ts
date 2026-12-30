@@ -1,19 +1,19 @@
 import {
   checkDefinition,
   usesCompiler,
-} from "../../catalog/check-definitions.js";
+} from "../../core/catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { compareObservationSets } from "../../findings/attribution/compare.js";
-import type { SourceMoveMap } from "../../findings/attribution/source-moves.js";
-import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
-import { compareFindings } from "../../findings/summarize.js";
+import { sanitizeScopeReason } from "../../core/catalog/scope-reason.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { compareObservationSets } from "../../core/findings/attribution/compare.js";
+import type { SourceMoveMap } from "../../core/findings/attribution/source-moves.js";
+import { sanitizeCoverageEvidence } from "../../core/findings/coverage-evidence.js";
+import { compareFindings } from "../../core/findings/summarize.js";
 import type {
   ChangedEntity,
   CheckResult,
   Finding,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,

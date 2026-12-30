@@ -1,14 +1,14 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { joinSnapshotReaders } from "../../core/git/snapshot/work.js";
 import type { InspectionContext } from "../contract/adapter.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export interface Witness {

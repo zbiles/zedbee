@@ -4,9 +4,9 @@ import type {
   InitFormattingChoice,
   InitProposal,
 } from "../../../../setup/types.js";
-import { choiceMark, focusMarker } from "../../../../terminal/choice-row.js";
-import type { ThemeTone } from "../../../../terminal/theme.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
+import type { ThemeTone } from "../../../../shared/ui/theme.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { formattingFocusIndex } from "../focus.js";
 import { offeredFormattingChoices } from "../formatting-options.js";
 import type { SetupSectionProps } from "./section-props.js";

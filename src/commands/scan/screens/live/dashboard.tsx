@@ -5,8 +5,8 @@ import {
   BrandFrame,
   pixelBrandWidth,
   type BrandLayout,
-} from "../../../../terminal/brand-frame.js";
-import { ZEDBEE_THEME } from "../../../../terminal/theme.js";
+} from "../../../../shared/ui/brand-frame.js";
+import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
 import { ActivityPanel } from "./activity-panel.js";
 import { CheckPanel } from "./check-panel.js";
 import { createScanProgress, type ScanProgress } from "./progress.js";

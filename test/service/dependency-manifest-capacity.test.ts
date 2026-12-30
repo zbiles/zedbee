@@ -1,4 +1,4 @@
-import { LIMITS } from "../../src/settings/limits.js";
+import { LIMITS } from "../../src/shared/settings/limits.js";
 import { expect, it } from "vitest";
 import { sanitizeDependencyInputManifest } from "../../src/checks/cache/dependency-inputs.js";
 import { ByteBudget, encodeFrame } from "../../src/service/protocol.js";

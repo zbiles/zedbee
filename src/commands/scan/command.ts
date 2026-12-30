@@ -1,8 +1,8 @@
 import { defined } from "../../shared/defined.js";
-import { LIMITS } from "../../settings/limits.js";
-import { Environment } from "../../settings/environment.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { validConfigPath } from "../../configuration/selection-path.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { Environment } from "../../shared/settings/environment.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { validConfigPath } from "../../core/configuration/selection-path.js";
 import { inspectHookMaintenance } from "../../hooks/update-notice.js";
 import {
   prepareTerminalPresentation,
@@ -25,7 +25,7 @@ import {
   writeCommandDiagnostics,
 } from "../shared/diagnostics.js";
 import { isRebase } from "./rebase-output.js";
-import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import { runScanOptions } from "./options.js";
 import { writeScanReport } from "./output.js";
 import {

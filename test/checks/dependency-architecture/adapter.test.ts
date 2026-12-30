@@ -5,13 +5,13 @@ import { join } from "node:path";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { dependencyArchitectureAdapter } from "../../../src/checks/dependency-architecture/adapter.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../src/checks/dependency-architecture/rules.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import * as readJson from "../../../src/project/read-json.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import * as readJson from "../../../src/core/project/read-json.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../project/fixture.js";
+} from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import {
   target,

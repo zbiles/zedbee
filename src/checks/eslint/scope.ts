@@ -1,7 +1,7 @@
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import type { InspectionContext } from "../contract/adapter.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
 
 /** A non-source edit can change lint configuration or its dependencies. */
 export async function isChangedSourceLintScope(

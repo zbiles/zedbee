@@ -10,7 +10,7 @@ import {
   serviceStatus,
   stopService,
 } from "../../dist/service/client.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 import { removeServiceFixture } from "./fixture-cleanup.js";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
 

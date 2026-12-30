@@ -9,7 +9,7 @@ import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 
 function repositoryPath(

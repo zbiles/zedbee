@@ -1,5 +1,5 @@
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";

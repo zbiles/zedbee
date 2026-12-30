@@ -1,7 +1,7 @@
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
-import { GitClient } from "../../git/client.js";
+import { GitClient } from "../../core/git/client.js";
 import { hooksPathValue } from "../install.js";
 import {
   delegatesToPreCommit,

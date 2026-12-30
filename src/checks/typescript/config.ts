@@ -6,7 +6,7 @@ import {
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { relative } from "node:path";
 import type * as ts from "typescript";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import type { SnapshotProgramInput } from "./compiler-host.js";
 import { SnapshotConfigurationError } from "./config-validation.js";
 import {

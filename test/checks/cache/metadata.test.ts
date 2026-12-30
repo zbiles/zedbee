@@ -12,8 +12,8 @@ import {
   createObservationCacheEngineIdentityResolver,
   observationCacheEngineIdentity,
 } from "../../../src/checks/contract/engine-identity.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 describe("managed check cache metadata", () => {

@@ -1,12 +1,12 @@
-import { usesProjectEngine } from "../../configuration/project-engine.js";
+import { usesProjectEngine } from "../../core/configuration/project-engine.js";
 import {
   checkDefinition,
   usesCompiler,
-} from "../../catalog/check-definitions.js";
-import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
-import { sameCheckTarget } from "../../catalog/check-target.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { recordPerformance } from "../../performance/scan-performance.js";
+} from "../../core/catalog/check-definitions.js";
+import { SOURCE_BEARING_MESSAGES } from "../../core/catalog/check-definitions.js";
+import { sameCheckTarget } from "../../core/catalog/check-target.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { recordPerformance } from "../../core/performance/scan-performance.js";
 import { validateDependencyInputs } from "../cache/captured-dependencies.js";
 import {
   sanitizeCacheableObservationSet,

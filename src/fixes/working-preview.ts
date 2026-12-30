@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
 import type { CheckFixCandidate } from "../checks/results/fix-candidate.js";
-import { batchesWithinBytes } from "../git/byte-batches.js";
-import type { GitClient } from "../git/client.js";
-import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
-import { readContainedBytes } from "../project/read-contained-bytes.js";
-import { canonicalizeSnapshotRoot } from "../project/snapshot-root.js";
-import { LIMITS } from "../settings/limits.js";
+import { batchesWithinBytes } from "../core/git/byte-batches.js";
+import type { GitClient } from "../core/git/client.js";
+import { captureSnapshotRegistry } from "../core/project/capture-snapshot-registry.js";
+import { readContainedBytes } from "../core/project/read-contained-bytes.js";
+import { canonicalizeSnapshotRoot } from "../core/project/snapshot-root.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { readonlyMap } from "../shared/immutable-map.js";
 import { sha256Hex } from "../shared/sha256.js";

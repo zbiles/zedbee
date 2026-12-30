@@ -1,6 +1,9 @@
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
-import type { Observation } from "../../findings/types.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "../../core/findings/analysis-reuse.js";
+import type { Observation } from "../../core/findings/types.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
 import { classMembers } from "./class-members.js";
 import { pairClassScopes, remapScope } from "./class-scope-pairs.js";
 import { anchorMembers } from "./member-anchors.js";

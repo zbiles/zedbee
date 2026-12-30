@@ -1,6 +1,6 @@
-import type { EslintAnalysis } from "../../findings/types.js";
+import type { EslintAnalysis } from "../../core/findings/types.js";
 import { defined } from "../../shared/defined.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../catalog/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../core/catalog/supported-eslint-version.js";
 
 export function sanitizeEslintAnalysis(value: EslintAnalysis): EslintAnalysis {
   if (

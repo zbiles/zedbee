@@ -2,7 +2,7 @@ import type { ESLint } from "eslint";
 import type * as ts from "typescript";
 import type { ManagedEslintOptions } from "./load-engine.js";
 import type { groupFilesByRules } from "./managed-config.js";
-import { MANAGED_TYPESCRIPT_PATH } from "../../project/source-paths.js";
+import { MANAGED_TYPESCRIPT_PATH } from "../../core/project/source-paths.js";
 
 export type LintEslintEngineFactory = (
   options: ManagedEslintOptions,

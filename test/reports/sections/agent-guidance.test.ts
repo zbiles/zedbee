@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { resolveAgentNextStep } from "../../../src/reports/sections/agent-guidance.js";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../../../src/configuration/agent-guidance.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "../../../src/core/configuration/agent-guidance.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { HOOK_UPDATE_NOTICE } from "../../../src/hooks/notice-messages.js";
 

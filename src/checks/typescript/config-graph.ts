@@ -2,7 +2,7 @@ import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { type ParseError, parse } from "jsonc-parser";
 import { resolve, posix, relative } from "node:path";
 import * as ts from "typescript";
-import { readContainedFile } from "../../project/read-contained-file.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
 import { configCandidates } from "./config-candidates.js";
 import { configExtensions } from "./config-requests.js";
 import {

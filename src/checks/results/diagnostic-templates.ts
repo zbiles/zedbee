@@ -1,4 +1,4 @@
-import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
+import { managedRuleInventory } from "../../core/configuration/checks/eslint-rules.js";
 
 // Only reviewed built-in vocabulary is interpolated into package-owned templates.
 // Exact equality rejects arbitrary custom forbid/alternative options and controls.

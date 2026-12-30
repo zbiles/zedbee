@@ -1,9 +1,9 @@
-import { LIMITS } from "../../../settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { posix } from "node:path";
-import { ContainedFileSizeError } from "../../../project/open-contained-file.js";
-import { readContainedFile } from "../../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
-import type { RepositoryInspection } from "../../../project/types.js";
+import { ContainedFileSizeError } from "../../../core/project/open-contained-file.js";
+import { readContainedFile } from "../../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import type { RepositoryInspection } from "../../../core/project/types.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { parseNpmLockfile } from "./parse-npm.js";
 import { parsePnpmLockfile } from "./parse-pnpm.js";

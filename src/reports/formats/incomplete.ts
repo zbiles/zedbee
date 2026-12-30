@@ -3,7 +3,7 @@ import type { IncompleteCheckPresentation } from "../sections/incomplete-checks.
 import {
   wrapLabeledTerminalWords,
   wrapTerminalWords,
-} from "../../terminal/text/cells.js";
+} from "../../shared/ui/text/cells.js";
 
 export function incompleteSectionLines(
   incomplete: readonly IncompleteCheckPresentation[],

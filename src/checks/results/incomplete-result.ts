@@ -1,10 +1,10 @@
-import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
-import type { StructuralParseFailures } from "../../findings/types.js";
+import type { AnalyzerDiagnostic } from "../../core/findings/analyzer-diagnostic.js";
+import type { StructuralParseFailures } from "../../core/findings/types.js";
 import { defined } from "../../shared/defined.js";
 import type {
   CheckResult,
   IncompleteDisposition,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 
 export interface IncompleteResultInput {
   readonly diagnostic?: AnalyzerDiagnostic;

@@ -1,7 +1,7 @@
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
-import { GitClient } from "../../git/client.js";
+import { GitClient } from "../../core/git/client.js";
 import { checkCoverage } from "../../reports/sections/check-coverage.js";
 import { pythonCoverageNotices } from "../../reports/sections/python-coverage.js";
 import type { TerminalPresentation } from "../../reports/presentation.js";

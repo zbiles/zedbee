@@ -4,10 +4,10 @@ import type {
 } from "../../checks/runner/executor-types.js";
 import { defined } from "../../shared/defined.js";
 import type { ScanPhase } from "../../checks/dispatch/events.js";
-import { safeRequestedBase } from "../../git/comparison/base-ref.js";
-import type { resolveBaseComparison } from "../../git/comparison/base.js";
-import type { SelectedIndexComparison } from "../../git/comparison/selected.js";
-import type { SnapshotPair } from "../../git/snapshot/pair.js";
+import { safeRequestedBase } from "../../core/git/comparison/base-ref.js";
+import type { resolveBaseComparison } from "../../core/git/comparison/base.js";
+import type { SelectedIndexComparison } from "../../core/git/comparison/selected.js";
+import type { SnapshotPair } from "../../core/git/snapshot/pair.js";
 import type { ActiveScanPhase } from "../analysis-failure.js";
 import { indexSourceIdentity } from "../source-mode.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";

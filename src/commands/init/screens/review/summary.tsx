@@ -1,6 +1,6 @@
 import { Box, Text } from "ink";
 import type { InitProposal } from "../../../../setup/types.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 function scopeText({
   formattingScope,

@@ -1,7 +1,7 @@
 import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../src/git/client.js";
-import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
+import { GitClient } from "../../src/core/git/client.js";
+import { buildSnapshotPair } from "../../src/core/git/snapshot/build.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,

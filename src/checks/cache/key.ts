@@ -1,8 +1,8 @@
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { ScanMode } from "../../catalog/scan-mode.js";
-import { isGitObjectId } from "../../git/comparison/base-ref.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { ScanMode } from "../../core/catalog/scan-mode.js";
+import { isGitObjectId } from "../../core/git/comparison/base-ref.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { stableDigest } from "./stable-digest.js";
 import type { DependencyInputManifest } from "./dependency-inputs.js";
@@ -12,7 +12,7 @@ import {
   fileProbeMatches,
   snapshotIdentity,
 } from "./snapshot-identity.js";
-import { settleSnapshotWork } from "../../git/snapshot/work.js";
+import { settleSnapshotWork } from "../../core/git/snapshot/work.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 
 interface ObservationCacheKeyInput {

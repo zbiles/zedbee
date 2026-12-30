@@ -3,9 +3,12 @@ import type {
   CheckRunContext,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import type { RepositoryInspection } from "../../../src/project/types.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type {
+  ChangeSet,
+  ChangedFile,
+} from "../../../src/core/git/change-set.js";
+import type { RepositoryInspection } from "../../../src/core/project/types.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 export function contextFor(

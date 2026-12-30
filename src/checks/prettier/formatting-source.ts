@@ -1,6 +1,6 @@
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { capturedSourceInput } from "../../project/source-capture.js";
+import { capturedSourceInput } from "../../core/project/source-capture.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 
 export async function sourceForFile(

@@ -1,21 +1,21 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import type { SnapshotSet } from "./observation-set.js";
-import { CHECK_IDS } from "../../catalog/check-ids.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import type { ResolvedComplexityPolicy } from "../../configuration/resolved-config.js";
-import type { ResolvedDuplicationPolicy } from "../../configuration/resolved-config.js";
+import { CHECK_IDS } from "../../core/catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { ResolvedCheckPolicy } from "../../core/configuration/resolved-config.js";
+import type { ResolvedComplexityPolicy } from "../../core/configuration/resolved-config.js";
+import type { ResolvedDuplicationPolicy } from "../../core/configuration/resolved-config.js";
 import {
   type MetricDeltaPolicy,
   prepareMetricAttribution,
-} from "../../findings/attribution/metrics.js";
+} from "../../core/findings/attribution/metrics.js";
 import type {
   ChangedEntity,
   Finding,
   Observation,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { fingerprintObservation } from "../../core/findings/attribution/fingerprint.js";
 
 export function effectiveMetricPolicy(
   checkId: string,

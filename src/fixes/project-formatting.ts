@@ -6,14 +6,14 @@ import { resolveProjectPrettierInstallation } from "../checks/prettier/project-i
 import type { ProjectFormatterSession } from "../checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../checks/prettier/project-trust.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
-import { GitClient } from "../git/client.js";
-import { buildSnapshotPair } from "../git/snapshot/build.js";
-import { SnapshotConstructionCleanupError } from "../git/snapshot/construction-error.js";
-import type { SnapshotPair } from "../git/snapshot/pair.js";
+import { GitClient } from "../core/git/client.js";
+import { buildSnapshotPair } from "../core/git/snapshot/build.js";
+import { SnapshotConstructionCleanupError } from "../core/git/snapshot/construction-error.js";
+import type { SnapshotPair } from "../core/git/snapshot/pair.js";
 import {
   type SnapshotError,
   validateReportableSnapshotPath,
-} from "../git/snapshot/path.js";
+} from "../core/git/snapshot/path.js";
 import { FixPlanIgnoredError, FixPlanStaleError } from "./apply-errors.js";
 
 interface ProjectFormatInput {

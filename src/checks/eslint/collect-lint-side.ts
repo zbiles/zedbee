@@ -1,13 +1,13 @@
-import { compareObservations } from "../../findings/observation-order.js";
+import { compareObservations } from "../../core/findings/observation-order.js";
 import { contextSnapshot } from "../project/snapshot-side.js";
 import { prepareLintSide, type LintSideRequest } from "./prepare-lint-side.js";
 import type { Linter } from "eslint";
-import type { SnapshotLocationObservations } from "../../findings/attribution/pair-locations.js";
-import type { Observation } from "../../findings/types.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { MANAGED_TYPESCRIPT_PATH } from "../../project/source-paths.js";
-import { LIMITS } from "../../settings/limits.js";
+import type { SnapshotLocationObservations } from "../../core/findings/attribution/pair-locations.js";
+import type { Observation } from "../../core/findings/types.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { MANAGED_TYPESCRIPT_PATH } from "../../core/project/source-paths.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { validatedBatchResults, InvalidEslintBatch } from "./batch-results.js";
 import { convertEslintMessage } from "./convert-message.js";
 import {

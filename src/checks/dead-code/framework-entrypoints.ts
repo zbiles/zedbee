@@ -1,5 +1,5 @@
-import type { WorkspaceInspection } from "../../project/types.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
 interface FrameworkEntrypoints {

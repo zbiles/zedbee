@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
-import { terminalCellWidth } from "../../../../../src/terminal/text/cells.js";
+import { terminalCellWidth } from "../../../../../src/shared/ui/text/cells.js";
 import type { ScanReport } from "../../../../../src/scan/report.js";
 import {
   createFinding,

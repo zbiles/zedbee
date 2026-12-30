@@ -1,10 +1,10 @@
 import { previewPrettierSettingsImport } from "../../../src/setup/prettier/import.js";
-import { GitClient } from "../../../src/git/client.js";
+import { GitClient } from "../../../src/core/git/client.js";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { markerExists } from "../../helpers/marker-exists.js";
 
 describe("previewPrettierSettingsImport", () => {

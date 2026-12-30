@@ -1,9 +1,9 @@
-import { launchBackgroundNode } from "../platform/background-node.js";
-import { UserDirectories } from "../settings/directories.js";
+import { launchBackgroundNode } from "../core/platform/background-node.js";
+import { UserDirectories } from "../shared/settings/directories.js";
 import {
   Environment,
   type EnvironmentVariables,
-} from "../settings/environment.js";
+} from "../shared/settings/environment.js";
 import { callerContext } from "./ai-context.js";
 import { CommandRun, type CommandTelemetry } from "./command-run.js";
 import { DirectDelivery, QueuedDelivery } from "./delivery.js";

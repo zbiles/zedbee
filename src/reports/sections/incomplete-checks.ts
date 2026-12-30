@@ -2,11 +2,11 @@ import { INSTALLATION_CONTEXTUAL_PREFIX } from "../../checks/project/installatio
 import type {
   CheckResult,
   StructuralParseFailures,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import type { ScanReport } from "../../scan/report.js";
 import { countNoun } from "../../shared/count-label.js";
 import { findingCheckLabel } from "./check-label.js";
-import { checkLabel } from "../../catalog/check-label.js";
+import { checkLabel } from "../../core/catalog/check-label.js";
 
 interface DiagnosticField {
   readonly label: string;

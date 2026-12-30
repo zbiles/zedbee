@@ -5,7 +5,7 @@ import { runAnalyzerJob } from "../../../src/checks/runner/run-job.js";
 import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { existsSync } from "node:fs";
 import { workerEntry, request } from "./executor-request-fixture.js";
 

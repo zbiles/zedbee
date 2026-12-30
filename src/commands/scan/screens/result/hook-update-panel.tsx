@@ -4,8 +4,8 @@ import {
   HOOK_UPDATE_TITLE,
 } from "../../../../hooks/notice-messages.js";
 import type { ScanReport } from "../../../../scan/report.js";
-import { BrandedCommandPanel } from "../../../../terminal/branded-command-frame.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 const INIT_COMMAND = "zedbee init";
 

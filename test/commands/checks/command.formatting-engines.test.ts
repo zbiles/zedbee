@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { terminal, configuredDependencies } from "./command-fixture.js";
 

@@ -1,6 +1,9 @@
 import { repairFindingForMode } from "../../scan/comparison-repair.js";
 import { omittedFindingLines, isUnresolvedModule } from "./finding-priority.js";
-import type { Finding, ManagedAutomaticFix } from "../../findings/types.js";
+import type {
+  Finding,
+  ManagedAutomaticFix,
+} from "../../core/findings/types.js";
 import {
   presentIncompleteChecks,
   type IncompleteCheckPresentation,

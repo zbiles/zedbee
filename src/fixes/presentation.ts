@@ -3,13 +3,16 @@ import { defined } from "../shared/defined.js";
 import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
-import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
+import { validateReportableSnapshotPath } from "../core/git/snapshot/path.js";
 import { opaqueTemporaryReportPath } from "../reports/report-path.js";
 import type { ReportMaintenanceWarning } from "../reports/temporary/common.js";
 import type { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { displayProse } from "../shared/display-text.js";
-import { type TerminalTextTone, terminalText } from "../terminal/text/style.js";
+import {
+  type TerminalTextTone,
+  terminalText,
+} from "../shared/ui/text/style.js";
 import { projectPublicFixPlan } from "./public-plan.js";
 
 import { presentFixResult } from "./result-presentation.js";

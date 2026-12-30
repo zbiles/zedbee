@@ -5,8 +5,8 @@ import type {
   ResolvedHookChoice,
 } from "../../../../hooks/types.js";
 import type { InitProposal } from "../../../../setup/types.js";
-import { focusMarker, yesNoChoice } from "../../../../terminal/choice-row.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { focusMarker, yesNoChoice } from "../../../../shared/ui/choice-row.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import {
   HOOK_OWNER_FOCUS_INDEX,
   INSTALL_HOOK_FOCUS_INDEX,

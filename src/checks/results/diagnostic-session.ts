@@ -1,18 +1,18 @@
-import { usesCompiler } from "../../catalog/check-definitions.js";
-import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
+import { usesCompiler } from "../../core/catalog/check-definitions.js";
+import { SOURCE_BEARING_MESSAGES } from "../../core/catalog/check-definitions.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import {
   type DiagnosticDetail,
   sanitizeDiagnosticDetails,
 } from "./diagnostic-details.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
-import { LIMITS } from "../../settings/limits.js";
+import { fingerprintObservation } from "../../core/findings/attribution/fingerprint.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import {
   WITHHELD_EXPLANATIONS,
   withheldForContext,
 } from "./diagnostic-review.js";
-import type { Finding, Observation } from "../../findings/types.js";
+import type { Finding, Observation } from "../../core/findings/types.js";
 import { supportsContextualRule } from "./diagnostic-templates.js";
 
 const sessions = new AsyncLocalStorage<

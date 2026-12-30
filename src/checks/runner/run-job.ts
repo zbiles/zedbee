@@ -1,7 +1,7 @@
 import {
   performanceObserver,
   recordExecutionMode,
-} from "../../performance/scan-performance.js";
+} from "../../core/performance/scan-performance.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import type { AnalyzerRequest, AnalyzerResult } from "./protocol.js";
 import { createLocalAnalyzerExecutor } from "./executor.js";

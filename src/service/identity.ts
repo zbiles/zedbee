@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 import { sha256Hex } from "../shared/sha256.js";
 import { identityWorkerEntry } from "./identity-parallel.js";
 import { HEX } from "./protocol.js";

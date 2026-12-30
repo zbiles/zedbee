@@ -1,5 +1,5 @@
 import { captureAnalysisSources } from "./capture-sources.js";
-import { exportAnalysisSourceCapture } from "../../project/source-transport.js";
+import { exportAnalysisSourceCapture } from "../../core/project/source-transport.js";
 import type { AnalysisSourceSelection } from "./capture-sources.js";
 import type { LocalSession } from "./local-session.js";
 

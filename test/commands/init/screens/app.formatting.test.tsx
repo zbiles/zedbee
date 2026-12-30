@@ -2,7 +2,7 @@ import type { InitSelection } from "../../../../src/setup/selection-policy.js";
 import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CHECK_IDS } from "../../../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import type {
   InitFormattingChoice,
   InitProposal,

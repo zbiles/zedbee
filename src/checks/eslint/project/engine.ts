@@ -1,7 +1,7 @@
 import { realpath } from "node:fs/promises";
 import type { ChildProcess } from "node:child_process";
-import { childEnvironment } from "../../../settings/child-environment.js";
-import { LIMITS } from "../../../settings/limits.js";
+import { childEnvironment } from "../../../shared/settings/child-environment.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import type { ProjectWorkspace } from "../../prettier/project-workspace.js";
 import {
   createProjectProcessOwner,

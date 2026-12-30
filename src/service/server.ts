@@ -6,8 +6,8 @@ import type {
   AnalyzerExecutor,
 } from "../checks/runner/executor-types.js";
 import { createLocalAnalyzerExecutor } from "../checks/runner/executor.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { ByteBudget } from "./protocol.js";
 import type {
   ServiceConnectionHost,

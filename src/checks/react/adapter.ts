@@ -1,5 +1,5 @@
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
-import type { Finding, Observation } from "../../findings/types.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
+import type { Finding, Observation } from "../../core/findings/types.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import type {

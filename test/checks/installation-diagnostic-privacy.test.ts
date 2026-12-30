@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { createInspectionFixture } from "../project/fixture.js";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
 import { assertRequiredInstallation } from "../../src/checks/typescript/required-installation.js";
 import { CapturedDependencies } from "../../src/checks/cache/captured-dependencies.js";
 

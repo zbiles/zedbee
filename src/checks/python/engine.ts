@@ -1,7 +1,7 @@
 import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { incompletePythonAnalysis } from "./analysis-error.js";
 import { recordRuffReport } from "./ruff-diagnostics.js";
 import { runRuff, type RuffOutput } from "./ruff-process.js";

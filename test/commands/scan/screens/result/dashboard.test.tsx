@@ -360,7 +360,7 @@ it.each([
   "preserves configured %s guidance in text and Ink",
   async (kind, custom, expected) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../../../../src/configuration/agent-guidance.js");
+      await import("../../../../../src/core/configuration/agent-guidance.js");
     const { renderText } =
       await import("../../../../../src/reports/formats/text.js");
     const base = createReport();

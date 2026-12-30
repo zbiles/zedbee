@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
-import type { CheckResult } from "../../../src/findings/types.js";
+import type { CheckResult } from "../../../src/core/findings/types.js";
 
 const lintAutomaticFix = {
   available: true,

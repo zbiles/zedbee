@@ -9,9 +9,9 @@ import { collectComplexityObservations } from "../../helpers/complexity-observat
 
 import { complexityAdapters } from "../../../src/checks/complexity/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
-import type { CheckId } from "../../../src/catalog/check-ids.js";
-import { collectChangedEntities } from "../../../src/findings/attribution/entities.js";
-import { attributeMetricDelta } from "../../../src/findings/attribution/metrics.js";
+import type { CheckId } from "../../../src/core/catalog/check-ids.js";
+import { collectChangedEntities } from "../../../src/core/findings/attribution/entities.js";
+import { attributeMetricDelta } from "../../../src/core/findings/attribution/metrics.js";
 import { complexityContext } from "./adapter-fixture.js";
 
 describe("collectComplexityObservations", () => {

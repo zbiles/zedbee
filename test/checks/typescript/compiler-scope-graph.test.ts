@@ -5,9 +5,9 @@ import {
   releaseCompilerScopeProofs,
 } from "../../../src/checks/typescript/compiler-scope-witnesses.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 
 async function fixture(source = 'export {value} from "@/local";') {

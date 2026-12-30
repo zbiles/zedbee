@@ -1,9 +1,9 @@
-import { SOURCE_GLOBS } from "../../project/source-paths.js";
+import { SOURCE_GLOBS } from "../../core/project/source-paths.js";
 import { defined } from "../../shared/defined.js";
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
-} from "../../configuration/checks/accessibility.js";
+} from "../../core/configuration/checks/accessibility.js";
 import js from "@eslint/js";
 import type { ESLint, Linter } from "eslint";
 import type * as ts from "typescript";
@@ -13,9 +13,9 @@ import { reuseJavascriptParser, reuseTypescriptParser } from "./parse-store.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../configuration/file-policy.js";
-import type { EslintRuleConfiguration } from "../../configuration/settings-definition.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+} from "../../core/configuration/file-policy.js";
+import type { EslintRuleConfiguration } from "../../core/configuration/settings-definition.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { markUnresettableAnalyzerState } from "../runner/session.js";
 import { cyclomaticHotspotRule } from "../complexity/cyclomatic-hotspot-rule.js";
@@ -27,7 +27,7 @@ import {
 import {
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "../../configuration/checks/eslint-rules.js";
+} from "../../core/configuration/checks/eslint-rules.js";
 
 const JAVASCRIPT_FILES = ["**/*.{js,jsx,mjs,cjs}"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];

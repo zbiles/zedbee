@@ -3,10 +3,10 @@ import { realpath } from "node:fs/promises";
 import { CHECK_METADATA } from "../../../src/checks/contract/metadata.js";
 import { createManagedAdapters } from "../../../src/checks/contract/descriptors.js";
 import { loadAnalyzerAdapter } from "../../../src/checks/runner/registry.js";
-import type { CheckId } from "../../../src/catalog/check-ids.js";
-import type { ChangedFile } from "../../../src/git/change-set.js";
-import type { WorkspaceInspection } from "../../../src/project/types.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import type { CheckId } from "../../../src/core/catalog/check-ids.js";
+import type { ChangedFile } from "../../../src/core/git/change-set.js";
+import type { WorkspaceInspection } from "../../../src/core/project/types.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { context } from "./descriptor-context-fixture.js";
 
 describe("default managed execution descriptors", () => {

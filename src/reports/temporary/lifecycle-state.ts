@@ -2,7 +2,7 @@ import { isFileNotFound } from "../../shared/path-errors.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
 import { LOCK_FILE_NAME } from "./lock.js";
 import { isTrackedReportName, trackedReportPath } from "./report-files.js";

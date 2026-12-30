@@ -1,5 +1,5 @@
 import { Box } from "ink";
-import type { Finding } from "../../../findings/types.js";
+import type { Finding } from "../../../core/findings/types.js";
 import { FindingEntry } from "./finding-entry.js";
 
 export function FindingsList({

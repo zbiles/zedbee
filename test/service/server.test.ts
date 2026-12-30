@@ -14,7 +14,7 @@ import {
   ByteBudget,
   FrameDecoder,
 } from "../../src/service/protocol.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 

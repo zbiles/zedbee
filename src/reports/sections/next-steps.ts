@@ -1,7 +1,7 @@
 import type { ScanReport } from "../../scan/report.js";
-import type { ManagedAutomaticFix } from "../../findings/types.js";
+import type { ManagedAutomaticFix } from "../../core/findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { formatTemporaryReportMaxAge } from "../../configuration/report-age.js";
+import { formatTemporaryReportMaxAge } from "../../core/configuration/report-age.js";
 import { opaqueTemporaryReportPath } from "../report-path.js";
 import { fixCommandText } from "../fix-command.js";
 

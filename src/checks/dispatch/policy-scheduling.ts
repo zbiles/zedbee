@@ -1,29 +1,29 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
 import { hasPythonChange } from "../python/selection.js";
-import { usesProjectEngine } from "../../configuration/project-engine.js";
+import { usesProjectEngine } from "../../core/configuration/project-engine.js";
 import {
   checksWhere,
   checkDefinition,
   CHECK_DEFINITIONS,
   type CheckDefinition,
-} from "../../catalog/check-definitions.js";
+} from "../../core/catalog/check-definitions.js";
 import { PYTHON_TARGET_ID } from "../python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../configuration/resolved-config.js";
-import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
-import { resolveTargetPolicy } from "../../configuration/target-policy.js";
-import type { ChangeSet } from "../../git/change-set.js";
+} from "../../core/configuration/resolved-config.js";
+import { snapshotManagedPolicy } from "../../core/configuration/settings-registry.js";
+import { resolveTargetPolicy } from "../../core/configuration/target-policy.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import { isFormattingCandidate } from "../prettier/supported-path.js";
 import {

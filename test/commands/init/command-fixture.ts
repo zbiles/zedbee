@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { InitCommandDependencies } from "../../../src/commands/init/run.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import { removedAfterEach } from "../../helpers/removed-after-each.js";
 import {
   captureCommandIO,

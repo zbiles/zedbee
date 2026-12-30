@@ -4,7 +4,7 @@ import { execFile } from "node:child_process";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { discoverCompanion } from "./legacy-companion.js";
 import pins from "./pins.json" with { type: "json" };
 import { readRegularFile } from "../../shared/read-regular-file.js";

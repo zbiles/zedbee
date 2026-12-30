@@ -1,11 +1,11 @@
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
 import { runAnalyzerJob } from "../runner/run-job.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type {
   CheckRunContext,
   CheckExecutionResult,
 } from "../contract/adapter.js";
-import type { FormattingSettings } from "../../configuration/checks/formatting.js";
+import type { FormattingSettings } from "../../core/configuration/checks/formatting.js";
 import { prettierParserFor } from "./supported-path.js";
 import type {
   FormattingFixSelection,
@@ -15,7 +15,7 @@ import { owningProjectRoot } from "./project-engine.js";
 import { snapshotIdentity } from "./project-snapshot-identity.js";
 import { resolveProjectPrettierInstallation } from "./project-installation.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { Finding } from "../../findings/types.js";
+import type { Finding } from "../../core/findings/types.js";
 import {
   sanitizeFixCandidates,
   sanitizeFixCandidatesOfKind,

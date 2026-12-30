@@ -3,8 +3,8 @@ import { relatedWorkspaces } from "./related-workspaces.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/types.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { reviewedNpmInstallRoot } from "./npm-install-root.js";
 
 export const INSTALLATION_MESSAGE =
@@ -41,11 +41,11 @@ export async function reviewedInstallationLabels(
     );
     if (owners.length === 0 || related.length > 16) return undefined;
     const { capturedSourceRegistry } =
-      await import("../../project/source-capture.js");
+      await import("../../core/project/source-capture.js");
     const { captureSnapshotRegistry } =
-      await import("../../project/capture-snapshot-registry.js");
+      await import("../../core/project/capture-snapshot-registry.js");
     const { readContainedFile } =
-      await import("../../project/read-contained-file.js");
+      await import("../../core/project/read-contained-file.js");
     const paths = owners.map((w) => w.manifestPath);
     const registry =
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??

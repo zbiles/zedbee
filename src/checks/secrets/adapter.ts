@@ -1,4 +1,4 @@
-import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { coverageEvidence } from "../../core/findings/coverage-evidence.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { randomBytes } from "node:crypto";
 import { lintSource } from "@secretlint/core";
@@ -10,7 +10,7 @@ import type {
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 import { SECRET_LINT_CONFIG } from "./config.js";
 import { SecretContentError } from "./content-error.js";
 import { collectSecretSourcePairs } from "./content.js";

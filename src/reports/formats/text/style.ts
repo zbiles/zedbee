@@ -1,9 +1,9 @@
 import { HEADINGS } from "../../headings.js";
-import { CHECK_IDS } from "../../../catalog/check-ids.js";
+import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import {
   terminalText,
   type TerminalTextTone,
-} from "../../../terminal/text/style.js";
+} from "../../../shared/ui/text/style.js";
 import { findingCheckLabel } from "../../sections/check-label.js";
 
 const PRIMARY_TEXT_HEADINGS: ReadonlySet<string> = new Set(

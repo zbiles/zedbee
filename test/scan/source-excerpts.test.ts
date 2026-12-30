@@ -15,8 +15,8 @@ import type {
   CheckResult,
   Finding,
   SourceLocation,
-} from "../../src/findings/types.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
+} from "../../src/core/findings/types.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/core/configuration/agent-guidance.js";
 import { createReport } from "../helpers/scan-report.js";
 
 const readBoundary = vi.hoisted(() => ({
@@ -36,10 +36,10 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/project/contained-lines.js", async (importOriginal) => {
+vi.mock("../../src/core/project/contained-lines.js", async (importOriginal) => {
   const original =
     await importOriginal<
-      typeof import("../../src/project/contained-lines.js")
+      typeof import("../../src/core/project/contained-lines.js")
     >();
   return {
     ...original,
@@ -60,24 +60,27 @@ vi.mock("../../src/project/contained-lines.js", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/project/read-contained-file.js", async (importOriginal) => {
-  const original =
-    await importOriginal<
-      typeof import("../../src/project/read-contained-file.js")
-    >();
-  return {
-    ...original,
-    async readContainedFile(
-      ...args: Parameters<typeof original.readContainedFile>
-    ) {
-      readBoundary.containedFileReads.push(args[1]);
-      if (readBoundary.forbidWholeFileReads) {
-        throw new Error("whole-file source excerpt reads are forbidden");
-      }
-      return original.readContainedFile(...args);
-    },
-  };
-});
+vi.mock(
+  "../../src/core/project/read-contained-file.js",
+  async (importOriginal) => {
+    const original =
+      await importOriginal<
+        typeof import("../../src/core/project/read-contained-file.js")
+      >();
+    return {
+      ...original,
+      async readContainedFile(
+        ...args: Parameters<typeof original.readContainedFile>
+      ) {
+        readBoundary.containedFileReads.push(args[1]);
+        if (readBoundary.forbidWholeFileReads) {
+          throw new Error("whole-file source excerpt reads are forbidden");
+        }
+        return original.readContainedFile(...args);
+      },
+    };
+  },
+);
 
 import { shouldIncludeSourceExcerpts } from "../../src/scan/reporting-options.js";
 import { enrichSourceExcerpts } from "../../src/scan/source-excerpts.js";

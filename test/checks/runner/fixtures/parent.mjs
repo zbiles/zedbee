@@ -1,5 +1,5 @@
 import { runAnalyzerJob } from "../../../../src/checks/runner/run-job.ts";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/configuration/checks/formatting.ts";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.ts";
 const [workerEntry, path] = process.argv.slice(2);
 await runAnalyzerJob(
   {

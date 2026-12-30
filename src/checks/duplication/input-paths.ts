@@ -1,10 +1,10 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 
 const inputs = new WeakMap<

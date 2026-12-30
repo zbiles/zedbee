@@ -1,4 +1,4 @@
-import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { PythonCheckId } from "./adapters.js";
 import type { PythonCheck, PythonSnapshotResult } from "./snapshot-contract.js";

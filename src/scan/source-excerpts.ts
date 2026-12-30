@@ -1,11 +1,15 @@
-import { checkDefinition } from "../catalog/check-definitions.js";
+import { checkDefinition } from "../core/catalog/check-definitions.js";
 import pLimit from "p-limit";
-import type { CheckResult, Finding, SourceExcerpt } from "../findings/types.js";
-import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
-import { readContainedLines } from "../project/contained-lines.js";
-import { hasIgnoredDirectorySegment } from "../project/ignored-directories.js";
-import type { RepositoryInspection } from "../project/types.js";
-import { LIMITS } from "../settings/limits.js";
+import type {
+  CheckResult,
+  Finding,
+  SourceExcerpt,
+} from "../core/findings/types.js";
+import { captureSnapshotRegistry } from "../core/project/capture-snapshot-registry.js";
+import { readContainedLines } from "../core/project/contained-lines.js";
+import { hasIgnoredDirectorySegment } from "../core/project/ignored-directories.js";
+import type { RepositoryInspection } from "../core/project/types.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { sanitizeSourceLine } from "../shared/source-line.js";
 import { copyCheck, copyFinding } from "./copy-check-result.js";
 import { SecretLines } from "./secret-ranges.js";

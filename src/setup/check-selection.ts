@@ -1,4 +1,8 @@
-import { CHECK_IDS, isCheckId, type CheckId } from "../catalog/check-ids.js";
+import {
+  CHECK_IDS,
+  isCheckId,
+  type CheckId,
+} from "../core/catalog/check-ids.js";
 export function parseCheckSelection(value: string): readonly CheckId[] {
   const requested = value
     .split(",")

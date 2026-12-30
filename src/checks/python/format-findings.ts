@@ -1,5 +1,5 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import type { Finding } from "../../findings/types.js";
+import type { Finding } from "../../core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
   formattingTransformationRanges,

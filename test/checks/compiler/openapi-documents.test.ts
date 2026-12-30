@@ -4,9 +4,9 @@ import { classifyCompilerChanges } from "../../../src/checks/compiler/change-inp
 import { compilerInputRelevance } from "../../../src/checks/compiler/inputs.js";
 import { expect, it } from "vitest";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import type { ChangedFile } from "../../../src/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import type { ChangedFile } from "../../../src/core/git/change-set.js";
 import { fixtureContext } from "./compiler-context-fixture.js";
 
 it.each(["yaml", "yml"])(

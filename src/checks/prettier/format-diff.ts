@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { Worker } from "node:worker_threads";
 import { diffLines, type Change } from "diff";
-import { mergeLineRanges, type LineRange } from "../../git/change-set.js";
+import { mergeLineRanges, type LineRange } from "../../core/git/change-set.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 const comparisonTimeoutMs = 2_000;

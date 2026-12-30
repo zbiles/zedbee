@@ -2,7 +2,7 @@ import type { ScanReport } from "../../scan/report.js";
 import {
   type AgentGuidance,
   RECOMMENDED_AGENT_GUIDANCE,
-} from "../../configuration/agent-guidance.js";
+} from "../../core/configuration/agent-guidance.js";
 import { changedScopeLabel } from "./source-identity.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";
 

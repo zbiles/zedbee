@@ -2,9 +2,9 @@ import { defined } from "../../shared/defined.js";
 import {
   checksWhere,
   checkDefinition,
-} from "../../catalog/check-definitions.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
+} from "../../core/catalog/check-definitions.js";
+import { sanitizeScopeReason } from "../../core/catalog/scope-reason.js";
+import { sanitizeCoverageEvidence } from "../../core/findings/coverage-evidence.js";
 import {
   FIXABLE_CHECK_IDS,
   type CheckFixCandidate,
@@ -13,26 +13,26 @@ import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
 import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";
 import { sanitizeCheckResult } from "../results/sanitize-result.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
 import type {
   CheckResult,
   Finding,
   Observation,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
 import { sanitizeDependencyInputManifest } from "../cache/dependency-inputs.js";
 import { managedCheckMetadata } from "../contract/metadata.js";
-import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
+import { normalizeObservation } from "../../core/findings/attribution/fingerprint.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import {
   sameCheckTarget,
   sanitizeCheckTarget,
-} from "../../catalog/check-target.js";
+} from "../../core/catalog/check-target.js";
 import { sanitizeFixCandidates } from "../results/sanitize-fix-candidates.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "../../core/configuration/checks/formatting.js";
 import type { SerializedCheckContext } from "./context.js";
 
 export interface WorkingSourceInput {

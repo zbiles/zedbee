@@ -1,7 +1,7 @@
 import {
   type CheckTarget,
   sanitizeCheckTarget,
-} from "../../catalog/check-target.js";
+} from "../../core/catalog/check-target.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayProse } from "../../shared/display-text.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";

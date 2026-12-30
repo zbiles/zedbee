@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { CheckResult, Observation } from "../../../src/findings/types.js";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type {
+  CheckResult,
+  Observation,
+} from "../../../src/core/findings/types.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { ObservationCheckAdapter } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../src/checks/dispatch/events.js";

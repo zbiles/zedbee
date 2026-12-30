@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { pythonChangedPaths } from "../../src/checks/python/selection.js";
-import type { ChangeSet } from "../../src/git/change-set.js";
+import type { ChangeSet } from "../../src/core/git/change-set.js";
 
 it("selects only changed Python endpoints, preserving rename baselines", () => {
   const changeSet = {

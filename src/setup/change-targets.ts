@@ -11,8 +11,8 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { CONFIG_FILENAME } from "../configuration/selection-path.js";
-import { GitClient } from "../git/client.js";
+import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
+import { GitClient } from "../core/git/client.js";
 import { TRACKED_HOOK_NAMES } from "../hooks/install.js";
 import { customGitHookPath } from "../hooks/managers/custom-hook-path.js";
 import { resolveRawGitHookPath } from "../hooks/managers/raw-hook-path.js";

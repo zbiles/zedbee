@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
 
 export const workerEntry = fileURLToPath(
   new URL("./fixtures/worker.mjs", import.meta.url),

@@ -1,13 +1,13 @@
-import type { CheckTarget } from "../../catalog/check-target.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { RepositoryInspection } from "../../project/types.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+} from "../../core/configuration/file-policy.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { ResolvedCheckPolicies } from "../../core/configuration/resolved-config.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
+import { findWorkspace } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
 interface ManagedSourceSelection<K extends CheckId> {

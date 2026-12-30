@@ -24,19 +24,19 @@ import { projectWorkspaceComparison } from "../../checks/project/workspace-compa
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
-} from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
+} from "../../core/configuration/file-policy.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { ResolvedConfig } from "../../core/configuration/resolved-config.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { readStagedChangeSet } from "../../git/read-change-set.js";
-import type { ChangeSet } from "../../git/change-set.js";
-import type { GitClient } from "../../git/client.js";
-import { buildSnapshotPair } from "../../git/snapshot/build.js";
+import { readStagedChangeSet } from "../../core/git/read-change-set.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
+import type { GitClient } from "../../core/git/client.js";
+import { buildSnapshotPair } from "../../core/git/snapshot/build.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../git/snapshot/work.js";
-import { inspectRepository } from "../../project/inspect-repository.js";
+} from "../../core/git/snapshot/work.js";
+import { inspectRepository } from "../../core/project/inspect-repository.js";
 import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 import { phaseFailure } from "../../scan/analysis-failure.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../../checks/contract/descriptors.js";

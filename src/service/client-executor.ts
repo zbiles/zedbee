@@ -12,8 +12,8 @@ import {
   validateAnalyzerRequest,
   validateAnalyzerResult,
 } from "../checks/runner/protocol.js";
-import { recordPerformance } from "../performance/scan-performance.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { recordPerformance } from "../core/performance/scan-performance.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */

@@ -11,8 +11,8 @@ import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
   BrandedCommandPanel,
-} from "../../../../terminal/branded-command-frame.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+} from "../../../../shared/ui/branded-command-frame.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { ReportNotices } from "../report-notices.js";
 import { Callouts } from "./callouts.js";
 import { HookUpdatePanel } from "./hook-update-panel.js";

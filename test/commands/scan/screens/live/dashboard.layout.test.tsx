@@ -2,8 +2,8 @@ import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import { LiveDashboard } from "../../../../../src/commands/scan/screens/live/dashboard.js";
-import { pixelBeeWidth } from "../../../../../src/terminal/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../../../src/terminal/pixels/wordmark.js";
+import { pixelBeeWidth } from "../../../../../src/shared/ui/pixels/bee.js";
+import { pixelWordmarkWidth } from "../../../../../src/shared/ui/pixels/wordmark.js";
 import { events } from "./dashboard-fixture.js";
 import { maxLineWidth } from "../../../../helpers/terminal-frame.js";
 

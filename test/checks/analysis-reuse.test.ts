@@ -6,7 +6,7 @@ import {
   analysisStore,
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../src/findings/analysis-reuse.js";
+} from "../../src/core/findings/analysis-reuse.js";
 import { managedConfig } from "../../src/checks/eslint/managed-config.js";
 import { collectComplexityObservations } from "../helpers/complexity-observations.js";
 import {
@@ -14,21 +14,21 @@ import {
   readabilityComplexityAdapter,
 } from "../../src/checks/complexity/adapter.js";
 import { createManagedEslint } from "../../src/checks/eslint/load-engine.js";
-import { createInspectionFixture } from "../project/fixture.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
 import { reuseTypescriptParser } from "../../src/checks/eslint/parse-store.js";
 import { join } from "node:path";
 import { readFile, realpath } from "node:fs/promises";
 import { lintAdapter } from "../../src/checks/eslint/lint-adapter.js";
 import { reactCorrectnessAdapter } from "../../src/checks/react/correctness-adapter.js";
 import { reactAccessibilityAdapter } from "../../src/checks/react/accessibility-adapter.js";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
 import type {
   CheckRunContext,
   ObservationCheckAdapter,
 } from "../../src/checks/contract/adapter.js";
-import type { CheckId } from "../../src/catalog/check-ids.js";
+import type { CheckId } from "../../src/core/catalog/check-ids.js";
 import {
   countSyntaxParses,
   countContainedSourceReads,

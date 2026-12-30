@@ -1,4 +1,4 @@
-import { Environment } from "../settings/environment.js";
+import { Environment } from "../shared/settings/environment.js";
 import type {
   RequestedOutputFormat,
   ReportingSurface as OutputFormat,

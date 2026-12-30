@@ -1,5 +1,5 @@
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 
 export const REPOSITORY_TARGET: CheckTarget = Object.freeze({
   id: ".",

@@ -1,13 +1,16 @@
 import {
   MANAGED_SOURCE_PATH,
   SOURCE_PATH,
-} from "../../project/source-paths.js";
+} from "../../core/project/source-paths.js";
 import { realpath } from "node:fs/promises";
-import { checksWhere, usesCompiler } from "../../catalog/check-definitions.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import { CHECK_IDS } from "../../catalog/check-ids.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import {
+  checksWhere,
+  usesCompiler,
+} from "../../core/catalog/check-definitions.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import { CHECK_IDS } from "../../core/catalog/check-ids.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import {
   changeSetCacheDigest,

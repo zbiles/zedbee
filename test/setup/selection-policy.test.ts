@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RepositoryInspection } from "../../src/project/types.js";
+import type { RepositoryInspection } from "../../src/core/project/types.js";
 import { createInitProposal } from "../../src/setup/proposal.js";
 import {
   buildInitSelectionOptions,

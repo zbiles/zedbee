@@ -8,7 +8,7 @@ import type { ImportedFormattingOverride } from "../../checks/prettier/project-t
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "../../core/configuration/checks/formatting.js";
 
 type EditorSection = ReturnType<typeof parseEditorConfig>["sections"][number];
 

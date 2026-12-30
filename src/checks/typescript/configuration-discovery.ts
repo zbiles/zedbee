@@ -1,7 +1,7 @@
 import { relative } from "node:path";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { LIMITS } from "../../settings/limits.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import { isRecord } from "../../shared/is-record.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { configCandidates } from "./config-candidates.js";

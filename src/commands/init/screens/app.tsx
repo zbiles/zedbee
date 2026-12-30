@@ -7,13 +7,13 @@ import type {
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
-} from "../../../terminal/branded-command-frame.js";
-import { useTerminalMouse } from "../../../terminal/use-terminal-mouse.js";
+} from "../../../shared/ui/branded-command-frame.js";
+import { useTerminalMouse } from "../../../shared/ui/use-terminal-mouse.js";
 import {
   useTerminalSize,
   type TerminalSize,
-} from "../../../terminal/use-terminal-size.js";
-import { TerminalViewport } from "../../../terminal/viewport.js";
+} from "../../../shared/ui/use-terminal-size.js";
+import { TerminalViewport } from "../../../shared/ui/viewport.js";
 import type { InitPromptOptions } from "../../shared/ink-options.js";
 import type { InitOperationState } from "../operation.js";
 import { deriveInitChoices, useInitForm, useSelectedProposal } from "./form.js";

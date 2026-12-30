@@ -1,4 +1,4 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
@@ -9,7 +9,7 @@ import {
   changedCompilerPaths,
 } from "./paths.js";
 import { posix, relative, resolve, sep, isAbsolute } from "node:path";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "../typescript/configuration-paths.js";
 

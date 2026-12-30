@@ -2,10 +2,10 @@ import { defined } from "../../shared/defined.js";
 import {
   type FilePolicyResolver,
   createFilePolicyResolver,
-} from "../../configuration/file-policy.js";
-import type { ChangeSet } from "../../git/change-set.js";
-import { readPartlyStagedPaths } from "../../git/partial-staging.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/configuration/file-policy.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
+import { readPartlyStagedPaths } from "../../core/git/partial-staging.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { summarizeChanges } from "../change-summary.js";
 import { detectColdScanWorkload } from "../cold-scan-workload.js";
 import { indexSourceIdentity } from "../source-mode.js";

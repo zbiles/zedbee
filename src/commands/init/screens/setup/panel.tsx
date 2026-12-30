@@ -3,9 +3,9 @@ import type { InitProposal } from "../../../../setup/types.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../../terminal/branded-command-frame.js";
-import { KeyHints } from "../../../../terminal/key-hints.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+} from "../../../../shared/ui/branded-command-frame.js";
+import { KeyHints } from "../../../../shared/ui/key-hints.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { InitActionButton } from "../action-button.js";
 import { reviewFocusIndex } from "../focus.js";
 import type { InitChoices, InitForm } from "../form.js";

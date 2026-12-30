@@ -2,9 +2,9 @@ import { defined } from "../../shared/defined.js";
 import {
   type EslintFailureDetails,
   ERROR_TYPES,
-} from "../../findings/analyzer-diagnostic.js";
+} from "../../core/findings/analyzer-diagnostic.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
-import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
+import { managedRuleInventory } from "../../core/configuration/checks/eslint-rules.js";
 
 /** No exception prose, source, paths or stack frames belong in this contract. */
 export function sanitizeEslintFailure(

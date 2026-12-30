@@ -1,19 +1,19 @@
 import { defined } from "../../shared/defined.js";
-import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
-import type { Observation } from "../../findings/types.js";
+import { SOURCE_BEARING_MESSAGES } from "../../core/catalog/check-definitions.js";
+import type { Observation } from "../../core/findings/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
-import { LIMITS } from "../../settings/limits.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { fingerprintObservation } from "../../core/findings/attribution/fingerprint.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../contract/adapter.js";
 import type { DiagnosticDetail } from "./diagnostic-details.js";
-import { capturedSourceRegistry } from "../../project/source-capture.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
+import { capturedSourceRegistry } from "../../core/project/source-capture.js";
+import { captureSnapshotRegistry } from "../../core/project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
 import {
   type PendingDetail,
   reviewDiagnosticDetail,

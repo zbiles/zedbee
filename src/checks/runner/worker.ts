@@ -1,4 +1,4 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
 import { hasOnlyFields } from "../../shared/is-record.js";
 import {
   executeAnalyzerRequest,
@@ -14,12 +14,12 @@ import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
   type AnalysisReuseSession,
-} from "../../findings/analysis-reuse.js";
-import { importAnalysisSourceCapture } from "../../project/source-transport.js";
+} from "../../core/findings/analysis-reuse.js";
+import { importAnalysisSourceCapture } from "../../core/project/source-transport.js";
 import {
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
-} from "../../project/source-capture.js";
+} from "../../core/project/source-capture.js";
 import { withAnalyzerRetentionState } from "./session.js";
 import type { Serializable } from "node:child_process";
 

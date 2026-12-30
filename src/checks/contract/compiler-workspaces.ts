@@ -1,9 +1,9 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import { resolveWorkspaceLintPolicy } from "../../configuration/target-policy.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
+import type { CheckTarget } from "../../core/catalog/check-target.js";
+import { resolveWorkspaceLintPolicy } from "../../core/configuration/target-policy.js";
+import { joinSnapshotReaders } from "../../core/git/snapshot/work.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
+import type { WorkspaceInspection } from "../../core/project/types.js";
 import {
   compilerInputRelevance,
   hasTypeScriptInputs,

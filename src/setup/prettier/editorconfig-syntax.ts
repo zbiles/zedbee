@@ -1,4 +1,4 @@
-import type { FormattingSettings } from "../../configuration/checks/formatting.js";
+import type { FormattingSettings } from "../../core/configuration/checks/formatting.js";
 
 export type EditorProperties = Record<string, string>;
 interface EditorSection {

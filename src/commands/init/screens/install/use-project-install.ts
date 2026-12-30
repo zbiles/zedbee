@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "ink";
 import type { ProjectInstallTarget } from "../../../../setup/install-project.js";
-import { terminalErrorText } from "../../../../terminal/error-text.js";
+import { terminalErrorText } from "../../../../shared/ui/error-text.js";
 
 export interface ProjectInstallOptions {
   readonly targets: readonly ProjectInstallTarget[];

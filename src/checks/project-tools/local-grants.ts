@@ -1,5 +1,5 @@
 import { sha256Hex } from "../../shared/sha256.js";
-import { GitClient } from "../../git/client.js";
+import { GitClient } from "../../core/git/client.js";
 
 /**
  * Consent to run a project's own tools, kept in the repository's local Git

@@ -1,9 +1,9 @@
 import { defined } from "../../shared/defined.js";
 import { canonicalText as text } from "../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
-import { sourceEntityName } from "../../findings/attribution/source-identity.js";
+import { sourceEntityName } from "../../core/findings/attribution/source-identity.js";
 
 export const ISSUE_TYPES = [
   "files",

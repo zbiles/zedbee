@@ -4,14 +4,14 @@ import {
   MANAGED_REACT_VERSION,
   resolveReactVersion,
 } from "../../../src/checks/react/version.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import type {
   DependencyDeclaration,
   DependencySection,
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../src/project/types.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+} from "../../../src/core/project/types.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 function declaration(
   section: DependencySection,

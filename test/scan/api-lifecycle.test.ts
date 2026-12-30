@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import * as api from "../../src/index.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("reuses an executor across more than 64 real workspace jobs and fresh scans", async () => {

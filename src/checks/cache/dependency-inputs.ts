@@ -1,4 +1,4 @@
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { isRecord } from "../../shared/is-record.js";
 
 /** Private cache/worker metadata. Never include source bytes or absolute paths. */

@@ -11,8 +11,8 @@ test("default policy validation defers engine loading while explicit rule option
       `
     import {createRequire} from 'node:module';
     const require = createRequire(import.meta.url);
-    const {configFileSchema} = await import('./dist/configuration/schema.js');
-    const {resolveConfig} = await import('./dist/configuration/profiles.js');
+    const {configFileSchema} = await import('./dist/core/configuration/schema.js');
+    const {resolveConfig} = await import('./dist/core/configuration/profiles.js');
     const parsed = configFileSchema.parse({schemaVersion:2});
     resolveConfig(parsed);
     const eager = Object.keys(require.cache).filter(path => /node_modules[\\\\/]eslint[\\\\/]/u.test(path));

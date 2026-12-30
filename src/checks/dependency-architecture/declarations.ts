@@ -2,8 +2,8 @@ import { defined } from "../../shared/defined.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
+} from "../../core/project/types.js";
+import { owningWorkspace } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { PreparedSnapshotAliases } from "../typescript/prepare-aliases.js";
 import type { ProgramInput } from "./graph.js";

@@ -1,8 +1,8 @@
 import { hasOnlyFields } from "../shared/is-record.js";
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
 import { type ByteBudget, decodeJson } from "./protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
 
 export class ResultAssembler {
   private body: Buffer | undefined;

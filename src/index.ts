@@ -8,7 +8,7 @@
  * @experimental
  */
 import type { ScanEvent } from "./checks/dispatch/events.js";
-import { resolveGitRepositoryRoot } from "./git/repository-root.js";
+import { resolveGitRepositoryRoot } from "./core/git/repository-root.js";
 import type { ScanReport } from "./scan/report.js";
 import { runScan } from "./scan/run-scan.js";
 import { defined } from "./shared/defined.js";
@@ -51,8 +51,11 @@ export async function scan(options: ScanOptions = {}): Promise<ScanReport> {
   );
 }
 
-export { CHECK_IDS, type CheckId } from "./catalog/check-ids.js";
-export { PROFILE_IDS, type ProfileId } from "./configuration/profile-ids.js";
+export { CHECK_IDS, type CheckId } from "./core/catalog/check-ids.js";
+export {
+  PROFILE_IDS,
+  type ProfileId,
+} from "./core/configuration/profile-ids.js";
 export type { ScanEvent, ScanReport };
 
 export type {
@@ -64,4 +67,4 @@ export type {
   RunSummary,
   Severity,
   SourceLocation,
-} from "./findings/types.js";
+} from "./core/findings/types.js";

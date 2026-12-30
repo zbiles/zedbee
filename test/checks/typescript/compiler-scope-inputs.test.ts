@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { loadCompilerScopeInputs } from "../../../src/checks/typescript/compiler-scope-inputs.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import * as contained from "../../../src/project/read-contained-file.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import * as contained from "../../../src/core/project/read-contained-file.js";
 
 async function fixture() {
   const f = await createInspectionFixture();
@@ -226,7 +226,7 @@ it("does not reuse cancelled change classifications or another owner", async () 
     targetInspection: inspection,
     signal: first.signal,
     config: (
-      await import("../../../src/configuration/profiles.js")
+      await import("../../../src/core/configuration/profiles.js")
     ).resolveConfig({
       schemaVersion: 2,
     }),

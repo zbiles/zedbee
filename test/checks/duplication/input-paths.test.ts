@@ -6,12 +6,12 @@ import { describe, expect, it } from "vitest";
 import {
   DEFAULT_DUPLICATION_SETTINGS,
   jscpdOptions,
-} from "../../../src/configuration/checks/duplication.js";
+} from "../../../src/core/configuration/checks/duplication.js";
 import { duplicationInputPaths } from "../../../src/checks/duplication/input-paths.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 
 const body =
   "export function calculate(value) {\n" +

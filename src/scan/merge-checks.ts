@@ -1,5 +1,5 @@
-import { isGitObjectId } from "../git/comparison/base-ref.js";
-import type { CheckResult, Finding } from "../findings/types.js";
+import { isGitObjectId } from "../core/git/comparison/base-ref.js";
+import type { CheckResult, Finding } from "../core/findings/types.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import type { ScanReport } from "./report.js";
 

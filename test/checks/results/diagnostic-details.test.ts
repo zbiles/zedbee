@@ -7,7 +7,7 @@ import {
   withDiagnosticDetailSession,
 } from "../../../src/checks/results/diagnostic-session.js";
 import { convertTypescriptDiagnostic } from "../../../src/checks/typescript/convert-diagnostic.js";
-import { fingerprintObservation } from "../../../src/findings/attribution/fingerprint.js";
+import { fingerprintObservation } from "../../../src/core/findings/attribution/fingerprint.js";
 
 it("restores module and member names only in contextual final reports", async () => {
   await withDiagnosticDetailSession(async () => {
@@ -223,7 +223,7 @@ it("retains a useful source-free fallback when an unsupported diagnostic is reus
   const { retainDiagnosticDetails } =
     await import("../../../src/checks/results/diagnostic-session.js");
   const { fingerprintObservation } =
-    await import("../../../src/findings/attribution/fingerprint.js");
+    await import("../../../src/core/findings/attribution/fingerprint.js");
   const observation = {
     check: "reactCorrectness",
     rule: "react-hooks/set-state-in-effect",

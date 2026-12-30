@@ -1,8 +1,8 @@
 import {
   checksWhere,
   checkDefinition,
-} from "../../catalog/check-definitions.js";
-import { isCheckId } from "../../catalog/check-ids.js";
+} from "../../core/catalog/check-definitions.js";
+import { isCheckId } from "../../core/catalog/check-ids.js";
 import {
   deadCodePolicyPath,
   snapshotEntryPoints,
@@ -11,10 +11,10 @@ import { viteInputPathsForInspection } from "../../checks/dead-code/vite-inputs.
 import type { PreparedCheckDispatch } from "../../checks/dispatch/dispatcher.js";
 import { selectedChangedPaths } from "../../checks/project/changed-file-paths.js";
 import { projectWorkspaceComparison } from "../../checks/project/workspace-comparison.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { joinSnapshotReaders } from "../../core/git/snapshot/work.js";
+import { MANAGED_SOURCE_PATH } from "../../core/project/source-paths.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import { isPythonTarget } from "./python.js";
 import type { SessionRun } from "./session-run.js";

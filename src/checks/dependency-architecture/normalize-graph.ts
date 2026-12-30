@@ -5,7 +5,7 @@ import { isAbsolute } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "../../core/findings/types.js";
 import {
   DEPENDENCY_RULE_NAMES,
   HOOK_INSTALLER_PATH,

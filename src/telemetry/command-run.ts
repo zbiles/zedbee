@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
-import type { ScanPerformanceSummary } from "../performance/scan-performance.js";
+import type { ScanPerformanceSummary } from "../core/performance/scan-performance.js";
 import type { ScanReport } from "../scan/report.js";
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import {
   detectRepositoryTools,
   emptyRepositoryContext,

@@ -2,17 +2,17 @@ import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../src/catalog/check-target.js";
+import type { CheckTarget } from "../../../src/core/catalog/check-target.js";
 import { duplicationAdapter } from "../../../src/checks/duplication/adapter.js";
 import { createFallbackTokenHashes } from "../../../src/checks/duplication/fallback-token-hashes.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../project/fixture.js";
+} from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const execaHarness = vi.hoisted(() => ({

@@ -1,11 +1,11 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { checkDefinition } from "../../core/catalog/check-definitions.js";
+import type { CheckId } from "../../core/catalog/check-ids.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../core/project/ignored-directories.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
-} from "../../project/source-paths.js";
-import { workspaceContainsFile } from "../../project/workspace-owner.js";
+} from "../../core/project/source-paths.js";
+import { workspaceContainsFile } from "../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { workspaceComparisonFilePolicy } from "../project/workspace-comparison.js";
 import type { CheckApplicability, InspectionContext } from "./adapter.js";

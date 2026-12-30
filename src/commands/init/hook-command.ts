@@ -3,7 +3,7 @@ import {
   resolveHookCommand,
   HookInstallationError,
 } from "../../hooks/command.js";
-import { Environment } from "../../settings/environment.js";
+import { Environment } from "../../shared/settings/environment.js";
 import { projectInstallTargets } from "../../setup/install-project.js";
 import { DEFAULT_DEPENDENCIES } from "./default-dependencies.js";
 import type { InitRun } from "./run.js";

@@ -1,6 +1,6 @@
 import { HOOK_PATHS } from "../hooks/hook-paths.js";
 import { isFileNotFound } from "../shared/path-errors.js";
-import { Environment } from "../settings/environment.js";
+import { Environment } from "../shared/settings/environment.js";
 import {
   hooksPathValue,
   trackedRuntimeChanges,

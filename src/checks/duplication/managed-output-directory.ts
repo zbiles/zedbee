@@ -12,8 +12,8 @@ import {
 } from "../project/private-temporary-directory.js";
 import { join } from "node:path";
 import { lstat, open, readdir, realpath, rm } from "node:fs/promises";
-import { LIMITS } from "../../settings/limits.js";
-import { readBoundedBytes } from "../../project/read-contained-bytes.js";
+import { LIMITS } from "../../shared/settings/limits.js";
+import { readBoundedBytes } from "../../core/project/read-contained-bytes.js";
 
 const MANAGED_ARTIFACT_NAME = /^[a-z0-9][a-z0-9._-]*$/u;
 

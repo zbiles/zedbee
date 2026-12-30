@@ -1,4 +1,4 @@
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { gt, prerelease, satisfies, valid, validRange } from "semver";
 import { readBoundedBody } from "../shared/read-bounded-body.js";
 

@@ -3,19 +3,19 @@ import type {
   CheckResult,
   Finding,
   IncompleteDisposition,
-} from "../../findings/types.js";
+} from "../../core/findings/types.js";
 import {
   type ValidatedSnapshotPath,
   validateReportableSnapshotPath,
-} from "../../git/snapshot/path.js";
+} from "../../core/git/snapshot/path.js";
 import { displayLabel, displayProse } from "../../shared/display-text.js";
 import {
   incompleteComparisonContext,
   sanitizeComparisonContext,
 } from "../project/comparison-context.js";
-import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
+import { sanitizeCoverageEvidence } from "../../core/findings/coverage-evidence.js";
 import { sanitizeEslintAnalysis } from "./sanitize-eslint-analysis.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { sanitizeScopeReason } from "../../core/catalog/scope-reason.js";
 import { sanitizeFinding } from "./sanitize-finding.js";
 import { sanitizeError } from "./sanitize-error.js";
 import {

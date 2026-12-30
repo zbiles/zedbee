@@ -1,14 +1,14 @@
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { SOURCE_PATH } from "../../core/project/source-paths.js";
 import { posix } from "node:path";
-import { ContainedFileSizeError } from "../../project/open-contained-file.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { ContainedFileSizeError } from "../../core/project/open-contained-file.js";
+import { readContainedFile } from "../../core/project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
-import { LIMITS } from "../../settings/limits.js";
+} from "../../core/project/types.js";
+import { owningWorkspace } from "../../core/project/workspace-owner.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { unsupportedEntrypoint } from "./entrypoint-error.js";
 import { htmlModuleSources } from "./html-module-scripts.js";

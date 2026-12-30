@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import semver from "semver";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../core/project/snapshot-registry.js";
 import { readPackagePrettierValue } from "./config-data.js";
 import type { ProjectPrettierDiscovery } from "./discovery.js";
 

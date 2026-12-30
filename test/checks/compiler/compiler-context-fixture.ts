@@ -1,7 +1,7 @@
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import type { ChangedFile } from "../../../src/git/change-set.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
+import type { ChangedFile } from "../../../src/core/git/change-set.js";
 
 export async function fixtureContext(
   path: string,

@@ -7,10 +7,13 @@ import {
 } from "../../../src/checks/eslint/load-engine.js";
 import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixtures } from "../../project/fixture.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type {
+  ChangeSet,
+  ChangedFile,
+} from "../../../src/core/git/change-set.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createInspectionFixtures } from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 

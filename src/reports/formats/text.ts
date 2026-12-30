@@ -1,12 +1,12 @@
 import { HEADINGS } from "../headings.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
-import type { Finding } from "../../findings/types.js";
+import type { Finding } from "../../core/findings/types.js";
 import {
   reportForComparisonRepairs,
   repairFindingForMode,
 } from "../../scan/comparison-repair.js";
 import type { ScanReport } from "../../scan/report.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../terminal/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../shared/ui/text/cells.js";
 import type { TerminalPresentation } from "../presentation.js";
 import { buildReportCallouts } from "../sections/callouts.js";
 import { presentIncompleteChecks } from "../sections/incomplete-checks.js";

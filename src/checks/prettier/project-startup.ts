@@ -1,4 +1,4 @@
-import { LIMITS } from "../../settings/limits.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import type { ChildProcess } from "node:child_process";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type { ProjectProcessOwner } from "../project-tools/process-owner.js";

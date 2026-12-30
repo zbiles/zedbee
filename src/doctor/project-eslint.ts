@@ -4,15 +4,15 @@ import {
   escapeLabelControls,
   workspaceLabel,
 } from "./workspace-installation.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../catalog/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../core/catalog/supported-eslint-version.js";
 import { findProjectEslintConfig } from "../checks/eslint/project/config-file.js";
-import { loadConfig } from "../configuration/load-config.js";
+import { loadConfig } from "../core/configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../configuration/target-policy.js";
-import { inspectRepository } from "../project/inspect-repository.js";
-import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+} from "../core/configuration/target-policy.js";
+import { inspectRepository } from "../core/project/inspect-repository.js";
+import { captureWorkingTreeRegistry } from "../core/project/working-tree-registry.js";
 import { hasProjectEslintTrust } from "../checks/eslint/project/trust.js";
 import { createProjectEslintInstallationResolver } from "../checks/eslint/project/installation.js";
 import {

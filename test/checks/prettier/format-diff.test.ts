@@ -5,7 +5,7 @@ import { formattingTransformationRanges } from "../../../src/checks/prettier/for
 import {
   mergeLineRanges,
   type LineRange,
-} from "../../../src/git/change-set.js";
+} from "../../../src/core/git/change-set.js";
 
 vi.mock("diff", { spy: true });
 

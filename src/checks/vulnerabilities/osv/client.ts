@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { chunks, settleBatch } from "./batches.js";
 import { OsvAnalysisError } from "./errors.js";
 import { normalizeAdvisory } from "./normalize-advisory.js";

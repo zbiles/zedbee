@@ -1,8 +1,8 @@
 import { Box, Text } from "ink";
 import type { ProjectInstallTarget } from "../../../../setup/install-project.js";
-import { BrandedCommandPanel } from "../../../../terminal/branded-command-frame.js";
-import { focusMarker } from "../../../../terminal/choice-row.js";
-import { TonedText } from "../../../../terminal/toned-text.js";
+import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
+import { focusMarker } from "../../../../shared/ui/choice-row.js";
+import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { InitActionButton } from "../action-button.js";
 
 interface ProjectPanelProps {

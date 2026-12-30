@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { CheckAdapter } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { createConfig, createContext, completed } from "./dispatch-fixture.js";

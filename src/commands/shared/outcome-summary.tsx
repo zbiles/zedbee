@@ -10,8 +10,8 @@ import {
   selectedChangesLine,
 } from "../../reports/sections/source-identity.js";
 import type { ScanReport } from "../../scan/report.js";
-import type { ThemeTone } from "../../terminal/theme.js";
-import { TonedText } from "../../terminal/toned-text.js";
+import type { ThemeTone } from "../../shared/ui/theme.js";
+import { TonedText } from "../../shared/ui/toned-text.js";
 
 const OUTCOME_TONES: Readonly<Record<ScanReport["outcome"], ThemeTone>> = {
   pass: "pass",

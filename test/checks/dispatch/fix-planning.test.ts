@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "../../../src/findings/types.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { Finding } from "../../../src/core/findings/types.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { CheckFixCandidate } from "../../../src/checks/results/fix-candidate.js";

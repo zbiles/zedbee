@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { diffChars } from "diff";
 import { describe, expect, it } from "vitest";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { createInspectionFixture } from "../project/fixture.js";
+import { createInspectionFixture } from "../core/project/fixture.js";
 import { prepared } from "./apply-plan-fixture.js";
 
 describe("applyFixPlan", () => {

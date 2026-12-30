@@ -1,5 +1,5 @@
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { Finding, Observation } from "../../findings/types.js";
+import type { SnapshotSide } from "../../core/configuration/file-policy.js";
+import type { Finding, Observation } from "../../core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
   engineCheck,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CheckExecutionResult } from "../../../src/checks/contract/adapter.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { IncompleteDisposition } from "../../../src/findings/types.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import type { IncompleteDisposition } from "../../../src/core/findings/types.js";
 import { evaluatePolicy } from "../../../src/scan/policy.js";
 import { renderJson } from "../../../src/reports/formats/json.js";
 import { renderSarif } from "../../../src/reports/formats/sarif.js";

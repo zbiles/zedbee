@@ -1,7 +1,7 @@
 import { previewPrettierSettingsImport } from "../../../src/setup/prettier/import.js";
 import { expect } from "vitest";
-import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 
 export async function copiedSettings(root: string, file: string) {
   const preview = await previewPrettierSettingsImport(root);

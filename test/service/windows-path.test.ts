@@ -73,7 +73,7 @@ const load = vi.spyOn(koffi, "load").mockImplementation(
     }) as ReturnType<typeof koffi.load>,
 );
 afterAll(() => load.mockRestore());
-import { verifyWindowsPath } from "../../src/platform/windows/pipe.js";
+import { verifyWindowsPath } from "../../src/core/platform/windows/pipe.js";
 
 beforeEach(() => {
   native.access.length = 0;

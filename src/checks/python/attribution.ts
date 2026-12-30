@@ -1,7 +1,7 @@
-import { compareObservationSets } from "../../findings/attribution/compare.js";
-import { pairLocationObservations } from "../../findings/attribution/pair-locations.js";
-import type { Finding, Observation } from "../../findings/types.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import { compareObservationSets } from "../../core/findings/attribution/compare.js";
+import { pairLocationObservations } from "../../core/findings/attribution/pair-locations.js";
+import type { Finding, Observation } from "../../core/findings/types.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
 
 /** Pair unchanged lines and renames before attributing findings to changed lines. */
 export function comparePythonDiagnostics({

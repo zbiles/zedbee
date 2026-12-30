@@ -5,7 +5,7 @@ import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { render as renderInk } from "ink";
 import { InitApp } from "../../../../src/commands/init/screens/app.js";
-import { alternateScreenRenderOptions as initRenderOptions } from "../../../../src/terminal/alternate-screen-render.js";
+import { alternateScreenRenderOptions as initRenderOptions } from "../../../../src/shared/ui/alternate-screen-render.js";
 import { proposal, DEFAULT_TEST_ROWS } from "./app-fixture.js";
 
 const ENABLE_MOUSE = "\u001b[?1000h\u001b[?1006h";

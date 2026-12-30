@@ -1,9 +1,9 @@
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
-import type { ChangeSet } from "../../git/change-set.js";
-import type { GitClient } from "../../git/client.js";
-import type { SnapshotPair } from "../../git/snapshot/pair.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { FilePolicyResolver } from "../../core/configuration/file-policy.js";
+import type { ResolvedConfig } from "../../core/configuration/resolved-config.js";
+import type { ChangeSet } from "../../core/git/change-set.js";
+import type { GitClient } from "../../core/git/client.js";
+import type { SnapshotPair } from "../../core/git/snapshot/pair.js";
+import type { RepositoryInspection } from "../../core/project/types.js";
 import type { SessionRun } from "./session-run.js";
 
 export interface AnalyzeInput {

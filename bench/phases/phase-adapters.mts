@@ -2,7 +2,7 @@ import { DEFAULT_CHECK_ADAPTERS } from "../../dist/checks/contract/descriptors.j
 import { loadAnalyzerAdapter } from "../../dist/checks/runner/registry.js";
 import { createSecretsAdapter } from "../../dist/checks/secrets/adapter.js";
 import { createVulnerabilitiesAdapter } from "../../dist/checks/vulnerabilities/adapter.js";
-import type { CheckId } from "../../dist/catalog/check-ids.js";
+import type { CheckId } from "../../dist/core/catalog/check-ids.js";
 
 const benchmarkSecrets = createSecretsAdapter({
   lintSource: async ({ source }) => ({

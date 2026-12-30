@@ -4,23 +4,26 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
+/** These hold several folders, each with its own place in the order. */
+const GROUPS = new Set(["shared", "core"]);
+
 /**
  * Folders under `src`, lowest first. A folder may import itself and any folder
  * before it, never one after it. Type-only imports count: a type that two
  * layers share belongs in the lower one.
  */
 const LAYERS = [
-  "settings",
+  "shared/settings",
   "shared",
-  "platform",
+  "shared/ui",
+  "core/platform",
   "checkout",
-  "catalog",
-  "terminal",
-  "git",
-  "project",
-  "findings",
-  "configuration",
-  "performance",
+  "core/catalog",
+  "core/git",
+  "core/project",
+  "core/findings",
+  "core/configuration",
+  "core/performance",
   "hooks",
   "checks",
   "scan",
@@ -71,8 +74,9 @@ function importedSpecifiers(path: string, text: string): string[] {
 }
 
 function layerOf(path: string): string {
-  const [first, ...rest] = relative(SOURCE_ROOT, path).split(sep);
-  return rest.length === 0 ? ENTRY_POINTS : first!;
+  const [first, second, ...rest] = relative(SOURCE_ROOT, path).split(sep);
+  if (second === undefined) return ENTRY_POINTS;
+  return GROUPS.has(first!) && rest.length > 0 ? `${first}/${second}` : first!;
 }
 
 /** Describes each import that reaches a later layer, or an unlisted one. */

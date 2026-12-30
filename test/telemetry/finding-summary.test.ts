@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import type { Finding, CheckResult } from "../../src/findings/types.js";
+import type { Finding, CheckResult } from "../../src/core/findings/types.js";
 import {
   summarizeFindings,
   fitScanDetails,

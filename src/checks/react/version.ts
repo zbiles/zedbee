@@ -15,7 +15,7 @@ import type {
   DependencySection,
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "../../core/project/types.js";
 import { LockfileInventoryError } from "../vulnerabilities/inventory/errors.js";
 import { parseLockfileInventory } from "../vulnerabilities/inventory/parse-lockfile.js";
 import type {

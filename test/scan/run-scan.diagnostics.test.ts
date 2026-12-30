@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError } from "../../src/configuration/config-error.js";
-import { SnapshotError } from "../../src/git/snapshot/path.js";
+import { ConfigError } from "../../src/core/configuration/config-error.js";
+import { SnapshotError } from "../../src/core/git/snapshot/path.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/core/configuration/agent-guidance.js";
 import { runScan, dependencies } from "./run-scan-fixture.js";
 
 describe("runScan", () => {
@@ -199,7 +199,7 @@ describe("runScan", () => {
                   unexpectedTargetReads += 1;
                   throw new Error("must not be read");
                 },
-              } as unknown as import("../../src/catalog/check-target.js").CheckTarget,
+              } as unknown as import("../../src/core/catalog/check-target.js").CheckTarget,
             ],
           }),
           check: async () => ({

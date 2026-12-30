@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { CheckId } from "../../../src/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { CheckId } from "../../../src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "../../../src/core/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import type {
   CheckExecutionResult,
   CheckRunContext,

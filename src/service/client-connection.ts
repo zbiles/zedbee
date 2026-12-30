@@ -7,8 +7,8 @@ import {
   jobFailure,
 } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { LIMITS } from "../settings/limits.js";
+import { ServiceUnavailableError } from "../core/platform/service-unavailable.js";
+import { LIMITS } from "../shared/settings/limits.js";
 import { ClientOwnership } from "./client-ownership.js";
 import { ByteBudget } from "./protocol.js";
 import type { ServiceState } from "./state.js";

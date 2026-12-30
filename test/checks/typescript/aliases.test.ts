@@ -1,4 +1,4 @@
-import { sourceEntityName } from "../../../src/findings/attribution/source-identity.js";
+import { sourceEntityName } from "../../../src/core/findings/attribution/source-identity.js";
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
@@ -6,9 +6,9 @@ import { deadCodeAdapter } from "../../../src/checks/dead-code/adapter.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
 import { dependencyArchitectureAdapter } from "../../../src/checks/dependency-architecture/adapter.js";
 import { loadSnapshotAliases } from "../../../src/checks/typescript/aliases.js";
-import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { resolveConfig } from "../../../src/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { createInspectionFixture } from "../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function aliasContext(

@@ -1,8 +1,8 @@
-import { LIMITS } from "../settings/limits.js";
-import { Environment } from "../settings/environment.js";
-import { metadataSizeFailure } from "../project/metadata-limit.js";
-import { loadConfig } from "../configuration/load-config.js";
-import { ConfigError } from "../configuration/config-error.js";
+import { LIMITS } from "../shared/settings/limits.js";
+import { Environment } from "../shared/settings/environment.js";
+import { metadataSizeFailure } from "../core/project/metadata-limit.js";
+import { loadConfig } from "../core/configuration/load-config.js";
+import { ConfigError } from "../core/configuration/config-error.js";
 import type { Diagnostic, DiagnosticContext } from "./diagnostic-types.js";
 import {
   escapeLabelControls,
@@ -11,7 +11,7 @@ import {
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { hookStateDiagnostic } from "./hook-state.js";
-import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { resolveGitRepositoryRoot } from "../core/git/repository-root.js";
 import { withSnapshots } from "./diagnostic-repository.js";
 import {
   probeLockfileSupport,
@@ -24,16 +24,16 @@ import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../checks/secrets/config.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../core/configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../service/client.js";
 import { parseLockfileInventory } from "../checks/vulnerabilities/inventory/parse-lockfile.js";
 import { createOsvClient } from "../checks/vulnerabilities/osv/client.js";
-import { GitClient } from "../git/client.js";
-import { inspectRepository } from "../project/inspect-repository.js";
+import { GitClient } from "../core/git/client.js";
+import { inspectRepository } from "../core/project/inspect-repository.js";
 import {
   isSupportedNodeVersion,
   NODE_ENGINE_RANGE,
-} from "../platform/node-support.js";
+} from "../core/platform/node-support.js";
 import { countLabel } from "../shared/count-label.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [

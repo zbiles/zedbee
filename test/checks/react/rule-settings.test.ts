@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   managedRuleInventory,
   validateManagedRuleConfiguration,
-} from "../../../src/configuration/checks/eslint-rules.js";
+} from "../../../src/core/configuration/checks/eslint-rules.js";
 
 describe("managed React rule settings", () => {
   it("accepts bounded React correctness and Hooks rule overrides", () => {

@@ -1,4 +1,4 @@
-import { terminalErrorText } from "../../terminal/error-text.js";
+import { terminalErrorText } from "../../shared/ui/error-text.js";
 
 export type InitOperationState =
   | Readonly<{ status: "idle" }>
