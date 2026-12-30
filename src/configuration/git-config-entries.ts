@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { parseIntentToAddPaths } from "../git/index-debug.js";
 import { ConfigError } from "./config-error.js";
 import { LIMITS } from "../settings/limits.js";
@@ -57,11 +58,11 @@ export async function indexedEntries(
   const [result, debug] = await Promise.all([
     git.run(["ls-files", "--stage", "-z", "--", ...pathspecs], {
       maxOutputBytes: LIMITS.git.indexQueryBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     }),
     git.run(["ls-files", "--debug", "-z", "--", ...pathspecs], {
       maxOutputBytes: LIMITS.git.indexQueryBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     }),
   ]);
   const intentToAdd = parseIntentToAddPaths(debug.stdout);
@@ -160,7 +161,7 @@ export async function targetTreeEntries(
       ],
       {
         maxOutputBytes: LIMITS.git.indexQueryBytes,
-        ...(signal === undefined ? {} : { signal }),
+        ...defined({ signal }),
       },
     );
   } catch (error) {

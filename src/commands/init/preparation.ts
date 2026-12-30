@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { hasProjectEslintTrust } from "../../checks/eslint/project/trust.js";
 import { effectiveInitProfile } from "../../setup/recommended-checks.js";
 import type {
@@ -51,11 +52,9 @@ function proposalBaseOptions(
   return {
     repositoryRoot,
     ...workflowProposalFields,
-    ...(schemaReference === undefined ? {} : { schemaReference }),
+    ...defined({ schemaReference }),
     configBefore,
-    ...(options.diagnosticMessages === undefined
-      ? {}
-      : { diagnosticMessages: options.diagnosticMessages }),
+    ...defined({ diagnosticMessages: options.diagnosticMessages }),
   };
 }
 /** Turns the invocation's flags and stored grants into the starting selection. */

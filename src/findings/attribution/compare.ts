@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type {
   Attribution,
   Finding,
@@ -91,7 +92,7 @@ function normalizeTarget(observation: Observation): NormalizedTarget {
     comparisonFingerprint: pairedFingerprint,
     observation: snapshot,
     identity,
-    ...(location === undefined ? {} : { location }),
+    ...defined({ location }),
     sortKey,
   };
 }
@@ -192,13 +193,11 @@ function finding(target: NormalizedTarget, attribution: Attribution): Finding {
     rule: observation.rule,
     severity: observation.severity,
     message: observation.message,
-    ...(target.location === undefined ? {} : { location: target.location }),
-    ...(observation.remediation === undefined
-      ? {}
-      : { remediation: observation.remediation }),
-    ...(observation.automaticFix === undefined
-      ? {}
-      : { automaticFix: observation.automaticFix }),
+    ...defined({
+      location: target.location,
+      remediation: observation.remediation,
+      automaticFix: observation.automaticFix,
+    }),
     attribution,
   };
 }

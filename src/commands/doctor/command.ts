@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
@@ -106,13 +107,11 @@ export async function executeDoctorCommand(
       ...(await dependencies.diagnose({
         cwd: options.cwd,
         environment: options.environment,
-        ...(options.configPath === undefined
-          ? {}
-          : { configPath: options.configPath }),
-        ...(options.projectPrettierTrust === undefined
-          ? {}
-          : { projectPrettierTrust: options.projectPrettierTrust }),
-        ...(options.signal === undefined ? {} : { signal: options.signal }),
+        ...defined({
+          configPath: options.configPath,
+          projectPrettierTrust: options.projectPrettierTrust,
+          signal: options.signal,
+        }),
       })),
     ]);
     const exitCode = diagnostics.some(({ status }) => status === "fail")

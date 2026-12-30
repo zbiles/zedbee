@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { CheckResult } from "../../findings/types.js";
 import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
@@ -64,7 +65,7 @@ export function settleSkipped(
     schedule,
     {
       checkId: skip.checkId,
-      ...(skip.target === undefined ? {} : { target: skip.target }),
+      ...defined({ target: skip.target }),
       status: "skipped",
       durationMs: 0,
       findings: [],

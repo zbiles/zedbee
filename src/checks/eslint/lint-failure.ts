@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type {
   AnalyzerOperation,
@@ -80,9 +81,7 @@ export function typedFailure(options: {
     remediation: `${failure?.reason === undefined ? "" : "Reinstall an updated Zedbee package so its TypeScript analyzer dependencies are installed together, then retry. "}Project coverage was prepared before this failure. Use the requested paths, loaded projects, snapshot identity, and analyzer diagnostic to report a Zedbee typed-lint compatibility issue. For a commit comparison, inspect the configurations tracked in the baseline and target commits.`,
     paths: files,
     ...(files.length === 1 ? { path: files[0]! } : {}),
-    ...(options.projectPaths === undefined
-      ? {}
-      : { projectPaths: options.projectPaths }),
+    ...defined({ projectPaths: options.projectPaths }),
     diagnostic: {
       ...analyzerDiagnostic(
         "lint",
@@ -92,7 +91,7 @@ export function typedFailure(options: {
           : "execution",
       ),
       snapshot: options.side,
-      ...(failure === undefined ? {} : { failure }),
+      ...defined({ failure }),
     },
   });
 }

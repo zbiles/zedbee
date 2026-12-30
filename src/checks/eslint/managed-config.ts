@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
@@ -150,9 +151,7 @@ export function groupFilesByRules(
       groups.set(fingerprint, {
         files: [file],
         rules,
-        ...(accessibilitySettings === undefined
-          ? {}
-          : { accessibilitySettings }),
+        ...defined({ accessibilitySettings }),
       });
     } else {
       group.files.push(file);
@@ -166,9 +165,7 @@ export function groupFilesByRules(
           fingerprint,
           files: Object.freeze(group.files),
           rules: group.rules,
-          ...(group.accessibilitySettings === undefined
-            ? {}
-            : { accessibilitySettings: group.accessibilitySettings }),
+          ...defined({ accessibilitySettings: group.accessibilitySettings }),
         }),
       ),
   );

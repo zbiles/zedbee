@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
 import {
@@ -76,7 +77,7 @@ function newConfigContents(selection: ConfigSelection): string {
       $schema: selection.schemaReference ?? INSTALLED_SCHEMA,
       schemaVersion: CONFIG_VERSION,
       profile,
-      ...(checks === undefined ? {} : { checks }),
+      ...defined({ checks }),
       ...(overrides.length === 0 ? {} : { overrides }),
       reporting: {
         agentGuidance: RECOMMENDED_AGENT_GUIDANCE,

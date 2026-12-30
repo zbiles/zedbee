@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ScanPhase } from "../../checks/dispatch/events.js";
 import type {
   AnalyzerExecutionSession,
@@ -50,7 +51,7 @@ export function initialSessionState(
             mode: "base",
             baseline: null,
             target: null,
-            ...(requestedBase === undefined ? {} : { requestedBase }),
+            ...defined({ requestedBase }),
           },
     changedFileCount: null,
     configuredPathExclusions: [],

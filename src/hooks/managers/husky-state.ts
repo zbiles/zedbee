@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { join, resolve } from "node:path";
 import type { ScanHookName } from "../command.js";
 import { isStockHuskyDispatcher, isStockHuskyHelper } from "../install.js";
@@ -36,7 +37,7 @@ export async function readHuskyHook(
         : "verified";
   return {
     verification,
-    ...(source === undefined ? {} : { source }),
+    ...defined({ source }),
     reachable: verification === "verified",
     dispatcher,
   };

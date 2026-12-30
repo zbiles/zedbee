@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import type { Finding, ManagedAutomaticFix } from "../../../findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
 import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
@@ -82,9 +83,7 @@ export function guidanceLines(
       reportPath: presentation.reportPath,
       maximumAge: presentation.maximumAge,
       automaticFixes,
-      ...(report.installedCliCommand === undefined
-        ? {}
-        : { installedCliCommand: report.installedCliCommand }),
+      ...defined({ installedCliCommand: report.installedCliCommand }),
     }).flatMap((line) =>
       line === ""
         ? [""]

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { posix } from "node:path";
 import {
   minVersion,
@@ -165,8 +166,7 @@ function snapshotRecord(record: DependencyRecord): DependencyRecord {
     version: record.version,
     ecosystem: record.ecosystem,
     lockfilePath: record.lockfilePath,
-    ...(record.line === undefined ? {} : { line: record.line }),
-    ...(record.importer === undefined ? {} : { importer: record.importer }),
+    ...defined({ line: record.line, importer: record.importer }),
     ...(record.dependencyPath === undefined
       ? {}
       : { dependencyPath: Object.freeze([...record.dependencyPath]) }),

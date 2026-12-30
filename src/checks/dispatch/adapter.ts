@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { displayLabel } from "../../shared/display-text.js";
 import type { CheckAdapter } from "../contract/adapter.js";
 import { isCanonicalText } from "../../shared/canonical-text.js";
@@ -42,7 +43,7 @@ function readAdapter(id: string, raw: CheckAdapter): AdapterSnapshot {
     output,
     inspect,
     [method]: run,
-    ...(planFixes === undefined ? {} : { planFixes }),
+    ...defined({ planFixes }),
     ...(language === "python" ? { language } : {}),
   }) as AdapterSnapshot;
 }

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import type { GitClient } from "../../git/client.js";
 import {
@@ -94,7 +95,7 @@ export function createSessionGit(
 ): GitClient {
   const { options, dependencies, resources } = run;
   const resourcePolicy = resolveGitResourcePolicy(config.git, {
-    ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
+    ...defined({ timeout: options.timeout }),
     ...(options.noTimeout ? { noTimeout: true } : {}),
   });
   options.onConfiguration?.(config);

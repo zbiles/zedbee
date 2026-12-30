@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { canonicalText as text } from "../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
@@ -91,8 +92,7 @@ function itemObservations(
         },
         location: {
           file,
-          ...(line === undefined ? {} : { startLine: line }),
-          ...(column === undefined ? {} : { startColumn: column }),
+          ...defined({ startLine: line, startColumn: column }),
         },
       },
     ];

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -36,7 +37,7 @@ export function workspaceDeclarations(inputs: {
     aliases: Object.keys(programInput?.options.paths ?? {}).sort(
       compareCodeUnits,
     ),
-    ...(aliasConfigPath === undefined ? {} : { aliasConfigPath }),
+    ...defined({ aliasConfigPath }),
     localAliasSpecifiers: new Set(
       Object.entries(aliases.paths.get(root) ?? {})
         .filter(([, targets]) => targets.some(isLocal))

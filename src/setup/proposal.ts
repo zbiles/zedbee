@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { InitHookActivation } from "../hooks/types.js";
 import type { RepositoryInspection } from "../project/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
@@ -116,9 +117,7 @@ function formattingFields(
           formattingScope: options.formattingScope,
           formattingScopeRoots: options.formattingScopeRoots ?? [],
         }),
-    ...(options.formattingImport === undefined
-      ? {}
-      : { formattingImport: options.formattingImport }),
+    ...defined({ formattingImport: options.formattingImport }),
     ...(options.formattingDetection === undefined
       ? {}
       : {
@@ -143,13 +142,11 @@ function workflowFields(
   options: CreateInitProposalOptions,
 ): Partial<InitProposal> {
   return {
-    ...(options.workflow === undefined ? {} : { workflow: options.workflow }),
-    ...(options.workflowAvailable === undefined
-      ? {}
-      : { workflowAvailable: options.workflowAvailable }),
-    ...(options.workflowMessage === undefined
-      ? {}
-      : { workflowMessage: options.workflowMessage }),
+    ...defined({
+      workflow: options.workflow,
+      workflowAvailable: options.workflowAvailable,
+      workflowMessage: options.workflowMessage,
+    }),
   };
 }
 
@@ -203,9 +200,7 @@ export function createInitProposal(
     profile: plan.profile,
     hook,
     hookActivation,
-    ...(options.hooksPathChange === undefined
-      ? {}
-      : { hooksPathChange: options.hooksPathChange }),
+    ...defined({ hooksPathChange: options.hooksPathChange }),
     detectedEnvironments: plan.detectedEnvironments,
     recommendedChecks: plan.selected,
     vulnerabilityScanningAvailable: plan.vulnerabilityScanningAvailable,

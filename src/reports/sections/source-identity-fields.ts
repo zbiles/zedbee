@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ScanSourceIdentity } from "../../scan/source-mode.js";
 
 export function sourceIdentityFields(
@@ -7,11 +8,9 @@ export function sourceIdentityFields(
     mode: source.mode,
     baseline: source.baseline,
     target: source.target,
-    ...(source.mergeParents === undefined
-      ? {}
-      : { mergeParents: source.mergeParents }),
-    ...(source.requestedBase === undefined
-      ? {}
-      : { requestedBase: source.requestedBase }),
+    ...defined({
+      mergeParents: source.mergeParents,
+      requestedBase: source.requestedBase,
+    }),
   };
 }

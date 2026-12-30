@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { posix } from "node:path";
 import { LOCKFILE_MANAGERS } from "../project/package-manager.js";
 import { readContainedFile } from "../project/read-contained-file.js";
@@ -227,7 +228,7 @@ function installSteps(
       "working-directory": directory,
       run:
         tool === undefined ? run : `npm exec --yes --package=${tool} -- ${run}`,
-      ...(env === undefined ? {} : { env }),
+      ...defined({ env }),
     },
   ];
 }

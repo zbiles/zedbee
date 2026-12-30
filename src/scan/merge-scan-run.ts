@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { MergeComparisonError } from "../git/comparison/merge.js";
 import {
   SelectedIndexCleanupError,
@@ -134,7 +135,7 @@ export class MergeScanRun {
                 "Resolve merge conflicts, verify the parent commits are available locally, and scan again. No merge findings were suppressed.",
             },
       ),
-      ...(this.parents === undefined ? {} : { mergeParents: this.parents }),
+      ...defined({ mergeParents: this.parents }),
     };
   }
 }

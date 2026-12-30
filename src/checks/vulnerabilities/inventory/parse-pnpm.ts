@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { isCollection, isMap, isNode, isPair, isScalar, type Node } from "yaml";
 import { inventoryError } from "./errors.js";
@@ -188,7 +189,7 @@ export function parsePnpmLockfile(
         version,
         ecosystem: "npm",
         lockfilePath,
-        ...(line === undefined ? {} : { line }),
+        ...defined({ line }),
         ...scope,
       });
     }

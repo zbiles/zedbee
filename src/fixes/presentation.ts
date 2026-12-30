@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
@@ -170,7 +171,7 @@ export function cleanupFailureDetails(
       path === undefined
         ? "Inspect temporary-directory permissions and review applied changes before retrying."
         : "Review applied changes, then remove the retained temporary snapshot after confirming Zedbee has stopped.",
-    ...(path === undefined ? {} : { path }),
+    ...defined({ path }),
   };
 }
 
@@ -192,7 +193,7 @@ export function renderFixJson(
     applied: result !== undefined,
     plan: projectPublicFixPlan(plan),
     ...(interrupted ? { interrupted: true } : {}),
-    ...(cleanupFailure === undefined ? {} : { cleanupFailure }),
+    ...defined({ cleanupFailure }),
     ...(result === undefined
       ? {}
       : {

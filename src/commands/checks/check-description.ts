@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   PYTHON_TARGET_ID,
   PYTHON_CHECKS,
@@ -99,6 +100,6 @@ export function describeCheck(
       ? {}
       : { automaticFix: CATALOG[id].automaticFix }),
     configuration: describeConfiguration(id, config),
-    ...(runtime.reason === undefined ? {} : { reason: runtime.reason }),
+    ...defined({ reason: runtime.reason }),
   });
 }

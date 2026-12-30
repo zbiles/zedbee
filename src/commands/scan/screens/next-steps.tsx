@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import { Box, Text } from "ink";
 import type { TerminalPresentation } from "../../../reports/presentation.js";
 import {
@@ -44,7 +45,7 @@ function stepLines({
     reportPath: presentation.reportPath,
     maximumAge: presentation.maximumAge,
     automaticFixes,
-    ...(installedCliCommand === undefined ? {} : { installedCliCommand }),
+    ...defined({ installedCliCommand }),
   });
 }
 

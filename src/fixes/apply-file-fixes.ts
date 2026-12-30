@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import type { FormatFileFixCandidate } from "../checks/results/fix-candidate.js";
 import { sha256Hex } from "../shared/sha256.js";
@@ -159,9 +160,7 @@ async function writeFixes(
       source: next,
       expectedIdentity: observed.identity,
       expectedSha256: observed.workingDigest,
-      ...(dependencies.signal === undefined
-        ? {}
-        : { signal: dependencies.signal }),
+      ...defined({ signal: dependencies.signal }),
     });
     progress.recordChanged(group.file, editCount);
   } catch (error) {

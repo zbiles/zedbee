@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { LIMITS } from "../../settings/limits.js";
 import { Environment } from "../../settings/environment.js";
 import type { CheckId } from "../../configuration/schema.js";
@@ -129,7 +130,7 @@ async function startInkSession(run: PreparedScanRun): Promise<void> {
     color,
     animations: run.options.animations,
     width: run.io.width,
-    ...(run.options.signal === undefined ? {} : { signal: run.options.signal }),
+    ...defined({ signal: run.options.signal }),
   };
 
   if (run.format === "ink" && !run.compactRebase) {

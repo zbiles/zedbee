@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
@@ -98,7 +99,7 @@ async function collectTypes(
     target: context.target,
     ...pairTypescriptObservations(baseline, target, context.changeSet),
     projectDelta: await hasProjectDelta(context),
-    ...(dependencyInputs === undefined ? {} : { dependencyInputs }),
+    ...defined({ dependencyInputs }),
   };
 }
 

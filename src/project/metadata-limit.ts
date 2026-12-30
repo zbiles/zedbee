@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import { ContainedFileSizeError } from "./open-contained-file.js";
@@ -22,7 +23,7 @@ export function metadataSizeFailure(error: unknown):
     // Even when a path is unreportable, the limit is actionable.
   }
   return {
-    ...(path === undefined ? {} : { path }),
+    ...defined({ path }),
     message:
       "Repository metadata exceeds Zedbee's 16 MiB (16,777,216 byte) file limit.",
     remediation:

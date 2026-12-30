@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { ChangeSummary } from "./change-summary.js";
 import { sanitizeCheckResult } from "../checks/results/sanitize-result.js";
 import { summarizeChecks } from "../findings/summarize.js";
@@ -49,7 +50,7 @@ function incompleteCheck(
     error: {
       code: failure.code,
       message: failure.message,
-      ...(failure.path === undefined ? {} : { path: failure.path }),
+      ...defined({ path: failure.path }),
       remediation: failure.remediation,
     },
   });
@@ -75,18 +76,12 @@ export function scanReportContextTail(
 ): ScanReportContextTail {
   return {
     changedFileCount: context.changedFileCount,
-    ...(context.changeSummary === undefined
-      ? {}
-      : { changeSummary: context.changeSummary }),
-    ...(context.changedPaths === undefined
-      ? {}
-      : { changedPaths: context.changedPaths }),
-    ...(context.partlyStagedPaths === undefined
-      ? {}
-      : { partlyStagedPaths: context.partlyStagedPaths }),
-    ...(context.pythonCoverageNotice === undefined
-      ? {}
-      : { pythonCoverageNotice: context.pythonCoverageNotice }),
+    ...defined({
+      changeSummary: context.changeSummary,
+      changedPaths: context.changedPaths,
+      partlyStagedPaths: context.partlyStagedPaths,
+      pythonCoverageNotice: context.pythonCoverageNotice,
+    }),
     startedAt: context.startedAt,
     durationMs: context.durationMs,
     configuredPathExclusions: context.configuredPathExclusions,
@@ -113,9 +108,7 @@ export function createIncompleteReport(
     mode: source.mode,
     baseline: source.baseline,
     target: source.target,
-    ...(source.requestedBase === undefined
-      ? {}
-      : { requestedBase: source.requestedBase }),
+    ...defined({ requestedBase: source.requestedBase }),
     ...scanReportContextTail(context),
     summary: summarizeChecks(results),
     checks: results,

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { hasOnlyFields } from "../../shared/is-record.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
@@ -203,7 +204,7 @@ function decodeFailure(
       value.signal as string | undefined,
     ),
     ...(supplied?.failure === undefined ? {} : { failure: supplied.failure }),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    ...defined({ snapshot }),
   };
   if (value.signal !== undefined && diagnostic.signal !== value.signal)
     throw jobFailure(request, "invalid-response");

@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { GitClient } from "../git/client.js";
 import { basename, join } from "node:path";
 import { GitCommandError } from "../git/errors.js";
@@ -79,7 +80,7 @@ async function readGitConfigBlob(
   try {
     source = await git.run(["cat-file", "blob", objectId], {
       maxOutputBytes: LIMITS.files.configBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     });
   } catch (error) {
     if (signal?.aborted === true || isGitResourceFailure(error)) throw error;

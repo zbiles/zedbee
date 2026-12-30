@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   resolveHookCommand,
   HookInstallationError,
@@ -42,7 +43,7 @@ export async function resolveInitHookCommand(
       width: io.width,
       color: options.color && !new Environment(io.env).noColor,
       animations: options.animations,
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ signal: options.signal }),
     });
     if (!installed) return { cancelled: true };
     return {

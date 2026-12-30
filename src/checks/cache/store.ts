@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { lstatIfPresent } from "../../shared/path-errors.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { LIMITS } from "../../settings/limits.js";
@@ -134,10 +135,7 @@ export function sanitizeCacheableObservationSet(
       : {
           comparisonContext: sanitizeComparisonContext(input.comparisonContext),
         }),
-    ...(dependencyInputs === undefined ? {} : { dependencyInputs }),
-    ...(input.projectDelta === undefined
-      ? {}
-      : { projectDelta: input.projectDelta }),
+    ...defined({ dependencyInputs, projectDelta: input.projectDelta }),
   });
 }
 

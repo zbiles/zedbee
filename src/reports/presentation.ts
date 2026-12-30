@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { comparePreviewFindings } from "./sections/finding-priority.js";
 import { compareFindings } from "../findings/summarize.js";
 import type { Finding } from "../findings/types.js";
@@ -83,7 +84,7 @@ function presentation(input: {
     ...(input.reportPath === undefined
       ? {}
       : { reportPath: validateTemporaryReportPath(input.reportPath) }),
-    ...(input.maximumAge === undefined ? {} : { maximumAge: input.maximumAge }),
+    ...defined({ maximumAge: input.maximumAge }),
     ...(input.completeOutputFallback ? { completeOutputFallback: true } : {}),
     warnings: freezeWarnings(input.warnings),
   });

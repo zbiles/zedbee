@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import parseDiff from "parse-diff";
 import {
   type ChangeSet,
@@ -117,7 +118,7 @@ export function changeSetFromPatch(patch: string): ChangeSet {
     if (previous === undefined) {
       changedFiles.set(changedFile.path, {
         file: changedFile,
-        ...(mode === undefined ? {} : { mode }),
+        ...defined({ mode }),
       });
       continue;
     }

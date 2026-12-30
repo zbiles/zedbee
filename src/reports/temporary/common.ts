@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { validateTemporaryReportPath } from "../report-path.js";
 
 export type ReportMaintenanceWarningCode =
@@ -80,7 +81,7 @@ export function warning(
   return Object.freeze({
     code,
     message,
-    ...(validatedPath === undefined ? {} : { path: validatedPath }),
+    ...defined({ path: validatedPath }),
   });
 }
 
@@ -90,7 +91,7 @@ export function result(
   diagnostics?: ReportMaintenanceDiagnostics,
 ): TemporaryReportResult {
   return Object.freeze({
-    ...(reportPath === undefined ? {} : { reportPath }),
+    ...defined({ reportPath }),
     warnings: Object.freeze([...warnings]),
     ...(diagnostics === undefined
       ? {}

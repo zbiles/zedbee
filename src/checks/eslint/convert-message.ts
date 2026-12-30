@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import type { Linter } from "eslint";
@@ -96,10 +97,7 @@ function location(file: string, message: Linter.LintMessage): SourceLocation {
   const endColumn = positiveInteger(message.endColumn);
   return {
     file,
-    ...(startLine === undefined ? {} : { startLine }),
-    ...(startColumn === undefined ? {} : { startColumn }),
-    ...(endLine === undefined ? {} : { endLine }),
-    ...(endColumn === undefined ? {} : { endColumn }),
+    ...defined({ startLine, startColumn, endLine, endColumn }),
   };
 }
 
@@ -146,7 +144,7 @@ export function convertEslintMessage(
       snapshotRoot,
     ),
     location: normalizedLocation,
-    ...(automaticFix === undefined ? {} : { automaticFix }),
+    ...defined({ automaticFix }),
   };
   recordDiagnosticDetail(observation, message.message, snapshotRoot);
   return observation;

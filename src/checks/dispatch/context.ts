@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   changeSetFromMap,
   type ChangeSet,
@@ -40,9 +41,7 @@ export function immutablePolicy<
 function snapshotChangedFile(file: ChangedFile): Readonly<ChangedFile> {
   return Object.freeze({
     path: file.path,
-    ...(file.previousPath === undefined
-      ? {}
-      : { previousPath: file.previousPath }),
+    ...defined({ previousPath: file.previousPath }),
     status: file.status,
     addedRanges: Object.freeze(
       file.addedRanges.map((range) =>
@@ -80,9 +79,7 @@ function snapshotOverride(
     configurationOrigins: snapshotConfigurationOrigins(
       override.configurationOrigins,
     ),
-    ...(override.generated === undefined
-      ? {}
-      : { generated: override.generated }),
+    ...defined({ generated: override.generated }),
   });
 }
 
@@ -118,9 +115,7 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
       config.configurationOrigins,
     ),
     failOnIncomplete: config.failOnIncomplete,
-    ...(config.configPath === undefined
-      ? {}
-      : { configPath: config.configPath }),
+    ...defined({ configPath: config.configPath }),
   });
 }
 
@@ -144,11 +139,11 @@ function snapshotInspection(
     workspaces: Object.freeze(
       inspection.workspaces.map((workspace) =>
         Object.freeze({
-          ...(workspace.name === undefined ? {} : { name: workspace.name }),
+          ...defined({ name: workspace.name }),
           relativeRoot: workspace.relativeRoot,
-          ...(workspace.canonicalRelativeRoot === undefined
-            ? {}
-            : { canonicalRelativeRoot: workspace.canonicalRelativeRoot }),
+          ...defined({
+            canonicalRelativeRoot: workspace.canonicalRelativeRoot,
+          }),
           manifestPath: workspace.manifestPath,
           sourceFiles: Object.freeze([...workspace.sourceFiles]),
           tsconfigPaths: Object.freeze([...workspace.tsconfigPaths]),
@@ -229,7 +224,7 @@ export function inspectionContext(
       ...context.config,
       checks: { ...context.config.checks, [checkId]: policy },
     }),
-    ...(context.signal === undefined ? {} : { signal: context.signal }),
+    ...defined({ signal: context.signal }),
     filePolicyConfig: context.filePolicyConfig ?? context.config,
     baselineInspection: context.baselineInspection,
     targetInspection: context.targetInspection,

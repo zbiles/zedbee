@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   type FilePolicyResolver,
   createFilePolicyResolver,
@@ -135,9 +136,7 @@ export async function prepareSession(
     changedPaths: new Set(changeSet.files.keys()),
     policyForFile,
     mode: state.source.mode,
-    ...(options.preflightCheckIds === undefined
-      ? {}
-      : { checkIds: options.preflightCheckIds }),
+    ...defined({ checkIds: options.preflightCheckIds }),
   });
   if (failures.length > 0) return { kind: "unsupported", ...source, failures };
   return analyzeSession(run, {

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { canonicalText } from "../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type {
@@ -189,9 +190,7 @@ function toFinding(
     ...(target.location === undefined
       ? { location: Object.freeze({ file: entity.file }) }
       : { location: target.location }),
-    ...(target.remediation === undefined
-      ? {}
-      : { remediation: target.remediation }),
+    ...defined({ remediation: target.remediation }),
     attribution,
   });
 }

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ProjectRequests } from "./project-requests.js";
 import type {
   ProjectFormatSupport,
@@ -48,7 +49,7 @@ export function formatterSession(
     ): Promise<ImportableNativeConfig> {
       const reply = await requests.send("importConfig", {
         configPackage,
-        ...(originConfig === undefined ? {} : { originConfig }),
+        ...defined({ originConfig }),
       });
       if (reply.operation !== "importConfig")
         throw new Error("Unexpected reply");

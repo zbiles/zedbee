@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
@@ -123,7 +124,7 @@ function failureResponse(
       ? {}
       : { exitCode: diagnostic.exitCode }),
     ...(diagnostic?.signal === undefined ? {} : { signal: diagnostic.signal }),
-    ...(incomplete === undefined ? {} : { incomplete }),
+    ...defined({ incomplete }),
   };
 }
 

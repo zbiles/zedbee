@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { chunks, settleBatch } from "./batches.js";
 import { OsvAnalysisError } from "./errors.js";
@@ -39,7 +40,7 @@ async function queryBatch(
         queries: entries.map(({ query, pageToken }) => ({
           package: { name: query.name, ecosystem: query.ecosystem },
           version: query.version,
-          ...(pageToken === undefined ? {} : { page_token: pageToken }),
+          ...defined({ page_token: pageToken }),
         })),
       }),
     },

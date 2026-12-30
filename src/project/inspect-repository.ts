@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { posix, relative } from "node:path";
 import { compareCodeUnits } from "../shared/compare.js";
 import { normalizeRepositoryPath } from "../shared/repository-path.js";
@@ -152,7 +153,7 @@ function inspectWorkspace(
 ): WorkspaceInspection {
   const { manifest, relativeRoot, canonicalRelativeRoot } = workspace;
   return freezeWorkspace({
-    ...(manifest.name === undefined ? {} : { name: manifest.name }),
+    ...defined({ name: manifest.name }),
     relativeRoot,
     ...(canonicalRelativeRoot === relativeRoot
       ? {}

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
@@ -165,7 +166,7 @@ function sanitizeOverrideEntry(
   }
   return {
     files,
-    ...(excludeFiles === undefined ? {} : { excludeFiles }),
+    ...defined({ excludeFiles }),
     settings,
   };
 }

@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { realpath } from "node:fs/promises";
 import { join, posix } from "node:path";
 import { execa } from "execa";
@@ -127,7 +128,7 @@ export async function installProjectDependency(
     (command, args, { cancelSignal, ...options }) =>
       execa(command, args, {
         ...options,
-        ...(cancelSignal === undefined ? {} : { cancelSignal }),
+        ...defined({ cancelSignal }),
       }),
   );
   await resolveHookCommand(root);

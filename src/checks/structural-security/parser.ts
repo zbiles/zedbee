@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { Lang, parse, type SgNode, type SgRoot } from "@ast-grep/napi";
 import * as ts from "typescript";
 import { safeExpectedToken } from "./parse-failures.js";
@@ -121,7 +122,7 @@ export function parseStructuralSource(
   throw new StructuralParseError({
     line: position.line + 1,
     column: position.character + 1,
-    ...(expectedToken === undefined ? {} : { expectedToken }),
+    ...defined({ expectedToken }),
     ...(syntaxError === undefined ? {} : { typescriptCode: syntaxError.code }),
   });
 }

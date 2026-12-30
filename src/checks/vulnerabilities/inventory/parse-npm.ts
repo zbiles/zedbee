@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import { LIMITS } from "../../../settings/limits.js";
 import {
   parseTree,
@@ -125,7 +126,7 @@ function dependencyPathFromPackageKey(packageKey: string):
   }
   dependencyPath.forEach((name) => validatePackageName(name, "npm"));
   return {
-    ...(importer === undefined ? {} : { importer }),
+    ...defined({ importer }),
     dependencyPath: Object.freeze(dependencyPath),
   };
 }
@@ -198,7 +199,7 @@ function parseModern(
       ecosystem: "npm",
       lockfilePath,
       line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
-      ...(context.importer === undefined ? {} : { importer: context.importer }),
+      ...defined({ importer: context.importer }),
       dependencyPath: context.dependencyPath,
     });
     validateDependencyRecordCount(records.length, "npm");

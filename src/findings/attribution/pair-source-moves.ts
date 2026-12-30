@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation, SourceLocation } from "../types.js";
 import type { SourceMovePair } from "./move-pairing.js";
@@ -29,8 +30,7 @@ export function pairSourceMoveMetrics(
       : {
           ...observation,
           identity: next.identity,
-          ...(next.entity === undefined ? {} : { entity: next.entity }),
-          ...(next.location === undefined ? {} : { location: next.location }),
+          ...defined({ entity: next.entity, location: next.location }),
         };
   });
 }

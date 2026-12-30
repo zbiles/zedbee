@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { filterCapturedCompilerFiles } from "./captured-directory.js";
 import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
@@ -253,9 +254,9 @@ function addReferencedPrograms(
       rootNames: reference.commandLine.fileNames,
       options: referencedOptions,
       host: createHost(state, referencedOptions),
-      ...(reference.commandLine.projectReferences === undefined
-        ? {}
-        : { projectReferences: reference.commandLine.projectReferences }),
+      ...defined({
+        projectReferences: reference.commandLine.projectReferences,
+      }),
     });
     programs.push(referencedProgram);
     addReferencedPrograms(

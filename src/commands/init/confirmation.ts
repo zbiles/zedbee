@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { Environment } from "../../settings/environment.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
 import { createInitProposal } from "../../setup/proposal.js";
@@ -57,7 +58,7 @@ export async function promptForInitProposal(
     proposal,
     {
       width: io.width,
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ signal: options.signal }),
       ...(formatting.allProjectsTrusted
         ? { projectPrettierTrustStored: true }
         : {}),

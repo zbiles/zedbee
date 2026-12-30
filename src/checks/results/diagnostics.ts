@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   CHECK_DEFINITIONS,
   checkDefinition,
@@ -59,13 +60,13 @@ export function sanitizeAnalyzerDiagnostic(
     category: value.category,
     engine: Object.freeze({
       name: value.engine.name,
-      ...(value.engine.version === undefined
-        ? {}
-        : { version: value.engine.version }),
+      ...defined({ version: value.engine.version }),
     }),
-    ...(value.snapshot === undefined ? {} : { snapshot: value.snapshot }),
-    ...(value.exitCode === undefined ? {} : { exitCode: value.exitCode }),
-    ...(value.signal === undefined ? {} : { signal: value.signal }),
+    ...defined({
+      snapshot: value.snapshot,
+      exitCode: value.exitCode,
+      signal: value.signal,
+    }),
     ...(value.failure === undefined
       ? {}
       : { failure: sanitizeEslintFailure(value.failure) }),

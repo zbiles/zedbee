@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { compareObservationSets } from "../../findings/attribution/compare.js";
@@ -157,8 +158,7 @@ function completedResult(
       : {
           coverageEvidence: sanitizeCoverageEvidence(rawSet.coverageEvidence),
         }),
-    ...(comparison === undefined ? {} : { comparisonContext: comparison }),
-    ...(eslintAnalysis === undefined ? {} : { eslintAnalysis }),
+    ...defined({ comparisonContext: comparison, eslintAnalysis }),
     ...(rawSet.scopeReason === undefined
       ? {}
       : { scopeReason: sanitizeScopeReason(rawSet.scopeReason) }),

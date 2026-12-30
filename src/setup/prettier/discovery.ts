@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
@@ -261,7 +262,7 @@ async function discoveryForProject(
     ...(usableInstallation === undefined
       ? {}
       : { packageRoot: usableInstallation.packageRoot }),
-    ...(declaredRange === undefined ? {} : { declaredRange }),
+    ...defined({ declaredRange }),
     configPaths,
     executableConfig,
     status,

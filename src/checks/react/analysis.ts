@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ESLint } from "eslint";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -96,7 +97,7 @@ export class ReactAnalysis {
       return {
         canonicalRoot,
         groups,
-        ...(reactVersion === undefined ? {} : { reactVersion }),
+        ...defined({ reactVersion }),
       };
     } catch (error) {
       context.signal.throwIfAborted();
@@ -114,9 +115,7 @@ export class ReactAnalysis {
       mode: this.mode,
       managedIgnores: [],
       ruleOverrides: group.rules,
-      ...(group.accessibilitySettings === undefined
-        ? {}
-        : { accessibilitySettings: group.accessibilitySettings }),
+      ...defined({ accessibilitySettings: group.accessibilitySettings }),
       ...(prepared.reactVersion === undefined
         ? {}
         : {

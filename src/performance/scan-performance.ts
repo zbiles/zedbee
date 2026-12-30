@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CHECK_IDS } from "../catalog/check-ids.js";
@@ -174,12 +175,10 @@ export class ScanPerformanceRecorder {
         .map((x) => ({ ...x })),
       partial: this.partial,
       executionMode: this.executionMode,
-      ...(this.changeCategory === undefined
-        ? {}
-        : { changeCategory: this.changeCategory }),
-      ...(this.workerCount === undefined
-        ? {}
-        : { workerCount: this.workerCount }),
+      ...defined({
+        changeCategory: this.changeCategory,
+        workerCount: this.workerCount,
+      }),
       phases: { ...this.phases },
       overhead: { ...this.overhead },
     };

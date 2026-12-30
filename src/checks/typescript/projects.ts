@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
@@ -46,7 +47,7 @@ export async function loadSnapshotProjectSet({
       createSnapshotProgram({
         ...input,
         reusePurpose,
-        ...(dependencies === undefined ? {} : { dependencies }),
+        ...defined({ dependencies }),
       }).programs,
   );
   const covered = new Set(

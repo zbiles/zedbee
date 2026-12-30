@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
 import type { DependencyRecord } from "./inventory/types.js";
@@ -99,9 +100,7 @@ export function normalizeOsvInventory(
         message: `${advisory.id} affects npm package ${dependency.name}@${dependency.version}${fixed === undefined ? "" : `; fixed in ${fixed}`} (${reference})`,
         location: {
           file: dependency.lockfilePath,
-          ...(dependency.line === undefined
-            ? {}
-            : { startLine: dependency.line }),
+          ...defined({ startLine: dependency.line }),
         },
         ...(score === undefined
           ? {}

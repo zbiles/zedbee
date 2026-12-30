@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { CheckError } from "../../findings/types.js";
@@ -32,9 +33,7 @@ export function sanitizeError(
     throw new TypeError("Invalid merge comparison parent");
   }
   return {
-    ...(error.comparisonParent === undefined
-      ? {}
-      : { comparisonParent: error.comparisonParent }),
+    ...defined({ comparisonParent: error.comparisonParent }),
     code: displayLabel(error.code, "error code"),
     ...(error.diagnostic === undefined
       ? {}
@@ -67,7 +66,7 @@ export function sanitizeError(
       : {
           projectPaths: normalizedPathList(error.projectPaths),
         }),
-    ...(temporaryPath === undefined ? {} : { temporaryPath }),
+    ...defined({ temporaryPath }),
     ...(error.remediation === undefined
       ? {}
       : {

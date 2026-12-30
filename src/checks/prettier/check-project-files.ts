@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type {
   ProjectPrettierInstallation,
   FormattingProvenance,
@@ -31,7 +32,7 @@ function projectFailureResult(
     durationMs: 0,
     code: error.code,
     message: error.message,
-    ...(error.failure.file === undefined ? {} : { path: error.failure.file }),
+    ...defined({ path: error.failure.file }),
     remediation,
   });
 }

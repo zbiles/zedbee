@@ -1,3 +1,4 @@
+import { defined } from "./defined.js";
 import { sha256Hex } from "../shared/sha256.js";
 
 export interface InitFileChange {
@@ -57,7 +58,7 @@ export function initFileChange(
     typeof target === "string" ? { relativePath: target } : target;
   return Object.freeze({
     relativePath,
-    ...(absolutePath === undefined ? {} : { absolutePath }),
+    ...defined({ absolutePath }),
     before,
     after,
     beforeHash: before === null ? null : initContentHash(before),

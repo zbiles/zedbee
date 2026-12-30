@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { FIXABLE_CHECK_IDS } from "../../checks/results/fix-candidate.js";
 import { validConfigPath } from "../../configuration/selection-path.js";
 import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
@@ -38,8 +39,7 @@ export async function prepareFixPlan(
       repositoryRoot,
       selectedChecks:
         options.check === undefined ? FIXABLE_CHECK_IDS : [options.check],
-      ...(configPath === undefined ? {} : { configPath }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ configPath, signal: options.signal }),
       ...(options.projectPrettierTrust === true
         ? { projectPrettierTrust: true }
         : {}),
@@ -83,10 +83,7 @@ export function promptForFixPlan(
     width: io.width,
     color: options.color && !new Environment(io.env).noColor,
     animations: options.animations && !new Environment(io.env).noColor,
-    ...(options.signal === undefined ? {} : { signal: options.signal }),
-    ...(maintenance.reportPath === undefined
-      ? {}
-      : { reportPath: maintenance.reportPath }),
+    ...defined({ signal: options.signal, reportPath: maintenance.reportPath }),
   });
 }
 
@@ -100,7 +97,7 @@ export async function applyConfirmedPlan(
   const result = await timeCommandStage(stages, "apply", () =>
     dependencies.applyFixPlan(prepared, {
       executor,
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ signal: options.signal }),
       ...(options.projectPrettierTrust === true
         ? { projectPrettierTrust: true }
         : {}),

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   type ImportableNativeConfig,
@@ -229,7 +230,7 @@ function parseFailure(value: unknown): ProjectPrettierFailure {
     code: value.code as ProjectPrettierFailure["code"],
     message: value.message,
     projectRoot: value.projectRoot,
-    ...(value.file === undefined ? {} : { file: value.file }),
+    ...defined({ file: value.file }),
   };
 }
 
@@ -270,7 +271,7 @@ function parseImportableConfig(value: unknown): ImportableNativeConfig {
     }
     return {
       files,
-      ...(excludeFiles === undefined ? {} : { excludeFiles }),
+      ...defined({ excludeFiles }),
       settings: overrideSettings,
     };
   });

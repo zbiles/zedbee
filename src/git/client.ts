@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { dirname, join } from "node:path";
 import { execa } from "execa";
 import { LIMITS } from "../settings/limits.js";
@@ -105,7 +106,7 @@ export class GitClient {
         indexPath,
         baselineCommit,
         diffBase,
-        ...(mergeHeads === undefined ? {} : { mergeHeads }),
+        ...defined({ mergeHeads }),
       },
     });
     // Index binding does not change the repository or trusted executable.
@@ -188,7 +189,7 @@ export class GitClient {
       stdin: "ignore",
       forceKillAfterDelay: LIMITS.processes.terminationGraceMs,
       extendEnv: false,
-      ...(maxOutputBytes === undefined ? {} : { maxBuffer: maxOutputBytes }),
+      ...defined({ maxBuffer: maxOutputBytes }),
       cancelSignal: deadline.signal,
       encoding: "buffer",
       stripFinalNewline: false,

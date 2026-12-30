@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { checksWhere } from "../../catalog/check-definitions.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
 import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
@@ -182,9 +183,7 @@ function sanitizeOptionalFields(
             input.dependencyInputs,
           ),
         }),
-    ...(input.projectDelta === undefined
-      ? {}
-      : { projectDelta: input.projectDelta }),
+    ...defined({ projectDelta: input.projectDelta }),
   };
 }
 

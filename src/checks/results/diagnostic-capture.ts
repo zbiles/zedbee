@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
 import type { Observation } from "../../findings/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
@@ -72,7 +73,7 @@ export function recordDiagnosticDetail(
     observation,
     original,
     root,
-    ...(source === undefined ? {} : { source }),
+    ...defined({ source }),
   });
 }
 

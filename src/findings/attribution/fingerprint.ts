@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
@@ -178,10 +179,7 @@ export function normalizeSourceLocation(
   const endColumn = coordinate(endColumnValue, "endColumn");
   return Object.freeze({
     file: normalizeRepositoryRelativePath(file as string),
-    ...(startLine === undefined ? {} : { startLine }),
-    ...(startColumn === undefined ? {} : { startColumn }),
-    ...(endLine === undefined ? {} : { endLine }),
-    ...(endColumn === undefined ? {} : { endColumn }),
+    ...defined({ startLine, startColumn, endLine, endColumn }),
   });
 }
 
@@ -216,7 +214,7 @@ function normalizeMetric(value: unknown): ObservationMetric {
   return Object.freeze({
     name: canonicalText(name, "metric name"),
     value: finiteNumber(metricValue, "metric value"),
-    ...(limit === undefined ? {} : { limit }),
+    ...defined({ limit }),
   });
 }
 
@@ -276,14 +274,10 @@ export function normalizeObservation(observation: Observation): Observation {
     check,
     rule: canonicalText(ruleValue, "rule"),
     identity: canonicalIdentityText(identityValue, "identity"),
-    ...(comparisonIdentity === undefined ? {} : { comparisonIdentity }),
+    ...defined({ comparisonIdentity }),
     severity: severity(severityValue),
     message: prose(messageValue, "message"),
-    ...(location === undefined ? {} : { location }),
-    ...(entity === undefined ? {} : { entity }),
-    ...(metric === undefined ? {} : { metric }),
-    ...(remediation === undefined ? {} : { remediation }),
-    ...(automaticFix === undefined ? {} : { automaticFix }),
+    ...defined({ location, entity, metric, remediation, automaticFix }),
   });
 }
 
@@ -319,7 +313,7 @@ export function findingIdentityFromSnapshot(
     rule: canonicalText(observation.rule, "rule"),
     identity: canonicalIdentityText(observation.identity, "identity"),
     scope,
-    ...(metricName === undefined ? {} : { metricName }),
+    ...defined({ metricName }),
   };
 }
 

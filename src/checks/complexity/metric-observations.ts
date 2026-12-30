@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { Linter } from "eslint";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {
@@ -179,7 +180,7 @@ function copyWithLimit(observation: Observation, limit?: number): Observation {
       : {
           metric: {
             ...observation.metric,
-            ...(limit === undefined ? {} : { limit }),
+            ...defined({ limit }),
           },
         }),
   };

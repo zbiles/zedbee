@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,
@@ -175,18 +176,14 @@ function sessionDependencies(
   } = DEFAULT_ANALYSIS_SESSION_DEPENDENCIES;
   return {
     ...shared,
-    ...(dependencies.captureIndexComparison === undefined
-      ? {}
-      : { captureIndexComparison: dependencies.captureIndexComparison }),
+    ...defined({ captureIndexComparison: dependencies.captureIndexComparison }),
     createGitClient: dependencies.createGitClient,
     loadIndexConfig: dependencies.loadConfig,
     readIndexChangeSet: dependencies.readChangeSet,
-    ...(dependencies.discoverChangeSet === undefined
-      ? {}
-      : { discoverIndexChangeSet: dependencies.discoverChangeSet }),
-    ...(dependencies.addLineRanges === undefined
-      ? {}
-      : { addIndexLineRanges: dependencies.addLineRanges }),
+    ...defined({
+      discoverIndexChangeSet: dependencies.discoverChangeSet,
+      addIndexLineRanges: dependencies.addLineRanges,
+    }),
     buildIndexSnapshots: dependencies.buildSnapshots,
     inspectRepository: dependencies.inspectRepository,
     dispatch: dependencies.dispatch,
@@ -247,11 +244,11 @@ export async function buildFixPlan(
   const outcome = await withAnalysisSession(
     {
       repositoryRoot,
-      ...(options.executor === undefined ? {} : { executor: options.executor }),
-      ...(options.configPath === undefined
-        ? {}
-        : { configPath: options.configPath }),
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({
+        executor: options.executor,
+        configPath: options.configPath,
+        signal: options.signal,
+      }),
       ...(options.projectPrettierTrust === true
         ? { projectPrettierTrust: true }
         : {}),

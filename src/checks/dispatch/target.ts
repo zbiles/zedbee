@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { checkLabel } from "../../catalog/check-label.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { ScopeReason } from "../../catalog/scope-reason.js";
@@ -292,7 +293,7 @@ class TargetExecution {
         : undefined;
     return this.incomplete({
       code: "FIX_PROVIDER_FAILED",
-      ...(diagnostic === undefined ? {} : { diagnostic }),
+      ...defined({ diagnostic }),
       message: `${this.label} could not prepare managed fixes.`,
       remediation:
         "Update Zedbee or inspect the managed rule compatibility before retrying.",

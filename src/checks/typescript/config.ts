@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   canonicalWorkspaceConfig,
   referencedConfigPath,
@@ -87,9 +88,7 @@ async function programInputForConfig(
     files: prepared.sources,
     rootNames,
     options: parsed.options,
-    ...(parsed.projectReferences === undefined
-      ? {}
-      : { projectReferences: parsed.projectReferences }),
+    ...defined({ projectReferences: parsed.projectReferences }),
   };
 }
 

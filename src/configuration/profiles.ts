@@ -162,9 +162,7 @@ function resolveOverrides(
         : { excludeFiles: Object.freeze([...override.excludeFiles]) }),
       checks: Object.freeze(checks),
       configurationOrigins: freezeOrigins(configurationOrigins),
-      ...(override.generated === undefined
-        ? {}
-        : { generated: override.generated }),
+      ...defined({ generated: override.generated }),
     };
   });
 }
@@ -178,9 +176,7 @@ function resolvePathExclusions(
       return {
         syntax: entry.syntax,
         basePath: entry.basePath,
-        ...(entry.generated === undefined
-          ? {}
-          : { generated: entry.generated }),
+        ...defined({ generated: entry.generated }),
         files: Object.freeze([...entry.files]),
         checks,
         reason: entry.reason.trim(),

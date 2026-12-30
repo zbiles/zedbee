@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import type { FixableCheckId } from "../checks/results/fix-candidate.js";
@@ -131,10 +132,7 @@ function publicCheckIssue(issue: FixPlanCheckIssue): FixPlanCheckIssue {
       ? {}
       : { diagnostic: sanitizeAnalyzerDiagnostic(issue.diagnostic) }),
     message: issue.message,
-    ...(issue.path === undefined ? {} : { path: issue.path }),
-    ...(issue.remediation === undefined
-      ? {}
-      : { remediation: issue.remediation }),
+    ...defined({ path: issue.path, remediation: issue.remediation }),
   };
 }
 
@@ -214,7 +212,7 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
             status: check.status,
             fixes: check.fixes,
             issues: check.issues.map(publicCheckIssue),
-            ...(check.reason === undefined ? {} : { reason: check.reason }),
+            ...defined({ reason: check.reason }),
           })),
         }),
     summary: {
@@ -227,13 +225,11 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
     files: plan.files.map((file) => ({
       path: file.path,
       fixes: file.fixes,
-      ...(file.applicableFixes === undefined
-        ? {}
-        : { applicableFixes: file.applicableFixes }),
-      ...(file.skippedFixes === undefined
-        ? {}
-        : { skippedFixes: file.skippedFixes }),
-      ...(file.status === undefined ? {} : { status: file.status }),
+      ...defined({
+        applicableFixes: file.applicableFixes,
+        skippedFixes: file.skippedFixes,
+        status: file.status,
+      }),
       ...(file.reasons === undefined ? {} : { reasons: [...file.reasons] }),
       hasUnstagedChanges: file.hasUnstagedChanges,
     })),
@@ -242,11 +238,10 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
       file: item.file,
       findingIds: [...item.findingIds],
       scope: item.scope,
-      ...(item.fixes === undefined ? {} : { fixes: item.fixes }),
+      ...defined({ fixes: item.fixes }),
       blocking: item.blocking,
       warnings: item.warnings,
-      ...(item.status === undefined ? {} : { status: item.status }),
-      ...(item.reason === undefined ? {} : { reason: item.reason }),
+      ...defined({ status: item.status, reason: item.reason }),
     })),
   };
 }

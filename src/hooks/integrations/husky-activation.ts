@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   hookFile,
   TRACKED_HUSKY_STAGING,
@@ -104,9 +105,7 @@ export function trackedHuskyActivation(
     status: activation.status,
     runtimeTracking: "tracked",
     message,
-    ...(activation.remediation === undefined
-      ? {}
-      : { remediation: activation.remediation }),
+    ...defined({ remediation: activation.remediation }),
     ...(stageRuntime
       ? {
           staging: TRACKED_HUSKY_STAGING,

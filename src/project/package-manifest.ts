@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { isRecord } from "../shared/is-record.js";
 import {
@@ -108,8 +109,7 @@ export function parsePackageManifest(
     readDependencySection(value, section, path, sets);
 
   return {
-    ...(name === undefined ? {} : { name }),
-    ...(packageManager === undefined ? {} : { packageManager }),
+    ...defined({ name, packageManager }),
     workspacePatterns,
     dependencyNames: sets.names,
     productionDependencyNames: sets.production,

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { join } from "node:path";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { Observation } from "../../findings/types.js";
@@ -111,7 +112,7 @@ async function runKnip(
       snapshotRoot,
       workspace: workspace.relativeRoot,
       config,
-      ...(sourceCapture === undefined ? {} : { sourceCapture }),
+      ...defined({ sourceCapture }),
     },
     context.signal,
   );
@@ -155,9 +156,7 @@ async function analyzeSide(
       result.report,
       new Set([...workspace.sourceFiles, workspace.manifestPath]),
     ),
-    ...(result.dependencyInputs === undefined
-      ? {}
-      : { dependencyInputs: result.dependencyInputs }),
+    ...defined({ dependencyInputs: result.dependencyInputs }),
   };
 }
 
@@ -185,7 +184,7 @@ async function collectDeadCode(
     target: context.target,
     baselineObservations: baseline.observations,
     targetObservations: target.observations,
-    ...(dependencyInputs === undefined ? {} : { dependencyInputs }),
+    ...defined({ dependencyInputs }),
     projectDelta: await projectInputsMayHaveChanged(
       context,
       context.target,
