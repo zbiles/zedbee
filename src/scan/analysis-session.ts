@@ -19,7 +19,7 @@ import {
   deadCodePolicyPath,
   snapshotEntryPoints,
 } from "../checks/dead-code/entry-configuration.js";
-import { viteInputPathsForInspection } from "../checks/dead-code/vite-entrypoints.js";
+import { viteInputPathsForInspection } from "../checks/dead-code/vite-inputs.js";
 import { summarizeChanges, type ChangeSummary } from "./change-summary.js";
 import { dirname } from "node:path";
 import {
