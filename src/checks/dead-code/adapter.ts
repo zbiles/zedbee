@@ -9,10 +9,8 @@ import {
 import { exportCurrentAnalysisSourceCapture } from "../../project/source-capture.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { findWorkspace } from "../../project/workspaces.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 import type {
   CheckObservationSet,

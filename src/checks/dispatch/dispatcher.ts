@@ -13,7 +13,7 @@ import { checkLabel } from "../../catalog/check-label.js";
 import type { ObservationCache } from "../cache/store.js";
 import { adapterBaseContext, type DispatchContext } from "./context.js";
 import { snapshotAdapter } from "./adapter.js";
-import { createDispatchObservationCollector } from "./cache.js";
+import { createDispatchObservationCollector } from "./observation-collector.js";
 import { settleInspectionCoverage } from "./coverage.js";
 import { inspectAdapter } from "./inspection.js";
 import { settleIncomplete, type DispatchSchedule } from "./schedule.js";

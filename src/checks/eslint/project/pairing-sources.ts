@@ -1,5 +1,5 @@
 import type { Observation } from "../../../findings/types.js";
-import { renamedPaths } from "../../../findings/attribution/source-moves.js";
+import { renamedPaths } from "../../../findings/attribution/renamed-paths.js";
 import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
 import {
   canonicalizeSnapshotRoot,

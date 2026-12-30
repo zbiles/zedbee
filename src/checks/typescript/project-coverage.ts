@@ -1,4 +1,4 @@
-import { assertRequiredInstallation } from "../project/comparison-context.js";
+import { assertRequiredInstallation } from "../project/required-installation.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { WorkspaceInspection } from "../../project/types.js";

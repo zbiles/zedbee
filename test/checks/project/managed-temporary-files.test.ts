@@ -16,10 +16,8 @@ import { fileURLToPath } from "node:url";
 import { cruise } from "dependency-cruiser";
 import { execa } from "execa";
 import { describe, expect, onTestFinished, test } from "vitest";
-import {
-  createManagedOutputDirectory,
-  writeManagedJsonConfig,
-} from "../../../src/checks/project/config-boundary.js";
+import { createManagedOutputDirectory } from "../../../src/checks/project/managed-output-directory.js";
+import { writeManagedJsonConfig } from "../../../src/checks/project/managed-json-config.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 function isContainedBy(parent: string, child: string): boolean {

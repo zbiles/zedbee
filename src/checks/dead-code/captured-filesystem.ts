@@ -6,10 +6,8 @@ import {
   type SnapshotRegistry,
 } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {
   createMemoryFilesystem,
   virtualCanonicalPath,

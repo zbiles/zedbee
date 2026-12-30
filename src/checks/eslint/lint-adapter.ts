@@ -12,7 +12,7 @@ import { collectLintSide } from "./collect-lint-side.js";
 import { prepareLintSide } from "./prepare-lint-side.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import { findWorkspace } from "../../project/workspaces.js";
-import { verifyComparisonInputs } from "../project/comparison-context.js";
+import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";

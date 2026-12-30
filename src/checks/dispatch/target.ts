@@ -1,85 +1,196 @@
-import { stagedBroadEvidence } from "./staged-broad-evidence.js";
-import { physicalWorkspacePath } from "../project/workspace-comparison.js";
-import { resultForProgress } from "../results/progress-result.js";
-import { recordPerformance } from "../../performance/scan-performance.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
-import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckResult } from "../../findings/types.js";
-import type { CheckFixCandidate } from "../results/fix-candidate.js";
 import { checkLabel } from "../../catalog/check-label.js";
-import { displayResultForPolicy } from "../results/display-policy.js";
-import { sanitizeFixCandidates } from "../results/sanitize-fix-candidates.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import type { ScopeReason } from "../../catalog/scope-reason.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
+import type { CheckResult } from "../../findings/types.js";
+import { recordPerformance } from "../../performance/scan-performance.js";
 import type {
   CheckExecutionResult,
+  CheckObservationSet,
   CheckRunContext,
 } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import { observationCheckResult } from "../results/observation-result.js";
-import { sanitizeCheckResult } from "../results/sanitize-result.js";
-import { incompleteResult } from "../results/incomplete-result.js";
+import { managedCheckMetadata } from "../contract/metadata.js";
+import { physicalWorkspacePath } from "../project/workspace-comparison.js";
+import {
+  AnalyzerJobError,
+  analyzerDiagnostic,
+} from "../results/diagnostics.js";
+import { displayResultForPolicy } from "../results/display-policy.js";
+import type { CheckFixCandidate } from "../results/fix-candidate.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
 } from "../results/incomplete-error.js";
 import {
-  AnalyzerJobError,
-  analyzerDiagnostic,
-} from "../results/diagnostics.js";
-import { managedCheckMetadata } from "../contract/metadata.js";
-import { scopedContext, type DispatchContext } from "./context.js";
+  incompleteResult,
+  type IncompleteResultInput,
+} from "../results/incomplete-result.js";
+import { observationCheckResult } from "../results/observation-result.js";
+import { resultForProgress } from "../results/progress-result.js";
+import { sanitizeFixCandidates } from "../results/sanitize-fix-candidates.js";
+import { sanitizeCheckResult } from "../results/sanitize-result.js";
 import type { AdapterSnapshot } from "./adapter.js";
-import type { createDispatchObservationCollector } from "./cache.js";
+import { scopedContext, type DispatchContext } from "./context.js";
 import type { ScanEvent } from "./events.js";
+import { executionResult } from "./execution-result.js";
+import type { CollectObservations } from "./observation-collector.js";
+import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
-export function executionResult(
-  result: CheckResult,
-  policy: Readonly<ResolvedCheckPolicy> | null,
-  target?: CheckTarget,
-  policyForFile?: FilePolicyResolver,
-  fixCandidates?: readonly CheckFixCandidate[],
-): CheckExecutionResult {
-  return {
-    result: sanitizeCheckResult(result),
-    ...(target === undefined ? {} : { target }),
-    policy,
-    ...(policyForFile === undefined ? {} : { policyForFile }),
-    ...(fixCandidates === undefined ? {} : { fixCandidates }),
-  };
+/** One check of one target, with everything needed to run and report it. */
+export interface DispatchTargetJob {
+  readonly adapter: AdapterSnapshot;
+  readonly context: DispatchContext;
+  readonly target: CheckTarget;
+  readonly policy: Readonly<ResolvedCheckPolicy>;
+  readonly requiresBaseline: boolean;
+  readonly clock: () => number;
+  readonly emit: (event: ScanEvent) => void;
+  readonly collectObservations: CollectObservations;
+  readonly collectFixes: boolean;
 }
 
-export async function executeDispatchTarget(
-  adapter: AdapterSnapshot,
-  adapterContext: DispatchContext,
-  target: CheckTarget,
-  executionPolicy: Readonly<ResolvedCheckPolicy>,
-  requiresBaseline: boolean,
-  options: {
-    clock: () => number;
-    emit: (event: ScanEvent) => void;
-    collectObservations: ReturnType<typeof createDispatchObservationCollector>;
-    collectFixes: boolean;
-  },
-): Promise<CheckExecutionResult> {
-  const { clock, emit, collectObservations, collectFixes } = options;
-  const started = clock();
-  emit({
-    type: "check-running",
-    checkId: adapter.id,
-    target: target.id,
-    timestamp: started,
-  });
-  let result: CheckResult;
-  let runContext: CheckRunContext | undefined;
-  let observedScope:
-    import("../../catalog/scope-reason.js").ScopeReason | undefined;
-  const durationMs = (): number => Math.max(0, clock() - started);
-  const label = checkLabel(adapter.id);
-  const metadata = managedCheckMetadata(adapter.id);
-  const invalidResult = () =>
-    incompleteResult({
+/** The moving parts of one target run: when it began and what it reached. */
+class TargetExecution {
+  private readonly started: number;
+  private readonly label: string;
+  /** Unset until the job was admitted and its scoped context was built. */
+  private runContext: CheckRunContext | undefined;
+  private observedScope: ScopeReason | undefined;
+
+  constructor(private readonly job: DispatchTargetJob) {
+    this.started = job.clock();
+    this.label = checkLabel(job.adapter.id);
+  }
+
+  async run(): Promise<CheckExecutionResult> {
+    const { adapter, clock, context, emit, policy, target } = this.job;
+    emit({
+      type: "check-running",
       checkId: adapter.id,
       target: target.id,
-      durationMs: durationMs(),
+      timestamp: this.started,
+    });
+    const analyzed = await this.withBroadEvidence(await this.analyze());
+    const displayed = displayResultForPolicy(
+      analyzed,
+      policy,
+      context.policyForFile,
+    );
+    const { failure, fixCandidates } = await this.planFixes(displayed);
+    const result = failure ?? analyzed;
+    const displayResult =
+      (failure === undefined
+        ? displayed
+        : displayResultForPolicy(failure, policy, context.policyForFile)) ??
+      sanitizeCheckResult(result);
+    recordPerformance({
+      checkId: adapter.id,
+      kind: "elapsed",
+      durationMs: displayResult.durationMs,
+    });
+    emit({
+      type: "check-completed",
+      checkId: adapter.id,
+      target: target.id,
+      timestamp: clock(),
+      result: resultForProgress(displayResult),
+    });
+    return executionResult(result, policy, {
+      target,
+      policyForFile: context.policyForFile,
+      fixCandidates,
+    });
+  }
+
+  private durationMs(): number {
+    return Math.max(0, this.job.clock() - this.started);
+  }
+
+  private describeTarget(): string {
+    const { id } = this.job.target;
+    return id === "." ? "the repository root" : id;
+  }
+
+  private incomplete(
+    failure: Omit<IncompleteResultInput, "checkId" | "target" | "durationMs">,
+  ): CheckResult {
+    return incompleteResult({
+      checkId: this.job.adapter.id,
+      target: this.job.target.id,
+      durationMs: this.durationMs(),
+      ...failure,
+    });
+  }
+
+  private async analyze(): Promise<CheckResult> {
+    const { adapter, context, policy, target } = this.job;
+    try {
+      context.signal.throwIfAborted();
+      this.runContext = scopedContext(context, adapter.id, target, policy);
+      const returned = await this.runAdapter(this.runContext);
+      return returned === undefined
+        ? this.invalidResult()
+        : this.checkedResult(returned);
+    } catch (error) {
+      return this.failedResult(error);
+    }
+  }
+
+  /** The adapter's result, or undefined when its observations were invalid. */
+  private async runAdapter(
+    runContext: CheckRunContext,
+  ): Promise<CheckResult | undefined> {
+    const { adapter, collectObservations } = this.job;
+    switch (adapter.output) {
+      case "observations": {
+        const observations = await collectObservations(adapter, runContext);
+        this.observedScope = observations.scopeReason;
+        return this.attributeObservations(observations);
+      }
+      case "python":
+        return Reflect.apply(adapter.runPython, undefined, [runContext]);
+      case "legacy-check-result":
+        return Reflect.apply(adapter.runLegacy, undefined, [runContext]);
+    }
+  }
+
+  private async attributeObservations(
+    observations: CheckObservationSet,
+  ): Promise<CheckResult | undefined> {
+    const { adapter, context, policy, requiresBaseline, target } = this.job;
+    try {
+      return await observationCheckResult(
+        adapter.id,
+        observations,
+        { ...context, target, policy },
+        requiresBaseline,
+      );
+    } catch (error) {
+      if (
+        error instanceof CheckIncompleteError ||
+        error instanceof AnalyzerJobError
+      )
+        throw error;
+      return undefined;
+    }
+  }
+
+  private checkedResult(returned: CheckResult): CheckResult {
+    try {
+      return sanitizeCheckResult(returned, {
+        checkId: this.job.adapter.id,
+        target: this.job.target.id,
+        durationMs: this.durationMs(),
+      });
+    } catch {
+      return this.invalidResult();
+    }
+  }
+
+  private invalidResult(): CheckResult {
+    const { adapter } = this.job;
+    const metadata = managedCheckMetadata(adapter.id);
+    return this.incomplete({
       code: "ADAPTER_RESULT_INVALID",
       ...(metadata === undefined
         ? {}
@@ -90,175 +201,110 @@ export async function executeDispatchTarget(
               "invalid-response",
             ),
           }),
-      message: `${label} returned an invalid result for ${target.id === "." ? "the repository root" : target.id}.`,
+      message: `${this.label} returned an invalid result for ${this.describeTarget()}.`,
       remediation:
         "Run zedbee doctor and share this diagnostic with the Swarm maintainer if analysis stays incomplete.",
     });
-  try {
-    adapterContext.signal.throwIfAborted();
-    runContext = scopedContext(
-      adapterContext,
-      adapter.id,
-      target,
-      executionPolicy,
+  }
+
+  private failedResult(error: unknown): CheckResult {
+    if (error instanceof CheckIncompleteError)
+      return this.incomplete(incompleteErrorDetails(error));
+    return this.incomplete({
+      code: "ADAPTER_EXECUTION_FAILED",
+      ...(error instanceof AnalyzerJobError
+        ? { diagnostic: error.diagnostic }
+        : {}),
+      message: `${this.label} could not analyze ${this.describeTarget()}.`,
+      remediation:
+        "Check the analyzer installation and selected input, then retry.",
+    });
+  }
+
+  /** Explains which staged input made a comparison need an installation. */
+  private async withBroadEvidence(result: CheckResult): Promise<CheckResult> {
+    if (
+      result.error?.code !== "COMPARISON_INSTALLATION_UNAVAILABLE" ||
+      this.runContext === undefined ||
+      (this.observedScope !== undefined && this.observedScope !== "inputs")
+    )
+      return result;
+    const evidence = await stagedBroadEvidence(
+      this.runContext,
+      this.job.adapter.id,
     );
-    const attributionContext: CheckRunContext = {
-      ...adapterContext,
-      target,
-      policy: executionPolicy,
-    };
-    let adapterResult: CheckResult | undefined;
-    if (adapter.output === "observations") {
-      const observations = await collectObservations(adapter, runContext);
-      observedScope = observations.scopeReason;
-      try {
-        adapterResult = await observationCheckResult(
-          adapter.id,
-          observations,
-          attributionContext,
-          requiresBaseline,
-        );
-      } catch (error) {
-        if (
-          error instanceof CheckIncompleteError ||
-          error instanceof AnalyzerJobError
-        ) {
-          throw error;
-        }
-        adapterResult = undefined;
-      }
-    } else if (adapter.output === "python") {
-      adapterResult = await Reflect.apply(adapter.runPython, undefined, [
-        runContext,
-      ]);
-    } else {
-      adapterResult = await Reflect.apply(adapter.runLegacy, undefined, [
-        runContext,
-      ]);
-    }
-    if (adapterResult === undefined) {
-      result = invalidResult();
-    } else {
-      try {
-        result = sanitizeCheckResult(adapterResult, {
-          checkId: adapter.id,
-          target: target.id,
-          durationMs: durationMs(),
-        });
-      } catch {
-        result = invalidResult();
-      }
-    }
-  } catch (error) {
-    result =
-      error instanceof CheckIncompleteError
-        ? incompleteResult({
-            checkId: adapter.id,
-            target: target.id,
-            durationMs: durationMs(),
-            ...incompleteErrorDetails(error),
-          })
-        : incompleteResult({
-            checkId: adapter.id,
-            target: target.id,
-            durationMs: durationMs(),
-            code: "ADAPTER_EXECUTION_FAILED",
-            ...(error instanceof AnalyzerJobError
-              ? { diagnostic: error.diagnostic }
-              : {}),
-            message: `${label} could not analyze ${target.id === "." ? "the repository root" : target.id}.`,
-            remediation:
-              "Check the analyzer installation and selected input, then retry.",
-          });
+    return evidence === undefined
+      ? result
+      : { ...result, scopeReason: "inputs", coverageEvidence: evidence };
   }
-  if (
-    result.error?.code === "COMPARISON_INSTALLATION_UNAVAILABLE" &&
-    runContext !== undefined &&
-    (observedScope === undefined || observedScope === "inputs")
-  ) {
-    const evidence = await stagedBroadEvidence(runContext, adapter.id);
-    if (evidence !== undefined)
-      result = { ...result, scopeReason: "inputs", coverageEvidence: evidence };
-  }
-  const policyDisplayResult = displayResultForPolicy(
-    result,
-    executionPolicy,
-    adapterContext.policyForFile,
-  );
-  let displayResult = policyDisplayResult ?? sanitizeCheckResult(result);
-  let fixCandidates: readonly CheckFixCandidate[] | undefined;
-  if (
-    collectFixes &&
-    adapter.planFixes !== undefined &&
-    policyDisplayResult?.status === "completed" &&
-    policyDisplayResult.findings.length > 0 &&
-    runContext !== undefined
-  ) {
+
+  /** Plans fixes only for findings that policy lets the user see. */
+  private async planFixes(displayed: CheckResult | undefined): Promise<{
+    readonly failure?: CheckResult;
+    readonly fixCandidates?: readonly CheckFixCandidate[];
+  }> {
+    const { adapter, collectFixes } = this.job;
+    const { runContext } = this;
+    if (
+      !collectFixes ||
+      adapter.planFixes === undefined ||
+      displayed?.status !== "completed" ||
+      displayed.findings.length === 0 ||
+      runContext === undefined
+    )
+      return {};
     try {
-      fixCandidates = Object.freeze(
-        sanitizeFixCandidates(
-          await Reflect.apply(adapter.planFixes, undefined, [
-            runContext,
-            policyDisplayResult.findings,
-          ]),
-          {
-            checkId: adapter.id,
-            findingIds: policyDisplayResult.findings.map(
-              (finding) => finding.id,
-            ),
-          },
-        ).map((candidate) => {
-          if (target.kind !== "workspace") return candidate;
-          const file = physicalWorkspacePath(
-            runContext!.targetInspection,
-            candidate.file,
-          );
-          return file === candidate.file
-            ? candidate
-            : Object.freeze({ ...candidate, file });
-        }),
+      const candidates = sanitizeFixCandidates(
+        await Reflect.apply(adapter.planFixes, undefined, [
+          runContext,
+          displayed.findings,
+        ]),
+        {
+          checkId: adapter.id,
+          findingIds: displayed.findings.map((finding) => finding.id),
+        },
       );
+      return {
+        fixCandidates: Object.freeze(
+          candidates.map((candidate) =>
+            this.withPhysicalPath(candidate, runContext),
+          ),
+        ),
+      };
     } catch (error) {
-      result = incompleteResult({
-        checkId: adapter.id,
-        target: target.id,
-        durationMs: durationMs(),
-        code: "FIX_PROVIDER_FAILED",
-        ...(error instanceof AnalyzerJobError ||
-        error instanceof CheckIncompleteError
-          ? error.diagnostic === undefined
-            ? {}
-            : { diagnostic: error.diagnostic }
-          : {}),
-        message: `${label} could not prepare managed fixes.`,
-        remediation:
-          "Update Zedbee or inspect the managed rule compatibility before retrying.",
-      });
-      displayResult =
-        displayResultForPolicy(
-          result,
-          executionPolicy,
-          adapterContext.policyForFile,
-        ) ?? sanitizeCheckResult(result);
+      return { failure: this.fixFailure(error) };
     }
   }
-  recordPerformance({
-    checkId: adapter.id,
-    kind: "elapsed",
-    durationMs: displayResult.durationMs,
-  });
-  emit({
-    type: "check-completed",
-    checkId: adapter.id,
-    target: target.id,
-    timestamp: clock(),
-    result: resultForProgress(displayResult),
-  });
-  return executionResult(
-    result,
-    executionPolicy,
-    target,
-    adapterContext.policyForFile,
-    fixCandidates,
-  );
+
+  private withPhysicalPath(
+    candidate: CheckFixCandidate,
+    { targetInspection }: CheckRunContext,
+  ): CheckFixCandidate {
+    if (this.job.target.kind !== "workspace") return candidate;
+    const file = physicalWorkspacePath(targetInspection, candidate.file);
+    return file === candidate.file
+      ? candidate
+      : Object.freeze({ ...candidate, file });
+  }
+
+  private fixFailure(error: unknown): CheckResult {
+    const diagnostic =
+      error instanceof AnalyzerJobError || error instanceof CheckIncompleteError
+        ? error.diagnostic
+        : undefined;
+    return this.incomplete({
+      code: "FIX_PROVIDER_FAILED",
+      ...(diagnostic === undefined ? {} : { diagnostic }),
+      message: `${this.label} could not prepare managed fixes.`,
+      remediation:
+        "Update Zedbee or inspect the managed rule compatibility before retrying.",
+    });
+  }
+}
+
+/** Runs one check on one target. Failures become incomplete results. */
+export function executeDispatchTarget(
+  job: DispatchTargetJob,
+): Promise<CheckExecutionResult> {
+  return new TargetExecution(job).run();
 }

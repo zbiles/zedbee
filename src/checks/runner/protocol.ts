@@ -7,10 +7,8 @@ import {
 } from "../results/fix-candidate.js";
 import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
-import {
-  sanitizeEslintAnalysis,
-  sanitizeCheckResult,
-} from "../results/sanitize-result.js";
+import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";
+import { sanitizeCheckResult } from "../results/sanitize-result.js";
 import type { CheckId } from "../../configuration/schema.js";
 import type {
   CheckResult,
@@ -22,7 +20,10 @@ import { sanitizeDependencyInputManifest } from "../cache/dependency-inputs.js";
 import { managedCheckMetadata } from "../contract/metadata.js";
 import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
-import { sanitizeCheckTarget } from "../../catalog/check-target.js";
+import {
+  sameCheckTarget,
+  sanitizeCheckTarget,
+} from "../../catalog/check-target.js";
 import { sanitizeFixCandidates } from "../results/sanitize-fix-candidates.js";
 import {
   formattingSettingsSchema,
@@ -35,10 +36,12 @@ export interface WorkingSourceInput {
   readonly source: string;
   readonly settings: Readonly<FormattingSettings>;
 }
+
 /** Checks that load @typescript-eslint/parser inside an analyzer worker. */
 export const TYPESCRIPT_PARSER_CHECK_IDS: ReadonlySet<string> = checksWhere(
   ({ typescriptParser }) => typescriptParser,
 );
+
 export type AnalyzerRequest =
   | {
       readonly version: 1;
@@ -59,6 +62,7 @@ export type AnalyzerRequest =
       readonly operation: "format-working-source";
       readonly input: WorkingSourceInput;
     };
+
 export type AnalyzerResult<R extends AnalyzerRequest> =
   R["operation"] extends "format-working-source"
     ? string
@@ -67,6 +71,7 @@ export type AnalyzerResult<R extends AnalyzerRequest> =
       : R["operation"] extends "runLegacy"
         ? CheckResult
         : CheckObservationSet;
+
 export const FIX_CHECKS: ReadonlySet<CheckId> = new Set(FIXABLE_CHECK_IDS);
 
 export function validateAnalyzerRequest(request: AnalyzerRequest): void {
@@ -131,91 +136,111 @@ export function validateAnalyzerRequest(request: AnalyzerRequest): void {
   }
 }
 
+type ContextRequest = Extract<
+  AnalyzerRequest,
+  { operation: "collect" | "runLegacy" }
+>;
+
+function validateCheckResult(
+  request: ContextRequest,
+  value: unknown,
+): CheckResult {
+  const sanitized = sanitizeCheckResult(value as CheckResult);
+  if (sanitized.checkId !== request.checkId)
+    throw new TypeError("Invalid result check");
+  return sanitized;
+}
+
+/** Sanitizes each optional field that is present and leaves out the others. */
+function sanitizeOptionalFields(
+  input: CheckObservationSet,
+): Partial<CheckObservationSet> {
+  return {
+    ...(input.coverageEvidence === undefined
+      ? {}
+      : { coverageEvidence: sanitizeCoverageEvidence(input.coverageEvidence) }),
+    ...(input.comparisonContext === undefined
+      ? {}
+      : {
+          comparisonContext: sanitizeComparisonContext(input.comparisonContext),
+        }),
+    ...(input.eslintAnalysis === undefined
+      ? {}
+      : { eslintAnalysis: sanitizeEslintAnalysis(input.eslintAnalysis) }),
+    ...(input.diagnosticDetails === undefined
+      ? {}
+      : {
+          diagnosticDetails: sanitizeDiagnosticDetails(input.diagnosticDetails),
+        }),
+    ...(input.scopeReason === undefined
+      ? {}
+      : { scopeReason: sanitizeScopeReason(input.scopeReason) }),
+    ...(input.dependencyInputs === undefined
+      ? {}
+      : {
+          dependencyInputs: sanitizeDependencyInputManifest(
+            input.dependencyInputs,
+          ),
+        }),
+    ...(input.projectDelta === undefined
+      ? {}
+      : { projectDelta: input.projectDelta }),
+  };
+}
+
+function validateObservationSet(
+  request: ContextRequest,
+  value: unknown,
+): CheckObservationSet {
+  const input = value as CheckObservationSet;
+  if (
+    !input ||
+    input.checkId !== request.checkId ||
+    !Array.isArray(input.baselineObservations) ||
+    !Array.isArray(input.targetObservations) ||
+    (input.projectDelta !== undefined &&
+      typeof input.projectDelta !== "boolean")
+  )
+    throw new TypeError("Invalid observations");
+  const target = sanitizeCheckTarget(input.target);
+  if (!sameCheckTarget(target, request.context.target))
+    throw new TypeError("Invalid observation target");
+  const normalize = (observation: Observation) => {
+    const safe = normalizeObservation(observation);
+    if (safe.check !== request.checkId)
+      throw new TypeError("Invalid observation check");
+    return safe;
+  };
+  return {
+    ...sanitizeOptionalFields(input),
+    checkId: input.checkId,
+    target,
+    baselineObservations: input.baselineObservations.map(normalize),
+    targetObservations: input.targetObservations.map(normalize),
+  };
+}
+
+function validateResultValue(request: AnalyzerRequest, value: unknown) {
+  switch (request.operation) {
+    case "format-working-source":
+      if (typeof value !== "string")
+        throw new TypeError("Invalid formatted source");
+      return value;
+    case "planFixes":
+      return sanitizeFixCandidates(value as readonly CheckFixCandidate[], {
+        checkId: request.checkId,
+        findingIds: request.findings.map((finding) => finding.id),
+      });
+    case "runLegacy":
+      return validateCheckResult(request, value);
+    case "collect":
+      return validateObservationSet(request, value);
+  }
+}
+
 export function validateAnalyzerResult<R extends AnalyzerRequest>(
   request: R,
   value: unknown,
 ): AnalyzerResult<R> {
-  let result: unknown;
-  if (request.operation === "format-working-source") {
-    if (typeof value !== "string")
-      throw new TypeError("Invalid formatted source");
-    result = value;
-  } else if (request.operation === "planFixes") {
-    result = sanitizeFixCandidates(value as readonly CheckFixCandidate[], {
-      checkId: request.checkId,
-      findingIds: request.findings.map((finding) => finding.id),
-    });
-  } else if (request.operation === "runLegacy") {
-    const sanitized = sanitizeCheckResult(value as CheckResult);
-    if (sanitized.checkId !== request.checkId)
-      throw new TypeError("Invalid result check");
-    result = sanitized;
-  } else {
-    const input = value as CheckObservationSet;
-    if (
-      !input ||
-      input.checkId !== request.checkId ||
-      !Array.isArray(input.baselineObservations) ||
-      !Array.isArray(input.targetObservations) ||
-      (input.projectDelta !== undefined &&
-        typeof input.projectDelta !== "boolean")
-    )
-      throw new TypeError("Invalid observations");
-    const target = sanitizeCheckTarget(input.target);
-    const expected = request.context.target;
-    if (
-      target.id !== expected.id ||
-      target.kind !== expected.kind ||
-      target.relativeRoot !== expected.relativeRoot
-    )
-      throw new TypeError("Invalid observation target");
-    const normalize = (observation: Observation) => {
-      const safe = normalizeObservation(observation);
-      if (safe.check !== request.checkId)
-        throw new TypeError("Invalid observation check");
-      return safe;
-    };
-    result = {
-      ...(input.coverageEvidence === undefined
-        ? {}
-        : {
-            coverageEvidence: sanitizeCoverageEvidence(input.coverageEvidence),
-          }),
-      ...(input.comparisonContext === undefined
-        ? {}
-        : {
-            comparisonContext: sanitizeComparisonContext(
-              input.comparisonContext,
-            ),
-          }),
-      ...(input.eslintAnalysis === undefined
-        ? {}
-        : { eslintAnalysis: sanitizeEslintAnalysis(input.eslintAnalysis) }),
-      ...(input.diagnosticDetails === undefined
-        ? {}
-        : {
-            diagnosticDetails: sanitizeDiagnosticDetails(
-              input.diagnosticDetails,
-            ),
-          }),
-      ...(input.scopeReason === undefined
-        ? {}
-        : { scopeReason: sanitizeScopeReason(input.scopeReason) }),
-      checkId: input.checkId,
-      target,
-      baselineObservations: input.baselineObservations.map(normalize),
-      targetObservations: input.targetObservations.map(normalize),
-      ...(input.dependencyInputs === undefined
-        ? {}
-        : {
-            dependencyInputs: sanitizeDependencyInputManifest(
-              input.dependencyInputs,
-            ),
-          }),
-      ...(input.projectDelta === undefined
-        ? {}
-        : { projectDelta: input.projectDelta }),
-    };
-  }
-  return result as AnalyzerResult<R>;
+  return validateResultValue(request, value) as AnalyzerResult<R>;
 }
