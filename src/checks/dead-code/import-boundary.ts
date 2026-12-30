@@ -8,7 +8,7 @@ import { pinnedKnipModuleUrl } from "./managed-knip.js";
 import {
   sourceModuleSpecifiers,
   type CommentImports,
-} from "../typescript/aliases.js";
+} from "../typescript/module-specifiers.js";
 import { lstat } from "node:fs/promises";
 import { isBuiltin } from "node:module";
 import { isRecord } from "../../shared/is-record.js";

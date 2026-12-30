@@ -6,11 +6,11 @@ import {
 } from "../project/import-specifier.js";
 import { findWorkspace } from "../../project/workspaces.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
+import { normalizedAliasSpecifier } from "../typescript/aliases.js";
 import {
   prepareSnapshotAliases,
-  normalizedAliasSpecifier,
   type PreparedSnapshotAliases,
-} from "../typescript/aliases.js";
+} from "../typescript/prepare-aliases.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { projectInputsMayHaveChanged } from "../project/project-inputs.js";

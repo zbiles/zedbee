@@ -1,9 +1,7 @@
 import * as fsPromises from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
-import {
-  loadSnapshotProgramInput,
-  SnapshotConfigurationError,
-} from "../../../src/checks/typescript/config.js";
+import { loadSnapshotProgramInput } from "../../../src/checks/typescript/config.js";
+import { SnapshotConfigurationError } from "../../../src/checks/typescript/config-validation.js";
 import { compilerConfigurationPaths } from "../../../src/checks/typescript/configuration-paths.js";
 import { projectInputsMayHaveChanged } from "../../../src/checks/project/project-inputs.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";

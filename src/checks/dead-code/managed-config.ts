@@ -1,7 +1,7 @@
 import { packageExportTargets } from "../project/package-export-targets.js";
 import { entryOwner, resolveViteEntrypoints } from "./vite-entrypoints.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
-import { prepareSnapshotAliases } from "../typescript/aliases.js";
+import { prepareSnapshotAliases } from "../typescript/prepare-aliases.js";
 import {
   createKnipImportValidator,
   validateWorkspaceImports,

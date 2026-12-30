@@ -10,10 +10,8 @@ import {
   createSnapshotProgram,
   type CompilerProgramPurpose,
 } from "./compiler-host.js";
-import {
-  loadSnapshotProgramProjects,
-  SnapshotConfigurationError,
-} from "./config.js";
+import { loadSnapshotProgramProjects } from "./config.js";
+import { SnapshotConfigurationError } from "./config-validation.js";
 
 export interface SnapshotProjectSet {
   readonly canonicalRoot: string;
