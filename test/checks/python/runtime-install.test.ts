@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
 
 vi.mock("../../../src/checks/python/pins.json", () => ({
   default: {
@@ -26,12 +27,7 @@ import {
   installPythonRuntime,
 } from "../../../src/checks/python/installation.js";
 
-const roots: string[] = [];
-afterEach(async () => {
-  await Promise.all(
-    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
-});
+const roots = removedAfterEach();
 async function project() {
   const root = await mkdtemp(join(tmpdir(), "zedbee-runtime-"));
   roots.push(root);

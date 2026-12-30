@@ -27,6 +27,23 @@ import {
 
 const repositoryPackageRoot = fileURLToPath(new URL("../../", import.meta.url));
 
+/** A minimal plugin that prints every `.fixturetxt` file as `FIXTURE`. */
+export const FIXTURE_PLUGIN = `export const languages = [
+  { name: "Fixture", parsers: ["fixture"], extensions: [".fixturetxt"] },
+];
+export const parsers = {
+  fixture: {
+    parse: (text) => text,
+    astFormat: "fixture-ast",
+    locStart: () => 0,
+    locEnd: (node) => node.length,
+  },
+};
+export const printers = {
+  "fixture-ast": { print: () => "FIXTURE\\n" },
+};
+`;
+
 export interface ProjectPrettierFixture {
   readonly root: string;
   write(file: string, text: string): Promise<void>;

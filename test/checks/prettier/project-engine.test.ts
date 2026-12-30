@@ -9,26 +9,11 @@ import { requireProjectPrettierTrust } from "../../../src/checks/prettier/projec
 import { createProjectPrettierFixture } from "../../helpers/project-prettier.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { GitClient } from "../../../src/git/client.js";
+import { FIXTURE_PLUGIN } from "../../helpers/project-prettier.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../..", import.meta.url),
 );
-
-const FIXTURE_PLUGIN = `export const languages = [
-  { name: "Fixture", parsers: ["fixture"], extensions: [".fixturetxt"] },
-];
-export const parsers = {
-  fixture: {
-    parse: (text) => text,
-    astFormat: "fixture-ast",
-    locStart: () => 0,
-    locEnd: (node) => node.length,
-  },
-};
-export const printers = {
-  "fixture-ast": { print: () => "FIXTURE\\n" },
-};
-`;
 
 describe("project Prettier engine", () => {
   it("classifies supported and unsupported paths without source content", async () => {

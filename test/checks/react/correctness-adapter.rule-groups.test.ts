@@ -10,16 +10,12 @@ import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 
 async function groupedReactContext(): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", {
       name: "fixture",

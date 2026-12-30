@@ -8,7 +8,10 @@ import { DEPENDENCY_RULE_NAMES } from "../../../src/checks/dependency-architectu
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import * as readJson from "../../../src/project/read-json.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import {
+  createInspectionFixture,
+  createInspectionFixtures,
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import {
   target,
@@ -18,11 +21,7 @@ import {
 } from "./adapter-fixture.js";
 
 async function cycleContext(): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
     await fixture.writeJson("tsconfig.json", {
@@ -259,11 +258,7 @@ describe("dependencyArchitectureAdapter", () => {
   it.each(["deleted", "renamed"] as const)(
     "attributes a broken import when a source is %s",
     async (status) => {
-      const [baseline, staged, live] = await Promise.all([
-        createInspectionFixture(),
-        createInspectionFixture(),
-        createInspectionFixture(),
-      ]);
+      const { baseline, staged, live } = await createInspectionFixtures();
       for (const fixture of [baseline, staged, live]) {
         await fixture.writeJson("package.json", { name: "fixture" });
         await fixture.write(

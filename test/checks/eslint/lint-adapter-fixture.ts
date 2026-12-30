@@ -1,13 +1,14 @@
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import {
-  createInspectionFixture,
+  createInspectionFixtures,
   type InspectionFixture,
 } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 export const target: CheckTarget = {
   id: ".",
@@ -15,33 +16,14 @@ export const target: CheckTarget = {
   relativeRoot: ".",
 };
 
-export function changes(files: readonly ChangedFile[]): ChangeSet {
-  const map = new Map(files.map((file) => [file.path, file]));
-  return {
-    files: map,
-    isEmpty: map.size === 0,
-    containsAddedLine(file, line) {
-      return (
-        map
-          .get(file)
-          ?.addedRanges.some(
-            (range) => line >= range.start && line <= range.end,
-          ) ?? false
-      );
-    },
-  };
-}
+export const changes = changeSetOf;
 
 export async function pair(): Promise<{
   baseline: InspectionFixture;
   staged: InspectionFixture;
   live: InspectionFixture;
 }> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
   }

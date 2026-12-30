@@ -7,7 +7,10 @@ import { observationCheckResult } from "../../../src/checks/results/observation-
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import {
+  createInspectionFixture,
+  createInspectionFixtures,
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import {
   target,
@@ -18,11 +21,7 @@ import {
 
 describe("dependencyArchitectureAdapter", () => {
   it("attributes a graph regression caused only by a manifest change", async () => {
-    const [baseline, staged, live] = await Promise.all([
-      createInspectionFixture(),
-      createInspectionFixture(),
-      createInspectionFixture(),
-    ]);
+    const { baseline, staged, live } = await createInspectionFixtures();
     await baseline.writeJson("package.json", {
       dependencies: { "left-pad": "1.3.0" },
     });
@@ -270,11 +269,7 @@ describe("dependencyArchitectureAdapter", () => {
   );
 
   it("resolves declared workspace packages to their staged source entrypoints", async () => {
-    const [baseline, staged, live] = await Promise.all([
-      createInspectionFixture(),
-      createInspectionFixture(),
-      createInspectionFixture(),
-    ]);
+    const { baseline, staged, live } = await createInspectionFixtures();
     for (const fixture of [baseline, staged, live]) {
       await fixture.writeJson("package.json", {
         private: true,
@@ -362,11 +357,7 @@ describe("dependencyArchitectureAdapter", () => {
   });
 
   it("still requires resolved workspace imports to be declared", async () => {
-    const [baseline, staged, live] = await Promise.all([
-      createInspectionFixture(),
-      createInspectionFixture(),
-      createInspectionFixture(),
-    ]);
+    const { baseline, staged, live } = await createInspectionFixtures();
     for (const fixture of [baseline, staged, live]) {
       await fixture.writeJson("package.json", {
         private: true,

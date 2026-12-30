@@ -5,8 +5,12 @@ import { observationCheckResult } from "../../../src/checks/results/observation-
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import {
+  createInspectionFixture,
+  createInspectionFixtures,
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 export const target: CheckTarget = {
   id: ".",
@@ -15,23 +19,13 @@ export const target: CheckTarget = {
 };
 
 export function changes(...paths: string[]): ChangeSet {
-  const files = new Map(
-    paths.map((path) => [
+  return changeSetOf(
+    paths.map((path) => ({
       path,
-      {
-        path,
-        status: "modified" as const,
-        addedRanges: [{ start: 1, end: 3 }],
-      },
-    ]),
+      status: "modified",
+      addedRanges: [{ start: 1, end: 3 }],
+    })),
   );
-  return {
-    files,
-    isEmpty: false,
-    containsAddedLine(file, line) {
-      return files.has(file) && line >= 1 && line <= 3;
-    },
-  };
 }
 
 export async function edgeContext(
@@ -45,11 +39,7 @@ export async function edgeContext(
   } = { devDependencies: { vitest: "4.1.10" } },
   sourcePath = "src/changed.ts",
 ): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", {
       name: "fixture",

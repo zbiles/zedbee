@@ -13,7 +13,7 @@ import type {
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 function dependency(
@@ -63,11 +63,7 @@ async function context(
     onUnavailable?: "block" | "warn";
   } = {},
 ): Promise<CheckRunContext> {
-  const [baseline, target, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged: target, live } = await createInspectionFixtures();
   for (const fixture of [baseline, target, live]) {
     await fixture.writeJson("package.json", { name: "fixture" });
     await fixture.writeJson("package-lock.json", {

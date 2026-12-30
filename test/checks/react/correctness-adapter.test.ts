@@ -17,7 +17,7 @@ import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import type { RepositoryInspection } from "../../../src/project/types.js";
 import {
-  createInspectionFixture,
+  createInspectionFixtures,
   type InspectionFixture,
 } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
@@ -74,11 +74,7 @@ describe("reactCorrectnessAdapter", () => {
 
   it("parses each lockfile once per immutable snapshot across many workspaces", async () => {
     const workspaceCount = 8;
-    const [baseline, target, live] = await Promise.all([
-      createInspectionFixture(),
-      createInspectionFixture(),
-      createInspectionFixture(),
-    ]);
+    const { baseline, staged: target, live } = await createInspectionFixtures();
     const fixtures = [baseline, target, live] as const;
     for (const fixture of fixtures) {
       await fixture.writeJson("package.json", {

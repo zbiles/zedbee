@@ -10,7 +10,10 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { CheckId } from "../../../src/configuration/schema.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import {
+  createInspectionFixture,
+  createInspectionFixtures,
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { collectChangedEntities } from "../../../src/findings/attribution/entities.js";
 import { attributeMetricDelta } from "../../../src/findings/attribution/metrics.js";
@@ -173,11 +176,7 @@ describe("collectComplexityObservations", () => {
   it.each(complexityAdapters)(
     "$id stores file-scoped metric limits on both snapshot sides",
     async (adapter) => {
-      const [baseline, staged, live] = await Promise.all([
-        createInspectionFixture(),
-        createInspectionFixture(),
-        createInspectionFixture(),
-      ]);
+      const { baseline, staged, live } = await createInspectionFixtures();
       const changed = perFileLimitChanges();
       for (const fixture of [baseline, staged, live]) {
         await fixture.writeJson("package.json", {

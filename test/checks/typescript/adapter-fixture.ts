@@ -3,10 +3,11 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import {
-  createInspectionFixture,
+  createInspectionFixtures,
   type InspectionFixture,
 } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 export const target = {
   id: ".",
@@ -19,11 +20,7 @@ export async function fixtures(): Promise<{
   staged: InspectionFixture;
   live: InspectionFixture;
 }> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
   }
@@ -35,18 +32,9 @@ export function changes(
   start = 1,
   end = start,
 ): ChangeSet {
-  return {
-    files: new Map([
-      [
-        path,
-        { path, status: "modified" as const, addedRanges: [{ start, end }] },
-      ],
-    ]),
-    isEmpty: false,
-    containsAddedLine(file, line) {
-      return file === path && line >= start && line <= end;
-    },
-  };
+  return changeSetOf([
+    { path, status: "modified", addedRanges: [{ start, end }] },
+  ]);
 }
 
 export async function context(

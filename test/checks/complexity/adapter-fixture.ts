@@ -4,8 +4,9 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { CheckId } from "../../../src/configuration/schema.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 export const target: CheckTarget = {
   id: ".",
@@ -14,32 +15,19 @@ export const target: CheckTarget = {
 };
 
 function changes(): ChangeSet {
-  return {
-    files: new Map([
-      [
-        "src/changed.ts",
-        {
-          path: "src/changed.ts",
-          status: "modified",
-          addedRanges: [{ start: 2, end: 3 }],
-        },
-      ],
-    ]),
-    isEmpty: false,
-    containsAddedLine(file, line) {
-      return file === "src/changed.ts" && line >= 2 && line <= 3;
+  return changeSetOf([
+    {
+      path: "src/changed.ts",
+      status: "modified",
+      addedRanges: [{ start: 2, end: 3 }],
     },
-  };
+  ]);
 }
 
 export async function complexityContext(
   checkId: CheckId,
 ): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
     await fixture.write(

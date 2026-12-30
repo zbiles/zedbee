@@ -48,3 +48,17 @@ export async function createInspectionFixture(): Promise<InspectionFixture> {
     },
   };
 }
+
+/** The three trees a check run compares: HEAD, the index and the checkout. */
+export async function createInspectionFixtures(): Promise<{
+  baseline: InspectionFixture;
+  staged: InspectionFixture;
+  live: InspectionFixture;
+}> {
+  const [baseline, staged, live] = await Promise.all([
+    createInspectionFixture(),
+    createInspectionFixture(),
+    createInspectionFixture(),
+  ]);
+  return { baseline, staged, live };
+}
