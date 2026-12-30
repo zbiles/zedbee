@@ -4,7 +4,7 @@ import {
   type AnalyzerExecutor,
 } from "../../checks/runner/executor.js";
 import { acquireServiceExecutor } from "../../service/client.js";
-import { AnalysisSessionCleanupError } from "../../scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 
 /** Command-owned lazy connection: help/empty-index paths never start a service. */
 export function createCommandExecutor(service = true): AnalyzerExecutor {

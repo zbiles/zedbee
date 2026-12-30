@@ -1,21 +1,24 @@
-import { indexSourceIdentity } from "./source-mode.js";
-import { phaseFailure } from "./analysis-failure.js";
+import { MergeComparisonError } from "../git/comparison/merge.js";
+import {
+  SelectedIndexCleanupError,
+  type SelectedIndexComparison,
+} from "../git/comparison/selected.js";
 import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
 import type { SnapshotPair } from "../git/snapshot/pair.js";
-import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
-import {
-  type ScanReport,
-  PRECONFIGURATION_PRESENTATION_POLICY,
-} from "./report.js";
-import { MergeComparisonError } from "../git/comparison/merge.js";
+import { phaseFailure } from "./analysis-failure.js";
 import {
   createIncompleteReport,
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
 import {
-  SelectedIndexCleanupError,
-  type SelectedIndexComparison,
-} from "../git/comparison/selected.js";
+  PRECONFIGURATION_PRESENTATION_POLICY,
+  type ScanReport,
+} from "./report.js";
+import type {
+  RunScanDependencies,
+  RunScanOptions,
+} from "./run-scan-options.js";
+import { indexSourceIdentity } from "./source-mode.js";
 
 /** State of one merge scan: its inputs, their cleanup and its outcome. */
 export class MergeScanRun {

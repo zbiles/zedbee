@@ -6,7 +6,7 @@ import {
 } from "../../checks/python/adapters.js";
 import pythonPins from "../../checks/python/pins.json" with { type: "json" };
 import { metadataSizeFailure } from "../../project/metadata-limit.js";
-import { AnalysisSessionCleanupError } from "../../scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 import { cleanupFailureDetails } from "../../fixes/presentation.js";
 import {
   deliverDashboard,

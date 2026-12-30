@@ -10,7 +10,7 @@ import { join } from "node:path";
 import {
   retainCleanupFailure,
   AnalysisSessionCleanupError,
-} from "../../../src/scan/analysis-failure.js";
+} from "../../../src/scan/cleanup-failure.js";
 import * as commandExecutor from "../../../src/commands/shared/executor.js";
 import {
   executeFixCommand,

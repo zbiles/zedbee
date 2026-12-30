@@ -16,7 +16,7 @@ import {
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../src/scan/analysis-failure.js";
+} from "../../src/scan/cleanup-failure.js";
 import type { AnalyzerDiagnostic } from "../../src/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";

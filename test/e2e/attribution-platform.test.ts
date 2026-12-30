@@ -22,7 +22,8 @@ import {
 } from "../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
-import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import { type RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { collectMetricEntitySpans } from "../../src/findings/attribution/entities.js";
 

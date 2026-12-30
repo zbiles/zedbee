@@ -4,10 +4,8 @@ import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor
 import { executeScanCommand } from "../../../src/commands/scan/command.js";
 import { main } from "../../../src/cli.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
-import {
-  DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-  withAnalysisSession,
-} from "../../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../src/scan/session/dependencies.js";
+import { withAnalysisSession } from "../../../src/scan/analysis-session.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("../../../src/service/client.js", async (original) => ({

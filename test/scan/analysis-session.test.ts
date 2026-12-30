@@ -9,11 +9,11 @@ import {
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
 import { runScan } from "../../src/scan/run-scan.js";
+import { withAnalysisSession } from "../../src/scan/analysis-session.js";
 import {
-  withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults,
   type AnalysisSessionDependencies,
-} from "../../src/scan/analysis-session.js";
+} from "../../src/scan/session/dependencies.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   createLocalAnalyzerExecutor,

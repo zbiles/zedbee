@@ -1,0 +1,85 @@
+import type { CheckExecutionResult } from "../../checks/contract/adapter.js";
+import type { DispatchOptions } from "../../checks/dispatch/dispatcher.js";
+import type { ScanEvent } from "../../checks/dispatch/events.js";
+import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
+import type {
+  CheckId,
+  PathExclusion,
+  ResolvedConfig,
+} from "../../configuration/schema.js";
+import type { ChangeSet } from "../../git/change-set.js";
+import { GitClient } from "../../git/client.js";
+import type { SelectedIndexComparison } from "../../git/comparison/selected.js";
+import type { ValidatedSnapshotPath } from "../../git/snapshot/path.js";
+import type { RepositoryInspection } from "../../project/types.js";
+import type { ActiveScanPhase } from "../analysis-failure.js";
+import type { ChangeSummary } from "../change-summary.js";
+import type { ScanFailureInput } from "../incomplete-report.js";
+import type { ScanSourceIdentity } from "../source-mode.js";
+import type { AnalysisSessionDependencies } from "./dependencies.js";
+
+export interface AnalysisSessionState {
+  phase: ActiveScanPhase;
+  source: ScanSourceIdentity;
+  changedFileCount: number | null;
+  changeSummary?: ChangeSummary;
+  changedPaths?: readonly string[];
+  partlyStagedPaths?: readonly string[];
+  pythonCoverageNotice?: { readonly fileCount: number };
+  configuredPathExclusions: readonly PathExclusion[];
+  appliedPathExclusions: readonly PathExclusion[];
+}
+export interface PreparedSource {
+  readonly config: ResolvedConfig;
+  readonly git: GitClient;
+  readonly signal: AbortSignal;
+  readonly changeSet: ChangeSet;
+}
+export type AnalysisSession =
+  | (PreparedSource & { readonly kind: "empty" })
+  | (PreparedSource & {
+      readonly kind: "unsupported";
+      readonly failures: readonly ScanFailureInput[];
+    })
+  | (PreparedSource & {
+      readonly kind: "analyzed";
+      readonly executions: readonly CheckExecutionResult[];
+      readonly targetInspection: RepositoryInspection;
+    });
+
+export interface AnalysisSessionOptions {
+  mergeComparison?: boolean;
+  diagnosticMessages?: "contextual" | "source-free";
+  /** Internal transfer from merge preflight; this session owns its cleanup. */
+  selectedComparison?: SelectedIndexComparison;
+  executor?: AnalyzerExecutor;
+  repositoryRoot: string;
+  /** The captured index holds working-tree changes; affects labels only. */
+  workingTree?: boolean;
+  baseRef?: string;
+  configPath?: string;
+  timeout?: string;
+  noTimeout?: boolean;
+  signal?: AbortSignal;
+  onEvent?: (event: ScanEvent) => void;
+  onTimingScope?: (scope: string, maxAge: string) => Promise<void>;
+  showColdScanReference?: boolean;
+  onConfiguration?: (config: ResolvedConfig) => void;
+  /** Fix previews have no public baseline and preserve their empty-index fast path. */
+  resolveEmptyBaseline?: boolean;
+  preflightCheckIds?: readonly CheckId[];
+  /** Invocation-only consent for project Prettier; never tracked configuration. */
+  projectPrettierTrust?: boolean;
+  dependencies?: AnalysisSessionDependencies;
+  dispatchOptions?: () => DispatchOptions;
+}
+export interface AnalysisCleanupFailure {
+  readonly temporaryPath?: ValidatedSnapshotPath;
+}
+export type AnalysisSessionOutcome<T> = {
+  readonly state: AnalysisSessionState;
+  readonly cleanupFailure?: AnalysisCleanupFailure;
+} & (
+  | { readonly completed: true; readonly value: T }
+  | { readonly completed: false; readonly error: unknown }
+);

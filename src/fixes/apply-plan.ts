@@ -8,7 +8,7 @@ import { withAnalyzerExecutionSession } from "../checks/runner/session.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../scan/analysis-failure.js";
+} from "../scan/cleanup-failure.js";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
 import { GitClient } from "../git/client.js";

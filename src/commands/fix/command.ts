@@ -19,7 +19,7 @@ import {
 } from "../../fixes/apply-plan.js";
 import { createCommandExecutor } from "../shared/executor.js";
 import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
-import { AnalysisSessionCleanupError } from "../../scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 import {
   writeCommandDiagnostics,
   SNAPSHOT_CLEANUP_WARNING,

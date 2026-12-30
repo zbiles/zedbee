@@ -27,15 +27,13 @@ import type { RepositoryInspection } from "../project/types.js";
 import { evaluatePolicy, type PolicyDecision } from "../scan/policy.js";
 import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
+import { withAnalysisSession } from "../scan/analysis-session.js";
 import {
-  withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
   type AnalysisSessionDependencies,
-} from "../scan/analysis-session.js";
-import {
-  AnalysisSessionCleanupError,
-  phaseFailure,
-} from "../scan/analysis-failure.js";
+} from "../scan/session/dependencies.js";
+import { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
+import { phaseFailure } from "../scan/analysis-failure.js";
 import { type PreparedFixPlan } from "./types.js";
 import {
   FIXABLE_CHECK_IDS,

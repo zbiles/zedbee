@@ -1,5 +1,4 @@
 import type { BigIntStats } from "node:fs";
-import type { SnapshotRegistry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./types.js";
 
 export interface SnapshotIdentity {

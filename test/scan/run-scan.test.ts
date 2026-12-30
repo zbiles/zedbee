@@ -36,11 +36,9 @@ import { validateSnapshotPath } from "../../src/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import {
-  DEFAULT_CHECK_ADAPTERS,
-  runScan as runScanProduct,
-  type RunScanDependencies,
-} from "../../src/scan/run-scan.js";
+import { runScan as runScanProduct } from "../../src/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import { type RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 
 // These reporting/preparation fixtures inject synthetic snapshot paths. Their
@@ -1058,15 +1056,18 @@ describe("runScan", () => {
     ] as const;
 
     expect(
-      unsupportedEntryFailures(
-        [entries[0]],
+      unsupportedEntryFailures([entries[0]], {
         changedPaths,
         policyForFile,
-        "index",
-      ),
+        mode: "index",
+      }),
     ).toEqual([]);
     expect(
-      unsupportedEntryFailures(entries, changedPaths, policyForFile, "index"),
+      unsupportedEntryFailures(entries, {
+        changedPaths,
+        policyForFile,
+        mode: "index",
+      }),
     ).toMatchObject([
       { code: "UNSUPPORTED_BINARY_INPUT", path: "src/other.ts" },
     ]);
@@ -1081,14 +1082,20 @@ describe("runScan", () => {
     ] as const;
     const selected = new Set(changeSet.files.keys());
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "formatting",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["formatting"],
+      }),
     ).toMatchObject([{ path: "README.md" }]);
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "lint",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["lint"],
+      }),
     ).toMatchObject([{ path: "src/binary.mjs" }]);
   });
 
@@ -1098,18 +1105,16 @@ describe("runScan", () => {
     const policyForFile = createFilePolicyResolver(config, changeSet);
     const entries = [{ path: "src/binary.ts", kind: "binary" }] as const;
 
-    const [indexFailure] = unsupportedEntryFailures(
-      entries,
+    const [indexFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "index",
-    );
-    const [baseFailure] = unsupportedEntryFailures(
-      entries,
+      mode: "index",
+    });
+    const [baseFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "base",
-    );
+      mode: "base",
+    });
 
     expect(indexFailure).toMatchObject({
       message:

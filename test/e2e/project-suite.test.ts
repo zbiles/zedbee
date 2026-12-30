@@ -14,11 +14,9 @@ import {
 } from "../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
-import {
-  DEFAULT_CHECK_ADAPTERS,
-  runScan,
-  type RunScanDependencies,
-} from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import { type RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const PROJECT_CHECKS = new Set([

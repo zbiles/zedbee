@@ -10,8 +10,9 @@
 export { compareFindings, summarizeChecks } from "./findings/summarize.js";
 export { CHECK_IDS, PROFILE_IDS } from "./configuration/schema.js";
 export type { CheckId, ProfileId } from "./configuration/schema.js";
-export { DEFAULT_CHECK_ADAPTERS, runScan } from "./scan/run-scan.js";
-export type { RunScanOptions } from "./scan/run-scan.js";
+export { DEFAULT_CHECK_ADAPTERS } from "./checks/contract/descriptors.js";
+export { runScan } from "./scan/run-scan.js";
+export type { RunScanOptions } from "./scan/run-scan-options.js";
 export {
   createLocalAnalyzerExecutor,
   AnalyzerCapacityError,

@@ -38,11 +38,9 @@ import {
   settleSnapshotWork,
 } from "../../git/snapshot/work.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
-import {
-  AnalysisSessionCleanupError,
-  phaseFailure,
-} from "../../scan/analysis-failure.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../scan/run-scan.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
+import { phaseFailure } from "../../scan/analysis-failure.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../checks/contract/descriptors.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,

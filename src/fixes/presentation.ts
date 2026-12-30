@@ -1,7 +1,7 @@
 import { LIMITS } from "../settings/limits.js";
 import { fixesFor, projectPublicFixPlan } from "./public-plan.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
-import { AnalysisSessionCleanupError } from "../scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
 import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
 import { presentFixResult } from "./result-presentation.js";
 import {

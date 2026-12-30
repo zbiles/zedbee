@@ -6,7 +6,7 @@ import {
   openInkSession,
 } from "../../../src/commands/scan/render-ink.js";
 import { executeScanCommand } from "../../../src/commands/scan/command.js";
-import type { RunScanOptions } from "../../../src/scan/run-scan.js";
+import type { RunScanOptions } from "../../../src/scan/run-scan-options.js";
 import type { ScanReport } from "../../../src/scan/report.js";
 import type { prepareTerminalPresentation } from "../../../src/reports/presentation.js";
 import type { TemporaryReportStore } from "../../../src/reports/temporary/store.js";

@@ -30,16 +30,16 @@ import {
 } from "../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
+import { runScan } from "../../src/scan/run-scan.js";
 import {
-  runScan,
   type RunScanDependencies,
   type RunScanOptions,
-} from "../../src/scan/run-scan.js";
+} from "../../src/scan/run-scan-options.js";
 import {
   copyGitRepository,
   createGitRepository,
 } from "../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
 
 function stableReport(report: Awaited<ReturnType<typeof runScan>>) {
