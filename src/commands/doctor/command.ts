@@ -1,3 +1,7 @@
+import type {
+  Diagnostic,
+  DiagnosticContext,
+} from "../../doctor/diagnostic-types.js";
 import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
@@ -8,8 +12,6 @@ import {
 import {
   defaultDiagnosticProbe,
   runDiagnostics,
-  type Diagnostic,
-  type DiagnosticContext,
 } from "../../doctor/diagnostics.js";
 import {
   terminalColorEnabled,
