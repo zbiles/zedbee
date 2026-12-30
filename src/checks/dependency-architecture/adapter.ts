@@ -4,7 +4,7 @@ import {
   WINDOWS_PATH,
   URL_SCHEME,
 } from "../project/import-specifier.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
 import {
   prepareSnapshotAliases,
@@ -18,14 +18,10 @@ import { join, posix, relative, resolve, sep } from "node:path";
 import { cruise, type ICruiseResult } from "dependency-cruiser";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readJsonData,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readJsonData } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

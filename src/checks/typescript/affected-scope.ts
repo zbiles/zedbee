@@ -1,6 +1,6 @@
 import { relative, sep } from "node:path";
 import * as ts from "typescript";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { hasTypeScriptInputs } from "../compiler/inputs.js";

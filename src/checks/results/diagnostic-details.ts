@@ -9,9 +9,9 @@ import type {
 import type { Observation, Finding } from "../../findings/types.js";
 import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
 export type { DiagnosticRedactionReason } from "../../findings/diagnostic-redaction.js";
 import {

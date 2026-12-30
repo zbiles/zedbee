@@ -13,7 +13,8 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, relative } from "node:path";
-import { isContainedPath, readBoundedBytes } from "../../project/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
+import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 
 const MANAGED_CONFIG_PREFIX = "zedbee-managed-config-";
 const MANAGED_OUTPUT_PREFIX = "zedbee-managed-output-";

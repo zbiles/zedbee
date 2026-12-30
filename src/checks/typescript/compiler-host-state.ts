@@ -1,8 +1,6 @@
 import { dirname, relative, resolve, sep } from "node:path";
-import {
-  isContainedPath,
-  normalizeRepositoryPath,
-} from "../../project/read-json.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { isContainedPath } from "../../shared/repository-path.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { WorkspaceDirectoryAlias } from "./dependency-resolution-path.js";
 

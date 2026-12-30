@@ -39,15 +39,11 @@ import type {
   Finding,
   Observation,
 } from "../../findings/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  IGNORED_DIRECTORY_NAMES,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type {
   CheckObservationSet,

@@ -5,7 +5,7 @@ import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
 } from "../cache/dependency-inputs.js";
-import type { AnalysisSourceCaptureTransport } from "../../project/source-capture.js";
+import type { AnalysisSourceCaptureTransport } from "../../project/source-transport-validation.js";
 import type { ManagedKnipConfig } from "./managed-config.js";
 
 export interface KnipJob {

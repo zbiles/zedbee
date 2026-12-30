@@ -3,11 +3,9 @@ import { configCandidates } from "./config-candidates.js";
 import type * as ts from "typescript";
 import { posix, resolve, relative, sep } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import {
-  readContainedFile,
-  ContainedFileSizeError,
-} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

@@ -8,7 +8,7 @@ import {
   type DependencyCaptureContext,
 } from "../cache/captured-dependencies.js";
 import {} from "../cache/dependency-inputs.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 
 export const VIRTUAL_ROOT = "/snapshot";
 export const MANAGED_CONFIG = "/managed/knip.json";

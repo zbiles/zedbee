@@ -6,12 +6,10 @@ import type {
   Finding,
   Observation,
 } from "../../findings/types.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import {
-  canonicalizeSnapshotRoot,
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import {
   formattingTransformationRanges,

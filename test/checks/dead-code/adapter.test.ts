@@ -12,7 +12,7 @@ import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import * as sourceReads from "../../../src/project/read-json.js";
+import * as sourceReads from "../../../src/project/read-contained-file.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";

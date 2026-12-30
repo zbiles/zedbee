@@ -6,10 +6,8 @@ import { createRequire, registerHooks } from "node:module";
 import { dirname, posix } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
-import {
-  importAnalysisSourceCapture,
-  withAnalysisSourceCapture,
-} from "../../project/source-capture.js";
+import { importAnalysisSourceCapture } from "../../project/source-transport.js";
+import { withAnalysisSourceCapture } from "../../project/source-capture.js";
 import {
   createKnipFilesystem,
   INERT_TSCONFIG,

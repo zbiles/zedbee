@@ -3,10 +3,8 @@ import { createHash, randomUUID } from "node:crypto";
 import { constants, type BigIntStats } from "node:fs";
 import { lstat, open, rename, unlink, type FileHandle } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import {
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../project/read-json.js";
+import { openWithoutFollowing } from "../project/open-contained-file.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
 import {
   isContainedPath,
   normalizeRepositoryRelativePath,

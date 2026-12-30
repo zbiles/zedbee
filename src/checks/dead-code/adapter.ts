@@ -1,4 +1,4 @@
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { snapshotEntryPoints } from "./entry-configuration.js";
 import { join } from "node:path";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
@@ -7,11 +7,9 @@ import { inspectManagedCheck } from "../contract/applicability.js";
 import { projectInputsMayHaveChanged } from "../project/project-inputs.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -30,7 +28,7 @@ import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
 } from "../cache/dependency-inputs.js";
-import { exportCurrentAnalysisSourceCapture } from "../../project/source-capture.js";
+import { exportCurrentAnalysisSourceCapture } from "../../project/source-transport.js";
 import { runCapturedKnip } from "./executor.js";
 import { createManagedKnipConfig } from "./managed-config.js";
 import { parseKnipReport } from "./parse-report.js";

@@ -10,15 +10,11 @@ import { posix, relative, resolve, sep } from "node:path";
 import { lstat } from "node:fs/promises";
 import * as ts from "typescript";
 import { parse, type ParseError } from "jsonc-parser";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  IGNORED_DIRECTORY_NAMES,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourcePaths,

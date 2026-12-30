@@ -15,11 +15,9 @@ import type {
   ImportedFormattingOverride,
 } from "../../checks/prettier/project-types.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-  readJsonData,
-} from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { readJsonData } from "../../project/read-json.js";
 import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
 import {
   discoverProjectPrettier,

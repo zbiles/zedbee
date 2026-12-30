@@ -34,12 +34,10 @@ import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
 import { coverageEvidence } from "../../../findings/coverage-evidence.js";
 import { selectedChangedPaths } from "../../project/changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
-import {
-  canonicalizeSnapshotRoot,
-  isContainedPath,
-  readContainedFile,
-} from "../../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../project/snapshot-root.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
+import { readContainedFile } from "../../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
 
 async function readSources(
   root: string,

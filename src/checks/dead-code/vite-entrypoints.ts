@@ -2,14 +2,10 @@ import { LIMITS } from "../../settings/limits.js";
 import { posix, relative, sep } from "node:path";
 import type * as Typescript from "typescript";
 import { compareCodeUnits } from "../../shared/compare.js";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

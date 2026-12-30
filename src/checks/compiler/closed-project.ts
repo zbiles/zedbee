@@ -2,8 +2,8 @@ import { LIMITS } from "../../settings/limits.js";
 import type * as Typescript from "typescript";
 import pLimit from "p-limit";
 import { parse, type ParseError } from "jsonc-parser";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

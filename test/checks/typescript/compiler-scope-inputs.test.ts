@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { loadCompilerScopeInputs } from "../../../src/checks/typescript/compiler-scope-inputs.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
-import * as contained from "../../../src/project/read-json.js";
+import * as contained from "../../../src/project/read-contained-file.js";
 
 async function fixture() {
   const f = await createInspectionFixture();

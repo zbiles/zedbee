@@ -11,10 +11,8 @@ import { posix } from "node:path";
 import { ISSUE_TYPES } from "./parse-report.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { readJsonData } from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

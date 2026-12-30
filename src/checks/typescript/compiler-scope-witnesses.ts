@@ -8,11 +8,9 @@ import {
   type DependencyCaptureContext,
 } from "../cache/captured-dependencies.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export interface Witness {

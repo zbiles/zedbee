@@ -1,6 +1,6 @@
 import { lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { isContainedPath } from "../../../project/read-json.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
 
 import {
   ESLINT_CONFIG_FILE_NAMES,

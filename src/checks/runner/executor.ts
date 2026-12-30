@@ -27,11 +27,11 @@ export type { AnalyzerTreeWitness } from "./worker-slot.js";
 import type { AnalyzerJobOptions } from "./run-job.js";
 import {
   captureAnalysisSources,
-  exportAnalysisSourceCapture,
-  type AnalysisSourceCapture,
-  type AnalysisSourceCaptureTransport,
   type AnalysisSourceSelection,
-} from "../../project/source-capture.js";
+} from "../../project/capture-sources.js";
+import { exportAnalysisSourceCapture } from "../../project/source-transport.js";
+import { type AnalysisSourceCapture } from "../../project/source-capture.js";
+import { type AnalysisSourceCaptureTransport } from "../../project/source-transport-validation.js";
 
 export interface AnalyzerExecutionSession {
   readonly executionMode?: "local" | "service";

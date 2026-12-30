@@ -1,7 +1,7 @@
 import { LIMITS } from "../../settings/limits.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
@@ -10,11 +10,9 @@ import type {
   Observation,
   StructuralParseFailure,
 } from "../../findings/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,

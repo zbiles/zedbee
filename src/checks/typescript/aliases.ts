@@ -2,12 +2,10 @@ import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import ts from "typescript";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
-import { readContainedFile } from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../project/ignored-directories.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

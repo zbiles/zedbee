@@ -3,7 +3,7 @@ import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
 } from "../../project/source-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { verifyComparisonInputs } from "../project/comparison-context.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
@@ -25,11 +25,9 @@ import type { CheckTarget } from "../../catalog/check-target.js";
 import type { Observation } from "../../findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { RepositoryInspection } from "../../project/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import {
   pairLocationObservations,
   type SnapshotLocationObservations,

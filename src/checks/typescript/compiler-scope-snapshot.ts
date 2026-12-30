@@ -4,8 +4,8 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../project/types.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { isContainedPath as within } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { isContainedPath as within } from "../../shared/repository-path.js";
 import { ProofLimit, type ProofSession } from "./compiler-scope-session.js";
 import { proofDigest, readProofInput } from "./compiler-scope-witnesses.js";
 

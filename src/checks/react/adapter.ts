@@ -1,6 +1,6 @@
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { changedFilePaths } from "../project/changed-file-paths.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { sourceMoves, workspaceOwns } from "../results/source-moves.js";
@@ -10,7 +10,7 @@ import { validatedBatchResults } from "../eslint/batch-results.js";
 import type { ESLint } from "eslint";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

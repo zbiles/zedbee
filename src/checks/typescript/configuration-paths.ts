@@ -2,15 +2,11 @@ import { LIMITS } from "../../settings/limits.js";
 import { configCandidates } from "./config-candidates.js";
 import { posix, relative, sep } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
-import {
-  readContainedFile,
-  ContainedFileSizeError,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  IGNORED_DIRECTORY_NAMES,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

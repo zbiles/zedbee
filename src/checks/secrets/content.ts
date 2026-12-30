@@ -6,15 +6,11 @@ import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { UnsupportedIndexEntry } from "../../git/snapshot/pair.js";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../project/ignored-directories.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
 import type { ChangedFile } from "../../git/change-set.js";
 

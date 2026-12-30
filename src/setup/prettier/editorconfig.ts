@@ -5,7 +5,7 @@ import {
   type FormattingSettings,
   DEFAULT_FORMATTING_SETTINGS,
 } from "../../configuration/checks/formatting.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 
 import {

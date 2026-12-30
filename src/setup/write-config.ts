@@ -35,10 +35,8 @@ import {
   revokeProjectPrettierTrust,
 } from "../checks/prettier/project-trust.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
-import {
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../project/read-json.js";
+import { openWithoutFollowing } from "../project/open-contained-file.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
 import { verifyExecutableImportProvenance } from "./prettier/import-provenance.js";
 import { initContentHash, type InitFileChange } from "../shared/file-change.js";
 import type {

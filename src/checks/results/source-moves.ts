@@ -13,15 +13,11 @@ import { createFilePolicyResolver } from "../../configuration/file-policy.js";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { CheckId } from "../../configuration/schema.js";
-import {
-  captureSnapshotRegistry,
-  IGNORED_DIRECTORY_NAMES,
-} from "../../project/snapshot-registry.js";
-import {
-  ContainedFileSizeError,
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 
 const syntaxMoves = Symbol("selected source syntax moves v1");
 const matchedMoves = Symbol("policy-equivalent captured source moves v1");

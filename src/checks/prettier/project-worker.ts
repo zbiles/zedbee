@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isContainedPath } from "../../project/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
 import type {
   ImportableNativeConfig,
   ProjectFormatSupport,

@@ -2,11 +2,9 @@ import { symlink, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { captureSnapshotRegistry } from "../../src/project/snapshot-registry.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../src/project/read-json.js";
+import { captureSnapshotRegistry } from "../../src/project/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../src/project/snapshot-root.js";
+import { readContainedFile } from "../../src/project/read-contained-file.js";
 import { phaseFailure } from "../../src/scan/analysis-failure.js";
 import { RepositoryInspectionError } from "../../src/project/types.js";
 import { createInspectionFixture } from "./fixture.js";

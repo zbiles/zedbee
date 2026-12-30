@@ -9,7 +9,7 @@ import type {
   Severity,
   SourceLocation,
 } from "../../findings/types.js";
-import { normalizeRepositoryPath } from "../../project/read-json.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 
 function repositoryPath(
   snapshotRoot: string,

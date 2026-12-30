@@ -1,5 +1,5 @@
 import { LIMITS } from "../../settings/limits.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -14,14 +14,10 @@ import type { NormalizedDuplicationReport } from "./types.js";
 import { loadDuplicationSources } from "./source-tokens.js";
 import { forEachConcurrently } from "./concurrency.js";
 import { compareCloneOccurrences } from "./clone-comparison.js";
-import {
-  canonicalizeSnapshotRoot,
-  digestContainedLineRange,
-} from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { digestContainedLineRange } from "../../project/contained-lines.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type {
   CheckObservationSet,

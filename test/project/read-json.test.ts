@@ -1,16 +1,17 @@
-import { LIMITS } from "../../src/settings/limits.js";
-import { describe, expect, it } from "vitest";
-import { phaseFailure } from "../../src/scan/analysis-failure.js";
-import * as readJson from "../../src/project/read-json.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-  readContainedLines,
-  readContainedBytes,
-} from "../../src/project/read-json.js";
-import { captureSnapshotRegistry } from "../../src/project/snapshot-registry.js";
-import { createInspectionFixture } from "./fixture.js";
 import { rename } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { captureSnapshotRegistry } from "../../src/project/capture-snapshot-registry.js";
+import {
+  digestContainedLineRange,
+  readContainedLines,
+} from "../../src/project/contained-lines.js";
+import { readContainedBytes } from "../../src/project/read-contained-bytes.js";
+import { readContainedFile } from "../../src/project/read-contained-file.js";
+import * as readJson from "../../src/project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../src/project/snapshot-root.js";
+import { phaseFailure } from "../../src/scan/analysis-failure.js";
+import { LIMITS } from "../../src/settings/limits.js";
+import { createInspectionFixture } from "./fixture.js";
 
 describe("readContainedFile", () => {
   it("applies descriptor identity validation to bounded raw source acquisitions", async () => {
@@ -133,19 +134,6 @@ describe("readContainedFile", () => {
     const registry = await captureSnapshotRegistry(
       await canonicalizeSnapshotRoot(fixture.root),
     );
-    const digestContainedLineRange = (
-      readJson as unknown as {
-        digestContainedLineRange?: (
-          registry: Awaited<ReturnType<typeof captureSnapshotRegistry>>,
-          path: string,
-          startLine: number,
-          endLine: number,
-        ) => Promise<string>;
-      }
-    ).digestContainedLineRange;
-
-    expect(digestContainedLineRange).toBeTypeOf("function");
-    if (digestContainedLineRange === undefined) return;
     await expect(
       digestContainedLineRange(registry, "value.txt", 2, 3),
     ).resolves.toBe(

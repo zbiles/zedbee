@@ -31,7 +31,7 @@ import { compareCodeUnits } from "../../shared/compare.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import { isGitObjectId } from "../../git/comparison/base-ref.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type { ScanMode } from "../../catalog/scan-mode.js";
 export { observationCacheEngineIdentity } from "../contract/engine-identity.js";
 export {

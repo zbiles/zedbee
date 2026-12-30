@@ -13,10 +13,8 @@ import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
 } from "../../../src/findings/analysis-reuse.js";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../../src/project/source-capture.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 import {

@@ -4,11 +4,9 @@ import { lstat } from "node:fs/promises";
 import { compareCodeUnits } from "../shared/compare.js";
 import { readonlyMap } from "../shared/immutable-map.js";
 import type { GitClient } from "../git/client.js";
-import { captureSnapshotRegistry } from "../project/snapshot-registry.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedBytes,
-} from "../project/read-json.js";
+import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../project/snapshot-root.js";
+import { readContainedBytes } from "../project/read-contained-bytes.js";
 import { workingFileDigest } from "./write-working-file.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import type { WorkingFilePreview } from "./types.js";

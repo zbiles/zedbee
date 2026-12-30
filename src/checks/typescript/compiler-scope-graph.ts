@@ -18,8 +18,8 @@ import type {
   WorkspaceInspection,
 } from "../../project/types.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { isContainedPath as within } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { isContainedPath as within } from "../../shared/repository-path.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { loadCompilerScopeInputs } from "./compiler-scope-inputs.js";
 import { proveProjectGraph } from "./compiler-scope-project.js";

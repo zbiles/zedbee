@@ -8,7 +8,7 @@ import {
   createProjectWorkspace,
   type ProjectWorkspace,
 } from "../../prettier/project-workspace.js";
-import { isContainedPath } from "../../../project/read-json.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
 import { ProjectEslintFailureError, type ProjectEslintInput } from "./types.js";
 
 interface PendingDigest {

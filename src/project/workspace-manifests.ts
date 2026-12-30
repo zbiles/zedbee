@@ -1,0 +1,66 @@
+import { posix } from "node:path";
+import { compareCodeUnits } from "../shared/compare.js";
+import { normalizeRepositoryPath } from "../shared/repository-path.js";
+import { type SnapshotRegistry, pathExists } from "./snapshot-registry.js";
+import { compileWorkspacePatterns } from "./workspace-patterns.js";
+
+export function discoverSelectedWorkspaceManifests(
+  registry: SnapshotRegistry,
+  patterns: ReturnType<typeof compileWorkspacePatterns>,
+): readonly string[] {
+  if (patterns.length === 0) {
+    return [];
+  }
+  const manifests = new Set<string>();
+  for (const entry of registry.entries()) {
+    if (
+      entry.targetKind === "file" &&
+      posix.basename(entry.repositoryPath) === "package.json"
+    ) {
+      const workspaceRoot = posix.dirname(entry.repositoryPath);
+      if (workspaceRoot !== "." && patterns.matches(workspaceRoot)) {
+        manifests.add(entry.repositoryPath);
+      }
+    }
+
+    if (
+      entry.kind === "symlink" &&
+      entry.targetKind === "directory" &&
+      patterns.matches(entry.repositoryPath)
+    ) {
+      const manifestPath = posix.join(entry.repositoryPath, "package.json");
+      if (pathExists(registry, manifestPath)) {
+        manifests.add(manifestPath);
+      }
+    }
+  }
+  return [...manifests];
+}
+
+export const ROOT_MANIFEST_PATH = "package.json";
+
+export function allPackageManifests(
+  registry: SnapshotRegistry,
+): readonly string[] {
+  return registry
+    .entries()
+    .filter(
+      (entry) =>
+        entry.targetKind === "file" &&
+        posix.basename(entry.repositoryPath) === "package.json",
+    )
+    .map((entry) => entry.repositoryPath);
+}
+
+/** Unique non-root manifests, shallowest first, then by code unit. */
+export function nestedManifestOrder(
+  paths: readonly string[],
+): readonly string[] {
+  return [...new Set(paths.map(normalizeRepositoryPath))]
+    .filter((path) => path !== ROOT_MANIFEST_PATH)
+    .sort(
+      (left, right) =>
+        left.split("/").length - right.split("/").length ||
+        compareCodeUnits(left, right),
+    );
+}

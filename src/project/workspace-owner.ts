@@ -1,4 +1,5 @@
 import { compareCodeUnits } from "../shared/compare.js";
+import type { WorkspaceInspection } from "./types.js";
 
 /** A repository root owns unmatched members. Nested workspaces take precedence. */
 export function workspaceContainsFile(root: string, path: string): boolean {
@@ -44,4 +45,13 @@ export function physicalWorkspaceOrder<T extends PhysicalWorkspace>(
       compareCodeUnits(a.relativeRoot, b.relativeRoot)
     );
   });
+}
+
+export function findWorkspace(
+  inspection: import("./types.js").RepositoryInspection,
+  relativeRoot: string,
+): WorkspaceInspection | undefined {
+  return inspection.workspaces.find(
+    (workspace) => workspace.relativeRoot === relativeRoot,
+  );
 }

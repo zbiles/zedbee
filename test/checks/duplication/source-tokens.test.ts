@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../../src/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../src/project/capture-snapshot-registry.js";
 import { loadDuplicationSources } from "../../../src/checks/duplication/source-tokens.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 

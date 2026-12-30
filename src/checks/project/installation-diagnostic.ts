@@ -44,8 +44,9 @@ export async function reviewedInstallationLabels(
     const { capturedSourceRegistry } =
       await import("../../project/source-capture.js");
     const { captureSnapshotRegistry } =
-      await import("../../project/snapshot-registry.js");
-    const { readContainedFile } = await import("../../project/read-json.js");
+      await import("../../project/capture-snapshot-registry.js");
+    const { readContainedFile } =
+      await import("../../project/read-contained-file.js");
     const paths = owners.map((w) => w.manifestPath);
     const registry =
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??
@@ -95,10 +96,13 @@ async function reviewedNpmInstallRoot(
   const { capturedSourceRegistry } =
     await import("../../project/source-capture.js");
   const { captureSnapshotRegistry } =
-    await import("../../project/snapshot-registry.js");
-  const { readContainedFile } = await import("../../project/read-json.js");
-  const { parsePackageManifest, matchesWorkspacePattern } =
-    await import("../../project/workspaces.js");
+    await import("../../project/capture-snapshot-registry.js");
+  const { readContainedFile } =
+    await import("../../project/read-contained-file.js");
+  const { parsePackageManifest } =
+    await import("../../project/package-manifest.js");
+  const { matchesWorkspacePattern } =
+    await import("../../project/workspace-patterns.js");
   const pnpmControls = related.map(({ relativeRoot }) =>
     posix.join(relativeRoot, "pnpm-workspace.yaml"),
   );
@@ -187,11 +191,13 @@ async function liveInstallMetadataMatches(
   selectedLock: string,
 ): Promise<boolean> {
   const { LOCKFILE_MANAGERS } =
-    await import("../../project/inspect-repository.js");
+    await import("../../project/package-manager.js");
   const { captureSnapshotRegistry } =
-    await import("../../project/snapshot-registry.js");
-  const { canonicalizeSnapshotRoot, readContainedFile } =
-    await import("../../project/read-json.js");
+    await import("../../project/capture-snapshot-registry.js");
+  const { canonicalizeSnapshotRoot } =
+    await import("../../project/snapshot-root.js");
+  const { readContainedFile } =
+    await import("../../project/read-contained-file.js");
   const controls = new Map<string, number>();
   for (let root = target; ; root = posix.dirname(root)) {
     for (const name of ["package.json", ".npmrc", "pnpm-workspace.yaml"])

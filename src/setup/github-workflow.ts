@@ -4,13 +4,11 @@ import { stringify } from "yaml";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
-import {
-  parsePackageManifest,
-  matchesWorkspacePattern,
-  readPnpmWorkspacePatterns,
-} from "../project/workspaces.js";
-import { readContainedFile } from "../project/read-json.js";
-import { LOCKFILE_MANAGERS } from "../project/inspect-repository.js";
+import { parsePackageManifest } from "../project/package-manifest.js";
+import { matchesWorkspacePattern } from "../project/workspace-patterns.js";
+import { readPnpmWorkspacePatterns } from "../project/pnpm-workspace.js";
+import { readContainedFile } from "../project/read-contained-file.js";
+import { LOCKFILE_MANAGERS } from "../project/package-manager.js";
 import type { RepositoryInspection, PackageManager } from "../project/types.js";
 import { initFileChange, type InitFileChange } from "../shared/file-change.js";
 

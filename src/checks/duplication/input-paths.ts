@@ -1,5 +1,5 @@
 import { compareCodeUnits } from "../../shared/compare.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

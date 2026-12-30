@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import * as sources from "../../src/project/source-capture.js";
+import * as sources from "../../src/project/capture-sources.js";
 import { connect, createServer, type Socket } from "node:net";
 import { startServiceServer, IdleLifetime } from "../../src/service/server.js";
 import { ServiceState } from "../../src/service/state.js";

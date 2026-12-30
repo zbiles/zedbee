@@ -24,7 +24,7 @@ import {
   projectWorkspaceComparison,
   workspaceComparisonFilePolicy,
 } from "../project/workspace-comparison.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
 import {
   duplicationInputPaths,
   duplicationInputsMayHaveChanged,

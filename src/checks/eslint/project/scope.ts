@@ -3,12 +3,10 @@ import { isBuiltin } from "node:module";
 import { lstat, realpath } from "node:fs/promises";
 import { posix, relative, resolve, sep } from "node:path";
 import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../../project/snapshot-registry.js";
 import type { RepositoryInspection } from "../../../project/types.js";
-import { readContainedFile } from "../../../project/read-json.js";
+import { readContainedFile } from "../../../project/read-contained-file.js";
 import type { InspectionContext } from "../../contract/adapter.js";
 import type { CheckTarget } from "../../../catalog/check-target.js";
 import type { ResolvedCheckPolicy } from "../../../configuration/schema.js";

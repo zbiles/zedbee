@@ -13,7 +13,7 @@ import {
 } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { isContainedPath } from "../../project/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
 
 export interface ImportCaptureProvenance {
   readonly version: 1;

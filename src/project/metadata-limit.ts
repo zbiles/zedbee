@@ -1,6 +1,6 @@
 import { LIMITS } from "../settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
-import { ContainedFileSizeError } from "./read-json.js";
+import { ContainedFileSizeError } from "./open-contained-file.js";
 
 /** Only render a fixed diagnostic and a validated repository-relative path. */
 export function metadataSizeFailure(error: unknown):

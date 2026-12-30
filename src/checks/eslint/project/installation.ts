@@ -3,15 +3,11 @@ import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-esl
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import semver from "semver";
-import {
-  isContainedPath,
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../../project/snapshot-registry.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
+import { openWithoutFollowing } from "../../../project/open-contained-file.js";
+import { readBoundedBytes } from "../../../project/read-contained-bytes.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { type SnapshotRegistry } from "../../../project/snapshot-registry.js";
 import { discoverWorkspaces } from "../../../project/workspaces.js";
 import {
   ProjectEslintFailureError,

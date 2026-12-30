@@ -14,7 +14,7 @@ import {
 } from "./compiler-host-state.js";
 import type { WorkspaceDirectoryAlias } from "./dependency-resolution-path.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
-import { normalizeRepositoryPath } from "../../project/read-json.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../project/import-specifier.js";

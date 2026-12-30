@@ -1,6 +1,6 @@
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { sourceMoves, workspaceOwns } from "../results/source-moves.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
@@ -12,7 +12,7 @@ import {
 } from "../../findings/attribution/entities.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type {
   FilePolicyResolver,

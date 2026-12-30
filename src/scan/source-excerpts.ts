@@ -7,11 +7,9 @@ import {
 } from "../checks/results/sanitize-result.js";
 import type { CheckResult, Finding, SourceExcerpt } from "../findings/types.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
-import { readContainedLines } from "../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-} from "../project/snapshot-registry.js";
+import { readContainedLines } from "../project/contained-lines.js";
+import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../project/ignored-directories.js";
 import type { RepositoryInspection } from "../project/types.js";
 import { sanitizeSourceLine } from "../shared/source-line.js";
 import pLimit from "p-limit";

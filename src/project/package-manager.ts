@@ -1,0 +1,48 @@
+import { posix } from "node:path";
+import type { PackageManager } from "./types.js";
+
+export const LOCKFILE_MANAGERS = {
+  "package-lock.json": "npm",
+  "npm-shrinkwrap.json": "npm",
+  "pnpm-lock.yaml": "pnpm",
+  "yarn.lock": "yarn",
+  "bun.lock": "bun",
+  "bun.lockb": "bun",
+} as const satisfies Record<string, Exclude<PackageManager, "unknown">>;
+
+export function lockfileManager(name: string): PackageManager | undefined {
+  return Object.hasOwn(LOCKFILE_MANAGERS, name)
+    ? LOCKFILE_MANAGERS[name as keyof typeof LOCKFILE_MANAGERS]
+    : undefined;
+}
+
+const LOCKFILE_PRECEDENCE = ["npm", "pnpm", "yarn", "bun"] as const;
+
+function declaredPackageManager(
+  value: string | undefined,
+): PackageManager | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+  const match =
+    /^(npm|pnpm|yarn|bun)@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.exec(
+      value,
+    );
+  return match?.[1] as PackageManager | undefined;
+}
+
+export function detectPackageManager(
+  rootPackageManager: string | undefined,
+  lockfiles: readonly string[],
+): PackageManager {
+  const declared = declaredPackageManager(rootPackageManager);
+  if (declared !== undefined) {
+    return declared;
+  }
+  const detected = new Set(
+    lockfiles.map((path) => lockfileManager(posix.basename(path))),
+  );
+  return (
+    LOCKFILE_PRECEDENCE.find((manager) => detected.has(manager)) ?? "unknown"
+  );
+}

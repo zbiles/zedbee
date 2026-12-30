@@ -7,14 +7,12 @@ import { lstat, realpath } from "node:fs/promises";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { compareCodeUnits } from "../../shared/compare.js";
-import {
-  canonicalizeSnapshotRoot,
-  isContainedPath,
-  openWithoutFollowing,
-  readBoundedBytes,
-  readContainedFile,
-  readJsonData,
-} from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readJsonData } from "../../project/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
+import { openWithoutFollowing } from "../../project/open-contained-file.js";
+import { readBoundedBytes } from "../../project/read-contained-bytes.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
 import { discoverWorkspaces } from "../../project/workspaces.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
