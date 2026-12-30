@@ -10,6 +10,8 @@ export const LOCKFILE_MANAGERS = {
   "bun.lockb": "bun",
 } as const satisfies Record<string, Exclude<PackageManager, "unknown">>;
 
+export const PNPM_WORKSPACE_FILE = "pnpm-workspace.yaml";
+
 export function lockfileManager(name: string): PackageManager | undefined {
   return Object.hasOwn(LOCKFILE_MANAGERS, name)
     ? LOCKFILE_MANAGERS[name as keyof typeof LOCKFILE_MANAGERS]

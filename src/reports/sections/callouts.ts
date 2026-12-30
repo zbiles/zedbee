@@ -1,3 +1,4 @@
+import { HEADINGS } from "../headings.js";
 import { formatTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { resolveAgentNextStep } from "./agent-guidance.js";
 import { type AgentGuidance } from "../../configuration/agent-guidance.js";
@@ -54,7 +55,10 @@ function availableCallout(
                   value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)} during a later scan; the operating system may remove it sooner.`,
                 }),
               ]),
-          Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),
+          Object.freeze({
+            kind: "text" as const,
+            value: HEADINGS.completeReport,
+          }),
           Object.freeze({ kind: "report-path" as const, path }),
         ]),
   ]);

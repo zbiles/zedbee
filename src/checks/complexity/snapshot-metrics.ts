@@ -12,6 +12,7 @@ import type { ComplexityMetricName } from "./metric-message.js";
 import {
   observationsFromMessages,
   type ComplexityCheckId,
+  ANALYSIS_FAILED,
 } from "./metric-observations.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 
@@ -70,7 +71,7 @@ export async function collectSnapshotMetrics(
     baseline ? context.snapshots.baselineDir : context.snapshots.targetDir,
   );
   if (canonicalRoot !== inspection.snapshotRoot)
-    throw new Error("Complexity analysis failed.");
+    throw new Error(ANALYSIS_FAILED);
   const policies = selectManagedSources({
     checkId: metric.checkId,
     inspection,
@@ -97,7 +98,7 @@ export async function collectSnapshotMetrics(
   )) {
     const { source, messages } = result;
     if (messages.length === 0) continue;
-    if (source === undefined) throw new Error("Complexity analysis failed.");
+    if (source === undefined) throw new Error(ANALYSIS_FAILED);
     sources[file] = source;
     const limit = policies.get(file)?.max ?? Number.POSITIVE_INFINITY;
     for (const observation of fileObservations(

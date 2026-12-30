@@ -1,3 +1,4 @@
+import { SNAPSHOT_CLEANUP_MESSAGE } from "../scan/incomplete-report.js";
 import { defined } from "../shared/defined.js";
 import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
@@ -166,7 +167,7 @@ export function cleanupFailureDetails(
   }
   return {
     code: "SNAPSHOT_CLEANUP_FAILED",
-    message: "Zedbee could not remove its temporary snapshot.",
+    message: SNAPSHOT_CLEANUP_MESSAGE,
     remediation:
       path === undefined
         ? "Inspect temporary-directory permissions and review applied changes before retrying."

@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../reports/headings.js";
 import { gatesCommit } from "../../catalog/scan-mode.js";
 import {
   noCompletedChecksText,
@@ -29,7 +30,9 @@ function copyFor(
   const warningLabel = countNoun(warnings, "warning");
   if (report.outcome === "blocked") {
     return [
-      gatesCommit(report.mode) ? "THAT STINGS" : scanOutcomeHeading(report),
+      gatesCommit(report.mode)
+        ? HEADINGS.blockedPersonality
+        : scanOutcomeHeading(report),
       narrow && gatesCommit(report.mode)
         ? "Commit blocked."
         : scanOutcomeDetail(report),
@@ -38,7 +41,7 @@ function copyFor(
   }
   if (report.outcome === "incomplete") {
     return [
-      "SCAN INCOMPLETE",
+      HEADINGS.scanIncomplete,
       narrow && gatesCommit(report.mode)
         ? "Commit blocked."
         : scanOutcomeDetail(report),
@@ -47,13 +50,17 @@ function copyFor(
   }
   if (report.changedFileCount === 0) {
     return [
-      gatesCommit(report.mode) ? "BEE-UTIFUL" : scanOutcomeHeading(report),
+      gatesCommit(report.mode)
+        ? HEADINGS.allowedPersonality
+        : scanOutcomeHeading(report),
       emptyChangesCopy(report),
       "0 passed · 0 warnings",
     ];
   }
   return [
-    gatesCommit(report.mode) ? "BEE-UTIFUL" : scanOutcomeHeading(report),
+    gatesCommit(report.mode)
+      ? HEADINGS.allowedPersonality
+      : scanOutcomeHeading(report),
     narrow && allowedScanDetail(report) === "All checks passed. Commit allowed."
       ? "Commit allowed."
       : allowedScanDetail(report),

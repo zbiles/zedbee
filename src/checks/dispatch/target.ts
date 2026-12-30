@@ -1,3 +1,4 @@
+import { folderLabel } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
 import { checkLabel } from "../../catalog/check-label.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
@@ -108,8 +109,7 @@ class TargetExecution {
   }
 
   private describeTarget(): string {
-    const { id } = this.job.target;
-    return id === "." ? "the repository root" : id;
+    return folderLabel(this.job.target.id);
   }
 
   private incomplete(

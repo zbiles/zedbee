@@ -1,11 +1,12 @@
+import { HEADINGS } from "../../../../reports/headings.js";
 import { Box } from "ink";
 import type { ReportCalloutLine } from "../../../../reports/sections/callouts.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
 
-const HEADINGS: ReadonlySet<string> = new Set([
+const CALLOUT_HEADINGS: ReadonlySet<string> = new Set([
   "AGENT GUIDANCE",
   "AGENT NEXT STEP",
-  "COMPLETE REPORT",
+  HEADINGS.completeReport,
   "REPORT UNAVAILABLE",
 ]);
 
@@ -25,7 +26,7 @@ export function Callouts({
     <Box flexDirection="column" width={width} paddingX={paddingX} marginY={1}>
       {lines.map((line, index) => {
         if (line.kind !== "text") return null;
-        const heading = HEADINGS.has(line.value);
+        const heading = CALLOUT_HEADINGS.has(line.value);
         return (
           <TonedText
             key={index}

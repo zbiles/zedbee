@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import type { InitFileChange } from "../../shared/file-change.js";
 import { resolveInstalledCliCommand } from "../command.js";
 import {
@@ -37,7 +38,7 @@ async function assertTrackedHuskyTarget(
   repositoryRoot: string,
   existingPath: string | null,
 ): Promise<void> {
-  if (existingPath !== null && existingPath !== ".husky/_")
+  if (existingPath !== null && existingPath !== HOOK_PATHS.huskyRuntime)
     throw new Error("Zedbee will not replace an existing hook integration.");
   if (existingPath === null) await validateLocalHookMigration(repositoryRoot);
 }
@@ -134,12 +135,17 @@ export async function existingHuskyIntegration(
         ? ordinaryHuskyActivation(activation, policy, notices, cli)
         : trackedHuskyActivation(
             activation,
-            explicitTracked || existingPath === ".husky/_",
+            explicitTracked || existingPath === HOOK_PATHS.huskyRuntime,
             stageRuntime,
             notices,
           ),
     ...(explicitTracked && existingPath === null
-      ? { hooksPathChange: { before: null, after: ".husky/_" as const } }
+      ? {
+          hooksPathChange: {
+            before: null,
+            after: HOOK_PATHS.huskyRuntime,
+          },
+        }
       : {}),
     change: changes[0]!,
     changes: [

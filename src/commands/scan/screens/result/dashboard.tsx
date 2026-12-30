@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../../../reports/headings.js";
 import { Box } from "ink";
 import type { TerminalPresentation } from "../../../../reports/presentation.js";
 import {
@@ -51,12 +52,12 @@ function SectionPanels({ report, presentation, ...size }: DashboardProps) {
   return (
     <>
       <FindingPanel
-        title="BLOCKING FINDINGS"
+        title={HEADINGS.blockingFindings}
         findings={sections.blockingFindings}
         {...size}
       />
       <FindingPanel
-        title="WARNINGS"
+        title={HEADINGS.warnings}
         findings={sections.warningFindings}
         {...size}
       />

@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../reports/headings.js";
 import { terminalColorEnabled } from "../../terminal/text/style.js";
 import { renderSarif } from "../../reports/formats/sarif.js";
 import { renderText } from "../../reports/formats/text.js";
@@ -16,7 +17,7 @@ function renderMaintenanceWarnings(
   if (warnings.length === 0) return "";
   return `${warnings
     .flatMap((warning) => [
-      "REPORT MAINTENANCE WARNING",
+      HEADINGS.reportMaintenance,
       warning.code.replaceAll("_", " "),
       `Issue: ${warning.message}`,
       ...(warning.path === undefined

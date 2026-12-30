@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../headings.js";
 import type { CheckResult } from "../../../findings/types.js";
 import {
   hookUpdateNotice,
@@ -51,7 +52,7 @@ export function maintenanceWarningLines(
   if (warnings.length === 0) return [];
   return warnings.flatMap((warning) => [
     "",
-    "REPORT MAINTENANCE WARNING",
+    HEADINGS.reportMaintenance,
     ...warningBodyLines(warning, width),
   ]);
 }
@@ -63,7 +64,7 @@ export function reportWarningsSectionLines(
   if (warnings.length === 0) return [];
   return [
     "",
-    "REPORT WARNINGS",
+    HEADINGS.reportWarnings,
     ...warnings.flatMap((warning, index) => [
       ...(index === 0 ? [] : [""]),
       ...warningBodyLines(warning, width),
@@ -80,7 +81,7 @@ export function skippedReasonLines(
     ? []
     : [
         "",
-        "SKIPPED CHECKS",
+        HEADINGS.skippedChecks,
         ...summaries.flatMap((line) => wrapWords(line, width)),
       ];
 }
@@ -107,7 +108,7 @@ export function deliveryFallbackLines(
   const findingLabel = countNoun(count, "finding is", "findings are");
   return [
     "",
-    "REPORT DELIVERY WARNING",
+    HEADINGS.reportDelivery,
     ...wrapWords(
       "Zedbee could not safely retain the temporary report, so it was removed.",
       width,

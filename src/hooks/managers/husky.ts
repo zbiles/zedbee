@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
 import {
@@ -54,7 +55,7 @@ function preCommitDelegationPattern(preCommitPath: string): RegExp {
     String.raw`"\$\(git rev-parse --git-path hooks/pre-commit\)"`,
     String.raw`"\$\(dirname "\$0"\)/pre-commit"`,
   ];
-  if (preCommitPath === ".git/hooks/pre-commit") {
+  if (preCommitPath === HOOK_PATHS.gitPreCommit) {
     targets.push(
       String.raw`["']?\$(?:GIT_DIR|\{GIT_DIR\})/hooks/pre-commit["']?`,
     );
@@ -67,7 +68,7 @@ function preCommitDelegationPattern(preCommitPath: string): RegExp {
 
 export function delegatesToPreCommit(
   source: string,
-  preCommitPath = ".husky/pre-commit",
+  preCommitPath: string = HOOK_PATHS.huskyPreCommit,
 ): boolean {
   return preCommitDelegationPattern(preCommitPath).test(source);
 }
@@ -157,7 +158,7 @@ export function updateHuskyHook(
   before: string | null | undefined,
   command = ZEDBEE_COMMAND,
   hookName: ScanHookName = "pre-commit",
-  preCommitPath = ".husky/pre-commit",
+  preCommitPath: string = HOOK_PATHS.huskyPreCommit,
 ): string {
   const source = refreshManagedHookBody(before ?? "#!/bin/sh\n", command, true);
   if (hasZedbeeScanCommand(source, hookName)) return source;

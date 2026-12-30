@@ -1,3 +1,4 @@
+import { ANALYSIS_FAILED } from "./metric-observations.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import type {
   CheckObservationSet,
@@ -130,7 +131,7 @@ function createComplexityAdapter(
         return await collectComplexity(context, metric);
       } catch (error) {
         if (error instanceof CheckIncompleteError) throw error;
-        throw new Error("Complexity analysis failed.", { cause: error });
+        throw new Error(ANALYSIS_FAILED, { cause: error });
       }
     },
   };

@@ -1,3 +1,4 @@
+import { PNPM_WORKSPACE_FILE } from "./package-manager.js";
 import { posix } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { isRecord } from "../shared/is-record.js";
@@ -16,7 +17,7 @@ export async function readPnpmWorkspacePatterns(
   readHooks: ReadHooksResolver,
   relativeRoot = ".",
 ): Promise<readonly string[]> {
-  const repositoryPath = posix.join(relativeRoot, "pnpm-workspace.yaml");
+  const repositoryPath = posix.join(relativeRoot, PNPM_WORKSPACE_FILE);
   if (!pathExists(registry, repositoryPath)) {
     return [];
   }

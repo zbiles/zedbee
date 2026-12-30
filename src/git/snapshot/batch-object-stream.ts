@@ -1,14 +1,11 @@
 import { LIMITS } from "../../settings/limits.js";
 import { isGitObjectId } from "../comparison/base-ref.js";
-import { GitCommandError } from "../errors.js";
+import { GitCommandError, INVALID_BATCH_RESPONSE } from "../errors.js";
 
 const BATCH_HEADER = /^([\da-f]{40}|[\da-f]{64}) blob (0|[1-9]\d*)$/u;
 
 function protocolFailure(): never {
-  throw new GitCommandError(
-    "GIT_COMMAND_FAILED",
-    "Git returned an invalid batch object response.",
-  );
+  throw new GitCommandError("GIT_COMMAND_FAILED", INVALID_BATCH_RESPONSE);
 }
 
 class ByteReader {

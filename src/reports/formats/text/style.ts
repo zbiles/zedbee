@@ -1,33 +1,14 @@
+import { HEADINGS } from "../../headings.js";
 import { CHECK_IDS } from "../../../configuration/schema.js";
-import { HOOK_UPDATE_TITLE } from "../../../hooks/notice-messages.js";
 import {
   terminalText,
   type TerminalTextTone,
 } from "../../../terminal/text/style.js";
 import { findingCheckLabel } from "../../sections/check-label.js";
 
-const PRIMARY_TEXT_HEADINGS = new Set([
-  "THAT STINGS",
-  "SCAN INCOMPLETE",
-  "SCAN PASSED",
-  "SCAN BLOCKED",
-  "BEE-UTIFUL",
-  "COMMIT BLOCKED",
-  "COMMIT ALLOWED",
-  "BLOCKING FINDINGS",
-  "WARNINGS",
-  "NETWORK DISCLOSURE",
-  "DISCLOSURES",
-  "REPORT WARNINGS",
-  "REPORT MAINTENANCE WARNING",
-  "REPORT DELIVERY WARNING",
-  "INCOMPLETE CHECKS",
-  "SKIPPED CHECKS",
-  "SCAN RESULT",
-  HOOK_UPDATE_TITLE,
-  "NEXT STEP",
-  "COMPLETE REPORT",
-]);
+const PRIMARY_TEXT_HEADINGS: ReadonlySet<string> = new Set(
+  Object.values(HEADINGS),
+);
 
 const FINDING_TEXT_LABELS: readonly string[] = [
   ...new Set(

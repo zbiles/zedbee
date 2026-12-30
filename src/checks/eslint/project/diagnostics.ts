@@ -1,3 +1,4 @@
+import { PARSING_ERROR_RULE } from "../../../findings/rule-names.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { Observation } from "../../../findings/types.js";
@@ -12,7 +13,7 @@ export function convertProjectEslintDiagnostic(
 ): Observation {
   const file = normalizeRepositoryRelativePath(input.file);
   const rule = input.fatal
-    ? "eslint/parsing-error"
+    ? PARSING_ERROR_RULE
     : (input.ruleId ?? "eslint/configuration");
   if (!rule || rule.length > 200 || /[\p{Cc}\p{Cf}]/u.test(rule))
     throw new TypeError("Invalid project rule identity");

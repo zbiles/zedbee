@@ -1,3 +1,4 @@
+import { HEADINGS } from "../headings.js";
 import { gatesCommit } from "../../catalog/scan-mode.js";
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
@@ -91,10 +92,14 @@ export function allowedScanDetail(report: ScanReport): string {
 }
 
 export function scanOutcomeHeading(report: ScanReport): string {
-  if (report.outcome === "incomplete") return "SCAN INCOMPLETE";
+  if (report.outcome === "incomplete") return HEADINGS.scanIncomplete;
   if (report.outcome === "blocked")
-    return gatesCommit(report.mode) ? "COMMIT BLOCKED" : "SCAN BLOCKED";
-  return gatesCommit(report.mode) ? "COMMIT ALLOWED" : "SCAN PASSED";
+    return gatesCommit(report.mode)
+      ? HEADINGS.commitBlocked
+      : HEADINGS.scanBlocked;
+  return gatesCommit(report.mode)
+    ? HEADINGS.commitAllowed
+    : HEADINGS.scanPassed;
 }
 
 export function scanOutcomeDetail(

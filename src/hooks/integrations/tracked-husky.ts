@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import {
   initFileChange,
   type InitFileChange,
@@ -53,7 +54,7 @@ async function installerChanges(
       "Tracked hooks need a package.json in the repository root, because its prepare script activates them. Rerun zedbee init with --hook raw, or let --hook auto choose.",
     );
   const manifestAfter = withTrackedPrepare(manifest.contents);
-  const installer = await hookFile(repositoryRoot, ".husky/install.mjs");
+  const installer = await hookFile(repositoryRoot, HOOK_PATHS.huskyInstaller);
   if (installer !== undefined && installer.contents !== TRACKED_INSTALL_SCRIPT)
     throw new Error("Existing hook installer must be preserved.");
   return [
@@ -64,7 +65,7 @@ async function installerChanges(
       manifest.mode,
     ),
     initFileChange(
-      ".husky/install.mjs",
+      HOOK_PATHS.huskyInstaller,
       installer?.contents ?? null,
       TRACKED_INSTALL_SCRIPT,
       0o644,
@@ -139,7 +140,10 @@ export async function newHuskyIntegration(
   return Object.freeze({
     hook: "husky",
     changes,
-    hooksPathChange: { before: beforePath, after: ".husky/_" as const },
+    hooksPathChange: {
+      before: beforePath,
+      after: HOOK_PATHS.huskyRuntime,
+    },
     activation: newHuskyActivation(shareRuntime),
   });
 }

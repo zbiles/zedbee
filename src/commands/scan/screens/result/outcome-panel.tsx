@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../../../reports/headings.js";
 import { Box } from "ink";
 import type { TerminalPresentation } from "../../../../reports/presentation.js";
 import {
@@ -66,7 +67,11 @@ export function OutcomePanel({
 }) {
   const blocker = blockedFindingLines(report, presentation.findings, width - 6);
   return (
-    <BrandedCommandPanel title="SCAN RESULT" width={width} color={color}>
+    <BrandedCommandPanel
+      title={HEADINGS.scanResult}
+      width={width}
+      color={color}
+    >
       <Box flexDirection="column" width={width} paddingX={2} paddingY={1}>
         <OutcomeSummary
           report={report}

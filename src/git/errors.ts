@@ -29,3 +29,6 @@ export function assertSuccessfulExit(exitCode: number): void {
       exitCode,
     );
 }
+
+export const INVALID_BATCH_RESPONSE =
+  "Git returned an invalid batch object response.";

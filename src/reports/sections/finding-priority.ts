@@ -1,3 +1,4 @@
+import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { Finding } from "../../findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
@@ -50,7 +51,7 @@ export function isUnresolvedModule(finding: Finding): boolean {
 function priority(finding: Finding): number {
   if (finding.severity !== "error") return 4;
   if (
-    finding.rule === "eslint/parsing-error" ||
+    finding.rule === PARSING_ERROR_RULE ||
     (isCompilerFinding(finding) &&
       ACTIONABLE_COMPILER_CODES.has(finding.rule.replace("typescript/", "")))
   )

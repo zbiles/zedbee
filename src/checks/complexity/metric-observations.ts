@@ -17,6 +17,8 @@ import {
 } from "./metric-message.js";
 import { metricSpanLookup } from "./metric-span-lookup.js";
 
+export const ANALYSIS_FAILED = "Complexity analysis failed.";
+
 export type ComplexityCheckId =
   "cyclomaticComplexity" | "readabilityComplexity";
 
@@ -95,7 +97,7 @@ function metricObservation(
   const metric = parseComplexityMetric(message);
   if (metric === undefined) return undefined;
   if (message.line === undefined || message.column === undefined) {
-    throw new Error("Complexity analysis failed.");
+    throw new Error(ANALYSIS_FAILED);
   }
   const span = spanAt(message.line, message.column);
   if (span === undefined)
@@ -151,7 +153,7 @@ function rawObservations(
 ): readonly Observation[] {
   const spanAt = createSpanLookup(file, source);
   if (messages.some((message) => message.fatal === true)) {
-    throw new Error("Complexity analysis failed.");
+    throw new Error(ANALYSIS_FAILED);
   }
   const hotspots = cyclomaticHotspots(messages, spanAt);
   const mapped: Observation[] = [];

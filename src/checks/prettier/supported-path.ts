@@ -1,14 +1,10 @@
+import { LOCKFILE_MANAGERS } from "../../project/package-manager.js";
 import { basename, extname } from "node:path";
 
 // Package managers own these generated files; other checks still inspect them.
-const GENERATED_LOCKFILES: ReadonlySet<string> = new Set([
-  "package-lock.json",
-  "npm-shrinkwrap.json",
-  "pnpm-lock.yaml",
-  "yarn.lock",
-  "bun.lock",
-  "bun.lockb",
-]);
+const GENERATED_LOCKFILES: ReadonlySet<string> = new Set(
+  Object.keys(LOCKFILE_MANAGERS),
+);
 
 const PARSERS = {
   ".css": "css",

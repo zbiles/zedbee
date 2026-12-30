@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hooks/hook-paths.js";
 import { isFileNotFound } from "../shared/path-errors.js";
 import { Environment } from "../settings/environment.js";
 import {
@@ -25,7 +26,7 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
     throw error;
   }
   const before = await hooksPathValue(root);
-  if (before !== null && before !== ".husky/_")
+  if (before !== null && before !== HOOK_PATHS.huskyRuntime)
     throw new TrackedHookActivationError(
       "Zedbee will not replace another configured hook integration.",
     );
@@ -43,7 +44,7 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
       status: "active",
       message: "The tracked hook dispatcher is installed.",
     },
-    hooksPathChange: { before, after: ".husky/_" },
+    hooksPathChange: { before, after: HOOK_PATHS.huskyRuntime },
     detectedEnvironments: [],
     recommendedChecks: [],
     vulnerabilityScanningAvailable: false,
