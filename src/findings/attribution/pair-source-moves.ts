@@ -1,6 +1,7 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation, SourceLocation } from "../types.js";
-import type { SourceMoveMap, SourceMovePair } from "./source-moves.js";
+import type { SourceMovePair } from "./move-pairing.js";
+import type { SourceMoveMap } from "./source-moves.js";
 
 /** Canonical target fields must all move together for metric fingerprint lookup. */
 export function pairSourceMoveMetrics(
@@ -33,6 +34,7 @@ export function pairSourceMoveMetrics(
         };
   });
 }
+
 function offset(
   source: string,
   line: number | undefined,
@@ -47,6 +49,7 @@ function offset(
   }
   return start + column - 1;
 }
+
 function position(source: string, value: number) {
   let line = 1;
   let lineStart = 0;
@@ -60,6 +63,7 @@ function position(source: string, value: number) {
   }
   return { line, column: value - lineStart + 1 };
 }
+
 function mappedLocation(
   location: SourceLocation,
   pair: SourceMovePair,
@@ -98,6 +102,7 @@ function mappedLocation(
     ...(location.endColumn === undefined ? {} : { endColumn: b.column }),
   };
 }
+
 export function pairSourceMoveLocations(
   baseline: readonly Observation[],
   target: readonly Observation[],
@@ -117,16 +122,14 @@ export function pairSourceMoveLocations(
     observation: Observation,
     location = observation.location,
   ) =>
-    createHash("sha256")
-      .update(
-        JSON.stringify([
-          observation.rule,
-          observation.severity,
-          location,
-          observation.comparisonIdentity ?? observation.message,
-        ]),
-      )
-      .digest("hex");
+    sha256Hex(
+      JSON.stringify([
+        observation.rule,
+        observation.severity,
+        location,
+        observation.comparisonIdentity ?? observation.message,
+      ]),
+    );
   return {
     baselineObservations: baseline.map((observation) => {
       if (!eligible(observation) || observation.location === undefined)

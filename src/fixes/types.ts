@@ -1,9 +1,7 @@
-import {
-  type FixableCheckId,
-  type CheckFixCandidate,
+import type {
+  CheckFixCandidate,
+  FixableCheckId,
 } from "../checks/results/fix-candidate.js";
-import type { FormattingSettings } from "../configuration/checks/formatting.js";
-import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
 
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;
@@ -59,7 +57,6 @@ export interface FixPlanCheck {
 
 /** A source-free, JSON-safe summary of a fresh staged fix analysis. */
 export interface FixPlan {
-  readonly schemaVersion: 1;
   readonly target: "index";
   readonly selectedChecks: readonly FixableCheckId[];
   /** One or more incomplete selected checks produce partial status 1. */

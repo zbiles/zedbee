@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { Environment } from "../settings/environment.js";
 import {
   hooksPathValue,
@@ -20,7 +21,7 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
   try {
     await lstat(join(root, ".git"));
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
+    if (isFileNotFound(error)) return;
     throw error;
   }
   const before = await hooksPathValue(root);
@@ -51,7 +52,7 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
     limitations: [],
     files: runtime,
   };
-  const { applyInitProposal } = await import("./write-config.js");
+  const { applyInitProposal } = await import("./apply-proposal.js");
   await applyInitProposal(proposal);
 }
 

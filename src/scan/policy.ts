@@ -1,15 +1,8 @@
-import { displayResultForPolicy } from "../checks/results/display-policy.js";
-import { isConfigurableRuleCheckId } from "../configuration/settings-registry.js";
-import {
-  type ResolvedCheckPolicy,
-  type ResolvedConfig,
-} from "../configuration/schema.js";
-import { type CheckId, isCheckId } from "../catalog/check-ids.js";
-import { summarizeChecks } from "../findings/summarize.js";
-import type { CheckResult, Finding, RunSummary } from "../findings/types.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
-import { sanitizeCheckResult } from "../checks/results/sanitize-result.js";
-import type { FilePolicyResolver } from "../configuration/file-policy.js";
+import { displayResultForPolicy } from "../checks/results/display-policy.js";
+import type { ResolvedConfig } from "../configuration/resolved-config.js";
+import { summarizeChecks } from "../findings/summarize.js";
+import type { CheckResult, RunSummary } from "../findings/types.js";
 
 export interface PolicyDecision {
   exitCode: 0 | 1 | 2;

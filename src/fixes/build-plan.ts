@@ -1,45 +1,45 @@
-import { planCandidates } from "./plan-candidates.js";
-import {
-  workingFilePreviews,
-  changedWorkingFiles,
-  type WorkingPreviewDependencies,
-} from "./working-preview.js";
-import { publicPlan, planChecks } from "./public-plan.js";
-import { addFormattingForExactCandidates } from "../checks/prettier/fix-provider.js";
-export { renderFixPlanJson } from "./public-plan.js";
-import { freezeResult } from "../shared/freeze-result.js";
-import { readonlyMap } from "../shared/immutable-map.js";
-import type { AnalyzerExecutor } from "../checks/runner/executor.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,
 } from "../checks/contract/adapter.js";
-import { dispatchChecks } from "../checks/dispatch/dispatcher.js";
-import { loadConfigFromIndex } from "../configuration/load-config.js";
-import type { ResolvedConfig } from "../configuration/schema.js";
-import { type ChangeSet, readStagedChangeSet } from "../git/change-set.js";
-import { GitClient } from "../git/client.js";
-import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot/build.js";
-import { inspectRepository } from "../project/inspect-repository.js";
-import type { RepositoryInspection } from "../project/types.js";
-import { evaluatePolicy, type PolicyDecision } from "../scan/policy.js";
-import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
+import type { dispatchChecks } from "../checks/dispatch/dispatcher.js";
+import { addFormattingForExactCandidates } from "../checks/prettier/fix-provider.js";
 import {
-  withAnalysisSession,
-  DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-  type AnalysisSessionDependencies,
-} from "../scan/analysis-session.js";
-import {
-  AnalysisSessionCleanupError,
-  phaseFailure,
-} from "../scan/analysis-failure.js";
-import { type PreparedFixPlan } from "./types.js";
-import {
-  FIXABLE_CHECK_IDS,
   type CheckFixCandidate,
+  FIXABLE_CHECK_IDS,
   type FixableCheckId,
 } from "../checks/results/fix-candidate.js";
+import type { AnalyzerExecutor } from "../checks/runner/executor.js";
+import { loadConfigFromIndex } from "../configuration/git-config.js";
+import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
+import type { ResolvedConfig } from "../configuration/resolved-config.js";
+import type { ChangeSet } from "../git/change-set.js";
+import { GitClient } from "../git/client.js";
+import { readStagedChangeSet } from "../git/read-change-set.js";
+import { buildSnapshotPair } from "../git/snapshot/build.js";
+import type { SnapshotPair } from "../git/snapshot/pair.js";
+import { inspectRepository } from "../project/inspect-repository.js";
+import type { RepositoryInspection } from "../project/types.js";
+import { phaseFailure } from "../scan/analysis-failure.js";
+import { withAnalysisSession } from "../scan/analysis-session.js";
+import { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
+import { type PolicyDecision, evaluatePolicy } from "../scan/policy.js";
+import {
+  type AnalysisSessionDependencies,
+  DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
+} from "../scan/session/dependencies.js";
+import type { AnalysisSession } from "../scan/session/types.js";
+import { freezeResult } from "../shared/freeze-result.js";
+import { readonlyMap } from "../shared/immutable-map.js";
+import { planCandidates } from "./plan-candidates.js";
+import { createPublicPlan, planChecks } from "./public-plan.js";
+import type { PreparedFixPlan } from "./types.js";
+import {
+  type WorkingPreviewDependencies,
+  changedWorkingFiles,
+  workingFilePreviews,
+} from "./working-preview.js";
 
 export interface BuildFixPlanDependencies extends WorkingPreviewDependencies {
   captureIndexComparison?: AnalysisSessionDependencies["captureIndexComparison"];
@@ -194,15 +194,59 @@ function sessionDependencies(
   };
 }
 
+interface PlanInput {
+  readonly repositoryRoot: string;
+  readonly selected: readonly FixableCheckId[];
+  readonly dependencies: BuildFixPlanDependencies;
+}
+
+async function preparePlan(
+  { repositoryRoot, selected, dependencies }: PlanInput,
+  session: AnalysisSession,
+): Promise<PreparedFixPlan> {
+  const { config, git, signal } = session;
+  if (session.kind === "unsupported") throw unsupportedInputError();
+  const executions = session.kind === "empty" ? [] : session.executions;
+  let decision: PolicyDecision | undefined;
+  let workingFiles: PreparedFixPlan["workingFiles"] = readonlyMap([]);
+  let candidates: readonly CheckFixCandidate[] = [];
+  if (session.kind === "analyzed") {
+    decision = dependencies.evaluate(executions, config);
+    signal.throwIfAborted();
+    candidates = collectCandidates(executions, new Set(selected));
+    workingFiles = await workingFilePreviews(repositoryRoot, candidates, {
+      git,
+      signal,
+      dependencies,
+    });
+  }
+  const planned = planCandidates(candidates, workingFiles);
+  return freezeResult({
+    publicPlan: createPublicPlan({
+      selected,
+      items: planned.items,
+      workingFiles,
+      checks: planChecks(selected, executions, planned.items),
+      decision,
+    }),
+    repositoryRoot,
+    candidates: planned.candidates,
+    workingFiles,
+    temporaryReportMaxAgeMs: parseTemporaryReportMaxAge(
+      config.reporting.temporaryReportMaxAge,
+    ),
+  });
+}
+
 export async function buildFixPlan(
   options: BuildFixPlanOptions,
 ): Promise<PreparedFixPlan> {
+  const { repositoryRoot } = options;
   const dependencies = options.dependencies ?? DEFAULT_DEPENDENCIES;
   const selected = selectedChecks(options.selectedChecks);
-  const selectedSet = new Set(selected);
   const outcome = await withAnalysisSession(
     {
-      repositoryRoot: options.repositoryRoot,
+      repositoryRoot,
       ...(options.executor === undefined ? {} : { executor: options.executor }),
       ...(options.configPath === undefined
         ? {}
@@ -211,59 +255,13 @@ export async function buildFixPlan(
       ...(options.projectPrettierTrust === true
         ? { projectPrettierTrust: true }
         : {}),
-      dependencies: sessionDependencies(dependencies, selectedSet),
+      dependencies: sessionDependencies(dependencies, new Set(selected)),
       resolveEmptyBaseline: false,
       preflightCheckIds: selected,
       dispatchOptions: () => ({ collectFixes: true }),
     },
-    async (session): Promise<PreparedFixPlan> => {
-      const { config, git, signal } = session;
-      if (session.kind === "unsupported") throw unsupportedInputError();
-      if (session.kind === "empty") {
-        return freezeResult({
-          publicPlan: publicPlan(
-            selected,
-            [],
-            readonlyMap([]),
-            planChecks(selected, [], []),
-          ),
-          repositoryRoot: options.repositoryRoot,
-          candidates: Object.freeze([]),
-          workingFiles: readonlyMap([]),
-          temporaryReportMaxAgeMs: parseTemporaryReportMaxAge(
-            config.reporting.temporaryReportMaxAge,
-          ),
-        });
-      }
-      const { executions } = session;
-      const decision = dependencies.evaluate(executions, config);
-      signal.throwIfAborted();
-      const candidates = collectCandidates(executions, selectedSet);
-      const workingFiles = await workingFilePreviews(
-        options.repositoryRoot,
-        candidates,
-        git,
-        signal,
-        dependencies,
-      );
-      const planned = planCandidates(candidates, workingFiles);
-      const checks = planChecks(selected, executions, planned.items);
-      return freezeResult({
-        publicPlan: publicPlan(
-          selected,
-          planned.items,
-          workingFiles,
-          checks,
-          decision,
-        ),
-        repositoryRoot: options.repositoryRoot,
-        candidates: planned.candidates,
-        workingFiles,
-        temporaryReportMaxAgeMs: parseTemporaryReportMaxAge(
-          config.reporting.temporaryReportMaxAge,
-        ),
-      });
-    },
+    (session) =>
+      preparePlan({ repositoryRoot, selected, dependencies }, session),
   );
   if (outcome.cleanupFailure !== undefined) {
     throw new FixPlanCleanupError(

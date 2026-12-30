@@ -7,10 +7,8 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
-import {
-  collectComplexityObservations,
-  complexityAdapters,
-} from "../../../src/checks/complexity/adapter.js";
+import { collectComplexityObservations } from "../../../src/checks/complexity/collect-observations.js";
+import { complexityAdapters } from "../../../src/checks/complexity/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { CheckId } from "../../../src/configuration/schema.js";
@@ -125,7 +123,7 @@ async function complexityContext(checkId: CheckId): Promise<CheckRunContext> {
     "export function changed() { return 0; }\n",
   );
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { [checkId]: { severity: "error", max: 1, blockWorsening: true } },
   });
@@ -952,7 +950,7 @@ describe("collectComplexityObservations", () => {
       await staged.write("test/renamed.test.ts", branchySource("renamedLimit"));
       await live.write("test/renamed.test.ts", branchySource("renamedLimit"));
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: {
           [adapter.id]: {
@@ -1049,7 +1047,7 @@ describe("collectComplexityObservations", () => {
       await baseline.write("src/index.js", baselineSource);
       await staged.write("src/index.js", targetSource);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: {
           [adapter.id]: { severity: "error", max: 1, blockWorsening: true },

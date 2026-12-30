@@ -1,9 +1,9 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
-import { createHash } from "node:crypto";
 import { diffLines } from "diff";
 import type { Observation, SourceLocation } from "../types.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import { renamedPaths } from "./source-moves.js";
+import { renamedPaths } from "./renamed-paths.js";
 
 export interface SnapshotLocationObservations {
   readonly observations: readonly Observation[];
@@ -21,19 +21,17 @@ function comparisonIdentity(
   observation: Observation,
   location = observation.location,
 ): string {
-  return createHash("sha256")
-    .update(
-      JSON.stringify([
-        observation.rule,
-        location?.file,
-        location?.startLine,
-        location?.startColumn,
-        anchoredOpening(observation) ? null : location?.endLine,
-        anchoredOpening(observation) ? null : location?.endColumn,
-        observation.comparisonIdentity ?? observation.message,
-      ]),
-    )
-    .digest("hex");
+  return sha256Hex(
+    JSON.stringify([
+      observation.rule,
+      location?.file,
+      location?.startLine,
+      location?.startColumn,
+      anchoredOpening(observation) ? null : location?.endLine,
+      anchoredOpening(observation) ? null : location?.endColumn,
+      observation.comparisonIdentity ?? observation.message,
+    ]),
+  );
 }
 
 interface UnchangedLineSpan {

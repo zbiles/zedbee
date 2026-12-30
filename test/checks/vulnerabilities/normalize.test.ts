@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeOsvInventory } from "../../../src/checks/vulnerabilities/normalize.js";
-import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/client.js";
+import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/package-query.js";
 import type { OsvAdvisory } from "../../../src/checks/vulnerabilities/osv/types.js";
 
 const dependency = {

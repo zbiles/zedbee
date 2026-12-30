@@ -1,33 +1,26 @@
-import { captureDiagnosticDetails } from "../results/diagnostic-details.js";
-import { restoreCheckContext, markAnalyzerWorker } from "./context.js";
+import { hasOnlyFields } from "../../shared/is-record.js";
+import {
+  executeAnalyzerRequest,
+  type LoadedEngine,
+} from "./execute-request.js";
+import { markAnalyzerWorker } from "./context.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,
-  validateAnalyzerRequest,
   type AnalyzerRequest,
 } from "./protocol.js";
-import { loadAnalyzerAdapter } from "./registry.js";
-import {
-  CheckIncompleteError,
-  incompleteErrorDetails,
-} from "../results/incomplete-error.js";
-import { AnalyzerJobError } from "../results/diagnostics.js";
-import { type AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
 import { sendWorkerReply } from "./send-worker-reply.js";
-import { exactFields } from "./envelope.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
   type AnalysisReuseSession,
 } from "../../findings/analysis-reuse.js";
+import { importAnalysisSourceCapture } from "../../project/source-transport.js";
 import {
-  importAnalysisSourceCapture,
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
 } from "../../project/source-capture.js";
 import { withAnalyzerRetentionState } from "./session.js";
 import type { Serializable } from "node:child_process";
-import { createRequire } from "node:module";
-import { pathToFileURL } from "node:url";
 
 markAnalyzerWorker();
 let controller: AbortController | undefined;
@@ -36,49 +29,68 @@ let reuse: AnalysisReuseSession | undefined;
 let capture: AnalysisSourceCapture | undefined;
 let busy = false;
 let retention = { retire: false };
-const loaded = new Set<string>();
+const loaded = new Set<LoadedEngine>();
 process.on("disconnect", () => controller?.abort());
+
 process.on("message", (message: unknown) => {
   void receive(message).catch(() => process.exit(1));
 });
 
 async function receive(message: unknown): Promise<void> {
-  if (exactFields(message, ["type"]) && message.type === "cancel") {
+  if (hasOnlyFields(message, ["type"]) && message.type === "cancel") {
     controller?.abort();
     return;
   }
   if (
-    exactFields(message, ["version", "type", "sessionId"]) &&
+    hasOnlyFields(message, ["version", "type", "sessionId"]) &&
     message.version === 1 &&
     message.type === "release"
   ) {
-    if (busy || message.sessionId !== sessionId)
-      throw new Error("Invalid release");
-    busy = true;
-    const released = sessionId;
-    await reuse?.close();
-    await capture?.close();
-    reuse = undefined;
-    capture = undefined;
-    sessionId = undefined;
-    controller = undefined;
-    if (loaded.has("syntax"))
-      (await import("@typescript-eslint/parser")).clearCaches();
-    if (loaded.has("formatting"))
-      await (await import("prettier")).clearConfigCache();
-    const retire = retention.retire;
-    retention = { retire: false };
-    busy = false;
-    await sendWorkerReply({
-      version: 1,
-      type: "released",
-      sessionId: released,
-      retire,
-    });
+    await releaseSession(message.sessionId);
     return;
   }
+  bindSession(message);
+  const identity = await executeAndReply(message);
+  message = undefined;
+  // The completed helper retains no request/result locals. Readiness contains
+  // only IDs, so release may safely clear the session after this acknowledgement.
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  busy = false;
+  await sendWorkerReply({ ...identity, type: "ready" });
+}
+
+/** Clears everything one session retained, so that another may reuse this process. */
+async function releaseSession(requested: unknown): Promise<void> {
+  if (busy || requested !== sessionId) throw new Error("Invalid release");
+  busy = true;
+  const released = sessionId;
+  await reuse?.close();
+  await capture?.close();
+  reuse = undefined;
+  capture = undefined;
+  sessionId = undefined;
+  controller = undefined;
+  if (loaded.has("syntax"))
+    (await import("@typescript-eslint/parser")).clearCaches();
+  if (loaded.has("formatting"))
+    await (await import("prettier")).clearConfigCache();
+  const retire = retention.retire;
+  retention = { retire: false };
+  busy = false;
+  await sendWorkerReply({
+    version: 1,
+    type: "released",
+    sessionId: released,
+    retire,
+  });
+}
+
+/** Accepts a job for the bound session; the first job binds a new one. */
+function bindSession(
+  message: unknown,
+): asserts message is Record<string, unknown> {
   if (
-    !exactFields(message, [
+    !hasOnlyFields(message, [
       "version",
       "type",
       "sessionId",
@@ -99,20 +111,13 @@ async function receive(message: unknown): Promise<void> {
   )
     throw new Error("Invalid session binding");
   busy = true;
-  if (sessionId === undefined) {
-    sessionId = message.sessionId;
-    reuse = createAnalysisReuseSession();
-    if (message.capture !== undefined)
-      capture = importAnalysisSourceCapture(message.capture);
-  }
-  const identity = await executeAndReply(message);
-  message = undefined;
-  // The completed helper retains no request/result locals. Readiness contains
-  // only IDs, so release may safely clear the session after this acknowledgement.
-  await new Promise<void>((resolve) => setImmediate(resolve));
-  busy = false;
-  await sendWorkerReply({ ...identity, type: "ready" });
+  if (sessionId !== undefined) return;
+  sessionId = message.sessionId;
+  reuse = createAnalysisReuseSession();
+  if (message.capture !== undefined)
+    capture = importAnalysisSourceCapture(message.capture);
 }
+
 async function executeAndReply(message: Record<string, unknown>) {
   const identity = { version: 1, sessionId, jobId: message.jobId as string };
   controller = new AbortController();
@@ -122,7 +127,7 @@ async function executeAndReply(message: Record<string, unknown>) {
   const run = () =>
     withAnalysisReuseSession(reuse!, () =>
       withAnalyzerRetentionState(retention, () =>
-        execute(request, controller!),
+        executeAnalyzerRequest(request, controller!.signal, loaded),
       ),
     );
   const executionStarted = performance.now();
@@ -136,103 +141,4 @@ async function executeAndReply(message: Record<string, unknown>) {
     workerMs: Math.max(0, Math.round(performance.now() - executionStarted)),
   } as Serializable);
   return identity;
-}
-async function execute(request: AnalyzerRequest, controller: AbortController) {
-  let phase: "startup" | "execution" = "startup";
-  try {
-    validateAnalyzerRequest(request);
-    let result: unknown;
-    if (request.operation === "format-working-source") {
-      const { format } = await import("prettier");
-      const { prettierParserFor } =
-        await import("../prettier/supported-path.js");
-      const { prettierOptions } =
-        await import("../../configuration/checks/formatting.js");
-      phase = "execution";
-      controller.signal.throwIfAborted();
-      const parser = prettierParserFor(request.input.file);
-      if (parser === undefined)
-        throw new TypeError("Unsupported formatting input");
-      result = await format(request.input.source, {
-        ...prettierOptions(request.input.settings),
-        filepath: request.input.file,
-        parser,
-      });
-    } else {
-      if (request.checkId === "secrets" && !loaded.has("secrets")) {
-        // The public profiler is an owned Secretlint dependency, not a direct
-        // Zedbee dependency. Its unused default observer retains file paths.
-        // Disable it before any source analysis, only inside this worker.
-        const require = createRequire(import.meta.resolve("@secretlint/core"));
-        const { secretLintProfiler } = (await import(
-          pathToFileURL(require.resolve("@secretlint/profiler")).href
-        )) as {
-          secretLintProfiler: { setEnabled(enabled: boolean): void };
-        };
-        secretLintProfiler.setEnabled(false);
-        loaded.add("secrets");
-      }
-      const adapter = await loadAnalyzerAdapter(request.checkId);
-      const context = restoreCheckContext(request.context, controller.signal);
-      phase = "execution";
-      controller.signal.throwIfAborted();
-      if (request.operation === "planFixes") {
-        if (!adapter.planFixes)
-          throw new TypeError("Unsupported fix operation");
-        result = await adapter.planFixes(context, request.findings);
-      } else if (
-        request.operation === "collect" &&
-        adapter.output === "observations"
-      )
-        result = await captureDiagnosticDetails(context, () =>
-          adapter.collect(context),
-        );
-      else if (
-        request.operation === "runLegacy" &&
-        adapter.output === "legacy-check-result"
-      )
-        result = await adapter.runLegacy(context);
-      else throw new TypeError("Unsupported analyzer operation");
-    }
-    controller.signal.throwIfAborted();
-    return { version: 1, ok: true, result };
-  } catch (error) {
-    let diagnostic: AnalyzerDiagnostic | undefined;
-    let cause = error;
-    for (let depth = 0; depth < 4 && cause instanceof Error; depth++) {
-      if (
-        cause instanceof AnalyzerJobError ||
-        cause instanceof CheckIncompleteError
-      ) {
-        diagnostic = cause.diagnostic;
-        break;
-      }
-      cause = cause.cause;
-    }
-    // Only the existing deliberate display-safe incomplete contract crosses IPC.
-    // Exception stacks, causes and dependency stderr are never copied.
-    const incomplete =
-      error instanceof CheckIncompleteError
-        ? incompleteErrorDetails(
-            error,
-            error.diagnostic !== undefined && controller.signal.aborted
-              ? { ...error.diagnostic, category: "cancellation" }
-              : error.diagnostic,
-          )
-        : undefined;
-    return {
-      version: 1,
-      ok: false,
-      category: controller.signal.aborted
-        ? "cancellation"
-        : (diagnostic?.category ?? phase),
-      ...(diagnostic?.exitCode === undefined
-        ? {}
-        : { exitCode: diagnostic.exitCode }),
-      ...(diagnostic?.signal === undefined
-        ? {}
-        : { signal: diagnostic.signal }),
-      ...(incomplete === undefined ? {} : { incomplete }),
-    };
-  }
 }

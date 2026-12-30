@@ -1,3 +1,4 @@
+import { installSwarm, writeInstalledCli } from "../helpers/installed-swarm.js";
 import {
   chmod,
   cp,
@@ -6,7 +7,6 @@ import {
   realpath,
   rm,
   symlink,
-  writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -14,16 +14,14 @@ import { execa } from "execa";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { resolveHookCommand } from "../../src/hooks/command.js";
-import {
-  detectHookIntegration,
-  type DetectedHookIntegration,
-} from "../../src/hooks/detect.js";
+import { detectHookIntegration } from "../../src/hooks/detect.js";
+import type { DetectedHookIntegration } from "../../src/hooks/integrations/integration.js";
 import { installTrackedHooks } from "../../src/setup/tracked-hooks.js";
 import { hasZedbeeScanCommand } from "../../src/hooks/managers/husky.js";
-import { managedHookInvocation } from "../../src/hooks/installed-command.js";
+import { generatedHookLine } from "../../src/hooks/installed-command.js";
 import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
 import { initFileChange } from "../../src/shared/file-change.js";
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import {
   createGitRepository,
@@ -35,12 +33,8 @@ async function installation(repository: TestGitRepository) {
     "package.json",
     '{"name":"fixture","devDependencies":{"zedbee":"*"}}',
   );
-  await repository.write(
-    "node_modules/zedbee/package.json",
-    '{"name":"zedbee","bin":{"zedbee":"dist/cli.cjs"}}',
-  );
-  await repository.write(
-    "node_modules/zedbee/dist/cli.cjs",
+  await installSwarm(
+    repository,
     `require('node:fs').appendFileSync('hook-result.jsonl', JSON.stringify({cwd:process.cwd(),args:process.argv.slice(2)})+'\\n');`,
   );
   return resolveHookCommand(repository.root);
@@ -280,13 +274,11 @@ describe("both commit hook setup", () => {
     expect(merge.after).toContain("npx --no-install zedbee scan --format json");
     const managed = merge.after
       .split("\n")
-      .map((line) =>
-        managedHookInvocation(line.trim().replace(/ \|\| exit \$\?$/u, "")),
-      )
-      .filter((invocation) => invocation !== undefined);
+      .map((line) => generatedHookLine(line))
+      .filter((line) => line?.kind === "scan");
     expect(managed).toEqual([
       {
-        cliPath: "./node_modules/zedbee/dist/cli.cjs",
+        kind: "scan",
         hookName: "pre-merge-commit",
       },
     ]);
@@ -354,11 +346,13 @@ describe("both commit hook setup", () => {
       change.relativePath.endsWith("pre-merge-commit"),
     )!;
     const forged = initFileChange(
-      ".git/hooks/pre-merge-commit",
+      {
+        relativePath: ".git/hooks/pre-merge-commit",
+        absolutePath: join(repo.root, "outside.txt"),
+      },
       null,
       merge.after,
       0o755,
-      join(repo.root, "outside.txt"),
     );
     await expect(
       applyInitProposal({
@@ -560,7 +554,7 @@ it.each(["raw", "husky", "simple-git-hooks"] as const)(
   async (choice) => {
     const repo = await createGitRepository();
     const command = await installation(repo);
-    await repo.write("node_modules/zedbee/dist/cli.cjs", "process.exit(23);");
+    await writeInstalledCli(repo, "return 23;");
     const existing =
       "#!/bin/sh\nprintf original > original-command.txt\nexit 0\n";
     if (choice === "simple-git-hooks") {
@@ -602,7 +596,7 @@ it.each(["raw", "husky", "simple-git-hooks"] as const)(
 it("preserves scan failure when a managed invocation precedes a later custom command", async () => {
   const repo = await createGitRepository();
   const command = await installation(repo);
-  await repo.write("node_modules/zedbee/dist/cli.cjs", "process.exit(24);");
+  await writeInstalledCli(repo, "return 24;");
   await repo.write(
     ".git/hooks/pre-merge-commit",
     "#!/bin/sh\nnpx --no-install zedbee scan --hook-invocation --merge\nprintf after > after-command.txt\n",
@@ -621,9 +615,9 @@ it("preserves scan failure when a managed invocation precedes a later custom com
 it("keeps a delegated pre-commit failure blocking before a later exit 0", async () => {
   const repo = await createGitRepository();
   const command = await installation(repo);
-  await repo.write(
-    "node_modules/zedbee/dist/cli.cjs",
-    "require('node:fs').appendFileSync('scan-count.txt', 'run\\n');process.exit(25);",
+  await writeInstalledCli(
+    repo,
+    "require('node:fs').appendFileSync('scan-count.txt', 'run\\n'); return 25;",
   );
   await repo.write(
     ".git/hooks/pre-merge-commit",
@@ -639,4 +633,12 @@ it("keeps a delegated pre-commit failure blocking before a later exit 0", async 
   const result = await repo.git(["hook", "run", "pre-merge-commit"]);
   expect(result.exitCode, result.stderr).toBe(25);
   expect(await repo.read("scan-count.txt")).toBe("run\n");
+});
+
+it.each([
+  `(cd "$(git rev-parse --show-toplevel)" && npm test && node './node_modules/zedbee/dist/cli.js' scan --hook-invocation) || exit $?`,
+  `node 'scripts/x.js' && node './node_modules/zedbee/dist/cli.js' scan --hook-invocation`,
+  `node './node_modules/zedbee/dist/cli.js' --config x scan --hook-invocation`,
+])("keeps a line that also runs the project's own command: %s", (line) => {
+  expect(generatedHookLine(line)).toBeUndefined();
 });

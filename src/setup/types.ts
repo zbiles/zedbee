@@ -1,18 +1,14 @@
-import {
-  type ResolvedHookChoice,
-  type InitHookChoice,
-  type InitHookActivation,
-} from "../hooks/types.js";
-import { type InitFileChange } from "../shared/file-change.js";
 import type {
-  PathExclusion,
-  CheckId,
-  ProfileId,
-} from "../configuration/schema.js";
+  ResolvedHookChoice,
+  InitHookChoice,
+  InitHookActivation,
+} from "../hooks/types.js";
+import type { InitFileChange } from "../shared/file-change.js";
+import type { CheckId, ProfileId } from "../configuration/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
 import type { Environment } from "../project/types.js";
-import type { ModificationOptions } from "jsonc-parser";
 
 export type InitWorkflowChoice = "github" | "none";
 
@@ -51,15 +47,11 @@ export interface ExecutableEvaluatedConfig {
   /** Bounded repository + dependency input inventory captured before execution. */
   readonly capture?: import("../checks/prettier/project-import-capture.js").ImportCaptureProvenance;
 }
+
 export type InitOsvUnavailable = "block" | "warn";
 
 export const OSV_NETWORK_DISCLOSURE =
   "Online vulnerability checks send package names, exact versions, and ecosystem identifiers to api.osv.dev; source code and file hashes are not sent.";
-
-/** jsonc-parser edit options used for every `.zedbeerc.jsonc` edit made by init. */
-export const INIT_JSONC_EDIT_OPTIONS: ModificationOptions = {
-  formattingOptions: { insertSpaces: true, tabSize: 2, eol: "\n" },
-};
 
 export interface InitNetworkCheck {
   readonly id: "vulnerabilities";
@@ -68,7 +60,29 @@ export interface InitNetworkCheck {
   readonly onUnavailable: InitOsvUnavailable;
 }
 
-export interface InitProposal {
+/** What the person chose or confirmed; a proposal repeats it unchanged. */
+interface InitChoices {
+  readonly eslintEngine?: "managed" | "project";
+  readonly eslintConflicts?: readonly string[];
+  readonly projectEslintMessages?: "redacted" | "full";
+  readonly projectEslintTrustRoots?: readonly string[];
+  readonly projectEslintTrustConfirmed?: boolean;
+  readonly projectEslintMessagesConfirmed?: boolean;
+  readonly formatting?: InitFormattingChoice;
+  readonly formattingScope?: InitFormattingScope;
+  readonly formattingScopeRoots?: readonly string[];
+  readonly formattingImport?: InitFormattingImport;
+  readonly formattingDetection?: readonly InitFormattingDetection[];
+  /** Every discovered project root that project mode enables. */
+  readonly projectPrettierTrustRoots?: readonly string[];
+  /** Set only when the executable-code disclosure was separately confirmed. */
+  readonly projectPrettierTrustConfirmed?: boolean;
+  /** Roots whose local grants a managed/off switch withdraws. */
+  readonly projectPrettierRevokeRoots?: readonly string[];
+  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
+}
+
+export interface InitProposal extends InitChoices {
   readonly diagnosticMessages?: "contextual" | "source-free";
   readonly workflow?: InitWorkflowChoice;
   readonly workflowAvailable?: boolean;
@@ -92,28 +106,10 @@ export interface InitProposal {
   readonly osvUnavailable: InitOsvUnavailable;
   readonly networkChecks: readonly InitNetworkCheck[];
   readonly limitations: readonly string[];
-  readonly eslintEngine?: "managed" | "project";
-  readonly eslintConflicts?: readonly string[];
-  readonly projectEslintMessages?: "redacted" | "full";
-  readonly projectEslintTrustRoots?: readonly string[];
-  readonly projectEslintTrustConfirmed?: boolean;
-  readonly projectEslintMessagesConfirmed?: boolean;
-  readonly formatting?: InitFormattingChoice;
-  readonly formattingScope?: InitFormattingScope;
-  readonly formattingScopeRoots?: readonly string[];
-  readonly formattingImport?: InitFormattingImport;
-  readonly formattingDetection?: readonly InitFormattingDetection[];
-  /** Every discovered project root that project mode enables. */
-  readonly projectPrettierTrustRoots?: readonly string[];
-  /** Set only when the executable-code disclosure was separately confirmed. */
-  readonly projectPrettierTrustConfirmed?: boolean;
-  /** Roots whose local grants a managed/off switch withdraws. */
-  readonly projectPrettierRevokeRoots?: readonly string[];
-  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
   readonly files: readonly InitFileChange[];
 }
 
-export interface CreateInitProposalOptions {
+export interface CreateInitProposalOptions extends InitChoices {
   readonly diagnosticMessages?: "contextual" | "source-free";
   readonly workflow?: InitWorkflowChoice;
   readonly workflowAvailable?: boolean;
@@ -132,25 +128,10 @@ export interface CreateInitProposalOptions {
   readonly hooksPathChange?:
     Readonly<{ before: string | null; after: ".husky/_" }> | undefined;
   readonly hookActivation?: InitHookActivation;
-  readonly eslintEngine?: "managed" | "project";
-  readonly eslintConflicts?: readonly string[];
-  readonly projectEslintMessages?: "redacted" | "full";
-  readonly projectEslintTrustRoots?: readonly string[];
-  readonly projectEslintTrustConfirmed?: boolean;
-  readonly projectEslintMessagesConfirmed?: boolean;
-  readonly formatting?: InitFormattingChoice;
-  readonly formattingScope?: InitFormattingScope;
-  readonly formattingScopeRoots?: readonly string[];
-  readonly formattingImport?: InitFormattingImport;
-  readonly formattingDetection?: readonly InitFormattingDetection[];
   /** Nested project roots that receive generated engine overrides. */
   readonly formattingProjectRoots?: readonly string[];
   /** Whether the repository root itself runs the project engine. */
   readonly formattingRootProject?: boolean;
-  readonly projectPrettierTrustRoots?: readonly string[];
-  readonly projectPrettierTrustConfirmed?: boolean;
-  readonly projectPrettierRevokeRoots?: readonly string[];
-  readonly executableEvaluatedConfigs?: readonly ExecutableEvaluatedConfig[];
 }
 
 export interface ApplyResult {

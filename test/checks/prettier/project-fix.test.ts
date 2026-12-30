@@ -21,7 +21,7 @@ import {
 import type { PreparedFixPlan } from "../../../src/fixes/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { writeWorkingFile } from "../../../src/fixes/write-working-file.js";
-import { AnalysisSessionCleanupError } from "../../../src/scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../../../src/scan/cleanup-failure.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../", import.meta.url),
@@ -103,7 +103,6 @@ function planFor(
     ],
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["formatting"],
       exitCode: 0,
@@ -489,7 +488,7 @@ it("preserves preexisting partial staging through a production project-format fi
   await repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "project" } },
     }),
   );
@@ -531,7 +530,7 @@ it.each(["unchanged", "installation", "revoked", "working"] as const)(
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { engine: "project", severity: "error" } },
       }),
     );

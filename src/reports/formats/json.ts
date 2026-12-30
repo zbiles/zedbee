@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../../scan/comparison-repair.js";
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import { compareFindings } from "../../findings/summarize.js";
@@ -137,10 +138,8 @@ export function renderJson(
   const source = sanitizeScanSourceIdentity(report);
   const diagnostics = localScanDiagnostics(report.diagnostics);
   const hookUpdate = hookUpdateNotice(report);
-  const payload = {
-    schemaVersion: report.schemaVersion,
+  return jsonDocument("scan", report.exitCode, {
     outcome: report.outcome,
-    exitCode: report.exitCode,
     ...(diagnostics === undefined ? {} : { diagnostics }),
     ...(hookUpdate === undefined ? {} : { hookUpdate }),
     repositoryRoot: ".",
@@ -188,6 +187,5 @@ export function renderJson(
           includeSourceExcerpts,
         ),
       ),
-  };
-  return `${JSON.stringify(payload, null, 2)}\n`;
+  });
 }

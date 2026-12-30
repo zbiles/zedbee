@@ -12,13 +12,13 @@ import { GitClient } from "../../src/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-  type SnapshotPair,
 } from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
 import {
   openProjectFormatter,
   resolveProjectPrettierInstallation,
-  type ProjectFormatterSession,
 } from "../../src/checks/prettier/project-engine.js";
+import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
 import {
   createGitRepository,
@@ -121,7 +121,10 @@ export async function createProjectPrettierFixture(
       await repository.git(["add", "--", "package.json"]);
       const snapshot =
         source === "commit"
-          ? await buildCommitSnapshotPair(repository.root, git, "HEAD", "HEAD")
+          ? await buildCommitSnapshotPair(repository.root, git, {
+              baselineCommit: "HEAD",
+              targetCommit: "HEAD",
+            })
           : await buildSnapshotPair(repository.root, git);
       snapshots.push(snapshot);
       const installation = await resolveProjectPrettierInstallation(

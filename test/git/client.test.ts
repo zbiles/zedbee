@@ -197,9 +197,9 @@ describe("GitClient", () => {
     await repository.git(["config", "alias.zedbee-wait", "!exec sleep 1"]);
     const client = new GitClient(repository.root, {
       resourcePolicy: {
-        gitSoftTimeoutMs: undefined,
-        gitHardTimeoutMs: 25,
-        gitOutputLimitBytes: 1024,
+        warnAfterMs: undefined,
+        timeoutMs: 25,
+        maxOutputBytes: 1024,
       },
     });
 
@@ -232,9 +232,9 @@ it("gives an expired Git deadline priority over cancellation and output overflow
   const parent = new AbortController();
   const repo = await createGitRepository();
   const policy = {
-    gitSoftTimeoutMs: undefined,
-    gitHardTimeoutMs: 20,
-    gitOutputLimitBytes: 1024,
+    warnAfterMs: undefined,
+    timeoutMs: 20,
+    maxOutputBytes: 1024,
   };
   const buffered = new GitClient(repo.root, {
     resourcePolicy: policy,
@@ -261,7 +261,7 @@ it("gives an expired Git deadline priority over cancellation and output overflow
   const oid = (await repo.git(["rev-parse", "HEAD:value"])).stdout;
   const streamingParent = new AbortController();
   const streaming = new GitClient(repo.root, {
-    resourcePolicy: { ...policy, gitHardTimeoutMs: 100 },
+    resourcePolicy: { ...policy, timeoutMs: 100 },
   });
   await expect(
     streaming.streamBlobs(

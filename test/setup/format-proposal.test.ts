@@ -1,19 +1,21 @@
 import { describe, expect, it } from "vitest";
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import { formatInitProposal } from "../../src/setup/format-proposal.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { configFileSchema } from "../../src/configuration/schema.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
+
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",
   packageManager: "npm",
   lockfiles: [],
   workspaces: [],
 };
+
 const options = {
   repositoryRoot: "/repo",
   profile: "recommended" as const,
@@ -22,12 +24,14 @@ const options = {
   formattingProjectRoots: ["web"],
   formattingRootProject: false,
 };
+
 function policy(after: string) {
   return createFilePolicyResolver(
     resolveConfig(configFileSchema.parse(parse(after))),
     { files: new Map(), isEmpty: true, containsAddedLine: () => false },
   );
 }
+
 describe("setup formatting", () => {
   it("keeps root project source native and setup data managed across repeat review", async () => {
     const rootOptions = {
@@ -38,7 +42,7 @@ describe("setup formatting", () => {
       formattingScopeRoots: ["."],
     };
     const before = `{
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "overrides": [{
         // Keep this existing override explanation.
         "files": ["docs/**"], "checks": {"secrets": "warn"}
@@ -78,7 +82,7 @@ describe("setup formatting", () => {
     "preserves comments inside user overrides while replacing %s scope entries",
     async (formattingScope) => {
       const before = `{
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "overrides": [
     {
       // Keep the docs policy rationale.
@@ -145,7 +149,7 @@ describe("setup formatting", () => {
   );
   it("keeps a standalone comment above a handwritten override when generated scope is removed", async () => {
     const before = `{
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "overrides": [
         {"files":["**"],"excludeFiles":["web/**"],"checks":{"formatting":"off"},"generated":"prettier-scope"},
         // Explanation for the handwritten override.
@@ -180,7 +184,7 @@ describe("setup formatting", () => {
       ...options,
       formatting: "copy" as const,
       configBefore:
-        '{"schemaVersion":1,"overrides":[{"files":["docs/**"],"checks":{"lint":"warn"}}]}',
+        '{"schemaVersion":2,"overrides":[{"files":["docs/**"],"checks":{"lint":"warn"}}]}',
       formattingImport: {
         settings: {},
         overrides: [specific, general],
@@ -227,7 +231,7 @@ describe("setup formatting", () => {
   });
   it("preserves JSONC comments and user policy when formatting updated setup", async () => {
     const before =
-      '{\n // Keep this explanation\n "schemaVersion":1, "checks":{"secrets":"warn"}\n}\n';
+      '{\n // Keep this explanation\n "schemaVersion":2, "checks":{"secrets":"warn"}\n}\n';
     const proposal = await formatInitProposal(
       createInitProposal(inspection, { ...options, configBefore: before }),
     );
@@ -257,7 +261,7 @@ describe("setup formatting", () => {
       formattingScope: "projects",
       formattingScopeRoots: ["web"],
       configBefore:
-        '{"schemaVersion":1,"overrides":[{"files":["docs/**"],"checks":{"secrets":"warn"}}]}',
+        '{"schemaVersion":2,"overrides":[{"files":["docs/**"],"checks":{"secrets":"warn"}}]}',
     }).files[0]!.after;
     const proposal = createInitProposal(inspection, {
       ...options,

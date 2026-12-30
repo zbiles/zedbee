@@ -4,19 +4,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ServiceState } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
-import {
-  connectService,
-  executorForConnection,
-} from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import * as executors from "../../src/checks/runner/executor.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<unknown>> = [];
+
 afterEach(async () => {
   for (const cleanup of cleanups.reverse()) await cleanup();
   cleanups.length = 0;
   vi.restoreAllMocks();
 });
+
 async function fixture(result: () => string) {
   // Replace only analyzer computation; retain real authentication, framing,
   // result validation, connection ownership and session cleanup.
@@ -37,6 +37,7 @@ async function fixture(result: () => string) {
   cleanups.push(() => client.close());
   return { client, server, executor: executorForConnection(client) };
 }
+
 const request = {
   version: 1,
   checkId: "formatting",

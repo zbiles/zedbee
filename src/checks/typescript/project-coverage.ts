@@ -1,4 +1,4 @@
-import { assertRequiredInstallation } from "../project/comparison-context.js";
+import { assertRequiredInstallation } from "../project/required-installation.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { WorkspaceInspection } from "../../project/types.js";
@@ -46,15 +46,16 @@ export function createSnapshotProjectCoverage(
     const key = `${side}:${workspace.relativeRoot}`;
     let pending = projects.get(key);
     if (pending === undefined) {
-      pending = loadSnapshotProjectSet(
-        side === "baseline"
-          ? context.snapshots.baselineDir
-          : context.snapshots.targetDir,
-        context.repositoryRoot,
+      pending = loadSnapshotProjectSet({
+        snapshotRoot:
+          side === "baseline"
+            ? context.snapshots.baselineDir
+            : context.snapshots.targetDir,
+        repositoryRoot: context.repositoryRoot,
         workspace,
         dependencies,
-        checkId,
-      )
+        reusePurpose: checkId,
+      })
         .then(async (project) => {
           if (dependencies !== undefined)
             await assertRequiredInstallation({
@@ -67,7 +68,7 @@ export function createSnapshotProjectCoverage(
               workspace,
               dependencies,
               side,
-              diagnosticMessages: context.config.reporting.diagnosticMessages,
+              diagnosticMessages: context.config.reporting.messages,
             });
           return project;
         })

@@ -1,0 +1,120 @@
+import type { CheckResult } from "../../../findings/types.js";
+import {
+  hookUpdateNotice,
+  HOOK_UPDATE_TITLE,
+} from "../../../hooks/notice-messages.js";
+import type { ScanReport } from "../../../scan/report.js";
+import { countNoun } from "../../../shared/count-label.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
+import type { TerminalPresentation } from "../../presentation.js";
+import { skippedCheckSummaries } from "../../sections/check-coverage.js";
+import { networkDisclosureSentence } from "../../sections/network-disclosure.js";
+import type { ReportMaintenanceWarning } from "../../temporary/store.js";
+import { descriptionLines } from "./findings.js";
+import { opaquePathLines } from "./report-paths.js";
+
+function disclosureSentenceLines(
+  disclosures: ScanReport["networkDisclosures"],
+  width: number,
+): string[] {
+  return disclosures.flatMap((disclosure) =>
+    wrapWords(networkDisclosureSentence(disclosure), width, "  "),
+  );
+}
+
+export function disclosureSectionLines(
+  heading: "NETWORK DISCLOSURE" | "DISCLOSURES",
+  disclosures: ScanReport["networkDisclosures"],
+  width: number,
+): string[] {
+  if (disclosures.length === 0) return [];
+  return ["", heading, ...disclosureSentenceLines(disclosures, width)];
+}
+
+function warningBodyLines(
+  warning: ReportMaintenanceWarning,
+  width: number,
+): string[] {
+  return [
+    ...wrapWords(warning.code.replaceAll("_", " "), width),
+    ...descriptionLines("Issue", warning.message, width),
+    ...(warning.path === undefined
+      ? []
+      : opaquePathLines("Path", warning.path, width)),
+  ];
+}
+
+export function maintenanceWarningLines(
+  warnings: readonly ReportMaintenanceWarning[],
+  width: number,
+): string[] {
+  if (warnings.length === 0) return [];
+  return warnings.flatMap((warning) => [
+    "",
+    "REPORT MAINTENANCE WARNING",
+    ...warningBodyLines(warning, width),
+  ]);
+}
+
+export function reportWarningsSectionLines(
+  warnings: readonly ReportMaintenanceWarning[],
+  width: number,
+): string[] {
+  if (warnings.length === 0) return [];
+  return [
+    "",
+    "REPORT WARNINGS",
+    ...warnings.flatMap((warning, index) => [
+      ...(index === 0 ? [] : [""]),
+      ...warningBodyLines(warning, width),
+    ]),
+  ];
+}
+
+export function skippedReasonLines(
+  checks: readonly CheckResult[],
+  width: number,
+): string[] {
+  const summaries = skippedCheckSummaries(checks);
+  return summaries.length === 0
+    ? []
+    : [
+        "",
+        "SKIPPED CHECKS",
+        ...summaries.flatMap((line) => wrapWords(line, width)),
+      ];
+}
+
+export function hookUpdateLines(report: ScanReport, width: number): string[] {
+  const notice = hookUpdateNotice(report);
+  return notice === undefined
+    ? []
+    : [
+        "",
+        HOOK_UPDATE_TITLE,
+        ...wrapWords(notice.message, width),
+        ...wrapWords(notice.remediation, width),
+        "",
+      ];
+}
+
+export function deliveryFallbackLines(
+  presentation: TerminalPresentation | undefined,
+  width: number,
+): string[] {
+  if (presentation?.completeOutputFallback !== true) return [];
+  const count = presentation.totalFindingCount;
+  const findingLabel = countNoun(count, "finding is", "findings are");
+  return [
+    "",
+    "REPORT DELIVERY WARNING",
+    ...wrapWords(
+      "Zedbee could not safely retain the temporary report, so it was removed.",
+      width,
+    ),
+    ...wrapWords(
+      `Nothing was hidden; all ${count} ${findingLabel} shown above.`,
+      width,
+    ),
+  ];
+}

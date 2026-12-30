@@ -1,4 +1,5 @@
 import { sourceEntityName } from "../../../src/findings/attribution/source-identity.js";
+
 const knipName = (name: string) => sourceEntityName(JSON.stringify([name]));
 import { access, mkdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -12,13 +13,13 @@ import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import * as sourceReads from "../../../src/project/read-json.js";
+import * as sourceReads from "../../../src/project/read-contained-file.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
-import { writeManagedJsonConfig } from "../../../src/checks/project/config-boundary.js";
+import { writeManagedJsonConfig } from "../../../src/checks/project/managed-json-config.js";
 import { parseKnipReport } from "../../../src/checks/dead-code/parse-report.js";
 import { validateDependencyInputs } from "../../../src/checks/cache/captured-dependencies.js";
 
@@ -80,7 +81,7 @@ async function context(
   await baseline.write("src/lib.ts", baselineLib);
   await staged.write("src/lib.ts", stagedLib);
   await live.write("src/lib.ts", "export const used = 'live';\n");
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     repositoryRoot: live.root,
     changeSet: changes("src/lib.ts"),
@@ -1288,7 +1289,7 @@ it("accepts a newly configured explicit entry absent from baseline while validat
   );
   await rm(join(run.snapshots.baselineDir, "src/new-start.ts"));
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { deadCode: { entryPoints: ["src/new-start.ts"] } },
   });

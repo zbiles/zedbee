@@ -12,6 +12,7 @@ import { validateTemporaryReportPath } from "./report-path.js";
 import type {
   ReportMaintenanceWarning,
   ReportMaintenanceDiagnostics,
+  TemporaryReportRequest,
   TemporaryReportResult,
   TemporaryReportStore,
 } from "./temporary/store.js";
@@ -131,6 +132,31 @@ function maintenanceDiagnosticsField(
     : { maintenanceDiagnostics: maintained.diagnostics };
 }
 
+type PresentationInput = Parameters<typeof presentation>[0];
+
+/** Runs routine cleanup when this format needs no complete report. */
+async function presentWithoutReport(
+  store: TemporaryReportStore,
+  request: TemporaryReportRequest,
+  complete: Pick<
+    PresentationInput,
+    "automatic" | "findings" | "totalFindingCount"
+  >,
+): Promise<TerminalPresentation> {
+  const maintained = await store
+    .maintain(request)
+    .catch((): TemporaryReportResult => ({
+      warnings: [cleanupFailureWarning()],
+    }));
+  return presentation({
+    ...complete,
+    reportStatus: "not-requested",
+    abbreviated: false,
+    warnings: maintained.warnings,
+    ...maintenanceDiagnosticsField(maintained),
+  });
+}
+
 export async function prepareTerminalPresentation(
   report: ScanReport,
   options: PreparePresentationOptions,
@@ -141,36 +167,36 @@ export async function prepareTerminalPresentation(
   );
   const limit = policy.terminalFindingLimit;
   const automatic = options.requestedFormat === "auto";
-  const canPreview = supportsAbbreviation(
-    options.requestedFormat,
-    options.selectedFormat,
-  );
   const abbreviated =
-    limit !== "all" && orderedFindings.length > limit && canPreview;
-  const shouldPersist =
-    automatic || (options.requestedFormat === "ink" && abbreviated);
+    limit !== "all" &&
+    orderedFindings.length > limit &&
+    supportsAbbreviation(options.requestedFormat, options.selectedFormat);
   const maintenanceRequest = {
     repositoryRoot: report.repositoryRoot,
     ...(options.diagnostics === true ? { diagnostics: true } : {}),
     maxAgeMs: parseTemporaryReportMaxAge(policy.temporaryReportMaxAge),
   };
+  const complete = {
+    automatic,
+    findings: orderedFindings,
+    totalFindingCount: orderedFindings.length,
+  };
+  if (!automatic && !(options.requestedFormat === "ink" && abbreviated))
+    return presentWithoutReport(options.store, maintenanceRequest, complete);
 
-  if (!shouldPersist) {
-    const maintained = await options.store
-      .maintain(maintenanceRequest)
-      .catch((): TemporaryReportResult => ({
-        warnings: [cleanupFailureWarning()],
-      }));
-    return presentation({
-      automatic,
-      reportStatus: "not-requested",
-      findings: orderedFindings,
-      totalFindingCount: orderedFindings.length,
+  /** Without a saved report, everything has to be shown here. */
+  const unavailable = (
+    maintained: TemporaryReportResult | undefined,
+    warnings: readonly ReportMaintenanceWarning[],
+  ) =>
+    presentation({
+      ...complete,
+      reportStatus: "unavailable",
       abbreviated: false,
-      warnings: maintained.warnings,
       ...maintenanceDiagnosticsField(maintained),
+      warnings,
+      completeOutputFallback: true,
     });
-  }
 
   let json: string;
   try {
@@ -181,44 +207,26 @@ export async function prepareTerminalPresentation(
     const maintained = await options.store
       .maintain(maintenanceRequest)
       .catch((): TemporaryReportResult => ({ warnings: [] }));
-    return presentation({
-      automatic,
-      reportStatus: "unavailable",
-      findings: orderedFindings,
-      totalFindingCount: orderedFindings.length,
-      abbreviated: false,
-      ...maintenanceDiagnosticsField(maintained),
-      warnings: [...maintained.warnings, writeFailureWarning()],
-      completeOutputFallback: true,
-    });
+    return unavailable(maintained, [
+      ...maintained.warnings,
+      writeFailureWarning(),
+    ]);
   }
 
   const maintained = await options.store
     .maintain({ ...maintenanceRequest, json })
     .catch(() => undefined);
-  if (maintained?.reportPath === undefined) {
-    return presentation({
-      automatic,
-      reportStatus: "unavailable",
-      findings: orderedFindings,
-      totalFindingCount: orderedFindings.length,
-      abbreviated: false,
-      ...maintenanceDiagnosticsField(maintained),
-      warnings:
-        maintained === undefined
-          ? [writeFailureWarning()]
-          : maintained.warnings,
-      completeOutputFallback: true,
-    });
-  }
-
+  if (maintained?.reportPath === undefined)
+    return unavailable(
+      maintained,
+      maintained?.warnings ?? [writeFailureWarning()],
+    );
   return presentation({
-    automatic,
+    ...complete,
     reportStatus: "available",
     findings: abbreviated
       ? prioritizePreview(orderedFindings, limit)
       : orderedFindings,
-    totalFindingCount: orderedFindings.length,
     abbreviated,
     warnings: maintained.warnings,
     ...maintenanceDiagnosticsField(maintained),

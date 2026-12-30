@@ -3,33 +3,30 @@ import {
   noCompletedChecksText,
   allowedScanDetail,
   blockedFindingLines,
-  broadScopeSummaries,
-  rangeCoverageSummaries,
   scanOutcomeDetail,
   scanOutcomeHeading,
   scanResultCountLine,
   coverageLine,
 } from "../../reports/sections/check-coverage.js";
-import { partialStagingLines } from "../../reports/sections/partial-staging.js";
 import {
-  selectedChangesLine,
   emptyChangesCopy,
-  emptyStagedGuidance,
   scanSourceIdentityLine,
 } from "../../reports/sections/source-identity.js";
-import { Box, Text } from "ink";
+import { Box } from "ink";
 import type { Finding } from "../../findings/types.js";
 import type { ScanReport } from "../../scan/report.js";
 import { terminalCellWidth } from "../../terminal/text/cells.js";
 import { PixelBee } from "../../terminal/pixels/bee.js";
-import { colorProp, ZEDBEE_THEME } from "../../terminal/theme.js";
+import { TonedText } from "../../terminal/toned-text.js";
+import { OutcomeSummary, outcomeTone } from "./outcome-summary.js";
+import { countNoun } from "../../shared/count-label.js";
 
 function copyFor(
   report: ScanReport,
   narrow: boolean,
 ): readonly [string, string, string] {
   const { passed, warnings } = report.summary;
-  const warningLabel = warnings === 1 ? "warning" : "warnings";
+  const warningLabel = countNoun(warnings, "warning");
   if (report.outcome === "blocked") {
     return [
       gatesCommit(report.mode) ? "THAT STINGS" : scanOutcomeHeading(report),
@@ -64,16 +61,6 @@ function copyFor(
   ];
 }
 
-function outcomeColor(report: ScanReport): string {
-  if (report.outcome === "blocked") {
-    return ZEDBEE_THEME.failure;
-  }
-  if (report.outcome === "incomplete") {
-    return ZEDBEE_THEME.warning;
-  }
-  return ZEDBEE_THEME.pass;
-}
-
 function TrafficLight({
   report,
   color,
@@ -81,25 +68,33 @@ function TrafficLight({
   report: ScanReport;
   color: boolean;
 }) {
-  const active =
-    report.outcome === "blocked" ? 0 : report.outcome === "incomplete" ? 1 : 2;
-  const colors = [
-    ZEDBEE_THEME.failure,
-    ZEDBEE_THEME.warning,
-    ZEDBEE_THEME.pass,
-  ];
+  const active = outcomeTone(report);
   return (
     <Box flexDirection="column" marginRight={2}>
-      {colors.map((light, index) => (
-        <Text
+      {(["failure", "warning", "pass"] as const).map((light) => (
+        <TonedText
           key={light}
-          {...colorProp(color, index === active ? light : ZEDBEE_THEME.muted)}
+          tone={light === active ? light : "muted"}
+          color={color}
         >
           ●
-        </Text>
+        </TonedText>
       ))}
     </Box>
   );
+}
+
+/** The bee flies when there is room, and never squeezes the source line. */
+function beeLayout(
+  width: number,
+  sourceIdentity: string | undefined,
+): { readonly width: number; readonly motion: boolean } {
+  const motion = width >= 80;
+  const beeWidth = motion ? 53 : width >= 52 ? 20 : 0;
+  const fits =
+    sourceIdentity === undefined ||
+    width - 3 - beeWidth >= terminalCellWidth(sourceIdentity);
+  return fits ? { width: beeWidth, motion } : { width: 0, motion: false };
 }
 
 export function OutcomeStrip({
@@ -113,65 +108,26 @@ export function OutcomeStrip({
   width: number;
   color: boolean;
 }) {
-  const narrow = width < 96;
-  const [headline, subline, counts] = copyFor(report, narrow);
-  const sourceIdentity = scanSourceIdentityLine(report);
-  const prefersMotion = width >= 80;
-  const preferredBeeWidth = prefersMotion ? 53 : width >= 52 ? 20 : 0;
-  const showBee =
-    preferredBeeWidth > 0 &&
-    (sourceIdentity === undefined ||
-      width - 3 - preferredBeeWidth >= terminalCellWidth(sourceIdentity));
-  const showMotion = showBee && prefersMotion;
-  const beeWidth = showMotion ? 53 : showBee ? 20 : 0;
-  const copyWidth = Math.max(1, width - 3 - beeWidth);
+  const [headline, subline, counts] = copyFor(report, width < 96);
+  const bee = beeLayout(width, scanSourceIdentityLine(report));
+  const copyWidth = Math.max(1, width - 3 - bee.width);
   const blocker = blockedFindingLines(report, findings, copyWidth);
 
   return (
     <Box width={width} flexDirection="row" flexWrap="nowrap">
       <TrafficLight report={report} color={color} />
       <Box flexDirection="column" width={copyWidth}>
-        <Text bold {...colorProp(color, outcomeColor(report))}>
-          {headline}
-        </Text>
-        {(blocker.length > 0 ? blocker : [subline]).map((line, index) => (
-          <Text key={index} {...colorProp(color, ZEDBEE_THEME.primary)}>
-            {line}
-          </Text>
-        ))}
-        {selectedChangesLine(report) === undefined ? null : (
-          <Text wrap="wrap">{selectedChangesLine(report)}</Text>
-        )}
-        {sourceIdentity === undefined ? null : (
-          <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>
-            {sourceIdentity}
-          </Text>
-        )}
-        <Text {...colorProp(color, ZEDBEE_THEME.secondary)}>{counts}</Text>
-        {emptyStagedGuidance(report).map((line) => (
-          <Text key={line} wrap="wrap">
-            {line}
-          </Text>
-        ))}
-        {partialStagingLines(report).map((line, index) => (
-          <Text key={index} wrap="wrap">
-            {line}
-          </Text>
-        ))}
-        {(report.mode === "base"
-          ? rangeCoverageSummaries(report)
-          : broadScopeSummaries(report.checks)
-        ).map((line) => (
-          <Text
-            key={line}
-            wrap="wrap"
-            {...colorProp(color, ZEDBEE_THEME.secondary)}
-          >
-            {line}
-          </Text>
-        ))}
+        <OutcomeSummary
+          report={report}
+          heading={headline}
+          details={blocker.length > 0 ? blocker : [subline]}
+          counts={counts}
+          color={color}
+        />
       </Box>
-      {showBee ? <PixelBee mirrored motion={showMotion} color={color} /> : null}
+      {bee.width > 0 ? (
+        <PixelBee mirrored motion={bee.motion} color={color} />
+      ) : null}
     </Box>
   );
 }

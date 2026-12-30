@@ -1,3 +1,5 @@
+import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../src/hooks/install.js";
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { format } from "prettier";
 import { resolveHookCommand } from "../../../src/hooks/command.js";
 import { TRACKED_HOOK_NAMES } from "../../../src/hooks/install.js";
@@ -27,14 +29,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
-import {
-  executeInitCommand,
-  type InitCommandDependencies,
-  type InitCommandIO,
-} from "../../../src/commands/init/command.js";
+import { executeInitCommand } from "../../../src/commands/init/command.js";
+import type { InitCommandDependencies } from "../../../src/commands/init/run.js";
 import { TelemetryStore } from "../../../src/telemetry/state.js";
-import { applyInitProposal } from "../../../src/setup/write-config.js";
-import { createInitProposal } from "../../../src/setup/recommend.js";
+import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
+import { createInitProposal } from "../../../src/setup/proposal.js";
 import { initFileChange } from "../../../src/shared/file-change.js";
 import type { InitProposal } from "../../../src/setup/types.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
@@ -45,6 +44,7 @@ function packageRoot(): string {
 }
 
 const roots: string[] = [];
+
 afterEach(async () => {
   await Promise.allSettled(
     roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
@@ -53,7 +53,7 @@ afterEach(async () => {
 
 function terminal(
   tty = false,
-): InitCommandIO & { stdout: string[]; stderr: string[] } {
+): CommandIO & { stdout: string[]; stderr: string[] } {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {
@@ -177,7 +177,7 @@ describe("executeInitCommand", () => {
     expect(
       await executeInitCommand(common, denied, dependencies(repository.root)),
     ).toBe(2);
-    expect(denied.stderr.join("")).toMatch(/trust-project-eslint/u);
+    expect(denied.stderr.join("")).toMatch(/--trust eslint/u);
     const allowed = terminal();
     expect(
       await executeInitCommand(
@@ -413,12 +413,11 @@ describe("executeInitCommand", () => {
         ),
       ).toBe(0);
       const output = io.stdout.join("");
-      if (mode === "tracked") {
+      if (mode !== "ordinary") {
         expect(output).toContain("git add --chmod=+x");
         expect(output).toMatch(/stage the hook scripts/i);
-        const commands = selected?.hookActivation.stagingDetails?.commands;
-        expect(commands).toHaveLength(2);
-        for (const command of commands!) expect(output).toContain(command);
+        for (const command of TRACKED_HUSKY_STAGING_COMMANDS)
+          expect(output).toContain(command);
       } else {
         expect(output).toMatch(/commits?.*without.*Swarm/i);
         expect(output).toMatch(/normal Husky setup/i);
@@ -1046,7 +1045,7 @@ describe("executeInitCommand", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{\n  "schemaVersion": 1,\n  "projectPrettierTrust": true\n}\n',
+      '{\n  "schemaVersion": 2,\n  "projectPrettierTrust": true\n}\n',
     );
     const io = terminal(false);
 
@@ -1069,7 +1068,7 @@ describe("executeInitCommand", () => {
     expect(io.stderr.join("")).toMatch(/trust/u);
   });
 
-  it("applies project formatting and persists local consent with --trust-project-prettier", async () => {
+  it("applies project formatting and persists local consent with --trust prettier", async () => {
     const repository = await createGitRepository("zedbee-init-project-apply-");
     await repository.write(
       "package.json",
@@ -1203,7 +1202,7 @@ describe("executeInitCommand", () => {
     await repository.write(".prettierrc.json", '{"singleQuote":true}');
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"checks":{"formatting":{"severity":"warn","when":"always"}}}',
+      '{"schemaVersion":2,"checks":{"formatting":{"severity":"warn","when":"always"}}}',
     );
     const io = terminal(false);
 
@@ -2023,7 +2022,7 @@ describe("executeInitCommand", () => {
     );
     const sha256 = (value: string): string =>
       createHash("sha256").update(value, "utf8").digest("hex");
-    const after = '{"schemaVersion":1,"profile":"fast"}\n';
+    const after = '{"schemaVersion":2,"profile":"fast"}\n';
     const proposal: InitProposal = {
       repositoryRoot: repository.root,
       profile: "fast",
@@ -2102,7 +2101,7 @@ describe("executeInitCommand", () => {
         initFileChange(
           ".zedbeerc.jsonc",
           null,
-          '{"schemaVersion":1,"profile":"fast"}\n',
+          '{"schemaVersion":2,"profile":"fast"}\n',
           0o644,
         ),
       ],
@@ -2132,7 +2131,7 @@ describe("executeInitCommand", () => {
       ".zedbeerc.jsonc",
       JSON.stringify(
         {
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -2184,7 +2183,7 @@ describe("executeInitCommand", () => {
       ".zedbeerc.jsonc",
       JSON.stringify(
         {
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -2495,8 +2494,8 @@ it("refreshes copied exclusions on repeat init and preserves user exclusions", a
   await repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
-      pathExclusions: [
+      schemaVersion: 2,
+      exclusions: [
         { files: ["vendor/**"], checks: ["lint"], reason: "Vendor code" },
       ],
     }),
@@ -2928,7 +2927,7 @@ it.each(["install", "cancel"] as const)(
         "./web/node_modules/zedbee/schema/zedbee.schema.json",
       );
       expect(await repo.read(".git/hooks/pre-commit")).toContain(
-        "./web/node_modules/zedbee/dist/cli.js",
+        "web/node_modules/zedbee/dist/checkout/start.mjs",
       );
     } else {
       expect(io.stdout.join("")).toContain("initialization cancelled");
@@ -2975,7 +2974,7 @@ it.each(["raw", "none"] as const)(
     );
     await repo.write(
       ".zedbeerc.jsonc",
-      '{\n// Keep this comment.\n"$schema":"./node_modules/zedbee/schema/zedbee.schema.json","schemaVersion":1,"profile":"fast"\n}\n',
+      '{\n// Keep this comment.\n"$schema":"./node_modules/zedbee/schema/zedbee.schema.json","schemaVersion":2,"profile":"fast"\n}\n',
     );
     expect(
       await executeInitCommand(options, io, deps),
@@ -3125,7 +3124,7 @@ it.each(["fast", "thorough"] as const)(
   async (profile) => {
     const repository = await createGitRepository();
     await repository.write("package.json", '{"name":"fixture"}');
-    const config = `{\n  // retain this comment\n  "schemaVersion": 1,\n  "profile": "${profile}"\n}\n`;
+    const config = `{\n  // retain this comment\n  "schemaVersion": 2,\n  "profile": "${profile}"\n}\n`;
     await repository.write(".zedbeerc.jsonc", config);
     const options = {
       cwd: repository.root,
@@ -3167,12 +3166,7 @@ it("auto-detects root Husky with the installation in web for a headless preview"
     JSON.stringify({ name: "zedbee", bin: "dist/cli.js" }),
   );
   await repo.write("web/node_modules/zedbee/dist/cli.js", "// fixture\n");
-  const { legacyGuarded } =
-    await import("../../../src/hooks/installed-command.js");
-  const legacy = legacyGuarded(
-    "./web/node_modules/zedbee/dist/cli.js",
-    "pre-commit",
-  );
+  const legacy = `(cd "$(git rev-parse --show-toplevel)" && node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation)`;
   await repo.write(
     ".husky/pre-commit",
     `#!/bin/sh\nprintf existing\\n\n${legacy} || exit $?\n`,

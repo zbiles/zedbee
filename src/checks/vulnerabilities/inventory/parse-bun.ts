@@ -13,7 +13,7 @@ import {
   validateLockfileInput,
   validatePackageName,
 } from "./normalize.js";
-import { createSourcePositionIndex } from "./source-position.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 import { validateParsedStructure } from "./validate-structure.js";
 
@@ -99,7 +99,7 @@ export function parseBunLockfile(
     data.packages ?? {},
     "The Bun lockfile packages must be an object.",
   );
-  const positions = createSourcePositionIndex(contents);
+  const starts = lineStarts(contents);
   const offsets = packageOffsets(root);
   const records: DependencyRecord[] = [];
   for (const [key, raw] of Object.entries(packages)) {
@@ -116,7 +116,7 @@ export function parseBunLockfile(
       ...resolved,
       ecosystem: "npm",
       lockfilePath,
-      ...(offset === undefined ? {} : { line: positions.lineAt(offset) }),
+      ...(offset === undefined ? {} : { line: lineAt(starts, offset) }),
       dependencyPath: dependencyPath(key),
     });
     validateDependencyRecordCount(records.length);

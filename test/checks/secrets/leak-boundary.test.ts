@@ -32,7 +32,7 @@ async function context(file: ChangedFile): Promise<CheckRunContext> {
         (range) => line >= range.start && line <= range.end,
       ),
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: live.root,
     changeSet,
@@ -149,7 +149,7 @@ describe("Secretlint leak boundary", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../src/commands/scan/findings-list.js");
+      await import("../../../src/commands/scan/screens/findings-list.js");
     const ink = render(
       React.createElement(FindingsList, {
         findings: reportedCheck!.findings,

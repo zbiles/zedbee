@@ -10,6 +10,7 @@ const compilerOptions = {
   moduleResolution: "bundler",
   types: [],
 };
+
 const scan = (repositoryRoot: string) =>
   runScan({ repositoryRoot, cache: false, sourceExcerpts: "exclude" });
 
@@ -19,7 +20,7 @@ async function fixture(files: Readonly<Record<string, string>>) {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),

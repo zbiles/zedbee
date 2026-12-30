@@ -10,19 +10,19 @@ import type { ScanReport } from "../../scan/report.js";
 import type {
   ReportingSurface,
   RequestedOutputFormat,
-  SourceExcerptOverride,
 } from "../../scan/reporting-options.js";
-import type { RunScanOptions } from "../../scan/run-scan.js";
+import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import type {
   CommandTelemetry,
   TelemetrySummary,
-} from "../../telemetry/client.js";
+} from "../../telemetry/command-run.js";
 import type { InkRenderOptions, InkSession } from "../shared/ink-options.js";
 import type {
   DiagnosticEntry,
   DiagnosticTimings,
 } from "../shared/diagnostics.js";
 import { createCommandExecutor } from "../shared/executor.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 type TemporaryReportStore = ReturnType<typeof createTemporaryReportStore>;
 
@@ -44,24 +44,15 @@ export interface ScanCommandOptions {
   workingTree?: boolean;
   baseRef?: string;
   configPath?: string;
-  sourceExcerpts?: SourceExcerptOverride;
-  diagnosticMessages?: "contextual" | "source-free";
+  source?: "include" | "omit";
+  messages?: "contextual" | "source-free";
+  /** Stops a Git command after this long; "off" removes the limit. */
   timeout?: string;
-  noTimeout?: boolean;
-  diagnostics?: boolean;
+  debug?: boolean;
   cache?: false;
   signal?: AbortSignal;
   /** Invocation-only consent for project Prettier execution. */
   projectPrettierTrust?: boolean;
-}
-
-export interface ScanCommandIO {
-  stdinIsTTY: boolean;
-  stdoutIsTTY: boolean;
-  width: number;
-  env: Record<string, string | undefined>;
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 export interface ScanCommandDependencies {
@@ -79,7 +70,7 @@ export interface ScanCommandDependencies {
 /** State of one scan command from its start until its cleanup. */
 export interface ScanRun {
   readonly options: ScanCommandOptions;
-  readonly io: ScanCommandIO;
+  readonly io: CommandIO;
   readonly dependencies: ScanCommandDependencies;
   readonly started: number;
   readonly stages: DiagnosticTimings;
@@ -107,7 +98,7 @@ export type PreparedScanRun = ScanRun & ScanSetup;
 
 export function createScanRun(
   options: ScanCommandOptions,
-  io: ScanCommandIO,
+  io: CommandIO,
   dependencies: ScanCommandDependencies,
 ): ScanRun {
   return {

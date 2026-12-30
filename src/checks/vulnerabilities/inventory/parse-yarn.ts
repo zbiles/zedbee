@@ -10,7 +10,7 @@ import {
   validateLockfileInput,
   validatePackageName,
 } from "./normalize.js";
-import { createSourcePositionIndex } from "./source-position.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 import { validateParsedStructure } from "./validate-structure.js";
 import {
@@ -150,7 +150,7 @@ function parseModern(
       "The Yarn Modern lockfile version is not supported by this Zedbee release.",
     );
   }
-  const positions = createSourcePositionIndex(contents);
+  const starts = lineStarts(contents);
   const root = document.contents;
   const offsets = new Map<string, number>();
   if (isMap(root)) {
@@ -180,7 +180,7 @@ function parseModern(
       version: validateExactVersion(entry.version),
       ecosystem: "npm",
       lockfilePath,
-      ...(offset === undefined ? {} : { line: positions.lineAt(offset) }),
+      ...(offset === undefined ? {} : { line: lineAt(starts, offset) }),
       dependencyPath: Object.freeze([name]),
     });
     validateDependencyRecordCount(records.length);

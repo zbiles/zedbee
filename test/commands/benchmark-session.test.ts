@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { withPhaseSession } from "../../bench/phase-session.mjs";
+
 import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutionSession,

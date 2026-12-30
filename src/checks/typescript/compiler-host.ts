@@ -14,7 +14,7 @@ import {
 } from "./compiler-host-state.js";
 import type { WorkspaceDirectoryAlias } from "./dependency-resolution-path.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
-import { normalizeRepositoryPath } from "../../project/read-json.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../project/import-specifier.js";
@@ -25,12 +25,14 @@ import {
   compilerPrograms,
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
+
 export { compilerNodeIdentity } from "./compiler-host-state.js";
 
 const resolvedDependencies = new WeakMap<
   ts.Program,
   ReadonlyMap<string, ReadonlySet<string>>
 >();
+
 export function programResolvedDependencies(
   program: ts.Program,
 ): ReadonlyMap<string, ReadonlySet<string>> | undefined {
@@ -173,7 +175,7 @@ function createHost(
       }
       return undefined;
     },
-    getSourceFile(path, languageVersion, onError, shouldCreateNewSourceFile) {
+    getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
       return ts.createSourceFile(
@@ -187,14 +189,12 @@ function createHost(
     getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
     realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(
-        files.keys(),
-        absolutePath(rootDir),
+      return filterCapturedCompilerFiles(files.keys(), absolutePath(rootDir), {
         extensions,
         excludes,
         includes,
         depth,
-      );
+      });
     },
     writeFile(path) {
       state.writes.push(path);

@@ -8,7 +8,7 @@ import type {
   ScanPresentationPolicy,
   ScanReport,
 } from "./report.js";
-import type { PathExclusion } from "../configuration/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
@@ -107,7 +107,6 @@ export function createIncompleteReport(
     incompleteCheck(item, context.durationMs),
   );
   return {
-    schemaVersion: 1,
     outcome: "incomplete",
     exitCode: 2,
     repositoryRoot: context.repositoryRoot,

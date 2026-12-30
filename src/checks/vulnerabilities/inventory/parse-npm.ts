@@ -6,7 +6,7 @@ import {
 } from "jsonc-parser";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
-import { createSourcePositionIndex } from "./source-position.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import {
   finalizeDependencyRecords,
   validateDependencyRecordCount,
@@ -133,7 +133,7 @@ function dependencyPathFromPackageKey(packageKey: string):
 function parseV1(
   root: JsonNode,
   lockfilePath: string,
-  lineAt: (offset: number) => number,
+  starts: readonly number[],
 ): DependencyInventory {
   const dependencies = property(root, "dependencies");
   if (dependencies === undefined) return Object.freeze([]);
@@ -149,7 +149,7 @@ function parseV1(
         version,
         ecosystem: "npm",
         lockfilePath,
-        line: lineAt((versionNode ?? entry.keyNode).offset),
+        line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
         importer: ".",
         dependencyPath: path,
       });
@@ -165,7 +165,7 @@ function parseV1(
 function parseModern(
   root: JsonNode,
   lockfilePath: string,
-  lineAt: (offset: number) => number,
+  starts: readonly number[],
 ): DependencyInventory {
   const packages = property(root, "packages");
   if (packages === undefined)
@@ -197,7 +197,7 @@ function parseModern(
       version: validateExactVersion(stringValue(versionNode), "npm"),
       ecosystem: "npm",
       lockfilePath,
-      line: lineAt((versionNode ?? entry.keyNode).offset),
+      line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
       ...(context.importer === undefined ? {} : { importer: context.importer }),
       dependencyPath: context.dependencyPath,
     });
@@ -233,10 +233,10 @@ export function parseNpmLockfile(
         "The npm lockfile version is not supported by this Zedbee release.",
       );
     }
-    const positions = createSourcePositionIndex(contents);
+    const starts = lineStarts(contents);
     return version === 1
-      ? parseV1(root, lockfilePath, positions.lineAt)
-      : parseModern(root, lockfilePath, positions.lineAt);
+      ? parseV1(root, lockfilePath, starts)
+      : parseModern(root, lockfilePath, starts);
   } catch (error) {
     if (error instanceof LockfileInventoryError) throw error;
     throw inventoryError(

@@ -4,10 +4,8 @@ import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { snapshotEntryPoints } from "../../../src/checks/dead-code/entry-configuration.js";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../../src/project/source-capture.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 
 it("reads arbitrary selected policy paths from immutable captured bytes", async () => {
   const f = await createInspectionFixture();
@@ -15,7 +13,7 @@ it("reads arbitrary selected policy paths from immutable captured bytes", async 
   await f.write("src/start.ts", "console.log(1);");
   const path = "policies/arbitrary.config.jsonc";
   const data = {
-    schemaVersion: 1 as const,
+    schemaVersion: 2 as const,
     checks: { deadCode: { entryPoints: ["src/start.ts"] } },
   };
   await f.writeJson(path, data);
@@ -27,7 +25,7 @@ it("reads arbitrary selected policy paths from immutable captured bytes", async 
   expect(capture).toBeDefined();
   try {
     await f.writeJson(path, {
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { deadCode: { entryPoints: [] } },
     });
     await withAnalysisSourceCapture(capture!, async () => {

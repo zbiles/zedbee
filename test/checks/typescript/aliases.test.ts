@@ -38,7 +38,7 @@ async function aliasContext(
     await fixture.write(`${prefix}${path}`, source);
   const root = nested ? join(fixture.root, ".worktrees/branch") : fixture.root;
   const inspection = await inspectRepository(root);
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   const context: CheckRunContext = {
     repositoryRoot: root,
     changeSet: {

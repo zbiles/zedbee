@@ -1,10 +1,11 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../../shared/sha256.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { Observation } from "../../../findings/types.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
 import type { ProjectEslintDiagnostic } from "./types.js";
 
 export type ProjectDiagnostic = ProjectEslintDiagnostic;
+
 export function convertProjectEslintDiagnostic(
   input: ProjectDiagnostic,
   fullMessages: boolean,
@@ -45,8 +46,6 @@ export function convertProjectEslintDiagnostic(
     severity: input.severity === 1 ? "warning" : "error",
     message,
     location,
-    comparisonIdentity:
-      input.comparisonIdentity ??
-      createHash("sha256").update(input.message).digest("hex"),
+    comparisonIdentity: input.comparisonIdentity ?? sha256Hex(input.message),
   };
 }

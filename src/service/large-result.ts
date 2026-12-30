@@ -1,9 +1,7 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { LIMITS } from "../settings/limits.js";
-import {
-  exactFields,
-  AnalyzerCapacityError,
-} from "../checks/runner/envelope.js";
-import { ByteBudget, decodeJson } from "./protocol.js";
+import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
+import { type ByteBudget, decodeJson } from "./protocol.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
 export class ResultAssembler {
@@ -17,19 +15,22 @@ export class ResultAssembler {
     receive: (value: unknown, release: () => void) => void,
   ): boolean {
     if (
-      !exactFields(value, ["type", "bytes", "data"]) ||
+      !hasOnlyFields(value, ["type", "bytes", "data"]) ||
       typeof value.type !== "string" ||
       !value.type.startsWith("result-")
     )
       return false;
-    if (value.type === "result-start" && exactFields(value, ["type", "bytes"]))
+    if (
+      value.type === "result-start" &&
+      hasOnlyFields(value, ["type", "bytes"])
+    )
       this.start(value.bytes);
     else if (
       value.type === "result-chunk" &&
-      exactFields(value, ["type", "data"])
+      hasOnlyFields(value, ["type", "data"])
     )
       this.append(value.data);
-    else if (value.type === "result-end" && exactFields(value, ["type"]))
+    else if (value.type === "result-end" && hasOnlyFields(value, ["type"]))
       this.finish(receive);
     else throw new ServiceUnavailableError();
     return true;

@@ -1,15 +1,13 @@
 import { LIMITS } from "../../settings/limits.js";
 import { parse, type ParseError } from "jsonc-parser";
-import {
-  configFileSchema,
-  type ResolvedConfig,
-} from "../../configuration/schema.js";
+import { configFileSchema } from "../../configuration/schema.js";
+import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import {
   CONFIG_FILENAME,
   repositoryConfigPath,
 } from "../../configuration/selection-path.js";
-import { readContainedFile } from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
@@ -25,6 +23,7 @@ export function deadCodePolicyPath(
     );
   return path;
 }
+
 /** Entry roots are graph inputs, so each side uses its own inert policy bytes. */
 export async function snapshotEntryPoints(
   inspection: RepositoryInspection,

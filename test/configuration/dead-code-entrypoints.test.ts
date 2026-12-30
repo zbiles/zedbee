@@ -1,9 +1,10 @@
 import { expect, it } from "vitest";
 import { configFileSchema } from "../../src/configuration/schema.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
+
 it("resolves and attributes immutable repository-only exact entries", () => {
   const file = configFileSchema.parse({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { deadCode: { entryPoints: ["web/index.html", "web/start.ts"] } },
   });
   const config = resolveConfig(file);
@@ -16,6 +17,7 @@ it("resolves and attributes immutable repository-only exact entries", () => {
     "repository",
   );
 });
+
 it.each([
   "../escape.ts",
   "/root.ts",
@@ -27,15 +29,16 @@ it.each([
 ])("rejects non-exact entry %s", (path) => {
   expect(
     configFileSchema.safeParse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { deadCode: { entryPoints: [path] } },
     }).success,
   ).toBe(false);
 });
+
 it("rejects entry points in file overrides", () => {
   expect(
     configFileSchema.safeParse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["**"],
@@ -63,7 +66,7 @@ it("publishes matching exact-path constraints in the generated editor schema", a
     "src//main.ts",
   ]) {
     const input = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { deadCode: { entryPoints: [path] } },
     };
     expect(validate(input), path).toBe(

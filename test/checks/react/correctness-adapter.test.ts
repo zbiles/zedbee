@@ -83,7 +83,7 @@ async function reactContext(
     await fixture.write(filePath, cleanSource);
   }
   await staged.write(filePath, stagedSource);
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   const changedFiles = new Map<string, ChangedFile>([
     [
       filePath,
@@ -170,7 +170,7 @@ async function groupedReactContext(): Promise<CheckRunContext> {
     containsAddedLine: () => true,
   };
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: {
       reactCorrectness: { rules: { "react/jsx-key": "error" } },
@@ -258,7 +258,7 @@ describe("reactCorrectnessAdapter", () => {
       addedRanges: [{ start: 1, end: 1 }],
     });
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         reactCorrectness: { rules: { "react/jsx-key": "error" } },
@@ -284,10 +284,11 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => {
-        factoryCalls.push(options);
-        return createManagedEslint(options);
+      {
+        createEngine: (options) => {
+          factoryCalls.push(options);
+          return createManagedEslint(options);
+        },
       },
     );
 
@@ -317,17 +318,18 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => {
-        factoryCalls += 1;
-        return {
-          async lintFiles() {
-            if (options.cwd === run.targetInspection.snapshotRoot) {
-              throw new Error("engine failure");
-            }
-            return [];
-          },
-        };
+      {
+        createEngine: (options) => {
+          factoryCalls += 1;
+          return {
+            async lintFiles() {
+              if (options.cwd === run.targetInspection.snapshotRoot) {
+                throw new Error("engine failure");
+              }
+              return [];
+            },
+          };
+        },
       },
     );
 
@@ -354,23 +356,25 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => {
-        if (options.cwd === run.targetInspection.snapshotRoot) {
-          created.push(String(options.ruleOverrides?.["react/jsx-key"]));
-        }
-        return {
-          async lintFiles(patterns) {
-            const files = typeof patterns === "string" ? [patterns] : patterns;
-            if (options.cwd !== run.targetInspection.snapshotRoot) return [];
-            started.push([...files]);
-            if (started.length === 1) {
-              markFirstStarted();
-              return firstResult;
-            }
-            return [];
-          },
-        };
+      {
+        createEngine: (options) => {
+          if (options.cwd === run.targetInspection.snapshotRoot) {
+            created.push(String(options.ruleOverrides?.["react/jsx-key"]));
+          }
+          return {
+            async lintFiles(patterns) {
+              const files =
+                typeof patterns === "string" ? [patterns] : patterns;
+              if (options.cwd !== run.targetInspection.snapshotRoot) return [];
+              started.push([...files]);
+              if (started.length === 1) {
+                markFirstStarted();
+                return firstResult;
+              }
+              return [];
+            },
+          };
+        },
       },
     );
 
@@ -395,21 +399,23 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => {
-        if (options.cwd === run.targetInspection.snapshotRoot) {
-          created.push(String(options.ruleOverrides?.["react/jsx-key"]));
-        }
-        return {
-          async lintFiles(patterns) {
-            const files = typeof patterns === "string" ? [patterns] : patterns;
-            if (options.cwd === run.targetInspection.snapshotRoot) {
-              started.push([...files]);
-              if (started.length === 1) controller.abort();
-            }
-            return [];
-          },
-        };
+      {
+        createEngine: (options) => {
+          if (options.cwd === run.targetInspection.snapshotRoot) {
+            created.push(String(options.ruleOverrides?.["react/jsx-key"]));
+          }
+          return {
+            async lintFiles(patterns) {
+              const files =
+                typeof patterns === "string" ? [patterns] : patterns;
+              if (options.cwd === run.targetInspection.snapshotRoot) {
+                started.push([...files]);
+                if (started.length === 1) controller.abort();
+              }
+              return [];
+            },
+          };
+        },
       },
     );
 
@@ -453,17 +459,18 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => ({
-        async lintFiles() {
-          if (options.cwd === run.baselineInspection.snapshotRoot) {
-            markBaselineStarted();
-            return baselineResult;
-          }
-          markTargetStarted();
-          return targetResult;
-        },
-      }),
+      {
+        createEngine: (options) => ({
+          async lintFiles() {
+            if (options.cwd === run.baselineInspection.snapshotRoot) {
+              markBaselineStarted();
+              return baselineResult;
+            }
+            markTargetStarted();
+            return targetResult;
+          },
+        }),
+      },
     );
 
     let collectionSettled = false;
@@ -495,7 +502,7 @@ describe("reactCorrectnessAdapter", () => {
   it("skips effective-off files before React version resolution or engine creation", async () => {
     const { run } = await reactContext("react");
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         {
@@ -515,14 +522,15 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      () => {
-        engineCalls += 1;
-        throw new Error("engine should not be created");
-      },
-      async () => {
-        resolverCalls += 1;
-        throw new Error("React version should not be resolved");
+      {
+        createEngine: () => {
+          engineCalls += 1;
+          throw new Error("engine should not be created");
+        },
+        createVersionResolver: async () => {
+          resolverCalls += 1;
+          throw new Error("React version should not be resolved");
+        },
       },
     );
 
@@ -596,23 +604,24 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      (options) => {
-        configuredVersions.push({
-          cwd: options.cwd,
-          ...(options.reactVersion === undefined
-            ? {}
-            : { version: options.reactVersion }),
-        });
-        return {
-          async lintFiles(patterns) {
-            return cleanEslintResults(options.cwd, patterns);
-          },
-        };
+      {
+        createEngine: (options) => {
+          configuredVersions.push({
+            cwd: options.cwd,
+            ...(options.reactVersion === undefined
+              ? {}
+              : { version: options.reactVersion }),
+          });
+          return {
+            async lintFiles(patterns) {
+              return cleanEslintResults(options.cwd, patterns);
+            },
+          };
+        },
+        createVersionResolver: resolverFactory,
       },
-      resolverFactory,
     );
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const changedFiles = new Map<string, ChangedFile>();
     for (let index = 0; index < workspaceCount; index += 1) {
       const path = `packages/app-${index}/src/app.tsx`;
@@ -701,7 +710,7 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      configFactory,
+      { correctnessConfig: configFactory },
     );
 
     await adapter.collect(context);
@@ -735,8 +744,7 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      managedReactCorrectnessConfig,
-      engineFactory,
+      { createEngine: engineFactory },
     );
 
     const result = await adapter.collect(run);
@@ -767,9 +775,11 @@ describe("reactCorrectnessAdapter", () => {
     const adapter = createReactAdapter(
       "reactCorrectness",
       "react-correctness",
-      (version): Linter.Config => {
-        versions.push(version);
-        return managedReactCorrectnessConfig(version);
+      {
+        correctnessConfig: (version): Linter.Config => {
+          versions.push(version);
+          return managedReactCorrectnessConfig(version);
+        },
       },
     );
 
@@ -945,11 +955,8 @@ it.each([
       policy: run.config.checks[id],
     };
     const observed: string[][] = [];
-    const adapter = createReactAdapter(
-      id,
-      mode,
-      managedReactCorrectnessConfig,
-      (options) => ({
+    const adapter = createReactAdapter(id, mode, {
+      createEngine: (options) => ({
         lintFiles: async (patterns) => {
           observed.push(
             typeof patterns === "string" ? [patterns] : [...patterns],
@@ -957,11 +964,12 @@ it.each([
           return cleanEslintResults(options.cwd, patterns);
         },
       }),
-    );
+    });
     await adapter.collect(base);
     expect(observed).toEqual([["src/app.tsx"], ["src/app.tsx"]]);
   },
 );
+
 it.each([
   "always",
   "merge",
@@ -984,7 +992,7 @@ it.each([
   const config =
     reason === "always"
       ? resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: { reactCorrectness: { when: "always" } },
         })
       : run.config;
@@ -998,11 +1006,8 @@ it.each([
     ...(reason === "merge" ? { mergeComparison: true } : {}),
   };
   const observed: string[][] = [];
-  const adapter = createReactAdapter(
-    "reactCorrectness",
-    "react-correctness",
-    managedReactCorrectnessConfig,
-    (options) => ({
+  const adapter = createReactAdapter("reactCorrectness", "react-correctness", {
+    createEngine: (options) => ({
       lintFiles: async (patterns) => {
         observed.push(
           typeof patterns === "string" ? [patterns] : [...patterns],
@@ -1010,13 +1015,14 @@ it.each([
         return cleanEslintResults(options.cwd, patterns);
       },
     }),
-  );
+  });
   await adapter.collect(context);
   expect(observed).toEqual([
     ["src/app.tsx", "src/untouched.tsx"],
     ["src/app.tsx", "src/untouched.tsx"],
   ]);
 });
+
 it("preserves canonical React findings against broad analysis, including unchanged debt", async () => {
   const { fixtures, run } = await reactContext("react");
   for (const f of [fixtures.baseline, fixtures.staged])
@@ -1038,7 +1044,7 @@ it("preserves canonical React findings against broad analysis, including unchang
   expect(base.coverageEvidence?.paths).not.toContain("src/old-debt.tsx");
   expect(selected.coverageEvidence).toBeUndefined();
   const broadPolicy = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { reactCorrectness: { when: "always" } },
   }).checks.reactCorrectness;
   const broadContext = { ...context, policy: broadPolicy };

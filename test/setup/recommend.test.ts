@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import { exactFilePreview } from "../../src/shared/file-change.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 
@@ -150,7 +150,7 @@ describe("createInitProposal", () => {
     const before = [
       "{",
       "  // Keep the team's explicit policy.",
-      '  "schemaVersion": 1,',
+      '  "schemaVersion": 2,',
       '  "profile": "fast",',
       '  "checks": { "secrets": "off" }',
       "}",
@@ -177,7 +177,7 @@ describe("createInitProposal", () => {
       profile: "recommended",
       hook: "none",
       configBefore: JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: {
             severity: "error",
@@ -199,7 +199,7 @@ describe("createInitProposal", () => {
         profile: "recommended",
         hook: "none",
         configBefore: JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: { formatting: { engine: "managed", severity: "error" } },
           overrides: [
             {
@@ -220,7 +220,7 @@ describe("createInitProposal", () => {
       repositoryRoot: "/repo",
       profile: "thorough",
       hook: "none",
-      configBefore: '{ "schemaVersion": 1 }\n',
+      configBefore: '{ "schemaVersion": 2 }\n',
     });
     expect(omitted.files[0]?.after).not.toContain("agentGuidance");
 
@@ -229,7 +229,7 @@ describe("createInitProposal", () => {
       profile: "thorough",
       hook: "none",
       configBefore:
-        '{ "schemaVersion": 1, "reporting": { "agentGuidance": { "opening": "", "nextStep": "" } } }\n',
+        '{ "schemaVersion": 2, "reporting": { "agentGuidance": { "opening": "", "nextStep": "" } } }\n',
     });
     expect(blank.files[0]?.after).toContain('"opening": ""');
     expect(blank.files[0]?.after).toContain('"nextStep": ""');
@@ -241,7 +241,7 @@ describe("createInitProposal", () => {
   it("preserves shorthand vulnerability severity while adding outage policy", () => {
     const before = [
       "{",
-      '  "schemaVersion": 1,',
+      '  "schemaVersion": 2,',
       '  "profile": "thorough",',
       '  "checks": { "vulnerabilities": "warn" }',
       "}",
@@ -305,15 +305,15 @@ it("provides a source-free setup choice without source excerpts", () => {
     proposal.files.find((f) => f.relativePath === ".zedbeerc.jsonc")!.after,
   );
   expect(config.reporting).toMatchObject({
-    diagnosticMessages: "source-free",
-    sourceExcerpts: "never",
+    messages: "source-free",
+    source: "never",
   });
   expect(proposal.diagnosticMessages).toBe("source-free");
 });
 
 it("preserves handwritten check policies and comments for untouched review and an unrelated toggle", () => {
   const configBefore =
-    '{"schemaVersion":1,"checks":{"lint":{"severity":"warn",/* team rule */ "rules":{"eqeqeq":"off"}},"formatting":{"settings":{"tabWidth":4}},"types":"error"}}';
+    '{"schemaVersion":2,"checks":{"lint":{"severity":"warn",/* team rule */ "rules":{"eqeqeq":"off"}},"formatting":{"settings":{"tabWidth":4}},"types":"error"}}';
   const options = {
     profile: "recommended",
     repositoryRoot: "/repo",

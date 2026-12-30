@@ -9,12 +9,13 @@ import {
   requireProjectPrettierTrust,
 } from "../checks/prettier/project-trust.js";
 import { createFilePolicyResolver } from "../configuration/file-policy.js";
-import { loadConfigFromIndex } from "../configuration/load-config.js";
-import { readStagedChangeSet } from "../git/change-set.js";
+import { loadConfigFromIndex } from "../configuration/git-config.js";
+import { readStagedChangeSet } from "../git/read-change-set.js";
 import { GitClient } from "../git/client.js";
 import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js";
 import { inspectRepository } from "../project/inspect-repository.js";
-import { repositoryRoot, withSnapshots } from "./diagnostic-repository.js";
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { withSnapshots } from "./diagnostic-repository.js";
 import type { Diagnostic, DiagnosticContext } from "./diagnostics.js";
 
 interface ProjectPrettierEntry {
@@ -105,7 +106,7 @@ async function inspectedOnlyDiagnostic(
     untrusted.length > 0
       ? ` Missing execution consent for ${untrusted.join("; ")}.`
       : configured.length > 0
-        ? " All required installations are ready and trusted; the execution probe was skipped. For an optional execution probe, rerun doctor with --trust-project-prettier."
+        ? " All required installations are ready and trusted; the execution probe was skipped. For an optional execution probe, rerun doctor with --trust prettier."
         : "";
   return {
     id: "project-prettier",
@@ -114,7 +115,7 @@ async function inspectedOnlyDiagnostic(
     ...(untrusted.length > 0
       ? {
           remediation:
-            "Review and save project formatting consent with zedbee init, or rerun doctor with --trust-project-prettier for a one-time probe.",
+            "Review and save project formatting consent with zedbee init, or rerun doctor with --trust prettier for a one-time probe.",
         }
       : {}),
   };
@@ -202,7 +203,7 @@ async function executedProbeDiagnostic(
 export async function diagnoseProjectPrettier(
   context: DiagnosticContext,
 ): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   const configured = await configuredProjects(root, context);
   if (configured.some(({ status }) => status !== "available"))
     return unresolvedProjectsDiagnostic(configured);

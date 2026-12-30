@@ -3,13 +3,13 @@ import {
   type ChangeSet,
   type ChangedFile,
 } from "../../git/change-set.js";
-import {
-  CHECK_IDS,
-  type ResolvedCheckPolicy,
-  type ResolvedCheckPolicyPatch,
-  type ResolvedPolicyOverride,
-  type ResolvedConfig,
-} from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../configuration/schema.js";
+import type {
+  ResolvedCheckPolicy,
+  ResolvedCheckPolicyPatch,
+  ResolvedPolicyOverride,
+  ResolvedConfig,
+} from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import {
@@ -100,9 +100,9 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
   return Object.freeze({
     schemaVersion: config.schemaVersion,
     profile: config.profile,
-    pathExclusions: immutableConfigurationSnapshot(
-      config.pathExclusions,
-    ) as ResolvedConfig["pathExclusions"],
+    exclusions: immutableConfigurationSnapshot(
+      config.exclusions,
+    ) as ResolvedConfig["exclusions"],
     checks: Object.freeze(
       Object.fromEntries(
         Object.entries(config.checks).map(([id, policy]) => [
@@ -113,7 +113,7 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
     ) as ResolvedConfig["checks"],
     overrides: Object.freeze(config.overrides.map(snapshotOverride)),
     reporting: immutableConfigurationSnapshot(config.reporting),
-    resources: immutableConfigurationSnapshot(config.resources),
+    git: immutableConfigurationSnapshot(config.git),
     configurationOrigins: snapshotConfigurationOrigins(
       config.configurationOrigins,
     ),

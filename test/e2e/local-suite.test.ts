@@ -119,7 +119,7 @@ function check(report: JsonReport, id: string): JsonCheck {
 
 const FAST_CONFIG = `${JSON.stringify(
   {
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "fast",
     checks: {
       secrets: "off",

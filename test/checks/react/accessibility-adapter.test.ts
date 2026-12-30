@@ -6,7 +6,6 @@ import type {
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { reactAccessibilityAdapter } from "../../../src/checks/react/accessibility-adapter.js";
-import { managedReactCorrectnessConfig } from "../../../src/checks/react/config.js";
 import { configFileSchema } from "../../../src/configuration/schema.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
@@ -37,7 +36,7 @@ async function accessibilityContext(dependencies: Record<string, string>) {
       "",
     ].join("\n"),
   );
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   const changedFiles = new Map<string, ChangedFile>([
     [
       "src/app.tsx",
@@ -119,7 +118,7 @@ describe("reactAccessibilityAdapter", () => {
       addedRanges: [{ start: 1, end: 1 }],
     });
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         reactAccessibility: {
@@ -191,7 +190,7 @@ describe("reactAccessibilityAdapter", () => {
     }
     const config = resolveConfig(
       configFileSchema.parse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["src/**"],
@@ -250,17 +249,18 @@ describe("reactAccessibilityAdapter", () => {
     const adapter = createReactAdapter(
       "reactAccessibility",
       "react-accessibility",
-      managedReactCorrectnessConfig,
-      (options) => {
-        factoryCalls += 1;
-        return {
-          async lintFiles() {
-            if (options.cwd === run.targetInspection.snapshotRoot) {
-              throw new Error("engine failure");
-            }
-            return [];
-          },
-        };
+      {
+        createEngine: (options) => {
+          factoryCalls += 1;
+          return {
+            async lintFiles() {
+              if (options.cwd === run.targetInspection.snapshotRoot) {
+                throw new Error("engine failure");
+              }
+              return [];
+            },
+          };
+        },
       },
     );
 

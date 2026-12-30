@@ -11,7 +11,7 @@ completes review, and the approved version is published.
 
 The self-contained plugin is in `plugins/swarm/`. `plugin.json` is the maintained
 metadata source. The Claude manifest and plugin license are generated mirrors;
-`plugin:check` rejects drift. The standalone `zedbee agent` command uses the same
+`plugin:check` rejects drift. The standalone `zedbee agent show` command uses the same
 scan workflow and retains the standalone skill name `zedbee`. Plugin versions are
 independent of the CLI release pinned for missing-installation setup.
 

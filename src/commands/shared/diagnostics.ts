@@ -1,6 +1,6 @@
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import { sanitizeAnalyzerDiagnostic } from "../../checks/results/diagnostics.js";
-import { type AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
 import { managedCheckMetadata } from "../../checks/contract/metadata.js";
 
 const DIAGNOSTIC_STAGES = [
@@ -15,6 +15,7 @@ const REPORTED_CHECK_STATUSES: ReadonlySet<string> = new Set([
   "incomplete",
   "skipped",
 ]);
+
 export type DiagnosticTimings = Partial<
   Record<(typeof DIAGNOSTIC_STAGES)[number], number>
 >;
@@ -43,6 +44,36 @@ export interface DiagnosticEntry {
   readonly status?: string;
 }
 
+function analyzerDiagnostics(entries: readonly DiagnosticEntry[]): object[] {
+  return entries.flatMap((entry) => {
+    if (entry.diagnostic === undefined) return [];
+    try {
+      return [
+        {
+          ...sanitizeAnalyzerDiagnostic(entry.diagnostic),
+          ...(safeDuration(entry.durationMs)
+            ? { durationMs: entry.durationMs }
+            : {}),
+        },
+      ];
+    } catch {
+      return [];
+    }
+  });
+}
+
+function checkTimings(entries: readonly DiagnosticEntry[]): object[] {
+  return entries.flatMap(({ checkId, status, durationMs }) =>
+    checkId !== undefined &&
+    managedCheckMetadata(checkId) !== undefined &&
+    status !== undefined &&
+    REPORTED_CHECK_STATUSES.has(status) &&
+    safeDuration(durationMs)
+      ? [{ checkId, status, durationMs }]
+      : [],
+  );
+}
+
 /** Optional diagnostics are an observer: malformed metadata or stderr cannot affect work. */
 export function writeCommandDiagnostics(
   io: { writeStderr(value: string): void },
@@ -59,36 +90,6 @@ export function writeCommandDiagnostics(
   },
 ): void {
   try {
-    const analyzers = options.entries.flatMap((entry) => {
-      if (entry.diagnostic === undefined) return [];
-      try {
-        return [
-          {
-            ...sanitizeAnalyzerDiagnostic(entry.diagnostic),
-            ...(safeDuration(entry.durationMs)
-              ? { durationMs: entry.durationMs }
-              : {}),
-          },
-        ];
-      } catch {
-        return [];
-      }
-    });
-    const checks = options.entries.flatMap((entry) =>
-      entry.checkId !== undefined &&
-      managedCheckMetadata(entry.checkId) !== undefined &&
-      entry.status !== undefined &&
-      REPORTED_CHECK_STATUSES.has(entry.status) &&
-      safeDuration(entry.durationMs)
-        ? [
-            {
-              checkId: entry.checkId,
-              status: entry.status,
-              durationMs: entry.durationMs,
-            },
-          ]
-        : [],
-    );
     const stages = Object.fromEntries(
       DIAGNOSTIC_STAGES.flatMap((stage) =>
         safeDuration(options.stages[stage])
@@ -116,8 +117,8 @@ export function writeCommandDiagnostics(
           ? {}
           : { renderingFailed: options.renderingFailed }),
         ...(reportMaintenance === undefined ? {} : { reportMaintenance }),
-        analyzers,
-        checks,
+        analyzers: analyzerDiagnostics(options.entries),
+        checks: checkTimings(options.entries),
         stages,
       })}\n`,
     );

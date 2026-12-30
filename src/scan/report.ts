@@ -6,7 +6,7 @@ import type { LocalScanDiagnostics } from "../performance/local-scan-diagnostics
 import type { ChangeSummary } from "./change-summary.js";
 import type { CheckResult, RunSummary } from "../findings/types.js";
 import type { ScanMode } from "../catalog/scan-mode.js";
-import type { PathExclusion } from "../configuration/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { HookUpdateNotice } from "../hooks/notice-messages.js";
 
 export interface NetworkDisclosure {
@@ -24,7 +24,6 @@ export interface ScanPresentationPolicy {
 }
 
 export interface ScanReport {
-  readonly schemaVersion: 1;
   /** Bounded local timings for this scan; not CPU or whole-command measurements. */
   readonly diagnostics?: LocalScanDiagnostics;
   outcome: "pass" | "blocked" | "incomplete";

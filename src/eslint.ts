@@ -1,50 +1,45 @@
 import { isAbsolute } from "node:path";
 import type { Linter } from "eslint";
 import { managedConfig } from "./checks/eslint/managed-config.js";
-import { IGNORED_DIRECTORY_NAMES } from "./project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "./project/ignored-directories.js";
 
-export interface SwarmEslintOptions {
-  /** Enable React correctness and accessibility using this installed React version. */
-  readonly reactVersion?: string;
-  /** Set false for non-DOM React projects such as Ink. Defaults to true when React is enabled. */
-  readonly reactAccessibility?: boolean;
-  /** Absolute directory used to locate TypeScript project configuration. */
-  readonly tsconfigRootDir?: string;
-  /** Use syntax-only TypeScript rules instead of type-aware rules. */
-  readonly typeInformation?: "basic" | "typed";
+export interface SwarmConfigOptions {
+  /** Absolute project folder, used to find `tsconfig.json`; the current folder by default. */
+  readonly root?: string;
+  /** The installed React version. Turns on the React rules. */
+  readonly react?: string;
+  /** Set false for React without a browser DOM, such as Ink. */
+  readonly accessibility?: boolean;
+  /** Set false to lint TypeScript by syntax alone, without a `tsconfig.json`. */
+  readonly typeAware?: boolean;
 }
 
-/** Build managed flat config for ESLint operating on the working tree. */
-export function createSwarmEslintConfig(
-  options: SwarmEslintOptions = {},
-): Linter.Config[] {
-  const root = options.tsconfigRootDir ?? process.cwd();
-  if (!isAbsolute(root))
-    throw new TypeError("tsconfigRootDir must be an absolute path.");
-  const ignores = IGNORED_DIRECTORY_NAMES.map((name) => `**/${name}/`);
-  const config = [
+/** Swarm's managed rules as ESLint flat config. */
+export function swarmConfig({
+  root = process.cwd(),
+  react,
+  accessibility = true,
+  typeAware = true,
+}: SwarmConfigOptions = {}): Linter.Config[] {
+  if (!isAbsolute(root)) throw new TypeError("root must be an absolute path.");
+  const lint = managedConfig({
+    mode: "lint",
+    managedIgnores: IGNORED_DIRECTORY_NAMES.map((name) => `**/${name}/`),
+    ...(typeAware
+      ? { projectServiceRoot: root }
+      : { typeInformation: "basic" as const }),
+  });
+  if (react === undefined) return [...lint];
+  return [
+    ...lint,
     ...managedConfig({
-      mode: "lint",
-      managedIgnores: ignores,
-      ...(options.typeInformation === "basic"
-        ? { typeInformation: "basic" as const }
-        : { projectServiceRoot: root }),
+      mode: "react-correctness",
+      managedIgnores: [],
+      reactVersion: react,
+      trackAnalyzerState: false,
     }),
+    ...(accessibility
+      ? managedConfig({ mode: "react-accessibility", managedIgnores: [] })
+      : []),
   ];
-  if (options.reactVersion !== undefined) {
-    config.push(
-      ...managedConfig({
-        mode: "react-correctness",
-        managedIgnores: [],
-        reactVersion: options.reactVersion,
-        trackAnalyzerState: false,
-      }),
-    );
-    if (options.reactAccessibility !== false) {
-      config.push(
-        ...managedConfig({ mode: "react-accessibility", managedIgnores: [] }),
-      );
-    }
-  }
-  return config;
 }

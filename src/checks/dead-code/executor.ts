@@ -1,11 +1,11 @@
 import { LIMITS } from "../../settings/limits.js";
 import { Worker } from "node:worker_threads";
-import type { DependencyCaptureContext } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
 } from "../cache/dependency-inputs.js";
-import type { AnalysisSourceCaptureTransport } from "../../project/source-capture.js";
+import type { AnalysisSourceCaptureTransport } from "../../project/source-transport-validation.js";
 import type { ManagedKnipConfig } from "./managed-config.js";
 
 export interface KnipJob {

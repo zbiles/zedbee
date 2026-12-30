@@ -1,11 +1,12 @@
-import type { ResolvedCheckPolicy } from "../../configuration/schema.js";
+import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import { checkLabel } from "../../catalog/check-label.js";
 import type {
   CheckApplicability,
   InspectionContext,
 } from "../contract/adapter.js";
-import { snapshotApplicability, type AdapterSnapshot } from "./adapter.js";
+import type { AdapterSnapshot } from "./adapter.js";
+import { snapshotApplicability } from "./applicability-snapshot.js";
 import {
   immutablePolicy,
   inspectionContext,
@@ -121,7 +122,7 @@ export async function inspectAdapter(
   if (inspectPolicy === undefined) return undefined;
   const executionPolicy = immutablePolicy(adapter.id, inspectPolicy);
   const checkContext =
-    adapter.output === "python"
+    adapter.language === "python"
       ? schedule.adapterContext
       : projectWorkspaceComparison(schedule.adapterContext, adapter.id);
   try {

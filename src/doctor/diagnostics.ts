@@ -1,7 +1,8 @@
 import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
-import { ConfigError, loadConfig } from "../configuration/load-config.js";
+import { loadConfig } from "../configuration/load-config.js";
+import { ConfigError } from "../configuration/config-error.js";
 import {
   escapeLabelControls,
   inspectWorkspaceInstallations,
@@ -9,7 +10,8 @@ import {
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { hookStateDiagnostic } from "./hook-state.js";
-import { repositoryRoot, withSnapshots } from "./diagnostic-repository.js";
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { withSnapshots } from "./diagnostic-repository.js";
 import {
   probeLockfileSupport,
   probeOnlineServiceDisclosure,
@@ -31,6 +33,7 @@ import {
   isSupportedNodeVersion,
   NODE_ENGINE_RANGE,
 } from "../platform/node-support.js";
+import { countLabel } from "../shared/count-label.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [
   "git",
@@ -150,7 +153,7 @@ const DEFAULT_PROBE_DEPENDENCIES: DefaultDiagnosticDependencies = {
 
 async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {
   await new GitClient(context.cwd).run(["--version"]);
-  await repositoryRoot(context.cwd);
+  await resolveGitRepositoryRoot(context.cwd);
   return {
     id: "git",
     status: "pass",
@@ -159,7 +162,7 @@ async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {
 }
 
 async function probeConfig(context: DiagnosticContext): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   try {
     await loadConfig(root, context.configPath);
   } catch (error) {
@@ -168,9 +171,10 @@ async function probeConfig(context: DiagnosticContext): Promise<Diagnostic> {
         id: "config",
         status: "fail",
         message: error.message,
-        remediation: `Correct ${basename(
-          error.configPath,
-        )} and run zedbee doctor again.`,
+        remediation:
+          error.code === "CONFIG_OUTDATED"
+            ? "Run zedbee init, then stage the upgraded settings."
+            : `Correct ${basename(error.configPath)} and run zedbee doctor again.`,
       };
     }
     throw error;
@@ -260,7 +264,7 @@ async function probeBackgroundService(
 async function probeWorkspaceInspection(
   context: DiagnosticContext,
 ): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   const { count, readiness } = await withSnapshots(
     context.cwd,
     async (targetDir) => {
@@ -277,7 +281,7 @@ async function probeWorkspaceInspection(
   return {
     id: "workspace-inspection",
     status: readiness.status,
-    message: `Workspace inspection found ${count} workspace${count === 1 ? "" : "s"}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
+    message: `Workspace inspection found ${countLabel(count, "workspace")}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
     remediation: `${readiness.status === "warning" ? "Restore the reported workspace's declared typings in this checkout using its package manager and review any unsupported installation layout. " : ""}Run zedbee scan to verify the selected HEAD/index comparison; readiness does not establish which typings a scan requires.`,
   };
 }
@@ -286,7 +290,7 @@ async function probeProjectEslint(
   context: DiagnosticContext,
 ): Promise<Diagnostic> {
   return diagnoseProjectEslint(
-    await repositoryRoot(context.cwd),
+    await resolveGitRepositoryRoot(context.cwd),
     context.configPath,
     context.projectEslintTrust === true,
   );
@@ -350,7 +354,7 @@ async function probeLicenseNotices(): Promise<Diagnostic> {
 }
 
 async function probeHookState(context: DiagnosticContext): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   return hookStateDiagnostic(
     root,
     new Environment(context.environment).huskyDisabled,

@@ -3,20 +3,16 @@ import {
   executeScanCommand,
   type ScanCommandDependencies,
 } from "../../src/commands/scan/command.js";
-import {
-  executeFixCommand,
-  type FixCommandDependencies,
-} from "../../src/commands/fix/command.js";
+import { executeFixCommand } from "../../src/commands/fix/command.js";
+import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
-import {
-  renderFixPlanJson,
-  FixPlanCleanupError,
-} from "../../src/fixes/build-plan.js";
+import { FixPlanCleanupError } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../src/scan/analysis-failure.js";
+} from "../../src/scan/cleanup-failure.js";
 import type { AnalyzerDiagnostic } from "../../src/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";
@@ -29,12 +25,14 @@ const diagnostic: AnalyzerDiagnostic = {
   exitCode: 1,
   signal: "SIGTERM",
 };
+
 const hostileDiagnostic = {
   ...diagnostic,
   cause: "fixture-secret-marker",
   source: "fixture-secret-marker",
   environment: "/private/fixture-secret-marker",
 };
+
 const report = createReport({
   outcome: "incomplete",
   exitCode: 2,
@@ -52,6 +50,7 @@ const report = createReport({
     },
   ],
 });
+
 function terminal() {
   const stdout: string[] = [];
   const stderr: string[] = [];
@@ -70,6 +69,7 @@ function terminal() {
     },
   };
 }
+
 function scanDependencies(): ScanCommandDependencies {
   return {
     resolveRepositoryRoot: async () => "/private/fixture-secret-marker",
@@ -87,6 +87,7 @@ function scanDependencies(): ScanCommandDependencies {
     }),
   };
 }
+
 function prepared(): PreparedFixPlan {
   return {
     repositoryRoot: "/private/fixture-secret-marker",
@@ -94,7 +95,6 @@ function prepared(): PreparedFixPlan {
     workingFiles: new Map(),
     temporaryReportMaxAgeMs: 1000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 2,
@@ -118,6 +118,7 @@ function prepared(): PreparedFixPlan {
     },
   };
 }
+
 function fixDependencies(): FixCommandDependencies {
   return {
     resolveRepositoryRoot: async () => "/repo",
@@ -139,7 +140,7 @@ describe("safe diagnostic delivery", () => {
         format: "json",
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
       },
       io,
       {
@@ -172,7 +173,7 @@ describe("safe diagnostic delivery", () => {
         format: "json" as const,
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
       };
       const plan = prepared();
       const exit =
@@ -249,7 +250,7 @@ describe("safe diagnostic delivery", () => {
             format: "json",
             color: false,
             animations: false,
-            diagnostics,
+            debug: diagnostics,
           },
           io,
           scanDependencies(),
@@ -277,14 +278,14 @@ describe("safe diagnostic delivery", () => {
             color: false,
             animations: false,
             yes: false,
-            diagnostics,
+            debug: diagnostics,
           },
           io,
           fixDependencies(),
         ),
       ).toBe(2);
       expect(
-        JSON.parse(io.stdout.join("")).checks[0].issues[0].diagnostic,
+        JSON.parse(io.stdout.join("")).plan.checks[0].issues[0].diagnostic,
       ).toEqual(diagnostic);
       if (diagnostics)
         expect(io.stderr.join("")).toContain('"operation":"collect"');
@@ -328,7 +329,7 @@ describe("safe diagnostic delivery", () => {
         format: "json" as const,
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
         signal: controller.signal,
       };
       const exit =
@@ -404,7 +405,7 @@ describe("safe diagnostic delivery", () => {
           color: false,
           animations: false,
           yes: true,
-          diagnostics: true,
+          debug: true,
         },
         io,
         deps,
@@ -433,7 +434,7 @@ describe("safe diagnostic delivery", () => {
           format: "json",
           color: false,
           animations: false,
-          diagnostics: true,
+          debug: true,
         },
         io,
         {
@@ -465,7 +466,7 @@ it.each([false, true])(
         format: "json",
         color: false,
         animations: false,
-        diagnostics,
+        debug: diagnostics,
       },
       io,
       {
@@ -516,7 +517,7 @@ it("includes fix maintenance observations while dropping unreviewed fields", asy
       color: false,
       animations: false,
       yes: false,
-      diagnostics: true,
+      debug: true,
     },
     io,
     {
@@ -559,7 +560,7 @@ it("delivers safe scan timings to diagnostics stderr without changing the canoni
       format: "json",
       color: false,
       animations: false,
-      diagnostics: true,
+      debug: true,
     },
     io,
     {

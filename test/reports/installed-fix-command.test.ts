@@ -18,7 +18,7 @@ import { fixCommandText } from "../../src/reports/fix-command.js";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
 import { createElement } from "react";
 import { render } from "ink-testing-library";
-import { ScanApp } from "../../src/commands/scan/app.js";
+import { ScanApp } from "../../src/commands/scan/screens/app.js";
 
 function reportFor(prefix?: readonly string[]) {
   const finding = createFinding({
@@ -148,6 +148,10 @@ describe("installed CLI fix guidance", () => {
       await repository.write(
         `${project}/node_modules/zedbee/dist/cli.cjs`,
         "require('node:fs').writeFileSync('invocation.json', JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)}));",
+      );
+      await repository.write(
+        `${project}/node_modules/zedbee/dist/checkout/start.mjs`,
+        "import {writeFileSync} from 'node:fs'; writeFileSync('invocation.json', JSON.stringify({cwd: process.cwd(), args: process.argv.slice(2)}));",
       );
       const prefix = await resolveInstalledCliCommand(repository.root);
       expect(prefix).toEqual([

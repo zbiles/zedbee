@@ -117,7 +117,7 @@ describe("packaged init command", () => {
       proposal: { profile: "thorough", hook: "raw" },
     });
     expect(first.stdout).not.toContain(repository.root);
-    expect(config).toContain('"schemaVersion": 1');
+    expect(config).toContain('"schemaVersion": 2');
     expect(config).toContain('"profile": "thorough"');
     expect(config).toContain('"lint": "error"');
     expect(config).toContain('"types": "error"');
@@ -202,7 +202,7 @@ describe("packaged init command", () => {
     expect(initialized.exitCode, initialized.stderr).toBe(0);
     expect(
       await readFile(join(repository.root, ".git/hooks/pre-commit"), "utf8"),
-    ).toContain("./node_modules/zedbee/dist/hook-startup.mjs");
+    ).toContain("'node_modules/zedbee/dist/checkout/start.mjs'");
 
     const diagnosed = await invoke(["doctor", "--format", "json"]);
     expect(diagnosed.exitCode, `${diagnosed.stderr}\n${diagnosed.stdout}`).toBe(
@@ -239,7 +239,8 @@ describe("packaged init command", () => {
       "--no-service",
       "--format",
       "json",
-      "--no-source",
+      "--source",
+      "omit",
       "--no-color",
       "--no-animations",
     ]);

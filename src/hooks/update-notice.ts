@@ -5,10 +5,15 @@ import { join, resolve } from "node:path";
 import { sharedHookOwner } from "./managers/shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
+import { isRecord } from "../shared/is-record.js";
 import { isContainedPath } from "../shared/repository-path.js";
-import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
 import {
-  managedHookInvocation,
+  resolveInstalledCliCommand,
+  SCAN_HOOK_NAMES,
+  type ScanHookName,
+} from "./command.js";
+import {
+  generatedHookLine,
   installedHookCommand,
 } from "./installed-command.js";
 import { detectHookChoice } from "./detect.js";
@@ -18,7 +23,6 @@ import type { ResolvedHookChoice } from "./types.js";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
-  mergeHookCommand,
   managedUpdateReason,
 } from "./managers/husky.js";
 
@@ -31,31 +35,29 @@ import {
   SHARED_HUSKY_ACTIVATION_NOTICE,
   type HookUpdateNotice,
 } from "./notice-messages.js";
+
 export { HOOK_UPDATE_NOTICE } from "./notice-messages.js";
 
-const contained = isContainedPath;
-
-function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+/** Unexpected shapes read as empty: advice must never fail on bad data. */
+function recordOrEmpty(value: unknown): Record<string, unknown> {
+  return isRecord(value) ? value : {};
 }
 
 function managerCommands(source: string, yaml: boolean): readonly string[] {
   try {
     const document = yaml ? parseDocument(source, { strict: true }) : undefined;
     if (document !== undefined && document.errors.length > 0) return [];
-    const data = record(
+    const data = recordOrEmpty(
       document === undefined
         ? JSON.parse(source)
         : document.toJS({ maxAliasCount: 0 }),
     );
-    const hooks = yaml ? data : record(data["simple-git-hooks"]);
+    const hooks = yaml ? data : recordOrEmpty(data["simple-git-hooks"]);
     return ["pre-commit", "pre-merge-commit"].flatMap((name) => {
       if (!yaml)
         return typeof hooks[name] === "string" ? [hooks[name] as string] : [];
-      return Object.values(record(record(hooks[name]).commands))
-        .map((entry) => record(entry).run)
+      return Object.values(recordOrEmpty(recordOrEmpty(hooks[name]).commands))
+        .map((entry) => recordOrEmpty(entry).run)
         .filter((run): run is string => typeof run === "string");
     });
   } catch {
@@ -69,14 +71,10 @@ interface HookMaintenance {
   readonly huskyPreCommit?: Readonly<{ active: boolean; shared: boolean }>;
 }
 
-function managedHuskyInvocation(source: string) {
-  for (const line of source.split("\n")) {
-    const guarded = managedHookInvocation(
-      line.trim().replace(/ \|\| exit \$\?$/u, ""),
-    );
-    if (guarded !== undefined) return guarded;
-  }
-  return undefined;
+function hasGeneratedScan(source: string): boolean {
+  return source
+    .split("\n")
+    .some((line) => generatedHookLine(line)?.kind === "scan");
 }
 
 type HuskyAdvice = Pick<HookMaintenance, "hookUpdate" | "huskyPreCommit">;
@@ -129,7 +127,7 @@ function huskyHookUpdate(
       continue;
     if (!hook.reachable) return unreachableHuskyNotice(hook, shared);
     if (command === undefined)
-      missingInstallation ||= managedHuskyInvocation(hook.source) !== undefined;
+      missingInstallation ||= hasGeneratedScan(hook.source);
     else stale ??= staleHook(hook.source, command, name);
   }
   if (missingInstallation) return HUSKY_INSTALLATION_NOTICE;
@@ -165,18 +163,18 @@ function resolveHuskyMaintenance(
     : { huskyPreCommit, hookUpdate };
 }
 
-const HOOK_NAMES = ["pre-commit", "pre-merge-commit"] as const;
-
 async function huskyHooks(
   owner: string,
   paths: readonly string[],
 ): Promise<Map<ScanHookName, HuskyHook>> {
   const states = await Promise.all(
-    HOOK_NAMES.map((name, index) => readHuskyHook(owner, paths[index]!, name)),
+    SCAN_HOOK_NAMES.map((name, index) =>
+      readHuskyHook(owner, paths[index]!, name),
+    ),
   );
   const hooks = new Map<ScanHookName, HuskyHook>();
   for (const [index, state] of states.entries())
-    if (state !== undefined) hooks.set(HOOK_NAMES[index]!, state);
+    if (state !== undefined) hooks.set(SCAN_HOOK_NAMES[index]!, state);
   return hooks;
 }
 
@@ -226,13 +224,19 @@ function firstManagedUpdate(
 }
 
 /** Advice for repositories without a Husky layout at either Git hook path. */
-async function inspectManagedHooks(
-  root: string,
-  effectivePath: string,
-  scripts: ReadonlySet<string>,
-  command: string | undefined,
-  huskyOptedOut: boolean,
-): Promise<HuskyAdvice> {
+async function inspectManagedHooks({
+  root,
+  effectivePath,
+  scripts,
+  command,
+  huskyOptedOut,
+}: {
+  readonly root: string;
+  readonly effectivePath: string;
+  readonly scripts: ReadonlySet<string>;
+  readonly command: string | undefined;
+  readonly huskyOptedOut: boolean;
+}): Promise<HuskyAdvice> {
   const managers = await Promise.all(
     ["package.json", "lefthook.yml", "lefthook.yaml"].map((name) =>
       readHookData(join(root, name)),
@@ -240,7 +244,9 @@ async function inspectManagedHooks(
   );
   const choice = await detectHookChoice(root, {
     manifest:
-      managers[0] === undefined ? undefined : record(JSON.parse(managers[0])),
+      managers[0] === undefined
+        ? undefined
+        : recordOrEmpty(JSON.parse(managers[0])),
   });
   if (choice === "none") return {};
   if (
@@ -275,7 +281,7 @@ async function inspectHooks(
   const git = new GitClient(root);
   const [gitDirs, ...hookResults] = await Promise.all([
     git.run(["rev-parse", "--git-common-dir", "--absolute-git-dir"]),
-    ...HOOK_NAMES.map((name) =>
+    ...SCAN_HOOK_NAMES.map((name) =>
       git.run(["rev-parse", "--git-path", `hooks/${name}`]),
     ),
   ]);
@@ -283,7 +289,9 @@ async function inspectHooks(
   const paths = hookResults.map((hook) => resolve(root, hook.stdout));
   const scripts = new Set(
     paths.filter(
-      (path) => contained(root, path) || contained(join(common, "hooks"), path),
+      (path) =>
+        isContainedPath(root, path) ||
+        isContainedPath(join(common, "hooks"), path),
     ),
   );
   const [localHusky, sharedHusky] = await Promise.all([
@@ -296,7 +304,13 @@ async function inspectHooks(
     return resolveHuskyMaintenance(sharedHusky, command, true, huskyOptedOut);
   if (localHusky.size > 0)
     return resolveHuskyMaintenance(localHusky, command, false, huskyOptedOut);
-  return inspectManagedHooks(root, paths[0]!, scripts, command, huskyOptedOut);
+  return inspectManagedHooks({
+    root,
+    effectivePath: paths[0]!,
+    scripts,
+    command,
+    huskyOptedOut,
+  });
 }
 
 /** Share installation selection and bounded hook inspection across scan and doctor. */

@@ -122,55 +122,59 @@ whole-file formatting action is one fix even when several findings lead to it:
 
 ```json
 {
-  "applied": false,
-  "schemaVersion": 1,
-  "target": "index",
-  "selectedChecks": ["formatting", "lint", "reactCorrectness"],
+  "schemaVersion": 2,
+  "command": "fix",
   "exitCode": 0,
-  "summary": {
-    "fixes": 3,
-    "files": 1,
-    "blocking": 1,
-    "warnings": 2,
-    "skipped": 0
-  },
-  "files": [
-    {
-      "path": "src/value.ts",
+  "applied": false,
+  "plan": {
+    "target": "index",
+    "selectedChecks": ["formatting", "lint", "reactCorrectness"],
+    "exitCode": 0,
+    "summary": {
       "fixes": 3,
-      "applicableFixes": 3,
-      "skippedFixes": 0,
-      "status": "applicable",
-      "reasons": [],
-      "hasUnstagedChanges": true
-    }
-  ],
-  "items": [
-    {
-      "checkId": "formatting",
-      "file": "src/value.ts",
-      "findingIds": ["format-warning", "lint-error", "lint-warning"],
-      "scope": "working-file",
-      "fixes": 1,
-      "blocking": 0,
-      "warnings": 1,
-      "status": "applicable"
-    },
-    {
-      "checkId": "lint",
-      "file": "src/value.ts",
-      "findingIds": ["lint-error", "lint-warning"],
-      "scope": "finding",
-      "fixes": 2,
+      "files": 1,
       "blocking": 1,
-      "warnings": 1,
-      "status": "applicable"
-    }
-  ]
+      "warnings": 2,
+      "skipped": 0
+    },
+    "files": [
+      {
+        "path": "src/value.ts",
+        "fixes": 3,
+        "applicableFixes": 3,
+        "skippedFixes": 0,
+        "status": "applicable",
+        "reasons": [],
+        "hasUnstagedChanges": true
+      }
+    ],
+    "items": [
+      {
+        "checkId": "formatting",
+        "file": "src/value.ts",
+        "findingIds": ["format-warning", "lint-error", "lint-warning"],
+        "scope": "working-file",
+        "fixes": 1,
+        "blocking": 0,
+        "warnings": 1,
+        "status": "applicable"
+      },
+      {
+        "checkId": "lint",
+        "file": "src/value.ts",
+        "findingIds": ["lint-error", "lint-warning"],
+        "scope": "finding",
+        "fixes": 2,
+        "blocking": 1,
+        "warnings": 1,
+        "status": "applicable"
+      }
+    ]
+  }
 }
 ```
 
-JSON remains schema version 1 and contains no replayable patch. Plans and apply
+The JSON contains no replayable patch. Plans and apply
 results are source-free metadata: they omit source text, replacements, base
 content, hashes, absolute repository paths, and private execution material.
 `--format json` without `--yes` is a deterministic, non-writing automation
@@ -232,6 +236,6 @@ was reported, resolve the overlap manually before building another plan.
 
 For agents and CI, prefer `npx zedbee fix --format json` to inspect a plan and
 `npx zedbee fix --yes --format json` only after policy grants write approval.
-Check `applied`, the top-level plan `exitCode`, the applied `result.exitCode`,
-every issue, and the process status. Never infer that files were staged, never
+Check `applied`, the top-level `exitCode` (the same as the process status),
+`plan.checks`, and every issue in `result`. Never infer that files were staged, never
 commit automatically, and always review, stage, and rescan explicitly.

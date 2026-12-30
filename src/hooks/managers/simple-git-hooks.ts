@@ -1,3 +1,4 @@
+import { isRecord } from "../../shared/is-record.js";
 import type { ScanHookName } from "../command.js";
 import {
   hasZedbeeScanCommand,
@@ -6,10 +7,9 @@ import {
 } from "./husky.js";
 
 function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value))
     throw new TypeError(`Expected ${field} to be an object.`);
-  }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 export function updateSimpleGitHooksManifest(

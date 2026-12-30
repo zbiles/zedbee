@@ -3,7 +3,7 @@ import { observationCheckResult } from "../../../src/checks/results/observation-
 import { normalizeOsvInventory } from "../../../src/checks/vulnerabilities/normalize.js";
 import { parseNpmLockfile } from "../../../src/checks/vulnerabilities/inventory/parse-npm.js";
 import type { DependencyRecord } from "../../../src/checks/vulnerabilities/inventory/types.js";
-import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/client.js";
+import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/package-query.js";
 import type { OsvAdvisory } from "../../../src/checks/vulnerabilities/osv/types.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
@@ -26,7 +26,7 @@ const advisory: OsvAdvisory = {
   references: [],
 };
 
-const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
 function record(version: string): DependencyRecord {
   return {

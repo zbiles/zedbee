@@ -29,7 +29,7 @@ describe("managed settings registry", () => {
   });
 
   it("resolves explicit immutable managed defaults", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
     expect(config.checks.formatting.settings).toMatchObject({
       printWidth: 80,

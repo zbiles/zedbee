@@ -8,6 +8,7 @@ import {
   type TerminalPresentation,
 } from "../../reports/presentation.js";
 import { selectOutputFormat } from "../../reports/output-format.js";
+
 export {
   selectOutputFormat,
   normalizeTerminalWidth,
@@ -15,7 +16,7 @@ export {
 } from "../../reports/output-format.js";
 import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import { createTextScanProgress } from "../../reports/text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../scan/analysis-failure.js";
+import { hasAnalysisCleanupFailure } from "../../scan/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
 import type { ScanReport } from "../../scan/report.js";
 import type { ReportingSurface } from "../../scan/reporting-options.js";
@@ -28,7 +29,7 @@ import {
   writeCommandDiagnostics,
 } from "../shared/diagnostics.js";
 import { isRebase } from "./rebase-output.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import { runScanOptions } from "./options.js";
 import { writeScanReport } from "./output.js";
 import {
@@ -38,18 +39,15 @@ import {
   withScanSetup,
   type PreparedScanRun,
   type ScanCommandDependencies,
-  type ScanCommandIO,
   type ScanCommandOptions,
   type ScanRun,
 } from "./run.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 export type { RequestedOutputFormat } from "../../scan/reporting-options.js";
 export type OutputFormat = ReportingSurface;
-export type {
-  ScanCommandDependencies,
-  ScanCommandIO,
-  ScanCommandOptions,
-} from "./run.js";
+
+export type { ScanCommandDependencies, ScanCommandOptions } from "./run.js";
 
 const TEMPORARY_REPORT_STORE = createTemporaryReportStore();
 
@@ -59,7 +57,7 @@ const DEFAULT_DEPENDENCIES: ScanCommandDependencies = {
   readScanTiming: TEMPORARY_REPORT_STORE.readTiming,
   writeScanTiming: TEMPORARY_REPORT_STORE.writeTiming,
   async openInk(options, onError) {
-    const { openInkSession } = await import("./render-ink.js");
+    const { openInkSession } = await import("./screens/ink-session.js");
     return openInkSession(options, onError);
   },
   async preparePresentation(report, options) {
@@ -107,7 +105,7 @@ async function prepareScanRun(
     run.options.format === "auto" &&
     run.options.baseRef === undefined &&
     run.options.merge !== true &&
-    run.options.diagnostics !== true &&
+    run.options.debug !== true &&
     (await isRebase(repositoryRoot));
   const textProgress =
     format === "text" && !compactRebase
@@ -226,7 +224,7 @@ async function presentReport(
     run.dependencies.preparePresentation(report, {
       requestedFormat: run.options.format,
       selectedFormat: run.format,
-      ...(run.options.diagnostics === true ? { diagnostics: true } : {}),
+      ...(run.options.debug === true ? { diagnostics: true } : {}),
     }),
   );
   run.reportMaintenance = presentation.maintenanceDiagnostics;
@@ -279,7 +277,7 @@ async function finishScanRun(run: ScanRun): Promise<void> {
     if (!run.cleanupFailed) run.io.writeStderr(SNAPSHOT_CLEANUP_WARNING);
     run.cleanupFailed = true;
   }
-  if (run.options.diagnostics)
+  if (run.options.debug)
     writeCommandDiagnostics(run.io, {
       command: "scan",
       durationMs: performance.now() - run.started,
@@ -295,7 +293,7 @@ async function finishScanRun(run: ScanRun): Promise<void> {
 
 export async function executeScanCommand(
   options: ScanCommandOptions,
-  io: ScanCommandIO,
+  io: CommandIO,
   dependencies: ScanCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<0 | 1 | 2> {
   const run = createScanRun(options, io, dependencies);

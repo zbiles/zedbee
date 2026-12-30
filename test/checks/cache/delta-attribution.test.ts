@@ -6,7 +6,7 @@ import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import type { CheckObservationSet } from "../../../src/checks/contract/adapter.js";
 import type { ObservationCache } from "../../../src/checks/cache/store.js";
 import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
@@ -48,7 +48,7 @@ describe("cached delta attribution", () => {
           inspectRepository(snapshots.baselineDir),
           inspectRepository(snapshots.targetDir),
         ]);
-        const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+        const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
         const results = await dispatchChecks(
           [dependencyArchitectureAdapter],
           {

@@ -1,4 +1,3 @@
-import { isAbsolute, relative, sep } from "node:path";
 import { RepositoryInspectionError } from "./types.js";
 
 export function unsafePath(): RepositoryInspectionError {

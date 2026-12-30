@@ -34,7 +34,7 @@ describe("nested independent project scans", { concurrent: false }, () => {
       await repository.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: {
             formatting: "off",

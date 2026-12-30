@@ -1,8 +1,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { InitApp } from "../../src/commands/init/app.js";
+import { InitApp } from "../../src/commands/init/screens/app.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
+
 const base: InitProposal = {
   repositoryRoot: "/repo",
   profile: "recommended",
@@ -17,6 +18,7 @@ const base: InitProposal = {
   files: [],
   eslintEngine: "managed",
 };
+
 describe("interactive ESLint setup", () => {
   it("requires separate execution consent and offers redacted messages by default", async () => {
     const onDecision = vi.fn();

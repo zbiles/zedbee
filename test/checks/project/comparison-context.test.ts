@@ -1,12 +1,12 @@
 import { expect, it, vi } from "vitest";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
+import { assertRequiredInstallation } from "../../../src/checks/project/required-installation.js";
 import {
-  assertRequiredInstallation,
   comparisonContext,
   sanitizeComparisonContext,
-  verifyComparisonInputs,
 } from "../../../src/checks/project/comparison-context.js";
+import { verifyComparisonInputs } from "../../../src/checks/project/comparison-inputs.js";
 
 it.each(["contextual", "source-free"] as const)(
   "identifies a missing declared package according to the %s message policy",
@@ -57,6 +57,7 @@ it.each(["contextual", "source-free"] as const)(
     else expect(text).not.toContain("@types/node");
   },
 );
+
 it("refuses attribution evidence after dependency bytes change", async () => {
   const f = await createInspectionFixture();
   await f.write(
@@ -76,6 +77,7 @@ it("refuses attribution evidence after dependency bytes change", async () => {
     expect.objectContaining({ code: "COMPARISON_INPUTS_CHANGED" }),
   );
 });
+
 it("validates the exact public comparison metadata boundary", () => {
   const context = comparisonContext();
   expect(sanitizeComparisonContext(context)).toEqual(context);
@@ -111,7 +113,7 @@ it.each([
     const { inspectRepository } =
       await import("../../../src/project/inspect-repository.js");
     const { assertRequiredInstallation } =
-      await import("../../../src/checks/project/comparison-context.js");
+      await import("../../../src/checks/project/required-installation.js");
     const inspection = await inspectRepository(f.root);
     const program = {
       getOptionsDiagnostics: () => [
@@ -192,6 +194,7 @@ it.each([false, true])(
     }
   },
 );
+
 it("does not pollute the canonical capture when an unused declaration has an unsupported installation", async () => {
   const f = await createInspectionFixture(),
     outside = await createInspectionFixture();
@@ -227,6 +230,7 @@ it("does not pollute the canonical capture when an unused declaration has an uns
   expect(diagnostics).toHaveBeenCalledOnce();
   expect(verifyComparisonInputs(dependencies).status).toBe("comparable");
 });
+
 it("proves an unused declaration is installed without spending mandatory capture capacity", async () => {
   const f = await createInspectionFixture();
   await f.writeJson("package.json", {

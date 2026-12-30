@@ -4,7 +4,7 @@ import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { createInspectionFixture } from "../project/fixture.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { assertRequiredInstallation } from "../../src/checks/project/comparison-context.js";
+import { assertRequiredInstallation } from "../../src/checks/project/required-installation.js";
 import { CapturedDependencies } from "../../src/checks/cache/captured-dependencies.js";
 
 it.each(["contextual", "source-free"] as const)(
@@ -28,7 +28,7 @@ it.each(["contextual", "source-free"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
         ),

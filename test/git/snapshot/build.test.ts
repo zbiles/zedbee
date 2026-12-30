@@ -35,11 +35,11 @@ import {
 import { GitCommandError } from "../../../src/git/errors.js";
 import {
   buildCommitSnapshotPair,
-  buildSnapshotPairSerial as buildSnapshotPair,
   buildSnapshotPairOptimized,
-  countSnapshotFileLines,
-  type SnapshotPair,
 } from "../../../src/git/snapshot/build.js";
+import { buildSnapshotPairSerial as buildSnapshotPair } from "../../../src/git/snapshot/serial-build.js";
+import { countSnapshotFileLines } from "../../../src/git/snapshot/count-lines.js";
+import type { SnapshotPair } from "../../../src/git/snapshot/pair.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import {
   validateReportableSnapshotPath,
@@ -234,7 +234,10 @@ describe.each([
     } as unknown as GitClient;
 
     await expect(
-      buildCommitSnapshotPair("/repo", git, "baseline-oid", "target-oid"),
+      buildCommitSnapshotPair("/repo", git, {
+        baselineCommit: "baseline-oid",
+        targetCommit: "target-oid",
+      }),
     ).rejects.toMatchObject({ code: "INVALID_INDEX_PATH" });
     expect(bodyPulls).toBe(0);
     expect(await pathExists(snapshotRootFailure.temporaryParent)).toBe(false);
@@ -424,8 +427,7 @@ describe.each([
     const commitPair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      commit,
-      commit,
+      { baselineCommit: commit, targetCommit: commit },
     );
     onTestFinished(commitPair.cleanup);
 
@@ -475,8 +477,7 @@ describe.each([
       const commitPair = await buildCommitSnapshotPair(
         repository.root,
         new GitClient(repository.root),
-        commit,
-        commit,
+        { baselineCommit: commit, targetCommit: commit },
       );
       onTestFinished(commitPair.cleanup);
 
@@ -534,8 +535,7 @@ describe.each([
       const pair = await buildCommitSnapshotPair(
         repository.root,
         new GitClient(repository.root),
-        commit,
-        commit,
+        { baselineCommit: commit, targetCommit: commit },
       );
       onTestFinished(pair.cleanup);
 
@@ -1081,7 +1081,10 @@ describe("buildCommitSnapshotPair", () => {
       } as unknown as GitClient;
 
       await expect(
-        buildCommitSnapshotPair("/repo", git, "baseline-oid", "target-oid"),
+        buildCommitSnapshotPair("/repo", git, {
+          baselineCommit: "baseline-oid",
+          targetCommit: "target-oid",
+        }),
       ).rejects.toMatchObject({ code: "GIT_COMMAND_FAILED" });
       expect(await pathExists(snapshotRootFailure.temporaryParent)).toBe(false);
     },
@@ -1098,8 +1101,7 @@ describe("buildCommitSnapshotPair", () => {
         buildCommitSnapshotPair(
           repository.root,
           new GitClient(repository.root),
-          commit,
-          commit,
+          { baselineCommit: commit, targetCommit: commit },
         ),
       ).rejects.toThrow("snapshot destination write failed");
       expect(await pathExists(snapshotRootFailure.temporaryParent)).toBe(false);
@@ -1138,8 +1140,7 @@ describe("buildCommitSnapshotPair", () => {
     const pair = await buildCommitSnapshotPair(
       repositoryRoot,
       new GitClient(repositoryRoot),
-      commit,
-      commit,
+      { baselineCommit: commit, targetCommit: commit },
     );
     onTestFinished(pair.cleanup);
 
@@ -1187,8 +1188,7 @@ describe("buildCommitSnapshotPair", () => {
         pair = await buildCommitSnapshotPair(
           repository.root,
           new GitClient(repository.root),
-          commit,
-          commit,
+          { baselineCommit: commit, targetCommit: commit },
         );
       } finally {
         if (originalPath === undefined) delete process.env.PATH;
@@ -1225,18 +1225,16 @@ describe("buildCommitSnapshotPair", () => {
     const commit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     const client = new GitClient(repository.root, {
       resourcePolicy: {
-        gitSoftTimeoutMs: undefined,
-        gitHardTimeoutMs: undefined,
-        gitOutputLimitBytes: LIMITS.git.outputBytes,
+        warnAfterMs: undefined,
+        timeoutMs: undefined,
+        maxOutputBytes: LIMITS.git.outputBytes,
       },
     });
 
-    const pair = await buildCommitSnapshotPair(
-      repository.root,
-      client,
-      commit,
-      commit,
-    );
+    const pair = await buildCommitSnapshotPair(repository.root, client, {
+      baselineCommit: commit,
+      targetCommit: commit,
+    });
     onTestFinished(pair.cleanup);
 
     expect(
@@ -1271,8 +1269,7 @@ describe("buildCommitSnapshotPair", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 
@@ -1328,8 +1325,7 @@ describe("buildCommitSnapshotPair", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 
@@ -1352,8 +1348,7 @@ describe("buildCommitSnapshotPair", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 
@@ -1386,7 +1381,10 @@ describe("buildCommitSnapshotPair", () => {
     } as unknown as GitClient;
 
     await expect(
-      buildCommitSnapshotPair("/repo", git, "baseline-oid", "target-oid"),
+      buildCommitSnapshotPair("/repo", git, {
+        baselineCommit: "baseline-oid",
+        targetCommit: "target-oid",
+      }),
     ).rejects.toMatchObject({ code: "INVALID_INDEX_PATH" });
     expect(calls.some(([command]) => command === "cat-file")).toBe(false);
   });
@@ -1405,7 +1403,10 @@ describe("buildCommitSnapshotPair", () => {
     } as unknown as GitClient;
 
     await expect(
-      buildCommitSnapshotPair("/repo", git, "baseline-oid", "target-oid"),
+      buildCommitSnapshotPair("/repo", git, {
+        baselineCommit: "baseline-oid",
+        targetCommit: "target-oid",
+      }),
     ).rejects.toThrow("commit snapshot construction failure");
     expect(await pathExists(snapshotRootFailure.temporaryParent)).toBe(false);
   });
@@ -1444,8 +1445,7 @@ describe("buildCommitSnapshotPair", () => {
     const build = buildCommitSnapshotPair(
       "/repo",
       git,
-      "baseline-oid",
-      "target-oid",
+      { baselineCommit: "baseline-oid", targetCommit: "target-oid" },
       controller.signal,
     );
     await blobReadStarted;
@@ -1462,8 +1462,10 @@ it.each(["\r", "\r\n", "\n", "\u2028", "\u2029"])(
   async (separator) => {
     const repo = await createGitRepository();
     const { transpileModule } = await import("typescript");
-    const { addWholeFileLineRanges, discoverStagedChangeSet } =
-      await import("../../../src/git/change-set.js");
+    const { addWholeFileLineRanges } =
+      await import("../../../src/git/line-ranges.js");
+    const { discoverStagedChangeSet } =
+      await import("../../../src/git/read-change-set.js");
     await writeFile(join(repo.root, "count.ts"), Buffer.alloc(128, 0));
     await repo.commitAll("binary baseline");
     // Split a CRLF or multibyte character across the reader's buffer boundary.

@@ -2,11 +2,11 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
+import { loadConfig } from "../../src/configuration/load-config.js";
 import {
-  loadConfig,
   loadConfigFromCommit,
   loadConfigFromIndex,
-} from "../../src/configuration/load-config.js";
+} from "../../src/configuration/git-config.js";
 import { GitClient } from "../../src/git/client.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -22,7 +22,7 @@ describe("loadConfig", () => {
 
     const config = await loadConfig(root);
 
-    expect(config.schemaVersion).toBe(1);
+    expect(config.schemaVersion).toBe(2);
     expect(config.profile).toBe("recommended");
     expect(config.checks.formatting).toEqual({
       severity: "error",
@@ -57,11 +57,11 @@ describe("loadConfig", () => {
     });
     expect(config.failOnIncomplete).toBe(true);
     expect(config.overrides).toEqual([]);
-    expect(config.pathExclusions).toEqual([]);
+    expect(config.exclusions).toEqual([]);
     expect(config.reporting).toEqual({
-      diagnosticMessages: "contextual",
+      messages: "contextual",
       projectEslintMessages: "redacted",
-      sourceExcerpts: "interactive",
+      source: "interactive",
       terminalFindingLimit: 25,
       temporaryReportMaxAge: "24h",
       agentGuidance: {
@@ -88,7 +88,7 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { engine: "project", severity: "off" } },
       }),
     );
@@ -103,9 +103,9 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: {
-          sourceExcerpts: "always",
+          source: "always",
           terminalFindingLimit: "all",
           temporaryReportMaxAge: "7d",
           agentGuidance: {
@@ -117,9 +117,9 @@ describe("loadConfig", () => {
     );
 
     expect((await loadConfig(root)).reporting).toEqual({
-      diagnosticMessages: "contextual",
+      messages: "contextual",
       projectEslintMessages: "redacted",
-      sourceExcerpts: "always",
+      source: "always",
       terminalFindingLimit: "all",
       temporaryReportMaxAge: "7d",
       agentGuidance: {
@@ -134,7 +134,7 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: {
           agentGuidance: { opening: "   ", nextStep: "  " },
         },
@@ -154,7 +154,7 @@ describe("loadConfig", () => {
       configPath,
       `{
         // Repository policy
-        "schemaVersion": 1,
+        "schemaVersion": 2,
         "profile": "fast",
         "checks": {
           "formatting": { "severity": "warn", "when": "always" }
@@ -164,7 +164,7 @@ describe("loadConfig", () => {
 
     const config = await loadConfig(root);
 
-    expect(config.schemaVersion).toBe(1);
+    expect(config.schemaVersion).toBe(2);
     expect(config.profile).toBe("fast");
     expect(config.checks.formatting).toEqual({
       severity: "warn",
@@ -198,7 +198,7 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { formatting: "off" },
         failOnIncomplete: false,
@@ -236,10 +236,10 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: { formatting: "warn" },
-        pathExclusions: [
+        exclusions: [
           {
             files: ["test/**", "./fixtures/legacy/**"],
             checks: ["formatting", "lint"],
@@ -251,7 +251,7 @@ describe("loadConfig", () => {
 
     const config = await loadConfig(root);
 
-    expect(config.pathExclusions).toEqual([
+    expect(config.exclusions).toEqual([
       {
         files: ["test/**", "fixtures/legacy/**"],
         checks: ["formatting", "lint"],
@@ -266,7 +266,7 @@ describe("loadConfig", () => {
     await mkdir(join(root, "config"), { recursive: true });
     await writeFile(
       configPath,
-      '{"schemaVersion":1,"profile":"fast","checks":{"formatting":"warn"}}',
+      '{"schemaVersion":2,"profile":"fast","checks":{"formatting":"warn"}}',
     );
 
     const config = await loadConfig(root, configPath);
@@ -281,7 +281,7 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: { settings: { printWidth: 100, singleQuote: true } },
           lint: { when: "always" },
@@ -368,139 +368,139 @@ describe("loadConfig", () => {
   it.each([
     {
       name: "unsupported schema version",
-      source: '{"schemaVersion":2,"profile":"fast"}',
+      source: '{"schemaVersion":3,"profile":"fast"}',
     },
     {
       name: "unknown check",
-      source: '{"schemaVersion":1,"checks":{"mystery":"error"}}',
+      source: '{"schemaVersion":2,"checks":{"mystery":"error"}}',
     },
     {
       name: "invalid severity",
-      source: '{"schemaVersion":1,"checks":{"formatting":"fatal"}}',
+      source: '{"schemaVersion":2,"checks":{"formatting":"fatal"}}',
     },
     {
       name: "invalid duplication threshold",
       source:
-        '{"schemaVersion":1,"checks":{"duplication":{"severity":"error","threshold":-1}}}',
+        '{"schemaVersion":2,"checks":{"duplication":{"severity":"error","threshold":-1}}}',
     },
     {
       name: "threshold on a check that does not support it",
       source:
-        '{"schemaVersion":1,"checks":{"lint":{"severity":"error","threshold":5}}}',
+        '{"schemaVersion":2,"checks":{"lint":{"severity":"error","threshold":5}}}',
     },
     {
       name: "invalid vulnerability availability mode",
       source:
-        '{"schemaVersion":1,"checks":{"vulnerabilities":{"severity":"error","onUnavailable":"sometimes"}}}',
+        '{"schemaVersion":2,"checks":{"vulnerabilities":{"severity":"error","onUnavailable":"sometimes"}}}',
     },
     {
       name: "obsolete offline vulnerability mode",
       source:
-        '{"schemaVersion":1,"checks":{"vulnerabilities":{"severity":"error","network":"offline"}}}',
+        '{"schemaVersion":2,"checks":{"vulnerabilities":{"severity":"error","network":"offline"}}}',
     },
     {
       name: "availability mode on a non-vulnerability check",
       source:
-        '{"schemaVersion":1,"checks":{"structuralSecurity":{"severity":"error","onUnavailable":"warn"}}}',
+        '{"schemaVersion":2,"checks":{"structuralSecurity":{"severity":"error","onUnavailable":"warn"}}}',
     },
     {
       name: "unknown per-check option",
       source:
-        '{"schemaVersion":1,"checks":{"cyclomaticComplexity":{"severity":"error","maximum":20}}}',
+        '{"schemaVersion":2,"checks":{"cyclomaticComplexity":{"severity":"error","maximum":20}}}',
     },
     {
       name: "unknown formatting setting",
       source:
-        '{"schemaVersion":1,"checks":{"formatting":{"settings":{"filepath":"src/index.ts"}}}}',
+        '{"schemaVersion":2,"checks":{"formatting":{"settings":{"filepath":"src/index.ts"}}}}',
     },
     {
       name: "unreleased mistaken formatting setting",
       source:
-        '{"schemaVersion":1,"checks":{"formatting":{"settings":{"embeddedLanguageFormatting":"off"}}}}',
+        '{"schemaVersion":2,"checks":{"formatting":{"settings":{"embeddedLanguageFormatting":"off"}}}}',
     },
     {
       name: "invalid formatting setting",
       source:
-        '{"schemaVersion":1,"checks":{"formatting":{"settings":{"printWidth":0}}}}',
+        '{"schemaVersion":2,"checks":{"formatting":{"settings":{"printWidth":0}}}}',
     },
     {
       name: "unknown duplication setting",
       source:
-        '{"schemaVersion":1,"checks":{"duplication":{"settings":{"minimumLines":5}}}}',
+        '{"schemaVersion":2,"checks":{"duplication":{"settings":{"minimumLines":5}}}}',
     },
     {
       name: "invalid duplication mode",
       source:
-        '{"schemaVersion":1,"checks":{"duplication":{"settings":{"mode":"medium"}}}}',
+        '{"schemaVersion":2,"checks":{"duplication":{"settings":{"mode":"medium"}}}}',
     },
     {
       name: "wrong-owner managed rule",
       source:
-        '{"schemaVersion":1,"checks":{"lint":{"rules":{"jsx-a11y/no-autofocus":"warn"}}}}',
+        '{"schemaVersion":2,"checks":{"lint":{"rules":{"jsx-a11y/no-autofocus":"warn"}}}}',
     },
     {
       name: "unsupported private rule",
       source:
-        '{"schemaVersion":1,"checks":{"reactCorrectness":{"rules":{"company/private-rule":"error"}}}}',
+        '{"schemaVersion":2,"checks":{"reactCorrectness":{"rules":{"company/private-rule":"error"}}}}',
     },
     {
       name: "invalid managed rule option",
       source:
-        '{"schemaVersion":1,"overrides":[{"files":["packages/web/**"],"checks":{"lint":{"rules":{"no-restricted-syntax":["error",{"selector":42}]}}}}]}',
+        '{"schemaVersion":2,"overrides":[{"files":["packages/web/**"],"checks":{"lint":{"rules":{"no-restricted-syntax":["error",{"selector":42}]}}}}]}',
     },
     {
       name: "invalid source excerpt reporting policy",
-      source: '{"schemaVersion":1,"reporting":{"sourceExcerpts":"sometimes"}}',
+      source: '{"schemaVersion":2,"reporting":{"source":"sometimes"}}',
     },
     {
       name: "zero terminal finding limit",
-      source: '{"schemaVersion":1,"reporting":{"terminalFindingLimit":0}}',
+      source: '{"schemaVersion":2,"reporting":{"terminalFindingLimit":0}}',
     },
     {
       name: "negative terminal finding limit",
-      source: '{"schemaVersion":1,"reporting":{"terminalFindingLimit":-1}}',
+      source: '{"schemaVersion":2,"reporting":{"terminalFindingLimit":-1}}',
     },
     {
       name: "fractional terminal finding limit",
-      source: '{"schemaVersion":1,"reporting":{"terminalFindingLimit":1.5}}',
+      source: '{"schemaVersion":2,"reporting":{"terminalFindingLimit":1.5}}',
     },
     {
       name: "unsafe terminal finding limit",
       source:
-        '{"schemaVersion":1,"reporting":{"terminalFindingLimit":9007199254740992}}',
+        '{"schemaVersion":2,"reporting":{"terminalFindingLimit":9007199254740992}}',
     },
     {
       name: "numeric string terminal finding limit",
-      source: '{"schemaVersion":1,"reporting":{"terminalFindingLimit":"25"}}',
+      source: '{"schemaVersion":2,"reporting":{"terminalFindingLimit":"25"}}',
     },
     {
       name: "numeric zero temporary report age",
-      source: '{"schemaVersion":1,"reporting":{"temporaryReportMaxAge":0}}',
+      source: '{"schemaVersion":2,"reporting":{"temporaryReportMaxAge":0}}',
     },
     {
       name: "negative numeric temporary report age",
-      source: '{"schemaVersion":1,"reporting":{"temporaryReportMaxAge":-1}}',
+      source: '{"schemaVersion":2,"reporting":{"temporaryReportMaxAge":-1}}',
     },
     {
       name: "fractional numeric temporary report age",
-      source: '{"schemaVersion":1,"reporting":{"temporaryReportMaxAge":1.5}}',
+      source: '{"schemaVersion":2,"reporting":{"temporaryReportMaxAge":1.5}}',
     },
     {
       name: "unsafe numeric temporary report age",
       source:
-        '{"schemaVersion":1,"reporting":{"temporaryReportMaxAge":9007199254740992}}',
+        '{"schemaVersion":2,"reporting":{"temporaryReportMaxAge":9007199254740992}}',
     },
     {
       name: "unitless temporary report age",
-      source: '{"schemaVersion":1,"reporting":{"temporaryReportMaxAge":"5"}}',
+      source: '{"schemaVersion":2,"reporting":{"temporaryReportMaxAge":"5"}}',
     },
     {
       name: "unknown reporting setting",
-      source: '{"schemaVersion":1,"reporting":{"unexpected":true}}',
+      source: '{"schemaVersion":2,"reporting":{"unexpected":true}}',
     },
     {
       name: "malformed JSONC",
-      source: '{"schemaVersion":1,"checks":',
+      source: '{"schemaVersion":2,"checks":',
     },
   ])("rejects $name without echoing source", async ({ source }) => {
     const root = await createRepositoryRoot();
@@ -516,7 +516,7 @@ describe("loadConfig", () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
-      '{"schemaVersion":1,"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}',
+      '{"schemaVersion":2,"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}',
     );
 
     const error = await loadConfig(root).catch((reason: unknown) => reason);
@@ -531,7 +531,7 @@ describe("loadConfig", () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
-      '{"schemaVersion":1,"overrides":[{"files":["packages/web/**"],"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}]}',
+      '{"schemaVersion":2,"overrides":[{"files":["packages/web/**"],"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}]}',
     );
 
     const error = await loadConfig(root).catch((reason: unknown) => reason);
@@ -548,7 +548,7 @@ describe("loadConfig", () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
-      '{"schemaVersion":1,"checks":{"cyclomaticComplexity":{"maximum":20}}}',
+      '{"schemaVersion":2,"checks":{"cyclomaticComplexity":{"maximum":20}}}',
     );
 
     const error = await loadConfig(root).catch((reason: unknown) => reason);
@@ -563,7 +563,7 @@ describe("loadConfig", () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
-      '{"schemaVersion":1,"checks":{"mystery":"error"}}',
+      '{"schemaVersion":2,"checks":{"mystery":"error"}}',
     );
 
     const error = await loadConfig(root).catch((reason: unknown) => reason);
@@ -624,7 +624,7 @@ describe("loadConfig", () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
-      JSON.stringify({ schemaVersion: 1, overrides: [override] }),
+      JSON.stringify({ schemaVersion: 2, overrides: [override] }),
     );
 
     await expect(loadConfig(root)).rejects.toMatchObject({
@@ -637,7 +637,7 @@ describe("loadConfig", () => {
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/web/**", "apps/*/src/**/*.tsx"],
@@ -703,18 +703,18 @@ describe("loadConfigFromCommit", () => {
     const repository = await createGitRepository();
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"thorough"}\n',
+      '{"schemaVersion":2,"profile":"thorough"}\n',
     );
     await repository.commitAll("strict target policy");
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.git(["add", "--", ".zedbeerc.jsonc"]);
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"recommended"}\n',
+      '{"schemaVersion":2,"profile":"recommended"}\n',
     );
 
     const config = await loadConfigFromCommit(
@@ -733,7 +733,7 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"thorough"}\n',
+      '{"schemaVersion":2,"profile":"thorough"}\n',
     );
     await repository.git(["add", "--", ".zedbeerc.jsonc"]);
 
@@ -752,7 +752,7 @@ describe("loadConfigFromCommit", () => {
     await repository.commitAll("base");
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("add configuration");
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
@@ -770,13 +770,13 @@ describe("loadConfigFromCommit", () => {
     const repository = await createGitRepository();
     await repository.write(
       "config/ci-policy.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("explicit policy");
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     await repository.write(
       "config/ci-policy.jsonc",
-      '{"schemaVersion":1,"profile":"thorough"}\n',
+      '{"schemaVersion":2,"profile":"thorough"}\n',
     );
 
     const config = await loadConfigFromCommit(
@@ -796,18 +796,18 @@ describe("loadConfigFromCommit", () => {
       const configName = ":(glob)ci-policy.jsonc";
       await repository.write(
         configName,
-        '{"schemaVersion":1,"profile":"thorough"}\n',
+        '{"schemaVersion":2,"profile":"thorough"}\n',
       );
       await repository.commitAll("strict magic-name policy");
       const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
       await repository.write(
         configName,
-        '{"schemaVersion":1,"profile":"fast"}\n',
+        '{"schemaVersion":2,"profile":"fast"}\n',
       );
       await repository.git(["add", "--", configName]);
       await repository.write(
         configName,
-        '{"schemaVersion":1,"profile":"recommended"}\n',
+        '{"schemaVersion":2,"profile":"recommended"}\n',
       );
 
       const config = await loadConfigFromCommit(
@@ -840,7 +840,7 @@ describe("loadConfigFromCommit", () => {
     const repository = await createGitRepository();
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.git(["add", "--", ".zedbeerc.jsonc"]);
     await repository.git(["update-index", "--chmod=+x", ".zedbeerc.jsonc"]);
@@ -860,7 +860,7 @@ describe("loadConfigFromCommit", () => {
     "rejects a symbolic link configuration in the target tree",
     async () => {
       const repository = await createGitRepository();
-      await repository.write("actual-policy", '{"schemaVersion":1}\n');
+      await repository.write("actual-policy", '{"schemaVersion":2}\n');
       await symlink("actual-policy", join(repository.root, ".zedbeerc.jsonc"));
       await repository.commitAll("symlink policy");
       const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
@@ -902,7 +902,7 @@ describe("loadConfigFromCommit", () => {
     const repository = await createGitRepository();
     await repository.write(
       ".zedbeerc.jsonc",
-      `{"schemaVersion":1,"profile":"fast"}${" ".repeat(1024 * 1024)}`,
+      `{"schemaVersion":2,"profile":"fast"}${" ".repeat(1024 * 1024)}`,
     );
     await repository.commitAll("oversized policy");
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
@@ -990,7 +990,7 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     const externalRoot = await createRepositoryRoot();
     const configPath = join(externalRoot, "external.jsonc");
-    await writeFile(configPath, '{"schemaVersion":1,"profile":"fast"}\n');
+    await writeFile(configPath, '{"schemaVersion":2,"profile":"fast"}\n');
 
     await expect(
       loadConfigFromCommit(
@@ -1041,7 +1041,7 @@ describe("loadConfigFromCommit", () => {
           };
         }
         return {
-          stdout: '{"schemaVersion":1,"profile":"fast"}\n',
+          stdout: '{"schemaVersion":2,"profile":"fast"}\n',
           stderr: "",
           exitCode: 0,
         };
@@ -1083,7 +1083,7 @@ describe("selected configuration rejects working-copy fallback", () => {
     const external = join(parent, "external.jsonc");
     await writeFile(
       external,
-      JSON.stringify({ schemaVersion: 1, profile: "fast" }),
+      JSON.stringify({ schemaVersion: 2, profile: "fast" }),
     );
     const git = {
       run() {

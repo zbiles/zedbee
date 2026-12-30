@@ -1,3 +1,4 @@
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   COMPILER_SOURCE,
@@ -8,8 +9,10 @@ import {
   changedCompilerPaths,
 } from "./paths.js";
 import { posix, relative, resolve, sep, isAbsolute } from "node:path";
+import type { RepositoryInspection } from "../../project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "../typescript/configuration-paths.js";
+
 export function compilerPolicyInputPaths(
   context: InspectionContext,
 ): ReadonlySet<string> {
@@ -26,10 +29,11 @@ export function compilerPolicyInputPaths(
       path !== ".." &&
       !path.startsWith(`..${sep}`)
     )
-      paths.add(path.split(sep).join("/"));
+      paths.add(normalizeRepositoryPath(path));
   }
   return paths;
 }
+
 export interface CompilerChangeClassification {
   readonly sourcePaths: ReadonlySet<string>;
   readonly broadPaths: ReadonlySet<string>;
@@ -39,98 +43,111 @@ export interface CompilerChangeClassification {
   readonly requiresBroadComparison: boolean;
   readonly complete: boolean;
 }
-/** Both rename endpoints and both captured inventories precede extension hints. */
-async function acquireCompilerChanges(
-  context: InspectionContext,
-): Promise<CompilerChangeClassification> {
-  context.signal?.throwIfAborted();
-  const paths = changedCompilerPaths(context.changeSet);
-  const sourcePaths = new Set<string>();
-  const broadPaths = new Set<string>();
-  const unclassifiedPaths = new Set<string>();
-  const localNpmInputs = new Set<string>();
-  const inspections = [context.baselineInspection, context.targetInspection];
-  if (inspections.some((inspection) => inspection.workspaces.length > 32)) {
-    return {
-      sourcePaths,
-      broadPaths,
-      unclassifiedPaths,
-      localNpmInputs,
-      separateNpmRoots: new Set(),
-      complete: false,
-      requiresBroadComparison: true,
-    };
-  }
-  const separateNpmRoots = new Set(
-    context.targetInspection.workspaces
-      .map((workspace) => workspace.relativeRoot)
+
+/** Folders with their own npm installation, sharing nothing with the others. */
+function findSeparateNpmRoots(
+  target: RepositoryInspection,
+  inspections: readonly RepositoryInspection[],
+): ReadonlySet<string> {
+  const isSeparateIn = (inspection: RepositoryInspection, root: string) =>
+    !inspection.workspaces.some(({ relativeRoot }) => relativeRoot === ".") &&
+    !inspection.lockfiles.some((path) => !path.includes("/")) &&
+    inspection.lockfiles.includes(`${root}/package-lock.json`) &&
+    inspection.workspaces.some(
+      (workspace) =>
+        workspace.relativeRoot === root &&
+        workspace.dependencyDeclarations.every(
+          ({ specifier }) =>
+            !/^(?:workspace:|file:|link:|[./\\])/iu.test(specifier),
+        ),
+    );
+  return new Set(
+    target.workspaces
+      .map(({ relativeRoot }) => relativeRoot)
       .filter(
         (root) =>
           root !== "." &&
           !root.includes("/") &&
-          inspections.every(
-            (inspection) =>
-              !inspection.workspaces.some(
-                (workspace) => workspace.relativeRoot === ".",
-              ) &&
-              !inspection.lockfiles.some((path) => !path.includes("/")) &&
-              inspection.lockfiles.includes(`${root}/package-lock.json`) &&
-              inspection.workspaces.some(
-                (workspace) =>
-                  workspace.relativeRoot === root &&
-                  workspace.dependencyDeclarations.every(
-                    ({ specifier }) =>
-                      !/^(?:workspace:|file:|link:|[./\\])/iu.test(specifier),
-                  ),
-              ),
-          ),
+          inspections.every((inspection) => isSeparateIn(inspection, root)),
       ),
   );
-  const configurations = new Set<string>(compilerPolicyInputPaths(context));
-  const dependencies = new Set<string>();
-  let complete = true;
-  for (const inspection of new Set([
-    context.baselineInspection,
-    context.targetInspection,
-  ])) {
-    for (const path of inspection.lockfiles) dependencies.add(path);
-    for (const workspace of inspection.workspaces) {
-      context.signal?.throwIfAborted();
-      for (const path of workspace.sourceFiles)
-        if (paths.has(path)) sourcePaths.add(path);
-      dependencies.add(workspace.manifestPath);
-      const inputs = await compilerConfigurationInputsForInspection(
-        inspection,
-        workspace,
-        context.signal,
-      );
-      context.signal?.throwIfAborted();
-      complete &&= inputs.complete;
-      if (!complete)
-        return {
-          sourcePaths,
-          broadPaths,
-          unclassifiedPaths,
-          localNpmInputs,
-          separateNpmRoots,
-          complete: false,
-          requiresBroadComparison: true,
-        };
-      for (const path of inputs.paths) configurations.add(path);
-    }
+}
+
+/** Repository files the compiler depends on beyond ordinary source. */
+interface CompilerInputs {
+  readonly configurations: Set<string>;
+  readonly dependencies: Set<string>;
+}
+
+/** Sorts each changed path by how far its change can reach. */
+class CompilerChanges {
+  private readonly paths: ReadonlySet<string>;
+  private readonly sourcePaths = new Set<string>();
+  private readonly broadPaths = new Set<string>();
+  private readonly unclassifiedPaths = new Set<string>();
+  private readonly localNpmInputs = new Set<string>();
+  private separateNpmRoots: ReadonlySet<string> = new Set();
+  private requiresBroadComparison = false;
+
+  constructor(private readonly context: InspectionContext) {
+    this.paths = changedCompilerPaths(context.changeSet);
   }
-  let requiresBroadComparison = !complete;
-  const ordinaryDocs = await ordinaryOpenApiEdits(context);
-  for (const path of paths) {
+
+  /** Both rename endpoints and both captured inventories precede extension hints. */
+  async classify(): Promise<CompilerChangeClassification> {
+    const { baselineInspection, targetInspection } = this.context;
+    const inspections = [baselineInspection, targetInspection];
+    if (inspections.some(({ workspaces }) => workspaces.length > 32))
+      return this.incomplete();
+    this.separateNpmRoots = findSeparateNpmRoots(targetInspection, inspections);
+    const inputs = await this.collectInputs(new Set(inspections));
+    if (inputs === undefined) return this.incomplete();
+    const ordinaryDocs = await ordinaryOpenApiEdits(this.context);
+    for (const path of this.paths) this.place(path, inputs, ordinaryDocs);
+    return this.classification(true);
+  }
+
+  /** Undefined when some configuration could not be followed completely. */
+  private async collectInputs(
+    inspections: ReadonlySet<RepositoryInspection>,
+  ): Promise<CompilerInputs | undefined> {
+    const { signal } = this.context;
+    const configurations = new Set(compilerPolicyInputPaths(this.context));
+    const dependencies = new Set<string>();
+    for (const inspection of inspections) {
+      for (const path of inspection.lockfiles) dependencies.add(path);
+      for (const workspace of inspection.workspaces) {
+        signal?.throwIfAborted();
+        for (const path of workspace.sourceFiles)
+          if (this.paths.has(path)) this.sourcePaths.add(path);
+        dependencies.add(workspace.manifestPath);
+        const inputs = await compilerConfigurationInputsForInspection(
+          inspection,
+          workspace,
+          signal,
+        );
+        signal?.throwIfAborted();
+        if (!inputs.complete) return undefined;
+        for (const path of inputs.paths) configurations.add(path);
+      }
+    }
+    return { configurations, dependencies };
+  }
+
+  private place(
+    path: string,
+    { configurations, dependencies }: CompilerInputs,
+    ordinaryDocs: ReadonlySet<string>,
+  ): void {
     const name = posix.basename(path);
-    if (COMPILER_SOURCE.test(path)) sourcePaths.add(path);
+    if (COMPILER_SOURCE.test(path)) this.sourcePaths.add(path);
     if (
       !configurations.has(path) &&
       (name === "package.json" || name === "package-lock.json") &&
-      separateNpmRoots.has(posix.dirname(path))
+      this.separateNpmRoots.has(posix.dirname(path))
     ) {
-      localNpmInputs.add(path);
-      broadPaths.add(path);
+      this.localNpmInputs.add(path);
+      this.broadPaths.add(path);
     } else if (
       configurations.has(path) ||
       dependencies.has(path) ||
@@ -138,26 +155,41 @@ async function acquireCompilerChanges(
       COMPILER_CONFIGURATION.test(name) ||
       /\.d\.[cm]?ts$/iu.test(path)
     ) {
-      requiresBroadComparison = true;
-      broadPaths.add(path);
+      this.requiresBroadComparison = true;
+      this.broadPaths.add(path);
     } else if (
-      !sourcePaths.has(path) &&
+      !this.sourcePaths.has(path) &&
       !isOrdinaryCompilerPath(path) &&
       !ordinaryDocs.has(path)
     ) {
-      unclassifiedPaths.add(path);
-      broadPaths.add(path);
+      this.unclassifiedPaths.add(path);
+      this.broadPaths.add(path);
     }
   }
-  return {
-    sourcePaths,
-    broadPaths,
-    unclassifiedPaths,
-    localNpmInputs,
-    separateNpmRoots,
-    requiresBroadComparison,
-    complete,
-  };
+
+  private incomplete(): CompilerChangeClassification {
+    this.requiresBroadComparison = true;
+    return this.classification(false);
+  }
+
+  private classification(complete: boolean): CompilerChangeClassification {
+    return {
+      sourcePaths: this.sourcePaths,
+      broadPaths: this.broadPaths,
+      unclassifiedPaths: this.unclassifiedPaths,
+      localNpmInputs: this.localNpmInputs,
+      separateNpmRoots: this.separateNpmRoots,
+      requiresBroadComparison: this.requiresBroadComparison,
+      complete,
+    };
+  }
+}
+
+async function acquireCompilerChanges(
+  context: InspectionContext,
+): Promise<CompilerChangeClassification> {
+  context.signal?.throwIfAborted();
+  return new CompilerChanges(context).classify();
 }
 
 export const classifyCompilerChanges = memoizeCompilerDecision(

@@ -1,3 +1,4 @@
+import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { parse } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -5,7 +6,7 @@ import {
   PROJECT_ESLINT_DISCLOSURE,
 } from "./eslint-setup.js";
 import { ImportCaptureError } from "../checks/prettier/project-import-capture.js";
-import { ProjectWorkspaceLayoutError } from "../checks/prettier/project-workspace.js";
+import { ProjectWorkspaceLayoutError } from "../checks/prettier/workspace-layout-error.js";
 import { ProjectPrettierFailureError } from "../checks/prettier/project-error.js";
 import { ExecutableImportStaleError } from "./prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
@@ -13,7 +14,7 @@ import { HookInstallationError } from "../hooks/command.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
 import { RepositoryInspectionError } from "../project/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";
-import { InitRollbackError } from "./write-config.js";
+import { InitRollbackError } from "./init-transaction.js";
 import { sanitizeSourceLine } from "../shared/source-line.js";
 import { CONFIG_FILENAME } from "../configuration/selection-path.js";
 import type { InitProposal } from "./types.js";
@@ -81,7 +82,8 @@ function configChangeMessage(
   );
   if (config === undefined || config.before === config.after) return undefined;
   function generated(source: string | null): unknown {
-    const parsed = source === null ? undefined : parse(source);
+    const parsed =
+      source === null ? undefined : parse(upgradeConfigSource(source));
     const isManagedFormatting = (entry: { generated?: string } | null) =>
       ["prettier-copy", "prettier-engine", "prettier-scope"].includes(
         entry?.generated ?? "",
@@ -90,8 +92,8 @@ function configChangeMessage(
       overrides: Array.isArray(parsed?.overrides)
         ? parsed.overrides.filter(isManagedFormatting)
         : [],
-      exclusions: Array.isArray(parsed?.pathExclusions)
-        ? parsed.pathExclusions.filter(isManagedFormatting)
+      exclusions: Array.isArray(parsed?.exclusions)
+        ? parsed.exclusions.filter(isManagedFormatting)
         : [],
       settings: isManagedFormatting(parsed?.checks?.formatting)
         ? parsed.checks.formatting
@@ -157,7 +159,7 @@ export function renderText(proposal: InitProposal, applied: boolean): string {
     `Recommended checks: ${proposal.recommendedChecks.join(", ") || "none"}`,
     `ESLint: ${proposal.eslintEngine === "project" ? "project (experimental)" : "built-in (default)"}`,
     ...eslintLines(proposal),
-    `Managed diagnostic messages: ${proposal.diagnosticMessages ?? "contextual"}. Contextual local reports include source names with targeted redaction. For managed source-free messages, use --diagnostic-messages source-free (also omits source excerpts). Project ESLint message permissions are separate.`,
+    `Managed diagnostic messages: ${proposal.diagnosticMessages ?? "contextual"}. Contextual local reports include source names with targeted redaction. For managed source-free messages, use --messages source-free (also omits source excerpts). Project ESLint message permissions are separate.`,
     `Formatting: ${proposal.formatting ?? "managed"}`,
     `Formatting scope: ${proposal.formattingScope === "projects" ? proposal.formattingScopeRoots?.map(sanitizeSourceLine).join(", ") || "repository" : "whole repository"}`,
     ...formattingLines(proposal),
@@ -241,7 +243,7 @@ export function renderInitFailure(error: unknown): string {
   } else if (error instanceof ProjectPrettierTrustRequiredError) {
     lines.push(`Reason: ${error.message}`);
     lines.push(
-      "Remediation: Re-run zedbee init with --trust-project-prettier, or run interactively to review the execution disclosure.",
+      "Remediation: Re-run zedbee init with --trust prettier, or run interactively to review the execution disclosure.",
     );
   } else if (
     error instanceof Error &&

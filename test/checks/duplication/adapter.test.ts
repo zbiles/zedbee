@@ -3,10 +3,8 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
-import {
-  createFallbackTokenHashes,
-  duplicationAdapter,
-} from "../../../src/checks/duplication/adapter.js";
+import { duplicationAdapter } from "../../../src/checks/duplication/adapter.js";
+import { createFallbackTokenHashes } from "../../../src/checks/duplication/fallback-token-hashes.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
@@ -122,7 +120,7 @@ async function duplicationContext(
     "export function changed() { return 'live'; }\n",
   );
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { duplication: { severity: "error", threshold: 0 } },
   });
@@ -160,7 +158,7 @@ async function enlargementContext(): Promise<CheckRunContext> {
   await staged.write("src/a.ts", assignmentSource("first", 14));
   await live.write("src/a.ts", assignmentSource("first", 1));
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { duplication: { severity: "error", threshold: 0 } },
   });
@@ -201,7 +199,7 @@ async function selfDuplicationContext(): Promise<CheckRunContext> {
   );
   await live.write("src/only.ts", "export const live = true;\n");
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { duplication: { severity: "error", threshold: 0 } },
   });
@@ -248,7 +246,7 @@ async function nestedWorkspaceContext(): Promise<CheckRunContext> {
   await staged.write("src/root.ts", "export const root = 2;\n");
   await live.write("src/root.ts", "export const root = 3;\n");
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { duplication: { severity: "error", threshold: 0 } },
   });
@@ -311,7 +309,7 @@ describe("duplication policy", () => {
   });
 
   it("provides the documented percentage threshold without treating clone tokens as a percent", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
     expect(config.checks.duplication).toEqual({
       severity: "error",
@@ -457,7 +455,7 @@ describe("duplication policy", () => {
         ),
       );
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { duplication: { severity: "error", threshold: 50 } },
       });
@@ -723,7 +721,7 @@ describe("duplication policy", () => {
   it("passes configured public duplication settings into the private jscpd config", async () => {
     const context = await duplicationContext(false);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         duplication: {

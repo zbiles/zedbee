@@ -14,10 +14,8 @@ import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
 } from "../../../src/findings/analysis-reuse.js";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../../src/project/source-capture.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
 
@@ -69,7 +67,7 @@ describe("planManagedEslintFixes", () => {
           },
         ]);
         const config = resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: {
             lint: {

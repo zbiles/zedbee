@@ -1,5 +1,5 @@
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
-import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 
 const emptyChangeSet: ChangeSet = Object.freeze({

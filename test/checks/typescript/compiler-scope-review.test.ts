@@ -1,5 +1,4 @@
 import { expect, it, vi } from "vitest";
-import { join } from "node:path";
 import { realpath } from "node:fs/promises";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
@@ -7,7 +6,7 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import { loadSnapshotProjectSet } from "../../../src/checks/typescript/projects.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
-import { assertRequiredInstallation } from "../../../src/checks/project/comparison-context.js";
+import { assertRequiredInstallation } from "../../../src/checks/project/required-installation.js";
 import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 import * as scopeInputs from "../../../src/checks/typescript/compiler-scope-inputs.js";
 import { classifyCompilerChanges } from "../../../src/checks/compiler/change-inputs.js";
@@ -126,7 +125,7 @@ async function comparison(kind: string) {
     repositoryRoot: live.root,
     baselineInspection,
     targetInspection,
-    config: resolveConfig({ schemaVersion: 1 }),
+    config: resolveConfig({ schemaVersion: 2 }),
     signal: new AbortController().signal,
     changeSet: {
       isEmpty: false,
@@ -157,11 +156,13 @@ it.each([
     const codes = [];
     for (const f of [before, after]) {
       const inspection = await inspectRepository(f.root);
-      const project = await loadSnapshotProjectSet(
-        f.root,
-        live.root,
-        inspection.workspaces.find((w) => w.relativeRoot === "extension")!,
-      );
+      const project = await loadSnapshotProjectSet({
+        snapshotRoot: f.root,
+        repositoryRoot: live.root,
+        workspace: inspection.workspaces.find(
+          (w) => w.relativeRoot === "extension",
+        )!,
+      });
       codes.push(
         project.programs
           .flatMap((p) => p.getSemanticDiagnostics())
@@ -208,14 +209,14 @@ it("retains missing dependency declarations inherited from a nested workspace's 
     repositoryRoot: live.root,
     snapshots: { baselineDir: before.root, targetDir: after.root },
   });
-  const { programs } = await loadSnapshotProjectSet(
-    before.root,
-    live.root,
-    baselineInspection.workspaces.find(
+  const { programs } = await loadSnapshotProjectSet({
+    snapshotRoot: before.root,
+    repositoryRoot: live.root,
+    workspace: baselineInspection.workspaces.find(
       (w) => w.relativeRoot === "group/extension",
     )!,
     dependencies,
-  );
+  });
   await expect(
     assertRequiredInstallation({
       programs,
@@ -266,12 +267,12 @@ it("does not establish sibling importer readiness with a different workspace's p
     repositoryRoot: live.root,
     snapshots: { baselineDir: before.root, targetDir: before.root },
   });
-  const { programs } = await loadSnapshotProjectSet(
-    before.root,
-    live.root,
+  const { programs } = await loadSnapshotProjectSet({
+    snapshotRoot: before.root,
+    repositoryRoot: live.root,
     workspace,
     dependencies,
-  );
+  });
   await expect(
     assertRequiredInstallation({
       programs,

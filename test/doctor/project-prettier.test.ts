@@ -159,6 +159,7 @@ describe("doctor project Prettier diagnosis", () => {
     expect(diagnostic.message).toMatch(/web \(3\.9\.6\)/u);
   });
 });
+
 it("reports unreadable discovery as failed without claiming absence", async () => {
   const repo = await createGitRepository();
   await repo.write("package.json", "{ bad JSON");
@@ -177,7 +178,7 @@ it.each([false, true])(
     await repo.write("package.json", '{"name":"fixture"}');
     await repo.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"checks":{"formatting":{"engine":"project"}}}',
+      '{"schemaVersion":2,"checks":{"formatting":{"engine":"project"}}}',
     );
     await repo.git(["add", "--all"]);
     const result = await createDefaultDiagnosticProbe()("project-prettier", {
@@ -205,7 +206,7 @@ it("recognizes saved scoped readiness without executing config and keeps require
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["web/**", "api/**"],
@@ -247,7 +248,7 @@ it("recognizes saved scoped readiness without executing config and keeps require
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         { files: ["web/**"], checks: { formatting: { engine: "project" } } },
       ],
@@ -306,7 +307,7 @@ it("does not persist one-time doctor consent", async () => {
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    '{"schemaVersion":1,"checks":{"formatting":{"engine":"project"}}}',
+    '{"schemaVersion":2,"checks":{"formatting":{"engine":"project"}}}',
   );
   await repo.git(["add", "--all"]);
   await mkdir(join(repo.root, "node_modules"), { recursive: true });

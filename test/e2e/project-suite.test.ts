@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
 import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
@@ -14,11 +14,9 @@ import {
 } from "../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
-import {
-  DEFAULT_CHECK_ADAPTERS,
-  runScan,
-  type RunScanDependencies,
-} from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const PROJECT_CHECKS = new Set([
@@ -177,7 +175,7 @@ describe("managed project suite", { concurrent: false }, () => {
         "deadCode",
       ]);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { duplication: { threshold: 0 } },
       });

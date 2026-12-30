@@ -16,12 +16,12 @@ import {
 } from "../../src/checks/cache/store.js";
 import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
 import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
@@ -30,16 +30,16 @@ import {
 } from "../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
-import {
-  runScan,
-  type RunScanDependencies,
-  type RunScanOptions,
-} from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import type {
+  RunScanDependencies,
+  RunScanOptions,
+} from "../../src/scan/run-scan-options.js";
 import {
   copyGitRepository,
   createGitRepository,
 } from "../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
 
 function stableReport(report: Awaited<ReturnType<typeof runScan>>) {
@@ -251,7 +251,7 @@ describe("observation cache integration", () => {
         };
       },
     } satisfies CheckAdapter;
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const git = new GitClient(repository.root);
     let tick = 0;
     const dependencies: RunScanDependencies = {
@@ -343,7 +343,7 @@ describe("observation cache integration", () => {
       dependencies: {
         resolveBaseComparison,
         loadIndexConfig: async () =>
-          resolveConfig({ schemaVersion: 1, profile: "recommended" }),
+          resolveConfig({ schemaVersion: 2, profile: "recommended" }),
         loadCommitConfig: loadConfigFromCommit,
         createGitClient: () => git,
         readIndexChangeSet: readStagedChangeSet,
@@ -395,7 +395,7 @@ describe("observation cache integration", () => {
       },
     } satisfies CheckAdapter;
     let currentConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
     });
@@ -436,7 +436,7 @@ describe("observation cache integration", () => {
 
     await runScan(options);
     currentConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
       overrides: [
@@ -450,7 +450,7 @@ describe("observation cache integration", () => {
     });
     await runScan(options);
     currentConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
       overrides: [
@@ -468,7 +468,7 @@ describe("observation cache integration", () => {
     });
     await runScan(options);
     currentConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
       overrides: [
@@ -486,7 +486,7 @@ describe("observation cache integration", () => {
     });
     await runScan(options);
     currentConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
       overrides: [
@@ -506,7 +506,7 @@ describe("observation cache integration", () => {
     await runScan(options);
     currentConfig = resolveConfig(
       {
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: { reactCorrectness: { rules: { "react/no-danger": "warn" } } },
         overrides: [

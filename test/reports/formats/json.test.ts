@@ -46,7 +46,7 @@ describe("renderJson", () => {
       checks: Array<{ findings: Array<Record<string, unknown>> }>;
     };
 
-    expect(parsed.schemaVersion).toBe(1);
+    expect(parsed.schemaVersion).toBe(2);
     expect(parsed.checks[0]?.findings[0]?.automaticFix).toEqual({
       available: true,
       command: ["npx", "--no-install", "zedbee", "fix", "formatting"],
@@ -100,9 +100,10 @@ describe("renderJson", () => {
 
     expect(first).toBe(second);
     expect(first).toBe(`{
-  "schemaVersion": 1,
-  "outcome": "blocked",
+  "schemaVersion": 2,
+  "command": "scan",
   "exitCode": 1,
+  "outcome": "blocked",
   "repositoryRoot": ".",
   "mode": "index",
   "baseline": "HEAD",
@@ -153,8 +154,9 @@ describe("renderJson", () => {
     expect(first).not.toContain("presentationPolicy");
     expect(Object.keys(parsed)).toEqual([
       "schemaVersion",
-      "outcome",
+      "command",
       "exitCode",
+      "outcome",
       "repositoryRoot",
       "mode",
       "baseline",
@@ -167,7 +169,7 @@ describe("renderJson", () => {
       "checks",
     ]);
     expect(parsed).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       outcome: "blocked",
       exitCode: 1,
       repositoryRoot: ".",
@@ -212,10 +214,11 @@ describe("renderJson", () => {
       ),
     ) as Record<string, unknown>;
 
-    expect(Object.keys(parsed).slice(0, 11)).toEqual([
+    expect(Object.keys(parsed).slice(0, 12)).toEqual([
       "schemaVersion",
-      "outcome",
+      "command",
       "exitCode",
+      "outcome",
       "repositoryRoot",
       "mode",
       "baseline",

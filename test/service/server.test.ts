@@ -2,14 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import * as sources from "../../src/project/source-capture.js";
+import * as sources from "../../src/project/capture-sources.js";
 import { connect, createServer, type Socket } from "node:net";
 import { startServiceServer, IdleLifetime } from "../../src/service/server.js";
 import { ServiceState } from "../../src/service/state.js";
-import {
-  connectService,
-  executorForConnection,
-} from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import { serviceEndpoint } from "../../src/service/transport.js";
 import {
   encodeFrame,
@@ -17,11 +15,14 @@ import {
   FrameDecoder,
 } from "../../src/service/protocol.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+
 const cleanups: Array<() => Promise<void>> = [];
+
 afterEach(async () => {
   for (const cleanup of cleanups.reverse()) await cleanup();
   cleanups.length = 0;
 });
+
 async function fixture() {
   const parent = await realpath(await mkdtemp(join(tmpdir(), "zs-")));
   cleanups.push(() => rm(parent, { recursive: true, force: true }));
@@ -41,6 +42,7 @@ async function fixture() {
   const record = (await state.read())!;
   return { state, server, record };
 }
+
 const request = {
   version: 1,
   checkId: "formatting",
@@ -51,6 +53,7 @@ const request = {
     settings: DEFAULT_FORMATTING_SETTINGS,
   },
 } as const;
+
 describe("service executor isolation", () => {
   it("returns operation admission capacity without disconnecting other accepted requests", async () => {
     const { state, record } = await fixture();

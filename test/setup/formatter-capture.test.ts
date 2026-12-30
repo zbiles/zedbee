@@ -6,10 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import * as prettier from "prettier";
 import { createInspectionFixture } from "../project/fixture.js";
-import {
-  evaluateExecutableProjectConfigs,
-  resolveFormattingSetup,
-} from "../../src/setup/prettier/formatter-setup.js";
+import { evaluateExecutableProjectConfigs } from "../../src/setup/prettier/executable-imports.js";
+import { resolveFormattingSetup } from "../../src/setup/prettier/formatter-setup.js";
 import { verifyExecutableImportProvenance } from "../../src/setup/prettier/import-provenance.js";
 import * as workspaceModule from "../../src/checks/prettier/project-workspace.js";
 import * as engine from "../../src/checks/prettier/project-engine.js";
@@ -17,6 +15,7 @@ import * as engine from "../../src/checks/prettier/project-engine.js";
 const prettierRoot = fileURLToPath(
   new URL("../../node_modules/prettier", import.meta.url),
 );
+
 async function fixture(dependencies: Record<string, string> = {}) {
   const fixture = await createInspectionFixture();
   await fixture.writeJson("package.json", {
@@ -31,6 +30,7 @@ async function fixture(dependencies: Record<string, string> = {}) {
   );
   return fixture;
 }
+
 async function evaluate(root: string, signal = new AbortController().signal) {
   const setup = await resolveFormattingSetup(root);
   return evaluateExecutableProjectConfigs(
@@ -185,8 +185,10 @@ describe("consented import capture and provenance", () => {
     await f.write(".prettierrc.json", '"./config/shared.json"');
     await f.write("config/shared.json", '{"semi":false}');
     const built = await import("../../dist/setup/prettier/formatter-setup.js");
+    const evaluation =
+      await import("../../dist/setup/prettier/executable-imports.js");
     const setup = await built.resolveFormattingSetup(f.root);
-    const result = await built.evaluateExecutableProjectConfigs(
+    const result = await evaluation.evaluateExecutableProjectConfigs(
       f.root,
       setup.imported,
       setup.executableTargets,

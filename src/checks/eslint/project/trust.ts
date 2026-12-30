@@ -1,26 +1,35 @@
-import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { isAbsolute, posix } from "node:path";
-import { GitClient } from "../../../git/client.js";
+import {
+  GRANTED,
+  grantDigest,
+  readLocalGrant,
+  removeLocalGrant,
+  writeLocalGrant,
+} from "../../project-tools/local-grants.js";
 import { canonicalTrustRoot } from "../../../git/common-directory.js";
 import { ProjectEslintFailureError } from "./types.js";
 
 export const PROJECT_ESLINT_PERMIT_BRAND: unique symbol = Symbol(
   "zedbee.projectEslintPermit",
 );
+
 export interface ProjectEslintPermit {
   readonly projectRoot: string;
   readonly [PROJECT_ESLINT_PERMIT_BRAND]: true;
 }
+
 const permits = new WeakMap<
   object,
   { checkoutRoot: string; projectRoot: string; sourceMessages: boolean }
 >();
+
 function recordedPermit(permit: ProjectEslintPermit) {
   return typeof permit === "object" && permit !== null
     ? permits.get(permit)
     : undefined;
 }
+
 export function normalizeProjectRoot(root: string): string {
   const path = root.replaceAll("\\", "/");
   if (
@@ -31,17 +40,18 @@ export function normalizeProjectRoot(root: string): string {
     throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");
   return posix.normalize(path || ".").replace(/\/$/u, "") || ".";
 }
+
 type Capability = "execute" | "messages";
+
 function capabilityKey(
   common: string,
   projectRoot: string,
   capability: Capability,
 ): string {
-  const digest = createHash("sha256")
-    .update(`${common}\0${normalizeProjectRoot(projectRoot)}`)
-    .digest("hex");
+  const digest = grantDigest(common, normalizeProjectRoot(projectRoot));
   return `zedbee.projectEslint-${digest}.${capability}`;
 }
+
 async function trustKey(
   root: string,
   projectRoot: string,
@@ -49,20 +59,15 @@ async function trustKey(
 ): Promise<string> {
   return capabilityKey(await canonicalTrustRoot(root), projectRoot, capability);
 }
+
 async function storedKey(root: string, key: string): Promise<boolean> {
   try {
-    const value = await new GitClient(root).tryRun([
-      "config",
-      "--local",
-      "--no-includes",
-      "--get",
-      key,
-    ]);
-    return value.exitCode === 0 && value.stdout.trim() === "v1";
+    return (await readLocalGrant(root, key)) === GRANTED;
   } catch {
     return false;
   }
 }
+
 async function stored(
   root: string,
   projectRoot: string,
@@ -73,6 +78,7 @@ async function stored(
   );
   return key === undefined ? false : storedKey(root, key);
 }
+
 export async function hasProjectEslintTrust(
   root: string,
   projectRoot: string,
@@ -80,33 +86,26 @@ export async function hasProjectEslintTrust(
 ): Promise<boolean> {
   return stored(root, projectRoot, capability);
 }
+
 export async function revokeProjectEslintCapability(
   root: string,
   projectRoot: string,
   capability: Capability,
 ): Promise<void> {
-  const result = await new GitClient(root).tryRun([
-    "config",
-    "--local",
-    "--unset-all",
-    await trustKey(root, projectRoot, capability),
-  ]);
-  // Git returns 5 when the key is already absent.
-  if (result.exitCode !== 0 && result.exitCode !== 5)
+  const key = await trustKey(root, projectRoot, capability);
+  if (!(await removeLocalGrant(root, key)))
     throw new Error("Could not remove the local project ESLint trust grant.");
 }
+
 export async function persistProjectEslintTrust(
   root: string,
   projectRoot: string,
   capability: Capability = "execute",
 ): Promise<void> {
-  await new GitClient(root).run([
-    "config",
-    "--local",
-    await trustKey(root, projectRoot, capability),
-    "v1",
-  ]);
+  const key = await trustKey(root, projectRoot, capability);
+  await writeLocalGrant(root, key, GRANTED);
 }
+
 export async function revokeProjectEslintTrust(
   root: string,
   projectRoot: string,
@@ -114,6 +113,7 @@ export async function revokeProjectEslintTrust(
   for (const capability of ["execute", "messages"] as const)
     await revokeProjectEslintCapability(root, projectRoot, capability);
 }
+
 export async function requireProjectEslintTrust(
   root: string,
   projectRoot: string,
@@ -146,6 +146,7 @@ export async function requireProjectEslintTrust(
   });
   return permit;
 }
+
 export function projectEslintPermitAllows(
   permit: ProjectEslintPermit,
   checkoutRoot: string,
@@ -160,6 +161,7 @@ export function projectEslintPermitAllows(
     (!messages || recorded.sourceMessages)
   );
 }
+
 export function projectEslintSourceMessagesAllowed(
   permit: ProjectEslintPermit,
 ): boolean {

@@ -1,9 +1,10 @@
-import { applyInitProposal } from "../../src/setup/write-config.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import { hasProjectEslintTrust } from "../../src/checks/eslint/project/trust.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
+
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",
   packageManager: "npm",
@@ -19,11 +20,13 @@ const inspection: RepositoryInspection = {
     },
   ],
 };
+
 const options = {
   repositoryRoot: "/repo",
   profile: "recommended" as const,
   hook: "none" as const,
 };
+
 describe("ESLint setup proposal", () => {
   it("keeps managed defaults and previews experimental project ownership", () => {
     expect(createInitProposal(inspection, options).eslintEngine).toBe(
@@ -78,7 +81,7 @@ describe("ESLint setup proposal", () => {
   });
   it("preserves disabled lint and managed overrides for conflict review", () => {
     const before = JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         lint: "off",
         reactAccessibility: { settings: { components: { Photo: "img" } } },
@@ -163,7 +166,7 @@ it.each([false, true])(
       ],
     };
     const before = JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       ...(conflict
         ? { checks: { lint: { typeInformation: "required" } } }
         : {}),

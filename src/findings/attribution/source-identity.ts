@@ -1,11 +1,9 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation, ObservationEntity } from "../types.js";
 
 /** Hash parsed names before they can become attribution or persisted metadata. */
 export function sourceEntityName(name: string): string {
-  return `name-${createHash("sha256")
-    .update(JSON.stringify(["zedbee-source-name-v1", name]), "utf8")
-    .digest("hex")}`;
+  return `name-${sha256Hex(JSON.stringify(["zedbee-source-name-v1", name]))}`;
 }
 
 /** Prefix shared by every canonical syntax entity identity. */
@@ -14,9 +12,12 @@ export function entityIdentityPrefix(kind: string, file: string): string {
 }
 
 const OPAQUE_NAME = /^name-[a-f0-9]{64}$/u;
+
 const SYNTAX_NAME =
   /^(?:name-[a-f0-9]{64}(?:@\d+(?:\.\d+)*)?|anonymous@\d+(?:\.\d+)*|default|constructor)$/u;
+
 const OCCURRENCE_ORDINAL = /^(?:[2-9]|[1-9][0-9]+)$/u;
+
 /** The safe name shape for each owner kind a qualified identity may contain. */
 const SEGMENT_NAMES: ReadonlyMap<string, RegExp> = new Map([
   ["function", SYNTAX_NAME],

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { GitClient } from "../../src/git/client.js";
-import { readStagedChangeSet } from "../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../src/git/read-change-set.js";
 import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
 import { onTestFinished } from "vitest";
 import { join } from "node:path";
@@ -12,10 +12,8 @@ import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
 import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
-import type {
-  CheckId,
-  ResolvedConfig,
-} from "../../src/configuration/schema.js";
+import type { CheckId } from "../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
@@ -36,7 +34,7 @@ const sourceChecks: readonly CheckId[] = [
 
 async function contextFor(
   paths: readonly string[],
-  config = resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+  config = resolveConfig({ schemaVersion: 2, profile: "thorough" }),
   unrelatedWorkspace = false,
 ): Promise<CheckRunContext> {
   const baseline = await createInspectionFixture();
@@ -238,7 +236,7 @@ describe("project discovery diagnostics through dispatch", () => {
     "does not parse explicitly excluded changed sources during %s",
     async (checkId) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         overrides: [
           { files: ["pkg/excluded.js"], checks: { [checkId]: "off" } },
@@ -293,11 +291,11 @@ describe("project discovery diagnostics through dispatch", () => {
       const snapshots = await buildSnapshotPair(repository.root, git);
       onTestFinished(snapshots.cleanup);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         ...(excluded
           ? {
-              pathExclusions: [
+              exclusions: [
                 {
                   files: ["internal/app/index.jsx"],
                   checks: ["reactAccessibility"],
@@ -377,7 +375,7 @@ describe("project discovery diagnostics through dispatch", () => {
       const changeSet = await readStagedChangeSet(git);
       const snapshots = await buildSnapshotPair(repository.root, git);
       onTestFinished(snapshots.cleanup);
-      const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+      const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
       const results = await dispatchChecks(adaptersFor(["types"]), {
         repositoryRoot: repository.root,
         changeSet,
@@ -410,12 +408,12 @@ describe("project discovery diagnostics through dispatch", () => {
     "respects a per-file %s before reporting missing projects",
     async (policyKind) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         ...(policyKind === "override"
           ? { overrides: [{ files: ["src/**"], checks: { lint: "off" } }] }
           : {
-              pathExclusions: [
+              exclusions: [
                 {
                   files: ["src/**"],
                   checks: ["lint"],
@@ -435,7 +433,7 @@ describe("project discovery diagnostics through dispatch", () => {
 
   it("reports the enabled changed file when another file is excluded", async () => {
     const config: ResolvedConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       overrides: [{ files: ["src/ignored.ts"], checks: { lint: "off" } }],
     });
@@ -459,7 +457,7 @@ describe("project discovery diagnostics through dispatch", () => {
     "uses actual file policy for an off root and enabled override: $path",
     async ({ path, status }) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { lint: "off" },
         overrides: [{ files: ["src/enabled.ts"], checks: { lint: "error" } }],
@@ -535,7 +533,7 @@ describe("project discovery diagnostics through dispatch", () => {
 
   it("lets project Prettier consider Python through its plugins", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "project" } },
     });

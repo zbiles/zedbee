@@ -2,15 +2,9 @@ import type { ScanHookName } from "../command.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
 import {
-  guardedHookInvocation,
-  managedHookInvocation,
-  installedHookCommand,
+  generatedCliPath,
+  generatedHookLine,
   installedHookPreflight,
-  isInstalledHookPreflight,
-  legacyGuarded,
-  legacyHookPreflight,
-  previousInstalledHookCommand,
-  unguardedInstalledHookCommand,
 } from "../installed-command.js";
 
 const SCAN_FAILURE_GUARD = " || exit $?";
@@ -19,9 +13,6 @@ export const ZEDBEE_COMMAND = "npx --no-install zedbee scan --hook-invocation";
 
 /** The resolved command is either a direct invocation or a Git-root subshell. */
 export function mergeHookCommand(command: string): string {
-  const guarded = guardedHookInvocation(command);
-  if (guarded !== undefined)
-    return installedHookCommand(guarded.cliPath, "pre-merge-commit");
   return command.endsWith(")")
     ? `${command.slice(0, -1)} --merge)`
     : `${command} --merge`;
@@ -33,12 +24,10 @@ export function hasZedbeeScanCommand(
 ): boolean {
   if (
     source.split("\n").some((line) => {
-      const invocation = managedHookInvocation(
-        line.trim().replace(/ \|\| exit \$\?$/u, ""),
-      );
+      const generated = generatedHookLine(line);
       return (
-        invocation !== undefined &&
-        (hookName === undefined || invocation.hookName === hookName)
+        generated?.kind === "scan" &&
+        (hookName === undefined || generated.hookName === hookName)
       );
     })
   )
@@ -111,59 +100,30 @@ export function replaceManagedZedbeeCommand(
   return source
     .split("\n")
     .map((line) => {
-      const value = line.trim();
-      const guarded = value.endsWith(SCAN_FAILURE_GUARD);
-      const trimmed = guarded
-        ? value.slice(0, -SCAN_FAILURE_GUARD.length)
-        : value;
-      const plain =
-        /^npx --no-install zedbee scan(?: --hook-invocation)?(?: --merge)?$/u.test(
-          trimmed,
-        );
-      const installed =
-        (trimmed.startsWith("node '") &&
-          / scan --hook-invocation(?: --merge)?$/u.test(trimmed)) ||
-        (trimmed.startsWith(
-          '(cd "$(git rev-parse --show-toplevel)" && node \'',
-        ) &&
-          / scan --hook-invocation(?: --merge)?\)$/u.test(trimmed));
-      return plain ||
-        managedHookInvocation(trimmed) !== undefined ||
-        (installed && hasZedbeeScanCommand(trimmed))
-        ? `${command}${guardFailure || guarded ? SCAN_FAILURE_GUARD : ""}`
-        : line;
+      if (generatedHookLine(line)?.kind !== "scan") return line;
+      const guarded = line.trim().endsWith(SCAN_FAILURE_GUARD);
+      return `${command}${guardFailure || guarded ? SCAN_FAILURE_GUARD : ""}`;
     })
     .join("\n");
 }
 
-function normalizeManagedLayout(
-  source: string,
-  command: string,
-  hookName: ScanHookName,
-): string {
-  const installed = guardedHookInvocation(command);
-  if (installed === undefined) return source;
-  const lines = source.split("\n");
-  const body = lines.filter((line) => !isInstalledHookPreflight(line));
-  const scanIndex = body.findIndex(
-    (line) => line === command || line === `${command}${SCAN_FAILURE_GUARD}`,
-  );
-  if (scanIndex === -1) return source;
-  const scan = body[scanIndex]!;
-  const hasEarlierCommands = body
-    .slice(0, scanIndex)
+/** Other commands before the scan may need the packages it would install. */
+function placePreflight(source: string, command: string): string {
+  const cliPath = generatedCliPath(command);
+  if (cliPath === undefined) return source;
+  const body = source
+    .split("\n")
+    .filter((line) => generatedHookLine(line)?.kind !== "preflight");
+  const scanIndex = body.findIndex((line) => line.startsWith(command));
+  const needsPackages = body
+    .slice(0, Math.max(0, scanIndex))
     .some((line) => line.trim() !== "" && !line.trimStart().startsWith("#"));
-  if (hasEarlierCommands) {
-    body[scanIndex] = scan.replace(
-      command,
-      unguardedInstalledHookCommand(installed.cliPath, hookName),
-    );
+  if (needsPackages)
     body.splice(
       body[0]?.startsWith("#!") ? 1 : 0,
       0,
-      installedHookPreflight(installed.cliPath, hookName),
+      installedHookPreflight(cliPath),
     );
-  }
   return body.join("\n");
 }
 
@@ -171,33 +131,12 @@ function normalizeManagedLayout(
 export function refreshManagedHookBody(
   source: string,
   command: string,
-  hookName: ScanHookName,
   guardFailure = false,
 ): string {
-  const replaced = replaceManagedZedbeeCommand(source, command, guardFailure);
-  const refreshed = normalizeManagedLayout(replaced, command, hookName);
-  const invocation = guardedHookInvocation(command);
-  if (invocation !== undefined) {
-    const { cliPath } = invocation;
-    const previous = previousInstalledHookCommand(command);
-    const canonical = source
-      .split("\n")
-      .map((line) => {
-        if (line === legacyHookPreflight(cliPath, hookName))
-          return installedHookPreflight(cliPath, hookName);
-        const suffix = line.endsWith(SCAN_FAILURE_GUARD)
-          ? SCAN_FAILURE_GUARD
-          : "";
-        const body = suffix ? line.slice(0, -suffix.length) : line;
-        if (body === legacyGuarded(cliPath, hookName)) return command + suffix;
-        if (previous !== undefined && body === previous)
-          return unguardedInstalledHookCommand(cliPath, hookName) + suffix;
-        return line;
-      })
-      .join("\n");
-    if (canonical === refreshed) return source;
-  }
-  return refreshed;
+  return placePreflight(
+    replaceManagedZedbeeCommand(source, command, guardFailure),
+    command,
+  );
 }
 
 export function managedUpdateReason(
@@ -207,21 +146,11 @@ export function managedUpdateReason(
   layout: boolean = true,
 ): ManagedHookUpdateReason | undefined {
   const expected = name === "pre-commit" ? command : mergeHookCommand(command);
-  const refreshed = layout
-    ? refreshManagedHookBody(source, expected, name)
-    : replaceManagedZedbeeCommand(source, expected);
-  if (refreshed === source) return undefined;
-  const lines = source.split("\n");
-  const guarded = lines.filter(
-    (line) =>
-      guardedHookInvocation(line.trim().replace(/ \|\| exit \$\?$/u, "")) !==
-        undefined || isInstalledHookPreflight(line),
-  );
-  if (guarded.length > 1) return "duplicate-installation-check";
-  const preflightAdded =
-    refreshed.split("\n").some(isInstalledHookPreflight) &&
-    !lines.some(isInstalledHookPreflight);
-  return preflightAdded ? "early-installation-check" : "outdated-command";
+  const replaced = replaceManagedZedbeeCommand(source, expected);
+  if (replaced !== source) return "outdated-command";
+  return layout && placePreflight(source, expected) !== source
+    ? "early-installation"
+    : undefined;
 }
 
 export function updateHuskyHook(
@@ -230,12 +159,7 @@ export function updateHuskyHook(
   hookName: ScanHookName = "pre-commit",
   preCommitPath = ".husky/pre-commit",
 ): string {
-  const source = refreshManagedHookBody(
-    before ?? "#!/bin/sh\n",
-    command,
-    hookName,
-    true,
-  );
+  const source = refreshManagedHookBody(before ?? "#!/bin/sh\n", command, true);
   if (hasZedbeeScanCommand(source, hookName)) return source;
   if (
     hookName === "pre-merge-commit" &&
@@ -252,5 +176,5 @@ export function updateHuskyHook(
     insertion -= 1;
   }
   lines.splice(insertion, 0, `${command}${SCAN_FAILURE_GUARD}`);
-  return normalizeManagedLayout(`${lines.join("\n")}\n`, command, hookName);
+  return placePreflight(`${lines.join("\n")}\n`, command);
 }

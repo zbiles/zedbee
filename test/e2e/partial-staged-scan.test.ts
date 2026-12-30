@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
-import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
 import type { CheckResult } from "../../src/findings/types.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
 import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
@@ -17,7 +17,8 @@ import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderText } from "../../src/reports/formats/text.js";
-import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 function lintResult(): CheckResult {
@@ -47,7 +48,7 @@ describe("partially staged reporting", () => {
   it("uses the indexed configuration when the working copy weakens it", async () => {
     const repository = await createGitRepository();
     const strictConfig = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -108,7 +109,7 @@ describe("partially staged reporting", () => {
     await repository.git(["add", "--", "src/value.js"]);
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast","checks":{"formatting":"off"}}\n',
+      '{"schemaVersion":2,"profile":"fast","checks":{"formatting":"off"}}\n',
     );
 
     const report = await runScan({ repositoryRoot: repository.root });
@@ -159,7 +160,7 @@ describe("partially staged reporting", () => {
     await repository.write("src/value.js", "export const value=2\n");
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast","checks":{"formatting":"off"}}\n',
+      '{"schemaVersion":2,"profile":"fast","checks":{"formatting":"off"}}\n',
     );
     await repository.git(["add", "--intent-to-add", "--", ".zedbeerc.jsonc"]);
     await repository.git(["add", "--", "src/value.js"]);
@@ -195,10 +196,10 @@ describe("partially staged reporting", () => {
     );
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error" },
-      reporting: { sourceExcerpts: "always" },
+      reporting: { source: "always" },
     });
     const git = new GitClient(repository.root);
     let tick = 0;
@@ -259,10 +260,10 @@ describe("partially staged reporting", () => {
     );
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error", secrets: "error" },
-      reporting: { sourceExcerpts: "always" },
+      reporting: { source: "always" },
     });
     const git = new GitClient(repository.root);
     const secretResult: CheckResult = {
@@ -408,7 +409,7 @@ it("keeps a renamed import blocked until its repair is staged and preserves inde
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
