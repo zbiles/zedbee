@@ -9,16 +9,12 @@ import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { renderJson } from "../../../src/reports/formats/json.js";
 import { renderText } from "../../../src/reports/formats/text.js";
 import { enrichSourceExcerpts } from "../../../src/scan/source-excerpts.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { createInspectionFixtures } from "../../project/fixture.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function context(file: ChangedFile): Promise<CheckRunContext> {
-  const [baseline, target, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged: target, live } = await createInspectionFixtures();
   for (const fixture of [baseline, target, live]) {
     await fixture.writeJson("package.json", { name: "fixture" });
     await mkdir(`${fixture.root}/src`, { recursive: true });

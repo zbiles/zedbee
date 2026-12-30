@@ -34,7 +34,7 @@ interface PackageScope {
   readonly imports?: Record<string, unknown>;
 }
 
-export interface KnipImportValidatorOptions {
+interface KnipImportValidatorOptions {
   readonly registry: SnapshotRegistry;
   readonly sanitizeSpecifier: KnipHelpers["sanitizeSpecifier"];
   readonly probeMissing?: MissingProbe | undefined;

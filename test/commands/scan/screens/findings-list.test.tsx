@@ -1,15 +1,13 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createFinding } from "../../../helpers/scan-report.js";
+import { stripAnsi } from "../../../helpers/terminal-frame.js";
+import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-function visible(value: string): string {
-  return value.replaceAll(/\u001b\[[0-9;]*m/gu, "");
-}
+forceColorInEachTest();
 
 function maxVisibleWidth(frame: string): number {
   return Math.max(
-    ...frame.split("\n").map((line) => [...visible(line)].length),
+    ...frame.split("\n").map((line) => [...stripAnsi(line)].length),
   );
 }
 
@@ -29,20 +27,6 @@ function wideFinding() {
   });
 }
 
-afterEach(() => {
-  if (originalForceColor === undefined) {
-    delete process.env.FORCE_COLOR;
-  } else {
-    process.env.FORCE_COLOR = originalForceColor;
-  }
-  vi.resetModules();
-});
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
-
 describe("FindingsList", () => {
   it("renders the approved 96-column per-finding hierarchy", async () => {
     const React = await import("react");
@@ -57,7 +41,7 @@ describe("FindingsList", () => {
         color: false,
       }),
     ).lastFrame()!;
-    const lines = frame.split("\n").map(visible);
+    const lines = frame.split("\n").map(stripAnsi);
     const header = lines.findIndex((line) => line.includes("no-unused-vars"));
     const source = lines.findIndex((line) => line.includes("calculateValue"));
     const issue = lines.findIndex((line) =>
@@ -98,13 +82,13 @@ describe("FindingsList", () => {
     ).lastFrame()!;
     const lines = frame.split("\n");
     const header = lines.find((line) =>
-      visible(line).includes("no-unused-vars"),
+      stripAnsi(line).includes("no-unused-vars"),
     )!;
     const source = lines.find((line) =>
-      visible(line).includes("calculateValue"),
+      stripAnsi(line).includes("calculateValue"),
     )!;
-    const issue = lines.find((line) => visible(line).includes("Issue:"))!;
-    const fix = lines.find((line) => visible(line).includes("Fix:"))!;
+    const issue = lines.find((line) => stripAnsi(line).includes("Issue:"))!;
+    const fix = lines.find((line) => stripAnsi(line).includes("Fix:"))!;
 
     expect(header).toContain("\u001b[38;2;239;101;89mESLint  no-unused-vars");
     expect(header).toContain("\u001b[38;2;146;152;165msrc/app.ts:42");
@@ -149,7 +133,7 @@ describe("FindingsList", () => {
       ).lastFrame()!;
 
       expect(maxVisibleWidth(frame)).toBeLessThanOrEqual(width);
-      expect(visible(frame).replaceAll(/\s/gu, "")).toContain(
+      expect(stripAnsi(frame).replaceAll(/\s/gu, "")).toContain(
         "constunused=calculateValue(finalArgument)",
       );
       expect(frame).not.toContain("…");
@@ -170,7 +154,7 @@ describe("FindingsList", () => {
           color: false,
         }),
       ).lastFrame()!;
-      const lines = frame.split("\n").map(visible);
+      const lines = frame.split("\n").map(stripAnsi);
       const header = lines.findIndex((line) => line.includes("no-unused-vars"));
       const location = lines.findIndex((line) =>
         line.includes("src/app.ts:42"),
@@ -207,7 +191,7 @@ describe("FindingsList", () => {
         color: false,
       }),
     ).lastFrame()!;
-    const lines = frame.split("\n").map(visible);
+    const lines = frame.split("\n").map(stripAnsi);
     const source = lines.findIndex((line) => line.includes("42 │"));
     const issue = lines.findIndex((line) => line.includes("Issue:"));
     const fix = lines.findIndex((line) => line.includes("Fix:"));
@@ -270,7 +254,7 @@ describe("FindingsList", () => {
     ).lastFrame()!;
     const sourceLine = frame
       .split("\n")
-      .map(visible)
+      .map(stripAnsi)
       .find((line) => line.includes("const bounded"))!;
 
     expect(sourceLine).toContain("42 │ const bounded = value…");

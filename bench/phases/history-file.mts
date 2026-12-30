@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { loadModule } from "../support/load-module.mjs";
 import type * as Selection from "./baseline-selection.mjs";
 import type { Baselines, BenchmarkRun } from "./benchmark-types.mjs";
+
 import type * as Format from "./history-format.mjs";
 import type * as Parser from "./history-parser.mjs";
 

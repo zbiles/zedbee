@@ -5,7 +5,7 @@ import type { captureSelectedIndexComparison } from "../../git/comparison/select
 import type { discoverProjectPrettier } from "../../setup/prettier/discovery.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
 
-export type ChecksOutputFormat = "auto" | "text" | "json";
+type ChecksOutputFormat = "auto" | "text" | "json";
 
 export interface ChecksCommandOptions {
   readonly cwd: string;

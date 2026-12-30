@@ -11,6 +11,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parseBenchmarkArguments } from "../../bench/commit-scan/arguments.mjs";
+
 import { runCommitScanBenchmark } from "../../bench/commit-scan/commit-scan-benchmark.mjs";
 
 import { createGitRepository } from "../helpers/git-repository.js";

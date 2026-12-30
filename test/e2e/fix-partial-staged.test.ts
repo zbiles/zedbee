@@ -32,8 +32,19 @@ describe("managed fixes preserve Git's index", () => {
         target: "index",
         selectedChecks: ["formatting", "lint"],
         exitCode: 0,
+        checks: [],
         summary: { fixes: 2, files: 1, blocking: 2, warnings: 0, skipped: 0 },
-        files: [{ path: "src/value.ts", fixes: 2, hasUnstagedChanges: true }],
+        files: [
+          {
+            path: "src/value.ts",
+            fixes: 2,
+            hasUnstagedChanges: true,
+            applicableFixes: 2,
+            skippedFixes: 0,
+            status: "applicable",
+            reasons: [],
+          },
+        ],
         items: [],
       },
       workingFiles: new Map([

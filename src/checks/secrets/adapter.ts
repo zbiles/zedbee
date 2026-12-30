@@ -17,7 +17,7 @@ import { collectSecretSourcePairs } from "./content.js";
 import type { SecretTextSource } from "./read-text-source.js";
 import { normalizeSecretlintMessages } from "./normalize.js";
 
-export interface SecretsAdapterDependencies {
+interface SecretsAdapterDependencies {
   readonly lintSource: typeof lintSource;
   readonly comparisonKey: () => Uint8Array;
 }

@@ -1,6 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { FixPlan, FixResult } from "../../../../src/fixes/types.js";
+import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
 const plan: FixPlan = {
   target: "index",
@@ -47,18 +48,7 @@ const result: FixResult = {
   issues: [],
 };
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
-
-afterEach(() => {
-  if (originalForceColor === undefined) delete process.env.FORCE_COLOR;
-  else process.env.FORCE_COLOR = originalForceColor;
-  vi.resetModules();
-});
+forceColorInEachTest();
 
 describe("FixResultDashboard", () => {
   it("keeps a partial apply result and verification guidance in a distilled branded frame", async () => {

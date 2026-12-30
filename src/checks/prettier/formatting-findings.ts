@@ -8,7 +8,7 @@ import {
   intersectRanges,
 } from "./format-diff.js";
 
-export function stagedRanges(
+function stagedRanges(
   context: CheckRunContext,
   file: string,
 ): ChangedFile["addedRanges"] {
@@ -44,7 +44,7 @@ export function finding(
   };
 }
 
-export interface FormattedFile {
+interface FormattedFile {
   readonly file: string;
   readonly source: string;
   readonly formatted: string;

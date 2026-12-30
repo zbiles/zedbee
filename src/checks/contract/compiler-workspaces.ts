@@ -14,7 +14,7 @@ import type { InspectionContext } from "./adapter.js";
 import { workspaceTarget } from "./workspace-target.js";
 
 /** Which workspaces a compiler-backed check must analyze, and why not others. */
-export interface CompilerWorkspaceSelection {
+interface CompilerWorkspaceSelection {
   readonly workspaces: readonly WorkspaceInspection[];
   readonly independentTargets: readonly CheckTarget[];
   readonly unchangedLintTargets: readonly CheckTarget[];

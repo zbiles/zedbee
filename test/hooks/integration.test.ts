@@ -12,7 +12,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { applyInitProposal } from "../../src/setup/apply-proposal.js";
 import type { InitProposal } from "../../src/setup/types.js";
 import { detectHookIntegration } from "../../src/hooks/detect.js";
@@ -23,21 +23,9 @@ import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
 import { createInitProposal } from "../../src/setup/proposal.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
+import { removedAfterEach } from "../helpers/removed-after-each.js";
 
-const roots: string[] = [];
-
-afterEach(async () => {
-  await Promise.all(
-    roots.splice(0).map((root) =>
-      rm(root, {
-        recursive: true,
-        force: true,
-        maxRetries: 5,
-        retryDelay: 50,
-      }),
-    ),
-  );
-});
+const roots = removedAfterEach();
 
 describe("hook manager data writers", () => {
   it.each([

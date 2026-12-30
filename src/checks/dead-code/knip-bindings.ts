@@ -9,7 +9,7 @@ import { createPackageMetadataReader } from "./package-metadata.js";
 
 const globals = globalThis as unknown as Record<string, unknown>;
 
-export interface KnipBindings {
+interface KnipBindings {
   readonly fs: typeof nodeFs;
   readonly capture: CapturedDependencies;
   /** The captured `oxc-resolver` module. */

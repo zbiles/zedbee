@@ -8,26 +8,11 @@ import { createSeparateCompilerWorkspaces } from "../helpers/separate-compiler-w
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 async function installFixture(root: string, consumer: string, scratch: string) {
-  let tarball = sharedPackedTarball()?.path;
-  if (tarball === undefined) {
-    const result = await execa(
-      "npm",
-      [
-        "pack",
-        root,
-        "--json",
-        "--ignore-scripts",
-        "--pack-destination",
-        scratch,
-      ],
-      { env: { npm_config_cache: join(scratch, "pack-cache") } },
-    );
-    tarball = join(scratch, JSON.parse(result.stdout)[0].filename);
-  }
+  const { path: tarball } = await packedTarball(root);
   await installPackedFixture(tarball, root, consumer, join(scratch, "cache"));
 }
 

@@ -25,7 +25,7 @@ export function hasTypeScriptInputs(workspace: WorkspaceInspection): boolean {
   return workspace.sourceFiles.some((path) => TYPESCRIPT_SOURCE.test(path));
 }
 
-export type CompilerInputRelevance = Readonly<{
+type CompilerInputRelevance = Readonly<{
   relevant: boolean;
   reason:
     | "source"

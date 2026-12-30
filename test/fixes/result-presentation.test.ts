@@ -6,6 +6,7 @@ const plan: FixPlan = {
   target: "index",
   selectedChecks: ["formatting"],
   exitCode: 0,
+  checks: [],
   summary: { fixes: 2, files: 2, blocking: 2, warnings: 0, skipped: 0 },
   files: [],
   items: [],

@@ -13,7 +13,7 @@ import { isAnalyzerWorker } from "../runner/context.js";
 
 const JSCPD_REPORT = "jscpd-report.json";
 
-export interface JscpdRun {
+interface JscpdRun {
   readonly root: string;
   /** Repository-relative files to compare. */
   readonly files: readonly string[];

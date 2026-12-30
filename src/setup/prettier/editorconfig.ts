@@ -15,7 +15,7 @@ function parentDirectory(directory: string): string | undefined {
   return parent === "" ? "." : parent;
 }
 
-export interface EditorConfigImport {
+interface EditorConfigImport {
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];
   readonly limitations: readonly string[];

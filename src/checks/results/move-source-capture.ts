@@ -14,7 +14,7 @@ type Sources = Readonly<Record<string, Omit<SourceMoveFile, "policyIdentity">>>;
 /** The changed source files of both snapshots, parsed for movable entities. */
 export type MoveSources = Readonly<{ baseline: Sources; target: Sources }>;
 
-export type SelectedPaths = Readonly<{
+type SelectedPaths = Readonly<{
   baseline: ReadonlySet<string>;
   target: ReadonlySet<string>;
 }>;

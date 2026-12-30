@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isGeneratedLockfile } from "./supported-path.js";
 
-export interface ProjectFormattingInventory {
+interface ProjectFormattingInventory {
   readonly files: readonly string[];
   readonly truncated: boolean;
 }

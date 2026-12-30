@@ -7,30 +7,13 @@ import {
 } from "../../../src/checks/prettier/fix-provider.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { Finding } from "../../../src/findings/types.js";
-import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+import { changeSetOf } from "../../helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "repository", relativeRoot: "." };
 
-function changeSet(files: readonly ChangedFile[]): ChangeSet {
-  const changed = new Map(files.map((file) => [file.path, file]));
-  return {
-    files: changed,
-    isEmpty: changed.size === 0,
-    containsAddedLine(file, line) {
-      return (
-        changed
-          .get(file)
-          ?.addedRanges.some(
-            (range) => line >= range.start && line <= range.end,
-          ) ?? false
-      );
-    },
-  };
-}
-
 function context(): CheckRunContext {
-  const changes = changeSet([]);
+  const changes = changeSetOf([]);
   const config = resolveConfig({
     schemaVersion: 2,
     profile: "recommended",

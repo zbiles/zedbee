@@ -27,7 +27,7 @@ export function manifestPrettierDeclaration(
   return undefined;
 }
 
-export function isSupportedProjectPrettierVersion(version: string): boolean {
+function isSupportedProjectPrettierVersion(version: string): boolean {
   const normalized = semver.valid(version);
   return (
     normalized !== null &&

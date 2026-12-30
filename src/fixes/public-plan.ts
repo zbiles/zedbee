@@ -15,12 +15,8 @@ import type {
   WorkingFilePreview,
 } from "./types.js";
 
-export function fixesFor(item: FixPlanItem): number {
-  return item.fixes ?? (item.scope === "finding" ? item.findingIds.length : 1);
-}
-
 function totalFixes(items: readonly FixPlanItem[]): number {
-  return items.reduce((total, item) => total + fixesFor(item), 0);
+  return items.reduce((total, item) => total + item.fixes, 0);
 }
 
 function planFile(
@@ -152,9 +148,11 @@ export function planChecks(
       const completed = checkExecutions.some(
         (execution) => execution.result.status === "completed",
       );
-      const fixes = items
-        .filter((item) => item.checkId === checkId && item.status !== "skipped")
-        .reduce((total, item) => total + fixesFor(item), 0);
+      const fixes = totalFixes(
+        items.filter(
+          (item) => item.checkId === checkId && item.status !== "skipped",
+        ),
+      );
       const issues = incomplete.flatMap((execution) => {
         const error = execution.result.error;
         return error === undefined
@@ -204,17 +202,13 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
     target: plan.target,
     selectedChecks: [...plan.selectedChecks],
     exitCode: plan.exitCode,
-    ...(plan.checks === undefined
-      ? {}
-      : {
-          checks: plan.checks.map((check) => ({
-            checkId: check.checkId,
-            status: check.status,
-            fixes: check.fixes,
-            issues: check.issues.map(publicCheckIssue),
-            ...defined({ reason: check.reason }),
-          })),
-        }),
+    checks: plan.checks.map((check) => ({
+      checkId: check.checkId,
+      status: check.status,
+      fixes: check.fixes,
+      issues: check.issues.map(publicCheckIssue),
+      ...defined({ reason: check.reason }),
+    })),
     summary: {
       fixes: plan.summary.fixes,
       files: plan.summary.files,
@@ -225,12 +219,10 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
     files: plan.files.map((file) => ({
       path: file.path,
       fixes: file.fixes,
-      ...defined({
-        applicableFixes: file.applicableFixes,
-        skippedFixes: file.skippedFixes,
-        status: file.status,
-      }),
-      ...(file.reasons === undefined ? {} : { reasons: [...file.reasons] }),
+      applicableFixes: file.applicableFixes,
+      skippedFixes: file.skippedFixes,
+      status: file.status,
+      reasons: [...file.reasons],
       hasUnstagedChanges: file.hasUnstagedChanges,
     })),
     items: plan.items.map((item) => ({
@@ -238,10 +230,11 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
       file: item.file,
       findingIds: [...item.findingIds],
       scope: item.scope,
-      ...defined({ fixes: item.fixes }),
+      fixes: item.fixes,
       blocking: item.blocking,
       warnings: item.warnings,
-      ...defined({ status: item.status, reason: item.reason }),
+      status: item.status,
+      ...defined({ reason: item.reason }),
     })),
   };
 }

@@ -3,9 +3,7 @@ import { describe, expect, it } from "vitest";
 import { OutcomeStrip } from "../../../../src/commands/scan/screens/outcome-strip.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
-function maxLineWidth(frame: string): number {
-  return Math.max(...frame.split("\n").map((line) => [...line].length));
-}
+import { maxLineWidth } from "../../../helpers/terminal-frame.js";
 
 function collapsedWhitespace(frame: string): string {
   return frame.replaceAll(/\s+/gu, " ");

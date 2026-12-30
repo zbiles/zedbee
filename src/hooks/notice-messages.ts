@@ -6,7 +6,7 @@ export const HOOK_UPDATE_NOTICE = Object.freeze({
   remediation: "Run zedbee init to refresh them.",
 });
 
-export const SHARED_HUSKY_UPDATE_NOTICE = Object.freeze({
+const SHARED_HUSKY_UPDATE_NOTICE = Object.freeze({
   ...HOOK_UPDATE_NOTICE,
   hookOwner: "main-checkout" as const,
   message:

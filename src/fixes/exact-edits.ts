@@ -51,7 +51,7 @@ interface Span {
   readonly end: number;
   readonly working: number;
 }
-export interface ExactEditMapping {
+interface ExactEditMapping {
   mapEdit(
     edit: ExactFixEdit,
   ): Readonly<{ start: number; end: number }> | undefined;

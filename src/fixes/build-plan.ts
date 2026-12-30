@@ -71,7 +71,7 @@ export interface BuildFixPlanDependencies extends WorkingPreviewDependencies {
   adapters: readonly CheckAdapter[];
 }
 
-export interface BuildFixPlanOptions {
+interface BuildFixPlanOptions {
   readonly executor?: AnalyzerExecutor;
   readonly repositoryRoot: string;
   readonly configPath?: string;

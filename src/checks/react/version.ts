@@ -25,9 +25,9 @@ import type {
 
 export const MANAGED_REACT_VERSION = "19.2.0";
 
-export type ReactVersionSource = "lockfile" | "manifest" | "fallback";
+type ReactVersionSource = "lockfile" | "manifest" | "fallback";
 
-export interface ReactVersionResolution {
+interface ReactVersionResolution {
   readonly version: string;
   readonly source: ReactVersionSource;
 }
@@ -36,7 +36,7 @@ export type ReactVersionResolver = (
   workspace: WorkspaceInspection,
 ) => Promise<ReactVersionResolution>;
 
-export type ReactLockfileInventoryParser = (
+type ReactLockfileInventoryParser = (
   inspection: RepositoryInspection,
   lockfile: string,
 ) => Promise<DependencyInventory>;

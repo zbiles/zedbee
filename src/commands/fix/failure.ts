@@ -11,7 +11,7 @@ import { formatFor, resultText } from "./output.js";
 import { SNAPSHOT_CLEANUP_WARNING } from "../shared/diagnostics.js";
 import { LIMITS } from "../../settings/limits.js";
 
-export function cleanupDiagnosis(
+function cleanupDiagnosis(
   error: unknown,
 ): AnalysisSessionCleanupError | undefined {
   if (error instanceof AnalysisSessionCleanupError) return error;

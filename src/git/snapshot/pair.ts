@@ -1,5 +1,4 @@
-export type UnsupportedIndexEntryKind =
-  "binary" | "git-lfs-pointer" | "submodule";
+type UnsupportedIndexEntryKind = "binary" | "git-lfs-pointer" | "submodule";
 
 export interface UnsupportedIndexEntry {
   path: string;

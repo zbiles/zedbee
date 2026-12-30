@@ -17,7 +17,7 @@ export type RepositoryToolContext = Pick<
   | "repo_ai_detection_status"
 >;
 
-export interface DetectionOptions {
+interface DetectionOptions {
   permitted?: () => boolean;
   budgetMs?: number;
   maxScopes?: number;

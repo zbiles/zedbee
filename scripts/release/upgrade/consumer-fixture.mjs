@@ -150,8 +150,8 @@ function initializePreviousRelease({ cliRun, rehearsesHookRefresh }) {
           "project",
           "--formatting-scope",
           "projects",
-          "--trust",
-          "prettier",
+          // The flag's name in that release.
+          "--trust-project-prettier",
         ]
       : []),
     "--hook",

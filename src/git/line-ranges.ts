@@ -103,7 +103,7 @@ async function collectLineRanges(
   return applyAddedRanges(metadata, changeSetFromMap(patches));
 }
 
-export interface LineRangeOptions {
+interface LineRangeOptions {
   readonly signal?: AbortSignal;
   readonly byteBudget?: number;
 }

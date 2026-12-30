@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { sharedPackedTarball } from "../helpers/packed-install.js";
+import { packedTarball } from "../helpers/packed-install.js";
 
 const root = join(import.meta.dirname, "../..");
 let scratch: string;
@@ -13,17 +13,7 @@ let tarball: string;
 
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-new-worktree-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarball = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
-    { cwd: root, stdin: "ignore" },
-  );
-  tarball = join(scratch, JSON.parse(packed.stdout)[0].filename);
+  tarball = (await packedTarball(root)).path;
 });
 
 afterAll(async () => {

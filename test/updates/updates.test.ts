@@ -1,15 +1,9 @@
 import { createGitRepository } from "../helpers/git-repository.js";
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   updateFromMetadata,
   fetchLatestMetadata,
@@ -21,18 +15,17 @@ import {
   updateCommand,
 } from "../../src/updates/notification.js";
 import { refreshUpdateCache } from "../../src/updates/worker.js";
+import { removedAfterEach } from "../helpers/removed-after-each.js";
 
-const roots: string[] = [];
+const roots = removedAfterEach();
 const now = 1_788_000_000_000;
+
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "zedbee-updates-test-"));
   roots.push(root);
   return root;
 }
-afterEach(() => {
-  for (const root of roots.splice(0))
-    rmSync(root, { recursive: true, force: true });
-});
+
 const metadata = {
   name: "zedbee",
   version: "0.2.0",

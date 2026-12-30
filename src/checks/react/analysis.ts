@@ -30,11 +30,11 @@ import {
 } from "./analysis-failure.js";
 import type { ReactVersionResolver } from "./version.js";
 
-export type ReactEslintEngineFactory = (
+type ReactEslintEngineFactory = (
   options: ManagedEslintOptions,
 ) => Pick<ESLint, "lintFiles">;
 
-export type ReactVersionResolverFactory = (
+type ReactVersionResolverFactory = (
   inspection: RepositoryInspection,
 ) => Promise<ReactVersionResolver>;
 
@@ -52,7 +52,7 @@ export interface ReactEngines {
   readonly createVersionResolver: ReactVersionResolverFactory;
 }
 
-export interface ReactSideRequest {
+interface ReactSideRequest {
   readonly target: CheckTarget;
   readonly side: SnapshotSide;
   /** Limits analysis to these files and those a policy always checks. */

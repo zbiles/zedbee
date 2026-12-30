@@ -1,4 +1,4 @@
-export type Koffi = typeof import("koffi").default;
+type Koffi = typeof import("koffi").default;
 type NativeLibrary = ReturnType<Koffi["load"]>;
 
 function declareOutputTypes(koffi: Koffi) {

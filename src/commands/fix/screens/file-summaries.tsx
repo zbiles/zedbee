@@ -11,19 +11,6 @@ import { PanelItems } from "../../../terminal/panel-items.js";
 import { TonedText } from "../../../terminal/toned-text.js";
 import { countLabel } from "../../../shared/count-label.js";
 
-function applicableFixCount(
-  file: FixPlanFile,
-  items: readonly FixPlanItem[],
-  applicableItems: readonly FixPlanItem[],
-): number {
-  return (
-    file.applicableFixes ??
-    (items.some((item) => item.status !== undefined)
-      ? applicableItems.length
-      : file.fixes)
-  );
-}
-
 function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {
   const blocking = items.reduce((count, item) => count + item.blocking, 0);
   const warnings = items.reduce((count, item) => count + item.warnings, 0);
@@ -45,7 +32,7 @@ function ApplyLine({
   readonly color: boolean;
 }) {
   const applicableItems = items.filter((item) => item.status !== "skipped");
-  const fixes = applicableFixCount(file, items, applicableItems);
+  const fixes = file.applicableFixes;
   if (fixes <= 0) return null;
   if (file.hasUnstagedChanges) {
     return (

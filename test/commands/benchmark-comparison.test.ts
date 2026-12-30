@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { selectPerformanceBase } from "../../bench/phases/checkout-comparison.mjs";
+
 import { captureEnvironment } from "../../bench/phases/environment.mjs";
+
 import { compareBenchmarkReports } from "../../bench/phases/report-comparison.mjs";
 
 import { assertPerformanceEvidence } from "../../scripts/release/release-readiness.mjs";

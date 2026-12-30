@@ -10,7 +10,7 @@ import type { RepositoryInspection } from "../../project/types.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
-export interface ManagedSourceSelection<K extends CheckId> {
+interface ManagedSourceSelection<K extends CheckId> {
   readonly checkId: K;
   readonly inspection: RepositoryInspection;
   readonly target: CheckTarget;

@@ -19,7 +19,7 @@ export interface DependencyLinkInput {
   readonly importConfigPaths?: readonly string[];
 }
 
-export interface DependencyLink {
+interface DependencyLink {
   readonly linkPath: string;
   readonly target: string;
 }

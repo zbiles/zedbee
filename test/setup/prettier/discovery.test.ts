@@ -1,19 +1,11 @@
-import { lstat, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
 import { discoverProjectPrettier } from "../../../src/setup/prettier/discovery.js";
 import { createInspectionFixture } from "../../project/fixture.js";
-
-async function markerExists(root: string, name: string): Promise<boolean> {
-  try {
-    await lstat(join(root, name));
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { markerExists } from "../../helpers/marker-exists.js";
 
 describe("discoverProjectPrettier", () => {
   it("ignores checkout copies while finding an untracked web project without a root manifest", async () => {

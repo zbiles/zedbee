@@ -39,7 +39,7 @@ export async function loadSnapshotProgramInput(
   );
 }
 
-export interface SnapshotProgramProject {
+interface SnapshotProgramProject {
   readonly configPath: string;
   readonly input: SnapshotProgramInput;
 }

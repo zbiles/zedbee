@@ -27,7 +27,7 @@ export function configuresEngine(
   );
 }
 
-export function summarizeFormattingEngines(
+function summarizeFormattingEngines(
   effectiveFormattingEngines: EffectiveEngines,
   engineVersions: Map<string, string>,
 ): CheckDescription["engine"] {

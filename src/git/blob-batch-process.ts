@@ -32,7 +32,7 @@ async function drainDiagnosticStream(
   }
 }
 
-export interface BlobBatchRequest {
+interface BlobBatchRequest {
   readonly executable: string;
   readonly args: readonly string[];
   readonly cwd: string;

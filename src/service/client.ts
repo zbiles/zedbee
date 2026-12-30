@@ -15,7 +15,7 @@ import {
   expectStopped,
 } from "./status-reply.js";
 
-export interface ServiceOptions {
+interface ServiceOptions {
   readonly concurrency?: 1 | 2 | 4;
   /** Internal embedding/test isolation; never taken from repository configuration. */
   readonly directory?: string;

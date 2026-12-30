@@ -3,11 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { selectBaseline } from "../../bench/phases/baseline-selection.mjs";
+
 import { captureEnvironment } from "../../bench/phases/environment.mjs";
+
 import {
   renderBaselineReport,
   writeBaselineReport,
 } from "../../bench/phases/history-file.mjs";
+
 import {
   parseBaselineReport,
   parseBenchmarkHistory,

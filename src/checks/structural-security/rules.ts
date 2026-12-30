@@ -16,7 +16,7 @@ import {
 } from "./rule-context.js";
 import { weakPasswordHash } from "./weak-password-hash.js";
 
-export interface StructuralRule {
+interface StructuralRule {
   readonly id: string;
   readonly message: string;
   readonly remediation: string;

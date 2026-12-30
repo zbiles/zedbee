@@ -13,7 +13,7 @@ import type { UnsupportedIndexEntry } from "../git/snapshot/pair.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 
-export interface UnsupportedInputDecision {
+interface UnsupportedInputDecision {
   readonly path: string;
   readonly artifact: Exclude<ArtifactKind, "text">;
   readonly affectedChecks: readonly CheckId[];
@@ -61,7 +61,7 @@ function decisionForEntry(
   });
 }
 
-export function planUnsupportedInputs(
+function planUnsupportedInputs(
   entries: readonly UnsupportedIndexEntry[],
   changedPaths: ReadonlySet<string>,
   policyForFile: FilePolicyResolver,

@@ -3,6 +3,7 @@ import type {
   BenchmarkEnvironment,
   BenchmarkRun,
 } from "./benchmark-types.mjs";
+
 import type * as Format from "./history-format.mjs";
 import { loadModule } from "../support/load-module.mjs";
 

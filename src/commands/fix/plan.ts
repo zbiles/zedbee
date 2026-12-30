@@ -61,7 +61,7 @@ export async function reviewFixPlan(
   });
   const format = formatFor(options);
   diagnosticEntries.push(
-    ...(prepared.publicPlan.checks ?? []).flatMap((check) => check.issues),
+    ...prepared.publicPlan.checks.flatMap((check) => check.issues),
   );
   const maintenance = await timeCommandStage(stages, "report", () =>
     maintainPlan(

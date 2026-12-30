@@ -12,6 +12,7 @@ import type {
   FixtureTimings,
   Measurement,
 } from "./benchmark-types.mjs";
+
 import type * as Environment from "./environment.mjs";
 import type * as HistoryFile from "./history-file.mjs";
 import type * as Format from "./history-format.mjs";

@@ -7,7 +7,7 @@ export interface GitResourcePolicy {
   readonly maxOutputBytes: number;
 }
 
-export interface GitTimeoutOverrides {
+interface GitTimeoutOverrides {
   readonly timeout?: string;
   readonly noTimeout?: boolean;
 }
@@ -35,7 +35,7 @@ function configuration(value: unknown): ResourceConfiguration {
   return value as ResourceConfiguration;
 }
 
-export function parseScanDuration(value: unknown, field: string): number {
+function parseScanDuration(value: unknown, field: string): number {
   if (typeof value !== "string") {
     throw new TypeError(`${field} must be a duration such as 30s.`);
   }
