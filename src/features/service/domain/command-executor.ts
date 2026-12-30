@@ -3,7 +3,7 @@ import {
   analyzerWorkerCount,
   createLocalAnalyzerExecutor,
   AnalysisSessionCleanupError,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { acquireServiceExecutor } from "./client.js";
 
 /** Command-owned lazy connection: help/empty-index paths never start a service. */

@@ -1,7 +1,7 @@
 import {
   SNAPSHOT_CLEANUP_MESSAGE,
   type AnalysisSessionCleanupError,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";

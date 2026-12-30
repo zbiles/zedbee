@@ -1,10 +1,10 @@
 import { expect, it } from "vitest";
 import { withPhaseSession } from "../../bench/phases/phase-session.mjs";
 
-import type { AnalyzerExecutionSession } from "../../src/features/check-engine/data/runner/executor-types.js";
-import { createLocalAnalyzerExecutor } from "../../dist/features/check-engine/data/runner/executor.js";
-import { activeAnalyzerExecutionSession } from "../../dist/features/check-engine/data/runner/session.js";
-import { runAnalyzerJob } from "../../dist/features/check-engine/data/runner/run-job.js";
+import type { AnalyzerExecutionSession } from "../../src/features/check-workers/data/executor-types.js";
+import { createLocalAnalyzerExecutor } from "../../dist/features/check-workers/data/executor.js";
+import { activeAnalyzerExecutionSession } from "../../dist/features/check-workers/data/session.js";
+import { runAnalyzerJob } from "../../dist/features/check-workers/data/run-job.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/core/configuration/checks/formatting.js";
 
 it.each([false, true])(

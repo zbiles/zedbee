@@ -1,5 +1,5 @@
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
-import type { AnalyzerExecutor } from "../../check-engine/index.js";
+import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import type { buildFixPlan } from "../domain/build-plan.js";
 import type { PreparedFixPlan, FixResult, FixPlan } from "../contract/types.js";
 import type {

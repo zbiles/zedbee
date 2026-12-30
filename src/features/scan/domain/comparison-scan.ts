@@ -1,9 +1,11 @@
 import { defined } from "../../../shared/defined.js";
 import {
-  type DispatchOptions,
-  type ScanEvent,
   AnalysisSessionCleanupError,
   retainCleanupFailure,
+} from "../../check-workers/index.js";
+import {
+  type DispatchOptions,
+  type ScanEvent,
 } from "../../check-engine/index.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";

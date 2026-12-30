@@ -8,9 +8,8 @@ import type {
 import type { Finding } from "../../../core/findings/types.js";
 import { CHECK_METADATA } from "../../../core/checks/contract/metadata.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { runAnalyzerJob } from "../data/runner/run-job.js";
+import { runAnalyzerJob, FIX_CHECKS } from "../../check-workers/index.js";
 import { serializeCheckContext } from "../../../core/checks/contract/serialized-context.js";
-import { FIX_CHECKS } from "../data/runner/protocol.js";
 
 /** The shipped default adapters are always proxies. Direct adapters are narrow
  * engine harnesses and injected dependencies, never a fallback for failed IPC. */

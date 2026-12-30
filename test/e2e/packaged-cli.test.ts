@@ -124,8 +124,8 @@ describe("packaged Zedbee CLI", () => {
 
   it("ships runnable analyzer entries and every engine adapter outside the source repository", async () => {
     for (const entry of [
-      "features/check-engine/data/runner/worker.js",
-      "features/check-engine/data/runner/supervisor.js",
+      "features/check-workers/data/worker.js",
+      "features/check-workers/data/supervisor.js",
       "core/checks/processes/bootstrap.js",
       "core/checks/processes/windows-job.js",
     ]) {
@@ -141,7 +141,7 @@ describe("packaged Zedbee CLI", () => {
     ).rejects.toMatchObject({ code: "ENOENT" });
     // The path comes from the installed package, never a source-tree import.
     const registry = pathToFileURL(
-      join(installedRoot, "dist/features/check-engine/data/runner/registry.js"),
+      join(installedRoot, "dist/features/check-workers/data/registry.js"),
     );
     const result = await execa(
       process.execPath,

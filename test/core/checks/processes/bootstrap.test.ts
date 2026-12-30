@@ -18,7 +18,7 @@ it("the real worker acknowledges a flushed result and explicit session release",
       import.meta.resolve("tsx"),
       fileURLToPath(
         new URL(
-          "../../../../src/features/check-engine/data/runner/worker.ts",
+          "../../../../src/features/check-workers/data/worker.ts",
           import.meta.url,
         ),
       ),
@@ -116,7 +116,7 @@ it("loads the selected worker only after release and delivers the first request"
       type: "owned-start",
       workerEntry: fileURLToPath(
         new URL(
-          "../../../features/check-engine/data/runner/fixtures/worker.mjs",
+          "../../../features/check-workers/data/fixtures/worker.mjs",
           import.meta.url,
         ),
       ),

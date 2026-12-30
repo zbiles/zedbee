@@ -10,8 +10,8 @@ import {
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults,
   type AnalysisSessionDependencies,
 } from "../../../../src/features/scan/domain/session/dependencies.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
-import { activeAnalyzerExecutionSession } from "../../../../src/features/check-engine/data/runner/session.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { activeAnalyzerExecutionSession } from "../../../../src/features/check-workers/data/session.js";
 import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import {
   configuration,

@@ -13,7 +13,7 @@ import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
 } from "../../../../src/core/findings/analysis-reuse.js";
-import { captureAnalysisSources } from "../../../../src/features/check-engine/data/runner/capture-sources.js";
+import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
 import { changeSetOf } from "../../../helpers/change-set.js";
 

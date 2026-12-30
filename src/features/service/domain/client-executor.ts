@@ -8,7 +8,7 @@ import {
   type AnalyzerResult,
   validateAnalyzerRequest,
   validateAnalyzerResult,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { recordPerformance } from "../../../core/performance/scan-performance.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";

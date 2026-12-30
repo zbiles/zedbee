@@ -41,6 +41,7 @@ const LAYERS = [
   "features/dependency-architecture",
   "features/dead-code",
   "features/python",
+  "features/check-workers",
   "features/check-engine",
   "features/reports",
   "features/telemetry",
@@ -338,7 +339,7 @@ function startupSpecifiers(path: string): string[] {
 /** Threads and processes that start often, so each must stay small. */
 const HELPER_ENTRIES = [
   "core/checks/processes/bootstrap.ts",
-  "features/check-engine/data/runner/supervisor.ts",
+  "features/check-workers/data/supervisor.ts",
   "features/dead-code/domain/knip-worker.ts",
   "features/formatting/domain/project-worker.ts",
   "features/lint/domain/project/worker.ts",
