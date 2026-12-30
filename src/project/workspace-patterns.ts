@@ -1,3 +1,4 @@
+import { pathMatcher } from "../shared/path-matcher.js";
 import { posix } from "node:path";
 import picomatch from "picomatch";
 import { invalidData } from "./package-manifest.js";
@@ -28,18 +29,10 @@ export function compileWorkspacePatterns(input: readonly string[]) {
     .filter((pattern) => pattern.startsWith("!"))
     .map((pattern) => pattern.slice(1));
   try {
-    const includes = positive.map((pattern) =>
-      picomatch(pattern, { dot: true }),
-    );
-    const excludes = negative.map((pattern) =>
-      picomatch(pattern, { dot: true }),
-    );
     return {
       length: normalized.length,
       bases: positive.map((pattern) => picomatch.scan(pattern).base),
-      matches: (path: string) =>
-        includes.some((match) => match(path)) &&
-        !excludes.some((match) => match(path)),
+      matches: pathMatcher(positive, negative),
     };
   } catch {
     throw invalidData("workspace configuration");

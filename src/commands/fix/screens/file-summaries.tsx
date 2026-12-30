@@ -1,3 +1,4 @@
+import { groupItemsByFile } from "../../../fixes/public-plan.js";
 import { Box, Text } from "ink";
 import type {
   FixPlan,
@@ -8,18 +9,6 @@ import { LIMITS } from "../../../settings/limits.js";
 import { PanelItems } from "../../../terminal/panel-items.js";
 import { TonedText } from "../../../terminal/toned-text.js";
 import { countLabel } from "../../../shared/count-label.js";
-
-function groupItemsByFile(
-  items: readonly FixPlanItem[],
-): Map<string, FixPlanItem[]> {
-  const itemsByFile = new Map<string, FixPlanItem[]>();
-  for (const item of items) {
-    const group = itemsByFile.get(item.file);
-    if (group === undefined) itemsByFile.set(item.file, [item]);
-    else group.push(item);
-  }
-  return itemsByFile;
-}
 
 function applicableFixCount(
   file: FixPlanFile,

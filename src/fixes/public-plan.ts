@@ -49,16 +49,23 @@ function planFile(
   });
 }
 
-function planFiles(
-  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+export function groupItemsByFile(
   items: readonly FixPlanItem[],
-): readonly FixPlanFile[] {
+): Map<string, FixPlanItem[]> {
   const itemsByFile = new Map<string, FixPlanItem[]>();
   for (const item of items) {
     const group = itemsByFile.get(item.file);
     if (group === undefined) itemsByFile.set(item.file, [item]);
     else group.push(item);
   }
+  return itemsByFile;
+}
+
+function planFiles(
+  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+  items: readonly FixPlanItem[],
+): readonly FixPlanFile[] {
+  const itemsByFile = groupItemsByFile(items);
   return [...workingFiles.values()]
     .map((preview) => planFile(preview, itemsByFile.get(preview.path) ?? []))
     .sort((left, right) => compareCodeUnits(left.path, right.path));
