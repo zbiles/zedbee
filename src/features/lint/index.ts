@@ -3,13 +3,13 @@ export async function loadLintAdapter() {
   return (await import("./domain/lint-adapter.js")).lintAdapter;
 }
 export { findProjectEslintConfig } from "./data/project/config-file.js";
-export { createProjectEslintInstallationResolver } from "./domain/project/installation.js";
+export { createProjectEslintInstallationResolver } from "./data/project/installation.js";
 export {
   hasProjectEslintTrust,
   persistProjectEslintTrust,
   revokeProjectEslintCapability,
-} from "./domain/project/trust.js";
+} from "./data/project/trust.js";
 export {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
-} from "./domain/project/types.js";
+} from "./contract/project/types.js";

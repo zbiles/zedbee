@@ -7,7 +7,7 @@ import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import { prettierOptions } from "../../../core/configuration/checks/formatting.js";
 import { initFileChange } from "../../../shared/file-change.js";
 import { setJsoncValue } from "./jsonc-edit.js";
-import type { InitProposal } from "./types.js";
+import type { InitProposal } from "../contract/types.js";
 
 /** Format inert setup data before binding the review, hashes, and writes. */
 export async function formatInitProposal(

@@ -1,5 +1,5 @@
 import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
-import { GITHUB_WORKFLOW_PATH } from "../../domain/github-workflow.js";
+import { GITHUB_WORKFLOW_PATH } from "../../data/github-workflow.js";
 import { HOOK_PATHS } from "../../../hooks/index.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 

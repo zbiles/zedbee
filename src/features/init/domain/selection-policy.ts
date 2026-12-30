@@ -13,7 +13,7 @@ import type {
   InitFormattingScope,
   InitOsvUnavailable,
   InitWorkflowChoice,
-} from "./types.js";
+} from "../contract/types.js";
 
 /** The same selection contract is used by CLI flags and the interactive prompt. */
 export interface InitSelection {

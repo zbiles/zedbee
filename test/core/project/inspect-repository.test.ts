@@ -466,7 +466,7 @@ it("gives files to their deepest project including one-character workspaces", as
   const inspection = await inspectRepository(fixture.root);
   expect(inspection.lockfiles).toEqual(["a/yarn.lock"]);
   const { owningProjectRoot } =
-    await import("../../../src/features/formatting/domain/project-engine.js");
+    await import("../../../src/features/formatting/data/project-engine.js");
   for (const w of inspection.workspaces) {
     expect(w.sourceFiles).toEqual(
       w.relativeRoot === "." ? [] : [w.relativeRoot + "/x.ts"],

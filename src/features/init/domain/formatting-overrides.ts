@@ -2,7 +2,7 @@ import { reconcileGeneratedOverrides } from "./prettier/generated-formatting-ove
 import type {
   CreateInitProposalOptions,
   InitFormattingImport,
-} from "./types.js";
+} from "../contract/types.js";
 
 export function importedOverrideEntries(
   imported: InitFormattingImport | undefined,

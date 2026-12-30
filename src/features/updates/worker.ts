@@ -10,8 +10,8 @@ import {
   prepareUpdateDirectory,
   readUpdateCache,
   writeUpdateCache,
-} from "./domain/cache.js";
-import { fetchLatestMetadata } from "./domain/metadata.js";
+} from "./data/cache.js";
+import { fetchLatestMetadata } from "./contract/metadata.js";
 
 async function openRefreshLease(path: string) {
   if (process.platform === "win32")

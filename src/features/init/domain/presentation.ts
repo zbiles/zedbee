@@ -11,16 +11,16 @@ import {
   ProjectWorkspaceLayoutError,
   ProjectPrettierFailureError,
 } from "../../formatting/index.js";
-import { ExecutableImportStaleError } from "./prettier/import-provenance.js";
+import { ExecutableImportStaleError } from "../data/prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
 import { HookInstallationError } from "../../hooks/index.js";
 import { metadataSizeFailure } from "../../../core/project/metadata-limit.js";
 import { RepositoryInspectionError } from "../../../core/project/types.js";
-import { GithubWorkflowSetupError } from "./github-workflow.js";
-import { InitRollbackError } from "./init-transaction.js";
+import { GithubWorkflowSetupError } from "../data/github-workflow.js";
+import { InitRollbackError } from "../data/init-transaction.js";
 import { sanitizeSourceLine } from "../../../shared/source-line.js";
 import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import type { InitProposal } from "./types.js";
+import type { InitProposal } from "../contract/types.js";
 
 export function publicProposal(proposal: InitProposal) {
   return {

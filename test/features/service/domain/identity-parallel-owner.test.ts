@@ -71,7 +71,7 @@ it.each(["success", "late-mutation", "worker-loss"])(
       controls.beforeValidation = () => writeFileSync(files[0]!, "modified0");
     controls.loseWorker = scenario === "worker-loss";
     const { hashFilesInWorkers } =
-      await import("../../../../src/features/service/domain/identity-parallel.js");
+      await import("../../../../src/features/service/data/identity-parallel.js");
     const result = hashFilesInWorkers(files, new SharedArrayBuffer(8));
     if (scenario === "success")
       await expect(result).resolves.toEqual(

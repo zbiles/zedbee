@@ -18,10 +18,13 @@ import {
   sourceForFile,
   ProjectFormattingSourceLimitError,
 } from "../data/formatting-source.js";
-import { owningProjectRoot, openProjectFormatter } from "./project-engine.js";
-import type { ProjectFormatterSession } from "./project-session.js";
-import { ProjectPrettierFailureError } from "./project-error.js";
-import { resolveProjectPrettierInstallation } from "./project-installation.js";
+import {
+  owningProjectRoot,
+  openProjectFormatter,
+} from "../data/project-engine.js";
+import type { ProjectFormatterSession } from "../data/project-session.js";
+import { ProjectPrettierFailureError } from "../contract/project-error.js";
+import { resolveProjectPrettierInstallation } from "../data/project-installation.js";
 
 function projectFailureResult(
   error: ProjectPrettierFailureError,

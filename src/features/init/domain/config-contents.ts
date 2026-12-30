@@ -18,7 +18,7 @@ import {
 } from "./formatting-overrides.js";
 import { applyFormattingChoice } from "./formatting-update.js";
 import { setJsoncValue } from "./jsonc-edit.js";
-import type { InitOsvUnavailable } from "./types.js";
+import type { InitOsvUnavailable } from "../contract/types.js";
 
 export interface ConfigSelection {
   readonly profile: ProfileId;

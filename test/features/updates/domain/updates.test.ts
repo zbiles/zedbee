@@ -7,11 +7,11 @@ import { describe, expect, it } from "vitest";
 import {
   updateFromMetadata,
   fetchLatestMetadata,
-} from "../../../../src/features/updates/domain/metadata.js";
+} from "../../../../src/features/updates/contract/metadata.js";
 import {
   readUpdateCache,
   writeUpdateCache,
-} from "../../../../src/features/updates/domain/cache.js";
+} from "../../../../src/features/updates/data/cache.js";
 import {
   getUpdateNotice,
   renderUpdateNotice,

@@ -10,7 +10,7 @@ import {
   exchange,
   type ServerConnectionState,
 } from "./server-connection-state.js";
-import { removeLeaseUnlessDeferred, type StateLease } from "./state.js";
+import { removeLeaseUnlessDeferred, type StateLease } from "../data/state.js";
 
 export async function closeSession(
   connection: ServerConnectionState,

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import type { InitFormattingChoice } from "../../domain/types.js";
+import type { InitFormattingChoice } from "../../contract/types.js";
 import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
 import type { ThemeTone } from "../../../../shared/ui/theme.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";

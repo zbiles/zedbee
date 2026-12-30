@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   FixApplyCleanupError,
   FixApplyInterruptedError,
-} from "../../../../src/features/fix/domain/apply-errors.js";
+} from "../../../../src/features/fix/contract/apply-errors.js";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

@@ -6,8 +6,8 @@ import {
   cleanupFailureDetails,
   renderFixJson,
 } from "../domain/presentation.js";
-import { FixApplyCleanupError } from "../domain/apply-errors.js";
-import { FixApplyInterruptedError } from "../domain/apply-errors.js";
+import { FixApplyCleanupError } from "../contract/apply-errors.js";
+import { FixApplyInterruptedError } from "../contract/apply-errors.js";
 import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";

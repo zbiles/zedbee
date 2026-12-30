@@ -10,7 +10,7 @@ import type {
   InitOsvUnavailable,
   InitProposal,
   InitWorkflowChoice,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import type { InitHookChoice } from "../../hooks/index.js";
 
 function useEslintChoices(proposal: InitProposal) {

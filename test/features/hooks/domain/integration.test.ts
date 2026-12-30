@@ -14,7 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../../src/features/init/contract/types.js";
 import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
 import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
 import { updateLefthookConfig } from "../../../../src/features/hooks/domain/managers/lefthook.js";

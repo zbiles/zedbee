@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../../src/features/init/contract/types.js";
 import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
 forceColorInEachTest();

@@ -11,7 +11,7 @@ import {
   parseJscpdReport,
 } from "./normalize-clone.js";
 import type { ReportSource } from "../data/reported-path.js";
-import { withJscpdReport } from "./run-jscpd.js";
+import { withJscpdReport } from "../data/run-jscpd.js";
 import type { NormalizedDuplicationReport } from "../contract/types.js";
 
 export interface SnapshotCloneReport {

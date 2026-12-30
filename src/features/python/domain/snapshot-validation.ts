@@ -1,6 +1,6 @@
 import { isAbsolute } from "node:path";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { incompletePythonAnalysis } from "./analysis-error.js";
+import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import type {
   PythonSnapshotFile,
   PythonSnapshotOptions,

@@ -7,7 +7,7 @@ import {
 } from "./formatting-overrides.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import { reconcileGeneratedOverrides } from "./prettier/generated-formatting-overrides.js";
-import type { InitFormattingChoice } from "./types.js";
+import type { InitFormattingChoice } from "../contract/types.js";
 
 /** The state probed from the existing `checks.formatting` entry. */
 interface ExistingFormattingState {

@@ -1,4 +1,4 @@
-import type { InitProposal } from "../../domain/types.js";
+import type { InitProposal } from "../../contract/types.js";
 
 export function fixedMethodText({ hook, hookSelection }: InitProposal): string {
   if (hookSelection === "tracked")

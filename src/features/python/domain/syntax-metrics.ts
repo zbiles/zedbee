@@ -1,7 +1,7 @@
 import { isAbsolute } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { LRParser } from "@lezer/lr";
-import { incompletePythonAnalysis } from "./analysis-error.js";
+import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import { scorePythonReadability, type PythonMetric } from "./readability.js";
 import {
   isSyntaxCheck,

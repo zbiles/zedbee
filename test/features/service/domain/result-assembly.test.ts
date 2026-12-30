@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ResultAssembler } from "../../../../src/features/service/domain/large-result.js";
-import { ByteBudget } from "../../../../src/features/service/domain/protocol.js";
+import { ResultAssembler } from "../../../../src/features/service/contract/large-result.js";
+import { ByteBudget } from "../../../../src/features/service/contract/protocol.js";
 
 describe("bounded result assembly", () => {
   it("keeps partial replies private and charged until completion or disconnect", () => {

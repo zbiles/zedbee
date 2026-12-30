@@ -13,11 +13,11 @@ import type {
 import {
   FixApplyCleanupError,
   FixApplyInterruptedError,
-} from "./apply-errors.js";
+} from "../contract/apply-errors.js";
 import { applyFileFixes } from "./apply-file-fixes.js";
 import { ApplyFixProgress } from "./apply-progress.js";
 import { groupCandidates } from "./file-candidates.js";
-import { ProjectFixFormattingOwner } from "./project-formatting.js";
+import { ProjectFixFormattingOwner } from "../data/project-formatting.js";
 import type { FixResult, PreparedFixPlan } from "../contract/types.js";
 import {
   observeWorkingFile,

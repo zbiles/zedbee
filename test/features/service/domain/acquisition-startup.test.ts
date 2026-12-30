@@ -4,8 +4,8 @@ import { EventEmitter } from "node:events";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import type { ServiceIdentity } from "../../../../src/features/service/domain/identity.js";
-import { ServiceState } from "../../../../src/features/service/domain/state.js";
+import type { ServiceIdentity } from "../../../../src/features/service/data/identity.js";
+import { ServiceState } from "../../../../src/features/service/data/state.js";
 import { startServiceServer } from "../../../../src/features/service/domain/server.js";
 import { deferred } from "../../../helpers/deferred.js";
 
@@ -21,10 +21,10 @@ vi.mock("node:child_process", async (original) => ({
 }));
 
 vi.mock(
-  "../../../../src/features/service/domain/identity.js",
+  "../../../../src/features/service/data/identity.js",
   async (original) => ({
     ...(await original<
-      typeof import("../../../../src/features/service/domain/identity.js")
+      typeof import("../../../../src/features/service/data/identity.js")
     >()),
     serviceIdentity: mocks.identity,
     serviceLocation: mocks.location,

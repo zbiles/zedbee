@@ -354,9 +354,9 @@ const HELPER_ENTRIES = [
   "core/checks/processes/bootstrap.ts",
   "features/check-workers/data/supervisor.ts",
   "features/dead-code/domain/knip-worker.ts",
-  "features/formatting/domain/project-worker.ts",
-  "features/lint/domain/project/worker.ts",
-  "features/service/domain/identity-worker.ts",
+  "features/formatting/data/project-worker.ts",
+  "features/lint/data/project/worker.ts",
+  "features/service/data/identity-worker.ts",
   "features/telemetry/worker.ts",
   "features/updates/worker.ts",
 ];
@@ -424,8 +424,8 @@ const MAX_PARAMETERS = 4;
 const WHOLE_FILES: Readonly<Record<string, string>> = {
   "features/init/data/install-dependency.mjs":
     "also ships alone inside the agent plugin",
-  "features/telemetry/domain/finding-catalog.ts": "generated",
-  "features/telemetry/domain/schema.ts":
+  "features/telemetry/contract/finding-catalog.ts": "generated",
+  "features/telemetry/contract/schema.ts":
     "also vendored whole by the private collector",
 };
 

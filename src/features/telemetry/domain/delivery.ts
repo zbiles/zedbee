@@ -2,13 +2,13 @@ import { LIMITS } from "../../../shared/settings/limits.js";
 import {
   enrichTelemetryEvent,
   TelemetryDetailsStore,
-} from "./details-store.js";
+} from "../data/details-store.js";
 import type {
   ScanDetails,
   ScanPerformanceTelemetry,
   TelemetryV1Event,
-} from "./schema.js";
-import type { TelemetryStore } from "./state.js";
+} from "../contract/schema.js";
+import type { TelemetryStore } from "../data/state.js";
 import type { TelemetrySend } from "./transport.js";
 
 /** An event, with the optional detail a finished scan adds to it. */
