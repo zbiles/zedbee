@@ -233,14 +233,10 @@ async function configPathsForProject(
 async function discoveryForProject(
   registry: SnapshotRegistry,
   canonicalRoot: string,
-  projectRoot: string,
-  manifestPath: string,
-  manifest: {
-    dependencyDeclarations: readonly {
-      readonly name: string;
-      readonly specifier: string;
-    }[];
-  },
+  {
+    relativeRoot: projectRoot,
+    manifestPath,
+  }: { readonly relativeRoot: string; readonly manifestPath: string },
   projectRoots: readonly string[],
 ): Promise<ProjectPrettierDiscovery | undefined> {
   const rawManifest = await readJsonData(registry, manifestPath);
@@ -315,14 +311,7 @@ export async function discoverProjectPrettier(
       workspaces
         .slice(index, index + batchSize)
         .map((workspace) =>
-          discoveryForProject(
-            registry,
-            canonicalRoot,
-            workspace.relativeRoot,
-            workspace.manifestPath,
-            workspace.manifest,
-            projectRoots,
-          ),
+          discoveryForProject(registry, canonicalRoot, workspace, projectRoots),
         ),
     );
     for (const discovery of discovered) {

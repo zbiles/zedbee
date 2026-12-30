@@ -63,13 +63,19 @@ export function orderedConfigEntries<
   );
 }
 
+/** The configuration files found, sorted by how they can be read. */
+interface CollectedConfigs {
+  /** Selected file by the directory it governs. */
+  readonly configs: Map<string, string>;
+  readonly executableConfigs: ConfigEntry[];
+  readonly sharedConfigs: SharedConfigEntry[];
+}
+
 async function collectConfigPaths(
   registry: SnapshotRegistry,
   discoveries: readonly ProjectPrettierDiscovery[],
   limitations: string[],
-  configs: Map<string, string>,
-  executableConfigs: ConfigEntry[],
-  sharedConfigs: SharedConfigEntry[],
+  { configs, executableConfigs, sharedConfigs }: CollectedConfigs,
 ): Promise<void> {
   for (const discovery of discoveries) {
     for (const path of await selectedConfigPaths(
@@ -172,14 +178,11 @@ export async function previewPrettierSettingsImport(
   const configs = new Map<string, string>();
   const executableConfigs: ConfigEntry[] = [];
   const sharedConfigs: SharedConfigEntry[] = [];
-  await collectConfigPaths(
-    registry,
-    resolvedDiscoveries,
-    limitations,
+  await collectConfigPaths(registry, resolvedDiscoveries, limitations, {
     configs,
     executableConfigs,
     sharedConfigs,
-  );
+  });
   const pathExclusions = await collectIgnoreExclusions(
     registry,
     resolvedDiscoveries,

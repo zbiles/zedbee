@@ -227,13 +227,19 @@ function firstManagedUpdate(
 }
 
 /** Advice for repositories without a Husky layout at either Git hook path. */
-async function inspectManagedHooks(
-  root: string,
-  effectivePath: string,
-  scripts: ReadonlySet<string>,
-  command: string | undefined,
-  huskyOptedOut: boolean,
-): Promise<HuskyAdvice> {
+async function inspectManagedHooks({
+  root,
+  effectivePath,
+  scripts,
+  command,
+  huskyOptedOut,
+}: {
+  readonly root: string;
+  readonly effectivePath: string;
+  readonly scripts: ReadonlySet<string>;
+  readonly command: string | undefined;
+  readonly huskyOptedOut: boolean;
+}): Promise<HuskyAdvice> {
   const managers = await Promise.all(
     ["package.json", "lefthook.yml", "lefthook.yaml"].map((name) =>
       readHookData(join(root, name)),
@@ -301,7 +307,13 @@ async function inspectHooks(
     return resolveHuskyMaintenance(sharedHusky, command, true, huskyOptedOut);
   if (localHusky.size > 0)
     return resolveHuskyMaintenance(localHusky, command, false, huskyOptedOut);
-  return inspectManagedHooks(root, paths[0]!, scripts, command, huskyOptedOut);
+  return inspectManagedHooks({
+    root,
+    effectivePath: paths[0]!,
+    scripts,
+    command,
+    huskyOptedOut,
+  });
 }
 
 /** Share installation selection and bounded hook inspection across scan and doctor. */

@@ -352,11 +352,13 @@ describe("both commit hook setup", () => {
       change.relativePath.endsWith("pre-merge-commit"),
     )!;
     const forged = initFileChange(
-      ".git/hooks/pre-merge-commit",
+      {
+        relativePath: ".git/hooks/pre-merge-commit",
+        absolutePath: join(repo.root, "outside.txt"),
+      },
       null,
       merge.after,
       0o755,
-      join(repo.root, "outside.txt"),
     );
     await expect(
       applyInitProposal({

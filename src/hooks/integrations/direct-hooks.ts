@@ -56,11 +56,10 @@ async function directHookChange(
 ): Promise<InitFileChange> {
   const file = await hookFileAt(absolutePath);
   return initFileChange(
-    relativePath,
+    { relativePath, absolutePath },
     file?.contents ?? null,
     updateRawGitHook(file?.contents, command, name, preCommitPath),
     file?.mode ?? 0o755,
-    absolutePath,
   );
 }
 

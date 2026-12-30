@@ -48,13 +48,7 @@ export async function formatInitProposal(
       });
       return after === file.after
         ? file
-        : initFileChange(
-            file.relativePath,
-            file.before,
-            after,
-            file.mode,
-            file.absolutePath,
-          );
+        : initFileChange(file, file.before, after, file.mode);
     }),
   );
   return Object.freeze({ ...proposal, files: Object.freeze(files) });
