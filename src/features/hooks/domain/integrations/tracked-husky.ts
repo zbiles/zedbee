@@ -1,13 +1,12 @@
-import { HOOK_PATHS } from "../hook-paths.js";
+import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import {
   initFileChange,
   type InitFileChange,
 } from "../../../../shared/file-change.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { HookInstallationError } from "../command.js";
+import { hookFile, hooksPathValue } from "../../data/hook-files.js";
 import {
-  hookFile,
-  hooksPathValue,
   huskyLineEndingChange,
   TRACKED_HUSKY_STAGING,
   TRACKED_HUSKY_STAGING_COMMANDS,
@@ -18,9 +17,9 @@ import {
   validateLocalHookMigration,
 } from "../install.js";
 import { updateHuskyHook } from "../managers/husky.js";
-import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
+import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
 import type { InitHookActivation } from "../../contract/types.js";
-import { changedFile } from "./hook-files.js";
+import { changedFile } from "../../data/hook-files.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
 const TRACKED_PREPARE = "node .husky/install.mjs";

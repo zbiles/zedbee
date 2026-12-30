@@ -1,16 +1,21 @@
-import { HOOK_PATHS } from "./hook-paths.js";
-import { HOOKS_PATH_SETTING } from "./hook-paths.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { lstat, readFile, readdir } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath } from "node:url";
+import { HOOK_PATHS } from "../contract/hook-paths.js";
+import { dirname } from "node:path";
+import {
+  hasHookExecutePermission,
+  hookDirectoryNames,
+  hookFile,
+} from "../data/hook-files.js";
+import {
+  bundledHuskyLicense,
+  bundledHuskyRuntime,
+} from "../data/husky-package.js";
 import { GitClient } from "../../../core/git/client.js";
 import {
   initFileChange,
   type InitFileChange,
 } from "../../../shared/file-change.js";
 import { generatedHookLine } from "./installed-command.js";
-import { resolveRawGitHookPath } from "./managers/raw-hook-path.js";
+import { resolveRawGitHookPath } from "../data/managers/raw-hook-path.js";
 
 export const TRACKED_HOOK_NAMES = Object.freeze([
   "pre-commit",
@@ -37,23 +42,6 @@ export function isStockHuskyDispatcher(source: string | undefined): boolean {
   return (
     normalized === HUSKY_DISPATCHER || normalized === `${HUSKY_DISPATCHER}\n`
   );
-}
-
-function huskyPackageRoot(): string {
-  return dirname(fileURLToPath(import.meta.resolve("husky")));
-}
-
-let bundledRuntime: Promise<string> | undefined;
-
-/** Only bundled stock runtime bytes establish verified dispatch. */
-function bundledHuskyRuntime(): Promise<string> {
-  bundledRuntime ??= readFile(join(huskyPackageRoot(), "husky"), "utf8").catch(
-    (error: unknown) => {
-      bundledRuntime = undefined;
-      throw error;
-    },
-  );
-  return bundledRuntime;
 }
 
 export async function isStockHuskyHelper(
@@ -119,63 +107,6 @@ export async function trackedRuntimeNeedsStaging(
   );
 }
 
-export function hasHookExecutePermission(mode: number): boolean {
-  // Git for Windows ignores X_OK; chmod cannot disable a regular hook there.
-  return process.platform === "win32" || (mode & 0o111) !== 0;
-}
-
-export interface HookFile {
-  readonly contents: string;
-  readonly mode: number;
-}
-
-export async function readRegularHookFile(
-  path: string,
-  unsafeMessage: string,
-): Promise<HookFile | undefined> {
-  try {
-    const state = await lstat(path);
-    if (!state.isFile() || state.isSymbolicLink())
-      throw new Error(unsafeMessage);
-    return { contents: await readFile(path, "utf8"), mode: state.mode & 0o777 };
-  } catch (error) {
-    if (isFileNotFound(error)) return undefined;
-    throw error;
-  }
-}
-
-export async function hookFile(
-  root: string,
-  relativePath: string,
-): Promise<HookFile | undefined> {
-  const path = join(root, relativePath);
-  try {
-    let ancestor = resolve(root);
-    for (const part of relative(resolve(root), dirname(path))
-      .split(sep)
-      .filter(Boolean)) {
-      ancestor = join(ancestor, part);
-      const state = await lstat(ancestor);
-      if (state.isSymbolicLink() || !state.isDirectory())
-        throw new Error("Unsafe hook directory.");
-    }
-  } catch (error) {
-    if (isFileNotFound(error)) return undefined;
-    throw error;
-  }
-  return readRegularHookFile(path, "Unsafe hook file.");
-}
-
-export async function hooksPathValue(root: string): Promise<string | null> {
-  const configured = await new GitClient(root).run(
-    ["config", "--get", HOOKS_PATH_SETTING],
-    { reject: false },
-  );
-  if (configured.exitCode !== 0 && configured.exitCode !== 1)
-    throw new Error("Could not inspect Git hook configuration.");
-  return configured.exitCode === 1 ? null : configured.stdout;
-}
-
 /**
  * Use exact Husky 9.1.7 bytes so an ordinary prepare does not dirty a
  * checkout. Preserve custom dispatcher contents even on explicit activation.
@@ -183,10 +114,9 @@ export async function hooksPathValue(root: string): Promise<string | null> {
 export async function trackedRuntimeChanges(
   root: string,
 ): Promise<readonly InitFileChange[] | undefined> {
-  const huskyRoot = huskyPackageRoot();
   const [runtime, license] = await Promise.all([
     bundledHuskyRuntime(),
-    readFile(join(huskyRoot, "LICENSE"), "utf8"),
+    bundledHuskyLicense(),
   ]);
   const entries: Array<[string, string, number]> = [
     [HOOK_PATHS.huskyRuntimeIgnore, "*", 0o644],
@@ -265,7 +195,7 @@ export async function validateLocalHookMigration(root: string): Promise<void> {
   const directory = dirname(
     await resolveRawGitHookPath(root, "pre-commit", false),
   );
-  for (const name of await readdir(directory)) {
+  for (const name of await hookDirectoryNames(directory)) {
     if (name.endsWith(".sample")) continue;
     const original = await hookFile(directory, name);
     if (original === undefined || !hasHookExecutePermission(original.mode))

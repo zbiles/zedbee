@@ -1,9 +1,12 @@
-import { HOOKS_PATH_SETTING, UNSAFE_HOOK_TARGET } from "../hook-paths.js";
+import {
+  HOOKS_PATH_SETTING,
+  UNSAFE_HOOK_TARGET,
+} from "../../contract/hook-paths.js";
 import { isFileNotFound } from "../../../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { GitClient } from "../../../../core/git/client.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
   return new Error(UNSAFE_HOOK_TARGET);

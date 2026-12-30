@@ -1,5 +1,5 @@
-import { HOOK_PATHS } from "../hook-paths.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import { HOOK_PATHS } from "../../contract/hook-paths.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 import { updateHuskyHook } from "./husky.js";
 
 export function updateRawGitHook(

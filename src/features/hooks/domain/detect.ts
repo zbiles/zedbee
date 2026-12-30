@@ -1,6 +1,6 @@
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { isRecord } from "../../../shared/is-record.js";
-import { hookFile } from "./install.js";
+import { hookFile } from "../data/hook-files.js";
 import {
   customHooksIntegration,
   rawHooksIntegration,
@@ -16,7 +16,7 @@ import type {
 } from "./integrations/integration.js";
 import { lefthookIntegration } from "./integrations/lefthook.js";
 import { noHooksIntegration } from "./integrations/no-hooks.js";
-import { sharedHuskyOwner } from "./integrations/shared-husky.js";
+import { sharedHuskyOwner } from "../data/managers/shared-owner.js";
 import { simpleGitHooksIntegration } from "./integrations/simple-git-hooks.js";
 import { newHuskyIntegration } from "./integrations/tracked-husky.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "./managers/husky.js";
@@ -137,7 +137,7 @@ export async function detectHookIntegration(
   command = ZEDBEE_COMMAND,
   mergeCommand = mergeHookCommand(command),
 ): Promise<DetectedHookIntegration> {
-  repositoryRoot = await realpath(repositoryRoot);
+  repositoryRoot = await canonicalPath(repositoryRoot);
   const commands: HookCommands = {
     "pre-commit": command,
     "pre-merge-commit": mergeCommand,

@@ -1,5 +1,5 @@
 import { initFileChange } from "../../../../shared/file-change.js";
-import { hookFile } from "../install.js";
+import { hookFile } from "../../data/hook-files.js";
 import {
   hasZedbeeScanCommand,
   refreshManagedHookBody,

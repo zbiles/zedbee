@@ -1,4 +1,4 @@
-import type { ScanHookName } from "./scan-hook-names.js";
+import type { ScanHookName } from "../contract/scan-hook-names.js";
 
 const LEFTHOOK_RUN_COMMAND =
   /(?:^|[\n;&|])\s*(?:[^#\n;&|]*\/)?lefthook(?:\s+[^\n;&|]*)?\s+run\s+["']?pre-commit["']?(?:\s|$)/u;

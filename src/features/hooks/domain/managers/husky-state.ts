@@ -1,8 +1,8 @@
 import { defined } from "../../../../shared/defined.js";
 import { join, resolve } from "node:path";
 import { isStockHuskyDispatcher, isStockHuskyHelper } from "../install.js";
-import { readHookData } from "../read-hook-data.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import { readHookData } from "../../data/read-hook-data.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 export interface HuskyHook {
   readonly source?: string;

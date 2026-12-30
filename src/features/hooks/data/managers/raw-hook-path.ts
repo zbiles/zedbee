@@ -1,8 +1,8 @@
-import { UNSAFE_HOOK_TARGET } from "../hook-paths.js";
+import { UNSAFE_HOOK_TARGET } from "../../contract/hook-paths.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
 import { GitClient } from "../../../../core/git/client.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 export async function resolveRawGitHookPath(
   root: string,

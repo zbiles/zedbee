@@ -1,4 +1,4 @@
-import { HOOK_PATHS } from "../hook-paths.js";
+import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
 import {
@@ -6,7 +6,7 @@ import {
   generatedHookLine,
   installedHookPreflight,
 } from "../installed-command.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 const SCAN_FAILURE_GUARD = " || exit $?";
 
