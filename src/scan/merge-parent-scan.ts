@@ -1,13 +1,16 @@
+import { checkProgressStatus } from "../checks/dispatch/events.js";
+import { summarizeChecks } from "../findings/summarize.js";
 import {
-  changeSetFromMap,
   type ChangeSet,
   type ChangedFile,
+  changeSetFromMap,
 } from "../git/change-set.js";
-import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
-import type { ScanReport } from "./report.js";
-import { summarizeChecks } from "../findings/summarize.js";
-import { checkProgressStatus } from "../checks/dispatch/events.js";
 import type { MergeScanRun } from "./merge-scan-run.js";
+import type { ScanReport } from "./report.js";
+import type {
+  RunScanDependencies,
+  RunScanOptions,
+} from "./run-scan-options.js";
 
 /** One parent's side of the merge, compared against the shared target tree. */
 export interface ParentComparison {
@@ -68,8 +71,7 @@ function parentDependencies(
         const pair = await dependencies.buildMergeBaseline(
           root,
           client,
-          parent,
-          run.sharedTarget,
+          { baselineRef: parent, target: run.sharedTarget },
           signal,
         );
         return run.borrowTarget(pair, () => pair.cleanup());
@@ -77,8 +79,7 @@ function parentDependencies(
       const pair = await dependencies.buildCommitSnapshots(
         root,
         client,
-        parent,
-        tree,
+        { baselineCommit: parent, targetCommit: tree },
         signal,
       );
       if (dependencies.buildMergeBaseline === undefined)

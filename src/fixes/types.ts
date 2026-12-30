@@ -1,9 +1,7 @@
-import {
-  type FixableCheckId,
-  type CheckFixCandidate,
+import type {
+  CheckFixCandidate,
+  FixableCheckId,
 } from "../checks/results/fix-candidate.js";
-import type { FormattingSettings } from "../configuration/checks/formatting.js";
-import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
 
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;

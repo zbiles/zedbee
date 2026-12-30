@@ -6,7 +6,7 @@ import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
 import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
@@ -17,7 +17,8 @@ import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderText } from "../../src/reports/formats/text.js";
-import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 function lintResult(): CheckResult {

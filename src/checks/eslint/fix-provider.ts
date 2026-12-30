@@ -5,11 +5,9 @@ import type { CheckRunContext } from "../contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Finding } from "../../findings/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
 import { sanitizeFixCandidatesOfKind } from "../results/sanitize-fix-candidates.js";
 import type {

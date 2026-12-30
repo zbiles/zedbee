@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation, SourceLocation } from "../types.js";
 import type { SourceMovePair } from "./move-pairing.js";
 import type { SourceMoveMap } from "./source-moves.js";
@@ -122,16 +122,14 @@ export function pairSourceMoveLocations(
     observation: Observation,
     location = observation.location,
   ) =>
-    createHash("sha256")
-      .update(
-        JSON.stringify([
-          observation.rule,
-          observation.severity,
-          location,
-          observation.comparisonIdentity ?? observation.message,
-        ]),
-      )
-      .digest("hex");
+    sha256Hex(
+      JSON.stringify([
+        observation.rule,
+        observation.severity,
+        location,
+        observation.comparisonIdentity ?? observation.message,
+      ]),
+    );
   return {
     baselineObservations: baseline.map((observation) => {
       if (!eligible(observation) || observation.location === undefined)

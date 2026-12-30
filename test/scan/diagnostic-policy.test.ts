@@ -1,9 +1,7 @@
 import { expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
-import {
-  withAnalysisSession,
-  DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-} from "../../src/scan/analysis-session.js";
+import { withAnalysisSession } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("applies an invocation diagnostic policy before analysis without changing tracked config", async () => {

@@ -31,7 +31,7 @@ import {
   applyConfirmedPlan,
 } from "./plan.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import type { CommandIO } from "../shared/command-io.js";
 
 const DEFAULT_DEPENDENCIES: FixCommandDependencies = {

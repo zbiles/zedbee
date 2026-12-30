@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import {
@@ -63,7 +63,7 @@ async function evaluateExecutableProjectConfig(
     evaluatedConfig: Object.freeze({
       path: boundPath,
       capture: workspace.importProvenance!,
-      sha256: createHash("sha256").update(boundBytes).digest("hex"),
+      sha256: sha256Hex(boundBytes),
     }),
   });
 }

@@ -15,3 +15,17 @@ export class GitCommandError extends Error {
     this.exitCode = exitCode;
   }
 }
+
+export function assertNotAborted(signal: AbortSignal | undefined): void {
+  if (signal?.aborted === true)
+    throw new GitCommandError("GIT_ABORTED", "Git command was aborted.");
+}
+
+export function assertSuccessfulExit(exitCode: number): void {
+  if (exitCode !== 0)
+    throw new GitCommandError(
+      "GIT_COMMAND_FAILED",
+      `Git command failed with exit code ${exitCode}.`,
+      exitCode,
+    );
+}

@@ -7,7 +7,7 @@ import type { CheckId } from "../../configuration/schema.js";
 import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { RepositoryInspection } from "../../project/types.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
 export interface ManagedSourceSelection<K extends CheckId> {

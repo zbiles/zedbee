@@ -3,7 +3,8 @@ import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { compareCodeUnits } from "../shared/compare.js";
 import { isRecord } from "../shared/is-record.js";
-import { isContainedPath, readBoundedBytes } from "../project/read-json.js";
+import { isContainedPath } from "../shared/repository-path.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
 import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
 import { discoverWorkspaces } from "../project/workspaces.js";
 

@@ -1,6 +1,6 @@
 import { LIMITS } from "../settings/limits.js";
 import { resolve } from "node:path";
-import { isContainedPath } from "../project/read-json.js";
+import { isContainedPath } from "../shared/repository-path.js";
 import type { WorkspaceInspection } from "../project/types.js";
 import { InstallationProbe } from "./installation-probe.js";
 

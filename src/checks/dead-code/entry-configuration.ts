@@ -6,8 +6,8 @@ import {
   CONFIG_FILENAME,
   repositoryConfigPath,
 } from "../../configuration/selection-path.js";
-import { readContainedFile } from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 

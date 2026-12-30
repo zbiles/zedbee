@@ -25,20 +25,17 @@ import {
   type BaseComparison,
   type BaseComparisonErrorCode,
 } from "../../src/git/comparison/base.js";
-import {
-  type SnapshotPair,
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
+import { SnapshotConstructionCleanupError } from "../../src/git/snapshot/construction-error.js";
+import type { CommitRange } from "../../src/git/diff-options.js";
+import { SnapshotError } from "../../src/git/snapshot/path.js";
 import { validateSnapshotPath } from "../../src/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import {
-  DEFAULT_CHECK_ADAPTERS,
-  runScan as runScanProduct,
-  type RunScanDependencies,
-} from "../../src/scan/run-scan.js";
+import { runScan as runScanProduct } from "../../src/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 
 // These reporting/preparation fixtures inject synthetic snapshot paths. Their
@@ -447,14 +444,12 @@ describe("runScan", () => {
       buildCommitSnapshots: async (
         root: string,
         git: GitClient,
-        baseline: string,
-        target: string,
+        range: CommitRange,
       ) => {
-        expect([root, git, baseline, target]).toEqual([
+        expect([root, git, range]).toEqual([
           "/repo",
           configuredGit,
-          baselineCommit,
-          targetCommit,
+          { baselineCommit, targetCommit },
         ]);
         calls.push("build commit snapshots");
         return commitSnapshots;
@@ -1058,15 +1053,18 @@ describe("runScan", () => {
     ] as const;
 
     expect(
-      unsupportedEntryFailures(
-        [entries[0]],
+      unsupportedEntryFailures([entries[0]], {
         changedPaths,
         policyForFile,
-        "index",
-      ),
+        mode: "index",
+      }),
     ).toEqual([]);
     expect(
-      unsupportedEntryFailures(entries, changedPaths, policyForFile, "index"),
+      unsupportedEntryFailures(entries, {
+        changedPaths,
+        policyForFile,
+        mode: "index",
+      }),
     ).toMatchObject([
       { code: "UNSUPPORTED_BINARY_INPUT", path: "src/other.ts" },
     ]);
@@ -1081,14 +1079,20 @@ describe("runScan", () => {
     ] as const;
     const selected = new Set(changeSet.files.keys());
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "formatting",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["formatting"],
+      }),
     ).toMatchObject([{ path: "README.md" }]);
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "lint",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["lint"],
+      }),
     ).toMatchObject([{ path: "src/binary.mjs" }]);
   });
 
@@ -1098,18 +1102,16 @@ describe("runScan", () => {
     const policyForFile = createFilePolicyResolver(config, changeSet);
     const entries = [{ path: "src/binary.ts", kind: "binary" }] as const;
 
-    const [indexFailure] = unsupportedEntryFailures(
-      entries,
+    const [indexFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "index",
-    );
-    const [baseFailure] = unsupportedEntryFailures(
-      entries,
+      mode: "index",
+    });
+    const [baseFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "base",
-    );
+      mode: "base",
+    });
 
     expect(indexFailure).toMatchObject({
       message:

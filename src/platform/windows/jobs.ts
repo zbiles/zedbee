@@ -3,19 +3,53 @@ import { ServiceUnavailableError } from "../service-unavailable.js";
 import type { WindowsNative } from "./native.js";
 import type { WindowsSecurity } from "./security.js";
 
+export interface JobWitness {
+  close(): void;
+  stop(): Promise<void>;
+}
+
+/** Proves that a job's whole process tree ended, then closes its handle. */
+function jobWitness(
+  { koffi, terminateJob, accounting, queryJob }: WindowsNative,
+  handle: unknown,
+  closeHandle: () => void,
+): JobWitness {
+  let closed = false;
+  const close = () => {
+    if (!closed) {
+      closeHandle();
+      closed = true;
+    }
+  };
+  return {
+    close,
+    async stop() {
+      if (closed) return;
+      if (!terminateJob(handle, 0x5a454442))
+        throw new ServiceUnavailableError();
+      const state = Buffer.alloc(koffi.sizeof(accounting));
+      while (true) {
+        if (!queryJob(handle, 1, state, state.length, null))
+          throw new ServiceUnavailableError();
+        if (
+          state.readUInt32LE(koffi.offsetof(accounting, "activeProcesses")) ===
+          0
+        )
+          break;
+        await new Promise((resolve) =>
+          setTimeout(resolve, LIMITS.processes.pollMs),
+        );
+      }
+      close();
+    },
+  };
+}
+
 export function createJobOperations(
   native: WindowsNative,
   security: WindowsSecurity,
 ) {
-  const {
-    koffi,
-    errorCode,
-    createJob,
-    openJob,
-    terminateJob,
-    accounting,
-    queryJob,
-  } = native;
+  const { errorCode, createJob, openJob } = native;
   const { securityAttributes, checkedClose, withDescriptor, verify } = security;
   // Annotated so the compiler narrows after each call that never returns.
   const fail: () => never = security.fail;
@@ -39,10 +73,7 @@ export function createJobOperations(
       }
     }, "job");
   }
-  function openWindowsJobWitness(name: string): {
-    close(): void;
-    stop(): Promise<void>;
-  } {
+  function openWindowsJobWitness(name: string): JobWitness {
     jobName(name);
     const handle = openJob(0x20000 | 4 | 8, 0, name);
     if (!handle) fail();
@@ -52,36 +83,7 @@ export function createJobOperations(
       checkedClose(handle);
       throw error;
     }
-    let closed = false;
-    const finish = () => {
-      if (!closed) {
-        checkedClose(handle);
-        closed = true;
-      }
-    };
-    return {
-      close: finish,
-      async stop() {
-        if (closed) return;
-        if (!terminateJob(handle, 0x5a454442))
-          throw new ServiceUnavailableError();
-        const state = Buffer.alloc(koffi.sizeof(accounting));
-        while (true) {
-          if (!queryJob(handle, 1, state, state.length, null))
-            throw new ServiceUnavailableError();
-          if (
-            state.readUInt32LE(
-              koffi.offsetof(accounting, "activeProcesses"),
-            ) === 0
-          )
-            break;
-          await new Promise((resolve) =>
-            setTimeout(resolve, LIMITS.processes.pollMs),
-          );
-        }
-        finish();
-      },
-    };
+    return jobWitness(native, handle, () => checkedClose(handle));
   }
   return { createOwnedWindowsJobHandle, openWindowsJobWitness };
 }

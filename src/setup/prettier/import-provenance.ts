@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { realpath } from "node:fs/promises";
 import { readBoundedImportFile } from "../../checks/prettier/project-import-capture.js";
 import { join } from "node:path";
@@ -75,10 +75,7 @@ async function verifyUncapturedImportHashes(
     } catch {
       /* Stale or unsafe path. */
     }
-    if (
-      current === undefined ||
-      createHash("sha256").update(current).digest("hex") !== entry.sha256
-    )
+    if (current === undefined || sha256Hex(current) !== entry.sha256)
       throw new ExecutableImportStaleError();
   }
 }

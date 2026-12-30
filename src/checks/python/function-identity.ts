@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { SyntaxNode } from "@lezer/common";
 
 /** Tells apart definitions that share a name: accessors and overloads. */
@@ -17,10 +17,7 @@ function decoratorRole(node: SyntaxNode, source: string): string {
   const signature = params
     ? source.slice(params.from, params.to).replace(/\s+/gu, "")
     : "";
-  return (
-    ":overload:" +
-    createHash("sha256").update(signature).digest("hex").slice(0, 12)
-  );
+  return ":overload:" + sha256Hex(signature).slice(0, 12);
 }
 
 function assignedName(node: SyntaxNode, source: string): string | undefined {

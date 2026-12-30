@@ -1,9 +1,5 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { createHash } from "node:crypto";
-
-export function sha256Hex(value: string | Buffer): string {
-  return createHash("sha256").update(value).digest("hex");
-}
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);

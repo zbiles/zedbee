@@ -1,9 +1,9 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   UNSAFE_PATH_CHARACTER,
   normalizeRepositoryRelativePath,
 } from "../../shared/repository-path.js";
-import { createHash } from "node:crypto";
 import type {
   FindingIdentity,
   FindingIdentityScope,
@@ -353,9 +353,7 @@ function canonicalIdentity(identity: FindingIdentity): string {
 }
 
 export function fingerprintIdentity(identity: FindingIdentity): string {
-  return createHash("sha256")
-    .update(canonicalIdentity(identity), "utf8")
-    .digest("hex");
+  return sha256Hex(canonicalIdentity(identity));
 }
 
 export function fingerprintSnapshot(snapshot: Observation): string {

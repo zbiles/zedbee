@@ -16,7 +16,7 @@ export {
 } from "../../reports/output-format.js";
 import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import { createTextScanProgress } from "../../reports/text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../scan/analysis-failure.js";
+import { hasAnalysisCleanupFailure } from "../../scan/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
 import type { ScanReport } from "../../scan/report.js";
 import type { ReportingSurface } from "../../scan/reporting-options.js";
@@ -29,7 +29,7 @@ import {
   writeCommandDiagnostics,
 } from "../shared/diagnostics.js";
 import { isRebase } from "./rebase-output.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import { runScanOptions } from "./options.js";
 import { writeScanReport } from "./output.js";
 import {

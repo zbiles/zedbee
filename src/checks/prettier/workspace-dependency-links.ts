@@ -1,7 +1,7 @@
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { discoverWorkspaces } from "../../project/workspaces.js";
 import { LIMITS } from "../../settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";

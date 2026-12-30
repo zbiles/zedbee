@@ -1,7 +1,7 @@
 import { isAbsolute } from "node:path";
 import type { Linter } from "eslint";
 import { managedConfig } from "./checks/eslint/managed-config.js";
-import { IGNORED_DIRECTORY_NAMES } from "./project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "./project/ignored-directories.js";
 
 export interface SwarmEslintOptions {
   /** Enable React correctness and accessibility using this installed React version. */

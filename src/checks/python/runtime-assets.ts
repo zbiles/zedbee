@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import pins from "./pins.json" with { type: "json" };
 
 export type RuntimeTarget = (typeof pins.targets)[number];
@@ -28,6 +28,6 @@ export function ruffBinaryName(target: RuntimeTarget): string {
 }
 
 export function verifyRuntimeAsset(bytes: Buffer, expected: string): void {
-  if (createHash("sha256").update(bytes).digest("hex") !== expected)
+  if (sha256Hex(bytes) !== expected)
     throw new Error("Python runtime integrity check failed.");
 }

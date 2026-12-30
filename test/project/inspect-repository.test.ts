@@ -12,7 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { canonicalizeSnapshotRoot } from "../../src/project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../src/project/snapshot-root.js";
 import { createInspectionFixture } from "./fixture.js";
 
 interface InjectedReadHooks {

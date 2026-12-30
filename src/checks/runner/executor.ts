@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import type { AnalysisSourceSelection } from "../../project/source-capture.js";
+import type { AnalysisSourceSelection } from "../../project/capture-sources.js";
 import { executionClassFor } from "../contract/applicability.js";
 import { CaptureReservations } from "./capture-reservations.js";
 import {

@@ -1,8 +1,6 @@
 import { posix } from "node:path";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,

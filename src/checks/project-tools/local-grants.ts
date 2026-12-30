@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { GitClient } from "../../git/client.js";
 
 /**
@@ -10,9 +10,7 @@ export const GRANTED = "v1";
 
 /** Names a project within a repository without storing its path. */
 export function grantDigest(trustRoot: string, projectRoot: string): string {
-  return createHash("sha256")
-    .update(`${trustRoot}\0${projectRoot}`, "utf8")
-    .digest("hex");
+  return sha256Hex(`${trustRoot}\0${projectRoot}`);
 }
 
 export async function readLocalGrant(

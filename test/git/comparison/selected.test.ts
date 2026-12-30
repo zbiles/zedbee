@@ -11,7 +11,7 @@ import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
 import { captureSelectedIndexComparison } from "../../../src/git/comparison/selected.js";
-import { readStagedChangeSet } from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 const faults = vi.hoisted(() => ({
@@ -20,6 +20,7 @@ const faults = vi.hoisted(() => ({
   failCleanup: false,
   failedRoots: [] as string[],
 }));
+
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
   return {
@@ -52,6 +53,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     },
   };
 });
+
 afterEach(async () => {
   faults.removeBeforeRead = "";
   faults.beforeRead = undefined;

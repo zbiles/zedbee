@@ -1,7 +1,5 @@
-import {
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../../project/read-json.js";
+import { openWithoutFollowing } from "../../project/open-contained-file.js";
+import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 
 /** Reads an installed file, refusing links and anything over the limit. */
 export async function readBoundedFile(

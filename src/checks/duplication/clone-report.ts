@@ -1,8 +1,8 @@
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { ResolvedDuplicationPolicy } from "../../configuration/resolved-config.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { createFallbackTokenHashes } from "./fallback-token-hashes.js";
 import { duplicationInputPaths } from "./input-paths.js";

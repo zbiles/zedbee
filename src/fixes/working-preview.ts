@@ -1,18 +1,17 @@
-import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
+import type { CheckFixCandidate } from "../checks/results/fix-candidate.js";
+import { batchesWithinBytes } from "../git/byte-batches.js";
+import type { GitClient } from "../git/client.js";
+import { captureSnapshotRegistry } from "../project/capture-snapshot-registry.js";
+import { readContainedBytes } from "../project/read-contained-bytes.js";
+import { canonicalizeSnapshotRoot } from "../project/snapshot-root.js";
+import { LIMITS } from "../settings/limits.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { readonlyMap } from "../shared/immutable-map.js";
-import type { GitClient } from "../git/client.js";
-import { captureSnapshotRegistry } from "../project/snapshot-registry.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedBytes,
-} from "../project/read-json.js";
-import { workingFileDigest } from "./write-working-file.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import type { WorkingFilePreview } from "./types.js";
-import type { CheckFixCandidate } from "../checks/results/fix-candidate.js";
 
 export interface WorkingPreviewDependencies {
   changedWorkingFiles?: typeof changedWorkingFiles;
@@ -23,27 +22,35 @@ export interface WorkingPreviewDependencies {
   ): Promise<boolean>;
 }
 
-/** Compares captured working bytes with raw blobs from the selected index.
- * No worktree-aware Git operation is allowed here: even diff --no-textconv can
- * run clean filters while refreshing working-file content.
- */
-export async function changedWorkingFiles(
+function previewBudgetError(): Error {
+  return new Error(
+    "Zedbee working-file previews exceeded the source byte budget.",
+  );
+}
+
+interface IndexEntry {
+  readonly objectId: string;
+  readonly mode: string;
+}
+
+async function selectedIndexEntries(
   git: GitClient,
   previews: ReadonlyMap<string, WorkingFilePreview>,
   signal: AbortSignal,
-): Promise<ReadonlySet<string>> {
-  const entries = new Map<string, { objectId: string; mode: string }>();
-  let batch: string[] = [];
-  let bytes = 0;
-  const flush = async () => {
-    if (batch.length === 0) return;
+): Promise<ReadonlyMap<string, IndexEntry>> {
+  const entries = new Map<string, IndexEntry>();
+  for (const files of batchesWithinBytes(
+    previews.keys(),
+    (file) => Buffer.byteLength(file, "utf8") + 12,
+    LIMITS.fixes.statusPathBytes,
+  )) {
     const result = await git.run(
       [
         "ls-files",
         "--stage",
         "-z",
         "--",
-        ...batch.map((file) => `:(literal)${file}`),
+        ...files.map((file) => `:(literal)${file}`),
       ],
       { signal },
     );
@@ -58,16 +65,32 @@ export async function changedWorkingFiles(
       }
       entries.set(match[4]!, { objectId: match[2]!, mode: match[1]! });
     }
-    batch = [];
-    bytes = 0;
-  };
-  for (const file of previews.keys()) {
-    const size = Buffer.byteLength(file, "utf8") + 12;
-    if (bytes + size > LIMITS.fixes.statusPathBytes) await flush();
-    batch.push(file);
-    bytes += size;
   }
-  await flush();
+  return entries;
+}
+
+async function hashSource(
+  chunks: AsyncIterable<Buffer>,
+  signal: AbortSignal,
+): Promise<string> {
+  const digest = createHash("sha256");
+  for await (const chunk of chunks) {
+    signal.throwIfAborted();
+    digest.update(chunk);
+  }
+  return digest.digest("hex");
+}
+
+/** Compares captured working bytes with raw blobs from the selected index.
+ * No worktree-aware Git operation is allowed here: even diff --no-textconv can
+ * run clean filters while refreshing working-file content.
+ */
+export async function changedWorkingFiles(
+  git: GitClient,
+  previews: ReadonlyMap<string, WorkingFilePreview>,
+  signal: AbortSignal,
+): Promise<ReadonlySet<string>> {
+  const entries = await selectedIndexEntries(git, previews, signal);
   const changed = new Set<string>();
   const filesByObject = new Map<string, string[]>();
   for (const [file, preview] of previews) {
@@ -90,17 +113,9 @@ export async function changedWorkingFiles(
       if (
         blob.size > LIMITS.fixes.fileBytes ||
         stagedBytes > LIMITS.fixes.previewBytes
-      ) {
-        throw new Error(
-          "Zedbee working-file previews exceeded the source byte budget.",
-        );
-      }
-      const digest = createHash("sha256");
-      for await (const chunk of blob.chunks) {
-        signal.throwIfAborted();
-        digest.update(chunk);
-      }
-      const sha256 = digest.digest("hex");
+      )
+        throw previewBudgetError();
+      const sha256 = await hashSource(blob.chunks, signal);
       for (const file of filesByObject.get(blob.objectId) ?? []) {
         if (previews.get(file)!.sha256 !== sha256) changed.add(file);
       }
@@ -146,9 +161,15 @@ export async function mapPreviewFiles<T>(
 export async function workingFilePreviews(
   repositoryRoot: string,
   candidates: readonly CheckFixCandidate[],
-  git: GitClient,
-  signal: AbortSignal,
-  dependencies: WorkingPreviewDependencies,
+  {
+    git,
+    signal,
+    dependencies,
+  }: {
+    readonly git: GitClient;
+    readonly signal: AbortSignal;
+    readonly dependencies: WorkingPreviewDependencies;
+  },
 ): Promise<ReadonlyMap<string, WorkingFilePreview>> {
   const files = [
     ...new Set(candidates.map((candidate) => candidate.file)),
@@ -170,11 +191,8 @@ export async function workingFilePreviews(
     if (
       metadata.size > LIMITS.fixes.fileBytes ||
       reservedBytes + metadata.size > LIMITS.fixes.previewBytes
-    ) {
-      throw new Error(
-        "Zedbee working-file previews exceeded the source byte budget.",
-      );
-    }
+    )
+      throw previewBudgetError();
     // Reserve before reading, and reject growth beyond the reserved size.
     reservedBytes += metadata.size;
     const bytes = await readContainedBytes(registry, file, {
@@ -184,7 +202,7 @@ export async function workingFilePreviews(
     signal.throwIfAborted();
     const preview: WorkingFilePreview = Object.freeze({
       path: file,
-      sha256: workingFileDigest(bytes),
+      sha256: sha256Hex(bytes),
       content,
       mode: metadata.mode & 0o777,
       hasUnstagedChanges:

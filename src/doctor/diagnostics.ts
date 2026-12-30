@@ -10,7 +10,8 @@ import {
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { hookStateDiagnostic } from "./hook-state.js";
-import { repositoryRoot, withSnapshots } from "./diagnostic-repository.js";
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { withSnapshots } from "./diagnostic-repository.js";
 import {
   probeLockfileSupport,
   probeOnlineServiceDisclosure,
@@ -151,7 +152,7 @@ const DEFAULT_PROBE_DEPENDENCIES: DefaultDiagnosticDependencies = {
 
 async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {
   await new GitClient(context.cwd).run(["--version"]);
-  await repositoryRoot(context.cwd);
+  await resolveGitRepositoryRoot(context.cwd);
   return {
     id: "git",
     status: "pass",
@@ -160,7 +161,7 @@ async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {
 }
 
 async function probeConfig(context: DiagnosticContext): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   try {
     await loadConfig(root, context.configPath);
   } catch (error) {
@@ -261,7 +262,7 @@ async function probeBackgroundService(
 async function probeWorkspaceInspection(
   context: DiagnosticContext,
 ): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   const { count, readiness } = await withSnapshots(
     context.cwd,
     async (targetDir) => {
@@ -287,7 +288,7 @@ async function probeProjectEslint(
   context: DiagnosticContext,
 ): Promise<Diagnostic> {
   return diagnoseProjectEslint(
-    await repositoryRoot(context.cwd),
+    await resolveGitRepositoryRoot(context.cwd),
     context.configPath,
     context.projectEslintTrust === true,
   );
@@ -351,7 +352,7 @@ async function probeLicenseNotices(): Promise<Diagnostic> {
 }
 
 async function probeHookState(context: DiagnosticContext): Promise<Diagnostic> {
-  const root = await repositoryRoot(context.cwd);
+  const root = await resolveGitRepositoryRoot(context.cwd);
   return hookStateDiagnostic(
     root,
     new Environment(context.environment).huskyDisabled,

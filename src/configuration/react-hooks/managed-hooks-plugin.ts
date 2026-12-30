@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { readFileSync, lstatSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
@@ -9,12 +9,14 @@ import {
 } from "./managed-hooks-identity.js";
 
 const require = createRequire(import.meta.url);
+
 const root = new URL(
   "../../../dist/vendor/react-hooks/7.1.1/",
   import.meta.url,
 );
-const hash = (bytes: Uint8Array) =>
-  createHash("sha256").update(bytes).digest("hex");
+
+const hash = (bytes: Uint8Array) => sha256Hex(bytes);
+
 function readRegular(url: URL): Buffer {
   const stat = lstatSync(url);
   if (!stat.isFile() || stat.isSymbolicLink())
@@ -52,6 +54,7 @@ export function verifyManagedHooksAssets(
 }
 
 let cached: ESLint.Plugin | undefined;
+
 export function managedHooksPlugin(): ESLint.Plugin {
   if (cached !== undefined) return cached;
   verifyManagedHooksAssets(root, managedHooksProvenanceSha256);

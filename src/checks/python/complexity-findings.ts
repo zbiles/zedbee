@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Finding } from "../../findings/types.js";
 import type { ChangedFile } from "../../git/change-set.js";
 import type { CheckRunContext } from "../contract/adapter.js";
@@ -58,9 +58,7 @@ function complexityFinding(
   staged: boolean,
 ): Finding {
   return {
-    id: createHash("sha256")
-      .update(`${id}\0${path}\0${diagnostic.entity.identity}`)
-      .digest("hex"),
+    id: sha256Hex(`${id}\0${path}\0${diagnostic.entity.identity}`),
     check: id,
     rule: diagnostic.ruleId,
     severity: "error",

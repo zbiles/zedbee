@@ -9,7 +9,7 @@ import type {
   ResolvedConfig,
 } from "../../configuration/resolved-config.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import type { SnapshotPair } from "../../git/snapshot/build.js";
+import type { SnapshotPair } from "../../git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";

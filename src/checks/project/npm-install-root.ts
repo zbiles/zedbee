@@ -6,7 +6,7 @@ import { posix } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 
 type PackageManifest = ReturnType<
-  typeof import("../../project/workspaces.js").parsePackageManifest
+  typeof import("../../project/package-manifest.js").parsePackageManifest
 >;
 
 interface NpmInstallRequest {
@@ -35,9 +35,11 @@ async function readInstallCandidates(
   const { capturedSourceRegistry } =
     await import("../../project/source-capture.js");
   const { captureSnapshotRegistry } =
-    await import("../../project/snapshot-registry.js");
-  const { readContainedFile } = await import("../../project/read-json.js");
-  const { parsePackageManifest } = await import("../../project/workspaces.js");
+    await import("../../project/capture-snapshot-registry.js");
+  const { readContainedFile } =
+    await import("../../project/read-contained-file.js");
+  const { parsePackageManifest } =
+    await import("../../project/package-manifest.js");
   const pnpmControls = related.map(({ relativeRoot }) =>
     posix.join(relativeRoot, "pnpm-workspace.yaml"),
   );
@@ -76,7 +78,7 @@ async function selectInstall(
   { owners, target }: NpmInstallRequest,
 ): Promise<InstallCandidate | undefined> {
   const { matchesWorkspacePattern } =
-    await import("../../project/workspaces.js");
+    await import("../../project/workspace-patterns.js");
   const shared = installs.filter(
     ({ root, manifest }) =>
       root !== target &&
@@ -161,11 +163,13 @@ async function liveInstallMetadataMatches(
   selectedLock: string,
 ): Promise<boolean> {
   const { LOCKFILE_MANAGERS } =
-    await import("../../project/inspect-repository.js");
+    await import("../../project/package-manager.js");
   const { captureSnapshotRegistry } =
-    await import("../../project/snapshot-registry.js");
-  const { canonicalizeSnapshotRoot, readContainedFile } =
-    await import("../../project/read-json.js");
+    await import("../../project/capture-snapshot-registry.js");
+  const { canonicalizeSnapshotRoot } =
+    await import("../../project/snapshot-root.js");
+  const { readContainedFile } =
+    await import("../../project/read-contained-file.js");
   const controls = new Map<string, number>();
   for (let root = target; ; root = posix.dirname(root)) {
     for (const name of ["package.json", ".npmrc", "pnpm-workspace.yaml"])

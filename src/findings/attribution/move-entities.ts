@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import * as ts from "typescript";
 import type { LIMITS } from "../../settings/limits.js";
 import type { MetricEntitySpan } from "./entities.js";
@@ -152,16 +152,14 @@ function collectFile(
     state.signal?.throwIfAborted();
     assertWithinTime(state);
     const entity = { ...span, tokens: spanTokens(tokens, span, state) };
-    const key = createHash("sha256")
-      .update(
-        JSON.stringify([
-          span.entity.kind,
-          family(span.entity),
-          directives,
-          entity.tokens.map((token) => token.text),
-        ]),
-      )
-      .digest("hex");
+    const key = sha256Hex(
+      JSON.stringify([
+        span.entity.kind,
+        family(span.entity),
+        directives,
+        entity.tokens.map((token) => token.text),
+      ]),
+    );
     state.keys.set(entity, key);
     state.policies.set(entity, value.policyIdentity);
     return entity;

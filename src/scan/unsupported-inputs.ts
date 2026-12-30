@@ -1,14 +1,14 @@
-import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
-import type { FilePolicyResolver } from "../configuration/file-policy.js";
+import type { ScanMode } from "../catalog/scan-mode.js";
 import {
-  inputContractFor,
   type ArtifactKind,
   type CheckInputContract,
+  inputContractFor,
 } from "../checks/contract/input-contract.js";
+import type { FilePolicyResolver } from "../configuration/file-policy.js";
+import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
+import type { UnsupportedIndexEntry } from "../git/snapshot/pair.js";
 import { compareCodeUnits } from "../shared/compare.js";
-import type { UnsupportedIndexEntry } from "../git/snapshot/build.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
-import type { ScanMode } from "../catalog/scan-mode.js";
 
 export interface UnsupportedInputDecision {
   readonly path: string;
@@ -123,11 +123,14 @@ function failureForDecision(
 
 export function unsupportedEntryFailures(
   entries: readonly UnsupportedIndexEntry[],
-  changedPaths: ReadonlySet<string>,
-  policyForFile: FilePolicyResolver,
-  mode: ScanMode,
-  checkIds: readonly CheckId[] = CHECK_IDS,
+  scan: {
+    readonly changedPaths: ReadonlySet<string>;
+    readonly policyForFile: FilePolicyResolver;
+    readonly mode: ScanMode;
+    readonly checkIds?: readonly CheckId[];
+  },
 ): readonly ScanFailureInput[] {
+  const { changedPaths, policyForFile, mode, checkIds } = scan;
   return Object.freeze(
     planUnsupportedInputs(entries, changedPaths, policyForFile, checkIds).map(
       (decision) => failureForDecision(decision, mode),

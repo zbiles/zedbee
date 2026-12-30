@@ -1,16 +1,14 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { createHash } from "node:crypto";
 import type { InspectionContext } from "../contract/adapter.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export interface Witness {
@@ -73,8 +71,7 @@ export async function acquireCompilerProof<T>(
   }
 }
 
-export const proofDigest = (text: string) =>
-  createHash("sha256").update(text).digest("hex");
+export const proofDigest = (text: string) => sha256Hex(text);
 
 export async function readProofInput(
   root: string,

@@ -42,8 +42,9 @@ export async function reviewedInstallationLabels(
     const { capturedSourceRegistry } =
       await import("../../project/source-capture.js");
     const { captureSnapshotRegistry } =
-      await import("../../project/snapshot-registry.js");
-    const { readContainedFile } = await import("../../project/read-json.js");
+      await import("../../project/capture-snapshot-registry.js");
+    const { readContainedFile } =
+      await import("../../project/read-contained-file.js");
     const paths = owners.map((w) => w.manifestPath);
     const registry =
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??

@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import { parseEditorConfig } from "../../checks/prettier/editorconfig.js";
 import type { ImportedFormattingOverride } from "../../checks/prettier/project-types.js";
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 import { EditorConfigSections } from "./editorconfig-sections.js";
