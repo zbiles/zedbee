@@ -2,14 +2,16 @@ import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import { selectBaseline } from "../../bench/phases/baseline-selection.mjs";
+import { captureEnvironment } from "../../bench/phases/environment.mjs";
 import {
-  captureEnvironment,
   renderBaselineReport,
-  parseBaselineReport,
   writeBaselineReport,
+} from "../../bench/phases/history-file.mjs";
+import {
+  parseBaselineReport,
   parseBenchmarkHistory,
-  selectBaseline,
-} from "../../bench/report.mjs";
+} from "../../bench/phases/history-parser.mjs";
 
 it("records the Actions run and runner image without copying unrelated environment data", () => {
   const environment = captureEnvironment(process.cwd(), {

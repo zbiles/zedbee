@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import * as gates from "../../bench/snapshot-gates.mjs";
+import * as gates from "../../bench/snapshot/matrix-gate.mjs";
 
 const assess = (value: unknown) =>
   (

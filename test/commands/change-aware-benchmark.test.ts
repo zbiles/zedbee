@@ -1,5 +1,9 @@
 import { expect, test } from "vitest";
-import { benchmarkSamples } from "../../bench/sample-modes.mjs";
+import {
+  benchmarkSamples,
+  matchesCacheMode,
+} from "../../bench/support/sample-modes.mjs";
+import { median } from "../../bench/support/statistics.mjs";
 
 test.each(["cold", "warm-engine", "warm-cache"] as const)(
   "%s has explicit cache and executor lifetimes",
@@ -45,8 +49,6 @@ test("closes the executor when a sample fails", async () => {
 });
 
 test("uses the arithmetic middle for every sample size and distinguishes disabled cache from forced misses", async () => {
-  const { median, matchesCacheMode } =
-    await import("../../bench/sample-modes.mjs");
   expect(median([9, 1])).toBe(5);
   expect(median([1, 9, 2])).toBe(2);
   expect(median([3, 3])).toBe(3);

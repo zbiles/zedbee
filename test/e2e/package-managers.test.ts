@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   packageManagerInstall,
   type PackageManager,
-} from "../../scripts/release-check.mjs";
+} from "../../scripts/release/verification-steps.mjs";
 import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
