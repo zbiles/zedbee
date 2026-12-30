@@ -1,7 +1,7 @@
 import { isGitObjectId } from "../core/git/comparison/base-ref.js";
 import type { CheckResult, Finding } from "../core/findings/types.js";
 import { compareCodeUnits } from "../shared/compare.js";
-import type { ScanReport } from "./report.js";
+import type { ScanReport } from "../features/reports/index.js";
 
 function findingKey(finding: Finding): string {
   return JSON.stringify([finding.id, finding.message, finding.location]);

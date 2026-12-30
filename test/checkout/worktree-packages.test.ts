@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { installWorktreePackages } from "../../src/checkout/worktree-packages.mjs";
-import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
-import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
-import { resolveHookCommand } from "../../src/hooks/command.js";
+import { updateHuskyHook } from "../../src/features/hooks/domain/managers/husky.js";
+import { updateRawGitHook } from "../../src/features/hooks/domain/managers/raw-git.js";
+import { resolveHookCommand } from "../../src/features/hooks/domain/command.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const STARTER = fileURLToPath(new URL("../../src/checkout", import.meta.url));

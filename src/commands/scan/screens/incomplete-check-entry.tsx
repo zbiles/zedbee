@@ -1,5 +1,5 @@
 import { Box } from "ink";
-import type { IncompleteCheckPresentation } from "../../../reports/sections/incomplete-checks.js";
+import type { IncompleteCheckPresentation } from "../../../features/reports/index.js";
 import { LabeledValue } from "../../../shared/ui/labeled-value.js";
 import { ZEDBEE_THEME } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";

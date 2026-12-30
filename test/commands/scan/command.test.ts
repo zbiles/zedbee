@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 import { runCli } from "../../../src/cli.js";
 import { executeScanCommand } from "../../../src/commands/scan/command.js";
 import { normalizeTerminalWidth } from "../../../src/shared/ui/terminal-width.js";
-import { selectOutputFormat } from "../../../src/reports/output-format.js";
-import { signalExitCode } from "../../../src/reports/output-format.js";
+import { selectOutputFormat } from "../../../src/features/reports/domain/output-format.js";
+import { signalExitCode } from "../../../src/features/reports/domain/output-format.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { io, dependencies, reportWithFindings } from "./command-fixture.js";
 

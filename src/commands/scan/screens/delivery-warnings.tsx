@@ -1,6 +1,8 @@
 import { Box } from "ink";
-import type { TerminalPresentation } from "../../../reports/presentation.js";
-import type { ReportMaintenanceWarning } from "../../../reports/temporary/common.js";
+import type {
+  TerminalPresentation,
+  ReportMaintenanceWarning,
+} from "../../../features/reports/index.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { reportPathLines } from "./report-path-lines.js";
 import { countNoun } from "../../../shared/count-label.js";

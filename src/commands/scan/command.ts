@@ -3,27 +3,25 @@ import { LIMITS } from "../../shared/settings/limits.js";
 import { Environment } from "../../shared/settings/environment.js";
 import type { CheckId } from "../../core/catalog/check-ids.js";
 import { validConfigPath } from "../../core/configuration/selection-path.js";
-import { inspectHookMaintenance } from "../../hooks/update-notice.js";
+import { inspectHookMaintenance } from "../../features/hooks/index.js";
 import {
   prepareTerminalPresentation,
   type TerminalPresentation,
-} from "../../reports/presentation.js";
-import { selectOutputFormat } from "../../reports/output-format.js";
-
-import { createTemporaryReportStore } from "../../reports/temporary/store.js";
-import { createTextScanProgress } from "./text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../checks/runner/cleanup-failure.js";
-import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
-import type { ScanReport } from "../../scan/report.js";
-import type { ReportingSurface } from "../../scan/reporting-options.js";
-import { runScan } from "../../scan/run-scan.js";
-import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
-import type { InkRenderOptions } from "./screens/ink-options.js";
-import {
+  selectOutputFormat,
+  createTemporaryReportStore,
+  type ScanReport,
+  type ReportingSurface,
   SNAPSHOT_CLEANUP_WARNING,
   timeCommandStage,
   writeCommandDiagnostics,
-} from "../../reports/command-diagnostics.js";
+} from "../../features/reports/index.js";
+
+import { createTextScanProgress } from "./text-scan-progress.js";
+import { hasAnalysisCleanupFailure } from "../../checks/runner/cleanup-failure.js";
+import { withUnreportableCleanupFailure } from "../../scan/incomplete-report.js";
+import { runScan } from "../../scan/run-scan.js";
+import { TELEMETRY_CHECK_IDS } from "../../features/telemetry/index.js";
+import type { InkRenderOptions } from "./screens/ink-options.js";
 import { isRebase } from "./rebase-output.js";
 import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import { runScanOptions } from "./options.js";

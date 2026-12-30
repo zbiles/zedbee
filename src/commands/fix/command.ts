@@ -3,13 +3,13 @@ import { createCommandExecutor } from "../../service/command-executor.js";
 import {
   writeCommandDiagnostics,
   SNAPSHOT_CLEANUP_WARNING,
-} from "../../reports/command-diagnostics.js";
+  createTemporaryReportStore,
+} from "../../features/reports/index.js";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
 } from "../../checks/results/fix-candidate.js";
 import { hasApplicableFixes } from "../../fixes/availability.js";
-import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 
 import {
   type FixCommandDependencies,

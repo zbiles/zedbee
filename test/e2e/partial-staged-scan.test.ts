@@ -15,8 +15,8 @@ import {
 } from "../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
-import { renderJson } from "../../src/reports/formats/json.js";
-import { renderText } from "../../src/reports/formats/text.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
+import { renderText } from "../../src/features/reports/domain/formats/text.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";

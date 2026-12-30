@@ -3,9 +3,9 @@ import { execa } from "execa";
 import { fileURLToPath } from "node:url";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import type { ProfileId } from "../../src/core/configuration/profile-ids.js";
-import { renderJson } from "../../src/reports/formats/json.js";
-import { renderText } from "../../src/reports/formats/text.js";
-import { pythonCoverageNotices } from "../../src/reports/sections/python-coverage.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
+import { renderText } from "../../src/features/reports/domain/formats/text.js";
+import { pythonCoverageNotices } from "../../src/features/reports/domain/sections/python-coverage.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

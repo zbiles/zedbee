@@ -1,6 +1,8 @@
-import { HEADINGS } from "../../../../reports/headings.js";
+import {
+  HEADINGS,
+  type ReportCalloutLine,
+} from "../../../../features/reports/index.js";
 import { Box } from "ink";
-import type { ReportCalloutLine } from "../../../../reports/sections/callouts.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 const CALLOUT_HEADINGS: ReadonlySet<string> = new Set([

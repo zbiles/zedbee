@@ -1,6 +1,6 @@
 import type { CheckId } from "../../core/catalog/check-ids.js";
 import type { ProfileId } from "../../core/configuration/profile-ids.js";
-import type { InitHookChoice } from "../../hooks/types.js";
+import type { InitHookChoice } from "../../features/hooks/index.js";
 import type { RepositoryInspection } from "../../core/project/types.js";
 import type { EnvironmentVariables } from "../../shared/settings/environment.js";
 import type { ProjectInstallTarget } from "../../setup/install-project.js";
@@ -13,7 +13,7 @@ import type {
   InitProposal,
   EvaluatedExecutableImports,
 } from "../../setup/types.js";
-import type { TelemetrySummary } from "../../telemetry/command-run.js";
+import type { TelemetrySummary } from "../../features/telemetry/index.js";
 import type { CommandIO } from "../../shared/command/command-io.js";
 import type { InitPromptOptions } from "./screens/prompt-options.js";
 

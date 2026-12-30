@@ -1,6 +1,8 @@
-import { detectHookIntegration } from "../../hooks/detect.js";
-import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
-import type { InitHookChoice } from "../../hooks/types.js";
+import {
+  detectHookIntegration,
+  type DetectedHookIntegration,
+  type InitHookChoice,
+} from "../../features/hooks/index.js";
 
 interface HookChoiceRequest {
   readonly repositoryRoot: string;

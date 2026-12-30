@@ -3,7 +3,7 @@ import { Box, Text } from "ink";
 import type {
   InitHookChoice,
   ResolvedHookChoice,
-} from "../../../../hooks/types.js";
+} from "../../../../features/hooks/index.js";
 import type { InitProposal } from "../../../../setup/types.js";
 import { focusMarker, yesNoChoice } from "../../../../shared/ui/choice-row.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";

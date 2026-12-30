@@ -1,5 +1,10 @@
 import { GITHUB_WORKFLOW_PATH } from "./github-workflow.js";
-import { HOOK_PATHS } from "../hooks/hook-paths.js";
+import {
+  HOOK_PATHS,
+  TRACKED_HOOK_NAMES,
+  customGitHookPath,
+  resolveRawGitHookPath,
+} from "../features/hooks/index.js";
 import { lstatIfPresent } from "../shared/path-errors.js";
 import { normalizeRepositoryPath } from "../shared/repository-path.js";
 import { readFile, realpath } from "node:fs/promises";
@@ -13,9 +18,6 @@ import {
 } from "node:path";
 import { CONFIG_FILENAME } from "../core/configuration/selection-path.js";
 import { GitClient } from "../core/git/client.js";
-import { TRACKED_HOOK_NAMES } from "../hooks/install.js";
-import { customGitHookPath } from "../hooks/managers/custom-hook-path.js";
-import { resolveRawGitHookPath } from "../hooks/managers/raw-hook-path.js";
 import { initContentHash, type InitFileChange } from "../shared/file-change.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";

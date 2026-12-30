@@ -14,7 +14,7 @@ import {
   discoverWorkspaces,
   type DiscoveredWorkspace,
 } from "../core/project/workspaces.js";
-import { resolveHookCommand } from "../hooks/command.js";
+import { resolveHookCommand } from "../features/hooks/index.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import { discoverProjectPrettier } from "./prettier/discovery.js";
 

@@ -1,5 +1,5 @@
-import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../src/hooks/install.js";
-import { TRACKED_HOOK_NAMES } from "../../../src/hooks/install.js";
+import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../src/features/hooks/domain/install.js";
+import { TRACKED_HOOK_NAMES } from "../../../src/features/hooks/domain/install.js";
 import { installTrackedHooks } from "../../../src/setup/tracked-hooks.js";
 import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { projectPrettierTrustKey } from "../../../src/checks/prettier/project-trust.js";

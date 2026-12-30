@@ -1,9 +1,11 @@
 import { defined } from "../../../shared/defined.js";
 import { render } from "ink";
 import type { ScanEvent } from "../../../checks/dispatch/events.js";
-import type { TerminalPresentation } from "../../../reports/presentation.js";
-import { validateTemporaryReportPath } from "../../../reports/report-path.js";
-import type { ScanReport } from "../../../scan/report.js";
+import {
+  type TerminalPresentation,
+  validateTemporaryReportPath,
+  type ScanReport,
+} from "../../../features/reports/index.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { CURSOR_HOME } from "../../../shared/ui/alternate-screen-render.js";
 import {

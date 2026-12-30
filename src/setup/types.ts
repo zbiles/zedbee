@@ -4,7 +4,7 @@ import type {
   ResolvedHookChoice,
   InitHookChoice,
   InitHookActivation,
-} from "../hooks/types.js";
+} from "../features/hooks/index.js";
 import type { InitFileChange } from "../shared/file-change.js";
 import type { CheckId } from "../core/catalog/check-ids.js";
 import type { PathExclusion } from "../core/configuration/resolved-config.js";

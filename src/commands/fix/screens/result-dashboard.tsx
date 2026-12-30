@@ -1,4 +1,4 @@
-import { HEADINGS } from "../../../reports/headings.js";
+import { HEADINGS } from "../../../features/reports/index.js";
 import { Box, Text } from "ink";
 import {
   presentFixResult,

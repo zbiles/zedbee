@@ -1,9 +1,11 @@
-import type { TelemetryCommandContext } from "../../telemetry/command-context.js";
+import type {
+  TelemetryCommandContext,
+  TelemetrySummary,
+} from "../../features/telemetry/index.js";
 import type { ProfileId } from "../../core/configuration/profile-ids.js";
-import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Option } from "commander";
 import type { CheckId } from "../../core/catalog/check-ids.js";
-import type { InitHookChoice } from "../../hooks/types.js";
+import type { InitHookChoice } from "../../features/hooks/index.js";
 import { parseCheckSelection } from "../../setup/check-selection.js";
 import type {
   InitFormattingChoice,

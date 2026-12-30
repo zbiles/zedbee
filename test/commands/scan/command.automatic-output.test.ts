@@ -7,8 +7,8 @@ import type { InkRenderOptions } from "../../../src/commands/scan/screens/ink-op
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
-} from "../../../src/reports/presentation.js";
-import type { ScanReport } from "../../../src/scan/report.js";
+} from "../../../src/features/reports/domain/presentation.js";
+import type { ScanReport } from "../../../src/features/reports/domain/scan-report.js";
 import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 import {

@@ -1,12 +1,12 @@
-import { HEADINGS } from "../../../../reports/headings.js";
-import { Box } from "ink";
-import type { TerminalPresentation } from "../../../../reports/presentation.js";
 import {
+  HEADINGS,
+  type TerminalPresentation,
   buildReportCallouts,
   type ReportCalloutLine,
-} from "../../../../reports/sections/callouts.js";
-import { buildScanResultSections } from "../../../../reports/sections/result-sections.js";
-import type { ScanReport } from "../../../../scan/report.js";
+  buildScanResultSections,
+  type ScanReport,
+} from "../../../../features/reports/index.js";
+import { Box } from "ink";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,

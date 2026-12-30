@@ -7,7 +7,7 @@ import { structuralSecurityAdapter } from "../../dist/checks/structural-security
 import { createFilePolicyResolver } from "../../dist/core/configuration/file-policy.js";
 import { resolveConfig } from "../../dist/core/configuration/profiles.js";
 import { inspectRepository } from "../../dist/core/project/inspect-repository.js";
-import { renderJson } from "../../dist/reports/formats/json.js";
+import { renderJson } from "../../dist/features/reports/domain/formats/json.js";
 import { loadModule } from "../support/load-module.mjs";
 import type { loadBenchmarkAdapters } from "./phase-adapters.mjs";
 

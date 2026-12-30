@@ -1,5 +1,7 @@
-import { networkDisclosureSentence } from "../../reports/sections/network-disclosure.js";
-import type { ScanReport } from "../../scan/report.js";
+import {
+  networkDisclosureSentence,
+  type ScanReport,
+} from "../../features/reports/index.js";
 
 export function networkDisclosureLine(
   disclosure: ScanReport["networkDisclosures"][number],

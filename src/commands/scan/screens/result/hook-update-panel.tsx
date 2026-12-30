@@ -2,8 +2,8 @@ import { Box, Text } from "ink";
 import {
   hookUpdateNotice,
   HOOK_UPDATE_TITLE,
-} from "../../../../hooks/notice-messages.js";
-import type { ScanReport } from "../../../../scan/report.js";
+} from "../../../../features/hooks/index.js";
+import type { ScanReport } from "../../../../features/reports/index.js";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 

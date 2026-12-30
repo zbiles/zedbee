@@ -1,6 +1,6 @@
 import { render } from "ink-testing-library";
 import { expect } from "vitest";
-import type { TerminalPresentation } from "../../../../../src/reports/presentation.js";
+import type { TerminalPresentation } from "../../../../../src/features/reports/domain/presentation.js";
 import { ScanResultDashboard } from "../../../../../src/commands/scan/screens/result/dashboard.js";
 import { createReport } from "../../../../helpers/scan-report.js";
 

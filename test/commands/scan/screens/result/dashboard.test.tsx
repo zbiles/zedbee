@@ -305,7 +305,7 @@ describe("ScanResultDashboard", () => {
 
 it("keeps omitted independent security groups visible when a tiny preview is full", async () => {
   const { prepareTerminalPresentation } =
-    await import("../../../../../src/reports/presentation.js");
+    await import("../../../../../src/features/reports/domain/presentation.js");
   const missing = createFinding({
     id: "missing",
     check: "types",
@@ -362,7 +362,7 @@ it.each([
     const { RECOMMENDED_AGENT_GUIDANCE } =
       await import("../../../../../src/core/configuration/agent-guidance.js");
     const { renderText } =
-      await import("../../../../../src/reports/formats/text.js");
+      await import("../../../../../src/features/reports/domain/formats/text.js");
     const base = createReport();
     const report = {
       ...base,

@@ -1,7 +1,10 @@
 import type { ProfileId } from "../core/configuration/profile-ids.js";
 import { defined } from "../shared/defined.js";
 import type { CheckId } from "../core/catalog/check-ids.js";
-import type { DetectedHookIntegration } from "../hooks/integrations/integration.js";
+import type {
+  DetectedHookIntegration,
+  InitHookChoice,
+} from "../features/hooks/index.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {
   CreateInitProposalOptions,
@@ -11,7 +14,6 @@ import type {
   InitOsvUnavailable,
   InitWorkflowChoice,
 } from "./types.js";
-import type { InitHookChoice } from "../hooks/types.js";
 
 /** The same selection contract is used by CLI flags and the interactive prompt. */
 export interface InitSelection {

@@ -3,24 +3,20 @@ import type { LocalScanDiagnostics } from "../../core/performance/local-scan-dia
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
-} from "../../reports/presentation.js";
-import type { createTemporaryReportStore } from "../../reports/temporary/store.js";
-import type { createTextScanProgress } from "./text-scan-progress.js";
-import type { ScanReport } from "../../scan/report.js";
-import type {
+  createTemporaryReportStore,
+  ScanReport,
   ReportingSurface,
   RequestedOutputFormat,
-} from "../../scan/reporting-options.js";
+  DiagnosticEntry,
+  DiagnosticTimings,
+} from "../../features/reports/index.js";
+import type { createTextScanProgress } from "./text-scan-progress.js";
 import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import type {
   CommandTelemetry,
   TelemetrySummary,
-} from "../../telemetry/command-run.js";
+} from "../../features/telemetry/index.js";
 import type { InkRenderOptions, InkSession } from "./screens/ink-options.js";
-import type {
-  DiagnosticEntry,
-  DiagnosticTimings,
-} from "../../reports/command-diagnostics.js";
 import { createCommandExecutor } from "../../service/command-executor.js";
 import type { CommandIO } from "../../shared/command/command-io.js";
 

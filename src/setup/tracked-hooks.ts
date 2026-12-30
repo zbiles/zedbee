@@ -1,17 +1,35 @@
-import { HOOK_PATHS } from "../hooks/hook-paths.js";
-import { isFileNotFound } from "../shared/path-errors.js";
-import { Environment } from "../shared/settings/environment.js";
 import {
+  HOOK_PATHS,
   hooksPathValue,
   trackedRuntimeChanges,
   validateLocalHookMigration,
-} from "../hooks/install.js";
+} from "../features/hooks/index.js";
+import { isFileNotFound } from "../shared/path-errors.js";
+import { Environment } from "../shared/settings/environment.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import type { InitProposal } from "./types.js";
 
 /** `zedbee/hooks` resolves here, so the whole hook surface stays public. */
-export * from "../hooks/install.js";
+export {
+  TRACKED_HOOK_NAMES,
+  isStockHuskyDispatcher,
+  isStockHuskyHelper,
+  TRACKED_HUSKY_STAGING_COMMANDS,
+  TRACKED_HUSKY_STAGING_INTRO,
+  TRACKED_HUSKY_STAGING,
+  trackedRuntimePolicy,
+  trackedRuntimeNeedsStaging,
+  hasHookExecutePermission,
+  type HookFile,
+  readRegularHookFile,
+  hookFile,
+  hooksPathValue,
+  trackedRuntimeChanges,
+  huskyLineEndingChange,
+  validateLocalHookMigration,
+  TRACKED_INSTALL_SCRIPT,
+} from "../features/hooks/index.js";
 
 /** A refusal whose fixed message is safe to show the user. */
 class TrackedHookActivationError extends Error {}

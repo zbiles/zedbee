@@ -1,15 +1,15 @@
-import { HEADINGS } from "../../../../reports/headings.js";
-import { Box } from "ink";
-import type { TerminalPresentation } from "../../../../reports/presentation.js";
 import {
+  HEADINGS,
+  type TerminalPresentation,
   blockedFindingLines,
   coverageLine,
   noCompletedChecksText,
   scanOutcomeDetail,
   scanOutcomeHeading,
   skippedCheckSummaries,
-} from "../../../../reports/sections/check-coverage.js";
-import type { ScanReport } from "../../../../scan/report.js";
+  type ScanReport,
+} from "../../../../features/reports/index.js";
+import { Box } from "ink";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 import { OutcomeSummary } from "../outcome-summary.js";

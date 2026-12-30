@@ -1,12 +1,14 @@
-import { HEADINGS } from "../../reports/headings.js";
+import {
+  HEADINGS,
+  renderSarif,
+  renderText,
+  renderJson,
+  type TerminalPresentation,
+  opaqueTemporaryReportPath,
+  type ReportMaintenanceWarning,
+  type ScanReport,
+} from "../../features/reports/index.js";
 import { terminalColorEnabled } from "../../shared/ui/text/style.js";
-import { renderSarif } from "../../reports/formats/sarif.js";
-import { renderText } from "../../reports/formats/text.js";
-import { renderJson } from "../../reports/formats/json.js";
-import type { TerminalPresentation } from "../../reports/presentation.js";
-import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
-import type { ReportMaintenanceWarning } from "../../reports/temporary/common.js";
-import type { ScanReport } from "../../scan/report.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";
 import type { CommandIO } from "../../shared/command/command-io.js";

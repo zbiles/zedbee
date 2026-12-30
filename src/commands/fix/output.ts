@@ -9,7 +9,7 @@ import { Environment } from "../../shared/settings/environment.js";
 import {
   useStaticDashboard,
   deliverDashboard,
-} from "../../reports/static-dashboard.js";
+} from "../../features/reports/index.js";
 import { terminalColorEnabled } from "../../shared/ui/text/style.js";
 import {
   closeExecutor,

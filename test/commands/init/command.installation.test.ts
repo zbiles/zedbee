@@ -1,4 +1,4 @@
-import { resolveHookCommand } from "../../../src/hooks/command.js";
+import { resolveHookCommand } from "../../../src/features/hooks/domain/command.js";
 import { expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
 import { executeInitCommand } from "../../../src/commands/init/command.js";

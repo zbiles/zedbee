@@ -9,7 +9,7 @@ import type { resolveBaseComparison } from "../../core/git/comparison/base.js";
 import type { SelectedIndexComparison } from "../../core/git/comparison/selected.js";
 import type { SnapshotPair } from "../../core/git/snapshot/pair.js";
 import type { ActiveScanPhase } from "../analysis-failure.js";
-import { indexSourceIdentity } from "../source-mode.js";
+import { indexSourceIdentity } from "../../features/reports/index.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 import type {
   AnalysisCleanupFailure,

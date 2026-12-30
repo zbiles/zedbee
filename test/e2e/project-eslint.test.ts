@@ -169,7 +169,8 @@ it("explains full-message redaction when separate permission is absent", async (
     messages: "redacted",
     messageNotice: "permission-required",
   });
-  const { renderText } = await import("../../src/reports/formats/text.js");
+  const { renderText } =
+    await import("../../src/features/reports/domain/formats/text.js");
   expect(renderText(report, { width: 80, color: false })).toContain(
     "Full project ESLint messages were requested",
   );

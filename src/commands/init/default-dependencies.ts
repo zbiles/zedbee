@@ -5,7 +5,7 @@ import {
 import { UserDirectories } from "../../shared/settings/directories.js";
 import { captureWorkingTreeRegistry } from "../../core/project/working-tree-registry.js";
 import { installProjectDependency } from "../../setup/install-project.js";
-import { TelemetryStore } from "../../telemetry/state.js";
+import { TelemetryStore } from "../../features/telemetry/index.js";
 import { resolveGitRepositoryRoot } from "../../core/git/repository-root.js";
 import { inspectRepository } from "../../core/project/inspect-repository.js";
 import type { InitCommandDependencies } from "./run.js";

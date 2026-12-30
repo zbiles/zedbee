@@ -5,7 +5,7 @@ import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 /** These hold several folders, each with its own place in the order. */
-const GROUPS = new Set(["shared", "core"]);
+const GROUPS = new Set(["shared", "core", "features"]);
 
 /**
  * Folders under `src`, lowest first. A folder may import itself and any folder
@@ -25,16 +25,16 @@ const LAYERS = [
   "core/findings",
   "core/configuration",
   "core/performance",
-  "hooks",
+  "features/hooks",
   "checks",
+  "features/reports",
+  "features/telemetry",
   "service",
   "scan",
-  "setup",
-  "telemetry",
-  "reports",
   "fixes",
-  "updates",
+  "setup",
   "doctor",
+  "updates",
   "commands",
   "app",
 ] as const;
@@ -94,6 +94,90 @@ function wrongWayImports(path: string, text: string): string[] {
         `${relative(SOURCE_ROOT, path)} (${from}) imports ${relative(SOURCE_ROOT, target)} (${layerOf(target)})`,
     );
 }
+
+/** Layers inside a feature, lowest first. Each uses only itself and those below. */
+const FEATURE_LAYERS = ["contract", "data", "domain", "state", "ui", "cli"];
+
+interface FeatureFile {
+  readonly feature: string;
+  readonly layer: string;
+  readonly isFrontDoor: boolean;
+  readonly isCommandDefinition: boolean;
+}
+
+function featureFile(path: string): FeatureFile | undefined {
+  const [group, feature, ...rest] = relative(SOURCE_ROOT, path).split(sep);
+  if (group !== "features" || feature === undefined) return undefined;
+  const file = rest.join("/").replace(/\.[a-z]+$/u, "");
+  return {
+    feature,
+    layer: rest.length > 1 ? rest[0]! : "",
+    isFrontDoor: file === "index",
+    isCommandDefinition: /^cli\/(?:.+-)?definition$/u.test(file),
+  };
+}
+
+/** Why a file may not import this one, if features or their layers forbid it. */
+function boundaryProblem(from: string, to: string): string | undefined {
+  const target = featureFile(to);
+  if (target === undefined) return undefined;
+  const source = featureFile(from);
+  if (source?.feature !== target.feature) {
+    // The app lists every command, and loads the rest of a feature only to run it.
+    if (layerOf(from) === "app" && target.isCommandDefinition) return undefined;
+    return target.isFrontDoor ? undefined : "goes around the front door";
+  }
+  if (target.isFrontDoor) return "imports its own front door";
+  const rank = FEATURE_LAYERS.indexOf(source.layer);
+  return rank >= 0 && FEATURE_LAYERS.indexOf(target.layer) > rank
+    ? `reaches up from ${source.layer} to ${target.layer}`
+    : undefined;
+}
+
+function boundaryProblems(path: string, text: string): string[] {
+  return importedSpecifiers(path, text)
+    .filter((specifier) => specifier.startsWith("."))
+    .map((specifier) => resolve(dirname(path), specifier))
+    .flatMap((target) => {
+      const problem = boundaryProblem(path, target);
+      return problem === undefined
+        ? []
+        : [
+            `${relative(SOURCE_ROOT, path)} ${problem}: ${relative(SOURCE_ROOT, target)}`,
+          ];
+    });
+}
+
+describe("feature boundaries", () => {
+  it("are crossed only through each feature's index.ts, from the top down", () => {
+    expect(
+      SOURCE_FILES.flatMap((path) =>
+        boundaryProblems(path, readFileSync(path, "utf8")),
+      ),
+    ).toEqual([]);
+  });
+
+  it.each([
+    ["features/fix/cli/a.ts", "../../scan/domain/b.js", "front door"],
+    ["features/fix/domain/a.ts", "../ui/b.js", "reaches up"],
+    ["features/fix/domain/a.ts", "../index.js", "its own front door"],
+    ["app/a.ts", "../features/fix/domain/b.js", "front door"],
+  ])("refuse %s importing %s", (path, specifier, problem) => {
+    expect(
+      boundaryProblems(join(SOURCE_ROOT, path), `import "${specifier}";`),
+    ).toEqual([expect.stringContaining(problem)]);
+  });
+
+  it.each([
+    ["features/fix/cli/a.ts", "../../scan/index.js"],
+    ["features/fix/ui/a.ts", "../domain/b.js"],
+    ["app/a.ts", "../features/fix/cli/definition.js"],
+  ])("allow %s importing %s", (path, specifier) => {
+    expect(
+      boundaryProblems(join(SOURCE_ROOT, path), `import "${specifier}";`),
+    ).toEqual([]);
+  });
+});
 
 describe("source folder layers", () => {
   it("lists every folder exactly once", () => {
@@ -231,8 +315,9 @@ const MAX_PARAMETERS = 4;
 /** Files that must stay whole. Everything else splits when it outgrows a limit. */
 const WHOLE_FILES: Readonly<Record<string, string>> = {
   "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
-  "telemetry/finding-catalog.ts": "generated",
-  "telemetry/schema.ts": "also vendored whole by the private collector",
+  "features/telemetry/domain/finding-catalog.ts": "generated",
+  "features/telemetry/domain/schema.ts":
+    "also vendored whole by the private collector",
 };
 
 /** Signatures TypeScript's compiler host fixes. */

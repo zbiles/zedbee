@@ -1,5 +1,5 @@
 import { Box, Text } from "ink";
-import { SCAN_PHASE_LABELS } from "../../../../reports/sections/scan-phase-labels.js";
+import { SCAN_PHASE_LABELS } from "../../../../features/reports/index.js";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
 import { PanelItems } from "../../../../shared/ui/panel-items.js";
 import { StatusRow } from "../../../../shared/ui/status-row.js";

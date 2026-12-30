@@ -7,9 +7,9 @@ import {
 } from "../../../../src/commands/scan/screens/ink-session.js";
 import { executeScanCommand } from "../../../../src/commands/scan/command.js";
 import type { RunScanOptions } from "../../../../src/scan/run-scan-options.js";
-import type { ScanReport } from "../../../../src/scan/report.js";
-import type { prepareTerminalPresentation } from "../../../../src/reports/presentation.js";
-import type { TemporaryReportStore } from "../../../../src/reports/temporary/common.js";
+import type { ScanReport } from "../../../../src/features/reports/domain/scan-report.js";
+import type { prepareTerminalPresentation } from "../../../../src/features/reports/domain/presentation.js";
+import type { TemporaryReportStore } from "../../../../src/features/reports/data/temporary/common.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
 // Exercise the real command/renderer boundary, with analysis and storage fixtures.

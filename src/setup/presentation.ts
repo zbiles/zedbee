@@ -11,7 +11,7 @@ import { ProjectWorkspaceLayoutError } from "../checks/prettier/workspace-layout
 import { ProjectPrettierFailureError } from "../checks/prettier/project-error.js";
 import { ExecutableImportStaleError } from "./prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
-import { HookInstallationError } from "../hooks/command.js";
+import { HookInstallationError } from "../features/hooks/index.js";
 import { metadataSizeFailure } from "../core/project/metadata-limit.js";
 import { RepositoryInspectionError } from "../core/project/types.js";
 import { GithubWorkflowSetupError } from "./github-workflow.js";

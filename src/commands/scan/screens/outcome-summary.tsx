@@ -2,14 +2,12 @@ import { Text } from "ink";
 import {
   broadScopeSummaries,
   rangeCoverageSummaries,
-} from "../../../reports/sections/check-coverage.js";
-import { partialStagingLines } from "../../../reports/sections/partial-staging.js";
-import {
+  partialStagingLines,
   emptyStagedGuidance,
   scanSourceIdentityLine,
   selectedChangesLine,
-} from "../../../reports/sections/source-identity.js";
-import type { ScanReport } from "../../../scan/report.js";
+  type ScanReport,
+} from "../../../features/reports/index.js";
 import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 

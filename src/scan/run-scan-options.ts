@@ -14,7 +14,7 @@ import { type PolicyDecision, evaluatePolicy } from "./policy.js";
 import type {
   ReportingSurface,
   SourceExcerptOverride,
-} from "./reporting-options.js";
+} from "../features/reports/index.js";
 import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,

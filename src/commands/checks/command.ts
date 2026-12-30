@@ -3,7 +3,7 @@ import { Environment } from "../../shared/settings/environment.js";
 import {
   deliverDashboard,
   useStaticDashboard,
-} from "../../reports/static-dashboard.js";
+} from "../../features/reports/index.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
 import { loadConfigFromIndex } from "../../core/configuration/git-config.js";
 import { CHECK_IDS } from "../../core/catalog/check-ids.js";

@@ -1,6 +1,5 @@
-import { HEADINGS } from "../../../reports/headings.js";
-import { gatesCommit } from "../../../core/catalog/scan-mode.js";
 import {
+  HEADINGS,
   noCompletedChecksText,
   allowedScanDetail,
   blockedFindingLines,
@@ -8,14 +7,13 @@ import {
   scanOutcomeHeading,
   scanResultCountLine,
   coverageLine,
-} from "../../../reports/sections/check-coverage.js";
-import {
   emptyChangesCopy,
   scanSourceIdentityLine,
-} from "../../../reports/sections/source-identity.js";
+  type ScanReport,
+} from "../../../features/reports/index.js";
+import { gatesCommit } from "../../../core/catalog/scan-mode.js";
 import { Box } from "ink";
 import type { Finding } from "../../../core/findings/types.js";
-import type { ScanReport } from "../../../scan/report.js";
 import { terminalCellWidth } from "../../../shared/ui/text/cells.js";
 import { PixelBee } from "../../../shared/ui/pixels/bee.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";

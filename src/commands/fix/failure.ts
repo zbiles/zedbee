@@ -1,4 +1,7 @@
-import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
+import {
+  opaqueTemporaryReportPath,
+  SNAPSHOT_CLEANUP_WARNING,
+} from "../../features/reports/index.js";
 import {
   cleanupFailureDetails,
   renderFixJson,
@@ -8,7 +11,6 @@ import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
 import { AnalysisSessionCleanupError } from "../../checks/runner/cleanup-failure.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
-import { SNAPSHOT_CLEANUP_WARNING } from "../../reports/command-diagnostics.js";
 import { LIMITS } from "../../shared/settings/limits.js";
 
 function cleanupDiagnosis(

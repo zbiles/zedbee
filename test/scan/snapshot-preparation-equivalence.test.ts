@@ -9,7 +9,7 @@ import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
 } from "../helpers/serial-snapshot-build.js";
-import type { ScanReport } from "../../src/scan/report.js";
+import type { ScanReport } from "../../src/features/reports/domain/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 /** Preserve complete findings and attribution; only presentation/time is volatile. */

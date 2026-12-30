@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
-import { renderJson } from "../../src/reports/formats/json.js";
-import { renderSarif } from "../../src/reports/formats/sarif.js";
-import { scanSourceIdentityLine } from "../../src/reports/sections/source-identity.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
+import { renderSarif } from "../../src/features/reports/domain/formats/sarif.js";
+import { scanSourceIdentityLine } from "../../src/features/reports/domain/sections/source-identity.js";
 import { fixture, scan } from "./merge-scan-fixture.js";
 
 describe("staged merge comparison", () => {

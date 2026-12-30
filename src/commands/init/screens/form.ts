@@ -11,7 +11,7 @@ import type {
   InitProposal,
   InitWorkflowChoice,
 } from "../../../setup/types.js";
-import type { InitHookChoice } from "../../../hooks/types.js";
+import type { InitHookChoice } from "../../../features/hooks/index.js";
 
 function useEslintChoices(proposal: InitProposal) {
   const [eslintEngine, setEslintEngine] = useState<

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createInitProposal } from "../../src/setup/proposal.js";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
-import type { TelemetrySummary } from "../../src/telemetry/command-run.js";
+import type { TelemetrySummary } from "../../src/features/telemetry/domain/command-run.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const fastChecks = [

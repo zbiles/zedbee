@@ -2,7 +2,7 @@ import { defined } from "../../shared/defined.js";
 import {
   resolveHookCommand,
   HookInstallationError,
-} from "../../hooks/command.js";
+} from "../../features/hooks/index.js";
 import { Environment } from "../../shared/settings/environment.js";
 import { projectInstallTargets } from "../../setup/install-project.js";
 import { DEFAULT_DEPENDENCIES } from "./default-dependencies.js";

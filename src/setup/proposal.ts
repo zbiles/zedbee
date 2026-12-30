@@ -1,5 +1,5 @@
 import { defined } from "../shared/defined.js";
-import type { InitHookActivation } from "../hooks/types.js";
+import type { InitHookActivation } from "../features/hooks/index.js";
 import type { RepositoryInspection } from "../core/project/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
 import { PROJECT_ESLINT_DISCLOSURE } from "./eslint-setup.js";

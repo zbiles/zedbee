@@ -9,7 +9,7 @@
  */
 import type { ScanEvent } from "./checks/dispatch/events.js";
 import { resolveGitRepositoryRoot } from "./core/git/repository-root.js";
-import type { ScanReport } from "./scan/report.js";
+import type { ScanReport } from "./features/reports/index.js";
 import { runScan } from "./scan/run-scan.js";
 import { defined } from "./shared/defined.js";
 

@@ -5,13 +5,11 @@ import type { PreparedFixPlan, FixResult, FixPlan } from "../../fixes/types.js";
 import type {
   TemporaryReportResult,
   TemporaryReportStore,
-} from "../../reports/temporary/common.js";
-import type { TelemetrySummary } from "../../telemetry/command-run.js";
-import type { CommandIO } from "../../shared/command/command-io.js";
-import type {
   DiagnosticTimings,
   DiagnosticEntry,
-} from "../../reports/command-diagnostics.js";
+} from "../../features/reports/index.js";
+import type { TelemetrySummary } from "../../features/telemetry/index.js";
+import type { CommandIO } from "../../shared/command/command-io.js";
 import type { FixPromptOptions } from "./screens/prompt-options.js";
 
 export interface FixCommandOptions {

@@ -1,5 +1,7 @@
-import type { TelemetryCommandContext } from "../../telemetry/command-context.js";
-import type { TelemetrySummary } from "../../telemetry/command-run.js";
+import type {
+  TelemetryCommandContext,
+  TelemetrySummary,
+} from "../../features/telemetry/index.js";
 import { Argument } from "commander";
 import {
   FIXABLE_CHECK_IDS,

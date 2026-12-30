@@ -4,8 +4,10 @@ import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
 import { validateReportableSnapshotPath } from "../core/git/snapshot/path.js";
-import { opaqueTemporaryReportPath } from "../reports/report-path.js";
-import type { ReportMaintenanceWarning } from "../reports/temporary/common.js";
+import {
+  opaqueTemporaryReportPath,
+  type ReportMaintenanceWarning,
+} from "../features/reports/index.js";
 import type { AnalysisSessionCleanupError } from "../checks/runner/cleanup-failure.js";
 import { LIMITS } from "../shared/settings/limits.js";
 import { displayProse } from "../shared/display-text.js";

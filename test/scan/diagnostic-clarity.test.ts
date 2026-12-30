@@ -14,8 +14,8 @@ import {
 } from "../../src/service/client.js";
 import { join } from "node:path";
 import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
-import { renderText } from "../../src/reports/formats/text.js";
-import { renderJson } from "../../src/reports/formats/json.js";
+import { renderText } from "../../src/features/reports/domain/formats/text.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";

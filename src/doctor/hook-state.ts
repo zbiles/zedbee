@@ -1,19 +1,19 @@
-import { HOOK_PATHS } from "../hooks/hook-paths.js";
-import { HOOKS_PATH_SETTING } from "../hooks/hook-paths.js";
-import { isAbsolute, join, resolve } from "node:path";
-import { GitClient } from "../core/git/client.js";
-import { hasZedbeeScanCommand } from "../hooks/managers/husky.js";
-import { readHuskyHook } from "../hooks/managers/husky-state.js";
-import { trackedRuntimePolicy } from "../hooks/install.js";
-import { shellQuote } from "../hooks/installed-command.js";
 import {
+  HOOK_PATHS,
+  HOOKS_PATH_SETTING,
+  hasZedbeeScanCommand,
+  readHuskyHook,
+  trackedRuntimePolicy,
+  shellQuote,
   lefthookFilename,
   hasZedbeeLefthookConfig,
-} from "../hooks/managers/lefthook.js";
-import { readHookData } from "../hooks/read-hook-data.js";
-import { hasZedbeeSimpleGitHooksConfig } from "../hooks/managers/simple-git-hooks.js";
-import { hasLefthookRunCommand } from "../hooks/state.js";
-import { inspectHookMaintenance } from "../hooks/update-notice.js";
+  readHookData,
+  hasZedbeeSimpleGitHooksConfig,
+  hasLefthookRunCommand,
+  inspectHookMaintenance,
+} from "../features/hooks/index.js";
+import { isAbsolute, join, resolve } from "node:path";
+import { GitClient } from "../core/git/client.js";
 import type { Diagnostic } from "./diagnostic-types.js";
 
 type HuskyPreCommit = NonNullable<

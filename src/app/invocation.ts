@@ -1,8 +1,10 @@
-import type { TelemetryCommandContext } from "../telemetry/command-context.js";
+import type {
+  TelemetryCommandContext,
+  startTelemetry,
+  CommandTelemetry,
+} from "../features/telemetry/index.js";
 import { processIO, type CommandIO } from "../shared/command/command-io.js";
-import { signalExitCode } from "../reports/output-format.js";
-import type { startTelemetry } from "../telemetry/client.js";
-import type { CommandTelemetry } from "../telemetry/command-run.js";
+import { signalExitCode } from "../features/reports/index.js";
 
 type InterruptSignal = "SIGINT" | "SIGTERM";
 
@@ -40,7 +42,7 @@ export class Invocation implements TelemetryCommandContext {
   ): Promise<void> {
     const start =
       this.replacedTelemetry ??
-      (await import("../telemetry/client.js")).startTelemetry;
+      (await import("../features/telemetry/index.js")).startTelemetry;
     this.startedTelemetry = start(options);
   }
 

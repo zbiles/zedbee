@@ -1,7 +1,7 @@
 import type { ScanCommandDependencies } from "../../../src/commands/scan/run.js";
 import type { InkRenderOptions } from "../../../src/commands/scan/screens/ink-options.js";
-import type { TerminalPresentation } from "../../../src/reports/presentation.js";
-import type { ScanReport } from "../../../src/scan/report.js";
+import type { TerminalPresentation } from "../../../src/features/reports/domain/presentation.js";
+import type { ScanReport } from "../../../src/features/reports/domain/scan-report.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 import {
   captureCommandIO,

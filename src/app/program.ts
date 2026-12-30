@@ -13,7 +13,7 @@ import type {
   CommandDefinition,
   CommandGroup,
 } from "../shared/command/command-definition.js";
-import { telemetryCommands } from "../commands/telemetry/definition.js";
+import { telemetryCommands } from "../features/telemetry/cli/definition.js";
 import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { Invocation } from "./invocation.js";
 import { runCommand } from "./run-command.js";

@@ -16,7 +16,10 @@ import {
   withCleanupFailure,
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
-import type { NetworkDisclosure, ScanReport } from "./report.js";
+import type {
+  NetworkDisclosure,
+  ScanReport,
+} from "../features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

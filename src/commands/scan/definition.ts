@@ -1,8 +1,10 @@
-import type { TelemetryCommandContext } from "../../telemetry/command-context.js";
-import type { TelemetrySummary } from "../../telemetry/command-run.js";
+import type {
+  TelemetryCommandContext,
+  TelemetrySummary,
+} from "../../features/telemetry/index.js";
 import { Option } from "commander";
 import { isGitObjectId } from "../../core/git/comparison/base-ref.js";
-import type { RequestedOutputFormat } from "../../scan/reporting-options.js";
+import type { RequestedOutputFormat } from "../../features/reports/index.js";
 import { Environment } from "../../shared/settings/environment.js";
 import { defined } from "../../shared/defined.js";
 import { defineCommand } from "../../shared/command/command-definition.js";

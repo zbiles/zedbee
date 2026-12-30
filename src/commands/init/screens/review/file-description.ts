@@ -1,6 +1,6 @@
 import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
 import { GITHUB_WORKFLOW_PATH } from "../../../../setup/github-workflow.js";
-import { HOOK_PATHS } from "../../../../hooks/hook-paths.js";
+import { HOOK_PATHS } from "../../../../features/hooks/index.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 
 const LEFTHOOK_DESCRIPTION =

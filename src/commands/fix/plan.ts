@@ -6,7 +6,7 @@ import { maintainPlan } from "../../fixes/plan-store.js";
 import type { PreparedFixPlan, FixResult } from "../../fixes/types.js";
 import { Environment } from "../../shared/settings/environment.js";
 import { LIMITS } from "../../shared/settings/limits.js";
-import { timeCommandStage } from "../../reports/command-diagnostics.js";
+import { timeCommandStage } from "../../features/reports/index.js";
 import { formatFor } from "./output.js";
 import {
   type FixRun,

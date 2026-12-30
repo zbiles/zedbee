@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
 import { executeInitCommand } from "../../../src/commands/init/command.js";
-import { TelemetryStore } from "../../../src/telemetry/state.js";
+import { TelemetryStore } from "../../../src/features/telemetry/domain/state.js";
 import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { roots, terminal, fixture, dependencies } from "./command-fixture.js";

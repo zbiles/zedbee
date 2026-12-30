@@ -1,4 +1,4 @@
-import { renderJson } from "../../src/reports/formats/json.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
 import * as fsPromises from "node:fs/promises";
 import {
   mkdir,
@@ -82,7 +82,7 @@ vi.mock(
   },
 );
 
-import { shouldIncludeSourceExcerpts } from "../../src/scan/reporting-options.js";
+import { shouldIncludeSourceExcerpts } from "../../src/features/reports/domain/reporting-options.js";
 import { enrichSourceExcerpts } from "../../src/scan/source-excerpts.js";
 
 function finding(

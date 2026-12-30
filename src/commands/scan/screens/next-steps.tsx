@@ -1,14 +1,14 @@
-import { HEADINGS } from "../../../reports/headings.js";
-import { REPORT_PATH_PREFIX } from "../../../reports/headings.js";
-import { defined } from "../../../shared/defined.js";
-import { Box, Text } from "ink";
-import type { TerminalPresentation } from "../../../reports/presentation.js";
 import {
+  HEADINGS,
+  REPORT_PATH_PREFIX,
+  type TerminalPresentation,
   managedFixGuidanceLines,
   nextStepsLines,
-} from "../../../reports/sections/next-steps.js";
-import { buildScanResultSections } from "../../../reports/sections/result-sections.js";
-import type { ScanReport } from "../../../scan/report.js";
+  buildScanResultSections,
+  type ScanReport,
+} from "../../../features/reports/index.js";
+import { defined } from "../../../shared/defined.js";
+import { Box, Text } from "ink";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { reportPathLines } from "./report-path-lines.js";
 

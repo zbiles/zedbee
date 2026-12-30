@@ -14,12 +14,12 @@ import {
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanReport,
-} from "./report.js";
+  indexSourceIdentity,
+} from "../features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,
 } from "./run-scan-options.js";
-import { indexSourceIdentity } from "./source-mode.js";
 
 /** State of one merge scan: its inputs, their cleanup and its outcome. */
 export class MergeScanRun {

@@ -11,7 +11,7 @@ import { ManagedEslintFailure } from "../../../src/checks/eslint/failure.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
-import { renderJson } from "../../../src/reports/formats/json.js";
+import { renderJson } from "../../../src/features/reports/domain/formats/json.js";
 import { createReport } from "../../helpers/scan-report.js";
 import type { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import {

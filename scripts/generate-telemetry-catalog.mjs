@@ -1,7 +1,10 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { telemetryCatalogModule } from "./build/telemetry-catalog.mjs";
 
-const target = new URL("../src/telemetry/finding-catalog.ts", import.meta.url);
+const target = new URL(
+  "../src/features/telemetry/domain/finding-catalog.ts",
+  import.meta.url,
+);
 const output = telemetryCatalogModule();
 if (process.argv.includes("--check")) {
   if (readFileSync(target, "utf8") !== output)

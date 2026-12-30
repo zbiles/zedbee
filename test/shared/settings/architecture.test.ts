@@ -10,8 +10,10 @@ const ALLOWED = {
   "shared/settings/environment.ts": "the one place variables are read",
   "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
   "checkout/worktree-packages.mjs": "runs before any package is installed",
-  "hooks/install.ts": "text of a script written into the user's project",
-  "telemetry/finding-catalog.ts": "text of an ESLint rule description",
+  "features/hooks/domain/install.ts":
+    "text of a script written into the user's project",
+  "features/telemetry/domain/finding-catalog.ts":
+    "text of an ESLint rule description",
 };
 
 it("reads environment variables in one place", () => {

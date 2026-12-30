@@ -22,7 +22,7 @@ import {
 import { MergeScanRun } from "./merge-scan-run.js";
 import { scanOutcome } from "./policy.js";
 import { announceScanPhase } from "./progress.js";
-import type { ScanReport } from "./report.js";
+import type { ScanReport } from "../features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

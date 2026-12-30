@@ -5,7 +5,7 @@ import {
   bootstrapGitPolicy,
   resolveGitResourcePolicy,
 } from "../../core/git/resource-policy.js";
-import { sanitizeScanSourceIdentity } from "../source-mode.js";
+import { sanitizeScanSourceIdentity } from "../../features/reports/index.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
 import type { AnalysisSessionOptions } from "./types.js";
 

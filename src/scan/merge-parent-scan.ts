@@ -6,7 +6,7 @@ import {
   changeSetFromMap,
 } from "../core/git/change-set.js";
 import type { MergeScanRun } from "./merge-scan-run.js";
-import type { ScanReport } from "./report.js";
+import type { ScanReport } from "../features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

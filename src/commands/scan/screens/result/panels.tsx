@@ -1,10 +1,12 @@
-import { HEADINGS } from "../../../../reports/headings.js";
+import {
+  HEADINGS,
+  opaqueTemporaryReportPath,
+  type TerminalPresentation,
+  type IncompleteCheckPresentation,
+  type ScanReport,
+} from "../../../../features/reports/index.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import { opaqueTemporaryReportPath } from "../../../../reports/report-path.js";
-import type { TerminalPresentation } from "../../../../reports/presentation.js";
-import type { IncompleteCheckPresentation } from "../../../../reports/sections/incomplete-checks.js";
-import type { ScanReport } from "../../../../scan/report.js";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
 import { LabeledValue } from "../../../../shared/ui/labeled-value.js";
 import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
