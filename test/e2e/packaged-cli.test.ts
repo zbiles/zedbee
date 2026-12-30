@@ -265,6 +265,14 @@ async function temporaryJsonReports(
   return reports.flat().sort();
 }
 
+/** A slow machine legitimately reports waiting time; nothing else may appear. */
+function withoutWaitingNotices(stderr: string): string {
+  return stderr.replace(
+    /^Swarm is still scanning \(\d+s\)[^\n]*(?:\n|$)/gmu,
+    "",
+  );
+}
+
 describe("packaged Zedbee CLI", () => {
   it("runs captured Knip from the installed package through the default service on repeat scans", async () => {
     const repository = await createInstalledRepository();
@@ -761,7 +769,7 @@ describe("packaged Zedbee CLI", () => {
       readonly checks: readonly { readonly findings: readonly unknown[] }[];
     };
     expect(report.checks.flatMap((check) => check.findings)).toHaveLength(26);
-    expect(result.stderr).toBe("");
+    expect(withoutWaitingNotices(result.stderr)).toBe("");
   });
 
   it("persists a successful zero-finding automatic report with blank guidance", async () => {
@@ -785,7 +793,7 @@ describe("packaged Zedbee CLI", () => {
       readonly checks: readonly { readonly findings: readonly unknown[] }[];
     };
     expect(report.checks.flatMap((check) => check.findings)).toEqual([]);
-    expect(result.stderr).toBe("");
+    expect(withoutWaitingNotices(result.stderr)).toBe("");
   });
 
   it("exposes the installed CLI help and command set", async () => {
@@ -1019,7 +1027,7 @@ describe("packaged Zedbee CLI", () => {
       } else {
         expect(result.stdout).toContain("BEE-UTIFUL");
       }
-      expect(result.stderr).toBe("");
+      expect(withoutWaitingNotices(result.stderr)).toBe("");
       expect(reportsAfter).toEqual(reportsBefore);
     },
   );
