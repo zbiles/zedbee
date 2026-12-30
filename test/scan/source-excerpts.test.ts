@@ -36,9 +36,11 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/project/read-json.js", async (importOriginal) => {
+vi.mock("../../src/project/contained-lines.js", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("../../src/project/read-json.js")>();
+    await importOriginal<
+      typeof import("../../src/project/contained-lines.js")
+    >();
   return {
     ...original,
     async readContainedLines(
@@ -55,6 +57,16 @@ vi.mock("../../src/project/read-json.js", async (importOriginal) => {
         readBoundary.activeLineReads -= 1;
       }
     },
+  };
+});
+
+vi.mock("../../src/project/read-contained-file.js", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("../../src/project/read-contained-file.js")
+    >();
+  return {
+    ...original,
     async readContainedFile(
       ...args: Parameters<typeof original.readContainedFile>
     ) {

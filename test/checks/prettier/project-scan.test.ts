@@ -4,10 +4,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";

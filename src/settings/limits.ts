@@ -49,6 +49,8 @@ export const LIMITS = limits({
     argumentBytes: 24_000,
     symlinkTargetBytes: MIB,
     batchHeaderBytes: 160,
+    /** How much of a blob is kept to recognize a Git LFS pointer. */
+    lfsPointerPrefixBytes: 8 * KIB,
   },
   /** What a finding or report may contain. */
   results: {

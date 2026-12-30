@@ -1,21 +1,22 @@
-import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import {
-  constants,
   type BigIntStats,
+  closeSync,
+  constants,
+  fstatSync,
   lstatSync,
   openSync,
+  readSync,
   readdirSync,
   realpathSync,
-  fstatSync,
-  readSync,
-  closeSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { hashFilesInWorkers } from "./identity-parallel.js";
-import { digest } from "./identity.js";
+
 /** Reserve before opening/reading. Failed acquisitions never reuse a budget. */
 function reserveBudget(
   budget: BigInt64Array<SharedArrayBuffer>,
@@ -30,6 +31,7 @@ function reserveBudget(
     used = actual;
   }
 }
+
 function readReserved(
   file: number,
   size: bigint,
@@ -52,6 +54,7 @@ function readReserved(
   }
   return { hash: hash.digest("hex"), bytes, parts };
 }
+
 function sameFileState(before: BigIntStats, observed: BigIntStats): boolean {
   return (
     observed.dev === before.dev &&
@@ -61,6 +64,7 @@ function sameFileState(before: BigIntStats, observed: BigIntStats): boolean {
     observed.ctimeNs === before.ctimeNs
   );
 }
+
 function hashFile(
   path: string,
   collect = false,
@@ -127,6 +131,7 @@ export function validateIdentityObservations(
       throw new ServiceUnavailableError();
   }
 }
+
 function dependencyNames(manifest: Record<string, any>): Map<string, boolean> {
   const result = new Map<string, boolean>();
   for (const kind of [
@@ -156,7 +161,9 @@ function dependencyNames(manifest: Record<string, any>): Map<string, boolean> {
   }
   return result;
 }
+
 const searchLocationCache = new Map<string, readonly string[]>();
+
 function dependencySearchLocations(root: string): readonly string[] {
   const cached = searchLocationCache.get(root);
   if (cached !== undefined) return cached;
@@ -174,6 +181,7 @@ function dependencySearchLocations(root: string): readonly string[] {
   searchLocationCache.set(root, filtered);
   return filtered;
 }
+
 /** Actual Node package search paths, with global/NODE_PATH roots excluded. */
 function resolveDependency(root: string, name: string): string | undefined {
   const locations = dependencySearchLocations(root);
@@ -190,6 +198,7 @@ function resolveDependency(root: string, name: string): string | undefined {
   }
   return undefined;
 }
+
 function collectIdentityFiles(root: string, tree: string) {
   root = realpathSync(root);
   const packages = [root],
@@ -286,7 +295,7 @@ function finishIdentity(
       throw new ServiceUnavailableError();
   }
   validateIdentityObservations(observed);
-  return digest(JSON.stringify(records.sort()));
+  return sha256Hex(JSON.stringify(records.sort()));
 }
 
 function hashLocally(

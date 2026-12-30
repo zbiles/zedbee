@@ -1,10 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, open, realpath, rename, unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import {
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../project/read-json.js";
+import { openWithoutFollowing } from "../project/open-contained-file.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
 import { unsafeTarget } from "./change-targets.js";
 
 interface InitWriteOwnership {

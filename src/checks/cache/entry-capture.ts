@@ -12,7 +12,7 @@ import {
   isMissingPathError,
 } from "./path-presence.js";
 import type { CapturedEntry, ProbeStore } from "./probe-store.js";
-import { sha256Hex } from "./stable-digest.js";
+import { sha256Hex } from "../../shared/sha256.js";
 
 /** Observes single paths: what each one is and, for a file, its contents. */
 export class EntryCapture {

@@ -1,8 +1,8 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { typescriptDiagnosticMessage } from "./diagnostic-message.js";
 
 export { typescriptDiagnosticMessage } from "./diagnostic-message.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
-import { createHash } from "node:crypto";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import * as ts from "typescript";
 import type {
@@ -10,7 +10,7 @@ import type {
   Severity,
   SourceLocation,
 } from "../../findings/types.js";
-import { normalizeRepositoryPath } from "../../project/read-json.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 
 function repositoryPath(
   snapshotRoot: string,
@@ -46,7 +46,7 @@ function privateMessageIdentity(
     .join("<repository>")
     .replaceAll("\\", "/")
     .replace(/(^|[\s("'`])(?:[A-Za-z]:\/|\/)[^\s'"`<>]+/gu, "$1<path>");
-  return createHash("sha256").update(normalized).digest("hex");
+  return sha256Hex(normalized);
 }
 
 function diagnosticLocation(

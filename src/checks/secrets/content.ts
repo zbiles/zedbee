@@ -1,10 +1,8 @@
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { ChangedFile } from "../../git/change-set.js";
-import type { UnsupportedIndexEntry } from "../../git/snapshot/build.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import type { UnsupportedIndexEntry } from "../../git/snapshot/pair.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
 import { RepositoryInspectionError } from "../../project/types.js";
 import { LIMITS } from "../../settings/limits.js";

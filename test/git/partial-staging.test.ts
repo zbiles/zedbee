@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { GitClient } from "../../src/git/client.js";
-import { readStagedChangeSet } from "../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../src/git/read-change-set.js";
 import { readPartlyStagedPaths } from "../../src/git/partial-staging.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

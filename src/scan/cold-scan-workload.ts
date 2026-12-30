@@ -1,20 +1,22 @@
-import { LIMITS } from "../settings/limits.js";
 import { posix } from "node:path";
 import {
-  TYPESCRIPT_SOURCE,
   COMPILER_DEPENDENCY,
+  TYPESCRIPT_SOURCE,
 } from "../checks/compiler/paths.js";
-import type { GitClient } from "../git/client.js";
-import type { ChangeSet } from "../git/change-set.js";
 import type { FilePolicyResolver } from "../configuration/file-policy.js";
+import type { ChangeSet } from "../git/change-set.js";
+import type { GitClient } from "../git/client.js";
+import { LIMITS } from "../settings/limits.js";
 
 /** The index listing is bounded and advisory. Unknown or sparse input gets no reference. */
 export async function detectColdScanWorkload(
   git: GitClient,
   changeSet: ChangeSet,
   policyForFile: FilePolicyResolver,
-  signal: AbortSignal,
-  outputLimitBytes = LIMITS.git.workloadBytes,
+  {
+    signal,
+    outputLimitBytes = LIMITS.git.workloadBytes,
+  }: { readonly signal: AbortSignal; readonly outputLimitBytes?: number },
 ): Promise<"simple" | "multi" | undefined> {
   if (changeSet.files.size > 100) return undefined;
   const candidates = [...changeSet.files.values()].filter(

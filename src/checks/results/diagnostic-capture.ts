@@ -11,8 +11,8 @@ import type {
 } from "../contract/adapter.js";
 import type { DiagnosticDetail } from "./diagnostic-details.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import {
   type PendingDetail,
   reviewDiagnosticDetail,

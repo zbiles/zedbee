@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation } from "../../findings/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
@@ -17,10 +17,6 @@ import type { DuplicationSourceIndex, SourceToken } from "./source-tokens.js";
 
 function signature(tokens: readonly SourceToken[]): string {
   return JSON.stringify(tokens.map(({ kind, text }) => [kind, text]));
-}
-
-function sha256Hex(value: string): string {
-  return createHash("sha256").update(value).digest("hex");
 }
 
 function occurrences(report: NormalizedDuplicationReport): Observation[] {

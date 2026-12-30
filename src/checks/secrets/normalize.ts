@@ -1,4 +1,5 @@
-import { createHash, createHmac } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
+import { createHmac } from "node:crypto";
 import type { SecretLintCoreResultMessage } from "@secretlint/types";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
@@ -53,9 +54,7 @@ export function normalizeSecretlintMessages(
         endColumn: column(message.loc.end.column),
       });
       const identityLocation = { ...location, file: identityPath };
-      const identity = createHash("sha256")
-        .update(JSON.stringify([rule, identityLocation]))
-        .digest("hex");
+      const identity = sha256Hex(JSON.stringify([rule, identityLocation]));
       const comparisonIdentity = createHmac("sha256", input.comparisonKey)
         .update(input.source.slice(start, end), "utf8")
         .digest("hex");

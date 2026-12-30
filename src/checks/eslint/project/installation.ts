@@ -4,11 +4,9 @@ import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { readBoundedFile } from "../../project-tools/bounded-file.js";
 import semver from "semver";
-import { isContainedPath } from "../../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../../project/snapshot-registry.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
+import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
 import { discoverWorkspaces } from "../../../project/workspaces.js";
 import {
   ProjectEslintFailureError,

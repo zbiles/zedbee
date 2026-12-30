@@ -8,7 +8,7 @@ import { buildInitSelectionOptions } from "../../setup/selection-policy.js";
 import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
 import { installProjectDependency } from "../../setup/install-project.js";
 import { TelemetryStore } from "../../telemetry/state.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
 import { createInitProposal } from "../../setup/proposal.js";

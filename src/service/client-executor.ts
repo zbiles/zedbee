@@ -1,22 +1,22 @@
-import { recordPerformance } from "../performance/scan-performance.js";
 import {
   analyzerRequestRetentionBytes,
   exactFields,
 } from "../checks/runner/envelope.js";
-import {
-  validateAnalyzerRequest,
-  validateAnalyzerResult,
-  type AnalyzerRequest,
-  type AnalyzerResult,
-} from "../checks/runner/protocol.js";
 import type {
-  AnalyzerExecutor,
   AnalyzerExecutionSession,
   AnalyzerExecutionSessionOptions,
+  AnalyzerExecutor,
 } from "../checks/runner/executor.js";
+import {
+  type AnalyzerRequest,
+  type AnalyzerResult,
+  validateAnalyzerRequest,
+  validateAnalyzerResult,
+} from "../checks/runner/protocol.js";
 import type { AnalyzerJobOptions } from "../checks/runner/run-job.js";
-import { HEX, throwFirstRejection } from "./protocol.js";
+import { recordPerformance } from "../performance/scan-performance.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { HEX, throwFirstRejection } from "./protocol.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
 export interface ServiceSessionConnection {
@@ -30,113 +30,147 @@ export interface ServiceSessionConnection {
   close(): Promise<void>;
 }
 
+interface MeasuredReply {
+  readonly result: unknown;
+  readonly timings: readonly {
+    readonly kind: "queue" | "worker" | "result";
+    readonly durationMs: number;
+  }[];
+}
+
+function isMeasuredReply(value: unknown): value is MeasuredReply {
+  return (
+    exactFields(value, ["result", "timings"]) &&
+    Array.isArray(value.timings) &&
+    value.timings.length <= 3 &&
+    value.timings.every(
+      (timing: unknown) =>
+        exactFields(timing, ["kind", "durationMs"]) &&
+        ["queue", "worker", "result"].includes(timing.kind as string) &&
+        typeof timing.durationMs === "number" &&
+        Number.isSafeInteger(timing.durationMs) &&
+        timing.durationMs >= 0 &&
+        timing.durationMs <= 604800000,
+    )
+  );
+}
+
+class ServiceSession implements AnalyzerExecutionSession {
+  readonly executionMode = "service";
+  private released = false;
+  private release: Promise<void> | undefined;
+
+  constructor(
+    private readonly client: ServiceSessionConnection,
+    private readonly sessionId: string,
+    private readonly owner: {
+      isClosed(): boolean;
+      forget(session: ServiceSession): void;
+    },
+  ) {}
+
+  async run<R extends AnalyzerRequest>(
+    request: R,
+    options: AnalyzerJobOptions = {},
+  ): Promise<AnalyzerResult<R>> {
+    if (this.released || this.owner.isClosed())
+      throw new ServiceUnavailableError();
+    const { signal, onTiming } = options;
+    if (!exactFields(options, ["signal", "onTiming"]))
+      throw new ServiceUnavailableError();
+    analyzerRequestRetentionBytes(request);
+    const captured = structuredClone(request);
+    validateAnalyzerRequest(captured);
+    const serviceStarted = performance.now();
+    const response = await this.client.request(
+      onTiming === undefined ? "run" : "run-measured",
+      { sessionId: this.sessionId, request: captured },
+      signal,
+      captured,
+    );
+    recordPerformance({
+      checkId: request.checkId,
+      kind: "service",
+      durationMs: performance.now() - serviceStarted,
+    });
+    if (onTiming === undefined)
+      return validateAnalyzerResult(captured, response);
+    if (!isMeasuredReply(response)) throw new ServiceUnavailableError();
+    const result = validateAnalyzerResult(captured, response.result);
+    for (const timing of response.timings) {
+      try {
+        onTiming(timing.kind, timing.durationMs);
+      } catch {}
+    }
+    return result;
+  }
+
+  close(): Promise<void> {
+    if (!this.release) {
+      this.released = true;
+      this.release = this.client.closeSession(this.sessionId).then(() => {
+        this.owner.forget(this);
+      });
+    }
+    return this.release;
+  }
+}
+
+class ServiceExecutor implements AnalyzerExecutor {
+  private readonly sessions = new Set<ServiceSession>();
+  private closed = false;
+  private closing: Promise<void> | undefined;
+
+  constructor(private readonly client: ServiceSessionConnection) {}
+
+  async openSession(
+    options: AnalyzerExecutionSessionOptions = {},
+  ): Promise<AnalyzerExecutionSession> {
+    if (this.closed) throw new ServiceUnavailableError();
+    analyzerRequestRetentionBytes(options);
+    if (!exactFields(options, ["sourceSelections"]))
+      throw new ServiceUnavailableError();
+    const result = await this.client.request("open", { options });
+    if (
+      !exactFields(result, ["sessionId"]) ||
+      typeof result.sessionId !== "string" ||
+      !HEX.test(result.sessionId)
+    )
+      throw new ServiceUnavailableError();
+    const session = new ServiceSession(this.client, result.sessionId, {
+      isClosed: () => this.closed,
+      forget: (closed) => this.sessions.delete(closed),
+    });
+    this.sessions.add(session);
+    if (this.closed) {
+      await session.close();
+      throw new ServiceUnavailableError();
+    }
+    return session;
+  }
+
+  close(): Promise<void> {
+    if (!this.closing) {
+      this.closed = true;
+      this.closing = this.closeSessions();
+    }
+    return this.closing;
+  }
+
+  private async closeSessions(): Promise<void> {
+    try {
+      const results = await Promise.allSettled(
+        [...this.sessions].map((session) => session.close()),
+      );
+      throwFirstRejection(results);
+    } finally {
+      await this.client.close();
+    }
+  }
+}
+
 export function executorForConnection(
   client: ServiceSessionConnection,
 ): AnalyzerExecutor {
-  const sessions = new Set<AnalyzerExecutionSession>();
-  let closed = false,
-    closing: Promise<void> | undefined;
-  return {
-    async openSession(options: AnalyzerExecutionSessionOptions = {}) {
-      if (closed) throw new ServiceUnavailableError();
-      analyzerRequestRetentionBytes(options);
-      if (!exactFields(options, ["sourceSelections"]))
-        throw new ServiceUnavailableError();
-      const result = await client.request("open", { options });
-      if (
-        !exactFields(result, ["sessionId"]) ||
-        typeof result.sessionId !== "string" ||
-        !HEX.test(result.sessionId)
-      )
-        throw new ServiceUnavailableError();
-      const sessionId = result.sessionId;
-      let released = false,
-        release: Promise<void> | undefined;
-      const session: AnalyzerExecutionSession = {
-        executionMode: "service",
-        async run<R extends AnalyzerRequest>(
-          request: R,
-          options: AnalyzerJobOptions = {},
-        ): Promise<AnalyzerResult<R>> {
-          if (released || closed) throw new ServiceUnavailableError();
-          const signal = options.signal;
-          const onTiming = options.onTiming;
-          if (!exactFields(options, ["signal", "onTiming"]))
-            throw new ServiceUnavailableError();
-          analyzerRequestRetentionBytes(request);
-          const captured = structuredClone(request);
-          validateAnalyzerRequest(captured);
-          const measured = onTiming !== undefined;
-          const serviceStarted = performance.now();
-          const response = await client.request(
-            measured ? "run-measured" : "run",
-            { sessionId, request: captured },
-            signal,
-            captured,
-          );
-          recordPerformance({
-            checkId: request.checkId,
-            kind: "service",
-            durationMs: performance.now() - serviceStarted,
-          });
-          if (!measured) return validateAnalyzerResult(captured, response);
-          if (
-            !exactFields(response, ["result", "timings"]) ||
-            !Array.isArray(response.timings) ||
-            response.timings.length > 3
-          )
-            throw new ServiceUnavailableError();
-          for (const timing of response.timings) {
-            if (
-              !exactFields(timing, ["kind", "durationMs"]) ||
-              !["queue", "worker", "result"].includes(timing.kind as string) ||
-              typeof timing.durationMs !== "number" ||
-              !Number.isSafeInteger(timing.durationMs) ||
-              timing.durationMs < 0 ||
-              timing.durationMs > 604800000
-            )
-              throw new ServiceUnavailableError();
-          }
-          const result = validateAnalyzerResult(captured, response.result);
-          for (const timing of response.timings) {
-            try {
-              onTiming?.(timing.kind, timing.durationMs);
-            } catch {}
-          }
-          return result;
-        },
-        close() {
-          if (!release) {
-            released = true;
-            release = client.closeSession(sessionId).then(() => {
-              sessions.delete(session);
-            });
-          }
-          return release;
-        },
-      };
-      sessions.add(session);
-      if (closed) {
-        await session.close();
-        throw new ServiceUnavailableError();
-      }
-      return session;
-    },
-    close() {
-      if (!closing) {
-        closed = true;
-        closing = (async () => {
-          try {
-            const results = await Promise.allSettled(
-              [...sessions].map((session) => session.close()),
-            );
-            throwFirstRejection(results);
-          } finally {
-            await client.close();
-          }
-        })();
-      }
-      return closing;
-    },
-  };
+  return new ServiceExecutor(client);
 }

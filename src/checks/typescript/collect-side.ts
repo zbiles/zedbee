@@ -6,7 +6,7 @@ import type { CheckTarget } from "../../catalog/check-target.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { SnapshotLocationObservations as TypescriptSnapshotObservations } from "../../findings/attribution/pair-locations.js";
 import type { Observation } from "../../findings/types.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { hasTypeScriptInputs } from "../compiler/inputs.js";
 import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";

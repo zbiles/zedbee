@@ -1,11 +1,7 @@
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
-import {
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../project/ignored-directories.js";
 import { LIMITS } from "../../settings/limits.js";
 import { InvalidUtf8Error } from "../../shared/utf8.js";
 import { SecretContentError, unsafeSecretFile } from "./content-error.js";

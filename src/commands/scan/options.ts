@@ -1,9 +1,9 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { parseTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import { coldScanReference } from "../../reports/sections/cold-scan-reference.js";
-import type { RunScanOptions } from "../../scan/run-scan.js";
+import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
 import type { PreparedScanRun, ScanCommandIO } from "./run.js";
 
@@ -27,16 +27,14 @@ async function recordTimingScope(
     run.timingRequest = {
       repositoryRoot: run.repositoryRoot,
       maxAgeMs: parseTemporaryReportMaxAge(maxAge),
-      scope: createHash("sha256")
-        .update(
-          JSON.stringify({
-            scope,
-            version: ZEDBEE_VERSION,
-            service: run.options.service ?? true,
-            trust: run.options.projectPrettierTrust === true,
-          }),
-        )
-        .digest("hex"),
+      scope: sha256Hex(
+        JSON.stringify({
+          scope,
+          version: ZEDBEE_VERSION,
+          service: run.options.service ?? true,
+          trust: run.options.projectPrettierTrust === true,
+        }),
+      ),
     };
     const previous = await run.dependencies.readScanTiming?.(run.timingRequest);
     if (previous !== undefined && previous >= 3000) {

@@ -4,12 +4,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ServiceState } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
-import {
-  connectService,
-  executorForConnection,
-} from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
+
 const request = {
   version: 1,
   checkId: "formatting",
@@ -20,6 +19,7 @@ const request = {
     settings: DEFAULT_FORMATTING_SETTINGS,
   },
 } as const;
+
 it("retains the client witness after failed native cleanup and waits for independent proof on connection loss", async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "zw-")));
   const state = new ServiceState(join(root, "s"));
@@ -105,6 +105,7 @@ it("retains the client witness after failed native cleanup and waits for indepen
     await rm(root, { recursive: true, force: true });
   }
 });
+
 it("waits for authoritative acquisition and release acknowledgements before execution and reuse", async () => {
   let acquire!: () => void, release!: () => void;
   let acquired = false,

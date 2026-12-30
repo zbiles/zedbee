@@ -1,5 +1,5 @@
 import type { CheckId } from "../../configuration/schema.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,

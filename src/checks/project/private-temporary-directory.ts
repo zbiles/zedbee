@@ -1,6 +1,6 @@
 import type { BigIntStats } from "node:fs";
 import { basename, join, relative } from "node:path";
-import { isContainedPath } from "../../project/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
 import { chmod, lstat, mkdtemp, realpath, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 

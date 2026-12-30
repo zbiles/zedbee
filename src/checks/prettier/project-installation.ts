@@ -14,10 +14,10 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import semver from "semver";
 import {
   ContainedFileSizeError,
-  isContainedPath,
   openWithoutFollowing,
-  readBoundedBytes,
-} from "../../project/read-json.js";
+} from "../../project/open-contained-file.js";
+import { isContainedPath } from "../../shared/repository-path.js";
+import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type {
   ProjectPrettierFailure,

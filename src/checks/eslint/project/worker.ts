@@ -1,7 +1,7 @@
+import { sha256Hex } from "../../../shared/sha256.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
-import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { relative, resolve, sep } from "node:path";
 import { projectEslintMessageText } from "./protocol.js";
@@ -12,6 +12,7 @@ import type {
 } from "./types.js";
 
 type ProjectESLint = InstanceType<typeof import("eslint").ESLint>;
+
 type LintMessage = Awaited<
   ReturnType<ProjectESLint["lintFiles"]>
 >[number]["messages"][number];
@@ -77,9 +78,7 @@ function diagnosticFor(
     file,
     ruleId: message.ruleId,
     severity: message.severity,
-    comparisonIdentity: createHash("sha256")
-      .update(`${message.severity}\0${message.message}`)
-      .digest("hex"),
+    comparisonIdentity: sha256Hex(`${message.severity}\0${message.message}`),
     message: projectEslintMessageText(message.message, fullMessages),
     ...(message.line ? { line: message.line } : {}),
     ...(message.column ? { column: message.column } : {}),
@@ -124,6 +123,7 @@ async function runRequest(raw: ProjectEslintRequest): Promise<void> {
 }
 
 process.on("disconnect", () => process.exit(0));
+
 process.once("message", (raw: ProjectEslintRequest) => {
   void runRequest(raw).catch((error: unknown) => {
     send({

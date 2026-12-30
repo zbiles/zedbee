@@ -4,14 +4,14 @@ import { mkdtemp, writeFile, rm, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import {
-  captureAnalysisSources,
   capturedSourceInput,
-  exportAnalysisSourceCapture,
-  importAnalysisSourceCapture,
   withAnalysisSourceCapture,
 } from "../../../src/project/source-capture.js";
-import { readContainedFile } from "../../../src/project/read-json.js";
-import { captureSnapshotRegistry } from "../../../src/project/snapshot-registry.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { exportAnalysisSourceCapture } from "../../../src/project/source-transport.js";
+import { importAnalysisSourceCapture } from "../../../src/project/source-transport.js";
+import { readContainedFile } from "../../../src/project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../src/project/capture-snapshot-registry.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";

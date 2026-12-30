@@ -24,8 +24,7 @@ describe("advanced staged Git states", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 

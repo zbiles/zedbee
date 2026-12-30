@@ -1,3 +1,4 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
 import { constants, type Stats } from "node:fs";
@@ -108,7 +109,7 @@ interface CopiedTree {
 }
 
 function digest(data: Buffer | string): string {
-  return createHash("sha256").update(data).digest("hex");
+  return sha256Hex(data);
 }
 
 function entryKey({ keyRoot, sourceRoot }: CopiedTree, source: string): string {

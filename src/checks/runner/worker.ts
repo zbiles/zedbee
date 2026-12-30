@@ -14,8 +14,8 @@ import {
   withAnalysisReuseSession,
   type AnalysisReuseSession,
 } from "../../findings/analysis-reuse.js";
+import { importAnalysisSourceCapture } from "../../project/source-transport.js";
 import {
-  importAnalysisSourceCapture,
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
 } from "../../project/source-capture.js";

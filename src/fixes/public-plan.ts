@@ -1,8 +1,9 @@
-import { freezeResult } from "../shared/freeze-result.js";
-import { compareCodeUnits } from "../shared/compare.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
+import type { FixableCheckId } from "../checks/results/fix-candidate.js";
 import type { PolicyDecision } from "../scan/policy.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import { freezeResult } from "../shared/freeze-result.js";
 import type {
   FixPlan,
   FixPlanCheck,
@@ -12,79 +13,94 @@ import type {
   FixPlanSummary,
   WorkingFilePreview,
 } from "./types.js";
-import type { FixableCheckId } from "../checks/results/fix-candidate.js";
 
 export function fixesFor(item: FixPlanItem): number {
   return item.fixes ?? (item.scope === "finding" ? item.findingIds.length : 1);
 }
 
-export function publicPlan(
-  selected: readonly FixableCheckId[],
+function totalFixes(items: readonly FixPlanItem[]): number {
+  return items.reduce((total, item) => total + fixesFor(item), 0);
+}
+
+function planFile(
+  preview: WorkingFilePreview,
   items: readonly FixPlanItem[],
-  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
-  checks: readonly FixPlanCheck[],
-  decision?: PolicyDecision,
-): FixPlan {
-  const applicableFindingIds = new Set(
-    items
-      .filter((item) => item.status !== "skipped")
-      .flatMap((item) => item.findingIds),
+): FixPlanFile {
+  const skipped = items.filter((item) => item.status === "skipped");
+  const fixes = totalFixes(items);
+  const skippedFixes = totalFixes(skipped);
+  const applicableFixes = fixes - skippedFixes;
+  const reasons = new Set(
+    skipped.flatMap(({ reason }) => (reason === undefined ? [] : [reason])),
   );
-  const hasUnresolvedBlockingFinding =
-    decision?.summary.findings.some(
-      (finding) =>
-        finding.severity === "error" && !applicableFindingIds.has(finding.id),
-    ) ?? false;
+  return Object.freeze({
+    path: preview.path,
+    fixes,
+    applicableFixes,
+    skippedFixes,
+    status:
+      skippedFixes === 0
+        ? ("applicable" as const)
+        : applicableFixes === 0
+          ? ("skipped" as const)
+          : ("partial" as const),
+    reasons: Object.freeze([...reasons]),
+    hasUnstagedChanges: preview.hasUnstagedChanges,
+  });
+}
+
+function planFiles(
+  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+  items: readonly FixPlanItem[],
+): readonly FixPlanFile[] {
   const itemsByFile = new Map<string, FixPlanItem[]>();
   for (const item of items) {
     const group = itemsByFile.get(item.file);
     if (group === undefined) itemsByFile.set(item.file, [item]);
     else group.push(item);
   }
-  const files = [...workingFiles.values()]
-    .map((preview): FixPlanFile => {
-      const fileItems = itemsByFile.get(preview.path) ?? [];
-      const fixes = fileItems.reduce(
-        (total, item) => total + fixesFor(item),
-        0,
-      );
-      const skippedFixes = fileItems
-        .filter((item) => item.status === "skipped")
-        .reduce((total, item) => total + fixesFor(item), 0);
-      const applicableFixes = fixes - skippedFixes;
-      const reasons = [
-        ...new Set(
-          fileItems.flatMap((item) =>
-            item.status === "skipped" && item.reason !== undefined
-              ? [item.reason]
-              : [],
-          ),
-        ),
-      ];
-      return Object.freeze({
-        path: preview.path,
-        fixes,
-        applicableFixes,
-        skippedFixes,
-        status:
-          skippedFixes === 0
-            ? ("applicable" as const)
-            : applicableFixes === 0
-              ? ("skipped" as const)
-              : ("partial" as const),
-        reasons: Object.freeze(reasons),
-        hasUnstagedChanges: preview.hasUnstagedChanges,
-      });
-    })
+  return [...workingFiles.values()]
+    .map((preview) => planFile(preview, itemsByFile.get(preview.path) ?? []))
     .sort((left, right) => compareCodeUnits(left.path, right.path));
+}
+
+/** True when a blocking finding would remain after every applicable fix. */
+function leavesBlockingFinding(
+  items: readonly FixPlanItem[],
+  decision: PolicyDecision | undefined,
+): boolean {
+  const fixable = new Set(
+    items
+      .filter((item) => item.status !== "skipped")
+      .flatMap((item) => item.findingIds),
+  );
+  return (
+    decision?.summary.findings.some(
+      (finding) => finding.severity === "error" && !fixable.has(finding.id),
+    ) ?? false
+  );
+}
+
+export function createPublicPlan({
+  selected,
+  items,
+  workingFiles,
+  checks,
+  decision,
+}: {
+  readonly selected: readonly FixableCheckId[];
+  readonly items: readonly FixPlanItem[];
+  readonly workingFiles: ReadonlyMap<string, WorkingFilePreview>;
+  readonly checks: readonly FixPlanCheck[];
+  readonly decision?: PolicyDecision | undefined;
+}): FixPlan {
+  const files = planFiles(workingFiles, items);
   const summary: FixPlanSummary = Object.freeze({
-    fixes: items.reduce((total, item) => total + fixesFor(item), 0),
+    fixes: totalFixes(items),
     files: files.length,
     blocking: items.reduce((total, item) => total + item.blocking, 0),
     warnings: items.reduce((total, item) => total + item.warnings, 0),
-    skipped: items
-      .filter((item) => item.status === "skipped")
-      .reduce((total, item) => total + fixesFor(item), 0),
+    skipped: totalFixes(items.filter((item) => item.status === "skipped")),
   });
   return freezeResult({
     schemaVersion: 1 as const,
@@ -92,7 +108,7 @@ export function publicPlan(
     selectedChecks: selected,
     exitCode:
       checks.some((check) => check.status === "incomplete") ||
-      hasUnresolvedBlockingFinding
+      leavesBlockingFinding(items, decision)
         ? (1 as const)
         : (0 as const),
     checks,

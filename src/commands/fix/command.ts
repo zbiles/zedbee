@@ -32,7 +32,7 @@ import {
   applyConfirmedPlan,
 } from "./plan.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 
 const DEFAULT_DEPENDENCIES: FixCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,

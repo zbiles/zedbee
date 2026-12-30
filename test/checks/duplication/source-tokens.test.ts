@@ -1,16 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../../src/project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../src/project/capture-snapshot-registry.js";
 import { loadDuplicationSources } from "../../../src/checks/duplication/source-tokens.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 
 const signal = new AbortController().signal;
+
 async function tokenize(file: string, text: string) {
   const fixture = await createInspectionFixture();
   await fixture.write(file, text);
   const registry = await captureSnapshotRegistry(await realpath(fixture.root));
   return (await loadDuplicationSources(registry, [file], signal)).get(file)!;
 }
+
 describe("contained duplication source evidence", () => {
   it.each([
     [

@@ -22,7 +22,7 @@ import {
   type ChecksDescriptionContext,
 } from "./check-description.js";
 import { renderText } from "./text.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 
 export type {
   CheckApplicabilityDescription,

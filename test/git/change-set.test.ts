@@ -14,14 +14,15 @@ import { GitClient } from "../../src/git/client.js";
 import {
   addCommitLineRanges,
   addStagedLineRanges,
-  discoverStagedChangeSet,
   addWholeFileLineRanges,
-  type ChangeSet,
+} from "../../src/git/line-ranges.js";
+import {
+  discoverStagedChangeSet,
   discoverCommitChangeSet,
-  mergeLineRanges,
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
+} from "../../src/git/read-change-set.js";
+import { type ChangeSet, mergeLineRanges } from "../../src/git/change-set.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("readStagedChangeSet", () => {
@@ -191,13 +192,10 @@ describe("readCommitChangeSet", () => {
         addedRanges: [],
       });
 
-      const changeSet = await addCommitLineRanges(
-        git,
-        metadata,
-        new Set(),
+      const changeSet = await addCommitLineRanges(git, metadata, new Set(), {
         baselineCommit,
         targetCommit,
-      );
+      });
       expect(changeSet.files.get("new.ts")).toEqual({
         path: "new.ts",
         previousPath: "old.ts",
@@ -581,8 +579,7 @@ it("preserves Git header prefixes, UTF-8 bytes and quotation in all diff readers
         git,
         await discoverCommitChangeSet(git, base, target),
         new Set(),
-        base,
-        target,
+        { baselineCommit: base, targetCommit: target },
       )
     ).files,
   ]).toEqual(entries);
@@ -643,13 +640,9 @@ it("collects multiple bounded batches without losing rename ranges or excluded p
   const git = new GitClient(repo.root);
   const excluded = new Set(["excluded.js"]);
   const metadata = await discoverStagedChangeSet(git);
-  const batches = await addStagedLineRanges(
-    git,
-    metadata,
-    excluded,
-    undefined,
-    30,
-  );
+  const batches = await addStagedLineRanges(git, metadata, excluded, {
+    byteBudget: 30,
+  });
   expect([...batches.files]).toEqual([
     ...(await addStagedLineRanges(git, metadata, excluded)).files,
   ]);
@@ -665,10 +658,7 @@ it("collects multiple bounded batches without losing rename ranges or excluded p
         git,
         await discoverCommitChangeSet(git, base, target),
         excluded,
-        base,
-        target,
-        undefined,
-        30,
+        { baselineCommit: base, targetCommit: target, byteBudget: 30 },
       )
     ).files,
   ]).toEqual([...batches.files]);

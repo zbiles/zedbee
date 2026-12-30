@@ -7,7 +7,7 @@ import {
   ProjectEslintFailureError,
   type ProjectEslintResult,
 } from "./types.js";
-import { findWorkspace } from "../../../project/workspaces.js";
+import { findWorkspace } from "../../../project/workspace-owner.js";
 import type { ResolvedConfig } from "../../../configuration/resolved-config.js";
 import type { SnapshotSide } from "../../../configuration/file-policy.js";
 import { contextSnapshot } from "../../project/snapshot-side.js";

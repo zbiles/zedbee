@@ -86,7 +86,7 @@ export async function writeFixResult(
     io.writeStdout(resultText(run, prepared.publicPlan, result));
   if (format === "json") {
     io.writeStdout(
-      `${JSON.stringify(publicPlan(prepared.publicPlan, true, result), null, 2)}\n`,
+      `${JSON.stringify(publicPlan(prepared.publicPlan, true, { result }), null, 2)}\n`,
     );
   } else if (useStaticDashboard(options.format, io)) {
     await deliverDashboard(

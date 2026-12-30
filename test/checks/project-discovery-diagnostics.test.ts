@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { GitClient } from "../../src/git/client.js";
-import { readStagedChangeSet } from "../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../src/git/read-change-set.js";
 import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
 import { onTestFinished } from "vitest";
 import { join } from "node:path";

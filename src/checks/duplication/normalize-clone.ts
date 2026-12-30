@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import ts from "typescript";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
@@ -61,7 +61,7 @@ function normalizedTokenHash(fragment: string): string {
     token = scanner.scan();
   }
   if (tokens.length === 0) throw new TypeError("Expected clone tokens");
-  return createHash("sha256").update(tokens.join(","), "utf8").digest("hex");
+  return sha256Hex(tokens.join(","));
 }
 
 export function normalizeCloneFragment(
@@ -111,9 +111,7 @@ export function cloneIdentity(
   const fragments = [fragmentKey(left), fragmentKey(right)].sort(
     compareCodeUnits,
   );
-  return `clone:${createHash("sha256")
-    .update(JSON.stringify([fragments, tokenHash]), "utf8")
-    .digest("hex")}`;
+  return `clone:${sha256Hex(JSON.stringify([fragments, tokenHash]))}`;
 }
 
 export function normalizeClone(

@@ -2,17 +2,19 @@ import { LIMITS } from "../../settings/limits.js";
 import type * as Typescript from "typescript";
 import pLimit from "p-limit";
 import { parse, type ParseError } from "jsonc-parser";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../project/types.js";
 import { isRecord } from "../../shared/is-record.js";
+
 const proofs = new WeakMap<
   RepositoryInspection,
   WeakMap<WorkspaceInspection, Promise<boolean>>
 >();
+
 const acquireProof = pLimit(4);
 
 /** A deliberately narrow proof. Anything beyond a self-contained module-only

@@ -6,7 +6,7 @@ import {
   dependencyPathParts,
   isInstalledDependencyPath,
 } from "./dependency-inputs.js";
-import { sha256Hex } from "./stable-digest.js";
+import { sha256Hex } from "../../shared/sha256.js";
 import {
   canonical,
   hasDependencyEntry,

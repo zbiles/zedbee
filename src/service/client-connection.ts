@@ -1,6 +1,5 @@
-import { LIMITS } from "../settings/limits.js";
-import { randomBytes } from "node:crypto";
-import { connect } from "node:net";
+import { AnalyzerJobError } from "../checks/results/diagnostics.js";
+import { CheckIncompleteError } from "../checks/results/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
@@ -8,13 +7,12 @@ import {
   jobFailure,
 } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
-import { AnalyzerJobError } from "../checks/results/diagnostics.js";
-import { CheckIncompleteError } from "../checks/results/incomplete-error.js";
-import { ByteBudget, HEX, proof, verifyProof } from "./protocol.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
-import { ServiceConnection, serviceEndpoint } from "./transport.js";
-import { type ServiceState, type ServiceRecord } from "./state.js";
+import { LIMITS } from "../settings/limits.js";
 import { ClientOwnership } from "./client-ownership.js";
+import { ByteBudget } from "./protocol.js";
+import type { ServiceState } from "./state.js";
+import type { ServiceConnection } from "./transport.js";
 
 function decodeError(value: unknown): Error {
   if (!exactFields(value, ["code", "scope", "diagnostic", "incomplete"]))
@@ -32,6 +30,7 @@ function decodeError(value: unknown): Error {
     return new CheckIncompleteError(value.incomplete as any);
   return new ServiceUnavailableError();
 }
+
 interface Pending {
   readonly resolve: (value: unknown) => void;
   readonly reject: (error: unknown) => void;
@@ -39,6 +38,7 @@ interface Pending {
   readonly cleanup: () => void;
   readonly acknowledgement: boolean;
 }
+
 export class ServiceClient {
   private next = 0;
   private pending = new Map<number, Pending>();
@@ -193,92 +193,4 @@ export class ServiceClient {
       await this.close();
     }
   }
-}
-export async function connectService(
-  state: ServiceState,
-  record: ServiceRecord,
-): Promise<ServiceClient> {
-  const socket = connect(serviceEndpoint(state, record.instance));
-  let phase = 0,
-    client: ServiceClient | undefined;
-  const nonce = randomBytes(32).toString("hex");
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => socket.destroy(),
-      LIMITS.service.handshakeMs,
-    );
-    socket.once("close", () => {
-      clearTimeout(timer);
-      if (!client) reject(new ServiceUnavailableError());
-    });
-    const peer = new ServiceConnection(
-      socket,
-      new ByteBudget(LIMITS.service.bufferedBytes),
-      new ByteBudget(LIMITS.service.bufferedBytes),
-      (value, release) => {
-        try {
-          if (client) {
-            if (
-              exactFields(value, [
-                "type",
-                "eventId",
-                "sessionId",
-                "witness",
-                "witnessId",
-              ]) &&
-              typeof value.type === "string"
-            )
-              client.event(value);
-            else client.receive(value);
-          } else if (
-            phase === 0 &&
-            exactFields(value, ["type", "nonce", "proof"]) &&
-            value.type === "challenge" &&
-            typeof value.nonce === "string" &&
-            HEX.test(value.nonce) &&
-            verifyProof(
-              value.proof,
-              record.secret,
-              "server",
-              record.identity,
-              nonce,
-              value.nonce,
-            )
-          ) {
-            phase = 1;
-            void peer
-              .send({
-                type: "authenticate",
-                proof: proof(
-                  record.secret,
-                  "client",
-                  record.identity,
-                  nonce,
-                  value.nonce,
-                ),
-              })
-              .catch(() => socket.destroy());
-          } else if (
-            phase === 1 &&
-            exactFields(value, ["type"]) &&
-            value.type === "authenticated"
-          ) {
-            clearTimeout(timer);
-            peer.authenticated(true);
-            client = new ServiceClient(peer, state);
-            resolve(client);
-          } else throw new ServiceUnavailableError();
-        } catch {
-          socket.destroy();
-        } finally {
-          release();
-        }
-      },
-    );
-    socket.once("connect", () => {
-      void peer
-        .send({ type: "hello", identity: record.identity, nonce })
-        .catch(() => socket.destroy());
-    });
-  });
 }

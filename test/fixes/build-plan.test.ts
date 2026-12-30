@@ -8,17 +8,15 @@ import { resolveConfig } from "../../src/configuration/profiles.js";
 import type { CheckResult, Finding } from "../../src/findings/types.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { GitClient } from "../../src/git/client.js";
-import {
-  buildSnapshotPair,
-  type SnapshotPair,
-} from "../../src/git/snapshot/build.js";
+import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,
-  renderFixPlanJson,
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";

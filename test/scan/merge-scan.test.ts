@@ -3,7 +3,7 @@ import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { renderJson } from "../../src/reports/formats/json.js";

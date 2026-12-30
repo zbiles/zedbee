@@ -1,5 +1,5 @@
 import type * as Typescript from "typescript";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 
 const CUSTOM_CONFIG_KEYS: readonly string[] = [

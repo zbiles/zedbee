@@ -7,7 +7,7 @@ import {
   pairSourceMoveLocations,
   pairSourceMoveMetrics,
 } from "../../findings/attribution/pair-source-moves.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { ObservationSources } from "./observation-paths.js";
 import type { SnapshotSet } from "./observation-set.js";
 

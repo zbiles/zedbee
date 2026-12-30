@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { connectService } from "../../../dist/service/client.js";
+import { connectService } from "../../../dist/service/connect-service.js";
 import { serviceLocation } from "../../../dist/service/identity.js";
 import { ServiceState } from "../../../dist/service/state.js";
 import { createGitRepository } from "../../helpers/git-repository.js";

@@ -1,15 +1,13 @@
-import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { tmpdir } from "node:os";
 import { Worker } from "node:worker_threads";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { identityWorkerEntry } from "./identity-parallel.js";
 import { HEX } from "./protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
-export const digest = (value: string) =>
-  createHash("sha256").update(value).digest("hex");
 export interface ServiceIdentity {
   readonly key: string;
   readonly content: string;
@@ -49,6 +47,7 @@ export function installedContentIdentity(
     });
   });
 }
+
 export async function serviceLocation(directory?: string) {
   const source = new URL(import.meta.url).pathname.endsWith(".ts"),
     tree = source ? "src" : "dist";
@@ -62,7 +61,7 @@ export async function serviceLocation(directory?: string) {
     process.platform,
     process.arch,
   ];
-  const key = digest(JSON.stringify(["zedbee-service-v1", root, runtime]));
+  const key = sha256Hex(JSON.stringify(["zedbee-service-v1", root, runtime]));
   return {
     key,
     root,
@@ -72,6 +71,7 @@ export async function serviceLocation(directory?: string) {
       directory ?? join(await realpath(tmpdir()), `zedbee-${key.slice(0, 24)}`),
   };
 }
+
 export async function serviceIdentity(
   directory?: string,
 ): Promise<ServiceIdentity> {
@@ -80,7 +80,7 @@ export async function serviceIdentity(
     key: location.key,
     entry: location.entry,
     directory: location.directory,
-    content: digest(
+    content: sha256Hex(
       JSON.stringify([
         location.key,
         await installedContentIdentity(location.root, location.tree),
