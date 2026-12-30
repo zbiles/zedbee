@@ -1,7 +1,7 @@
 import {
   SNAPSHOT_CLEANUP_MESSAGE,
   type AnalysisSessionCleanupError,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
@@ -16,7 +16,7 @@ import { displayProse } from "../../../shared/display-text.js";
 import {
   type TerminalTextTone,
   terminalText,
-} from "../../../shared/ui/text/style.js";
+} from "../../../shared/text/style.js";
 import { projectPublicFixPlan } from "./public-plan.js";
 
 import { presentFixResult } from "./result-presentation.js";

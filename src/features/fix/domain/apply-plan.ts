@@ -5,7 +5,7 @@ import {
   createLocalAnalyzerExecutor,
   withAnalyzerExecutionSession,
   retainCleanupFailure,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import type {
   ApplyContext,
   ApplyFixPlanDependencies,

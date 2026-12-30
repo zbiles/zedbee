@@ -4,7 +4,8 @@ import {
   ObservationCacheStore,
 } from "../../../core/checks/cache/store.js";
 import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
-import type { ScanEvent, AnalyzerExecutor } from "../../check-engine/index.js";
+import type { AnalyzerExecutor } from "../../check-workers/index.js";
+import type { ScanEvent } from "../../check-engine/index.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import type { ConfigurationSummary } from "../../../core/configuration/summary.js";
 import { captureWorkingTreeComparison } from "../../../core/git/comparison/working-tree.js";

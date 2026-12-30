@@ -7,7 +7,7 @@ import {
 import type { FixPlan, FixResult } from "../contract/types.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { useStaticDashboard, deliverDashboard } from "../../reports/index.js";
-import { terminalColorEnabled } from "../../../shared/ui/text/style.js";
+import { terminalColorEnabled } from "../../../shared/text/style.js";
 import {
   closeExecutor,
   type FixCommandOptions,

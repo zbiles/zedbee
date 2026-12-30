@@ -13,7 +13,7 @@ import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-r
 import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import { owningWorkspace } from "../../../core/project/workspace-owner.js";
 import { projectInstallManager } from "../../init/index.js";
-import { terminalText } from "../../../shared/ui/text/style.js";
+import { terminalText } from "../../../shared/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 

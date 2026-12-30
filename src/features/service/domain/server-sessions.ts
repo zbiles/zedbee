@@ -2,7 +2,7 @@ import {
   type AnalyzerExecutionSession,
   AnalyzerCapacityError,
   type AnalyzerRequest,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";

@@ -9,10 +9,11 @@ import {
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
-} from "../../check-engine/index.js";
+} from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { HEX, proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import { proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import {
   type ServerConnectionState,
@@ -43,7 +44,7 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
     value.type === "hello" &&
     value.identity === host.identity &&
     typeof value.nonce === "string" &&
-    HEX.test(value.nonce)
+    SHA256_HEX.test(value.nonce)
   ) {
     connection.phase = 1;
     connection.clientNonce = value.nonce;
@@ -88,7 +89,7 @@ function acknowledge(
     hasOnlyFields(value, ["id", "op", "eventId"]) &&
     value.op === "ack" &&
     typeof value.eventId === "string" &&
-    HEX.test(value.eventId) &&
+    SHA256_HEX.test(value.eventId) &&
     Number.isSafeInteger(value.id) &&
     (value.id as number) > connection.lastId
   ))

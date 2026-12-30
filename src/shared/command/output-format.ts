@@ -1,5 +1,5 @@
 import { Environment } from "../settings/environment.js";
-import { positiveTerminalWidth } from "../ui/terminal-width.js";
+import { positiveTerminalWidth } from "../text/terminal-width.js";
 
 export type RequestedOutputFormat = "auto" | "ink" | "text" | "json" | "sarif";
 export type ReportingSurface = Exclude<RequestedOutputFormat, "auto">;

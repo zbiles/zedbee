@@ -1,8 +1,10 @@
 import {
   type AnalyzerExecutor,
+  AnalysisSessionCleanupError,
+} from "../../check-workers/index.js";
+import {
   DEFAULT_CHECK_ADAPTERS,
   type dispatchChecks,
-  AnalysisSessionCleanupError,
 } from "../../check-engine/index.js";
 import { defined } from "../../../shared/defined.js";
 import type {

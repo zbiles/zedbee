@@ -99,13 +99,13 @@ describe("packaged Zedbee CLI", () => {
       ),
     ).toBe(false);
     for (const entry of [
-      "knip-worker.js",
-      "executor.js",
-      "resolver.wasm",
-      "resolver.LICENSE",
-      "resolver.provenance.json",
+      "domain/knip-worker.js",
+      "domain/executor.js",
+      "data/resolver.wasm",
+      "data/resolver.LICENSE",
+      "data/resolver.provenance.json",
     ]) {
-      expect(tarballFiles).toContain(`dist/features/dead-code/data/${entry}`);
+      expect(tarballFiles).toContain(`dist/features/dead-code/${entry}`);
     }
     // Reused processes must not keep this short-lived caller directory as cwd.
     // The first session only loaded Knip; typed lint initializes after removal.
@@ -123,10 +123,13 @@ describe("packaged Zedbee CLI", () => {
   });
 
   it("ships runnable analyzer entries and every engine adapter outside the source repository", async () => {
-    for (const entry of ["worker", "supervisor", "bootstrap", "windows-job"]) {
-      expect(tarballFiles).toContain(
-        `dist/features/check-engine/data/runner/${entry}.js`,
-      );
+    for (const entry of [
+      "features/check-workers/data/worker.js",
+      "features/check-workers/data/supervisor.js",
+      "core/checks/processes/bootstrap.js",
+      "core/checks/processes/windows-job.js",
+    ]) {
+      expect(tarballFiles).toContain(`dist/${entry}`);
     }
     const installedRoot = await realpath(join(installedNodeModules, "zedbee"));
     expect(relative(packageRoot, installedRoot)).toMatch(/^\.\./u);
@@ -138,7 +141,7 @@ describe("packaged Zedbee CLI", () => {
     ).rejects.toMatchObject({ code: "ENOENT" });
     // The path comes from the installed package, never a source-tree import.
     const registry = pathToFileURL(
-      join(installedRoot, "dist/features/check-engine/data/runner/registry.js"),
+      join(installedRoot, "dist/features/check-workers/data/registry.js"),
     );
     const result = await execa(
       process.execPath,

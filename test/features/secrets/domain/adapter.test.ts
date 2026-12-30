@@ -11,7 +11,7 @@ import type {
   ChangeSet,
   ChangedFile,
 } from "../../../../src/core/git/change-set.js";
-import { captureAnalysisSources } from "../../../../src/features/check-engine/data/runner/capture-sources.js";
+import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import * as readJson from "../../../../src/core/project/read-contained-file.js";

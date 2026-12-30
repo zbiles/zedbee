@@ -6,7 +6,7 @@ import {
 } from "../../../../hooks/index.js";
 import type { ScanReport } from "../../scan-report.js";
 import { countNoun } from "../../../../../shared/count-label.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../shared/ui/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../shared/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import { skippedCheckSummaries } from "../../sections/check-coverage.js";
 import { networkDisclosureSentence } from "../../sections/network-disclosure.js";

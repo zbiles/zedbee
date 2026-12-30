@@ -14,7 +14,7 @@ import {
   terminalColorEnabled,
   terminalText,
   type TerminalTextTone,
-} from "../../../shared/ui/text/style.js";
+} from "../../../shared/text/style.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
 
 type DoctorOutputFormat = "auto" | "text" | "json";

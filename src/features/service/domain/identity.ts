@@ -6,7 +6,7 @@ import { Worker } from "node:worker_threads";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { identityWorkerEntry } from "./identity-parallel.js";
-import { HEX } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 
 export interface ServiceIdentity {
   readonly key: string;
@@ -32,7 +32,7 @@ export function installedContentIdentity(
       if (
         content !== undefined ||
         typeof value !== "string" ||
-        !HEX.test(value)
+        !SHA256_HEX.test(value)
       )
         failed = true;
       else content = value;

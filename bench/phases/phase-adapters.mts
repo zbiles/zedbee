@@ -1,5 +1,5 @@
 import { DEFAULT_CHECK_ADAPTERS } from "../../dist/features/check-engine/domain/descriptors.js";
-import { loadAnalyzerAdapter } from "../../dist/features/check-engine/data/runner/registry.js";
+import { loadAnalyzerAdapter } from "../../dist/features/check-workers/data/registry.js";
 import { createSecretsAdapter } from "../../dist/features/secrets/domain/adapter.js";
 import { createVulnerabilitiesAdapter } from "../../dist/features/vulnerabilities/domain/adapter.js";
 import type { CheckId } from "../../dist/core/catalog/check-ids.js";

@@ -20,7 +20,7 @@ const OWNERS = [
   "features/react/",
   // Builds one adapter per check, where the id selects its type.
   "features/check-engine/domain/descriptors.ts",
-  "features/check-engine/data/runner/registry.ts",
+  "features/check-workers/data/registry.ts",
   // Words that describe each check.
   "features/check-catalog/",
   // Settings that exist only for some checks.

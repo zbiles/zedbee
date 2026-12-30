@@ -1,4 +1,4 @@
-import { analyzerWorkerCount } from "../../../../src/features/check-engine/data/runner/worker-count.js";
+import { analyzerWorkerCount } from "../../../../src/features/check-workers/data/worker-count.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { mkdtemp, realpath, rm } from "node:fs/promises";

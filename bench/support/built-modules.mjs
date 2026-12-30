@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 function earlierPaths(path) {
   const flat = path
     .replace(/^core\/checks\//u, "checks/")
-    .replace(/^features\/check-engine\/data\//u, "checks/")
+    .replace(/^features\/check-workers\/data\//u, "checks/runner/")
     .replace(/^features\/(\w+)\/domain\//u, "$1/");
   return [flat, flat.replace(/^checks\/cache\//u, "cache/")];
 }

@@ -11,7 +11,7 @@ import { HUSKY_ACTIVATION_NOTICE } from "../../../../src/features/hooks/domain/n
 import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
-import { terminalCellWidth } from "../../../../src/shared/ui/text/cells.js";
+import { terminalCellWidth } from "../../../../src/shared/text/cells.js";
 import { ScanResultDashboard } from "../../../../src/features/scan/ui/result/dashboard.js";
 import { defaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
 import { GitClient } from "../../../../src/core/git/client.js";

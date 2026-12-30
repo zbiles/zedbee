@@ -1,9 +1,11 @@
 import type { CheckExecutionResult } from "../../../../core/checks/contract/adapter.js";
 import type {
-  DispatchOptions,
-  ScanEvent,
   AnalyzerExecutor,
   ScanFailureInput,
+} from "../../../check-workers/index.js";
+import type {
+  DispatchOptions,
+  ScanEvent,
 } from "../../../check-engine/index.js";
 import type { CheckId } from "../../../../core/catalog/check-ids.js";
 import type { PathExclusion } from "../../../../core/configuration/resolved-config.js";

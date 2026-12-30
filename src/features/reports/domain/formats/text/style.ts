@@ -3,7 +3,7 @@ import { CHECK_IDS } from "../../../../../core/catalog/check-ids.js";
 import {
   terminalText,
   type TerminalTextTone,
-} from "../../../../../shared/ui/text/style.js";
+} from "../../../../../shared/text/style.js";
 import { findingCheckLabel } from "../../sections/check-label.js";
 
 const PRIMARY_TEXT_HEADINGS: ReadonlySet<string> = new Set(

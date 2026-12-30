@@ -6,7 +6,7 @@ import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import { GitClient } from "../../../core/git/client.js";
 import { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { terminalColorEnabled } from "../../../shared/ui/text/style.js";
+import { terminalColorEnabled } from "../../../shared/text/style.js";
 import { inspectConfiguredChecks } from "../domain/inspection.js";
 import { reportChecksFailure } from "./failure.js";
 import {

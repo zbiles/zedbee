@@ -1,8 +1,8 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor-types.js";
-import * as analyzerRunner from "../../../../src/features/check-engine/data/runner/run-job.js";
+import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
+import * as analyzerRunner from "../../../../src/features/check-workers/data/run-job.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
@@ -13,8 +13,8 @@ import type { PreparedFixPlan } from "../../../../src/features/fix/contract/type
 import { writeWorkingFile } from "../../../../src/features/fix/data/write-working-file.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-engine/data/runner/executor.js";
-import { AnalysisSessionCleanupError } from "../../../../src/features/check-engine/data/runner/cleanup-failure.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { AnalysisSessionCleanupError } from "../../../../src/features/check-workers/data/cleanup-failure.js";
 import { digest, prepared } from "./apply-plan-fixture.js";
 
 describe("applyFixPlan", () => {
