@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   DEPENDENCY_RULE_NAMES,
-  managedDependencyRules,
+  createManagedDependencyRules,
 } from "../../../../src/features/dependency-architecture/domain/rules.js";
+
+const managedDependencyRules = createManagedDependencyRules();
 
 describe("managed dependency rules", () => {
   it("covers cycles, resolution, declarations, dev-only imports, and test boundaries", () => {

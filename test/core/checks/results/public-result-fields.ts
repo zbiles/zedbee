@@ -1,3 +1,4 @@
+import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
 import type {
   Attribution,
   CheckError,
@@ -74,3 +75,9 @@ export const PUBLIC_CHECK_ERROR_FIELDS = {
   temporaryPath: true,
   remediation: true,
 } as const satisfies Readonly<Record<keyof CheckError, true>>;
+
+export const PUBLIC_CHECK_TARGET_FIELDS = {
+  id: true,
+  kind: true,
+  relativeRoot: true,
+} as const satisfies Readonly<Record<keyof CheckTarget, true>>;

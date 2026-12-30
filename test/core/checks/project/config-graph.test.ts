@@ -1,12 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadSnapshotProgramInput } from "../../../../src/core/checks/compiler/config/config.js";
 import { SnapshotConfigurationError } from "../../../../src/core/checks/compiler/config/config-validation.js";
-import { compilerConfigurationPaths } from "../../../../src/core/checks/compiler/config/configuration-paths.js";
+import { createCompilerConfigurationResolver } from "../../../../src/core/checks/compiler/config/configuration-paths.js";
 import { projectInputsMayHaveChanged } from "../../../../src/core/checks/applicability/project-inputs.js";
 import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
+
+const compilerConfigurationPaths = (
+  snapshotRoot: string,
+  workspace: Parameters<
+    ReturnType<typeof createCompilerConfigurationResolver>
+  >[0],
+) => createCompilerConfigurationResolver(snapshotRoot)(workspace);
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();

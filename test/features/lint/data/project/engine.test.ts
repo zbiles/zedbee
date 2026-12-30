@@ -18,7 +18,7 @@ import { runProjectEslint } from "../../../../../src/features/lint/data/project/
 import {
   requireProjectEslintTrust,
   persistProjectEslintTrust,
-  revokeProjectEslintTrust,
+  revokeProjectEslintCapability,
 } from "../../../../../src/features/lint/data/project/trust.js";
 import { parseProjectEslintResult } from "../../../../../src/features/lint/contract/project/protocol.js";
 
@@ -298,7 +298,8 @@ it("persists execution and messages consent separately in local Git config", asy
       })
     ).diagnostics[0]?.message,
   ).toContain("missing");
-  await revokeProjectEslintTrust(f.checkoutRoot, ".");
+  for (const capability of ["execute", "messages"] as const)
+    await revokeProjectEslintCapability(f.checkoutRoot, ".", capability);
   await expect(
     requireProjectEslintTrust(f.checkoutRoot, "."),
   ).rejects.toMatchObject({ code: "PROJECT_ESLINT_TRUST_REQUIRED" });

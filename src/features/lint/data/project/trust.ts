@@ -101,14 +101,6 @@ export async function persistProjectEslintTrust(
   await writeLocalGrant(root, key, GRANTED);
 }
 
-export async function revokeProjectEslintTrust(
-  root: string,
-  projectRoot: string,
-): Promise<void> {
-  for (const capability of ["execute", "messages"] as const)
-    await revokeProjectEslintCapability(root, projectRoot, capability);
-}
-
 export async function requireProjectEslintTrust(
   root: string,
   projectRoot: string,
