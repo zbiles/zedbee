@@ -2,10 +2,10 @@ import { HOOK_PATHS } from "../contract/hook-paths.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { lefthookFilename } from "../data/hook-files.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { sharedHookOwner } from "../data/managers/shared-owner.js";
 import { parseDocument } from "yaml";
-import { GitClient } from "../../../core/git/client.js";
+import { gitHookLocations } from "../data/git-hook-state.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
 import { resolveInstalledCliCommand } from "./command.js";
@@ -279,15 +279,8 @@ async function inspectHooks(
   command: string | undefined,
   huskyOptedOut: boolean,
 ): Promise<HuskyAdvice> {
-  const git = new GitClient(root);
-  const [gitDirs, ...hookResults] = await Promise.all([
-    git.run(["rev-parse", "--git-common-dir", "--absolute-git-dir"]),
-    ...SCAN_HOOK_NAMES.map((name) =>
-      git.run(["rev-parse", "--git-path", `hooks/${name}`]),
-    ),
-  ]);
-  const { common, sharedOwner } = await sharedHookOwner(root, gitDirs.stdout);
-  const paths = hookResults.map((hook) => resolve(root, hook.stdout));
+  const { gitDirs, paths } = await gitHookLocations(root);
+  const { common, sharedOwner } = await sharedHookOwner(root, gitDirs);
   const scripts = new Set(
     paths.filter(
       (path) =>

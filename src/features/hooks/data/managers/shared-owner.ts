@@ -2,7 +2,7 @@ import { GitClient } from "../../../../core/git/client.js";
 import { isFileNotFound } from "../../../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
-import { hooksPathValue } from "../hook-files.js";
+import { hooksPathValue } from "../git-hook-state.js";
 
 /** Resolve the main checkout only for a Git-linked worktree. */
 export async function sharedHookOwner(

@@ -7,13 +7,13 @@ import {
   requireProjectPrettierTrust,
 } from "../../formatting/index.js";
 import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
-import { readStagedChangeSet } from "../../../core/git/read-change-set.js";
-import { GitClient } from "../../../core/git/client.js";
 import { inspectProjectPrettierDiscovery } from "../../init/index.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { withSnapshots } from "./diagnostic-repository.js";
+import {
+  readStagedSelection,
+  withSnapshots,
+} from "../data/staged-repository.js";
 import type {
   Diagnostic,
   DiagnosticContext,
@@ -31,9 +31,10 @@ async function configuredProjects(
   context: DiagnosticContext,
 ): Promise<readonly ProjectPrettierEntry[]> {
   return withSnapshots(context.cwd, async (targetDir) => {
-    const git = new GitClient(root);
-    const config = await loadConfigFromIndex(root, git, context.configPath);
-    const changeSet = await readStagedChangeSet(git);
+    const { config, changeSet } = await readStagedSelection(
+      root,
+      context.configPath,
+    );
     const inspection = await inspectRepository(targetDir);
     const requirements = formattingRequirements(
       inspection,

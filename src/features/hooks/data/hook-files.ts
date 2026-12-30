@@ -1,12 +1,7 @@
-import {
-  HOOK_PATHS,
-  HOOKS_PATH_SETTING,
-  UNSAFE_HOOK_TARGET,
-} from "../contract/hook-paths.js";
+import { HOOK_PATHS, UNSAFE_HOOK_TARGET } from "../contract/hook-paths.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { GitClient } from "../../../core/git/client.js";
 import {
   initFileChange,
   type InitFileChange,
@@ -57,16 +52,6 @@ export async function hookFile(
     throw error;
   }
   return readRegularHookFile(path, "Unsafe hook file.");
-}
-
-export async function hooksPathValue(root: string): Promise<string | null> {
-  const configured = await new GitClient(root).run(
-    ["config", "--get", HOOKS_PATH_SETTING],
-    { reject: false },
-  );
-  if (configured.exitCode !== 0 && configured.exitCode !== 1)
-    throw new Error("Could not inspect Git hook configuration.");
-  return configured.exitCode === 1 ? null : configured.stdout;
 }
 
 export function hookFileAt(path: string): Promise<HookFile | undefined> {

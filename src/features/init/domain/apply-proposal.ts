@@ -1,12 +1,8 @@
-import {
-  HOOK_PATHS,
-  HOOKS_PATH_SETTING,
-  hooksPathValue,
-} from "../../hooks/index.js";
+import { HOOK_PATHS, hooksPathValue } from "../../hooks/index.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { resolve } from "node:path";
 import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import { GitClient } from "../../../core/git/client.js";
+import { replaceHooksPath } from "../data/hooks-path-setting.js";
 import {
   unsafeTarget,
   validateGitConfig,
@@ -110,24 +106,7 @@ async function applyHooksPathChange(
   await validateGitConfig(root);
   if ((await hooksPathValue(root)) !== change.before)
     throw new Error("Git hook configuration changed during initialization.");
-  const git = new GitClient(root);
-  const previous = await git.tryRun([
-    "config",
-    "--local",
-    "--get",
-    HOOKS_PATH_SETTING,
-  ]);
-  if (previous.exitCode !== 0 && previous.exitCode !== 1)
-    throw new Error("Could not inspect local Git hook configuration.");
-  signal?.throwIfAborted();
-  await git.run(["config", "--local", HOOKS_PATH_SETTING, change.after]);
-  transaction.onRollback(() =>
-    git.run(
-      previous.exitCode === 1
-        ? ["config", "--local", "--unset", HOOKS_PATH_SETTING]
-        : ["config", "--local", HOOKS_PATH_SETTING, previous.stdout],
-    ),
-  );
+  transaction.onRollback(await replaceHooksPath(root, change.after, signal));
 }
 
 export async function applyInitProposal(

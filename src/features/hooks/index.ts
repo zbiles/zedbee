@@ -29,8 +29,8 @@ export {
   type HookFile,
   readRegularHookFile,
   hookFile,
-  hooksPathValue,
 } from "./data/hook-files.js";
+export { hooksPathValue } from "./data/git-hook-state.js";
 export type { DetectedHookIntegration } from "./domain/integrations/integration.js";
 export { customGitHookPath } from "./data/managers/custom-hook-path.js";
 export { resolveRawGitHookPath } from "./data/managers/raw-hook-path.js";

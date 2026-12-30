@@ -1,7 +1,7 @@
 import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 import { resolveInstalledCliCommand } from "../command.js";
-import { hooksPathValue } from "../../data/hook-files.js";
+import { hooksPathValue } from "../../data/git-hook-state.js";
 import {
   huskyLineEndingChange,
   TRACKED_HOOK_NAMES,

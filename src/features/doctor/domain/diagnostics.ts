@@ -15,7 +15,10 @@ import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { inspectHookState } from "../../hooks/index.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { withSnapshots } from "./diagnostic-repository.js";
+import {
+  requireGitRepository,
+  withSnapshots,
+} from "../data/staged-repository.js";
 import {
   probeLockfileSupport,
   probeOnlineServiceDisclosure,
@@ -32,7 +35,6 @@ import {
   parseLockfileInventory,
   createOsvClient,
 } from "../../vulnerabilities/index.js";
-import { GitClient } from "../../../core/git/client.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { isSupportedNodeVersion, NODE_ENGINE_RANGE } from "./node-support.js";
 import { countLabel } from "../../../shared/count-label.js";
@@ -135,8 +137,7 @@ const DEFAULT_PROBE_DEPENDENCIES: DefaultDiagnosticDependencies = {
 };
 
 async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {
-  await new GitClient(context.cwd).run(["--version"]);
-  await resolveGitRepositoryRoot(context.cwd);
+  await requireGitRepository(context.cwd);
   return {
     id: "git",
     status: "pass",
