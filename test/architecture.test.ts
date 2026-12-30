@@ -241,6 +241,93 @@ describe("feature boundaries", () => {
   });
 });
 
+/** The module in `await import("module")`, wherever that sits in `node`. */
+function awaitedModule(node: ts.Node | undefined): ts.Node | undefined {
+  while (node !== undefined && ts.isParenthesizedExpression(node))
+    node = node.expression;
+  if (node === undefined || !ts.isAwaitExpression(node)) return undefined;
+  const call = node.expression;
+  return ts.isCallExpression(call) &&
+    call.expression.kind === ts.SyntaxKind.ImportKeyword
+    ? call.arguments[0]
+    : undefined;
+}
+
+/** What one piece of syntax takes from another module, by its exported name. */
+function takenNames(node: ts.Node): [ts.Node | undefined, string[]] {
+  const original = (item: {
+    readonly name: ts.Node;
+    readonly propertyName?: ts.Node;
+  }) => (item.propertyName ?? item.name).getText();
+  if (ts.isImportDeclaration(node)) {
+    const names = node.importClause?.namedBindings;
+    return [
+      node.moduleSpecifier,
+      names !== undefined && ts.isNamedImports(names)
+        ? names.elements.map(original)
+        : [],
+    ];
+  }
+  if (ts.isExportDeclaration(node))
+    return [
+      node.moduleSpecifier,
+      node.exportClause !== undefined && ts.isNamedExports(node.exportClause)
+        ? node.exportClause.elements.map(original)
+        : [],
+    ];
+  if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name))
+    return [awaitedModule(node.initializer), node.name.elements.map(original)];
+  if (ts.isPropertyAccessExpression(node))
+    return [awaitedModule(node.expression), [node.name.text]];
+  return [undefined, []];
+}
+
+function frontDoorNames(): { offered: string[]; used: Set<string> } {
+  const offered: string[] = [];
+  const used = new Set<string>();
+  for (const path of SOURCE_FILES) {
+    const isFrontDoor = featureFile(path)?.isFrontDoor ?? false;
+    const visit = (node: ts.Node): void => {
+      const [specifier, names] = takenNames(node);
+      if (specifier !== undefined && ts.isStringLiteralLike(specifier)) {
+        const target = resolve(dirname(path), specifier.text);
+        for (const name of names)
+          used.add(`${target.replace(/\.js$/u, ".ts")}: ${name}`);
+      }
+      if (
+        isFrontDoor &&
+        ts.isExportDeclaration(node) &&
+        node.exportClause !== undefined &&
+        ts.isNamedExports(node.exportClause)
+      )
+        for (const { name } of node.exportClause.elements)
+          offered.push(`${path}: ${name.text}`);
+      ts.forEachChild(node, visit);
+    };
+    visit(
+      ts.createSourceFile(
+        path,
+        readFileSync(path, "utf8"),
+        ts.ScriptTarget.Latest,
+        true,
+      ),
+    );
+  }
+  return { offered, used };
+}
+
+describe("feature front doors", () => {
+  it("offer only what another folder uses", () => {
+    const { offered, used } = frontDoorNames();
+    expect(offered.length).toBeGreaterThan(0);
+    expect(
+      offered
+        .filter((name) => !used.has(name))
+        .map((name) => relative(SOURCE_ROOT, name)),
+    ).toEqual([]);
+  });
+});
+
 describe("source folder layers", () => {
   it("lists every folder exactly once", () => {
     const folders = new Set(SOURCE_FILES.map(layerOf));

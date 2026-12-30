@@ -13,7 +13,7 @@ import {
 } from "./workspace-installation.js";
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
-import { hookStateDiagnostic } from "./hook-state.js";
+import { inspectHookState } from "../../hooks/index.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import { withSnapshots } from "./diagnostic-repository.js";
 import {
@@ -331,10 +331,8 @@ async function probeLicenseNotices(): Promise<Diagnostic> {
 
 async function probeHookState(context: DiagnosticContext): Promise<Diagnostic> {
   const root = await resolveGitRepositoryRoot(context.cwd);
-  return hookStateDiagnostic(
-    root,
-    new Environment(context.environment).huskyDisabled,
-  );
+  const { huskyDisabled } = new Environment(context.environment);
+  return { id: "hook-state", ...(await inspectHookState(root, huskyDisabled)) };
 }
 
 const DEFAULT_PROBES: Readonly<
