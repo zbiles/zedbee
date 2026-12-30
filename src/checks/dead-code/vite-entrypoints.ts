@@ -1,3 +1,4 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { posix } from "node:path";
 import { ContainedFileSizeError } from "../../project/open-contained-file.js";
 import { readContainedFile } from "../../project/read-contained-file.js";
@@ -20,7 +21,6 @@ import {
   workspacePrefix,
 } from "./vite-inputs.js";
 
-const SOURCE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/iu;
 const HTML = /\.html$/iu;
 
 export interface ViteEntrypointOptions {
@@ -63,7 +63,9 @@ class ViteEntrypoints {
     this.#options = options;
     this.#prefix = workspacePrefix(options.workspace);
     this.#selected = this.#selectExplicit(options.explicit ?? []);
-    this.#explicitSources = this.#selected.some((path) => SOURCE.test(path));
+    this.#explicitSources = this.#selected.some((path) =>
+      SOURCE_PATH.test(path),
+    );
   }
 
   /** Roots every entry; returns how many module scripts were among them. */
@@ -131,7 +133,11 @@ class ViteEntrypoints {
     )
       unsupportedEntrypoint(origin, "entry URL escapes its owning workspace");
     capture?.(path);
-    if (!SOURCE.test(path) || /\.d\.[cm]?ts$/iu.test(path) || !this.#owns(path))
+    if (
+      !SOURCE_PATH.test(path) ||
+      /\.d\.[cm]?ts$/iu.test(path) ||
+      !this.#owns(path)
+    )
       unsupportedEntrypoint(
         origin,
         "entry source is missing, unsupported, or owned by another workspace",

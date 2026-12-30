@@ -1,3 +1,4 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { hasPythonChange } from "../python/selection.js";
 import { usesProjectEngine } from "../../configuration/project-engine.js";
 import {
@@ -29,10 +30,7 @@ import {
   compilerInputRelevance,
   hasTypeScriptInputs,
 } from "../compiler/inputs.js";
-import {
-  COMPILER_SOURCE as JAVASCRIPT_SOURCE,
-  TYPESCRIPT_SOURCE,
-} from "../compiler/paths.js";
+import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";
 
 const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 
@@ -83,8 +81,7 @@ function workspacePaths(
     manifest: () => [manifestPath],
     tsconfig: () => tsconfigPaths,
     source: () => sourceFiles,
-    javascript: () =>
-      sourceFiles.filter((path) => JAVASCRIPT_SOURCE.test(path)),
+    javascript: () => sourceFiles.filter((path) => SOURCE_PATH.test(path)),
     typescript: () =>
       sourceFiles.filter((path) => TYPESCRIPT_SOURCE.test(path)),
   };

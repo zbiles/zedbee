@@ -17,6 +17,11 @@ export function pathBelowRoot(root: string, path: string): string | undefined {
     : undefined;
 }
 
+/** Whether a repository path is the folder or below it; "." holds everything. */
+export function isInFolder(folder: string, path: string): boolean {
+  return folder === "." || path === folder || path.startsWith(`${folder}/`);
+}
+
 export function hasEmptyOrDotSegment(path: string): boolean {
   return path
     .split("/")

@@ -1,3 +1,4 @@
+import { isInFolder } from "../shared/repository-path.js";
 import { posix } from "node:path";
 import {
   COMPILER_DEPENDENCY,
@@ -40,7 +41,7 @@ function nestedProjectRoots(paths: ReadonlySet<string>): string[] {
 
 function affectsProject(path: string, root: string): boolean {
   return TYPESCRIPT_SOURCE.test(path)
-    ? root === "" || path.startsWith(`${root}/`)
+    ? isInFolder(root || ".", path)
     : posix.dirname(path) === (root || ".");
 }
 

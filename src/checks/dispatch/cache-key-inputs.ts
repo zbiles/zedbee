@@ -1,3 +1,7 @@
+import {
+  MANAGED_SOURCE_PATH,
+  SOURCE_PATH,
+} from "../../project/source-paths.js";
 import { realpath } from "node:fs/promises";
 import { checksWhere, usesCompiler } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
@@ -10,7 +14,7 @@ import {
   createObservationCacheKeyBuilder,
 } from "../cache/key.js";
 import { createEffectiveBehaviorFingerprint } from "../cache/behavior-fingerprint.js";
-import { COMPILER_SOURCE as REACT_COMPLEXITY_SOURCE_PATH } from "../compiler/paths.js";
+
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -41,16 +45,14 @@ function cacheInspection(
   };
 }
 
-const LINT_SOURCE_PATH = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/u;
-
 const FILE_BEHAVIOR_CHECKS = checksWhere(
   ({ typescriptParser }) => typescriptParser,
 );
 
 function isFileBehaviorPath(checkId: CheckId, path: string): boolean {
   return usesCompiler(checkId)
-    ? LINT_SOURCE_PATH.test(path)
-    : REACT_COMPLEXITY_SOURCE_PATH.test(path);
+    ? MANAGED_SOURCE_PATH.test(path)
+    : SOURCE_PATH.test(path);
 }
 
 function cacheBehaviorPaths(

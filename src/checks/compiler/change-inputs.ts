@@ -1,7 +1,7 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
-  COMPILER_SOURCE,
   COMPILER_DEPENDENCY,
   COMPILER_CONFIGURATION,
   isOrdinaryCompilerPath,
@@ -140,7 +140,7 @@ class CompilerChanges {
     ordinaryDocs: ReadonlySet<string>,
   ): void {
     const name = posix.basename(path);
-    if (COMPILER_SOURCE.test(path)) this.sourcePaths.add(path);
+    if (SOURCE_PATH.test(path)) this.sourcePaths.add(path);
     if (
       !configurations.has(path) &&
       (name === "package.json" || name === "package-lock.json") &&

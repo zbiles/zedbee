@@ -1,3 +1,4 @@
+import { isInFolder } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
 import { posix } from "node:path";
 import {
@@ -144,12 +145,7 @@ function globalRecordOwnsWorkspace(
   workspaceRoot: string,
 ): boolean {
   if (record.importer !== undefined) return false;
-  const root = lockfileRoot(record.lockfilePath);
-  return (
-    root === "." ||
-    workspaceRoot === root ||
-    workspaceRoot.startsWith(`${root}/`)
-  );
+  return isInFolder(lockfileRoot(record.lockfilePath), workspaceRoot);
 }
 
 function uniqueLockedVersion(

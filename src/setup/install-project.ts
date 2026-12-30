@@ -1,3 +1,4 @@
+import { namedPackageManager } from "../project/package-manager.js";
 import {
   LOCKFILE_MANAGERS,
   PNPM_WORKSPACE_FILE,
@@ -45,9 +46,7 @@ export function projectInstallManager(
     const manifest = projects.find(
       (candidate) => candidate.relativeRoot === directory,
     )?.manifest;
-    const declared = /^(npm|pnpm|yarn|bun)@/u.exec(
-      manifest?.packageManager ?? "",
-    )?.[1];
+    const declared = namedPackageManager(manifest?.packageManager ?? "");
     const lock = MANAGER_FILES.find(([filename]) =>
       paths.has(posix.join(directory, filename)),
     );
