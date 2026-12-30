@@ -1,9 +1,9 @@
-import { defined } from "../../shared/defined.js";
-import type { ScanPhase } from "../../checks/dispatch/events.js";
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutor,
-} from "../../checks/runner/executor.js";
+} from "../../checks/runner/executor-types.js";
+import { defined } from "../../shared/defined.js";
+import type { ScanPhase } from "../../checks/dispatch/events.js";
 import { safeRequestedBase } from "../../git/comparison/base-ref.js";
 import type { resolveBaseComparison } from "../../git/comparison/base.js";
 import type { SelectedIndexComparison } from "../../git/comparison/selected.js";

@@ -3,6 +3,7 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { diffChars } from "diff";
 import { describe, expect, it, vi } from "vitest";
+import type { AnalyzerExecutor } from "../../src/checks/runner/executor-types.js";
 import * as analyzerRunner from "../../src/checks/runner/run-job.js";
 import {
   AnalyzerJobError,
@@ -14,10 +15,7 @@ import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { writeWorkingFile } from "../../src/fixes/write-working-file.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { createInspectionFixture } from "../project/fixture.js";
-import {
-  createLocalAnalyzerExecutor,
-  type AnalyzerExecutor,
-} from "../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { AnalysisSessionCleanupError } from "../../src/scan/cleanup-failure.js";
 
 function digest(source: string): string {

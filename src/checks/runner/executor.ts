@@ -1,6 +1,5 @@
 import { hasOnlyFields } from "../../shared/is-record.js";
 import { randomUUID } from "node:crypto";
-import type { AnalysisSourceSelection } from "../../project/capture-sources.js";
 import { executionClassFor } from "../contract/applicability.js";
 import { CaptureReservations } from "./capture-reservations.js";
 import {
@@ -8,14 +7,20 @@ import {
   jobFailure,
   reportJobTiming,
 } from "./envelope.js";
+import type {
+  AnalyzerExecutionSession,
+  AnalyzerExecutionSessionOptions,
+  AnalyzerExecutor,
+} from "./executor-types.js";
 import { JobAdmission } from "./job-admission.js";
+import type { AnalyzerJobOptions } from "./job-options.js";
 import {
   LocalSession,
   type LocalJob,
   type LocalSessionOwner,
 } from "./local-session.js";
-import type { AnalyzerRequest, AnalyzerResult } from "./protocol.js";
-import type { AnalyzerJobOptions } from "./run-job.js";
+import type { AnalyzerOwnershipHooks } from "./ownership-hooks.js";
+import type { AnalyzerRequest } from "./protocol.js";
 import {
   dispatchToSlot,
   evictIdleSlot,
@@ -23,46 +28,7 @@ import {
 } from "./slot-assignment.js";
 import { defaultWorkerEntry } from "./supervisor-process.js";
 import type { WorkerOutcome } from "./worker-job.js";
-import type { AnalyzerTreeWitness } from "./worker-ownership.js";
 import { SupervisedWorkerSlot } from "./worker-slot.js";
-
-export { AnalyzerCapacityError } from "./envelope.js";
-export type { AnalyzerTreeWitness } from "./worker-ownership.js";
-
-export interface AnalyzerExecutionSession {
-  readonly executionMode?: "local" | "service";
-  readonly workerCount?: 1 | 2 | 4;
-  run<R extends AnalyzerRequest>(
-    request: R,
-    options?: AnalyzerJobOptions,
-  ): Promise<AnalyzerResult<R>>;
-  close(): Promise<void>;
-}
-
-export interface AnalyzerExecutionSessionOptions {
-  readonly sourceSelections?: readonly AnalysisSourceSelection[];
-}
-
-export interface AnalyzerExecutor {
-  /** Optional source-free preparation; the caller still owns close before open. */
-  prepare?(): void;
-  openSession(
-    options?: AnalyzerExecutionSessionOptions,
-  ): Promise<AnalyzerExecutionSession>;
-  close(): Promise<void>;
-}
-
-/** Internal owner handoff only; never a worker/config/service request field. */
-export interface AnalyzerOwnershipHooks {
-  acquire(
-    session: AnalyzerExecutionSession,
-    witness: AnalyzerTreeWitness,
-  ): Promise<void>;
-  release(
-    session: AnalyzerExecutionSession,
-    witness: AnalyzerTreeWitness,
-  ): Promise<void>;
-}
 
 function validateSessionOptions(
   options: AnalyzerExecutionSessionOptions,

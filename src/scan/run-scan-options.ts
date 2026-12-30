@@ -4,7 +4,7 @@ import {
 } from "../checks/cache/store.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import type { ScanEvent } from "../checks/dispatch/events.js";
-import type { AnalyzerExecutor } from "../checks/runner/executor.js";
+import type { AnalyzerExecutor } from "../checks/runner/executor-types.js";
 import type { ResolvedConfig } from "../configuration/resolved-config.js";
 import type { ConfigurationSummary } from "../configuration/summary.js";
 import { captureWorkingTreeComparison } from "../git/comparison/working-tree.js";

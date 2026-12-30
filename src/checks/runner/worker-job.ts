@@ -1,7 +1,7 @@
 import type { JobIdentity } from "./envelope.js";
+import type { AnalyzerJobOptions } from "./job-options.js";
+import type { WorkerOwnershipHooks } from "./ownership-hooks.js";
 import type { AnalyzerRequest } from "./protocol.js";
-import type { AnalyzerJobOptions } from "./run-job.js";
-import type { WorkerOwnershipHooks } from "./worker-ownership.js";
 
 export type WorkerOutcome = { result: unknown } | { error: Error };
 

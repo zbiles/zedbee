@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { AnalyzerExecutionSession } from "./executor.js";
+import type { AnalyzerExecutionSession } from "./executor-types.js";
 
 const active = new AsyncLocalStorage<AnalyzerExecutionSession>();
 const retained = new AsyncLocalStorage<{ retire: boolean }>();

@@ -1,6 +1,6 @@
+import type { AnalyzerExecutor } from "../checks/runner/executor-types.js";
 import { hasOnlyFields } from "../shared/is-record.js";
 import { isFileNotFound } from "../shared/path-errors.js";
-import type { AnalyzerExecutor } from "../checks/runner/executor.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { acquireServiceClient } from "./acquire-client.js";
 import type { ServiceClient } from "./client-connection.js";

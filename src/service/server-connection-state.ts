@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import type { AnalyzerExecutionSession } from "../checks/runner/executor.js";
+import type { AnalyzerExecutionSession } from "../checks/runner/executor-types.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import type { StateLease } from "./state.js";

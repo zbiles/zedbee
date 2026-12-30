@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
 import type { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import type { AnalyzerExecutor } from "../../src/checks/runner/executor-types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildFixPlan,
@@ -15,10 +16,7 @@ import {
   type AnalysisSessionDependencies,
 } from "../../src/scan/session/dependencies.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import {
-  createLocalAnalyzerExecutor,
-  type AnalyzerExecutor,
-} from "../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../src/checks/runner/session.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 
