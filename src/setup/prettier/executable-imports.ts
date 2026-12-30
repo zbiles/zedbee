@@ -1,10 +1,8 @@
 import { sha256Hex } from "../../shared/sha256.js";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../../checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../../checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../../checks/prettier/project-installation.js";
 import type { ProjectFormatterSession } from "../../checks/prettier/project-session.js";
 import { readBoundedImportFile } from "../../checks/prettier/project-import-capture.js";
 import {

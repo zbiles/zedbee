@@ -75,7 +75,7 @@ export function selectedChangedPaths(
     | "target"
     | "policyForFile"
   >,
-  checkId: import("../../configuration/schema.js").CheckId,
+  checkId: import("../../catalog/check-ids.js").CheckId,
   side: SnapshotSide,
 ): ReadonlySet<string> {
   const readsAnyFile = checkDefinition(checkId)?.files === "any";

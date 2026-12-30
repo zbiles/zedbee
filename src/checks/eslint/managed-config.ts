@@ -14,7 +14,7 @@ import type {
   SnapshotSide,
 } from "../../configuration/file-policy.js";
 import type { EslintRuleConfiguration } from "../../configuration/settings-definition.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { markUnresettableAnalyzerState } from "../runner/session.js";
 import { cyclomaticHotspotRule } from "../complexity/cyclomatic-hotspot-rule.js";

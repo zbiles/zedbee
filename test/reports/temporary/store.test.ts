@@ -24,10 +24,8 @@ import {
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import {
-  createTemporaryReportStore,
-  syncTemporaryReportDirectory,
-} from "../../../src/reports/temporary/store.js";
+import { createTemporaryReportStore } from "../../../src/reports/temporary/store.js";
+import { syncTemporaryReportDirectory } from "../../../src/reports/temporary/filesystem.js";
 import { rollbackReport } from "../../../src/reports/temporary/report-files.js";
 
 const uuidControl = vi.hoisted(() => ({ values: [] as string[] }));

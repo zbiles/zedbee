@@ -1,6 +1,6 @@
 import type { ProfileId } from "../configuration/profile-ids.js";
 import { defined } from "../shared/defined.js";
-import type { CheckId } from "../configuration/schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { DetectedHookIntegration } from "../hooks/integrations/integration.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {

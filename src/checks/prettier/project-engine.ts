@@ -25,10 +25,6 @@ import { pendingFailure } from "./project-requests.js";
 import type { ProjectFormatterSession } from "./project-session.js";
 import { superviseWorker } from "./project-supervision.js";
 
-export { ProjectPrettierFailureError } from "./project-error.js";
-export { snapshotIdentity } from "./project-snapshot-identity.js";
-export { resolveProjectPrettierInstallation } from "./project-installation.js";
-
 export interface ProjectFormatterInput {
   readonly checkoutRoot: string;
   readonly snapshotRoot: string;

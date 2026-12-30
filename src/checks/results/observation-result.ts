@@ -4,7 +4,7 @@ import {
 } from "../../catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { compareObservationSets } from "../../findings/attribution/compare.js";
 import type { SourceMoveMap } from "../../findings/attribution/source-moves.js";
 import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";

@@ -3,10 +3,8 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import {
-  executeScanCommand,
-  type ScanCommandOptions,
-} from "../../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../../src/commands/scan/command.js";
+import type { ScanCommandOptions } from "../../../src/commands/scan/run.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 
 describe("automatic rebase hook output", () => {

@@ -10,7 +10,7 @@ import {
   wrapTerminalWords,
 } from "../../terminal/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
-import { checkLabel } from "./check-label.js";
+import { checkLabel } from "../../catalog/check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
 import { countLabel, countNoun } from "../../shared/count-label.js";

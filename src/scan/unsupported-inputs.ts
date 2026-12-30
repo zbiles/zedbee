@@ -7,7 +7,8 @@ import {
   inputContractFor,
 } from "../checks/contract/input-contract.js";
 import type { FilePolicyResolver } from "../configuration/file-policy.js";
-import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { UnsupportedIndexEntry } from "../git/snapshot/pair.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import type { ScanFailureInput } from "./incomplete-report.js";

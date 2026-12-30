@@ -34,8 +34,6 @@ import {
   type HookUpdateNotice,
 } from "./notice-messages.js";
 
-export { HOOK_UPDATE_NOTICE } from "./notice-messages.js";
-
 /** Unexpected shapes read as empty: advice must never fail on bad data. */
 function recordOrEmpty(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};

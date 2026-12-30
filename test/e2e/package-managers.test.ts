@@ -8,7 +8,7 @@ import {
   packageManagerInstall,
   type PackageManager,
 } from "../../scripts/release-check.mjs";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
@@ -18,11 +18,13 @@ import {
 const root = join(import.meta.dirname, "../..");
 const managers = ["npm", "pnpm", "yarn", "bun"] as const;
 const requestedManager = process.env.ZEDBEE_PACKAGE_MANAGER_UNDER_TEST;
+
 const installedFixtureManagers = managers.includes(
   requestedManager as PackageManager,
 )
   ? [requestedManager as PackageManager]
   : managers;
+
 const available = (manager: PackageManager) =>
   spawnSync(
     process.platform === "win32" ? `${manager}.cmd` : manager,
@@ -31,6 +33,7 @@ const available = (manager: PackageManager) =>
       stdio: "ignore",
     },
   ).status === 0;
+
 let scratch: string;
 let tarball: string;
 

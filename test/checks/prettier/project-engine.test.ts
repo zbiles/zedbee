@@ -6,10 +6,8 @@ import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { mkdtemp } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../../../src/checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../../../src/checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
 import { requireProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createProjectPrettierFixture } from "../../helpers/project-prettier.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";

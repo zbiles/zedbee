@@ -15,6 +15,7 @@ const GLYPHS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   "9": ["111", "101", "111", "001", "111"],
   ".": ["000", "000", "000", "000", "010"],
 });
+
 const TEXT_GLYPHS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   P: ["111", "101", "111", "100", "100"],
   A: ["111", "101", "111", "101", "101"],
@@ -57,10 +58,6 @@ function renderPixelRows(
       )
       .join(" "),
   );
-}
-
-export function pixelClockWidth(value: string): number {
-  return Math.max(0, value.length * 4 - 1);
 }
 
 export function pixelClockRows(value: string): string[] {

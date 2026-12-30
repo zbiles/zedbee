@@ -5,7 +5,7 @@ import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
 import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
 import { opaqueTemporaryReportPath } from "../reports/report-path.js";
-import type { ReportMaintenanceWarning } from "../reports/temporary/store.js";
+import type { ReportMaintenanceWarning } from "../reports/temporary/common.js";
 import type { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
 import { LIMITS } from "../settings/limits.js";
 import { displayProse } from "../shared/display-text.js";

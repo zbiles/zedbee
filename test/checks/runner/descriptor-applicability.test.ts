@@ -3,7 +3,7 @@ import { realpath } from "node:fs/promises";
 import { CHECK_METADATA } from "../../../src/checks/contract/metadata.js";
 import { createManagedAdapters } from "../../../src/checks/contract/descriptors.js";
 import { loadAnalyzerAdapter } from "../../../src/checks/runner/registry.js";
-import type { CheckId } from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/catalog/check-ids.js";
 import type { ChangedFile } from "../../../src/git/change-set.js";
 import type { WorkspaceInspection } from "../../../src/project/types.js";
 import { createInspectionFixture } from "../../project/fixture.js";

@@ -1,7 +1,7 @@
 import { defined } from "../../shared/defined.js";
 import { LIMITS } from "../../settings/limits.js";
 import { Environment } from "../../settings/environment.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { validConfigPath } from "../../configuration/selection-path.js";
 import { inspectHookMaintenance } from "../../hooks/update-notice.js";
 import {
@@ -10,11 +10,6 @@ import {
 } from "../../reports/presentation.js";
 import { selectOutputFormat } from "../../reports/output-format.js";
 
-export {
-  selectOutputFormat,
-  normalizeTerminalWidth,
-  signalExitCode,
-} from "../../reports/output-format.js";
 import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import { createTextScanProgress } from "./text-scan-progress.js";
 import { hasAnalysisCleanupFailure } from "../../scan/cleanup-failure.js";
@@ -45,10 +40,7 @@ import {
 } from "./run.js";
 import type { CommandIO } from "../shared/command-io.js";
 
-export type { RequestedOutputFormat } from "../../scan/reporting-options.js";
 export type OutputFormat = ReportingSurface;
-
-export type { ScanCommandDependencies, ScanCommandOptions } from "./run.js";
 
 const TEMPORARY_REPORT_STORE = createTemporaryReportStore();
 

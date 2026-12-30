@@ -13,7 +13,7 @@ import {
   stopService,
 } from "../../src/service/client.js";
 import { join } from "node:path";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { renderText } from "../../src/reports/formats/text.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";

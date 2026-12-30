@@ -11,7 +11,7 @@ import { viteInputPathsForInspection } from "../../checks/dead-code/vite-inputs.
 import type { PreparedCheckDispatch } from "../../checks/dispatch/dispatcher.js";
 import { selectedChangedPaths } from "../../checks/project/changed-file-paths.js";
 import { projectWorkspaceComparison } from "../../checks/project/workspace-comparison.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { RepositoryInspection } from "../../project/types.js";

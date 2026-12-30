@@ -1,7 +1,8 @@
 import { realpath } from "node:fs/promises";
 import { checksWhere, usesCompiler } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
-import { CHECK_IDS, type CheckId } from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import {

@@ -5,7 +5,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../project/types.js";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,

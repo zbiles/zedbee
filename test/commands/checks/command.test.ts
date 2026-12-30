@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { executeChecksCommand } from "../../../src/commands/checks/command.js";
 import type { ChecksCommandDependencies } from "../../../src/commands/checks/contract.js";
-import { CHECK_IDS } from "../../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";

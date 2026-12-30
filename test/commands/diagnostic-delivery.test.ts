@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  executeScanCommand,
-  type ScanCommandDependencies,
-} from "../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import type { ScanCommandDependencies } from "../../src/commands/scan/run.js";
 import { executeFixCommand } from "../../src/commands/fix/command.js";
 import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/reports/formats/json.js";

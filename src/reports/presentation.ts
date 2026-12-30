@@ -10,13 +10,11 @@ import type {
 } from "../scan/reporting-options.js";
 import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
 import { validateTemporaryReportPath } from "./report-path.js";
-import type {
-  ReportMaintenanceWarning,
-  ReportMaintenanceDiagnostics,
-  TemporaryReportRequest,
-  TemporaryReportResult,
-  TemporaryReportStore,
-} from "./temporary/store.js";
+import type { ReportMaintenanceWarning } from "./temporary/common.js";
+import type { ReportMaintenanceDiagnostics } from "./temporary/common.js";
+import type { TemporaryReportRequest } from "./temporary/common.js";
+import type { TemporaryReportResult } from "./temporary/common.js";
+import type { TemporaryReportStore } from "./temporary/common.js";
 
 export type TerminalReportStatus =
   "available" | "unavailable" | "not-requested";

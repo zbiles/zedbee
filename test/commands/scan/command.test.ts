@@ -4,13 +4,11 @@ import { resolve } from "node:path";
 import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { runCli } from "../../../src/cli.js";
-import {
-  executeScanCommand,
-  normalizeTerminalWidth,
-  selectOutputFormat,
-  signalExitCode,
-  type ScanCommandDependencies,
-} from "../../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../../src/commands/scan/command.js";
+import { normalizeTerminalWidth } from "../../../src/reports/output-format.js";
+import { selectOutputFormat } from "../../../src/reports/output-format.js";
+import { signalExitCode } from "../../../src/reports/output-format.js";
+import type { ScanCommandDependencies } from "../../../src/commands/scan/run.js";
 import type { InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
 import type {
   PreparePresentationOptions,

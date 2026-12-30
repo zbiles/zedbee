@@ -1,14 +1,12 @@
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
 import { baselineRenameMap } from "../../git/comparison/baseline-renames.js";
-import {
-  immutableConfigurationSnapshot,
-  snapshotManagedPolicy,
-} from "../../configuration/settings-registry.js";
+import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
+import { immutableConfigurationSnapshot } from "../../configuration/immutable-configuration.js";
 
 function targetPolicyPaths(
   paths: readonly string[],

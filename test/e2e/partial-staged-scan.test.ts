@@ -389,7 +389,7 @@ describe("partially staged reporting", () => {
 });
 
 it("keeps a renamed import blocked until its repair is staged and preserves independent unsafe blockers", async () => {
-  const { CHECK_IDS } = await import("../../src/configuration/schema.js");
+  const { CHECK_IDS } = await import("../../src/catalog/check-ids.js");
   const repo = await createGitRepository("zedbee-staged-import-");
   await repo.write("package.json", '{"name":"staged-import","type":"module"}');
   await repo.write(

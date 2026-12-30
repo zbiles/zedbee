@@ -1,4 +1,4 @@
-import { CHECK_IDS } from "../../../configuration/schema.js";
+import { CHECK_IDS } from "../../../catalog/check-ids.js";
 import type { InitProposal } from "../../../setup/types.js";
 
 /** The focusable setup rows, top to bottom: profile first, review last. */

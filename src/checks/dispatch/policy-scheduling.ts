@@ -9,7 +9,7 @@ import {
 import { PYTHON_TARGET_ID } from "../python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,

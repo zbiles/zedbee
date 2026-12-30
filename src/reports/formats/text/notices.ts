@@ -10,7 +10,7 @@ import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/c
 import type { TerminalPresentation } from "../../presentation.js";
 import { skippedCheckSummaries } from "../../sections/check-coverage.js";
 import { networkDisclosureSentence } from "../../sections/network-disclosure.js";
-import type { ReportMaintenanceWarning } from "../../temporary/store.js";
+import type { ReportMaintenanceWarning } from "../../temporary/common.js";
 import { descriptionLines } from "./findings.js";
 import { opaquePathLines } from "./report-paths.js";
 

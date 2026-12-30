@@ -7,7 +7,7 @@ import {
 } from "../../src/service/client.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

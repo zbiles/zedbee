@@ -3,7 +3,7 @@ import type {
   FilePolicyResolver,
   SnapshotSide,
 } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { RepositoryInspection } from "../../project/types.js";

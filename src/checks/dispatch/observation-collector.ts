@@ -5,7 +5,7 @@ import {
 } from "../../catalog/check-definitions.js";
 import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import { sameCheckTarget } from "../../catalog/check-target.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { recordPerformance } from "../../performance/scan-performance.js";
 import { validateDependencyInputs } from "../cache/captured-dependencies.js";
 import {

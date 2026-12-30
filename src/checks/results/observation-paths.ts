@@ -3,7 +3,7 @@ import type { SourceMoveMap } from "../../findings/attribution/source-moves.js";
 import type { SnapshotSet } from "./observation-set.js";
 import { workspaceOwns } from "./source-moves.js";
 import type { Observation } from "../../findings/types.js";
-import { compareCodeUnits } from "../../findings/attribution/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";

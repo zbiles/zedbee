@@ -4,7 +4,8 @@ import type { ProfileId } from "../configuration/profile-ids.js";
 import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
-import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { isRecord } from "../shared/is-record.js";
 import {

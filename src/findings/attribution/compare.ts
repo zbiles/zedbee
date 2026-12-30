@@ -59,8 +59,6 @@ function canonicalEntityIdentity(identity: string): string {
   return identity;
 }
 
-export { compareCodeUnits } from "../../shared/compare.js";
-
 function normalizeTarget(observation: Observation): NormalizedTarget {
   const snapshot = normalizeObservation(observation);
   const identity = findingIdentityFromSnapshot(snapshot);
@@ -184,7 +182,8 @@ function comparisonAttribution(
   },
 ): Attribution {
   const reason =
-    scopeEvidence(target, changes) ?? (projectDelta ? "project-delta" : undefined);
+    scopeEvidence(target, changes) ??
+    (projectDelta ? "project-delta" : undefined);
   if (reason === undefined) return NO_ATTRIBUTION;
   return {
     kind: attributionKind(target.identity.scope.kind, reason, syntaxOwnership),

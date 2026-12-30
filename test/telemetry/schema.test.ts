@@ -6,7 +6,7 @@ import {
 } from "../../src/telemetry/schema.js";
 import { telemetryContext } from "../../src/telemetry/policy.js";
 import { Environment } from "../../src/settings/environment.js";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 
 export function event(overrides: Record<string, unknown> = {}) {
   return {
@@ -28,6 +28,7 @@ export function event(overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
 }
+
 describe("telemetry contract", () => {
   it("accepts approved metadata and rejects arbitrary report content", () => {
     expect(telemetryEventSchema.safeParse(event()).success).toBe(true);
@@ -94,6 +95,7 @@ describe("telemetry contract", () => {
     ).toBe(false);
   });
 });
+
 describe("participation and context", () => {
   it.each([
     [{}, "ci_not_detected", undefined],

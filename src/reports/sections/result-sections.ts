@@ -8,7 +8,7 @@ import {
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { ScanReport } from "../../scan/report.js";
 import type { TerminalPresentation } from "../presentation.js";
-import type { ReportMaintenanceWarning } from "../temporary/store.js";
+import type { ReportMaintenanceWarning } from "../temporary/common.js";
 
 export interface ScanResultSections {
   readonly blockingFindings: readonly Finding[];

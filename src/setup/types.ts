@@ -5,7 +5,7 @@ import type {
   InitHookActivation,
 } from "../hooks/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
-import type { CheckId } from "../configuration/schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";

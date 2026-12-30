@@ -42,18 +42,6 @@ import {
   writeScanTiming,
 } from "./scan-timing.js";
 
-export type {
-  ReportMaintenanceWarningCode,
-  ReportMaintenanceDiagnostics,
-  ReportMaintenanceWarning,
-  TemporaryReportRequest,
-  TemporaryReportResult,
-  TemporaryReportStore,
-  TemporaryReportUserIdentity,
-} from "./common.js";
-
-export { syncTemporaryReportDirectory } from "./filesystem.js";
-
 function userNamespace(identity: TemporaryReportUserIdentity): string {
   if (Number.isSafeInteger(identity.uid) && identity.uid >= 0) {
     return `zedbee-u${identity.uid}`;

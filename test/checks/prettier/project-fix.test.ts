@@ -10,10 +10,8 @@ import { GitClient } from "../../../src/git/client.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
-import {
-  resolveProjectPrettierInstallation,
-  snapshotIdentity,
-} from "../../../src/checks/prettier/project-engine.js";
+import { snapshotIdentity } from "../../../src/checks/prettier/project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
 import {
   persistProjectPrettierTrust,
   revokeProjectPrettierTrust,

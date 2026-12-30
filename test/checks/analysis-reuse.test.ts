@@ -33,7 +33,7 @@ import type {
   CheckRunContext,
   ObservationCheckAdapter,
 } from "../../src/checks/contract/adapter.js";
-import type { CheckId } from "../../src/configuration/schema.js";
+import type { CheckId } from "../../src/catalog/check-ids.js";
 import {
   countSyntaxParses,
   countContainedSourceReads,

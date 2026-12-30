@@ -14,10 +14,8 @@ import {
   buildSnapshotPair,
 } from "../../src/git/snapshot/build.js";
 import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../../src/checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../../src/checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../../src/checks/prettier/project-installation.js";
 import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
 import {

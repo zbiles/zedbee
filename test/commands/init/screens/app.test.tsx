@@ -5,7 +5,7 @@ import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { render as renderInk } from "ink";
-import { CHECK_IDS } from "../../../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../../../src/catalog/check-ids.js";
 import type {
   InitFormattingChoice,
   InitProposal,

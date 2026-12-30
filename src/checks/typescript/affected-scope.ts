@@ -5,10 +5,8 @@ import { findWorkspace } from "../../project/workspace-owner.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { hasTypeScriptInputs } from "../compiler/inputs.js";
-import {
-  compilerNodeIdentity,
-  programResolvedDependencies,
-} from "./compiler-host.js";
+import { programResolvedDependencies } from "./compiler-host.js";
+import { compilerNodeIdentity } from "./compiler-host-state.js";
 import type { SnapshotProjectCoverage } from "./project-coverage.js";
 import type { ScopeReason } from "../../catalog/scope-reason.js";
 

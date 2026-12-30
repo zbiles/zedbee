@@ -3,7 +3,7 @@ import { effectiveBehaviorFingerprint } from "../../../src/checks/cache/behavior
 import type { ObservationCache } from "../../../src/checks/cache/store.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
-import type { CheckId } from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { createInspectionFixture } from "../../project/fixture.js";

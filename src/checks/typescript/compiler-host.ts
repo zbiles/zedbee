@@ -27,8 +27,6 @@ import {
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
 
-export { compilerNodeIdentity } from "./compiler-host-state.js";
-
 const resolvedDependencies = new WeakMap<
   ts.Program,
   ReadonlyMap<string, ReadonlySet<string>>

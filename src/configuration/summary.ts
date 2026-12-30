@@ -2,7 +2,8 @@ import { isDeepStrictEqual } from "node:util";
 import { CONFIG_VERSION } from "./config-version.js";
 import type { ProfileId } from "./profile-ids.js";
 import { resolveConfig } from "./profiles.js";
-import { CHECK_IDS, type CheckId } from "./schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 
 /** Bounded policy metadata; never includes configuration paths or settings. */

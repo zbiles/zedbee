@@ -317,10 +317,6 @@ export function findingIdentityFromSnapshot(
   };
 }
 
-export function findingIdentity(observation: Observation): FindingIdentity {
-  return findingIdentityFromSnapshot(normalizeObservation(observation));
-}
-
 function canonicalIdentity(identity: FindingIdentity): string {
   const scope = identity.scope;
   const canonicalScope =

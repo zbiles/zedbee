@@ -73,7 +73,6 @@ export function isConfigurableRuleCheckId(
   );
 }
 
-export { immutableConfigurationSnapshot } from "./immutable-configuration.js";
 import {
   immutableConfigurationSnapshot,
   unsupportedConfiguration,

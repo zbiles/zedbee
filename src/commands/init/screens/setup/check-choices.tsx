@@ -1,6 +1,7 @@
 import { checkDefinition } from "../../../../catalog/check-definitions.js";
 import { Box } from "ink";
-import { CHECK_IDS, type CheckId } from "../../../../configuration/schema.js";
+import { CHECK_IDS } from "../../../../catalog/check-ids.js";
+import type { CheckId } from "../../../../catalog/check-ids.js";
 import { ChoiceRow } from "../../../../terminal/choice-row.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
 import { firstCheckFocusIndex } from "../focus.js";

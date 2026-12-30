@@ -4,7 +4,7 @@ import {
   type ChangeSet,
   type ChangedFile,
 } from "../../git/change-set.js";
-import { CHECK_IDS } from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
@@ -13,10 +13,8 @@ import type {
 } from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import {
-  immutableConfigurationSnapshot,
-  snapshotManagedPolicy,
-} from "../../configuration/settings-registry.js";
+import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
+import { immutableConfigurationSnapshot } from "../../configuration/immutable-configuration.js";
 import { readonlyMap } from "../../shared/immutable-map.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type {

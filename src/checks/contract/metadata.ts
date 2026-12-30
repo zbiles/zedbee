@@ -2,7 +2,7 @@ import {
   CHECK_DEFINITIONS,
   type CheckDefinition,
 } from "../../catalog/check-definitions.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 
 export type ObservationInputCoverage = CheckDefinition["observationInputs"];
 

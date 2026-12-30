@@ -9,7 +9,7 @@ import { executeScanCommand } from "../../../../src/commands/scan/command.js";
 import type { RunScanOptions } from "../../../../src/scan/run-scan-options.js";
 import type { ScanReport } from "../../../../src/scan/report.js";
 import type { prepareTerminalPresentation } from "../../../../src/reports/presentation.js";
-import type { TemporaryReportStore } from "../../../../src/reports/temporary/store.js";
+import type { TemporaryReportStore } from "../../../../src/reports/temporary/common.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
 // Exercise the real command/renderer boundary, with analysis and storage fixtures.

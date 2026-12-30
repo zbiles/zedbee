@@ -1,5 +1,5 @@
 import { HEADINGS } from "../../headings.js";
-import { CHECK_IDS } from "../../../configuration/schema.js";
+import { CHECK_IDS } from "../../../catalog/check-ids.js";
 import {
   terminalText,
   type TerminalTextTone,

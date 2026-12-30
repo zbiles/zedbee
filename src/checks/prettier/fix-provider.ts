@@ -11,11 +11,9 @@ import type {
   FormattingFixSelection,
   ProjectPrettierInstallation,
 } from "./project-types.js";
-import {
-  owningProjectRoot,
-  resolveProjectPrettierInstallation,
-  snapshotIdentity,
-} from "./project-engine.js";
+import { owningProjectRoot } from "./project-engine.js";
+import { snapshotIdentity } from "./project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "./project-installation.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Finding } from "../../findings/types.js";
 import {

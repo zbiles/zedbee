@@ -4,7 +4,8 @@ import type {
   ResolvedCheckPolicyPatch,
   ResolvedCheckPolicy,
 } from "./resolved-config.js";
-import { CHECK_IDS, type CheckId } from "./schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedConfigurationOrigins,
   SettingOrigin,

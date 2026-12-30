@@ -1,5 +1,5 @@
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
 import {
   buildSourceMoveMap,

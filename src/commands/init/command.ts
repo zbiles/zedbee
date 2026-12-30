@@ -78,5 +78,3 @@ export async function executeInitCommand(
     return 2;
   }
 }
-
-export { parseCheckSelection } from "../../setup/check-selection.js";

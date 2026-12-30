@@ -1,4 +1,3 @@
-export { CHECK_IDS, type CheckId } from "../catalog/check-ids.js";
 import { z } from "zod";
 import { CONFIG_VERSION } from "./config-version.js";
 import { PROFILE_IDS } from "./profile-ids.js";

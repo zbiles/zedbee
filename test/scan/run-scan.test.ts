@@ -59,10 +59,8 @@ import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { prepareTerminalPresentation } from "../../src/reports/presentation.js";
 import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
 import { unsupportedEntryFailures } from "../../src/scan/unsupported-inputs.js";
-import type {
-  TemporaryReportRequest,
-  TemporaryReportStore,
-} from "../../src/reports/temporary/store.js";
+import type { TemporaryReportRequest } from "../../src/reports/temporary/common.js";
+import type { TemporaryReportStore } from "../../src/reports/temporary/common.js";
 
 const config: ResolvedConfig = resolveConfig({
   schemaVersion: 2,

@@ -4,7 +4,9 @@ import { CONFIG_VERSION } from "./config-version.js";
 import type { ProfileId } from "./profile-ids.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
-import { CHECK_IDS, type CheckId, type ConfigFile } from "./schema.js";
+import type { ConfigFile } from "./schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { CheckPolicyInput } from "./schema/checks.js";
 import type {
   PathExclusion,
