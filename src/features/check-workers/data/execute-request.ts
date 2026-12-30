@@ -4,11 +4,11 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
 import { captureDiagnosticDetails } from "../../../core/checks/results/diagnostic-capture.js";
-import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../core/checks/results/incomplete-error.js";
+} from "../../../core/checks/failures/incomplete-error.js";
 import { restoreCheckContext } from "../../../core/checks/contract/serialized-context.js";
 import {
   validateAnalyzerRequest,

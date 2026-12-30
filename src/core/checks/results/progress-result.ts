@@ -1,7 +1,7 @@
 import {
   INSTALLATION_MESSAGE,
   INSTALLATION_REMEDIATION,
-} from "../project/installation-diagnostic.js";
+} from "./installation-diagnostic.js";
 import type { CheckResult } from "../../findings/types.js";
 import { sanitizeCheckResult } from "./sanitize-result.js";
 

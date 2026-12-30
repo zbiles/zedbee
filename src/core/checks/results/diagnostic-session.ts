@@ -4,7 +4,7 @@ import { AsyncLocalStorage } from "node:async_hooks";
 import {
   type DiagnosticDetail,
   sanitizeDiagnosticDetails,
-} from "./diagnostic-details.js";
+} from "../contract/diagnostic-details.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
 import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
 import { LIMITS } from "../../../shared/settings/limits.js";

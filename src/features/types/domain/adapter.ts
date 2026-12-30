@@ -2,7 +2,7 @@ import { defined } from "../../../shared/defined.js";
 import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { verifyComparisonInputs } from "../../../core/checks/project/comparison-inputs.js";
+import { verifyComparisonInputs } from "../../../core/checks/cache/comparison-inputs.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { collectRenamedBaselines } from "../../../core/checks/results/renamed-baselines.js";
 import { compilerInputRelevance } from "../../../core/checks/compiler/inputs.js";
@@ -15,7 +15,7 @@ import type {
 } from "../../../core/checks/contract/adapter.js";
 import { selectAffectedScope } from "./affected-scope.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
 import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
 

@@ -11,7 +11,7 @@ import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
 import { TYPESCRIPT_SOURCE } from "../../../core/checks/compiler/paths.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 

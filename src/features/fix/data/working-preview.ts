@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
-import type { CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import { batchesWithinBytes } from "../../../core/git/byte-batches.js";
 import type { GitClient } from "../../../core/git/client.js";
 import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";

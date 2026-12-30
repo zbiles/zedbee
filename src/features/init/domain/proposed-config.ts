@@ -9,7 +9,7 @@ import { configContents, type ConfigSelection } from "./config-contents.js";
 import { configureInitEslint } from "./eslint-setup.js";
 import { applyFormattingScope } from "./formatting-overrides.js";
 import { setJsoncValue } from "./jsonc-edit.js";
-import type { CreateInitProposalOptions } from "./types.js";
+import type { CreateInitProposalOptions } from "../contract/types.js";
 
 type DiagnosticMessages = "contextual" | "source-free";
 

@@ -5,7 +5,7 @@ import {
   buildInitSelectionOptions,
   type InitSelectionContext,
 } from "../../../../src/features/init/domain/selection-policy.js";
-import type { EvaluatedExecutableImports } from "../../../../src/features/init/domain/types.js";
+import type { EvaluatedExecutableImports } from "../../../../src/features/init/contract/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",

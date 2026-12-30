@@ -13,7 +13,7 @@ import { sanitizeFixCandidatesOfKind } from "../../../core/checks/results/saniti
 import type {
   ExactFileFixCandidate,
   ExactFixEdit,
-} from "../../../core/checks/results/fix-candidate.js";
+} from "../../../core/checks/contract/fix-candidate.js";
 
 interface ManagedEslintFixInput {
   readonly context: CheckRunContext;

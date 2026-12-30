@@ -13,7 +13,7 @@ import {
   type GithubWorkflowPreparation,
   prepareGithubWorkflow,
   GithubWorkflowSetupError,
-} from "../domain/github-workflow.js";
+} from "../data/github-workflow.js";
 import type { InitRun } from "./run.js";
 
 async function existingConfig(repositoryRoot: string): Promise<string | null> {

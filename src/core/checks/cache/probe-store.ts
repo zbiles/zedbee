@@ -1,9 +1,7 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CaptureFailures } from "./capture-failure.js";
-import {
-  dependencyTextBytes,
-  type DependencyProbe,
-} from "./dependency-inputs.js";
+import { dependencyTextBytes } from "./dependency-inputs.js";
+import type { DependencyProbe } from "../contract/dependency-manifest.js";
 
 export type CapturedEntry = {
   readonly probe: Exclude<DependencyProbe, { kind: "directory" }>;

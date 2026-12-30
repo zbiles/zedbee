@@ -2,7 +2,7 @@ import { dirname } from "node:path";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
-import type { DependencyInputManifest } from "../../cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "../../contract/dependency-manifest.js";
 import type { InspectionContext } from "../../contract/adapter.js";
 import { independenceCandidate, type ProofCandidate } from "./eligibility.js";
 import {

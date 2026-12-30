@@ -8,7 +8,7 @@ import type {
 } from "../../../core/checks/contract/adapter.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   sourceMoves,
   workspaceOwns,

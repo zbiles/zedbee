@@ -1,10 +1,13 @@
 import { defined } from "../../../shared/defined.js";
-import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
-import type { FormatFileFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
+import type { FormatFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
 import type { ApplyContext } from "./apply-context.js";
-import { FixPlanIgnoredError, FixPlanStaleError } from "./apply-errors.js";
+import {
+  FixPlanIgnoredError,
+  FixPlanStaleError,
+} from "../contract/apply-errors.js";
 import { fixIssue } from "./apply-progress.js";
 import { composeExactFixes } from "./exact-edits.js";
 import { type FileCandidates, combineExactEdits } from "./file-candidates.js";

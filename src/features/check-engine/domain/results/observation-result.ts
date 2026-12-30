@@ -18,10 +18,10 @@ import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../../../../core/checks/contract/adapter.js";
-import { sanitizeComparisonContext } from "../../../../core/checks/project/comparison-context.js";
+import { sanitizeComparisonContext } from "../../../../core/checks/contract/comparison-context.js";
 import { pairByLocation, pairBySourceMove } from "./baseline-pairing.js";
 import { changedEntities } from "./changed-entities.js";
-import { CheckIncompleteError } from "../../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import { effectiveMetricPolicy, metricFindings } from "./metric-findings.js";
 import { captureObservationSources } from "./observation-paths.js";
 import {

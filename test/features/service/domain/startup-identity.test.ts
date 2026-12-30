@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/domain/state.js";
+import { ServiceState } from "../../../../src/features/service/data/state.js";
 import { deferred } from "../../../helpers/deferred.js";
 
 it.each(["match", "mismatch", "disconnect-before-message"])(
@@ -53,16 +53,16 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
       configurable: true,
       value: true,
     });
-    vi.doMock("../../../../src/features/service/domain/identity.js", () => ({
+    vi.doMock("../../../../src/features/service/data/identity.js", () => ({
       serviceIdentity: () => {
         started++;
         return identity.promise;
       },
     }));
-    vi.doMock("../../../../src/features/service/domain/state.js", async () => {
+    vi.doMock("../../../../src/features/service/data/state.js", async () => {
       const actual = await vi.importActual<
-        typeof import("../../../../src/features/service/domain/state.js")
-      >("../../../../src/features/service/domain/state.js");
+        typeof import("../../../../src/features/service/data/state.js")
+      >("../../../../src/features/service/data/state.js");
       return {
         ...actual,
         ServiceState: class extends actual.ServiceState {
@@ -129,8 +129,8 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
       if (connected) Object.defineProperty(process, "connected", connected);
       else Reflect.deleteProperty(process, "connected");
       process.exitCode = exitCode;
-      vi.doUnmock("../../../../src/features/service/domain/identity.js");
-      vi.doUnmock("../../../../src/features/service/domain/state.js");
+      vi.doUnmock("../../../../src/features/service/data/identity.js");
+      vi.doUnmock("../../../../src/features/service/data/state.js");
       vi.doUnmock("../../../../src/features/service/domain/server.js");
       vi.resetModules();
       await rm(root, { recursive: true });

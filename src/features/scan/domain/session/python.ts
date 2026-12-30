@@ -12,7 +12,7 @@ import {
   pythonAnalyzes,
   createPythonAnalysis,
 } from "../../../python/index.js";
-import { CheckIncompleteError } from "../../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 

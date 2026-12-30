@@ -1,6 +1,6 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { isServiceConcurrency } from "./protocol.js";
+import { isServiceConcurrency } from "../contract/protocol.js";
 
 export type ServiceStatus =
   | { readonly state: "stopped" }

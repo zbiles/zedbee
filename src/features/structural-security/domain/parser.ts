@@ -1,7 +1,7 @@
 import { defined } from "../../../shared/defined.js";
 import { Lang, parse, type SgNode, type SgRoot } from "@ast-grep/napi";
 import * as ts from "typescript";
-import { safeExpectedToken } from "../../../core/checks/results/structural-parse-failures.js";
+import { safeExpectedToken } from "../../../core/checks/failures/structural-parse-failures.js";
 
 interface ParsePosition {
   readonly line: number;

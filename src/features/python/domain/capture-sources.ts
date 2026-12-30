@@ -6,7 +6,7 @@ import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.j
 import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";
 import { engineCheck } from "./analysis-side.js";
 import {

@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ServiceState } from "../../../../src/features/service/domain/state.js";
+import { ServiceState } from "../../../../src/features/service/data/state.js";
 import { deferred } from "../../../helpers/deferred.js";
 
 it.each(["disconnect", "SIGTERM", "rejected-setup"])(
@@ -52,7 +52,7 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
       configurable: true,
       value: true,
     });
-    vi.doMock("../../../../src/features/service/domain/identity.js", () => ({
+    vi.doMock("../../../../src/features/service/data/identity.js", () => ({
       serviceIdentity: async () => ({ content: "a".repeat(64) }),
     }));
     vi.doMock("../../../../src/features/service/domain/server.js", async () => {
@@ -118,7 +118,7 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
       if (connected) Object.defineProperty(process, "connected", connected);
       else Reflect.deleteProperty(process, "connected");
       process.exitCode = exitCode;
-      vi.doUnmock("../../../../src/features/service/domain/identity.js");
+      vi.doUnmock("../../../../src/features/service/data/identity.js");
       vi.doUnmock("../../../../src/features/service/domain/server.js");
       vi.resetModules();
       await rm(root, { recursive: true, force: true });

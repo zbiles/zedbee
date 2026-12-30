@@ -27,7 +27,7 @@ const OWNERS = [
   "core/configuration/",
   "features/init/domain/eslint-setup.ts",
   // Selects the events the telemetry schema allows.
-  "features/telemetry/domain/finding-rules.ts",
+  "features/telemetry/contract/finding-rules.ts",
 ];
 
 function namesCheck(node: ts.Node): node is ts.StringLiteral {

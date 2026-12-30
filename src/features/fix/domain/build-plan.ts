@@ -12,7 +12,7 @@ import type {
   CheckExecutionResult,
 } from "../../../core/checks/contract/adapter.js";
 import { addFormattingForExactCandidates } from "../../formatting/index.js";
-import { type CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import { type CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,

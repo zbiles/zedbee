@@ -16,9 +16,9 @@ import { settleIncomplete, type DispatchSchedule } from "./schedule.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../../core/checks/results/incomplete-error.js";
+} from "../../../../core/checks/failures/incomplete-error.js";
 import { resolveInspectionPolicy } from "./policy-scheduling.js";
-import { projectWorkspaceComparison } from "../../../../core/checks/project/workspace-comparison.js";
+import { projectWorkspaceComparison } from "../../../../core/checks/contract/workspace-comparison.js";
 
 /** An enabled adapter together with what its inspection established. */
 export interface InspectedAdapter {

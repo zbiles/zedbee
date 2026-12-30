@@ -8,7 +8,7 @@ import {
 } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { ByteBudget } from "./protocol.js";
+import { ByteBudget } from "../contract/protocol.js";
 import type {
   ServiceConnectionHost,
   ServiceStopRequest,
@@ -19,9 +19,9 @@ import {
   type ServiceState,
   type StateLease,
   removeLeaseUnlessDeferred,
-} from "./state.js";
+} from "../data/state.js";
 import type { ServiceStatus } from "./status-reply.js";
-import { type ServiceConnection, listenPrivate } from "./transport.js";
+import { type ServiceConnection, listenPrivate } from "../data/transport.js";
 
 export class IdleLifetime {
   active = 0;

@@ -1,5 +1,5 @@
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import type { InitProposal } from "../domain/types.js";
+import type { InitProposal } from "../contract/types.js";
 
 /** The focusable setup rows, top to bottom: profile first, review last. */
 export const PROFILE_FOCUS_INDEX = 0;

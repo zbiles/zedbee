@@ -13,7 +13,7 @@ const ALLOWED = {
   "checkout/worktree-packages.mjs": "runs before any package is installed",
   "features/hooks/domain/install.ts":
     "text of a script written into the user's project",
-  "features/telemetry/domain/finding-catalog.ts":
+  "features/telemetry/contract/finding-catalog.ts":
     "text of an ESLint rule description",
 };
 

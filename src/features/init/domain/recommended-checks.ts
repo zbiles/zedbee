@@ -10,7 +10,10 @@ import type {
   Environment,
   RepositoryInspection,
 } from "../../../core/project/types.js";
-import type { CreateInitProposalOptions, InitOsvUnavailable } from "./types.js";
+import type {
+  CreateInitProposalOptions,
+  InitOsvUnavailable,
+} from "../contract/types.js";
 
 const COMMON_CHECKS = new Set<CheckId>([
   "formatting",

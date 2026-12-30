@@ -10,7 +10,7 @@ import {
   type ComplexityMetricName,
 } from "../../managed-eslint/index.js";
 import { selectManagedSources } from "../../../core/checks/project/managed-source-selection.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   observationsFromMessages,
   type ComplexityCheckId,

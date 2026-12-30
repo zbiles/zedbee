@@ -24,7 +24,7 @@ import {
   type PythonInstallation,
   pythonChangedPaths,
 } from "../../python/index.js";
-import { projectWorkspaceComparison } from "../../../core/checks/project/workspace-comparison.js";
+import { projectWorkspaceComparison } from "../../../core/checks/contract/workspace-comparison.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,

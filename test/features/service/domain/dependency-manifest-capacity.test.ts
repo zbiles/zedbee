@@ -4,8 +4,8 @@ import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cac
 import {
   ByteBudget,
   encodeFrame,
-} from "../../../../src/features/service/domain/protocol.js";
-import { ResultAssembler } from "../../../../src/features/service/domain/large-result.js";
+} from "../../../../src/features/service/contract/protocol.js";
+import { ResultAssembler } from "../../../../src/features/service/contract/large-result.js";
 
 it("rejects JSON-expanded dependency paths before they can exceed the bounded result transport", () => {
   const prefix = Array.from({ length: 22 }, () => "\u0001".repeat(100)).join(

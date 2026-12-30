@@ -3,7 +3,7 @@ import { createGitRepository } from "../../../helpers/git-repository.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 
-vi.mock("../../../../src/features/python/domain/installation.js", () => ({
+vi.mock("../../../../src/features/python/data/installation.js", () => ({
   discoverPythonInstallation: async () => ({
     status: "available",
     executable: "/verified/ruff",

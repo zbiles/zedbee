@@ -13,8 +13,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it, onTestFinished } from "vitest";
-import { runProjectEslint } from "../../../../../src/features/lint/domain/project/engine.js";
-import { requireProjectEslintTrust } from "../../../../../src/features/lint/domain/project/trust.js";
+import { runProjectEslint } from "../../../../../src/features/lint/data/project/engine.js";
+import { requireProjectEslintTrust } from "../../../../../src/features/lint/data/project/trust.js";
 
 const sourceRoot = fileURLToPath(new URL("../../../../..", import.meta.url));
 const rule = "react-hooks/set-state-in-effect";

@@ -8,15 +8,15 @@ import {
   startServiceServer,
   IdleLifetime,
 } from "../../../../src/features/service/domain/server.js";
-import { ServiceState } from "../../../../src/features/service/domain/state.js";
-import { connectService } from "../../../../src/features/service/domain/connect-service.js";
+import { ServiceState } from "../../../../src/features/service/data/state.js";
+import { connectService } from "../../../../src/features/service/data/connect-service.js";
 import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import { serviceEndpoint } from "../../../../src/features/service/domain/transport.js";
+import { serviceEndpoint } from "../../../../src/features/service/data/transport.js";
 import {
   encodeFrame,
   ByteBudget,
   FrameDecoder,
-} from "../../../../src/features/service/domain/protocol.js";
+} from "../../../../src/features/service/contract/protocol.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<void>> = [];

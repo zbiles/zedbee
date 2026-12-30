@@ -4,7 +4,7 @@ import {
 } from "../../check-workers/index.js";
 import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
 import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
 import {

@@ -23,9 +23,9 @@ import type {
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
 import { selectManagedSources } from "../../../core/checks/project/managed-source-selection.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { collectStructuralSecurityObservations } from "./collect-observations.js";
-import { structuralParseReason } from "../../../core/checks/results/structural-parse-failures.js";
+import { structuralParseReason } from "../../../core/checks/failures/structural-parse-failures.js";
 import { StructuralParseError } from "./parser.js";
 
 interface FailureCollection {

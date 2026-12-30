@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { runCli } from "../../../../src/cli.js";
 import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/domain/state.js";
+import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
 import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
 import { updateSimpleGitHooksManifest } from "../../../../src/features/hooks/domain/managers/simple-git-hooks.js";
 import { updateLefthookConfig } from "../../../../src/features/hooks/domain/managers/lefthook.js";

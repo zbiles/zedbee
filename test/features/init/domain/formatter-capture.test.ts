@@ -8,9 +8,9 @@ import * as prettier from "prettier";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import { evaluateExecutableProjectConfigs } from "../../../../src/features/init/domain/prettier/executable-imports.js";
 import { resolveFormattingSetup } from "../../../../src/features/init/domain/prettier/formatter-setup.js";
-import { verifyExecutableImportProvenance } from "../../../../src/features/init/domain/prettier/import-provenance.js";
-import * as workspaceModule from "../../../../src/features/formatting/domain/project-workspace.js";
-import * as engine from "../../../../src/features/formatting/domain/project-engine.js";
+import { verifyExecutableImportProvenance } from "../../../../src/features/init/data/prettier/import-provenance.js";
+import * as workspaceModule from "../../../../src/features/formatting/data/project-workspace.js";
+import * as engine from "../../../../src/features/formatting/data/project-engine.js";
 
 const prettierRoot = fileURLToPath(
   new URL("../../../../node_modules/prettier", import.meta.url),

@@ -12,7 +12,7 @@ import { displayLabel, displayProse } from "../../../shared/display-text.js";
 import {
   incompleteComparisonContext,
   sanitizeComparisonContext,
-} from "../project/comparison-context.js";
+} from "../contract/comparison-context.js";
 import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
 import { sanitizeEslintAnalysis } from "./sanitize-eslint-analysis.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";

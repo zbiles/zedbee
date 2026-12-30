@@ -3,8 +3,8 @@ import type { Socket } from "node:net";
 import type { AnalyzerExecutionSession } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
-import type { StateLease } from "./state.js";
-import type { ServiceConnection } from "./transport.js";
+import type { StateLease } from "../data/state.js";
+import type { ServiceConnection } from "../data/transport.js";
 
 /** Everything one accepted connection tracks, from handshake to cleanup. */
 export interface ServerConnectionState {

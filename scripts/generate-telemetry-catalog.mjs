@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { telemetryCatalogModule } from "./build/telemetry-catalog.mjs";
 
 const target = new URL(
-  "../src/features/telemetry/domain/finding-catalog.ts",
+  "../src/features/telemetry/contract/finding-catalog.ts",
   import.meta.url,
 );
 const output = telemetryCatalogModule();

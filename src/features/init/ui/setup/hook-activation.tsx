@@ -1,5 +1,5 @@
 import { Box } from "ink";
-import type { InitProposal } from "../../domain/types.js";
+import type { InitProposal } from "../../contract/types.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 
 interface HookActivationProps {

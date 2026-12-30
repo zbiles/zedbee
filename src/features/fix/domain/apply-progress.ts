@@ -1,4 +1,4 @@
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { freezeResult } from "../../../shared/freeze-result.js";

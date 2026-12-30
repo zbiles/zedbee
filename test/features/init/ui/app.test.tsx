@@ -3,7 +3,7 @@ import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../../src/features/init/contract/types.js";
 import { InitApp } from "../../../../src/features/init/ui/app.js";
 import {
   alternateScreenMaxFps as initMaxFps,

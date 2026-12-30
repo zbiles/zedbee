@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import { createVulnerabilitiesAdapter } from "../../../../src/features/vulnerabilities/domain/adapter.js";
 import type { DependencyRecord } from "../../../../src/features/vulnerabilities/contract/inventory/types.js";
 import { LockfileInventoryError } from "../../../../src/features/vulnerabilities/domain/inventory/errors.js";

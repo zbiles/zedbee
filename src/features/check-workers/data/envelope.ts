@@ -5,7 +5,7 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
   sanitizeAnalyzerDiagnostic,
-} from "../../../core/checks/results/diagnostics.js";
+} from "../../../core/checks/failures/analyzer-diagnostics.js";
 import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerDiagnostic,
@@ -14,7 +14,7 @@ import {
 import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,
-} from "../../../core/checks/results/incomplete-error.js";
+} from "../../../core/checks/failures/incomplete-error.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import {
   validateAnalyzerResult,

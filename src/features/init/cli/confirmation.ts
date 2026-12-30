@@ -7,7 +7,7 @@ import {
   type InitSelection,
   buildInitSelectionOptions,
 } from "../domain/selection-policy.js";
-import type { InitProposal } from "../domain/types.js";
+import type { InitProposal } from "../contract/types.js";
 import { resolveInteractiveHookChoices } from "./hook-choices.js";
 import type { InitPreparation } from "./preparation.js";
 import type { InitRun } from "./run.js";

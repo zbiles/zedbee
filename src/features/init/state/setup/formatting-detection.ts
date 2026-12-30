@@ -1,4 +1,4 @@
-import type { InitProposal } from "../../domain/types.js";
+import type { InitProposal } from "../../contract/types.js";
 
 export type FormattingDetection = InitProposal["formattingDetection"];
 

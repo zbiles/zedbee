@@ -3,12 +3,12 @@ export {
   PYTHON_TARGET_ID,
   createPythonAdapters,
 } from "./domain/adapters.js";
-export { discoverPythonInstallation } from "./domain/installation.js";
+export { discoverPythonInstallation } from "./data/installation.js";
 export {
   hasPythonChange,
   pythonAnalyzes,
   pythonChangedPaths,
 } from "./domain/selection.js";
 export { createPythonAnalysis } from "./domain/session.js";
-export type { PythonInstallation } from "./domain/staged-runtime.js";
-export { default as pythonPins } from "./domain/pins.json" with { type: "json" };
+export type { PythonInstallation } from "./data/staged-runtime.js";
+export { default as pythonPins } from "./data/pins.json" with { type: "json" };

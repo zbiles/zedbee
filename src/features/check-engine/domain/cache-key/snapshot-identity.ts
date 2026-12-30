@@ -10,10 +10,10 @@ import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
 import { stableDigest } from "./stable-digest.js";
 import { isAbsolute, posix } from "node:path";
 import {
-  type DependencyProbe,
   dependencyPathParts,
   isInstalledDependencyPath,
 } from "../../../../core/checks/cache/dependency-inputs.js";
+import type { DependencyProbe } from "../../../../core/checks/contract/dependency-manifest.js";
 
 type SnapshotInputIdentity =
   | { readonly path: string; readonly kind: "directory" }

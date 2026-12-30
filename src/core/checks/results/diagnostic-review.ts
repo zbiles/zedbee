@@ -1,6 +1,9 @@
 import type { Observation } from "../../findings/types.js";
 import type { DiagnosticRedactionReason } from "../../findings/diagnostic-redaction.js";
-import { type DiagnosticDetail, safeText } from "./diagnostic-details.js";
+import {
+  type DiagnosticDetail,
+  safeText,
+} from "../contract/diagnostic-details.js";
 import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
 import {
   reviewedReactEntityMessage,

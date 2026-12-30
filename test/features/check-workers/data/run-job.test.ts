@@ -10,7 +10,7 @@ import { removedAfterEach } from "../../../helpers/removed-after-each.js";
 // Test the shipped process boundary without development-loader teardown changing
 // deliberate worker exit codes on Windows Node 24.
 import { runAnalyzerJob } from "../../../../dist/features/check-workers/data/run-job.js";
-import { AnalyzerJobError } from "../../../../dist/core/checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../../dist/core/checks/failures/analyzer-diagnostics.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../dist/core/configuration/checks/formatting.js";
 
 const workerEntry = fileURLToPath(

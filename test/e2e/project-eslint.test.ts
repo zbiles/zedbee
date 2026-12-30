@@ -5,7 +5,7 @@ import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
-import { persistProjectEslintTrust } from "../../src/features/lint/domain/project/trust.js";
+import { persistProjectEslintTrust } from "../../src/features/lint/data/project/trust.js";
 
 async function fixture(
   config = "export default [{rules:{'no-undef':'warn'}}];",

@@ -6,7 +6,7 @@ import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import type {
   InitFormattingChoice,
   InitProposal,
-} from "../../../../src/features/init/domain/types.js";
+} from "../../../../src/features/init/contract/types.js";
 import { InitApp } from "../../../../src/features/init/ui/app.js";
 import { proposal, DEFAULT_TEST_ROWS, settleInput } from "./app-fixture.js";
 

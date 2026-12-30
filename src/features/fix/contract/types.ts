@@ -1,5 +1,5 @@
 import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
-import type { CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
 
 export interface FixPlanItem {
