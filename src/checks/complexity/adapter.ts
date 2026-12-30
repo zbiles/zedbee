@@ -41,20 +41,18 @@ async function measureSides(
   evidence: string[] | undefined,
 ): Promise<{ baseline: ComplexitySnapshot; target: ComplexitySnapshot }> {
   const [baseline, target] = await Promise.allSettled([
-    collectSnapshotMetrics(
-      context,
-      "baseline",
+    collectSnapshotMetrics(context, {
+      side: "baseline",
       metric,
-      baselinePaths(context, metric, moves),
+      selectedPaths: baselinePaths(context, metric, moves),
       evidence,
-    ),
-    collectSnapshotMetrics(
-      context,
-      "target",
+    }),
+    collectSnapshotMetrics(context, {
+      side: "target",
       metric,
-      selectedChangedPaths(context, metric.checkId, "target"),
+      selectedPaths: selectedChangedPaths(context, metric.checkId, "target"),
       evidence,
-    ),
+    }),
   ]);
   if (baseline.status === "rejected") throw baseline.reason;
   if (target.status === "rejected") throw target.reason;

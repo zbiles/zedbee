@@ -20,16 +20,48 @@ describe("terminal viewport model", () => {
   );
 
   it("does not move when the target is already fully visible", () => {
-    expect(minimalRevealOffset(8, 12, 10, 2, 40)).toBe(8);
+    expect(
+      minimalRevealOffset({
+        offset: 8,
+        viewportHeight: 12,
+        targetTop: 10,
+        targetHeight: 2,
+        contentHeight: 40,
+      }),
+    ).toBe(8);
   });
 
   it("moves only enough to reveal a clipped target above or below", () => {
-    expect(minimalRevealOffset(8, 12, 6, 1, 40)).toBe(6);
-    expect(minimalRevealOffset(8, 12, 20, 2, 40)).toBe(10);
+    expect(
+      minimalRevealOffset({
+        offset: 8,
+        viewportHeight: 12,
+        targetTop: 6,
+        targetHeight: 1,
+        contentHeight: 40,
+      }),
+    ).toBe(6);
+    expect(
+      minimalRevealOffset({
+        offset: 8,
+        viewportHeight: 12,
+        targetTop: 20,
+        targetHeight: 2,
+        contentHeight: 40,
+      }),
+    ).toBe(10);
   });
 
   it("clamps an oversized target to its leading edge", () => {
-    expect(minimalRevealOffset(0, 5, 9, 8, 30)).toBe(9);
+    expect(
+      minimalRevealOffset({
+        offset: 0,
+        viewportHeight: 5,
+        targetTop: 9,
+        targetHeight: 8,
+        contentHeight: 30,
+      }),
+    ).toBe(9);
   });
 
   it.each([

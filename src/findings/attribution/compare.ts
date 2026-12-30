@@ -130,12 +130,24 @@ function locationEvidence(
     : `staged-range:${scope.file}:${overlap.start}-${overlap.end}`;
 }
 
+interface ScopeChanges {
+  readonly changedPaths: ReadonlySet<string>;
+  readonly changedEntityIdentities: ReadonlySet<string>;
+  readonly repositoryDelta: boolean;
+  readonly addedRanges: ReadonlyMap<
+    string,
+    readonly { start: number; end: number }[]
+  >;
+}
+
 function scopeEvidence(
   target: NormalizedTarget,
-  changedPaths: ReadonlySet<string>,
-  changedEntityIdentities: ReadonlySet<string>,
-  repositoryDelta: boolean,
-  addedRanges: ReadonlyMap<string, readonly { start: number; end: number }[]>,
+  {
+    changedPaths,
+    changedEntityIdentities,
+    repositoryDelta,
+    addedRanges,
+  }: ScopeChanges,
 ): string | undefined {
   const scope = target.identity.scope;
   if (scope.kind === "location")
@@ -162,21 +174,17 @@ function attributionKind(
 
 function comparisonAttribution(
   target: NormalizedTarget,
-  changedPaths: ReadonlySet<string>,
-  changedEntityIdentities: ReadonlySet<string>,
-  repositoryDelta: boolean,
-  addedRanges: ReadonlyMap<string, readonly { start: number; end: number }[]>,
-  syntaxOwnership: boolean,
-  projectDelta: boolean,
+  {
+    syntaxOwnership,
+    projectDelta,
+    ...changes
+  }: ScopeChanges & {
+    readonly syntaxOwnership: boolean;
+    readonly projectDelta: boolean;
+  },
 ): Attribution {
   const reason =
-    scopeEvidence(
-      target,
-      changedPaths,
-      changedEntityIdentities,
-      repositoryDelta,
-      addedRanges,
-    ) ?? (projectDelta ? "project-delta" : undefined);
+    scopeEvidence(target, changes) ?? (projectDelta ? "project-delta" : undefined);
   if (reason === undefined) return NO_ATTRIBUTION;
   return {
     kind: attributionKind(target.identity.scope.kind, reason, syntaxOwnership),
@@ -242,15 +250,14 @@ export function compareObservationSets(
     }
     return finding(
       normalized,
-      comparisonAttribution(
-        normalized,
+      comparisonAttribution(normalized, {
         changedPaths,
         changedEntityIdentities,
-        evidence.repositoryDelta,
+        repositoryDelta: evidence.repositoryDelta,
         addedRanges,
-        evidence.syntaxOwnership === true,
-        evidence.projectDelta === true,
-      ),
+        syntaxOwnership: evidence.syntaxOwnership === true,
+        projectDelta: evidence.projectDelta === true,
+      }),
     );
   });
 

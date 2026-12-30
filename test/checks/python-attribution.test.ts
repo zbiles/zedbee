@@ -25,13 +25,13 @@ it("does not attribute a preexisting diagnostic shifted by added lines", () => {
       ],
     ]),
   } as unknown as ChangeSet;
-  const findings = comparePythonDiagnostics(
-    [diagnostic(1)],
-    [diagnostic(2)],
-    { "app.py": "import x\n" },
-    { "app.py": "# comment\nimport x\n" },
+  const findings = comparePythonDiagnostics({
+    baseline: [diagnostic(1)],
+    target: [diagnostic(2)],
+    baselineFiles: { "app.py": "import x\n" },
+    targetFiles: { "app.py": "# comment\nimport x\n" },
     changes,
-  );
+  });
   expect(findings).toHaveLength(1);
   expect(findings[0]?.attribution.staged).toBe(false);
 });
@@ -50,12 +50,12 @@ it("attributes a newly introduced diagnostic on an edited line", () => {
       ],
     ]),
   } as unknown as ChangeSet;
-  const findings = comparePythonDiagnostics(
-    [],
-    [diagnostic(1)],
-    { "app.py": "" },
-    { "app.py": "import x\n" },
+  const findings = comparePythonDiagnostics({
+    baseline: [],
+    target: [diagnostic(1)],
+    baselineFiles: { "app.py": "" },
+    targetFiles: { "app.py": "import x\n" },
     changes,
-  );
+  });
   expect(findings[0]?.attribution.staged).toBe(true);
 });

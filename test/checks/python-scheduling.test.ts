@@ -31,7 +31,13 @@ describe("Python target scheduling", () => {
       targetInspection: { workspaces: [], lockfiles: [] },
     } as unknown as InspectionContext;
     expect(
-      await shouldScheduleTarget("lint", target, policy, context, resolver),
+      await shouldScheduleTarget({
+        checkId: "lint",
+        target,
+        targetPolicy: policy,
+        context,
+        policyForFile: resolver,
+      }),
     ).toBe(true);
   });
 });
@@ -66,7 +72,13 @@ it("does not schedule excluded or JavaScript-only files", async () => {
       ? { ...policy, severity: "off" }
       : policy) as FilePolicyResolver;
   expect(
-    await shouldScheduleTarget("lint", target, policy, context, excludePython),
+    await shouldScheduleTarget({
+      checkId: "lint",
+      target,
+      targetPolicy: policy,
+      context,
+      policyForFile: excludePython,
+    }),
   ).toBe(false);
 });
 
@@ -92,12 +104,12 @@ it("leaves Python formatting to the explicitly selected project formatter", asyn
     engine: "project",
   })) as FilePolicyResolver;
   expect(
-    await shouldScheduleTarget(
-      "formatting",
+    await shouldScheduleTarget({
+      checkId: "formatting",
       target,
-      { ...policy, engine: "project", settings: {} } as never,
+      targetPolicy: { ...policy, engine: "project", settings: {} } as never,
       context,
-      project,
-    ),
+      policyForFile: project,
+    }),
   ).toBe(false);
 });

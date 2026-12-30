@@ -15,7 +15,11 @@ const failure = {
 
 it("preserves bounded lint failure details through the worker and public result boundaries", () => {
   const diagnostic = {
-    ...analyzerDiagnostic("lint", "collect", "execution"),
+    ...analyzerDiagnostic({
+      checkId: "lint",
+      operation: "collect",
+      category: "execution",
+    }),
     snapshot: "target" as const,
     failure,
     stack: "/private/fixture-secret-marker",
@@ -62,7 +66,11 @@ it.each([
 ])("rejects unrecognized lint failure metadata %j", (failure) => {
   expect(() =>
     sanitizeAnalyzerDiagnostic({
-      ...analyzerDiagnostic("lint", "collect", "execution"),
+      ...analyzerDiagnostic({
+        checkId: "lint",
+        operation: "collect",
+        category: "execution",
+      }),
       failure,
     } as Parameters<typeof sanitizeAnalyzerDiagnostic>[0]),
   ).toThrow();
@@ -70,7 +78,13 @@ it.each([
 
 it("copies only allowlisted diagnostic fields through the public result boundary", () => {
   const diagnostic = {
-    ...analyzerDiagnostic("types", "collect", "abnormal-exit", 7, "SIGABRT"),
+    ...analyzerDiagnostic({
+      checkId: "types",
+      operation: "collect",
+      category: "abnormal-exit",
+      exitCode: 7,
+      signal: "SIGABRT",
+    }),
     stderr: "fixture-secret-marker",
     stack: "/private/fixture-secret-marker",
     environment: { TOKEN: "fixture-secret-marker" },
@@ -87,7 +101,13 @@ it("copies only allowlisted diagnostic fields through the public result boundary
     },
   });
   expect(result.error?.diagnostic).toEqual(
-    analyzerDiagnostic("types", "collect", "abnormal-exit", 7, "SIGABRT"),
+    analyzerDiagnostic({
+      checkId: "types",
+      operation: "collect",
+      category: "abnormal-exit",
+      exitCode: 7,
+      signal: "SIGABRT",
+    }),
   );
   expect(JSON.stringify(result)).not.toContain("fixture-secret-marker");
 });
@@ -97,7 +117,11 @@ it.each(["category", "operation", "signal", "checkId"])(
   (field) => {
     expect(() =>
       sanitizeAnalyzerDiagnostic({
-        ...analyzerDiagnostic("types", "collect", "execution"),
+        ...analyzerDiagnostic({
+          checkId: "types",
+          operation: "collect",
+          category: "execution",
+        }),
         [field]: "fixture-secret-marker",
       }),
     ).toThrow();

@@ -83,13 +83,14 @@ export function typedFailure(options: {
     ...(files.length === 1 ? { path: files[0]! } : {}),
     ...defined({ projectPaths: options.projectPaths }),
     diagnostic: {
-      ...analyzerDiagnostic(
-        "lint",
-        options.operation ?? "collect",
-        options.reason === "invalid-response"
-          ? "invalid-response"
-          : "execution",
-      ),
+      ...analyzerDiagnostic({
+        checkId: "lint",
+        operation: options.operation ?? "collect",
+        category:
+          options.reason === "invalid-response"
+            ? "invalid-response"
+            : "execution",
+      }),
       snapshot: options.side,
       ...defined({ failure }),
     },

@@ -25,13 +25,19 @@ export function deadCodePolicyPath(
 }
 
 /** Entry roots are graph inputs, so each side uses its own inert policy bytes. */
-export async function snapshotEntryPoints(
-  inspection: RepositoryInspection,
-  config: ResolvedConfig,
-  repositoryRoot: string,
-  baseline: boolean,
-  capture?: (path: string) => void,
-): Promise<readonly string[]> {
+export async function snapshotEntryPoints({
+  inspection,
+  config,
+  repositoryRoot,
+  baseline,
+  capture,
+}: {
+  readonly inspection: RepositoryInspection;
+  readonly config: ResolvedConfig;
+  readonly repositoryRoot: string;
+  readonly baseline: boolean;
+  readonly capture?: (path: string) => void;
+}): Promise<readonly string[]> {
   const path = deadCodePolicyPath(repositoryRoot, config);
   capture?.(path);
   const registry = await captureSnapshotRegistry(inspection.snapshotRoot, [

@@ -59,12 +59,16 @@ function settleTargetPolicyFailure(
   settled.push(Promise.resolve(execution));
 }
 
+interface TargetJob {
+  readonly applicability: ApplicableCheck;
+  readonly target: CheckTarget;
+  readonly policy: ResolvedCheckPolicy;
+}
+
 function scheduleTargetJob(
   schedule: DispatchSchedule,
   { adapter, checkContext }: InspectedAdapter,
-  applicability: ApplicableCheck,
-  target: CheckTarget,
-  policy: ResolvedCheckPolicy,
+  { applicability, target, policy }: TargetJob,
 ): void {
   const { clock, collectObservations, emit, options } = schedule;
   const executionPolicy = immutablePolicy(adapter.id, policy);
@@ -133,13 +137,12 @@ export async function scheduleTargets(
   for (const target of targets) {
     let policy: ResolvedCheckPolicy | undefined;
     try {
-      policy = await resolveScheduledTargetPolicy(
-        schedule.context.config,
-        adapter.id as CheckId,
+      policy = await resolveScheduledTargetPolicy(schedule.context.config, {
+        checkId: adapter.id as CheckId,
         target,
-        checkContext,
-        checkContext.policyForFile,
-      );
+        context: checkContext,
+        policyForFile: checkContext.policyForFile,
+      });
     } catch {
       settleTargetPolicyFailure(schedule, adapter.id, target);
       continue;
@@ -148,7 +151,7 @@ export async function scheduleTargets(
       excludedTargets += 1;
       continue;
     }
-    scheduleTargetJob(schedule, inspected, applicability, target, policy);
+    scheduleTargetJob(schedule, inspected, { applicability, target, policy });
   }
   if (excludedTargets === targets.length) {
     settleSkipped(

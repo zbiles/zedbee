@@ -46,13 +46,19 @@ export function summarizeFormattingEngines(
         });
 }
 
-export async function resolveFormattingEngines(
-  repositoryRoot: string,
-  config: ResolvedConfig,
-  selectedFormatting: SelectedCheckApplicability["selectedFormatting"],
-  engineVersions: Map<string, string>,
-  dependencies: ChecksCommandDependencies,
-): Promise<FormattingEngines> {
+export async function resolveFormattingEngines({
+  repositoryRoot,
+  config,
+  selectedFormatting,
+  engineVersions,
+  dependencies,
+}: {
+  readonly repositoryRoot: string;
+  readonly config: ResolvedConfig;
+  readonly selectedFormatting: SelectedCheckApplicability["selectedFormatting"];
+  readonly engineVersions: Map<string, string>;
+  readonly dependencies: ChecksCommandDependencies;
+}): Promise<FormattingEngines> {
   const formattingUsesProject =
     selectedFormatting === undefined
       ? configuresEngine(config, "formatting", "project")

@@ -12,18 +12,30 @@ import { canonical, isLstatMissing } from "./path-presence.js";
 import type { CapturedEntry, ProbeStore } from "./probe-store.js";
 import { sha256Hex } from "../../shared/sha256.js";
 
+/** State one capture's readers all share. */
+export interface CaptureParts {
+  readonly roots: DependencyRoots;
+  readonly failures: CaptureFailures;
+  readonly store: ProbeStore;
+}
+
 /** Observes single paths: what each one is and, for a file, its contents. */
 export class EntryCapture {
   private readonly reader: BoundedFileReader;
 
+  private readonly roots: DependencyRoots;
+  private readonly failures: CaptureFailures;
+  private readonly store: ProbeStore;
+
   constructor(
-    private readonly roots: DependencyRoots,
-    private readonly failures: CaptureFailures,
-    private readonly store: ProbeStore,
+    shared: CaptureParts,
     private readonly snapshotOnly: SnapshotOnly,
     private readonly useCapturedSources: boolean,
   ) {
-    this.reader = new BoundedFileReader(failures);
+    this.roots = shared.roots;
+    this.failures = shared.failures;
+    this.store = shared.store;
+    this.reader = new BoundedFileReader(shared.failures);
   }
 
   /** Observes a path once; later calls return the same entry. */
@@ -93,26 +105,33 @@ export class EntryCapture {
         input.digest === undefined
       )
         continue;
-      return this.retainSnapshotSource(
+      return this.retainSnapshotSource({
         name,
         root,
         identifier,
-        input.text,
-        input.digest,
-        input.entry.canonicalPath,
-      );
+        text: input.text,
+        textDigest: input.digest,
+        real: input.entry.canonicalPath,
+      });
     }
     return undefined;
   }
 
-  private retainSnapshotSource(
-    name: "baseline" | "target",
-    root: string,
-    identifier: string,
-    text: string,
-    textDigest: string,
-    real: string,
-  ): CapturedEntry {
+  private retainSnapshotSource({
+    name,
+    root,
+    identifier,
+    text,
+    textDigest,
+    real,
+  }: {
+    readonly name: "baseline" | "target";
+    readonly root: string;
+    readonly identifier: string;
+    readonly text: string;
+    readonly textDigest: string;
+    readonly real: string;
+  }): CapturedEntry {
     const bytes = Buffer.from(text, "utf8");
     if (sha256Hex(bytes) !== textDigest) {
       this.failures.fail({ reason: "inputs-changed" });

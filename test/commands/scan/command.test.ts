@@ -235,20 +235,36 @@ describe("selectOutputFormat", () => {
     "selects text for automatic output in a %s",
     (_name, stdinIsTTY, stdoutIsTTY, width, env) => {
       expect(
-        selectOutputFormat("auto", stdinIsTTY, stdoutIsTTY, width, env),
+        selectOutputFormat("auto", { stdoutIsTTY, width, env }),
       ).toBe("text");
     },
   );
 
   it("selects Ink for automatic output in a wide ordinary TTY", () => {
-    expect(selectOutputFormat("auto", true, true, 120, {})).toBe("ink");
-    expect(selectOutputFormat("auto", false, true, 120, {})).toBe("ink");
+    expect(
+      selectOutputFormat("auto", {
+        stdoutIsTTY: true,
+        width: 120,
+        env: {},
+      }),
+    ).toBe("ink");
+    expect(
+      selectOutputFormat("auto", {
+        stdoutIsTTY: true,
+        width: 120,
+        env: {},
+      }),
+    ).toBe("ink");
   });
 
   it("treats invalid terminal widths and false CI values as unknown", () => {
     for (const width of [0, -1, Number.NaN, Number.POSITIVE_INFINITY]) {
       expect(
-        selectOutputFormat("auto", true, true, width, { CI: "false" }),
+        selectOutputFormat("auto", {
+          stdoutIsTTY: true,
+          width,
+          env: { CI: "false" },
+        }),
       ).toBe("ink");
     }
   });
@@ -257,10 +273,14 @@ describe("selectOutputFormat", () => {
     "never downgrades explicit %s output",
     (format) => {
       expect(
-        selectOutputFormat(format, false, false, 20, {
-          CI: "true",
-          TERM: "dumb",
-          INK_SCREEN_READER: "true",
+        selectOutputFormat(format, {
+          stdoutIsTTY: false,
+          width: 20,
+          env: {
+            CI: "true",
+            TERM: "dumb",
+            INK_SCREEN_READER: "true",
+          },
         }),
       ).toBe(format);
     },

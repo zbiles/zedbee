@@ -30,7 +30,12 @@ it("reads arbitrary selected policy paths from immutable captured bytes", async 
     });
     await withAnalysisSourceCapture(capture!, async () => {
       expect(
-        await snapshotEntryPoints(inspection, config, f.root, true),
+        await snapshotEntryPoints({
+          inspection,
+          config,
+          repositoryRoot: f.root,
+          baseline: true,
+        }),
       ).toEqual(["src/start.ts"]);
     });
   } finally {

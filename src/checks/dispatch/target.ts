@@ -194,11 +194,12 @@ class TargetExecution {
       ...(metadata === undefined
         ? {}
         : {
-            diagnostic: analyzerDiagnostic(
-              metadata.id,
-              adapter.output === "observations" ? "collect" : "check",
-              "invalid-response",
-            ),
+            diagnostic: analyzerDiagnostic({
+              checkId: metadata.id,
+              operation:
+                adapter.output === "observations" ? "collect" : "check",
+              category: "invalid-response",
+            }),
           }),
       message: `${this.label} returned an invalid result for ${this.describeTarget()}.`,
       remediation:

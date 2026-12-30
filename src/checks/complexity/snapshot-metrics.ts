@@ -50,10 +50,17 @@ function fileObservations(
 /** Measure one snapshot's selected files, noting each in `evidence`. */
 export async function collectSnapshotMetrics(
   context: CheckRunContext,
-  side: SnapshotSide,
-  metric: ComplexityMetric,
-  selectedPaths: ReadonlySet<string>,
-  evidence?: string[],
+  {
+    side,
+    metric,
+    selectedPaths,
+    evidence,
+  }: {
+    readonly side: SnapshotSide;
+    readonly metric: ComplexityMetric;
+    readonly selectedPaths: ReadonlySet<string>;
+    readonly evidence?: string[] | undefined;
+  },
 ): Promise<ComplexitySnapshot> {
   const baseline = side === "baseline";
   const inspection = baseline

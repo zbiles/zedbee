@@ -85,7 +85,7 @@ export function configurationIncompleteError(
     projectPaths: [error.configPath],
     snapshot: side === "baseline" ? "last-commit" : "staged",
     diagnostic: {
-      ...analyzerDiagnostic(checkId, operation, "startup"),
+      ...analyzerDiagnostic({ checkId, operation, category: "startup" }),
       snapshot: side,
     },
   });

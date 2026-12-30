@@ -50,13 +50,11 @@ function register(
     command.addArgument(definition.argument);
   for (const option of definition.options) command.addOption(option);
   command.action(async () => {
-    await runCommand(
-      definition,
-      command.opts(),
-      command.args[0],
+    await runCommand(definition, command.opts(), {
+      argument: command.args[0],
       invocation,
       isTopLevel,
-    );
+    });
   });
 }
 

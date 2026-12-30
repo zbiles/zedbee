@@ -14,7 +14,11 @@ export function useStaticDashboard(
 ): boolean {
   return (
     format === "auto" &&
-    selectOutputFormat("auto", false, stdoutIsTTY, width, env) === "ink"
+    selectOutputFormat("auto", {
+      stdoutIsTTY,
+      width,
+      env,
+    }) === "ink"
   );
 }
 

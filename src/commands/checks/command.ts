@@ -111,13 +111,13 @@ export async function executeChecksCommand(
       config,
       applicability,
       engineVersions,
-      formatting: await resolveFormattingEngines(
+      formatting: await resolveFormattingEngines({
         repositoryRoot,
         config,
-        applicability.selectedFormatting,
+        selectedFormatting: applicability.selectedFormatting,
         engineVersions,
         dependencies,
-      ),
+      }),
       lintUsesProject: configuresEngine(config, "lint", "project"),
     };
     const checks = Object.freeze(

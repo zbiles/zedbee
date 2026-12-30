@@ -128,13 +128,21 @@ function actualRelevantPaths(
   );
 }
 
-export async function shouldScheduleTarget(
-  checkId: CheckId,
-  target: CheckTarget,
-  targetPolicy: Readonly<ResolvedCheckPolicy>,
-  context: InspectionContext,
-  policyForFile: FilePolicyResolver,
-): Promise<boolean> {
+export interface ScheduledTarget {
+  readonly checkId: CheckId;
+  readonly target: CheckTarget;
+  readonly targetPolicy: Readonly<ResolvedCheckPolicy>;
+  readonly context: InspectionContext;
+  readonly policyForFile: FilePolicyResolver;
+}
+
+export async function shouldScheduleTarget({
+  checkId,
+  target,
+  targetPolicy,
+  context,
+  policyForFile,
+}: ScheduledTarget): Promise<boolean> {
   if (target.kind === "repository" && target.id === PYTHON_TARGET_ID) {
     return hasPythonChange(context.changeSet, checkId, policyForFile);
   }
@@ -194,10 +202,17 @@ export async function shouldScheduleTarget(
 
 export async function resolveScheduledTargetPolicy(
   config: ResolvedConfig,
-  checkId: CheckId,
-  target: CheckTarget,
-  context: InspectionContext,
-  policyForFile: FilePolicyResolver,
+  {
+    checkId,
+    target,
+    context,
+    policyForFile,
+  }: {
+    readonly checkId: CheckId;
+    readonly target: CheckTarget;
+    readonly context: InspectionContext;
+    readonly policyForFile: FilePolicyResolver;
+  },
 ): Promise<Readonly<ResolvedCheckPolicy> | undefined> {
   const policy = resolveTargetPolicy(
     config,
@@ -205,13 +220,13 @@ export async function resolveScheduledTargetPolicy(
     target,
     context.targetInspection,
   );
-  return (await shouldScheduleTarget(
+  return (await shouldScheduleTarget({
     checkId,
     target,
-    policy,
+    targetPolicy: policy,
     context,
     policyForFile,
-  ))
+  }))
     ? policy
     : undefined;
 }

@@ -132,8 +132,7 @@ async function prepareAliases({
         inspection.snapshotRoot,
         inspection,
         workspace,
-        helpers.collectCommentImports,
-        { registry },
+        { registry, collectCommentImports: helpers.collectCommentImports },
       ),
     ),
   );

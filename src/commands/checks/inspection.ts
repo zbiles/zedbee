@@ -109,13 +109,12 @@ async function describeAdapterApplicability(
     ? (
         await joinSnapshotReaders(
           applicability.targets.map(async (target) =>
-            (await resolveScheduledTargetPolicy(
-              config,
-              id,
+            (await resolveScheduledTargetPolicy(config, {
+              checkId: id,
               target,
-              checkContext,
-              checkContext.policyForFile,
-            )) !== undefined
+              context: checkContext,
+              policyForFile: checkContext.policyForFile,
+            })) !== undefined
               ? target
               : undefined,
           ),
@@ -161,13 +160,12 @@ async function addPythonCheck(
   if (!applicability.applies) return;
   const scheduled = await Promise.all(
     applicability.targets.map((target) =>
-      resolveScheduledTargetPolicy(
-        config,
-        id,
+      resolveScheduledTargetPolicy(config, {
+        checkId: id,
         target,
-        checkContext,
-        checkContext.policyForFile,
-      ),
+        context: checkContext,
+        policyForFile: checkContext.policyForFile,
+      }),
     ),
   );
   if (!scheduled.some(Boolean)) return;

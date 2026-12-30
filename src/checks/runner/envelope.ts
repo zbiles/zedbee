@@ -130,13 +130,13 @@ export function jobFailure(
   signal?: string | null,
 ): AnalyzerJobError {
   return new AnalyzerJobError(
-    analyzerDiagnostic(
-      request.checkId,
-      request.operation,
+    analyzerDiagnostic({
+      checkId: request.checkId,
+      operation: request.operation,
       category,
       exitCode,
       signal,
-    ),
+    }),
   );
 }
 
@@ -196,13 +196,13 @@ function decodeFailure(
         ? ("baseline" as const)
         : ("target" as const);
   const diagnostic = {
-    ...analyzerDiagnostic(
-      request.checkId,
-      request.operation,
+    ...analyzerDiagnostic({
+      checkId: request.checkId,
+      operation: request.operation,
       category,
-      value.exitCode as number | undefined,
-      value.signal as string | undefined,
-    ),
+      exitCode: value.exitCode as number | undefined,
+      signal: value.signal as string | undefined,
+    }),
     ...(supplied?.failure === undefined ? {} : { failure: supplied.failure }),
     ...defined({ snapshot }),
   };

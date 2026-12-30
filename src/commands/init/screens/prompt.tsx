@@ -8,9 +8,15 @@ import { InitApp, type InitAppProps } from "./app.js";
 export function runInitPrompt(
   proposal: InitProposal,
   options: InitPromptOptions,
-  proposalForSelection: InitAppProps["proposalForSelection"],
-  evaluateExecutableImport?: InitAppProps["evaluateExecutableImport"],
-  prepareReview?: InitAppProps["prepareReview"],
+  {
+    proposalForSelection,
+    evaluateExecutableImport,
+    prepareReview,
+  }: {
+    readonly proposalForSelection: InitAppProps["proposalForSelection"];
+    readonly evaluateExecutableImport?: InitAppProps["evaluateExecutableImport"];
+    readonly prepareReview?: InitAppProps["prepareReview"];
+  },
 ): Promise<false | InitProposal> {
   return runAlternateScreenPrompt<false | InitProposal>(
     false,

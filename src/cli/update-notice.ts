@@ -30,13 +30,11 @@ export async function prepareUpdateNotice(
     color: terminalColorEnabled(color, io.stdoutIsTTY, io.env),
     indent:
       commandName === "scan" &&
-      selectOutputFormat(
-        format,
-        io.stdinIsTTY,
-        io.stdoutIsTTY,
-        io.width,
-        io.env,
-      ) === "ink",
+      selectOutputFormat(format, {
+        stdoutIsTTY: io.stdoutIsTTY,
+        width: io.width,
+        env: io.env,
+      }) === "ink",
   };
   return async () => {
     try {

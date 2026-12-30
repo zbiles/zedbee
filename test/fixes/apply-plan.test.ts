@@ -101,12 +101,12 @@ describe("applyFixPlan", () => {
     const fixture = await createInspectionFixture();
     const source = "const x=1";
     await fixture.write("a.js", source);
-    const diagnostic = analyzerDiagnostic(
-      "formatting",
-      "format-working-source",
-      "abnormal-exit",
-      7,
-    );
+    const diagnostic = analyzerDiagnostic({
+      checkId: "formatting",
+      operation: "format-working-source",
+      category: "abnormal-exit",
+      exitCode: 7,
+    });
     const plan = prepared(fixture.root, "a.js", source, [
       {
         kind: "format-file",

@@ -74,13 +74,19 @@ export function sanitizeAnalyzerDiagnostic(
   });
 }
 
-export function analyzerDiagnostic(
-  checkId: CheckId,
-  operation: AnalyzerOperation,
-  category: AnalyzerFailureCategory,
-  exitCode?: number | null,
-  signal?: string | null,
-): AnalyzerDiagnostic {
+export function analyzerDiagnostic({
+  checkId,
+  operation,
+  category,
+  exitCode,
+  signal,
+}: {
+  readonly checkId: CheckId;
+  readonly operation: AnalyzerOperation;
+  readonly category: AnalyzerFailureCategory;
+  readonly exitCode?: number | null | undefined;
+  readonly signal?: string | null | undefined;
+}): AnalyzerDiagnostic {
   const name = CHECK_DEFINITIONS[checkId].engine;
   const version =
     name === "osv" ? undefined : readInstalledPackageVersion(name);

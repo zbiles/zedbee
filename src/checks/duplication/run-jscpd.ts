@@ -43,13 +43,13 @@ async function execute(
   if (result.exitCode !== 0 && result.exitCode !== 1) {
     throw new Error("Duplication analysis failed.", {
       cause: new AnalyzerJobError(
-        analyzerDiagnostic(
-          "duplication",
-          "collect",
-          "abnormal-exit",
-          result.exitCode,
-          result.signal,
-        ),
+        analyzerDiagnostic({
+          checkId: "duplication",
+          operation: "collect",
+          category: "abnormal-exit",
+          exitCode: result.exitCode,
+          signal: result.signal,
+        }),
       ),
     });
   }

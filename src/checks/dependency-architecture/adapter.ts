@@ -56,7 +56,6 @@ async function collectSide(
     canonicalRoot,
     inspection,
     workspace,
-    undefined,
     { registry, onSpecifier: validateSpecifier },
   );
   const programInput =

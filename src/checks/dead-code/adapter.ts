@@ -124,15 +124,15 @@ async function analyzeSide(
 ): Promise<AnalyzedSide> {
   const { context, guards } = run;
   const inspection = inspectionFor(context, side);
-  const entryPoints = await snapshotEntryPoints(
+  const entryPoints = await snapshotEntryPoints({
     inspection,
-    context.config,
-    context.repositoryRoot,
-    side === "baseline",
-    (path) => {
+    config: context.config,
+    repositoryRoot: context.repositoryRoot,
+    baseline: side === "baseline",
+    capture: (path) => {
       guards.fileExists(join(inspection.snapshotRoot, path));
     },
-  );
+  });
   context.signal.throwIfAborted();
   const canonicalRoot = await canonicalizeSnapshotRoot(
     side === "baseline"

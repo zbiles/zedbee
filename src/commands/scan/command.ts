@@ -94,13 +94,11 @@ async function prepareScanRun(
     return undefined;
   }
 
-  const format = selectOutputFormat(
-    run.options.format,
-    run.io.stdinIsTTY,
-    run.io.stdoutIsTTY,
-    run.io.width,
-    run.io.env,
-  );
+  const format = selectOutputFormat(run.options.format, {
+    stdoutIsTTY: run.io.stdoutIsTTY,
+    width: run.io.width,
+    env: run.io.env,
+  });
   const compactRebase =
     run.options.hookInvocation === true &&
     run.options.format === "auto" &&

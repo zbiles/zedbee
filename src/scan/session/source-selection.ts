@@ -52,12 +52,12 @@ export async function entryCaptureInputs(
   return joinSnapshotReaders(
     [dispatchContext.baselineInspection, dispatchContext.targetInspection].map(
       async (inspection, side) => {
-        const entries = await snapshotEntryPoints(
+        const entries = await snapshotEntryPoints({
           inspection,
           config,
           repositoryRoot,
-          side === 0,
-        ).catch(() => []); // The adapter reports unsupported policy per check.
+          baseline: side === 0,
+        }).catch(() => []); // The adapter reports unsupported policy per check.
 
         return [
           deadCodePolicyPath(repositoryRoot, config),
