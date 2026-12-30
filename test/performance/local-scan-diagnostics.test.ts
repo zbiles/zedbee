@@ -118,7 +118,7 @@ it.each(["contextual", "source-free"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
       }),
     );

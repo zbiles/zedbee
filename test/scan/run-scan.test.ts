@@ -2268,7 +2268,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2286,7 +2286,7 @@ describe("runScan", () => {
               } as unknown as import("../../src/catalog/check-target.js").CheckTarget,
             ],
           }),
-          runLegacy: async () => ({
+          check: async () => ({
             checkId: "adapter-controlled",
             status: "completed",
             durationMs: 999,
@@ -2453,7 +2453,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2462,7 +2462,7 @@ describe("runScan", () => {
               { id: "web-output", kind: "workspace", relativeRoot: "apps/web" },
             ],
           }),
-          runLegacy: async () => ({
+          check: async () => ({
             checkId: "formatting",
             status: "completed",
             durationMs: 0,
@@ -2535,7 +2535,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2544,7 +2544,7 @@ describe("runScan", () => {
               { id: "web-output", kind: "workspace", relativeRoot: "apps/web" },
             ],
           }),
-          runLegacy: async () => {
+          check: async () => {
             throw new Error("sensitive engine error");
           },
         },

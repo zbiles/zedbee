@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type {
-  LegacyCheckResultAdapter,
+  AttributedCheckAdapter,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
@@ -245,9 +245,9 @@ describe("dispatchChecks", () => {
       containsAddedLine: () => true,
     };
     let runs = 0;
-    const adapter: LegacyCheckResultAdapter = {
+    const adapter: AttributedCheckAdapter = {
       ...prettierAdapter,
-      runLegacy: async () => {
+      check: async () => {
         runs += 1;
         return completed("formatting");
       },
@@ -293,9 +293,9 @@ describe("dispatchChecks", () => {
       ),
     };
     let runs = 0;
-    const adapter: LegacyCheckResultAdapter = {
+    const adapter: AttributedCheckAdapter = {
       ...prettierAdapter,
-      runLegacy: async () => {
+      check: async () => {
         runs += 1;
         return completed("formatting");
       },

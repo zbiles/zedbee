@@ -95,7 +95,7 @@ function createDispatchSchedule(
     ),
     pythonChecks: new Set(
       adapterSnapshots.flatMap((snapshot) =>
-        snapshot.valid && snapshot.adapter.output === "python"
+        snapshot.valid && snapshot.adapter.language === "python"
           ? [snapshot.adapter.id]
           : [],
       ),

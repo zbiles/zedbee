@@ -12,7 +12,7 @@ import { evaluatePolicy } from "../../../src/scan/policy.js";
 import {
   createConfig,
   createContext,
-  createLegacyAdapter,
+  createAttributedAdapter,
 } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {
@@ -229,7 +229,7 @@ describe("dispatchChecks", () => {
     let adapterSettings: Readonly<{ singleQuote: boolean }> | undefined;
     let mutationRejected = false;
     let nestedMutationRejected = false;
-    const adapter = createLegacyAdapter(
+    const adapter = createAttributedAdapter(
       async (context) => {
         adapterPolicy = context.policy;
         adapterSettings = (

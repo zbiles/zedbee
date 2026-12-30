@@ -278,7 +278,7 @@ describe("explicit immutable source input capture", () => {
         await secrets.collect({ ...context, policy: config.checks.secrets })
       ).targetObservations,
       formatting: (
-        await prettierAdapter.runLegacy({
+        await prettierAdapter.check({
           ...context,
           policy: config.checks.formatting,
         })
@@ -319,7 +319,7 @@ describe("explicit immutable source input capture", () => {
           structuralSecurityAdapter.collect(cancelled),
         ).rejects.toThrow();
         await expect(secrets.collect(cancelled)).rejects.toThrow();
-        await expect(prettierAdapter.runLegacy(cancelled)).rejects.toThrow();
+        await expect(prettierAdapter.check(cancelled)).rejects.toThrow();
       });
     } finally {
       await captured.close();

@@ -18,7 +18,7 @@ describe("dispatchChecks", () => {
     const observed: string[] = [];
     const adapter: CheckAdapter = {
       id: "formatting",
-      output: "legacy-check-result",
+      output: "attributed-result",
       inspect: async (context) => {
         observed.push(`inspect:${context.config.checks.formatting.when}`);
         return context.config.checks.formatting.when === "always"
@@ -30,7 +30,7 @@ describe("dispatchChecks", () => {
             }
           : { applies: false, reason: "No relevant files" };
       },
-      runLegacy: async (context) => {
+      check: async (context) => {
         observed.push(`run:${context.policy.when}`);
         return completed("formatting");
       },
@@ -57,7 +57,7 @@ describe("dispatchChecks", () => {
     const observed: string[] = [];
     const adapter: CheckAdapter = {
       id: "formatting",
-      output: "legacy-check-result",
+      output: "attributed-result",
       inspect: async (context) => {
         observed.push(`inspect:${context.config.checks.formatting.when}`);
         return {
@@ -67,7 +67,7 @@ describe("dispatchChecks", () => {
           targets: [{ id: ".", kind: "repository", relativeRoot: "." }],
         };
       },
-      runLegacy: async (context) => {
+      check: async (context) => {
         observed.push(`run:${context.policy.when}`);
         return completed("formatting");
       },

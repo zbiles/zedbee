@@ -107,7 +107,7 @@ async function runScan(
   const changeSet: ChangeSet = await readStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repository.root, git);
   onTestFinished(snapshots.cleanup);
-  return prettierAdapter.runLegacy({
+  return prettierAdapter.check({
     repositoryRoot: repository.root,
     changeSet,
     config: options.config,
