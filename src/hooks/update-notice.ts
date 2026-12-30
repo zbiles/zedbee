@@ -5,6 +5,7 @@ import { join, resolve } from "node:path";
 import { sharedHookOwner } from "./managers/shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
+import { isRecord } from "../shared/is-record.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import {
   resolveInstalledCliCommand,
@@ -36,29 +37,26 @@ import {
 } from "./notice-messages.js";
 export { HOOK_UPDATE_NOTICE } from "./notice-messages.js";
 
-const contained = isContainedPath;
-
-function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+/** Unexpected shapes read as empty: advice must never fail on bad data. */
+function recordOrEmpty(value: unknown): Record<string, unknown> {
+  return isRecord(value) ? value : {};
 }
 
 function managerCommands(source: string, yaml: boolean): readonly string[] {
   try {
     const document = yaml ? parseDocument(source, { strict: true }) : undefined;
     if (document !== undefined && document.errors.length > 0) return [];
-    const data = record(
+    const data = recordOrEmpty(
       document === undefined
         ? JSON.parse(source)
         : document.toJS({ maxAliasCount: 0 }),
     );
-    const hooks = yaml ? data : record(data["simple-git-hooks"]);
+    const hooks = yaml ? data : recordOrEmpty(data["simple-git-hooks"]);
     return ["pre-commit", "pre-merge-commit"].flatMap((name) => {
       if (!yaml)
         return typeof hooks[name] === "string" ? [hooks[name] as string] : [];
-      return Object.values(record(record(hooks[name]).commands))
-        .map((entry) => record(entry).run)
+      return Object.values(recordOrEmpty(recordOrEmpty(hooks[name]).commands))
+        .map((entry) => recordOrEmpty(entry).run)
         .filter((run): run is string => typeof run === "string");
     });
   } catch {
@@ -243,7 +241,9 @@ async function inspectManagedHooks(
   );
   const choice = await detectHookChoice(root, {
     manifest:
-      managers[0] === undefined ? undefined : record(JSON.parse(managers[0])),
+      managers[0] === undefined
+        ? undefined
+        : recordOrEmpty(JSON.parse(managers[0])),
   });
   if (choice === "none") return {};
   if (
@@ -286,7 +286,9 @@ async function inspectHooks(
   const paths = hookResults.map((hook) => resolve(root, hook.stdout));
   const scripts = new Set(
     paths.filter(
-      (path) => contained(root, path) || contained(join(common, "hooks"), path),
+      (path) =>
+        isContainedPath(root, path) ||
+        isContainedPath(join(common, "hooks"), path),
     ),
   );
   const [localHusky, sharedHusky] = await Promise.all([
