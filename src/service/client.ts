@@ -8,9 +8,12 @@ import { executorForConnection } from "./client-executor.js";
 import { connectService } from "./connect-service.js";
 import { serviceLocation } from "./identity.js";
 import { isServiceConcurrency } from "./protocol.js";
-import type { ServiceStatus } from "./server.js";
 import { ServiceState, type StateLease } from "./state.js";
-import { decodeStatus, expectStopped } from "./status-reply.js";
+import {
+  type ServiceStatus,
+  decodeStatus,
+  expectStopped,
+} from "./status-reply.js";
 
 export interface ServiceOptions {
   readonly concurrency?: 1 | 2 | 4;
