@@ -1,8 +1,6 @@
-import {
-  blockedFindingLines,
-  scanSourceIdentityLine,
-  type ScanReport,
-} from "../../reports/index.js";
+import { type ScanReport } from "../../reports/index.js";
+import { blockedFindingLines } from "../domain/report/sections/check-coverage.js";
+import { scanSourceIdentityLine } from "../domain/report/sections/source-identity.js";
 import { Box } from "ink";
 import type { Finding } from "../../../core/findings/types.js";
 import { terminalCellWidth } from "../../../shared/text/cells.js";

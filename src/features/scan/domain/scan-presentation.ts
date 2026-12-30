@@ -4,9 +4,11 @@ import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanPresentationPolicy,
   type ScanReport,
+} from "../../reports/index.js";
+import {
   shouldIncludeSourceExcerpts,
   shouldPersistSourceExcerpts,
-} from "../../reports/index.js";
+} from "./report/reporting-options.js";
 import type { RunScanOptions } from "./run-scan-options.js";
 
 type DiagnosticMessages = ResolvedConfig["reporting"]["messages"];

@@ -7,8 +7,8 @@ import {
 } from "../../../../src/features/scan/ui/ink-session.js";
 import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import type { RunScanOptions } from "../../../../src/features/scan/domain/run-scan-options.js";
-import type { ScanReport } from "../../../../src/features/reports/domain/scan-report.js";
-import type { prepareTerminalPresentation } from "../../../../src/features/reports/domain/presentation.js";
+import type { ScanReport } from "../../../../src/features/reports/contract/scan-report.js";
+import type { prepareTerminalPresentation } from "../../../../src/features/scan/domain/report/presentation.js";
 import type { TemporaryReportStore } from "../../../../src/features/reports/data/temporary/common.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 

@@ -1,10 +1,10 @@
 import {
   HEADINGS,
   opaqueTemporaryReportPath,
-  type TerminalPresentation,
-  type IncompleteCheckPresentation,
   type ScanReport,
 } from "../../../reports/index.js";
+import { type TerminalPresentation } from "../../domain/report/presentation.js";
+import { type IncompleteCheckPresentation } from "../../domain/report/sections/incomplete-checks.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
 import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";

@@ -2,10 +2,10 @@ import { defined } from "../../../shared/defined.js";
 import { render } from "ink";
 import type { ScanEvent } from "../../check-engine/index.js";
 import {
-  type TerminalPresentation,
   validateTemporaryReportPath,
   type ScanReport,
 } from "../../reports/index.js";
+import { type TerminalPresentation } from "../domain/report/presentation.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { CURSOR_HOME } from "../../../shared/ui/alternate-screen-render.js";
 import {

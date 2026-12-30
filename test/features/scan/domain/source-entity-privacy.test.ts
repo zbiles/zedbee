@@ -10,8 +10,8 @@ import {
 import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
-import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
+import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "../../../../src/features/scan/domain/report/formats/sarif.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 

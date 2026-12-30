@@ -4,9 +4,11 @@ import {
   type NetworkDisclosure,
   type ScanPresentationPolicy,
   type ScanReport,
+} from "../../reports/index.js";
+import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
-} from "../../reports/index.js";
+} from "./report/source-mode.js";
 import { sanitizeCheckResult } from "../../../core/checks/results/sanitize-result.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { CheckResult } from "../../../core/findings/types.js";

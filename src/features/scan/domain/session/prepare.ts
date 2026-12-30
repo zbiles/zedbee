@@ -6,10 +6,8 @@ import {
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import { readPartlyStagedPaths } from "../../../../core/git/partial-staging.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
-import {
-  summarizeChanges,
-  indexSourceIdentity,
-} from "../../../reports/index.js";
+import { summarizeChanges } from "../../../reports/index.js";
+import { indexSourceIdentity } from "../report/source-mode.js";
 import { detectColdScanWorkload } from "../cold-scan-workload.js";
 import { unsupportedEntryFailures } from "../unsupported-inputs.js";
 import { analyzeSession } from "./analyze.js";

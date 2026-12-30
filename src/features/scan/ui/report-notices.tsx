@@ -1,9 +1,7 @@
 import { Box, Text } from "ink";
-import {
-  projectEslintNotices,
-  pythonCoverageNotices,
-  type ScanReport,
-} from "../../reports/index.js";
+import { type ScanReport } from "../../reports/index.js";
+import { projectEslintNotices } from "../domain/report/sections/project-eslint-notices.js";
+import { pythonCoverageNotices } from "../domain/report/sections/python-coverage.js";
 
 /** Notices about how checks ran, shown above every other result. */
 export function ReportNotices({ report }: { readonly report: ScanReport }) {

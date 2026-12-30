@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import { ScanApp } from "../../../../src/features/scan/ui/app.js";
-import type { TerminalPresentation } from "../../../../src/features/reports/domain/presentation.js";
+import type { TerminalPresentation } from "../../../../src/features/scan/domain/report/presentation.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 
 const events: ScanEvent[] = [

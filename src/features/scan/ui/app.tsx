@@ -1,10 +1,8 @@
 import { Box } from "ink";
 import type { ScanEvent } from "../../check-engine/index.js";
-import {
-  type TerminalPresentation,
-  repairFindingForMode,
-  type ScanReport,
-} from "../../reports/index.js";
+import { type ScanReport } from "../../reports/index.js";
+import { type TerminalPresentation } from "../domain/report/presentation.js";
+import { repairFindingForMode } from "../domain/report/comparison-repair.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { OutcomeStrip } from "./outcome-strip.js";
 import { ReportNotices } from "./report-notices.js";

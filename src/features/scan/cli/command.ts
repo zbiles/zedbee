@@ -9,14 +9,16 @@ import type { CheckId } from "../../../core/catalog/check-ids.js";
 import { validConfigPath } from "../../../core/configuration/selection-path.js";
 import { inspectHookMaintenance } from "../../hooks/index.js";
 import {
-  prepareTerminalPresentation,
-  type TerminalPresentation,
   createTemporaryReportStore,
   type ScanReport,
   SNAPSHOT_CLEANUP_WARNING,
   timeCommandStage,
   writeCommandDiagnostics,
 } from "../../reports/index.js";
+import {
+  prepareTerminalPresentation,
+  type TerminalPresentation,
+} from "../domain/report/presentation.js";
 
 import { createTextScanProgress } from "./text-scan-progress.js";
 import { hasAnalysisCleanupFailure } from "../../check-workers/index.js";

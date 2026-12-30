@@ -1,11 +1,12 @@
 import { defined } from "../../../shared/defined.js";
+import { HEADINGS } from "../../reports/index.js";
+import { buildScanResultSections } from "../domain/report/sections/result-sections.js";
 import {
-  buildScanResultSections,
   managedFixGuidanceLines,
-  HEADINGS,
   nextStepsLines,
-} from "../../reports/index.js";
-import type { ScanReport, TerminalPresentation } from "../../reports/index.js";
+} from "../domain/report/sections/next-steps.js";
+import type { ScanReport } from "../../reports/index.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 
 /** The heading, then the lines, of the steps this presentation calls for. */
 export function stepLines({

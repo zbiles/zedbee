@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
 import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
 import type { TelemetryEvent } from "../../../../src/features/telemetry/contract/schema.js";
-import type { ScanReport } from "../../../../src/features/reports/domain/scan-report.js";
+import type { ScanReport } from "../../../../src/features/reports/contract/scan-report.js";
 const roots: string[] = [];
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "telemetry-client-"));

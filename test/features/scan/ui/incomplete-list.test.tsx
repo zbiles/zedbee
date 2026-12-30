@@ -142,9 +142,9 @@ it("renders parse locations and both omission counts in a narrow terminal", asyn
   const { IncompleteList } =
     await import("../../../../src/features/scan/ui/incomplete-list.js");
   const { incompleteSectionLines } =
-    await import("../../../../src/features/reports/domain/formats/incomplete.js");
+    await import("../../../../src/features/scan/domain/report/formats/incomplete.js");
   const { presentIncompleteChecks } =
-    await import("../../../../src/features/reports/domain/sections/incomplete-checks.js");
+    await import("../../../../src/features/scan/domain/report/sections/incomplete-checks.js");
   const check: CheckResult = {
     checkId: "structuralSecurity",
     status: "incomplete",

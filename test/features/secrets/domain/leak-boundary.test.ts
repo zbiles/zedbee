@@ -9,8 +9,8 @@ import type {
   ChangedFile,
 } from "../../../../src/core/git/change-set.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
-import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
+import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
+import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
 import { enrichSourceExcerpts } from "../../../../src/features/scan/domain/source-excerpts.js";
 import { createInspectionFixtures } from "../../../core/project/fixture.js";
 import { createReport } from "../../../helpers/scan-report.js";

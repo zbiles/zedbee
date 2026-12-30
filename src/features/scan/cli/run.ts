@@ -5,13 +5,15 @@ import type {
 import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
 import type {
-  PreparePresentationOptions,
-  TerminalPresentation,
   createTemporaryReportStore,
   ScanReport,
   DiagnosticEntry,
   DiagnosticTimings,
 } from "../../reports/index.js";
+import type {
+  PreparePresentationOptions,
+  TerminalPresentation,
+} from "../domain/report/presentation.js";
 import type { createTextScanProgress } from "./text-scan-progress.js";
 import type { RunScanOptions } from "../domain/run-scan-options.js";
 import type {

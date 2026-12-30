@@ -1,13 +1,15 @@
 import { Text } from "ink";
+import { type ScanReport } from "../../reports/index.js";
 import {
   broadScopeSummaries,
   rangeCoverageSummaries,
-  partialStagingLines,
+} from "../domain/report/sections/check-coverage.js";
+import { partialStagingLines } from "../domain/report/sections/partial-staging.js";
+import {
   emptyStagedGuidance,
   scanSourceIdentityLine,
   selectedChangesLine,
-  type ScanReport,
-} from "../../reports/index.js";
+} from "../domain/report/sections/source-identity.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { outcomeTone } from "../state/outcome-tone.js";
 

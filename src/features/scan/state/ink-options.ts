@@ -1,4 +1,5 @@
-import type { TerminalPresentation, ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "../../reports/index.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 import type { ScanEvent } from "../../check-engine/index.js";
 
 export interface InkRenderOptions {

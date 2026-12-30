@@ -64,7 +64,7 @@ it("does not claim all checks were disabled when selected targets are excluded",
   const repo = await createGitRepository();
   const { CHECK_IDS } = await import("../../src/core/catalog/check-ids.js");
   const { allowedScanDetail } =
-    await import("../../src/features/reports/domain/sections/check-coverage.js");
+    await import("../../src/features/scan/domain/report/sections/check-coverage.js");
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
