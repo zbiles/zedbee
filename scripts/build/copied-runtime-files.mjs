@@ -20,20 +20,20 @@ export const COPIED_RUNTIME_FILES = Object.freeze([
     "worktree-packages.mjs",
     "worktree-packages.d.mts",
   ]),
-  ...sameNames("src/setup", "dist/setup", [
+  ...sameNames("src/features/init/data", "dist/features/init/data", [
     "install-dependency.mjs",
     "install-dependency.d.mts",
   ]),
   {
     source: RESOLVER_SOURCE,
-    output: "dist/checks/dead-code/resolver.wasm",
+    output: "dist/features/dead-code/data/resolver.wasm",
   },
   {
     source: "assets/oxc-resolver/LICENSE",
-    output: "dist/checks/dead-code/resolver.LICENSE",
+    output: "dist/features/dead-code/data/resolver.LICENSE",
   },
   {
     source: "assets/oxc-resolver/provenance.json",
-    output: "dist/checks/dead-code/resolver.provenance.json",
+    output: "dist/features/dead-code/data/resolver.provenance.json",
   },
 ]);

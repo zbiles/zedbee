@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import { dispatchChecks } from "../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
 import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import {
@@ -13,10 +13,10 @@ import {
   buildSnapshotPair,
 } from "../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/scan/policy.js";
-import { runScan } from "../../src/scan/run-scan.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
-import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
+import { evaluatePolicy } from "../../src/features/scan/domain/policy.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/features/check-engine/domain/descriptors.js";
+import type { RunScanDependencies } from "../../src/features/scan/domain/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const PROJECT_CHECKS = new Set([

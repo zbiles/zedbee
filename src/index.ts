@@ -7,10 +7,10 @@
  * @packageDocumentation
  * @experimental
  */
-import type { ScanEvent } from "./checks/dispatch/events.js";
+import type { ScanEvent } from "./features/check-engine/index.js";
 import { resolveGitRepositoryRoot } from "./core/git/repository-root.js";
-import type { ScanReport } from "./scan/report.js";
-import { runScan } from "./scan/run-scan.js";
+import type { ScanReport } from "./features/reports/index.js";
+import { runScan } from "./features/scan/index.js";
 import { defined } from "./shared/defined.js";
 
 export interface ScanOptions {

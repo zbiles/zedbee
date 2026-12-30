@@ -69,10 +69,10 @@ async function installSample({
     join(root, "node_modules"),
     process.platform === "win32" ? "junction" : "dir",
   );
-  const client = await importBuilt(root, "service/client.js");
+  const client = await importBuilt(root, "features/service/domain/client.js");
   const { serviceLocation, serviceIdentity } = await importBuilt(
     root,
-    "service/identity.js",
+    "features/service/domain/identity.js",
   );
   const location = await serviceLocation();
   const identity = await serviceIdentity();
@@ -168,7 +168,7 @@ async function assertServiceUse({
     throw new Error("Warm service was not reused");
   const { ServiceState } = await importBuilt(
     installation.root,
-    "service/state.js",
+    "features/service/domain/state.js",
   );
   const record = await new ServiceState(installation.location.directory).read();
   if (record?.identity !== installation.identity.content)

@@ -199,7 +199,7 @@ it("runs project ESLint through the installed package's supervised worker", asyn
   await repository.write("native.js", "export const clean=1;\n");
   await repository.commitAll("project baseline");
   const { persistProjectEslintTrust } =
-    await import("../../src/checks/eslint/project/trust.js");
+    await import("../../src/features/lint/domain/project/trust.js");
   await persistProjectEslintTrust(repository.root, ".", "execute");
   await repository.write("native.js", "undefinedValue();\n");
   await repository.git(["add", "native.js"]);

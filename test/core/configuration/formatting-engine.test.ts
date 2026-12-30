@@ -8,8 +8,8 @@ import {
 import {
   restoreCheckContext,
   serializeCheckContext,
-} from "../../../src/checks/runner/context.js";
-import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+} from "../../../src/core/checks/contract/serialized-context.js";
+import type { CheckRunContext } from "../../../src/core/checks/contract/adapter.js";
 import type { ChangeSet } from "../../../src/core/git/change-set.js";
 import type { SnapshotPair } from "../../../src/core/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../../src/core/project/types.js";

@@ -32,7 +32,7 @@ ObservationCacheStore.prototype.set = async function (...args) {
 };
 const { ServiceClient } = await importBuilt(
   root,
-  "service/client-connection.js",
+  "features/service/domain/client-connection.js",
 );
 const request = ServiceClient.prototype.request;
 ServiceClient.prototype.request = function (operation, ...args) {

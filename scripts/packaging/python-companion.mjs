@@ -85,7 +85,7 @@ function writeNotices({ root, output, pins, version }) {
 /** Build the Python release assets from verified official archives. */
 export function packPythonCompanion({ root, source, output }) {
   const version = readCoreVersion(root);
-  const pins = readJson(join(root, "src/checks/python/pins.json"));
+  const pins = readJson(join(root, "src/features/python/domain/pins.json"));
   mkdirSync(output, { recursive: true });
   withTemporaryDirectory("zedbee-python-pack-", (scratch) => {
     for (const target of pins.targets)
