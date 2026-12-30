@@ -1,8 +1,8 @@
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
 import type { CheckId } from "../../configuration/schema.js";
+import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
 import {
   buildSourceMoveMap,
-  type SourceMoveFile,
   type SourceMoveMap,
 } from "../../findings/attribution/source-moves.js";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";

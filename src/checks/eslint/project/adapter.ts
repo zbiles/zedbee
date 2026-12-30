@@ -29,7 +29,7 @@ import {
   readBoundedJsonObject,
 } from "./installation.js";
 import type { EslintAnalysis, Observation } from "../../../findings/types.js";
-import { renamedPaths } from "../../../findings/attribution/source-moves.js";
+import { renamedPaths } from "../../../findings/attribution/renamed-paths.js";
 import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
 import { coverageEvidence } from "../../../findings/coverage-evidence.js";
 import { selectedChangedPaths } from "../../project/changed-file-paths.js";

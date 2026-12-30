@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Observation, SourceLocation } from "../types.js";
-import type { SourceMoveMap, SourceMovePair } from "./source-moves.js";
+import type { SourceMovePair } from "./move-pairing.js";
+import type { SourceMoveMap } from "./source-moves.js";
 
 /** Canonical target fields must all move together for metric fingerprint lookup. */
 export function pairSourceMoveMetrics(

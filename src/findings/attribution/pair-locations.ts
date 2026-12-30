@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { diffLines } from "diff";
 import type { Observation, SourceLocation } from "../types.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import { renamedPaths } from "./source-moves.js";
+import { renamedPaths } from "./renamed-paths.js";
 
 export interface SnapshotLocationObservations {
   readonly observations: readonly Observation[];

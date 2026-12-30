@@ -1,5 +1,5 @@
 import { collectMetricEntitySpans } from "../../findings/attribution/entities.js";
-import type { SourceMoveFile } from "../../findings/attribution/source-moves.js";
+import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
 import { analysisStore } from "../../findings/analysis-reuse.js";
 import {
   canonicalizeSnapshotRoot,
