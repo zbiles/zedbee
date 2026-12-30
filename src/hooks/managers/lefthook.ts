@@ -13,8 +13,8 @@ export async function lefthookFilename(
     return "lefthook.yml";
   }
 }
-import type { ScanHookName } from "../command.js";
 import { parseDocument } from "yaml";
+import type { ScanHookName } from "../scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
   replaceManagedZedbeeCommand,

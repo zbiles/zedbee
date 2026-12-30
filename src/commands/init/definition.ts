@@ -1,7 +1,7 @@
+import type { ProfileId } from "../../configuration/profile-ids.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Option } from "commander";
 import type { CheckId } from "../../catalog/check-ids.js";
-import type { ProfileId } from "../../configuration/schema.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 import { parseCheckSelection } from "../../setup/check-selection.js";
 import type {

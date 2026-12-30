@@ -7,11 +7,7 @@ import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
 import { isRecord } from "../shared/is-record.js";
 import { isContainedPath } from "../shared/repository-path.js";
-import {
-  resolveInstalledCliCommand,
-  SCAN_HOOK_NAMES,
-  type ScanHookName,
-} from "./command.js";
+import { resolveInstalledCliCommand } from "./command.js";
 import {
   generatedHookLine,
   installedHookCommand,
@@ -19,6 +15,7 @@ import {
 import { detectHookChoice } from "./detect.js";
 import { readHookData } from "./read-hook-data.js";
 import { readHuskyHook, type HuskyHook } from "./managers/husky-state.js";
+import { SCAN_HOOK_NAMES, type ScanHookName } from "./scan-hook-names.js";
 import type { ResolvedHookChoice } from "./types.js";
 import {
   delegatesToPreCommit,

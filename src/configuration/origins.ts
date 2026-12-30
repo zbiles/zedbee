@@ -1,9 +1,10 @@
+import type { ProfileId } from "./profile-ids.js";
 import type {
   ResolvedCheckPolicies,
   ResolvedCheckPolicyPatch,
   ResolvedCheckPolicy,
 } from "./resolved-config.js";
-import { CHECK_IDS, type CheckId, type ProfileId } from "./schema.js";
+import { CHECK_IDS, type CheckId } from "./schema.js";
 import type {
   ResolvedConfigurationOrigins,
   SettingOrigin,

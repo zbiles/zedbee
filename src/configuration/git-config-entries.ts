@@ -4,7 +4,10 @@ import { ConfigError } from "./config-error.js";
 import { LIMITS } from "../settings/limits.js";
 import type { GitClient } from "../git/client.js";
 import { basename } from "node:path";
-import { isGitResourceFailure, unreadableGitConfig } from "./git-config.js";
+import {
+  isGitResourceFailure,
+  unreadableGitConfig,
+} from "./git-config-errors.js";
 
 export interface IndexEntry {
   readonly mode: string;
@@ -142,13 +145,19 @@ export function singleRegularTreeEntry(
   return entry;
 }
 
-export async function targetTreeEntries(
-  git: GitClient,
-  targetCommit: string,
-  repositoryPaths: readonly string[],
-  configPath: string,
-  signal?: AbortSignal,
-): Promise<ReadonlyMap<string, TreeEntry>> {
+export async function targetTreeEntries({
+  git,
+  targetCommit,
+  repositoryPaths,
+  configPath,
+  signal,
+}: {
+  readonly git: GitClient;
+  readonly targetCommit: string;
+  readonly repositoryPaths: readonly string[];
+  readonly configPath: string;
+  readonly signal: AbortSignal | undefined;
+}): Promise<ReadonlyMap<string, TreeEntry>> {
   let result: Awaited<ReturnType<GitClient["run"]>>;
   try {
     result = await git.run(

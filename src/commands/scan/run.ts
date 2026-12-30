@@ -1,4 +1,4 @@
-import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
+import type { AnalyzerExecutor } from "../../checks/runner/executor-types.js";
 import type { LocalScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import type {
   PreparePresentationOptions,

@@ -6,12 +6,12 @@ import {
   executeDoctorCommand,
   type DoctorCommandOptions,
 } from "../../../src/commands/doctor/command.js";
+import type { Diagnostic } from "../../../src/doctor/diagnostic-types.js";
 import {
   createDefaultDiagnosticProbe,
   DOCTOR_DIAGNOSTIC_IDS,
   defaultDiagnosticProbe,
   runDiagnostics,
-  type Diagnostic,
   type DiagnosticProbe,
 } from "../../../src/doctor/diagnostics.js";
 import { OsvUnavailableError } from "../../../src/checks/vulnerabilities/osv/errors.js";

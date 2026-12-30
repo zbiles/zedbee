@@ -2,7 +2,8 @@ import type { InitProposal } from "../../../setup/types.js";
 import { runAlternateScreenPrompt } from "../../../terminal/alternate-screen-prompt.js";
 import { alternateScreenRenderOptions } from "../../../terminal/alternate-screen-render.js";
 import type { InitPromptOptions } from "../../shared/ink-options.js";
-import { InitApp, type InitAppProps } from "./app.js";
+import type { InitPromptCallbacks } from "../run.js";
+import { InitApp } from "./app.js";
 
 /** Shows setup and returns the reviewed proposal, or false when canceled. */
 export function runInitPrompt(
@@ -12,11 +13,7 @@ export function runInitPrompt(
     proposalForSelection,
     evaluateExecutableImport,
     prepareReview,
-  }: {
-    readonly proposalForSelection: InitAppProps["proposalForSelection"];
-    readonly evaluateExecutableImport?: InitAppProps["evaluateExecutableImport"];
-    readonly prepareReview?: InitAppProps["prepareReview"];
-  },
+  }: InitPromptCallbacks,
 ): Promise<false | InitProposal> {
   return runAlternateScreenPrompt<false | InitProposal>(
     false,

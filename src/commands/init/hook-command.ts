@@ -5,7 +5,7 @@ import {
 } from "../../hooks/command.js";
 import { Environment } from "../../settings/environment.js";
 import { projectInstallTargets } from "../../setup/install-project.js";
-import { DEFAULT_DEPENDENCIES } from "./command.js";
+import { DEFAULT_DEPENDENCIES } from "./default-dependencies.js";
 import type { InitRun } from "./run.js";
 
 type HookCommandResolution =

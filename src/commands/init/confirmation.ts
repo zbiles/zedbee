@@ -65,9 +65,11 @@ export async function promptForInitProposal(
       color: options.color && !new Environment(io.env).noColor,
       animations: options.animations && !new Environment(io.env).noColor,
     },
-    proposalForSelection,
-    formatting.evaluateForPrompt,
-    formatInitProposal,
+    {
+      proposalForSelection,
+      evaluateExecutableImport: formatting.evaluateForPrompt,
+      prepareReview: formatInitProposal,
+    },
   );
   return decision === false
     ? { confirmed: false, proposal }

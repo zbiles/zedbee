@@ -1,4 +1,4 @@
-import type { ScanHookName } from "./command.js";
+import type { ScanHookName } from "./scan-hook-names.js";
 
 export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;
@@ -78,6 +78,7 @@ const EARLIER_SCANS = [
     "u",
   ),
 ];
+
 const EARLIER_PREFLIGHT = new RegExp(
   `^${EARLIER_ROOT}${EARLIER_GUARD}\\)$`,
   "u",

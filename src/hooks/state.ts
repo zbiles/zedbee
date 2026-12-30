@@ -1,9 +1,11 @@
-import type { ScanHookName } from "./command.js";
+import type { ScanHookName } from "./scan-hook-names.js";
 
 const LEFTHOOK_RUN_COMMAND =
   /(?:^|[\n;&|])\s*(?:[^#\n;&|]*\/)?lefthook(?:\s+[^\n;&|]*)?\s+run\s+["']?pre-commit["']?(?:\s|$)/u;
+
 const GENERATED_RUN_CALL =
   /(?:^|\n)\s*call_lefthook\s+run\s+["']?pre-commit["']?(?:\s|$)/u;
+
 const GENERATED_DISPATCH =
   /(?:^|\n)\s*(?:elif\s+)?lefthook(?:\.bat)?(?:\s|$)[^\n]*["']?\$@["']?/u;
 

@@ -15,13 +15,13 @@ import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,
 } from "../results/incomplete-error.js";
+import type { AnalyzerJobOptions } from "./job-options.js";
 import {
   validateAnalyzerResult,
   type AnalyzerRequest,
   type AnalyzerResult,
 } from "./protocol.js";
 import { types } from "node:util";
-import type { AnalyzerJobOptions } from "./run-job.js";
 
 const arrayBufferBytes = Object.getOwnPropertyDescriptor(
   ArrayBuffer.prototype,

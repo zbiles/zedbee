@@ -1,7 +1,17 @@
 import { hasOnlyFields } from "../shared/is-record.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { isServiceConcurrency } from "./protocol.js";
-import type { ServiceStatus } from "./server.js";
+
+export type ServiceStatus =
+  | { readonly state: "stopped" }
+  | { readonly state: "unavailable" }
+  | {
+      readonly state: "running";
+      readonly pid: number;
+      readonly activeSessions: number;
+      readonly draining?: true;
+      readonly concurrency: 1 | 2 | 4;
+    };
 
 export function decodeStatus(value: unknown): ServiceStatus {
   if (

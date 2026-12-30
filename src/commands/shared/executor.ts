@@ -1,8 +1,6 @@
+import type { AnalyzerExecutor } from "../../checks/runner/executor-types.js";
 import { analyzerWorkerCount } from "../../checks/runner/worker-count.js";
-import {
-  createLocalAnalyzerExecutor,
-  type AnalyzerExecutor,
-} from "../../checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../checks/runner/executor.js";
 import { acquireServiceExecutor } from "../../service/client.js";
 import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 

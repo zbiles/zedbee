@@ -224,30 +224,23 @@ function renderAutomaticInk(
 
 describe("selectOutputFormat", () => {
   it.each([
-    ["redirected stdout", true, false, 120, {}],
-    ["narrow terminal", true, true, 79, {}],
-    ["CI true", true, true, 120, { CI: "true" }],
-    ["CI one", true, true, 120, { CI: "1" }],
-    ["CI provider value", true, true, 120, { CI: "buildkite" }],
-    ["dumb terminal", true, true, 120, { TERM: "dumb" }],
-    ["screen-reader terminal", true, true, 120, { INK_SCREEN_READER: "true" }],
+    ["redirected stdout", false, 120, {}],
+    ["narrow terminal", true, 79, {}],
+    ["CI true", true, 120, { CI: "true" }],
+    ["CI one", true, 120, { CI: "1" }],
+    ["CI provider value", true, 120, { CI: "buildkite" }],
+    ["dumb terminal", true, 120, { TERM: "dumb" }],
+    ["screen-reader terminal", true, 120, { INK_SCREEN_READER: "true" }],
   ] as const)(
     "selects text for automatic output in a %s",
-    (_name, stdinIsTTY, stdoutIsTTY, width, env) => {
-      expect(
-        selectOutputFormat("auto", { stdoutIsTTY, width, env }),
-      ).toBe("text");
+    (_name, stdoutIsTTY, width, env) => {
+      expect(selectOutputFormat("auto", { stdoutIsTTY, width, env })).toBe(
+        "text",
+      );
     },
   );
 
   it("selects Ink for automatic output in a wide ordinary TTY", () => {
-    expect(
-      selectOutputFormat("auto", {
-        stdoutIsTTY: true,
-        width: 120,
-        env: {},
-      }),
-    ).toBe("ink");
     expect(
       selectOutputFormat("auto", {
         stdoutIsTTY: true,

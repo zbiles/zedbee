@@ -1,14 +1,14 @@
 import { randomUUID } from "node:crypto";
 import type { AnalysisSourceCapture } from "../../project/source-capture.js";
 import type { AnalysisSourceCaptureTransport } from "../../project/source-transport-validation.js";
+import type { AnalyzerExecutionSession } from "./executor-types.js";
+import type { AnalyzerJobOptions } from "./job-options.js";
 import type {
-  AnalyzerExecutionSession,
   AnalyzerOwnershipHooks,
-} from "./executor.js";
+  WorkerOwnershipHooks,
+} from "./ownership-hooks.js";
 import type { AnalyzerRequest, AnalyzerResult } from "./protocol.js";
-import type { AnalyzerJobOptions } from "./run-job.js";
 import type { WorkerJob } from "./worker-job.js";
-import type { WorkerOwnershipHooks } from "./worker-ownership.js";
 
 /** A queued or running job, and what the executor must undo when it settles. */
 export interface LocalJob extends WorkerJob {

@@ -12,7 +12,7 @@ import { readHookData } from "../hooks/read-hook-data.js";
 import { hasZedbeeSimpleGitHooksConfig } from "../hooks/managers/simple-git-hooks.js";
 import { hasLefthookRunCommand } from "../hooks/state.js";
 import { inspectHookMaintenance } from "../hooks/update-notice.js";
-import type { Diagnostic } from "./diagnostics.js";
+import type { Diagnostic } from "./diagnostic-types.js";
 
 type HuskyPreCommit = NonNullable<
   Awaited<ReturnType<typeof inspectHookMaintenance>>["huskyPreCommit"]

@@ -144,7 +144,7 @@ function installCommand(root, folder, lockfile) {
   return modernYarn ? ["yarn", "install", "--immutable"] : [manager, ...args];
 }
 
-async function install(root, folder, lockfile, env, onStarted) {
+async function install(root, folder, { lockfile, env, onStarted }) {
   const [manager, ...args] = installCommand(root, folder, lockfile);
   const child = spawn(manager, args, {
     cwd: join(root, folder),
@@ -181,7 +181,11 @@ async function install(root, folder, lockfile, env, onStarted) {
   }
 }
 
-async function installFolders(root, folders, installs, env, record, report) {
+async function installFolders(
+  root,
+  folders,
+  { installs, env, record, report },
+) {
   const started = Date.now();
   report(
     `Swarm is installing this new worktree's packages (${folders.join(", ")}).`,
@@ -190,9 +194,11 @@ async function installFolders(root, folders, installs, env, record, report) {
   try {
     while (remaining.length > 0) {
       const folder = remaining[0];
-      await install(root, folder, installs.get(folder), env, (pid) =>
-        record.installing(remaining, pid),
-      );
+      await install(root, folder, {
+        lockfile: installs.get(folder),
+        env,
+        onStarted: (pid) => record.installing(remaining, pid),
+      });
       remaining.shift();
     }
   } catch (error) {
@@ -238,7 +244,7 @@ export async function installWorktreePackages(
       return [];
     }
     if (!record.claim(folders)) continue;
-    await installFolders(root, folders, installs, env, record, report);
+    await installFolders(root, folders, { installs, env, record, report });
     return folders;
   }
 }

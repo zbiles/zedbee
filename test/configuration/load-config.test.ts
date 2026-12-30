@@ -717,11 +717,11 @@ describe("loadConfigFromCommit", () => {
       '{"schemaVersion":2,"profile":"recommended"}\n',
     );
 
-    const config = await loadConfigFromCommit(
-      repository.root,
-      new GitClient(repository.root),
+    const config = await loadConfigFromCommit({
+      repositoryRoot: repository.root,
+      git: new GitClient(repository.root),
       targetCommit,
-    );
+    });
 
     expect(config.profile).toBe("thorough");
   });
@@ -737,11 +737,11 @@ describe("loadConfigFromCommit", () => {
     );
     await repository.git(["add", "--", ".zedbeerc.jsonc"]);
 
-    const config = await loadConfigFromCommit(
-      repository.root,
-      new GitClient(repository.root),
+    const config = await loadConfigFromCommit({
+      repositoryRoot: repository.root,
+      git: new GitClient(repository.root),
       targetCommit,
-    );
+    });
 
     expect(config.profile).toBe("recommended");
   });
@@ -757,11 +757,11 @@ describe("loadConfigFromCommit", () => {
     await repository.commitAll("add configuration");
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
-    const config = await loadConfigFromCommit(
-      repository.root,
-      new GitClient(repository.root),
+    const config = await loadConfigFromCommit({
+      repositoryRoot: repository.root,
+      git: new GitClient(repository.root),
       targetCommit,
-    );
+    });
 
     expect(config.profile).toBe("fast");
   });
@@ -779,12 +779,12 @@ describe("loadConfigFromCommit", () => {
       '{"schemaVersion":2,"profile":"thorough"}\n',
     );
 
-    const config = await loadConfigFromCommit(
-      repository.root,
-      new GitClient(repository.root),
+    const config = await loadConfigFromCommit({
+      repositoryRoot: repository.root,
+      git: new GitClient(repository.root),
       targetCommit,
-      join(repository.root, "config", "ci-policy.jsonc"),
-    );
+      explicitConfigPath: join(repository.root, "config", "ci-policy.jsonc"),
+    });
 
     expect(config.profile).toBe("fast");
   });
@@ -810,12 +810,12 @@ describe("loadConfigFromCommit", () => {
         '{"schemaVersion":2,"profile":"recommended"}\n',
       );
 
-      const config = await loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      const config = await loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-        join(repository.root, configName),
-      );
+        explicitConfigPath: join(repository.root, configName),
+      });
 
       expect(config.profile).toBe("thorough");
     },
@@ -828,11 +828,11 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-      ),
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_UNSUPPORTED" });
   });
 
@@ -847,11 +847,11 @@ describe("loadConfigFromCommit", () => {
     await repository.git(["commit", "--message", "executable policy"]);
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
-    const config = await loadConfigFromCommit(
-      repository.root,
-      new GitClient(repository.root),
+    const config = await loadConfigFromCommit({
+      repositoryRoot: repository.root,
+      git: new GitClient(repository.root),
       targetCommit,
-    );
+    });
 
     expect(config.profile).toBe("fast");
   });
@@ -866,11 +866,11 @@ describe("loadConfigFromCommit", () => {
       const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
       await expect(
-        loadConfigFromCommit(
-          repository.root,
-          new GitClient(repository.root),
+        loadConfigFromCommit({
+          repositoryRoot: repository.root,
+          git: new GitClient(repository.root),
           targetCommit,
-        ),
+        }),
       ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
     },
   );
@@ -890,11 +890,11 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-      ),
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
   });
 
@@ -908,11 +908,11 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-      ),
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
   });
 
@@ -924,11 +924,11 @@ describe("loadConfigFromCommit", () => {
       },
     } as unknown as GitClient;
 
-    const error = await loadConfigFromCommit(
-      "/repository",
+    const error = await loadConfigFromCommit({
+      repositoryRoot: "/repository",
       git,
-      "a".repeat(40),
-    ).catch((reason: unknown) => reason);
+      targetCommit: "a".repeat(40),
+    }).catch((reason: unknown) => reason);
 
     expect(error).toMatchObject({ code: "CONFIG_INVALID" });
     expect(String(error)).not.toContain(malformedOutput);
@@ -958,12 +958,12 @@ describe("loadConfigFromCommit", () => {
     } as unknown as GitClient;
 
     await expect(
-      loadConfigFromCommit(
-        "/repository",
+      loadConfigFromCommit({
+        repositoryRoot: "/repository",
         git,
-        "a".repeat(40),
-        "/repository/policy.jsonc",
-      ),
+        targetCommit: "a".repeat(40),
+        explicitConfigPath: "/repository/policy.jsonc",
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
   });
 
@@ -974,12 +974,12 @@ describe("loadConfigFromCommit", () => {
     const targetCommit = (await repository.git(["rev-parse", "HEAD"])).stdout;
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-        join(repository.root, "config", "missing.jsonc"),
-      ),
+        explicitConfigPath: join(repository.root, "config", "missing.jsonc"),
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
   });
 
@@ -993,12 +993,12 @@ describe("loadConfigFromCommit", () => {
     await writeFile(configPath, '{"schemaVersion":2,"profile":"fast"}\n');
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-        configPath,
-      ),
+        explicitConfigPath: configPath,
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
   });
 
@@ -1011,13 +1011,12 @@ describe("loadConfigFromCommit", () => {
     controller.abort();
 
     await expect(
-      loadConfigFromCommit(
-        repository.root,
-        new GitClient(repository.root),
+      loadConfigFromCommit({
+        repositoryRoot: repository.root,
+        git: new GitClient(repository.root),
         targetCommit,
-        undefined,
-        controller.signal,
-      ),
+        signal: controller.signal,
+      }),
     ).rejects.toMatchObject({ code: "GIT_ABORTED" });
   });
 
@@ -1048,12 +1047,12 @@ describe("loadConfigFromCommit", () => {
       },
     } as unknown as GitClient;
 
-    const config = await loadConfigFromCommit(
-      "/repository",
+    const config = await loadConfigFromCommit({
+      repositoryRoot: "/repository",
       git,
-      "a".repeat(40),
-      "/repository/sub dir/ci policy.jsonc",
-    );
+      targetCommit: "a".repeat(40),
+      explicitConfigPath: "/repository/sub dir/ci policy.jsonc",
+    });
 
     expect(config.profile).toBe("fast");
     expect(calls).toEqual([
@@ -1094,7 +1093,12 @@ describe("selected configuration rejects working-copy fallback", () => {
       loadConfigFromIndex(root, git, external),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
     await expect(
-      loadConfigFromCommit(root, git, "a".repeat(40), external),
+      loadConfigFromCommit({
+        repositoryRoot: root,
+        git,
+        targetCommit: "a".repeat(40),
+        explicitConfigPath: external,
+      }),
     ).rejects.toMatchObject({ code: "CONFIG_INVALID" });
     // Deliberate working-copy loading remains explicit for setup/diagnostics.
     expect((await loadConfig(root, external)).profile).toBe("fast");

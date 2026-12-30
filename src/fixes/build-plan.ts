@@ -1,3 +1,4 @@
+import type { AnalyzerExecutor } from "../checks/runner/executor-types.js";
 import { defined } from "../shared/defined.js";
 import type {
   CheckAdapter,
@@ -11,7 +12,6 @@ import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
 } from "../checks/results/fix-candidate.js";
-import type { AnalyzerExecutor } from "../checks/runner/executor.js";
 import { loadConfigFromIndex } from "../configuration/git-config.js";
 import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
 import type { ResolvedConfig } from "../configuration/resolved-config.js";

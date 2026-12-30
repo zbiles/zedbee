@@ -232,7 +232,11 @@ describe("executeInitCommand", () => {
     await repository.write("package.json", '{"name":"fixture"}');
     const io = terminal(true);
     const deps = dependencies(repository.root);
-    deps.confirm = async (proposal, _options, select) => {
+    deps.confirm = async (
+      proposal,
+      _options,
+      { proposalForSelection: select },
+    ) => {
       expect(proposal.hookSelection).toBe("tracked");
       expect(proposal.hookChoices).toEqual([
         "none",
@@ -346,7 +350,11 @@ describe("executeInitCommand", () => {
       const deps = dependencies(root);
       let actual: InitProposal | undefined;
       let ordinary: InitProposal | undefined;
-      deps.confirm = async (proposal, _options, select) => {
+      deps.confirm = async (
+        proposal,
+        _options,
+        { proposalForSelection: select },
+      ) => {
         actual = proposal;
         ordinary = select({ profile: "recommended", hook: "husky" });
         return false;
@@ -390,7 +398,11 @@ describe("executeInitCommand", () => {
       const io = terminal(mode !== "unattended");
       const deps = dependencies(repository.root);
       let selected: InitProposal | undefined;
-      deps.confirm = async (_proposal, _options, select) => {
+      deps.confirm = async (
+        _proposal,
+        _options,
+        { proposalForSelection: select },
+      ) => {
         selected = select({
           profile: "recommended",
           hook: mode === "tracked" ? "tracked" : "husky",
@@ -431,8 +443,11 @@ describe("executeInitCommand", () => {
       const repo = await createGitRepository("zedbee-three-hook-choices-");
       await repo.write("package.json", '{"name":"fixture"}');
       const deps = dependencies(repo.root);
-      deps.confirm = async (_proposal, _options, select) =>
-        select({ profile: "recommended", hook: choice });
+      deps.confirm = async (
+        _proposal,
+        _options,
+        { proposalForSelection: select },
+      ) => select({ profile: "recommended", hook: choice });
       const io = terminal(true);
       expect(
         await executeInitCommand(
@@ -508,7 +523,11 @@ describe("executeInitCommand", () => {
       const dispatcherBefore = await repo.read(".husky/_/pre-commit");
       const deps = dependencies(repo.root);
       let proposed: InitProposal | undefined;
-      deps.confirm = async (_proposal, _options, select) => {
+      deps.confirm = async (
+        _proposal,
+        _options,
+        { proposalForSelection: select },
+      ) => {
         proposed = select({ profile: "recommended", hook: choice });
         return proposed;
       };
@@ -611,7 +630,11 @@ describe("executeInitCommand", () => {
   it("keeps Local and No available when tracked setup has no root manifest", async () => {
     const repository = await createGitRepository("zedbee-init-local-fallback-");
     const deps = dependencies(repository.root);
-    deps.confirm = async (proposal, _options, select) => {
+    deps.confirm = async (
+      proposal,
+      _options,
+      { proposalForSelection: select },
+    ) => {
       expect(proposal.hookChoices).toEqual(["none", "raw"]);
       expect(proposal.limitations.join(" ")).toContain(
         "Tracked setup is unavailable",
@@ -777,7 +800,7 @@ describe("executeInitCommand", () => {
     io.env.NO_COLOR = "1";
     const received: unknown[] = [];
     const deps = dependencies(root);
-    deps.confirm = async (proposal, options, proposalForSelection) => {
+    deps.confirm = async (proposal, options, { proposalForSelection }) => {
       expect(options).not.toHaveProperty("terminalSize");
       const reviewed = proposalForSelection({
         profile: "thorough",
@@ -966,7 +989,7 @@ describe("executeInitCommand", () => {
     interactiveDependencies.confirm = async (
       _proposal,
       _options,
-      proposalForSelection,
+      { proposalForSelection },
     ) =>
       proposalForSelection({
         profile: "recommended",
@@ -1120,7 +1143,11 @@ describe("executeInitCommand", () => {
       await persistProjectPrettierTrust(repository.root, ".");
       const deps = dependencies(repository.root);
       let prompted = false;
-      deps.confirm = async (_proposal, options, select) => {
+      deps.confirm = async (
+        _proposal,
+        options,
+        { proposalForSelection: select },
+      ) => {
         prompted = true;
         expect(options.projectPrettierTrustStored).toBe(true);
         const selected = select({

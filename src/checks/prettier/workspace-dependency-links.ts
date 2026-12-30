@@ -8,8 +8,16 @@ import { LIMITS } from "../../settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import { isImportPackageName } from "./project-import-dependencies.js";
-import type { ProjectWorkspaceInput } from "./project-workspace.js";
 import { ProjectWorkspaceLayoutError } from "./workspace-layout-error.js";
+
+export interface DependencyLinkInput {
+  /** Canonical live checkout root; used only to locate installed dependency roots. */
+  readonly repositoryRoot: string;
+  readonly snapshotRoot: string;
+  /** One-time setup import: freeze dependency bytes rather than link live packages. */
+  readonly captureImportSources?: boolean;
+  readonly importConfigPaths?: readonly string[];
+}
 
 export interface DependencyLink {
   readonly linkPath: string;
@@ -30,7 +38,7 @@ class DependencyLinkPlanner {
   readonly links = new Map<string, string>();
 
   constructor(
-    private readonly input: ProjectWorkspaceInput,
+    private readonly input: DependencyLinkInput,
     private readonly repositoryRoot: string,
     private readonly treeRoot: string,
     private readonly workspaceRealRoots: readonly WorkspaceRealRoot[],
@@ -137,7 +145,7 @@ class DependencyLinkPlanner {
  * layout.
  */
 export async function planDependencyLinks(
-  input: ProjectWorkspaceInput,
+  input: DependencyLinkInput,
   treeRoot: string,
 ): Promise<readonly DependencyLink[]> {
   const repositoryRoot = await canonicalizeSnapshotRoot(input.repositoryRoot);

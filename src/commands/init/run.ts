@@ -1,5 +1,5 @@
 import type { CheckId } from "../../catalog/check-ids.js";
-import type { ProfileId } from "../../configuration/schema.js";
+import type { ProfileId } from "../../configuration/profile-ids.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { EnvironmentVariables } from "../../settings/environment.js";
@@ -39,6 +39,15 @@ export interface InitCommandOptions {
   readonly signal?: AbortSignal;
 }
 
+/** Work the setup screens ask for while the user makes choices. */
+export interface InitPromptCallbacks {
+  readonly proposalForSelection: (selection: InitSelection) => InitProposal;
+  readonly evaluateExecutableImport?:
+    | ((signal: AbortSignal) => Promise<EvaluatedExecutableImports | undefined>)
+    | undefined;
+  readonly prepareReview?: (proposal: InitProposal) => Promise<InitProposal>;
+}
+
 export interface InitCommandDependencies {
   installProject?(
     repositoryRoot: string,
@@ -53,11 +62,7 @@ export interface InitCommandDependencies {
   confirm(
     proposal: InitProposal,
     options: InitPromptOptions,
-    proposalForSelection: (selection: InitSelection) => InitProposal,
-    evaluateExecutableImport?: (
-      signal: AbortSignal,
-    ) => Promise<EvaluatedExecutableImports | undefined>,
-    prepareReview?: (proposal: InitProposal) => Promise<InitProposal>,
+    callbacks: InitPromptCallbacks,
   ): Promise<false | InitProposal>;
 }
 

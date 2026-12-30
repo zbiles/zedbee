@@ -1819,7 +1819,7 @@ describe("runInitPrompt mouse fallback", () => {
         runInitPrompt(
           proposal,
           { width: 80, color: false, animations: false },
-          () => proposal,
+          { proposalForSelection: () => proposal },
         ),
       ).rejects.toThrow("wait failed after mouse activation");
 

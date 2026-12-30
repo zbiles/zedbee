@@ -405,20 +405,14 @@ describe("runScan", () => {
       loadIndexConfig: async () => {
         throw new Error("index config must not be called");
       },
-      loadCommitConfig: async (
-        root: string,
-        git: GitClient,
-        commit: string,
-        configPath?: string,
-        signal?: AbortSignal,
-      ) => {
-        expect([root, git, commit, configPath, signal]).toEqual([
-          "/repo",
-          bootstrapGit,
+      loadCommitConfig: async (options) => {
+        expect(options).toEqual({
+          repositoryRoot: "/repo",
+          git: bootstrapGit,
           targetCommit,
-          undefined,
-          undefined,
-        ]);
+          explicitConfigPath: undefined,
+          signal: undefined,
+        });
         calls.push("load commit config");
         return config;
       },

@@ -3,7 +3,7 @@ import {
   type InitFileChange,
 } from "../../shared/file-change.js";
 import { isRecord } from "../../shared/is-record.js";
-import { HookInstallationError, SCAN_HOOK_NAMES } from "../command.js";
+import { HookInstallationError } from "../command.js";
 import {
   hookFile,
   hooksPathValue,
@@ -17,6 +17,7 @@ import {
   validateLocalHookMigration,
 } from "../install.js";
 import { updateHuskyHook } from "../managers/husky.js";
+import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
 import type { InitHookActivation } from "../types.js";
 import { changedFile } from "./hook-files.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";

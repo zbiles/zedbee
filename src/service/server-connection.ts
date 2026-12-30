@@ -10,19 +10,10 @@ import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
 } from "../checks/runner/envelope.js";
-import type {
-  AnalyzerExecutionSession,
-  AnalyzerExecutor,
-} from "../checks/runner/executor.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { LIMITS } from "../settings/limits.js";
-import {
-  type ByteBudget,
-  HEX,
-  proof,
-  throwFirstRejection,
-  verifyProof,
-} from "./protocol.js";
+import { HEX, proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import type { ServiceConnectionHost } from "./server-connection-host.js";
 import {
   type ServerConnectionState,
   exchange,
@@ -32,48 +23,7 @@ import {
   openSession,
   operateSession,
 } from "./server-sessions.js";
-import type { ServiceStatus } from "./server.js";
-import type { ServiceState } from "./state.js";
 import { ServiceConnection } from "./transport.js";
-
-export interface SessionOwner {
-  readonly sessionId: string;
-  exchange(type: string, fields: object): Promise<void>;
-}
-
-export interface ServiceStopRequest {
-  readonly peer: ServiceConnection;
-  readonly id: number;
-  readonly drain: boolean;
-  exchange(type: string, fields: object): Promise<void>;
-  /** Exclude only the stop that owns shutdown from its connection's cleanup. */
-  accepted(): void;
-}
-
-/** Whole-service authority stays with the host; all session/job maps stay local. */
-export interface ServiceConnectionHost {
-  readonly state: Pick<ServiceState, "lease" | "removeLease">;
-  readonly identity: string;
-  readonly secret: string;
-  readonly executor: Pick<AnalyzerExecutor, "openSession">;
-  readonly input: ByteBudget;
-  readonly output: ByteBudget;
-  readonly decoded: ByteBudget;
-  readonly resultOutput: ByteBudget;
-  readonly stopping: boolean;
-  readonly draining: boolean;
-  readonly activeSessions: number;
-  status(): ServiceStatus;
-  operationsFull(): boolean;
-  admitOperation(): void;
-  releaseOperation(): void;
-  reserveSession(): void;
-  releaseSession(): void;
-  failCleanup(): void;
-  ownSession(session: AnalyzerExecutionSession, owner: SessionOwner): void;
-  cleaning(peer: ServiceConnection, cleanup: Promise<void>): void;
-  stop(request: ServiceStopRequest): Promise<void>;
-}
 
 function wireError(error: unknown): object {
   if (error instanceof AnalyzerCapacityError)

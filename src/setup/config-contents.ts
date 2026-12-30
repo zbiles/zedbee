@@ -1,13 +1,10 @@
 import { checkDefinition } from "../catalog/check-definitions.js";
+import { CONFIG_VERSION } from "../configuration/config-version.js";
+import type { ProfileId } from "../configuration/profile-ids.js";
 import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
-import {
-  CHECK_IDS,
-  CONFIG_VERSION,
-  type CheckId,
-  type ProfileId,
-} from "../configuration/schema.js";
+import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
 import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { isRecord } from "../shared/is-record.js";
 import {

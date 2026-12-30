@@ -52,7 +52,7 @@ export async function scan(options: ScanOptions = {}): Promise<ScanReport> {
 }
 
 export { CHECK_IDS, type CheckId } from "./catalog/check-ids.js";
-export { PROFILE_IDS, type ProfileId } from "./configuration/schema.js";
+export { PROFILE_IDS, type ProfileId } from "./configuration/profile-ids.js";
 export type { ScanEvent, ScanReport };
 
 export type {

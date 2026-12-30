@@ -5,7 +5,9 @@ import type {
   FormattingEngine,
   FormattingSettings,
 } from "./checks/formatting.js";
-import type { CheckId, CONFIG_VERSION, ProfileId } from "./schema.js";
+import type { CONFIG_VERSION } from "./config-version.js";
+import type { ProfileId } from "./profile-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,

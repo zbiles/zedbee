@@ -1,3 +1,6 @@
+import { join } from "node:path";
+import { CONFIG_FILENAME } from "./selection-path.js";
+
 export type ConfigErrorCode =
   | "CONFIG_INVALID"
   /** Valid for an earlier release; `zedbee init` upgrades it. */
@@ -25,4 +28,15 @@ export class ConfigError extends Error {
       this.column = location.column;
     }
   }
+}
+
+export function unsupportedConfigFile(
+  repositoryRoot: string,
+  filename: string,
+): ConfigError {
+  return new ConfigError(
+    "CONFIG_UNSUPPORTED",
+    `Unsupported Zedbee configuration file ${filename}; use ${CONFIG_FILENAME}.`,
+    join(repositoryRoot, filename),
+  );
 }

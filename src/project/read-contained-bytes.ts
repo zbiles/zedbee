@@ -1,10 +1,10 @@
 import type { FileHandle } from "node:fs/promises";
 import { LIMITS } from "../settings/limits.js";
 import {
+  type ContainedFileReadHooks,
   ContainedFileSizeError,
   withValidatedContainedFile,
 } from "./open-contained-file.js";
-import type { ContainedFileReadOptions } from "./read-contained-file.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 
 export function assertFileSizeLimit(maxBytes: number): void {
@@ -37,7 +37,7 @@ export async function readBoundedBytes(
 export async function readContainedBytes(
   registry: SnapshotRegistry,
   repositoryPath: string,
-  options: ContainedFileReadOptions & { readonly maxBytes: number },
+  options: ContainedFileReadHooks & { readonly maxBytes: number },
 ): Promise<Buffer> {
   const { maxBytes } = options;
   assertFileSizeLimit(maxBytes);
