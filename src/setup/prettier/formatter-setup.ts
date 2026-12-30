@@ -22,9 +22,9 @@ import {
 } from "../../checks/prettier/project-trust.js";
 import {
   openProjectFormatter,
-  type ProjectFormatterSession,
   resolveProjectPrettierInstallation,
 } from "../../checks/prettier/project-engine.js";
+import type { ProjectFormatterSession } from "../../checks/prettier/project-session.js";
 
 export interface FormattingSetup {
   readonly imported: InitFormattingImport;

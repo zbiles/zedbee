@@ -2,53 +2,32 @@ import {
   forkWorkerBootstrap,
   siblingModulePath,
 } from "../project-tools/worker-bootstrap.js";
-import { LIMITS } from "../../settings/limits.js";
 import { childEnvironment } from "../../settings/child-environment.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
-export { ProjectPrettierFailureError } from "./project-error.js";
-export { snapshotIdentity } from "./project-snapshot-identity.js";
-export { resolveProjectPrettierInstallation } from "./project-installation.js";
-import { fork, type ChildProcess, type Serializable } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   projectPrettierPermitAllows,
   type ProjectPrettierPermit,
 } from "./project-trust.js";
-import type {
-  ImportableNativeConfig,
-  ProjectFormatSupport,
-  ProjectFormatResult,
-  ProjectPrettierFailure,
-  ProjectPrettierInstallation,
-} from "./project-types.js";
+import type { ProjectPrettierInstallation } from "./project-types.js";
 import {
   createProjectWorkspace,
-  ProjectWorkspaceLayoutError,
   type ProjectWorkspace,
 } from "./project-workspace.js";
+import { ProjectWorkspaceLayoutError } from "./workspace-layout-error.js";
 import {
   createProjectProcessOwner,
   type ProjectProcessOwner,
 } from "../project-tools/process-owner.js";
-import { pendingFailure, ProjectRequests } from "./project-requests.js";
-import {
-  awaitWorkerReady,
-  type ProjectWorkerStartup,
-} from "./project-startup.js";
+import { pendingFailure } from "./project-requests.js";
+import type { ProjectFormatterSession } from "./project-session.js";
+import { superviseWorker } from "./project-supervision.js";
 
-export interface ProjectFormatterSession {
-  classify(file: string): Promise<ProjectFormatSupport>;
-  format(file: string, source: string): Promise<ProjectFormatResult>;
-  readConfigForImport(configPath: string): Promise<ImportableNativeConfig>;
-  /** Consent-required evaluation of a package-exported shared configuration. */
-  readSharedConfigForImport(
-    configPackage: string,
-    originConfig?: string,
-  ): Promise<ImportableNativeConfig>;
-  close(): Promise<void>;
-}
+export { ProjectPrettierFailureError } from "./project-error.js";
+export { snapshotIdentity } from "./project-snapshot-identity.js";
+export { resolveProjectPrettierInstallation } from "./project-installation.js";
 
 export interface ProjectFormatterInput {
   readonly checkoutRoot: string;
@@ -151,145 +130,6 @@ function createCleanup(
       }
       await disposeWorkspace();
     })());
-}
-
-function formatterSession(
-  requests: ProjectRequests,
-  close: () => Promise<void>,
-): ProjectFormatterSession {
-  return Object.freeze({
-    async classify(file: string): Promise<ProjectFormatSupport> {
-      const reply = await requests.send("classify", { file });
-      if (reply.operation !== "classify") throw new Error("Unexpected reply");
-      return reply.result;
-    },
-    async format(file: string, source: string): Promise<ProjectFormatResult> {
-      const reply = await requests.send("format", { file, source });
-      if (reply.operation !== "format") throw new Error("Unexpected reply");
-      return reply.result;
-    },
-    async readConfigForImport(
-      configPath: string,
-    ): Promise<ImportableNativeConfig> {
-      const reply = await requests.send("importConfig", {
-        configFile: configPath,
-      });
-      if (reply.operation !== "importConfig")
-        throw new Error("Unexpected reply");
-      return reply.result;
-    },
-    async readSharedConfigForImport(
-      configPackage: string,
-      originConfig?: string,
-    ): Promise<ImportableNativeConfig> {
-      const reply = await requests.send("importConfig", {
-        configPackage,
-        ...(originConfig === undefined ? {} : { originConfig }),
-      });
-      if (reply.operation !== "importConfig")
-        throw new Error("Unexpected reply");
-      return reply.result;
-    },
-    close,
-  });
-}
-
-interface OwnedWorker extends ProjectWorkerStartup {
-  readonly input: ProjectFormatterInput;
-  readonly cleanup: () => Promise<void>;
-}
-
-/**
- * Runs the worker from its first listener to its close. Must be called in the
- * same turn as the fork: a failed fork reports its error on the next tick.
- */
-async function superviseWorker(
-  worker: OwnedWorker,
-): Promise<ProjectFormatterSession> {
-  const { input, child, cleanup } = worker;
-  const requests = new ProjectRequests(child, input.projectRoot, cleanup);
-
-  // Startup cancellation and early worker death must reject the pending
-  // `ready` handshake immediately; nothing waits out the startup timer.
-  let settleReady: ((error: ProjectPrettierFailure) => void) | undefined;
-  const readyAborted = new Promise<void>((_, rejectReady) => {
-    settleReady = (failure) =>
-      rejectReady(new ProjectPrettierFailureError(failure));
-  });
-  const exited = new Promise<void>((resolveExit) => {
-    child.once("exit", () => {
-      requests.workerExited = true;
-      resolveExit();
-    });
-  });
-  // A dead worker must fail its pending work immediately; the caller's
-  // cancellation signal governs every deadline from here on.
-  child.once("exit", () => {
-    const failure = pendingFailure(
-      input.projectRoot,
-      "The project formatter exited before completing its work.",
-    );
-    requests.failAll(failure);
-    settleReady?.(failure);
-  });
-
-  child.on("message", (message: unknown) => requests.receive(message));
-
-  const { ready, timer } = awaitWorkerReady(worker);
-
-  const abort = (): void => {
-    // Cancellation ends the process tree and the owned workspace promptly,
-    // including while startup is still waiting for the worker; the ready
-    // handshake rejects immediately instead of waiting out its timer.
-    const failure = pendingFailure(
-      input.projectRoot,
-      "The project formatter was cancelled.",
-    );
-    requests.failAll(failure);
-    settleReady?.(failure);
-    void cleanup().catch(() => undefined);
-  };
-  input.signal.addEventListener("abort", abort, { once: true });
-  if (input.signal.aborted) abort();
-
-  try {
-    await Promise.race([ready, readyAborted]);
-  } catch (error) {
-    input.signal.removeEventListener("abort", abort);
-    await cleanup();
-    throw error;
-  } finally {
-    clearTimeout(timer);
-  }
-
-  return formatterSession(requests, async () => {
-    if (requests.closed) return;
-    requests.closed = true;
-    input.signal.removeEventListener("abort", abort);
-    requests.failAll(
-      pendingFailure(
-        input.projectRoot,
-        "The project formatter session was closed.",
-      ),
-    );
-    try {
-      child.send({ type: "close" } as Serializable, () => {});
-    } catch {
-      /* Already gone. */
-    }
-    let graceTimer: ReturnType<typeof setTimeout> | undefined;
-    await Promise.race([
-      exited,
-      new Promise<void>((resolveRace) => {
-        graceTimer = setTimeout(
-          resolveRace,
-          LIMITS.projectPrettier.closeGraceMs,
-        );
-      }),
-    ]);
-    clearTimeout(graceTimer);
-    await cleanup();
-  });
 }
 
 async function openSession(
