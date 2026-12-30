@@ -146,7 +146,6 @@ export class ComparisonScan {
           : omitSourceExcerpts(decision.results);
     const context = this.reportContext(state);
     return {
-      schemaVersion: 1,
       outcome: decision?.outcome ?? "pass",
       exitCode: decision?.exitCode ?? 0,
       repositoryRoot: options.repositoryRoot,

@@ -1,6 +1,6 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import { type Socket, connect } from "node:net";
-import { exactFields } from "../checks/runner/envelope.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { LIMITS } from "../settings/limits.js";
 import { ServiceClient } from "./client-connection.js";
@@ -72,7 +72,7 @@ class ClientHandshake {
   private answerChallenge(value: unknown): void {
     const { identity, secret } = this.record;
     if (
-      !exactFields(value, ["type", "nonce", "proof"]) ||
+      !hasOnlyFields(value, ["type", "nonce", "proof"]) ||
       value.type !== "challenge" ||
       typeof value.nonce !== "string" ||
       !HEX.test(value.nonce)
@@ -93,7 +93,7 @@ class ClientHandshake {
   }
 
   private finish(value: unknown): void {
-    if (!exactFields(value, ["type"]) || value.type !== "authenticated")
+    if (!hasOnlyFields(value, ["type"]) || value.type !== "authenticated")
       throw new ServiceUnavailableError();
     clearTimeout(this.timer);
     this.peer.authenticated(true);
@@ -105,7 +105,7 @@ class ClientHandshake {
 /** Ownership events carry a type; every other message answers a request. */
 function deliver(client: ServiceClient, value: unknown): void {
   if (
-    exactFields(value, [
+    hasOnlyFields(value, [
       "type",
       "eventId",
       "sessionId",

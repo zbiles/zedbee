@@ -16,7 +16,6 @@ import { applyInitProposal } from "../../setup/apply-proposal.js";
 import type {
   InitCommandDependencies,
   InitCommandOptions,
-  InitCommandIO,
   InitRun,
 } from "./run.js";
 import { resolveInitHookCommand } from "./hook-command.js";
@@ -28,6 +27,7 @@ import {
   writeInitOutput,
   reportInitSummary,
 } from "./outcome.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 function telemetryStore(env: EnvironmentVariables): TelemetryStore {
   return new TelemetryStore(
@@ -74,7 +74,7 @@ export const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
 
 export async function executeInitCommand(
   options: InitCommandOptions,
-  io: InitCommandIO,
+  io: CommandIO,
   dependencies: InitCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<0 | 2> {
   try {

@@ -1,4 +1,4 @@
-import picomatch from "picomatch";
+import { pathMatcher } from "../shared/path-matcher.js";
 import type { CheckTarget } from "../catalog/check-target.js";
 import type {
   RepositoryInspection,
@@ -109,41 +109,21 @@ export function assertEffectiveFormattingPolicy(
   }
 }
 
-interface OverrideMatchers {
-  readonly includes: readonly ((path: string) => boolean)[];
-  readonly excludes: readonly ((path: string) => boolean)[];
-}
-
-const compiledOverrideMatchers = new WeakMap<
+const overrideMatchers = new WeakMap<
   ResolvedPolicyOverride,
-  OverrideMatchers
+  (path: string) => boolean
 >();
-
-function overrideMatchers(override: ResolvedPolicyOverride): OverrideMatchers {
-  const cached = compiledOverrideMatchers.get(override);
-  if (cached !== undefined) return cached;
-  const matchers = {
-    includes: override.files.map((pattern) =>
-      picomatch(pattern, { dot: true }),
-    ),
-    excludes: (override.excludeFiles ?? []).map((pattern) =>
-      picomatch(pattern, { dot: true }),
-    ),
-  };
-  compiledOverrideMatchers.set(override, matchers);
-  return matchers;
-}
 
 function overrideMatchesAny(
   override: ResolvedPolicyOverride,
   candidates: readonly string[],
 ): boolean {
-  const { includes, excludes } = overrideMatchers(override);
-  return candidates.some(
-    (candidate) =>
-      includes.some((match) => match(candidate)) &&
-      !excludes.some((match) => match(candidate)),
-  );
+  let matches = overrideMatchers.get(override);
+  if (matches === undefined) {
+    matches = pathMatcher(override.files, override.excludeFiles);
+    overrideMatchers.set(override, matches);
+  }
+  return candidates.some(matches);
 }
 
 const validatedProjectEslintConfigurations = new WeakMap<
@@ -383,7 +363,7 @@ export function assertProjectEslintConfiguration(
       ),
     );
     if (
-      config.pathExclusions.some(
+      config.exclusions.some(
         (exclusion) =>
           exclusion.checks.some(
             (id) => id === "reactCorrectness" || id === "reactAccessibility",

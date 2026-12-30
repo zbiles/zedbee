@@ -1,4 +1,8 @@
-export type ConfigErrorCode = "CONFIG_INVALID" | "CONFIG_UNSUPPORTED";
+export type ConfigErrorCode =
+  | "CONFIG_INVALID"
+  /** Valid for an earlier release; `zedbee init` upgrades it. */
+  | "CONFIG_OUTDATED"
+  | "CONFIG_UNSUPPORTED";
 
 export class ConfigError extends Error {
   readonly code: ConfigErrorCode;

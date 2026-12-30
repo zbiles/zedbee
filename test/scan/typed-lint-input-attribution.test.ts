@@ -11,6 +11,7 @@ const options = {
   module: "ESNext",
   moduleResolution: "bundler",
 };
+
 const project = (selected: "sync" | "async") =>
   JSON.stringify({
     compilerOptions: {
@@ -19,6 +20,7 @@ const project = (selected: "sync" | "async") =>
     },
     include: ["src/**/*.ts"],
   });
+
 const scan = (repositoryRoot: string) =>
   runScan({ repositoryRoot, cache: false, sourceExcerpts: "exclude" });
 
@@ -32,7 +34,7 @@ async function fixture(
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
           id,
@@ -256,7 +258,7 @@ describe("typed-lint project input attribution", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [
               id,

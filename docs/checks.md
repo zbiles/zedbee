@@ -62,7 +62,7 @@ formatting to every unchanged file.
 
 ## Optional Python support
 
-Run `npx zedbee python install` from a Git checkout to enable Python checks there. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the checkout's Git directory, outside tracked files. Each linked worktree has its own Git directory and must be enabled separately; hooks run with that checkout's installation. Copying node_modules into a worktree does not copy or enable this runtime. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
+Run `npx zedbee python install` from a Git checkout to enable Python checks for that clone and all its worktrees. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the clone's Git directory, outside tracked files, so every worktree of that clone uses it. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
 
 If installation fails, restore network access and run the command again. If cached files are missing or damaged, scans report an incomplete Python installation; rerun the command to repair it. Never-enabled checkouts skip the optional Python checks.
 
@@ -76,7 +76,7 @@ Python analysis uses selected snapshot files and their corresponding baselines, 
 
 The secrets check skips files classified as binary in each selected Git snapshot, including images larger than 1 MiB. Its 1 MiB safety limit applies to text files, regardless of their extension. Binary-to-text changes still scan the new text for secrets.
 
-Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `pathExclusions`; an exclusion suppresses those checks and does not validate the object.
+Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `exclusions`; an exclusion suppresses those checks and does not validate the object.
 
 Complete JSON, text, and SARIF exports report every attributed finding. Automatic terminal output and explicit Ink show 25 findings by default, with blockers first, while keeping counts, disclosures, incomplete checks, warnings, guidance, and report paths complete. Automatic scans always write a complete versioned temporary JSON report, including a pass with zero findings; explicit Ink writes one only when its finding preview overflows. Explicit text, JSON, and SARIF write no sidecar. Use explicit JSON or SARIF output/redirection for a durable export.
 
@@ -252,11 +252,11 @@ Project-format reports include `formattingCoverage` counts for `checkedFiles`, `
 
 During setup, Prettier discovery includes tracked files and nonignored untracked files in the current repository. Ignored checkout folders and nested Git repositories or worktrees are excluded, so they do not create formatting overrides. Tracked files remain part of the project even if an ignore rule also matches them.
 
-Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust-project-prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
+Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
 
 Do not grant project-Prettier trust automatically to unreviewed pull-request code. Native configuration and plugins are project code with the invoking user's permissions; the worker boundary supervises their lifetime but is not an operating-system sandbox. The selected Git snapshot supplies configuration files, relative helpers, ignore files, and source bytes, so an unstaged helper edit cannot alter an index scan.
 
-`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust-project-prettier` to run an optional execution probe with invocation-only consent.
+`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust prettier` to run an optional execution probe with invocation-only consent.
 
 | Field                    |       Default | Accepted value                                 |
 | ------------------------ | ------------: | ---------------------------------------------- |
@@ -298,7 +298,7 @@ Duplication attribution compares individual source occurrences across the select
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "lint": {
       "rules": {
@@ -327,11 +327,11 @@ Duplication attribution compares individual source occurrences across the select
 There are two ways to exclude files:
 
 - Use `excludeFiles` inside an override to leave matching files on their normal settings. This works for every check supported in file overrides.
-- Use `pathExclusions` to skip named checks entirely for matching files. Other checks still run.
+- Use `exclusions` to skip named checks entirely for matching files. Other checks still run.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "overrides": [
     {
       "files": ["src/**"],
@@ -339,7 +339,7 @@ There are two ways to exclude files:
       "checks": { "formatting": { "settings": { "tabWidth": 4 } } }
     }
   ],
-  "pathExclusions": [
+  "exclusions": [
     {
       "files": ["vendor/**"],
       "checks": ["formatting"],
@@ -355,7 +355,7 @@ File overrides are evaluated in array order independently for every repository-r
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "formatting": {
       "settings": { "printWidth": 100, "singleAttributePerLine": true },
@@ -503,16 +503,16 @@ const databaseUrl =
 
 Stage the annotation together with the fixture. It suppresses the named rule on that one line; other rules and adjacent lines remain protected. This is an intentional suppression, not verification that a credential is fake. Remove and rotate real credentials. Test directories and localhost URLs are not automatically exempt.
 
-For dedicated fixture files, an exact-file `pathExclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
+For dedicated fixture files, an exact-file `exclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
 
 ### Experimental project ESLint
 
 Swarm's default lint mode uses its bundled rules. To use your project's own
-ESLint, run `zedbee init --eslint-engine project` and review the proposal.
+ESLint, run `zedbee init --lint project` and review the proposal.
 Project configuration and plugins execute JavaScript with your user privileges;
 setup asks for separate ESLint execution trust. Prettier trust does not grant it.
 For an explicit noninteractive setup, use
-`zedbee init --eslint-engine project --trust-project-eslint --yes`.
+`zedbee init --lint project --trust eslint --yes`.
 
 You can also select `checks.lint.engine: "project"` in `.zedbeerc.jsonc`.
 A workspace override must select its entire subtree, for example
@@ -559,7 +559,7 @@ comparison state, and effective message policy.
 Project findings preserve rule IDs, severity, and locations. Messages are
 redacted by default because plugins can quote source. Setting
 `reporting.projectEslintMessages: "full"` also requires separate local permission;
-setup offers this separately, or use `--allow-project-eslint-messages` with the
+setup offers this separately, or use `--trust eslint-messages` with the
 explicit project setup command. Without permission, analysis continues with
 redacted messages. Full local messages can contain source in terminal and saved
 JSON reports. Source-bearing messages and private rule identifiers are not sent
@@ -622,26 +622,26 @@ TypeScript, React correctness, and React accessibility presets on the working
 tree. Install `zedbee` and ESLint, then create `eslint.config.mjs`:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
-export default createSwarmEslintConfig({
-  tsconfigRootDir: import.meta.dirname,
-  reactVersion: React.version, // Omit for lint only.
+export default swarmConfig({
+  root: import.meta.dirname,
+  react: React.version, // Omit for lint only.
 });
 ```
 
 TypeScript uses type-aware rules and the TypeScript project service, so files
-must belong to a `tsconfig.json`. The absolute `tsconfigRootDir` anchors project
+must belong to a `tsconfig.json`. The absolute `root` anchors project
 resolution even when ESLint starts in another directory; it defaults to the
-current working directory. Use `typeInformation: "basic"` for syntax-only
+current working directory. Use `typeAware: false` for syntax-only
 TypeScript linting. JavaScript rules do not require a TypeScript project. The
 factory ignores the standard generated, dependency, and build directory names at
 any depth. ESLint's own file selection and ignores still apply; Swarm also uses
 repository discovery and policy when selecting files.
 
-Providing `reactVersion` enables both React correctness and DOM accessibility.
-For non-DOM React projects such as Ink, set `reactAccessibility: false` to use
+Providing `react` enables both React correctness and DOM accessibility.
+For non-DOM React projects such as Ink, set `accessibility: false` to use
 React correctness without the DOM rules. Swarm detects supported React DOM, Next.js,
 and Remix workspaces from repository dependencies; the ESLint factory does not
 auto-detect a renderer, so select the presets explicitly in your config.
@@ -652,13 +652,13 @@ config overlays. Other installed ESLint plugins can be added through the
 `plugins` property of an overlay:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
 export default [
-  ...createSwarmEslintConfig({
-    tsconfigRootDir: import.meta.dirname,
-    reactVersion: React.version,
+  ...swarmConfig({
+    root: import.meta.dirname,
+    react: React.version,
   }),
   { ignores: ["**/fixtures/**"] },
   {

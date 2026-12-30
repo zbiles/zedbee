@@ -23,9 +23,8 @@ function SelectedSettings({ proposal }: { readonly proposal: InitProposal }) {
       </Text>
       <Text>
         Managed messages: {proposal.diagnosticMessages ?? "contextual"}. Local
-        contextual reports can contain source names. Use init
-        --diagnostic-messages source-free for source-free messages and no source
-        excerpts.
+        contextual reports can contain source names. Use init --messages
+        source-free for source-free messages and no source excerpts.
       </Text>
       <Text>Formatting scope: {scopeText(proposal)}</Text>
       {proposal.workflowAvailable === true ? (

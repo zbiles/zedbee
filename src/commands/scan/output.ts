@@ -7,11 +7,8 @@ import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
 import type { ReportMaintenanceWarning } from "../../reports/temporary/store.js";
 import type { ScanReport } from "../../scan/report.js";
 import { compactRebaseLine } from "./rebase-output.js";
-import {
-  closeSession,
-  type PreparedScanRun,
-  type ScanCommandIO,
-} from "./run.js";
+import { closeSession, type PreparedScanRun } from "./run.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 function renderMaintenanceWarnings(
   warnings: readonly ReportMaintenanceWarning[],
@@ -30,7 +27,7 @@ function renderMaintenanceWarnings(
 }
 
 function writeMaintenanceWarnings(
-  io: ScanCommandIO,
+  io: CommandIO,
   warnings: readonly ReportMaintenanceWarning[],
 ): void {
   const output = renderMaintenanceWarnings(warnings);

@@ -1,19 +1,11 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GitClient } from "../git/client.js";
 import { initFileChange, type InitFileChange } from "../shared/file-change.js";
-import { mergeHookCommand, ZEDBEE_COMMAND } from "./managers/husky.js";
-import {
-  guardedHookInvocation,
-  legacyGuarded,
-  legacyHookPreflight,
-  installedHookPreflight,
-  previousInstalledHookCommand,
-} from "./installed-command.js";
-import { updateRawGitHook } from "./managers/raw-git.js";
+import { generatedHookLine } from "./installed-command.js";
 import { resolveRawGitHookPath } from "./managers/raw-hook-path.js";
-import type { ScanHookName } from "./command.js";
 
 export const TRACKED_HOOK_NAMES = Object.freeze([
   "pre-commit",
@@ -41,6 +33,7 @@ export function isStockHuskyDispatcher(source: string | undefined): boolean {
     normalized === HUSKY_DISPATCHER || normalized === `${HUSKY_DISPATCHER}\n`
   );
 }
+
 function huskyPackageRoot(): string {
   return dirname(fileURLToPath(import.meta.resolve("husky")));
 }
@@ -65,15 +58,19 @@ export async function isStockHuskyHelper(
 }
 
 const HUSKY_LICENSE = ".husky/_/LICENSE.zedbee-husky";
+
 const HUSKY_DISPATCHER_PATHS = TRACKED_HOOK_NAMES.map(
   (name) => `.husky/_/${name}`,
 );
+
 export const TRACKED_HUSKY_STAGING_COMMANDS = [
   `git add --chmod=+x -f -- ${HUSKY_DISPATCHER_PATHS.join(" ")}`,
   `git add -f -- .husky/_/h ${HUSKY_LICENSE}`,
 ] as const;
+
 export const TRACKED_HUSKY_STAGING_INTRO =
   "Stage the hook scripts and .husky/.gitattributes, then run:";
+
 export const TRACKED_HUSKY_STAGING = `${TRACKED_HUSKY_STAGING_INTRO}\n${TRACKED_HUSKY_STAGING_COMMANDS.join("\n")}`;
 
 async function trackedRuntimeEntries(
@@ -133,7 +130,7 @@ export async function readRegularHookFile(
       throw new Error(unsafeMessage);
     return { contents: await readFile(path, "utf8"), mode: state.mode & 0o777 };
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
 }
@@ -154,7 +151,7 @@ export async function hookFile(
         throw new Error("Unsafe hook directory.");
     }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
   return readRegularHookFile(path, "Unsafe hook file.");
@@ -238,60 +235,24 @@ export async function huskyLineEndingChange(
   return initFileChange(path, before, after, file?.mode ?? 0o644);
 }
 
-/** Exact stock scripts Zedbee generated for one of its hooks, old and new. */
-function stockHookScripts(hookName: ScanHookName, command: string): string[] {
-  const stock = [
-    updateRawGitHook(
-      null,
-      hookName === "pre-commit"
-        ? ZEDBEE_COMMAND
-        : mergeHookCommand(ZEDBEE_COMMAND),
-      hookName,
-    ),
-    updateRawGitHook(null, command, hookName),
-    hookName === "pre-commit"
-      ? "#!/bin/sh\nnpx --no-install zedbee scan\n"
-      : "#!/bin/sh\nnpx --no-install zedbee scan --merge\n",
-  ];
-  const previous = previousInstalledHookCommand(command);
-  if (previous === undefined) return stock;
-  stock.push(updateRawGitHook(null, previous, hookName));
-  const invocation = guardedHookInvocation(command);
-  if (invocation !== undefined)
-    stock.push(
-      updateRawGitHook(
-        null,
-        legacyGuarded(invocation.cliPath, hookName),
-        hookName,
-      ),
-      `#!/bin/sh\n${installedHookPreflight(invocation.cliPath, hookName)}\n${command} || exit $?\n`,
-      `#!/bin/sh\n${legacyHookPreflight(invocation.cliPath, hookName)}\n${previous} || exit $?\n`,
-    );
-  return stock;
-}
-
-/** Only an unmodified Zedbee pre-commit or pre-merge-commit hook may be replaced. */
-function isReplaceableLocalHook(
-  name: string,
-  contents: string,
-  command: string,
-  mergeCommand: string,
-): boolean {
+/** Only a hook made entirely of lines Zedbee generated may be replaced. */
+function isReplaceableLocalHook(name: string, contents: string): boolean {
   if (name !== "pre-commit" && name !== "pre-merge-commit") return false;
-  return stockHookScripts(
-    name,
-    name === "pre-commit" ? command : mergeCommand,
-  ).some(
-    (script) =>
-      contents === script || contents === script.replaceAll(" || exit $?", ""),
+  const lines = contents.split("\n").filter((line) => line.trim() !== "");
+  if (lines[0] !== "#!/bin/sh") return false;
+  return (
+    lines.length > 1 &&
+    lines.slice(1).every((line) => {
+      const generated = generatedHookLine(line);
+      return (
+        generated !== undefined &&
+        (generated.kind === "preflight" || generated.hookName === name)
+      );
+    })
   );
 }
 
-export async function validateLocalHookMigration(
-  root: string,
-  command = ZEDBEE_COMMAND,
-  mergeCommand = mergeHookCommand(command),
-): Promise<void> {
+export async function validateLocalHookMigration(root: string): Promise<void> {
   const directory = dirname(
     await resolveRawGitHookPath(root, "pre-commit", false),
   );
@@ -301,7 +262,7 @@ export async function validateLocalHookMigration(
     if (original === undefined || !hasHookExecutePermission(original.mode))
       continue;
     // Recognize the exact stock template shipped before hook attribution too.
-    if (!isReplaceableLocalHook(name, original.contents, command, mergeCommand))
+    if (!isReplaceableLocalHook(name, original.contents))
       throw new Error(
         "Tracked setup cannot preserve custom local hook execution. Keep the local integration or migrate those hooks manually first.",
       );

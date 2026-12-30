@@ -122,7 +122,7 @@ export async function inspectAdapter(
   if (inspectPolicy === undefined) return undefined;
   const executionPolicy = immutablePolicy(adapter.id, inspectPolicy);
   const checkContext =
-    adapter.output === "python"
+    adapter.language === "python"
       ? schedule.adapterContext
       : projectWorkspaceComparison(schedule.adapterContext, adapter.id);
   try {

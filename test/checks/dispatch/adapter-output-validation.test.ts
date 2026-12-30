@@ -9,7 +9,7 @@ import { comparisonContext } from "../../../src/checks/project/comparison-contex
 import {
   createConfig,
   createContext,
-  createLegacyAdapter,
+  createAttributedAdapter,
   observationAdapter,
 } from "./dispatch-fixture.js";
 
@@ -87,7 +87,7 @@ describe("dispatchChecks", () => {
   ])(
     "turns an invalid adapter result %s into incomplete",
     async (_label, mutation) => {
-      const adapter = createLegacyAdapter(
+      const adapter = createAttributedAdapter(
         async () =>
           ({
             checkId: "formatting",
@@ -130,7 +130,7 @@ describe("dispatchChecks", () => {
       });
       expect(results[0]?.result.error?.diagnostic).toMatchObject({
         checkId: "formatting",
-        operation: "runLegacy",
+        operation: "check",
         category: "invalid-response",
         engine: { name: "prettier" },
       });
@@ -312,7 +312,7 @@ describe("dispatchChecks", () => {
   });
 
   it("rejects executable rule option values before invoking adapters", async () => {
-    const resolved = resolveConfig({ schemaVersion: 1, profile: "fast" });
+    const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const config = {
       ...resolved,
       checks: {

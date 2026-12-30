@@ -48,7 +48,7 @@ describe("cached delta attribution", () => {
           inspectRepository(snapshots.baselineDir),
           inspectRepository(snapshots.targetDir),
         ]);
-        const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+        const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
         const results = await dispatchChecks(
           [dependencyArchitectureAdapter],
           {

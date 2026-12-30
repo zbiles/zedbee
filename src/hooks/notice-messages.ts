@@ -45,9 +45,8 @@ export const HUSKY_INSTALLATION_NOTICE = Object.freeze({
 });
 
 const MANAGED_UPDATE_REASONS = {
-  "outdated-command": "refresh the installed CLI command",
-  "early-installation-check": "check for Swarm before other hook commands",
-  "duplicate-installation-check": "remove the repeated installation check",
+  "outdated-command": "start Swarm the current way",
+  "early-installation": "install packages before other hook commands need them",
 } as const;
 
 export type ManagedHookUpdateReason = keyof typeof MANAGED_UPDATE_REASONS;

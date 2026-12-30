@@ -1,3 +1,4 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 import { AnalyzerJobError } from "../checks/results/diagnostics.js";
@@ -8,7 +9,6 @@ import {
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
-  exactFields,
 } from "../checks/runner/envelope.js";
 import type {
   AnalyzerExecutionSession,
@@ -89,7 +89,7 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
   const { host, peer } = connection;
   if (
     connection.phase === 0 &&
-    exactFields(value, ["type", "identity", "nonce"]) &&
+    hasOnlyFields(value, ["type", "identity", "nonce"]) &&
     value.type === "hello" &&
     value.identity === host.identity &&
     typeof value.nonce === "string" &&
@@ -112,7 +112,7 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
       .catch(() => peer.destroy());
   } else if (
     connection.phase === 1 &&
-    exactFields(value, ["type", "proof"]) &&
+    hasOnlyFields(value, ["type", "proof"]) &&
     value.type === "authenticate" &&
     verifyProof(value.proof, host.secret, {
       role: "client",
@@ -135,7 +135,7 @@ function acknowledge(
 ): boolean {
   const { peer, exchanges } = connection;
   if (!(
-    exactFields(value, ["id", "op", "eventId"]) &&
+    hasOnlyFields(value, ["id", "op", "eventId"]) &&
     value.op === "ack" &&
     typeof value.eventId === "string" &&
     HEX.test(value.eventId) &&
@@ -198,7 +198,7 @@ function dispatch(
   let admittedId: number | undefined;
   try {
     if (
-      !exactFields(value, [
+      !hasOnlyFields(value, [
         "id",
         "op",
         "sessionId",
@@ -254,11 +254,11 @@ async function operate(
 ): Promise<unknown> {
   const { host, peer } = connection;
   if (host.stopping) throw new ServiceUnavailableError();
-  if (value.op === "status" && exactFields(value, ["id", "op"]))
+  if (value.op === "status" && hasOnlyFields(value, ["id", "op"]))
     return host.status();
   if (
     (value.op === "stop" || value.op === "drain") &&
-    exactFields(value, ["id", "op"])
+    hasOnlyFields(value, ["id", "op"])
   ) {
     await host.stop({
       peer,
@@ -271,11 +271,11 @@ async function operate(
     });
     return { state: "stopped" };
   }
-  if (value.op === "open" && exactFields(value, ["id", "op", "options"]))
+  if (value.op === "open" && hasOnlyFields(value, ["id", "op", "options"]))
     return await openSession(connection, value.options);
   if (
     value.op === "cancel" &&
-    exactFields(value, ["id", "op", "jobId"]) &&
+    hasOnlyFields(value, ["id", "op", "jobId"]) &&
     Number.isSafeInteger(value.jobId)
   ) {
     connection.jobs.get(value.jobId as number)?.abort();

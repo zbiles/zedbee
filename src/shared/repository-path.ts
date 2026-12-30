@@ -1,7 +1,20 @@
 import { LIMITS } from "../settings/limits.js";
 import { isAbsolute, relative, sep } from "node:path";
+
 export function normalizeRepositoryPath(path: string): string {
   return path.split(sep).join("/");
+}
+
+/** The path from `root` to `path`, with forward slashes on every platform. */
+export function relativeRepositoryPath(root: string, path: string): string {
+  return normalizeRepositoryPath(relative(root, path));
+}
+
+/** A path below the root, or undefined for the root itself and anything outside. */
+export function pathBelowRoot(root: string, path: string): string | undefined {
+  return relative(root, path) !== "" && isContainedPath(root, path)
+    ? relativeRepositoryPath(root, path)
+    : undefined;
 }
 
 export function hasEmptyOrDotSegment(path: string): boolean {
@@ -34,7 +47,7 @@ function exceedsCodePoints(value: string, limit: number): boolean {
   return false;
 }
 
-function invalidPath(file: unknown): never {
+function invalidPath(): never {
   throw new TypeError("Expected a normalized repository-relative path");
 }
 
@@ -45,7 +58,7 @@ export function normalizeRepositoryRelativePath(file: string): string {
     UNSAFE_PATH_CHARACTER.test(file) ||
     exceedsCodePoints(file, LIMITS.results.pathCodePoints)
   ) {
-    return invalidPath(file);
+    return invalidPath();
   }
   const portable = file.replaceAll("\\", "/");
   if (
@@ -53,7 +66,7 @@ export function normalizeRepositoryRelativePath(file: string): string {
     portable.startsWith("//") ||
     WINDOWS_DRIVE.test(portable)
   ) {
-    return invalidPath(file);
+    return invalidPath();
   }
 
   const normalized: string[] = [];
@@ -64,10 +77,10 @@ export function normalizeRepositoryRelativePath(file: string): string {
       UNSAFE_PATH_CHARACTER.test(segment) ||
       exceedsCodePoints(segment, LIMITS.results.pathSegmentCodePoints)
     ) {
-      return invalidPath(file);
+      return invalidPath();
     }
     normalized.push(segment);
   }
-  if (normalized.length === 0) return invalidPath(file);
+  if (normalized.length === 0) return invalidPath();
   return normalized.join("/");
 }

@@ -68,7 +68,7 @@ export async function reviewFixPlan(
       prepared,
       dependencies.store,
       format === "text",
-      options.diagnostics === true,
+      options.debug === true,
     ),
   );
   run.reportMaintenance = maintenance.diagnostics;

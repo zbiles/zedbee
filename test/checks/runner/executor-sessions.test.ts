@@ -69,7 +69,7 @@ describe("reusable analyzer executor", () => {
     );
     const inspection = await inspectRepository(fixture.root);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: { cyclomaticComplexity: { max: 1 } },
     });

@@ -1,5 +1,6 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { LIMITS } from "../../settings/limits.js";
-import { dirname, resolve, relative, sep } from "node:path";
+import { dirname, resolve } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -52,7 +53,7 @@ export function createSnapshotScope(
 }
 
 export function snapshotRelative(scope: SnapshotScope, path: string): string {
-  return relative(scope.inspection.snapshotRoot, path).split(sep).join("/");
+  return relativeRepositoryPath(scope.inspection.snapshotRoot, path);
 }
 
 /** Reads one input into the bounded text budget, signature and witnesses. */

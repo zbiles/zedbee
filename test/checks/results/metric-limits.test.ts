@@ -123,7 +123,7 @@ describe("observationCheckResult", () => {
   it("resolves the metric limit for each target observation file", async () => {
     const target = { id: ".", kind: "repository" as const, relativeRoot: "." };
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         cyclomaticComplexity: {

@@ -95,7 +95,6 @@ function prepared(): PreparedFixPlan {
     workingFiles: new Map(),
     temporaryReportMaxAgeMs: 1000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 2,
@@ -141,7 +140,7 @@ describe("safe diagnostic delivery", () => {
         format: "json",
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
       },
       io,
       {
@@ -174,7 +173,7 @@ describe("safe diagnostic delivery", () => {
         format: "json" as const,
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
       };
       const plan = prepared();
       const exit =
@@ -251,7 +250,7 @@ describe("safe diagnostic delivery", () => {
             format: "json",
             color: false,
             animations: false,
-            diagnostics,
+            debug: diagnostics,
           },
           io,
           scanDependencies(),
@@ -279,14 +278,14 @@ describe("safe diagnostic delivery", () => {
             color: false,
             animations: false,
             yes: false,
-            diagnostics,
+            debug: diagnostics,
           },
           io,
           fixDependencies(),
         ),
       ).toBe(2);
       expect(
-        JSON.parse(io.stdout.join("")).checks[0].issues[0].diagnostic,
+        JSON.parse(io.stdout.join("")).plan.checks[0].issues[0].diagnostic,
       ).toEqual(diagnostic);
       if (diagnostics)
         expect(io.stderr.join("")).toContain('"operation":"collect"');
@@ -330,7 +329,7 @@ describe("safe diagnostic delivery", () => {
         format: "json" as const,
         color: false,
         animations: false,
-        diagnostics: true,
+        debug: true,
         signal: controller.signal,
       };
       const exit =
@@ -406,7 +405,7 @@ describe("safe diagnostic delivery", () => {
           color: false,
           animations: false,
           yes: true,
-          diagnostics: true,
+          debug: true,
         },
         io,
         deps,
@@ -435,7 +434,7 @@ describe("safe diagnostic delivery", () => {
           format: "json",
           color: false,
           animations: false,
-          diagnostics: true,
+          debug: true,
         },
         io,
         {
@@ -467,7 +466,7 @@ it.each([false, true])(
         format: "json",
         color: false,
         animations: false,
-        diagnostics,
+        debug: diagnostics,
       },
       io,
       {
@@ -518,7 +517,7 @@ it("includes fix maintenance observations while dropping unreviewed fields", asy
       color: false,
       animations: false,
       yes: false,
-      diagnostics: true,
+      debug: true,
     },
     io,
     {
@@ -561,7 +560,7 @@ it("delivers safe scan timings to diagnostics stderr without changing the canoni
       format: "json",
       color: false,
       animations: false,
-      diagnostics: true,
+      debug: true,
     },
     io,
     {

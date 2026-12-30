@@ -1,3 +1,4 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { readlink, realpath } from "node:fs/promises";
 import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { compareCodeUnits } from "../../shared/compare.js";
@@ -7,7 +8,7 @@ import { createReadStream } from "node:fs";
 import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { stableDigest } from "./stable-digest.js";
-import { isAbsolute, posix, relative, sep } from "node:path";
+import { isAbsolute, posix } from "node:path";
 import {
   type DependencyProbe,
   dependencyPathParts,
@@ -99,7 +100,7 @@ function expandLongestLink(
     const entry = snapshot.entriesByPath.get(prefix);
     if (entry?.kind !== "symlink") continue;
     const target = isAbsolute(entry.target)
-      ? relative(snapshot.root, entry.target).split(sep).join("/")
+      ? relativeRepositoryPath(snapshot.root, entry.target)
       : posix.join(posix.dirname(prefix), entry.target);
     return posix.join(target, ...parts.slice(length));
   }

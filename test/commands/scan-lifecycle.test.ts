@@ -253,7 +253,7 @@ describe("controller-owned scan rendering", () => {
           format,
           color: false,
           animations: false,
-          diagnostics: true,
+          debug: true,
         },
         {
           stdinIsTTY: false,

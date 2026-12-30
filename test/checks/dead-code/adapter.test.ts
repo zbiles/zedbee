@@ -81,7 +81,7 @@ async function context(
   await baseline.write("src/lib.ts", baselineLib);
   await staged.write("src/lib.ts", stagedLib);
   await live.write("src/lib.ts", "export const used = 'live';\n");
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     repositoryRoot: live.root,
     changeSet: changes("src/lib.ts"),
@@ -1289,7 +1289,7 @@ it("accepts a newly configured explicit entry absent from baseline while validat
   );
   await rm(join(run.snapshots.baselineDir, "src/new-start.ts"));
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: { deadCode: { entryPoints: ["src/new-start.ts"] } },
   });

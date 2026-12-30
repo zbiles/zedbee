@@ -4,6 +4,7 @@ import type {
   StructuralParseFailures,
 } from "../../findings/types.js";
 import type { ScanReport } from "../../scan/report.js";
+import { countNoun } from "../../shared/count-label.js";
 import { checkLabel, findingCheckLabel } from "./check-label.js";
 
 interface DiagnosticField {
@@ -86,7 +87,7 @@ function problemFields(
   add("Checked version", comparisonLabel(error, comparison));
   if (error.projectPaths !== undefined) {
     add(
-      error.projectPaths.length === 1 ? "Loaded project" : "Loaded projects",
+      countNoun(error.projectPaths.length, "Loaded project"),
       error.projectPaths.join(", "),
     );
   }

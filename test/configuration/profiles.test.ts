@@ -3,11 +3,11 @@ import { resolveConfig } from "../../src/configuration/profiles.js";
 import { CHECK_IDS, type CheckId } from "../../src/configuration/schema.js";
 
 describe("managed check profiles", () => {
-  it("resolves version-1 reporting defaults", () => {
+  it("resolves reporting defaults", () => {
     expect(resolveConfig(undefined).reporting).toEqual({
-      diagnosticMessages: "contextual",
+      messages: "contextual",
       projectEslintMessages: "redacted",
-      sourceExcerpts: "interactive",
+      source: "interactive",
       terminalFindingLimit: 25,
       temporaryReportMaxAge: "24h",
       agentGuidance: { opening: "", nextStep: "" },
@@ -23,7 +23,7 @@ describe("managed check profiles", () => {
   it("resolves configured terminal presentation and maximum report age", () => {
     expect(
       resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { terminalFindingLimit: "all", temporaryReportMaxAge: "7d" },
       }).reporting,
     ).toMatchObject({
@@ -99,7 +99,7 @@ describe("managed check profiles", () => {
   ])(
     "resolves the $profile profile into complete policies",
     ({ profile, enabled, disabled }) => {
-      const config = resolveConfig({ schemaVersion: 1, profile });
+      const config = resolveConfig({ schemaVersion: 2, profile });
 
       expect(Object.keys(config.checks)).toEqual(CHECK_IDS);
       for (const checkId of enabled as readonly CheckId[]) {
@@ -119,7 +119,7 @@ describe("managed check profiles", () => {
 
   it("merges root check fields over complete profile defaults", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         duplication: {
@@ -152,7 +152,7 @@ describe("managed check profiles", () => {
   });
 
   it("defaults online vulnerability availability failures to blocking", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
     expect(config.checks.vulnerabilities).toEqual({
       severity: "error",
@@ -162,7 +162,7 @@ describe("managed check profiles", () => {
   });
 
   it("supplies executable managed complexity defaults", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
 
     expect(config.checks.cyclomaticComplexity).toMatchObject({
       max: 20,
@@ -177,7 +177,7 @@ describe("managed check profiles", () => {
 
   it("resolves complete formatting settings over managed defaults", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         formatting: {
           severity: "warn",
@@ -226,7 +226,7 @@ describe("managed check profiles", () => {
 
   it("keeps severity shorthand behavior while materializing managed defaults", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: "warn" },
     });
 
@@ -255,21 +255,19 @@ describe("managed check profiles", () => {
 });
 
 it("defaults managed diagnostic messages to contextual and accepts source-free independently", () => {
-  expect(resolveConfig(undefined).reporting.diagnosticMessages).toBe(
-    "contextual",
-  );
+  expect(resolveConfig(undefined).reporting.messages).toBe("contextual");
   expect(
     resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       reporting: {
-        diagnosticMessages: "source-free",
-        sourceExcerpts: "always",
+        messages: "source-free",
+        source: "always",
         projectEslintMessages: "full",
       },
     }).reporting,
   ).toMatchObject({
-    diagnosticMessages: "source-free",
-    sourceExcerpts: "always",
+    messages: "source-free",
+    source: "always",
     projectEslintMessages: "full",
   });
 });

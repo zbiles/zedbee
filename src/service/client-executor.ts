@@ -1,7 +1,5 @@
-import {
-  analyzerRequestRetentionBytes,
-  exactFields,
-} from "../checks/runner/envelope.js";
+import { hasOnlyFields } from "../shared/is-record.js";
+import { analyzerRequestRetentionBytes } from "../checks/runner/envelope.js";
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutionSessionOptions,
@@ -40,12 +38,12 @@ interface MeasuredReply {
 
 function isMeasuredReply(value: unknown): value is MeasuredReply {
   return (
-    exactFields(value, ["result", "timings"]) &&
+    hasOnlyFields(value, ["result", "timings"]) &&
     Array.isArray(value.timings) &&
     value.timings.length <= 3 &&
     value.timings.every(
       (timing: unknown) =>
-        exactFields(timing, ["kind", "durationMs"]) &&
+        hasOnlyFields(timing, ["kind", "durationMs"]) &&
         ["queue", "worker", "result"].includes(timing.kind as string) &&
         typeof timing.durationMs === "number" &&
         Number.isSafeInteger(timing.durationMs) &&
@@ -76,7 +74,7 @@ class ServiceSession implements AnalyzerExecutionSession {
     if (this.released || this.owner.isClosed())
       throw new ServiceUnavailableError();
     const { signal, onTiming } = options;
-    if (!exactFields(options, ["signal", "onTiming"]))
+    if (!hasOnlyFields(options, ["signal", "onTiming"]))
       throw new ServiceUnavailableError();
     analyzerRequestRetentionBytes(request);
     const captured = structuredClone(request);
@@ -128,11 +126,11 @@ class ServiceExecutor implements AnalyzerExecutor {
   ): Promise<AnalyzerExecutionSession> {
     if (this.closed) throw new ServiceUnavailableError();
     analyzerRequestRetentionBytes(options);
-    if (!exactFields(options, ["sourceSelections"]))
+    if (!hasOnlyFields(options, ["sourceSelections"]))
       throw new ServiceUnavailableError();
     const result = await this.client.request("open", { options });
     if (
-      !exactFields(result, ["sessionId"]) ||
+      !hasOnlyFields(result, ["sessionId"]) ||
       typeof result.sessionId !== "string" ||
       !HEX.test(result.sessionId)
     )

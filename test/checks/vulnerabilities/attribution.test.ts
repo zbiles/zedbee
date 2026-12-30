@@ -26,7 +26,7 @@ const advisory: OsvAdvisory = {
   references: [],
 };
 
-const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
 function record(version: string): DependencyRecord {
   return {

@@ -13,7 +13,7 @@ import {
   commandEnvironment,
   resolveGitCommand,
 } from "./executable.js";
-import type { ScanResourcePolicy } from "./resource-policy.js";
+import type { GitResourcePolicy } from "./resource-policy.js";
 import type { GitBlobVisitor } from "./snapshot/batch-object-stream.js";
 
 export interface GitRunOptions {
@@ -49,7 +49,7 @@ export interface GitClientOptions {
     diffBase: string;
     mergeHeads?: readonly string[];
   }>;
-  resourcePolicy?: ScanResourcePolicy;
+  resourcePolicy?: GitResourcePolicy;
   onSoftTimeout?: () => void;
   runCommand?: InjectedGitCommand;
 }
@@ -220,8 +220,7 @@ export class GitClient {
       options,
       binary,
       deadline,
-      maxOutputBytes:
-        options.maxOutputBytes ?? resourcePolicy?.gitOutputLimitBytes,
+      maxOutputBytes: options.maxOutputBytes ?? resourcePolicy?.maxOutputBytes,
     };
     try {
       const output = await (runCommand === undefined
@@ -275,7 +274,7 @@ export class GitClient {
       visit,
       diagnosticLimit:
         options.maxOutputBytes ??
-        this.clientOptions.resourcePolicy?.gitOutputLimitBytes ??
+        this.clientOptions.resourcePolicy?.maxOutputBytes ??
         LIMITS.git.diagnosticBytes,
     });
     await process.settle(gitDeadline(this.clientOptions, options.signal));

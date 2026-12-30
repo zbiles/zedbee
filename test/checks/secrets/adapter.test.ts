@@ -37,7 +37,7 @@ async function context(
           (range) => line >= range.start && line <= range.end,
         ) ?? false,
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: live.root,
     changeSet,
@@ -302,7 +302,7 @@ describe("secretsAdapter", () => {
     ]);
     const config = {
       ...run.config,
-      pathExclusions: [
+      exclusions: [
         {
           files: ["generated.txt"],
           checks: ["secrets"] as const,

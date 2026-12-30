@@ -88,7 +88,7 @@
     "release:tag": "node scripts/tag-tested-release.mjs",
     "test": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs run",
     "test:watch": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs",
-    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "typecheck": "npm run build && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
     "bundles:generate": "node scripts/generate-bundled-dependencies.mjs",
     "vendors:generate": "node scripts/generate-vendored-dependencies.mjs",
     "audit:production": "node scripts/audit-production-dependencies.mjs",

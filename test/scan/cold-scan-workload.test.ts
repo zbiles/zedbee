@@ -77,7 +77,7 @@ it("recognizes a workspace-local lockfile change", async () => {
   expect(
     await detectColdScanWorkload(f.git, f.changeSet, policy, {
       signal: new AbortController().signal,
-      outputLimitBytes: 4096,
+      maxOutputBytes: 4096,
     }),
   ).toBe("multi");
   expect(f.run).toHaveBeenCalledWith(

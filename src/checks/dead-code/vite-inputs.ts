@@ -1,4 +1,4 @@
-import { relative, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type {
@@ -79,5 +79,5 @@ export function canonicalRepositoryPath(
   registry: SnapshotRegistry,
   canonicalPath: string,
 ): string {
-  return relative(registry.snapshotRoot, canonicalPath).split(sep).join("/");
+  return relativeRepositoryPath(registry.snapshotRoot, canonicalPath);
 }

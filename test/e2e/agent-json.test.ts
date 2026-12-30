@@ -10,7 +10,7 @@ describe("agent JSON", () => {
 
     expect(first).toBe(second);
     expect(JSON.parse(first)).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       target: "index",
     });
     expect(first).not.toMatch(/\u001B\[[0-9;]*m/u);

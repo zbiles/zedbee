@@ -111,8 +111,8 @@ export function generateConfigJsonSchema(): ConfigJsonSchema {
   if (properties?.overrides !== undefined) {
     properties.overrides.default = [];
   }
-  if (properties?.pathExclusions !== undefined) {
-    properties.pathExclusions.default = [];
+  if (properties?.exclusions !== undefined) {
+    properties.exclusions.default = [];
   }
   patchRuleSettingsSchema(
     (
@@ -167,6 +167,7 @@ async function main(): Promise<void> {
 const entryPoint = process.argv[1]
   ? pathToFileURL(resolve(process.argv[1])).href
   : undefined;
+
 if (entryPoint === import.meta.url) {
   main().catch((error: unknown) => {
     process.stderr.write(

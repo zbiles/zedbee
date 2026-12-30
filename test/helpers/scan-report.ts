@@ -87,7 +87,6 @@ export function createReport(overrides: Partial<ScanReport> = {}): ScanReport {
     findings: [],
   };
   return {
-    schemaVersion: 1,
     outcome: "pass",
     exitCode: 0,
     repositoryRoot: "/repo",

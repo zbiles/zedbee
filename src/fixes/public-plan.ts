@@ -49,16 +49,23 @@ function planFile(
   });
 }
 
-function planFiles(
-  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+export function groupItemsByFile(
   items: readonly FixPlanItem[],
-): readonly FixPlanFile[] {
+): Map<string, FixPlanItem[]> {
   const itemsByFile = new Map<string, FixPlanItem[]>();
   for (const item of items) {
     const group = itemsByFile.get(item.file);
     if (group === undefined) itemsByFile.set(item.file, [item]);
     else group.push(item);
   }
+  return itemsByFile;
+}
+
+function planFiles(
+  workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+  items: readonly FixPlanItem[],
+): readonly FixPlanFile[] {
+  const itemsByFile = groupItemsByFile(items);
   return [...workingFiles.values()]
     .map((preview) => planFile(preview, itemsByFile.get(preview.path) ?? []))
     .sort((left, right) => compareCodeUnits(left.path, right.path));
@@ -103,7 +110,6 @@ export function createPublicPlan({
     skipped: totalFixes(items.filter((item) => item.status === "skipped")),
   });
   return freezeResult({
-    schemaVersion: 1 as const,
     target: "index" as const,
     selectedChecks: selected,
     exitCode:
@@ -197,7 +203,6 @@ export function planChecks(
 /** Serializes only the public, source-free plan projection. */
 export function projectPublicFixPlan(plan: FixPlan): FixPlan {
   return {
-    schemaVersion: plan.schemaVersion,
     target: plan.target,
     selectedChecks: [...plan.selectedChecks],
     exitCode: plan.exitCode,

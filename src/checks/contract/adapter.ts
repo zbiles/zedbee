@@ -105,6 +105,8 @@ export type CheckFixProvider = (
 
 interface CheckAdapterBase {
   readonly id: string;
+  /** Set when an adapter covers one language beside the check's main adapter. */
+  readonly language?: "python";
   /**
    * Runs before targets are known. The dispatcher supplies the most
    * permissive potentially enabled `when` value for this check; `run`
@@ -120,21 +122,10 @@ export interface ObservationCheckAdapter extends CheckAdapterBase {
   collect(context: CheckRunContext): Promise<CheckObservationSet>;
 }
 
-/**
- * Narrow compatibility boundary for Prettier's already-attributed
- * transformation findings. New managed adapters return observations.
- */
-export interface LegacyCheckResultAdapter extends CheckAdapterBase {
-  readonly id: "formatting";
-  readonly output: "legacy-check-result";
-  runLegacy(context: CheckRunContext): Promise<CheckResult>;
+/** Compares both snapshots itself, so its findings arrive already attributed. */
+export interface AttributedCheckAdapter extends CheckAdapterBase {
+  readonly output: "attributed-result";
+  check(context: CheckRunContext): Promise<CheckResult>;
 }
 
-/** Trusted, already-attributed snapshot results from the optional Python engine. */
-export interface PythonCheckAdapter extends CheckAdapterBase {
-  readonly output: "python";
-  runPython(context: CheckRunContext): Promise<CheckResult>;
-}
-
-export type CheckAdapter =
-  ObservationCheckAdapter | LegacyCheckResultAdapter | PythonCheckAdapter;
+export type CheckAdapter = ObservationCheckAdapter | AttributedCheckAdapter;

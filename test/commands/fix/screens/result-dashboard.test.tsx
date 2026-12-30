@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FixPlan, FixResult } from "../../../../src/fixes/types.js";
 
 const plan: FixPlan = {
-  schemaVersion: 1,
   target: "index",
   selectedChecks: ["formatting", "lint", "reactCorrectness"],
   exitCode: 1,

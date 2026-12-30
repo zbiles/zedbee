@@ -1,3 +1,5 @@
+import { lstatIfPresent } from "../../shared/path-errors.js";
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { LIMITS } from "../../settings/limits.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
 import { sha256Hex } from "../../shared/sha256.js";
@@ -52,24 +54,11 @@ function isRegularFile(metadata: Stats): boolean {
   return metadata.isFile() && !metadata.isSymbolicLink();
 }
 
-function isMissing(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException).code === "ENOENT";
-}
-
-async function lstatIfPresent(path: string): Promise<Stats | undefined> {
-  try {
-    return await lstat(path);
-  } catch (error) {
-    if (isMissing(error)) return undefined;
-    throw error;
-  }
-}
-
 async function unlinkIfPresent(path: string): Promise<void> {
   try {
     await unlink(path);
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!isFileNotFound(error)) throw error;
   }
 }
 

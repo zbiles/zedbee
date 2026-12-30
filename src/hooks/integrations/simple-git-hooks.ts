@@ -28,7 +28,7 @@ export const simpleGitHooksIntegration: HookIntegration = {
         installCommand: "npx --no-install simple-git-hooks",
         invokesZedbee: (source, name) =>
           hasZedbeeScanCommand(source, name) &&
-          refreshManagedHookBody(source, commands[name], name) === source,
+          refreshManagedHookBody(source, commands[name]) === source,
       }),
       change: initFileChange(
         "package.json",

@@ -64,7 +64,7 @@ async function readText(
       message: "A changed text file exceeds the 1 MiB secrets-scanning limit.",
       path: repositoryPath,
       remediation:
-        "Reduce this text file to at most 1 MiB, or intentionally exclude its path from the secrets check with pathExclusions, then retry.",
+        "Reduce this text file to at most 1 MiB, or intentionally exclude its path from the secrets check with exclusions, then retry.",
     });
   }
 }

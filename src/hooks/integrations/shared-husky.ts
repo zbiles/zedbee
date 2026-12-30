@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { GitClient } from "../../git/client.js";
@@ -32,7 +33,7 @@ export async function sharedHuskyOwner(
       const state = await lstat(path);
       if (!state.isDirectory() || state.isSymbolicLink()) return undefined;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
   return basename(configured) === "_" &&

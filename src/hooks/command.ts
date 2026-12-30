@@ -1,6 +1,8 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
+import { isFileNotFound } from "../shared/path-errors.js";
 import { LIMITS } from "../settings/limits.js";
 import { open, realpath, stat } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { compareCodeUnits } from "../shared/compare.js";
 import { isRecord } from "../shared/is-record.js";
 import { isContainedPath } from "../shared/repository-path.js";
@@ -70,7 +72,7 @@ async function installationAt(
     return undefined;
   if (!isContainedPath(await realpath(packageRoot), await realpath(path)))
     return undefined;
-  const repositoryPath = `./${relative(repositoryRoot, path).split(sep).join("/")}`;
+  const repositoryPath = `./${relativeRepositoryPath(repositoryRoot, path)}`;
   if (/[\r\n\0]/u.test(repositoryPath)) return undefined;
   return {
     command: installedHookCommand(repositoryPath, hookName),
@@ -94,7 +96,7 @@ async function installedCommand(
         hookName,
       );
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") return undefined;
+      if (!isFileNotFound(error)) return undefined;
     }
     if (directory === repositoryRoot) break;
     directory = dirname(directory);
@@ -189,7 +191,7 @@ export async function resolveLocalSchemaReference(
       )
     )
       return undefined;
-    return `./${relative(root, schema).split(sep).join("/")}`;
+    return `./${relativeRepositoryPath(root, schema)}`;
   } catch {
     return undefined;
   }

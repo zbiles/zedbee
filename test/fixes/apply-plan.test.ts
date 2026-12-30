@@ -27,7 +27,6 @@ function digest(source: string): string {
 function prepared(
   root: string,
   file: string,
-  baseSource: string,
   workingSource: string,
   candidates: PreparedFixPlan["candidates"],
 ): PreparedFixPlan {
@@ -36,7 +35,6 @@ function prepared(
     candidates,
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 0,
@@ -80,7 +78,7 @@ describe("applyFixPlan", () => {
     try {
       await expect(
         applyFixPlan(
-          prepared(fixture.root, "a.js", source, source, [
+          prepared(fixture.root, "a.js", source, [
             {
               kind: "format-file",
               checkId: "formatting",
@@ -109,7 +107,7 @@ describe("applyFixPlan", () => {
       "abnormal-exit",
       7,
     );
-    const plan = prepared(fixture.root, "a.js", source, source, [
+    const plan = prepared(fixture.root, "a.js", source, [
       {
         kind: "format-file",
         checkId: "formatting",
@@ -132,7 +130,7 @@ describe("applyFixPlan", () => {
     await fixture.write("a.js", source);
     const job = vi.spyOn(analyzerRunner, "runAnalyzerJob");
     try {
-      const plan = prepared(fixture.root, "a.js", source, source, [
+      const plan = prepared(fixture.root, "a.js", source, [
         {
           kind: "format-file",
           checkId: "formatting",
@@ -164,7 +162,7 @@ describe("applyFixPlan", () => {
     const source = "const x=1";
     await fixture.write("a.js", source);
     const controller = new AbortController();
-    const plan = prepared(fixture.root, "a.js", source, source, [
+    const plan = prepared(fixture.root, "a.js", source, [
       {
         kind: "format-file",
         checkId: "formatting",
@@ -198,7 +196,7 @@ describe("applyFixPlan", () => {
       const source = "const x=1";
       await fixture.write("a.js", source);
       const controller = new AbortController();
-      const plan = prepared(fixture.root, "a.js", source, source, [
+      const plan = prepared(fixture.root, "a.js", source, [
         {
           kind: "format-file",
           checkId: "formatting",
@@ -239,7 +237,7 @@ describe("applyFixPlan", () => {
     await fixture.git(["add", "--all"]);
     const index = await readFile(join(fixture.root, ".git/index"));
     const parts = files.map((file) =>
-      prepared(fixture.root, file, source, source, [
+      prepared(fixture.root, file, source, [
         {
           kind: "format-file",
           checkId: "formatting",
@@ -288,7 +286,7 @@ describe("applyFixPlan", () => {
       Buffer.from("\nconst x=1"),
     ]);
     await fixture.write("a.js", original);
-    const plan = prepared(fixture.root, "a.js", original, original, [
+    const plan = prepared(fixture.root, "a.js", original, [
       {
         kind: "format-file",
         checkId: "formatting",
@@ -311,7 +309,7 @@ describe("applyFixPlan", () => {
     const fixture = await createInspectionFixture();
     const source = "\ufeff// 漢字😀\ufffd\nconst x=1";
     await fixture.write("a.js", source);
-    const plan = prepared(fixture.root, "a.js", source, source, [
+    const plan = prepared(fixture.root, "a.js", source, [
       {
         kind: "format-file",
         checkId: "formatting",
@@ -339,7 +337,7 @@ describe("applyFixPlan", () => {
     await fixture.write("src/value.ts", working);
 
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", base, working, [
+      prepared(fixture.root, "src/value.ts", working, [
         {
           kind: "exact-file",
           checkId: "lint",
@@ -376,7 +374,7 @@ describe("applyFixPlan", () => {
     await fixture.write("src/value.ts", working);
 
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", base, working, [
+      prepared(fixture.root, "src/value.ts", working, [
         {
           kind: "exact-file",
           checkId: "lint",
@@ -408,7 +406,7 @@ describe("applyFixPlan", () => {
     const source = "const one = 1;;\nconst two = 2;;\n";
     await fixture.write("src/value.ts", source);
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", source, source, [
+      prepared(fixture.root, "src/value.ts", source, [
         {
           kind: "exact-file",
           checkId: "lint",
@@ -467,7 +465,7 @@ describe("applyFixPlan", () => {
       ],
     };
     const formatted = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", source, source, [
+      prepared(fixture.root, "src/value.ts", source, [
         exact,
         {
           kind: "format-file",
@@ -487,7 +485,7 @@ describe("applyFixPlan", () => {
     const lintOnly = "const value=1;;\nconst unstaged={value:2}\n";
     await fixture.write("src/lint-only.ts", lintOnly);
     await applyFixPlan(
-      prepared(fixture.root, "src/lint-only.ts", lintOnly, lintOnly, [
+      prepared(fixture.root, "src/lint-only.ts", lintOnly, [
         { ...exact, file: "src/lint-only.ts", baseSource: lintOnly },
       ]),
     );
@@ -520,7 +518,7 @@ describe("applyFixPlan", () => {
         },
       ],
     });
-    const plan = prepared(fixture.root, "src/good.ts", source, source, [
+    const plan = prepared(fixture.root, "src/good.ts", source, [
       candidate("src/good.ts"),
       candidate("src/stale.ts"),
     ]);
@@ -553,7 +551,7 @@ describe("applyFixPlan", () => {
     const source = "const value = 1;\n";
     await fixture.write("src/value.ts", source);
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", source, source, [
+      prepared(fixture.root, "src/value.ts", source, [
         {
           kind: "format-file",
           checkId: "formatting",
@@ -582,7 +580,7 @@ describe("applyFixPlan", () => {
       const fixture = await createInspectionFixture();
       await fixture.write("src/value.ts", source);
       const result = await applyFixPlan(
-        prepared(fixture.root, "src/value.ts", source, source, [
+        prepared(fixture.root, "src/value.ts", source, [
           {
             kind: "exact-file",
             checkId: "lint",
@@ -613,7 +611,7 @@ describe("applyFixPlan", () => {
     const working = "aXbc";
     await fixture.write("src/value.ts", working);
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", base, working, [
+      prepared(fixture.root, "src/value.ts", working, [
         {
           kind: "exact-file",
           checkId: "lint",
@@ -649,7 +647,7 @@ describe("applyFixPlan", () => {
       const base = "abc";
       await fixture.write("src/value.ts", working);
       const result = await applyFixPlan(
-        prepared(fixture.root, "src/value.ts", base, working, [
+        prepared(fixture.root, "src/value.ts", working, [
           {
             kind: "exact-file",
             checkId: "lint",
@@ -684,7 +682,7 @@ describe("applyFixPlan", () => {
       const source = "abc";
       await fixture.write("src/value.ts", source);
       const result = await applyFixPlan(
-        prepared(fixture.root, "src/value.ts", source, source, [
+        prepared(fixture.root, "src/value.ts", source, [
           {
             kind: "exact-file",
             checkId: "lint",
@@ -729,7 +727,7 @@ describe("applyFixPlan", () => {
     const source = "abc";
     await fixture.write("src/value.ts", source);
     const result = await applyFixPlan(
-      prepared(fixture.root, "src/value.ts", source, source, [
+      prepared(fixture.root, "src/value.ts", source, [
         {
           kind: "exact-file",
           checkId: "lint",
@@ -777,7 +775,7 @@ describe("applyFixPlan", () => {
       const source = "const value = 1;;\n";
       await fixture.write("src/value.ts", source);
       const result = await applyFixPlan(
-        prepared(fixture.root, "src/value.ts", source, source, [
+        prepared(fixture.root, "src/value.ts", source, [
           {
             kind: "exact-file",
             checkId: "lint",
@@ -844,7 +842,7 @@ describe("applyFixPlan", () => {
         },
       ],
     });
-    const plan = prepared(fixture.root, "src/good.ts", source, source, [
+    const plan = prepared(fixture.root, "src/good.ts", source, [
       candidate("src/good.ts"),
       candidate("src/bad.ts"),
     ]);

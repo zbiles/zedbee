@@ -31,7 +31,10 @@ it("manages a default reused CLI service without starting it during read-only st
   try {
     const absent = await run(["service", "status", "--format", "json"]);
     expect(absent.exitCode, absent.stderr).toBe(0);
-    expect(JSON.parse(absent.stdout)).toEqual({ state: "stopped" });
+    expect(JSON.parse(absent.stdout)).toMatchObject({
+      command: "service",
+      state: "stopped",
+    });
     expect(await readdir(scratch)).toEqual([]);
     await repository.write(
       "package.json",
@@ -40,7 +43,7 @@ it("manages a default reused CLI service without starting it during read-only st
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: {
           lint: "off",
@@ -60,7 +63,10 @@ it("manages a default reused CLI service without starting it during read-only st
     expect(local.exitCode, local.stderr).toBe(1);
     expect(
       JSON.parse((await run(["service", "status", "--format", "json"])).stdout),
-    ).toEqual({ state: "stopped" });
+    ).toMatchObject({
+      command: "service",
+      state: "stopped",
+    });
     const first = await run(["scan", "--format", "json"]);
     expect(first.exitCode, first.stderr + first.stdout).toBe(1);
     const before = JSON.parse(
@@ -170,10 +176,16 @@ it("manages a default reused CLI service without starting it during read-only st
     }
     const stopped = await run(["service", "stop", "--format", "json"]);
     expect(stopped.exitCode, stopped.stderr).toBe(0);
-    expect(JSON.parse(stopped.stdout)).toEqual({ state: "stopped" });
+    expect(JSON.parse(stopped.stdout)).toMatchObject({
+      command: "service",
+      state: "stopped",
+    });
     expect(
       JSON.parse((await run(["service", "status", "--format", "json"])).stdout),
-    ).toEqual({ state: "stopped" });
+    ).toMatchObject({
+      command: "service",
+      state: "stopped",
+    });
   } finally {
     await observer?.close();
     const stopped = await run(["service", "stop", "--format", "json"]);
@@ -200,7 +212,7 @@ it("preserves every structural parse failure through local and service hook scan
     repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         failOnIncomplete,
         checks: {

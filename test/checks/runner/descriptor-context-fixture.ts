@@ -4,7 +4,7 @@ import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 
 export function context(): CheckRunContext {
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "fast",
     overrides: [
       {

@@ -1,8 +1,8 @@
 import { GitCommandError } from "./errors.js";
-import type { ScanResourcePolicy } from "./resource-policy.js";
+import type { GitResourcePolicy } from "./resource-policy.js";
 
 export interface GitDeadlineOptions {
-  readonly resourcePolicy?: ScanResourcePolicy;
+  readonly resourcePolicy?: GitResourcePolicy;
   readonly onSoftTimeout?: () => void;
 }
 
@@ -16,7 +16,7 @@ export function gitDeadline(options: GitDeadlineOptions, parent?: AbortSignal) {
     : controller.signal;
   const policy = options.resourcePolicy;
   const soft =
-    policy?.gitSoftTimeoutMs === undefined
+    policy?.warnAfterMs === undefined
       ? undefined
       : setTimeout(() => {
           try {
@@ -24,11 +24,11 @@ export function gitDeadline(options: GitDeadlineOptions, parent?: AbortSignal) {
           } catch {
             // Display observers cannot interrupt a running Git command.
           }
-        }, policy.gitSoftTimeoutMs);
+        }, policy.warnAfterMs);
   const hard =
-    policy?.gitHardTimeoutMs === undefined
+    policy?.timeoutMs === undefined
       ? undefined
-      : setTimeout(() => controller.abort(), policy.gitHardTimeoutMs);
+      : setTimeout(() => controller.abort(), policy.timeoutMs);
   return {
     signal,
     check(outputExceeded = false, canceled = false) {

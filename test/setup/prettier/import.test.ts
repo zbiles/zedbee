@@ -577,7 +577,7 @@ async function copiedSettings(root: string, file: string) {
   const preview = await previewPrettierSettingsImport(root);
   expect(preview.limitations).toEqual([]);
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { formatting: { settings: preview.settings } },
     overrides: preview.overrides.map((o) => ({
       files: [...o.files],
@@ -826,8 +826,8 @@ it("matches native Prettier ignore decisions after copying, including negation a
   const preview = await previewPrettierSettingsImport(fixture.root);
   const config = resolveConfig(
     configFileSchema.parse({
-      schemaVersion: 1,
-      pathExclusions: preview.pathExclusions,
+      schemaVersion: 2,
+      exclusions: preview.pathExclusions,
     }),
   );
   const resolve = createFilePolicyResolver(config, {

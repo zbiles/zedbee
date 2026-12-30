@@ -36,7 +36,7 @@ async function accessibilityContext(dependencies: Record<string, string>) {
       "",
     ].join("\n"),
   );
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   const changedFiles = new Map<string, ChangedFile>([
     [
       "src/app.tsx",
@@ -118,7 +118,7 @@ describe("reactAccessibilityAdapter", () => {
       addedRanges: [{ start: 1, end: 1 }],
     });
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         reactAccessibility: {
@@ -190,7 +190,7 @@ describe("reactAccessibilityAdapter", () => {
     }
     const config = resolveConfig(
       configFileSchema.parse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["src/**"],

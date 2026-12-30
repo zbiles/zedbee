@@ -5,7 +5,6 @@ import { promisify } from "node:util";
 import { lstat, mkdtemp, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { fileURLToPath } from "node:url";
 import {
   acquireServiceExecutor,
   serviceStatus,
@@ -14,13 +13,16 @@ import {
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { removeServiceFixture } from "./fixture-cleanup.js";
 import { waitForAssertion } from "../helpers/wait-for-assertion.js";
+
 const roots: string[] = [];
 const clients: Array<() => Promise<void>> = [];
+
 async function acquire(config: Parameters<typeof acquireServiceExecutor>[0]) {
   const executor = await acquireServiceExecutor(config);
   clients.push(() => executor.close());
   return executor;
 }
+
 afterEach(async () => {
   // Always close client-owned lease/Job handles, including failed assertions.
   // Service-loss close may reject after proving cleanup; all closers still run.
@@ -32,11 +34,13 @@ afterEach(async () => {
     );
   }
 });
+
 async function options() {
   const root = await realpath(await mkdtemp(join(tmpdir(), "zp-")));
   roots.push(root);
   return { directory: join(root, "s") };
 }
+
 const request = {
   version: 1,
   checkId: "formatting",
@@ -47,6 +51,7 @@ const request = {
     settings: DEFAULT_FORMATTING_SETTINGS,
   },
 } as const;
+
 async function observeTree(parent: number) {
   const run = promisify(execFile);
   const rows: Array<{
@@ -100,9 +105,11 @@ async function observeTree(parent: number) {
   owned.delete(parent);
   return rows.filter((row) => owned.has(row.pid)).sort((a, b) => a.pid - b.pid);
 }
+
 async function descendants(parent: number): Promise<number[]> {
   return (await observeTree(parent)).map((row) => row.pid);
 }
+
 async function engineProcesses(parent: number) {
   const rows = await observeTree(parent);
   const engines = rows.flatMap((row) => {
@@ -123,6 +130,7 @@ async function engineProcesses(parent: number) {
   ]);
   return engines;
 }
+
 async function independentClient(
   directory: string,
 ): Promise<{ result: string; status: { pid: number } }> {
@@ -136,6 +144,7 @@ async function independentClient(
   expect(result.stderr).toBe("");
   return JSON.parse(result.stdout);
 }
+
 it("status and stop do not create state or start a process", async () => {
   const config = await options();
   expect(await serviceStatus(config)).toEqual({ state: "stopped" });
@@ -144,6 +153,7 @@ it("status and stop do not create state or start a process", async () => {
     code: "ENOENT",
   });
 });
+
 it("independent command processes reuse a real worker and stop releases that entire tree", async () => {
   const config = await options();
   const first = await independentClient(config.directory);
@@ -158,6 +168,7 @@ it("independent command processes reuse a real worker and stop releases that ent
   expect(await stopService(config)).toEqual({ state: "stopped" });
   for (const pid of before) expect(() => process.kill(pid, 0)).toThrow();
 });
+
 it("a killed caller retires its tree while an independent live client's session remains usable", async () => {
   const config = await options();
   const live = await acquire(config);
@@ -188,6 +199,7 @@ it("a killed caller retires its tree while an independent live client's session 
     await live.close();
   }
 });
+
 it("service death with submitted analysis returns incomplete only after its real worker tree is gone", async () => {
   const config = await options();
   const executor = await acquire(config);
@@ -217,6 +229,7 @@ it("service death with submitted analysis returns incomplete only after its real
   for (const pid of owned) expect(() => process.kill(pid, 0)).toThrow();
   await executor.close().catch(() => {});
 });
+
 it.each([false, true])(
   "service death (also kill supervisor: %s) leaves close pending until all independently witnessed workers are gone and permits stale-state recovery",
   async (killSupervisor) => {
@@ -285,6 +298,7 @@ it.each([false, true])(
     }
   },
 );
+
 it("concurrent startup shares one owned service and concurrency mismatch rejects before work", async () => {
   const config = await options();
   const [a, b] = await Promise.all([acquire(config), acquire(config)]);

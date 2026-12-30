@@ -52,7 +52,7 @@ function policy(
   overrides?: ConfigFile["overrides"],
 ): ConfigFile {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: {
       ...Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
       formatting,
@@ -65,6 +65,7 @@ async function describeFormatting(root: string) {
   const result = await executeChecksCommand(
     { cwd: root, format: "json", color: false },
     {
+      stdinIsTTY: false,
       stdoutIsTTY: false,
       width: 80,
       env: {},

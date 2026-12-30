@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { main, runCli, scanTimeoutOverrides } from "../src/cli.js";
+import { main, runCli } from "../src/cli.js";
 import { ZEDBEE_VERSION } from "../src/shared/package-version.js";
-import { resolveScanResourcePolicy } from "../src/git/resource-policy.js";
 
 it.each(["--version", "-V"])(
   "prints the running package version for %s",
@@ -89,7 +88,7 @@ it.each([
   },
 );
 
-describe("scanTimeoutOverrides", () => {
+describe("shared command flags", () => {
   it.each(["scan", "fix"] as const)(
     "accepts --no-service for %s without changing output options",
     async (command) => {
@@ -111,32 +110,23 @@ describe("scanTimeoutOverrides", () => {
       expect(service).toBe(false);
     },
   );
-  it.each([
-    ["--timeout", "30s", "--no-timeout"],
-    ["--no-timeout", "--timeout", "30s"],
-  ])(
-    "makes --no-timeout dominant when both flags are supplied: %s %s %s",
-    (...flags) => {
-      const overrides = scanTimeoutOverrides(
-        ["node", "zedbee", "scan", ...flags],
-        "30s",
-      );
+  it.each(["30s", "off"])("passes --timeout %s to the scan", async (value) => {
+    let timeout: string | undefined;
+    await runCli(["node", "zedbee", "scan", "--timeout", value], {
+      executeScanCommand: async (options) => {
+        timeout = options.timeout;
+        return 0;
+      },
+    });
+    expect(timeout).toBe(value);
+  });
 
-      expect(overrides).toEqual({ noTimeout: true });
-      expect(
-        resolveScanResourcePolicy({ gitHardTimeout: "60s" }, overrides)
-          .gitHardTimeoutMs,
-      ).toBeUndefined();
-    },
-  );
-
-  it("keeps --timeout as the hard-timeout override when no-timeout is absent", () => {
-    expect(
-      scanTimeoutOverrides(
-        ["node", "zedbee", "scan", "--timeout", "30s"],
-        "30s",
-      ),
-    ).toEqual({ timeout: "30s" });
+  it("refuses a permission the command cannot use", async () => {
+    await expect(
+      runCli(["node", "zedbee", "scan", "--trust", "eslint"], {
+        executeScanCommand: async () => 0,
+      }),
+    ).rejects.toMatchObject({ code: "commander.invalidArgument" });
   });
 });
 
@@ -176,10 +166,12 @@ it("forwards the experimental ESLint choice and separate permissions to setup", 
       "node",
       "zedbee",
       "init",
-      "--eslint-engine",
+      "--lint",
       "project",
-      "--trust-project-eslint",
-      "--allow-project-eslint-messages",
+      "--trust",
+      "eslint",
+      "--trust",
+      "eslint-messages",
       "--yes",
     ],
     {
@@ -198,17 +190,18 @@ it("forwards the experimental ESLint choice and separate permissions to setup", 
 });
 
 it.each(["contextual", "source-free"] as const)(
-  "forwards --diagnostic-messages %s independently of source excerpts",
-  async (diagnosticMessages) => {
+  "forwards --messages %s independently of source excerpts",
+  async (messages) => {
     let actual: unknown;
     const code = await runCli(
       [
         "node",
         "zedbee",
         "scan",
-        "--diagnostic-messages",
-        diagnosticMessages,
-        "--no-source",
+        "--messages",
+        messages,
+        "--source",
+        "omit",
         "--format",
         "json",
       ],
@@ -221,8 +214,8 @@ it.each(["contextual", "source-free"] as const)(
     );
     expect(code).toBe(0);
     expect(actual).toMatchObject({
-      diagnosticMessages,
-      sourceExcerpts: "exclude",
+      messages,
+      source: "omit",
     });
   },
 );
@@ -230,7 +223,7 @@ it.each(["contextual", "source-free"] as const)(
 it("offers source-free managed messages during init", async () => {
   let actual: unknown;
   const code = await runCli(
-    ["node", "zedbee", "init", "--diagnostic-messages", "source-free", "--yes"],
+    ["node", "zedbee", "init", "--messages", "source-free", "--yes"],
     {
       executeInitCommand: async (options) => {
         actual = options;

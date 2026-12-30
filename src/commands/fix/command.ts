@@ -14,7 +14,6 @@ import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import {
   type FixCommandDependencies,
   type FixCommandOptions,
-  type FixCommandIO,
   summarize,
   type FixRun,
   closeExecutor,
@@ -33,6 +32,7 @@ import {
 } from "./plan.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
 import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 const DEFAULT_DEPENDENCIES: FixCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,
@@ -61,7 +61,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
   const review = await reviewFixPlan(run, prepared);
   const { exitCode } = prepared.publicPlan;
   if (exitCode === 2) {
-    await finishWithoutApplying(run, review);
+    await finishWithoutApplying(run, review, 2);
     return 2;
   }
 
@@ -74,6 +74,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
         await finishWithoutApplying(
           run,
           review,
+          unappliedExitCode,
           applicableFixesAvailable
             ? "Zedbee fix cancelled.\n"
             : "Zedbee fix closed.\n",
@@ -84,6 +85,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
       await finishWithoutApplying(
         run,
         review,
+        unappliedExitCode,
         applicableFixesAvailable
           ? "Run zedbee fix --yes to apply this plan.\n"
           : "No trustworthy managed fixes are available to apply.\n",
@@ -95,19 +97,21 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
     await finishWithoutApplying(
       run,
       review,
+      exitCode,
       "No trustworthy managed fixes are available to apply.\n",
     );
     return exitCode;
   }
 
   const result = await applyConfirmedPlan(run, prepared);
-  await writeFixResult(run, review, result);
-  return Math.max(result.exitCode, exitCode) as 0 | 1;
+  const finalExitCode = Math.max(result.exitCode, exitCode) as 0 | 1;
+  await writeFixResult(run, review, result, finalExitCode);
+  return finalExitCode;
 }
 
 export async function executeFixCommand(
   options: FixCommandOptions,
-  io: FixCommandIO,
+  io: CommandIO,
   dependencies: FixCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<0 | 1 | 2> {
   const started = performance.now();
@@ -135,7 +139,7 @@ export async function executeFixCommand(
       if (!run.cleanupFailed) io.writeStderr(SNAPSHOT_CLEANUP_WARNING);
       run.cleanupFailed = true;
     }
-    if (options.diagnostics)
+    if (options.debug)
       writeCommandDiagnostics(io, {
         command: "fix",
         durationMs: performance.now() - started,

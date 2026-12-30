@@ -48,7 +48,7 @@ describe("partially staged reporting", () => {
   it("uses the indexed configuration when the working copy weakens it", async () => {
     const repository = await createGitRepository();
     const strictConfig = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -109,7 +109,7 @@ describe("partially staged reporting", () => {
     await repository.git(["add", "--", "src/value.js"]);
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast","checks":{"formatting":"off"}}\n',
+      '{"schemaVersion":2,"profile":"fast","checks":{"formatting":"off"}}\n',
     );
 
     const report = await runScan({ repositoryRoot: repository.root });
@@ -160,7 +160,7 @@ describe("partially staged reporting", () => {
     await repository.write("src/value.js", "export const value=2\n");
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast","checks":{"formatting":"off"}}\n',
+      '{"schemaVersion":2,"profile":"fast","checks":{"formatting":"off"}}\n',
     );
     await repository.git(["add", "--intent-to-add", "--", ".zedbeerc.jsonc"]);
     await repository.git(["add", "--", "src/value.js"]);
@@ -196,10 +196,10 @@ describe("partially staged reporting", () => {
     );
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error" },
-      reporting: { sourceExcerpts: "always" },
+      reporting: { source: "always" },
     });
     const git = new GitClient(repository.root);
     let tick = 0;
@@ -260,10 +260,10 @@ describe("partially staged reporting", () => {
     );
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error", secrets: "error" },
-      reporting: { sourceExcerpts: "always" },
+      reporting: { source: "always" },
     });
     const git = new GitClient(repository.root);
     const secretResult: CheckResult = {
@@ -409,7 +409,7 @@ it("keeps a renamed import blocked until its repair is staged and preserves inde
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [

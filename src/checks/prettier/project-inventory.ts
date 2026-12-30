@@ -1,6 +1,7 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { LIMITS } from "../../settings/limits.js";
 import { readdir } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isGeneratedLockfile } from "./supported-path.js";
 
@@ -34,7 +35,7 @@ export async function collectProjectFormattingInventory(
       if (entry.isDirectory()) {
         await visit(fullPath);
       } else if (entry.isFile()) {
-        const repositoryPath = relative(root, fullPath).split(sep).join("/");
+        const repositoryPath = relativeRepositoryPath(root, fullPath);
         if (!isGeneratedLockfile(repositoryPath)) {
           if (files.length === maxFiles) {
             truncated = true;

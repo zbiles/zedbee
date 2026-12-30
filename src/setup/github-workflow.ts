@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import { stringify } from "yaml";
@@ -38,8 +39,7 @@ async function destination(
     try {
       state = await lstat(join(root, ...parts.slice(0, index + 1)));
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT")
-        return "available";
+      if (isFileNotFound(error)) return "available";
       throw error;
     }
     if (

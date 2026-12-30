@@ -1,12 +1,13 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { LIMITS } from "../../settings/limits.js";
 import { discoverCompanion } from "./legacy-companion.js";
 import pins from "./pins.json" with { type: "json" };
-import { readRegularFile } from "./regular-file.js";
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { currentRuntimeTarget, type RuntimeTarget } from "./runtime-assets.js";
 import { downloadRuntime } from "./runtime-download.js";
 import {
@@ -16,16 +17,17 @@ import {
 
 const runGit = promisify(execFile);
 
+/** Shared by every worktree, so enabling Python once covers new ones. */
 async function runtimeDirectory(root: string): Promise<string> {
   const { stdout } = await runGit(
     "git",
-    ["-C", root, "rev-parse", "--absolute-git-dir"],
+    ["-C", root, "rev-parse", "--git-common-dir"],
     {
       timeout: LIMITS.python.probeMs,
       maxBuffer: LIMITS.python.probeOutputBytes,
     },
   );
-  return join(stdout.trim(), "zedbee", "python");
+  return join(resolve(root, stdout.trim()), "zedbee", "python");
 }
 
 /** Discover only local verified files; this function never performs network access. */
@@ -44,8 +46,7 @@ export async function discoverPythonInstallation(
       await readRegularFile(join(directory, "enabled"), 128)
     ).toString("utf8");
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT")
-      return discoverCompanion(root);
+    if (isFileNotFound(error)) return discoverCompanion(root);
     return {
       status: "broken",
       reason: "Python runtime is unreadable. Run zedbee python install.",

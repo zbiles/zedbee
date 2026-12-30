@@ -1225,9 +1225,9 @@ describe("buildCommitSnapshotPair", () => {
     const commit = (await repository.git(["rev-parse", "HEAD"])).stdout;
     const client = new GitClient(repository.root, {
       resourcePolicy: {
-        gitSoftTimeoutMs: undefined,
-        gitHardTimeoutMs: undefined,
-        gitOutputLimitBytes: LIMITS.git.outputBytes,
+        warnAfterMs: undefined,
+        timeoutMs: undefined,
+        maxOutputBytes: LIMITS.git.outputBytes,
       },
     });
 

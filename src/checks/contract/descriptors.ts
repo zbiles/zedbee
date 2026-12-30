@@ -1,7 +1,7 @@
 import type { CheckId } from "../../configuration/schema.js";
 import type {
   ObservationCheckAdapter,
-  LegacyCheckResultAdapter,
+  AttributedCheckAdapter,
   CheckRunContext,
   InspectionContext,
 } from "./adapter.js";
@@ -16,10 +16,10 @@ import { FIX_CHECKS } from "../runner/protocol.js";
  * engine harnesses and injected dependencies, never a fallback for failed IPC. */
 export function createManagedAdapters(
   run: typeof runAnalyzerJob = runAnalyzerJob,
-): readonly (ObservationCheckAdapter | LegacyCheckResultAdapter)[] {
+): readonly (ObservationCheckAdapter | AttributedCheckAdapter)[] {
   return Object.freeze(
     (Object.keys(CHECK_METADATA) as CheckId[]).map(
-      (id): ObservationCheckAdapter | LegacyCheckResultAdapter => {
+      (id): ObservationCheckAdapter | AttributedCheckAdapter => {
         const base = {
           id,
           inspect: (context: InspectionContext) =>
@@ -47,13 +47,13 @@ export function createManagedAdapters(
           return Object.freeze({
             ...base,
             id,
-            output: "legacy-check-result",
-            runLegacy: (context: CheckRunContext) =>
+            output: "attributed-result",
+            check: (context: CheckRunContext) =>
               run(
                 {
                   version: 1,
                   checkId: id,
-                  operation: "runLegacy",
+                  operation: "check",
                   context: serializeCheckContext(context),
                 },
                 { signal: context.signal },

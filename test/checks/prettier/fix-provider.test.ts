@@ -32,7 +32,7 @@ function changeSet(files: readonly ChangedFile[]): ChangeSet {
 function context(): CheckRunContext {
   const changes = changeSet([]);
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: {
       formatting: { settings: { printWidth: 100, semi: false } },

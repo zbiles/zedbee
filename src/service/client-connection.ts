@@ -1,9 +1,9 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import { CheckIncompleteError } from "../checks/results/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
-  exactFields,
   jobFailure,
 } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
@@ -15,7 +15,7 @@ import type { ServiceState } from "./state.js";
 import type { ServiceConnection } from "./transport.js";
 
 function decodeError(value: unknown): Error {
-  if (!exactFields(value, ["code", "scope", "diagnostic", "incomplete"]))
+  if (!hasOnlyFields(value, ["code", "scope", "diagnostic", "incomplete"]))
     return new ServiceUnavailableError();
   if (
     value.code === "ANALYZER_CAPACITY" &&
@@ -91,7 +91,7 @@ export class ServiceClient {
   }
   receive(value: unknown): void {
     if (
-      !exactFields(value, ["id", "ok", "result", "error"]) ||
+      !hasOnlyFields(value, ["id", "ok", "result", "error"]) ||
       typeof value.ok !== "boolean" ||
       !Number.isSafeInteger(value.id)
     )
@@ -99,7 +99,7 @@ export class ServiceClient {
     const pending = this.pending.get(value.id as number);
     if (!pending) throw new ServiceUnavailableError();
     if (
-      !exactFields(
+      !hasOnlyFields(
         value,
         value.ok ? ["id", "ok", "result"] : ["id", "ok", "error"],
       )

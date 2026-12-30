@@ -11,6 +11,7 @@ import { createInspectionFixture } from "../project/fixture.js";
 
 const existing =
   "export function existing(input: string) { if (input) return eval(input); return 0; }\n";
+
 const added =
   "export function added(input: string) { if (input) return eval(input); return 0; }\n";
 
@@ -77,7 +78,7 @@ describe.each(["existing", "new"] as const)(
             line === 2,
         };
         const config = resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
         });
         const context: CheckRunContext = {

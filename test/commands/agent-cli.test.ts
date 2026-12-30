@@ -7,7 +7,7 @@ describe("agent workflow options", () => {
     async (install) => {
       let actual: unknown;
       const code = await runCli(
-        ["node", "zedbee", "agent", "--install", install, "--yes"],
+        ["node", "zedbee", "agent", "install", install, "--yes"],
         {
           executeAgentCommand: async (options) => {
             actual = options;

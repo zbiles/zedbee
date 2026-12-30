@@ -75,7 +75,7 @@ async function context(
   fixtures: Awaited<ReturnType<typeof pair>>,
   changeSet: ChangeSet,
 ): Promise<CheckRunContext> {
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: fixtures.live.root,
     changeSet,
@@ -705,7 +705,7 @@ describe("lintAdapter", () => {
     ]);
     const base = await context(fixtures, changeSet);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { rules: { "no-extra-semi": "error" } } },
       overrides: [
@@ -765,7 +765,7 @@ describe("lintAdapter", () => {
     ]);
     const base = await context(fixtures, changeSet);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { rules: { "no-console": "error" } } },
       overrides: [
@@ -851,7 +851,7 @@ describe("lintAdapter", () => {
     ]);
     const base = await context(fixtures, changeSet);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         { files: ["generated/**"], checks: { lint: { severity: "off" } } },
@@ -888,7 +888,7 @@ describe("lintAdapter", () => {
     ]);
     const base = await context(fixtures, changeSet);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { rules: { "no-console": "error" } } },
       overrides: [
@@ -942,7 +942,7 @@ describe("lintAdapter", () => {
     ]);
     const base = await context(fixtures, changeSet);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { rules: { "no-console": "error" } } },
       overrides: [
@@ -1610,7 +1610,7 @@ describe("lintAdapter", () => {
       },
     ]);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["docs/**"],

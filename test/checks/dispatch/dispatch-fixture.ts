@@ -7,7 +7,7 @@ import type {
   CheckAdapter,
   CheckRunContext,
   ExecutionClass,
-  LegacyCheckResultAdapter,
+  AttributedCheckAdapter,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
@@ -17,7 +17,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 export function createConfig(
   policies: Readonly<Record<string, "off" | "warn" | "error">>,
 ): ResolvedConfig {
-  const resolved = resolveConfig({ schemaVersion: 1, profile: "fast" });
+  const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
   return {
     ...resolved,
     checks: {
@@ -111,7 +111,7 @@ export function completed(checkId: string): CheckResult {
 export function createAdapter(
   id: string,
   executionClass: ExecutionClass,
-  run: LegacyCheckResultAdapter["runLegacy"] = async () => completed(id),
+  run: AttributedCheckAdapter["check"] = async () => completed(id),
   targets: readonly CheckTarget[] = [
     { id: ".", kind: "repository", relativeRoot: "." },
   ],
@@ -137,22 +137,22 @@ export function createAdapter(
   };
 }
 
-export function createLegacyAdapter(
-  run: LegacyCheckResultAdapter["runLegacy"],
+export function createAttributedAdapter(
+  run: AttributedCheckAdapter["check"],
   targets: readonly CheckTarget[] = [
     { id: ".", kind: "repository", relativeRoot: "." },
   ],
-): LegacyCheckResultAdapter {
+): AttributedCheckAdapter {
   return {
     id: "formatting",
-    output: "legacy-check-result",
+    output: "attributed-result",
     inspect: async () => ({
       applies: true,
       executionClass: "lightweight",
       requiresBaseline: false,
       targets,
     }),
-    runLegacy: run,
+    check: run,
   };
 }
 

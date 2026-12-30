@@ -105,7 +105,8 @@ it("runs staged and committed typed lint with a different consumer TypeScript ve
           "--no-service",
           "--format",
           "json",
-          "--no-source",
+          "--source",
+          "omit",
         ],
         { cwd: scratch, reject: false },
       );

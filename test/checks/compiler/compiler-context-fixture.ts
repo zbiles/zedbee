@@ -24,7 +24,7 @@ export async function fixtureContext(
     repositoryRoot: fixture.root,
     baselineInspection: inspection,
     targetInspection: inspection,
-    config: resolveConfig({ schemaVersion: 1, profile: "recommended" }),
+    config: resolveConfig({ schemaVersion: 2, profile: "recommended" }),
     changeSet: {
       files: new Map([[path, file]]),
       isEmpty: false,

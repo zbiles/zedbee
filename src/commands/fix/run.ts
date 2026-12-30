@@ -1,12 +1,13 @@
 import type { FixableCheckId } from "../../checks/results/fix-candidate.js";
 import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
-import { buildFixPlan } from "../../fixes/build-plan.js";
+import type { buildFixPlan } from "../../fixes/build-plan.js";
 import type { PreparedFixPlan, FixResult, FixPlan } from "../../fixes/types.js";
 import type {
   TemporaryReportResult,
   TemporaryReportStore,
 } from "../../reports/temporary/common.js";
 import type { TelemetrySummary } from "../../telemetry/command-run.js";
+import type { CommandIO } from "../shared/command-io.js";
 import type {
   DiagnosticTimings,
   DiagnosticEntry,
@@ -25,18 +26,9 @@ export interface FixCommandOptions {
   readonly color: boolean;
   readonly animations: boolean;
   readonly signal?: AbortSignal;
-  readonly diagnostics?: boolean;
+  readonly debug?: boolean;
   /** Invocation-only consent for project Prettier execution. */
   readonly projectPrettierTrust?: boolean;
-}
-
-export interface FixCommandIO {
-  readonly stdinIsTTY: boolean;
-  readonly stdoutIsTTY: boolean;
-  readonly width: number;
-  readonly env: Record<string, string | undefined>;
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 export interface FixCommandDependencies {
@@ -66,7 +58,7 @@ export interface FixCommandDependencies {
 /** What every step of one fix invocation shares, including what to clean up. */
 export interface FixRun {
   readonly options: FixCommandOptions;
-  readonly io: FixCommandIO;
+  readonly io: CommandIO;
   readonly dependencies: FixCommandDependencies;
   readonly executor: AnalyzerExecutor;
   readonly stages: DiagnosticTimings;

@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { LIMITS } from "../settings/limits.js";
 import {
   constants,
@@ -35,12 +36,15 @@ const envelopeSchema = z.strictObject({
   details: scanDetailsSchema,
   performance: performanceTelemetrySchema.optional(),
 });
+
 const filename =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:json|tmp)$/u;
+
 function owned(stat: Stats): void {
   if (stat.isSymbolicLink() || !hasPrivateOwnership(stat))
     throw Error("Unsafe telemetry details permissions");
 }
+
 export class TelemetryDetailsStore {
   readonly path: string;
   constructor(readonly directory: string) {
@@ -62,7 +66,7 @@ export class TelemetryDetailsStore {
       owned(stat);
       return stat.isDirectory();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      if (isFileNotFound(error)) return false;
       throw error;
     }
   }
@@ -228,6 +232,7 @@ export class TelemetryDetailsStore {
     }
   }
 }
+
 export function enrichTelemetryEvent(
   event: TelemetryV1Event,
   details?: ScanDetails & { performance?: ScanPerformanceTelemetry },

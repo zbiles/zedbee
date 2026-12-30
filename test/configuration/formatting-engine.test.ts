@@ -59,7 +59,7 @@ describe("formatting engine policy", () => {
     expect(resolveConfig(undefined).checks.formatting.engine).toBe("managed");
     expect(
       resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: "warn" },
       }).checks.formatting.engine,
     ).toBe("managed");
@@ -67,7 +67,7 @@ describe("formatting engine policy", () => {
 
   it("resolves an explicit project engine", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "project" } },
     });
 
@@ -81,7 +81,7 @@ describe("formatting engine policy", () => {
   it("rejects unknown engine values", () => {
     expect(
       configFileSchema.safeParse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { engine: "sandbox" } },
       }).success,
     ).toBe(false);
@@ -90,7 +90,7 @@ describe("formatting engine policy", () => {
   it("rejects project engine combined with managed settings in one object", () => {
     expect(
       configFileSchema.safeParse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: { engine: "project", settings: { printWidth: 100 } },
         },
@@ -101,7 +101,7 @@ describe("formatting engine policy", () => {
   it("rejects an override selecting project engine while managed settings are inherited", () => {
     expect(() =>
       resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { printWidth: 100 } } },
         overrides: [
           {
@@ -116,7 +116,7 @@ describe("formatting engine policy", () => {
   it("rejects an override adding managed settings when the root selects project engine", () => {
     expect(() =>
       resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { engine: "project" } },
         overrides: [
           {
@@ -130,7 +130,7 @@ describe("formatting engine policy", () => {
 
   it("allows file overrides to select project engine without managed settings", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "managed" } },
       overrides: [
         {
@@ -146,7 +146,7 @@ describe("formatting engine policy", () => {
 
   it("allows a project default to switch to managed settings in one file scope", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "project" } },
       overrides: [
         {
@@ -169,7 +169,7 @@ describe("formatting engine policy", () => {
 
   it("survives the dispatcher immutable policy snapshot", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "project" } },
     });
 
@@ -183,7 +183,7 @@ describe("formatting engine policy", () => {
 
   it("survives worker serialization and restore", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { engine: "project" } },
     });
     const context = createContext(config);
@@ -201,7 +201,7 @@ describe("formatting engine policy", () => {
 
   it("rejects a project engine selected by one override when a later matching override adds managed settings", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["packages/web/**"],
@@ -225,7 +225,7 @@ describe("formatting engine policy", () => {
 
   it("rejects managed settings added by an earlier matching override that later selects the project engine", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["packages/**"],
@@ -249,7 +249,7 @@ describe("formatting engine policy", () => {
 
   it("allows ordered overrides that never combine the project engine with managed settings", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["packages/web/**"],

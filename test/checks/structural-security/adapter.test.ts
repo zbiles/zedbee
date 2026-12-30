@@ -46,7 +46,7 @@ async function structuralSecurityContext() {
       return file === changedFile.path && line === 2;
     },
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     fixtures: { baseline, staged, live },
     run: {

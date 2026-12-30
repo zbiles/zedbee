@@ -23,7 +23,7 @@ import { activeAnalyzerExecutionSession } from "../../src/checks/runner/session.
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 
 const configuration = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "fast",
   checks: {
     formatting: "off",
@@ -34,7 +34,7 @@ const configuration = {
     reactCorrectness: "off",
     reactAccessibility: "off",
   },
-  pathExclusions: [
+  exclusions: [
     { files: ["excluded.ts"], checks: ["lint"], reason: "Generated fixture" },
   ],
 };

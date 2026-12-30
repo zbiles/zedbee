@@ -1,6 +1,7 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import type * as NodeFs from "node:fs";
 import { createRequire } from "node:module";
-import { posix, relative, sep } from "node:path";
+import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
@@ -33,9 +34,7 @@ export function virtualCanonicalPath(
   snapshotRoot: string,
   canonicalPath: string,
 ): string {
-  return virtualPath(
-    relative(snapshotRoot, canonicalPath).split(sep).join("/"),
-  );
+  return virtualPath(relativeRepositoryPath(snapshotRoot, canonicalPath));
 }
 
 /** Lay out the inventory with empty files; contents arrive when first read. */

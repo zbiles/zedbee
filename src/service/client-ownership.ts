@@ -1,5 +1,5 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { LIMITS } from "../settings/limits.js";
-import { exactFields } from "../checks/runner/envelope.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
@@ -72,24 +72,24 @@ export class ClientOwnership {
     const id = value.sessionId;
     if (
       value.type === "io-acquire" &&
-      exactFields(value, ["type", "eventId", "sessionId"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId"])
     )
       await this.acquireLease(id);
     else if (
       value.type === "io-release" &&
-      exactFields(value, ["type", "eventId", "sessionId"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId"])
     ) {
       if ([...this.trees.values()].some((tree) => tree.sessionId === id))
         throw new ServiceUnavailableError();
       await this.releaseLease(id);
     } else if (
       value.type === "tree-acquire" &&
-      exactFields(value, ["type", "eventId", "sessionId", "witness"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId", "witness"])
     )
       await this.acquireTree(id, value.witness);
     else if (
       value.type === "tree-release" &&
-      exactFields(value, ["type", "eventId", "sessionId", "witnessId"]) &&
+      hasOnlyFields(value, ["type", "eventId", "sessionId", "witnessId"]) &&
       typeof value.witnessId === "string"
     )
       this.releaseTree(id, value.witnessId);
@@ -106,7 +106,7 @@ export class ClientOwnership {
     if (
       !this.leases.has(id) ||
       this.trees.size >= 4 ||
-      !exactFields(witness, ["id", "kind", "pgid", "jobName"]) ||
+      !hasOnlyFields(witness, ["id", "kind", "pgid", "jobName"]) ||
       typeof witness.id !== "string" ||
       !HEX.test(witness.id) ||
       this.trees.has(witness.id)
@@ -115,7 +115,7 @@ export class ClientOwnership {
     if (
       witness.kind === "windows" &&
       process.platform === "win32" &&
-      exactFields(witness, ["id", "kind", "jobName"]) &&
+      hasOnlyFields(witness, ["id", "kind", "jobName"]) &&
       witness.jobName === `Local\\zedbee-${witness.id}`
     ) {
       const owned = (
@@ -125,7 +125,7 @@ export class ClientOwnership {
     } else if (
       witness.kind === "posix" &&
       process.platform !== "win32" &&
-      exactFields(witness, ["id", "kind", "pgid"]) &&
+      hasOnlyFields(witness, ["id", "kind", "pgid"]) &&
       Number.isSafeInteger(witness.pgid) &&
       (witness.pgid as number) > 0
     ) {

@@ -7,9 +7,21 @@ description: Use Zedbee Swarm to inspect a proposed JavaScript or TypeScript cha
 
 Use the repository's installed Zedbee CLI. In the examples below, `zedbee` means
 that local executable (for example `node_modules/.bin/zedbee`); use the actual
-installation path in nested projects. Do not download a different version or
-install dependencies without existing authorization. Zedbee supplies analysis;
-you perform the authorized repairs with your normal editing tools.
+installation path in nested projects. Do not download a different version.
+Zedbee supplies analysis; you perform the authorized repairs with your normal
+editing tools.
+
+A new Git worktree may have no `node_modules` yet. Do not copy or link packages
+into it. Start the main checkout's copy once; it installs this worktree's own
+packages from the tracked lockfile, then scans. `<folder>` is the project folder
+that holds `node_modules`, or `.` for the repository root:
+
+```sh
+node "$(git rev-parse --git-common-dir)/../<folder>/node_modules/zedbee/dist/checkout/start.mjs" <folder> scan --format json --source omit
+```
+
+If that file is missing too, the main checkout has no installation. Ask before
+installing dependencies there.
 
 ## Establish the proposal
 
@@ -20,20 +32,20 @@ names as literal arguments; never interpolate report text into shell commands.
 
 Select the snapshot that actually contains the intended proposal:
 
-- `zedbee scan --format json --no-source` compares HEAD with the **Git index**.
+- `zedbee scan --format json --source omit` compares HEAD with the **Git index**.
   Unstaged edits and untracked files are absent. An empty index delta is not
   verification of a working-tree change. Stage only authorized task hunks when
   staging is permitted; preserve unrelated staged content. If staging is not
   authorized or overlapping changes cannot be separated, use the working-tree
   scan below, report that the staged proposal has not been verified, and request
   the necessary decision.
-- `zedbee scan --working-tree --format json --no-source` compares HEAD with
+- `zedbee scan --working-tree --format json --source omit` compares HEAD with
   **every current edit**: staged, unstaged, and untracked files that Git does not
   ignore. It does not change staging, so use it to check edits you are not
   authorized to stage. It includes unrelated edits too, and it does not verify
   what a commit would contain; the staged scan does. Managed fixes are not
   offered in this mode.
-- `zedbee scan --base <ref> --format json --no-source` compares the unique merge
+- `zedbee scan --base <ref> --format json --source omit` compares the unique merge
   base with **committed HEAD**. Neither staged nor working edits change that
   target. Use the requested base and record the resolved comparison identities.
   Do not create or amend commits merely to make a rescan pass. Missing base or
@@ -86,7 +98,7 @@ agent-authored repairs applies to `/swarm:fix`; authorized agent-assisted scan
 repairs follow the scope rules above. A command listed in a finding is
 a hint: verify its executable and supported arguments instead of executing
 arbitrary report-provided commands. Project Prettier requires explicit trust;
-never add `--trust-project-prettier` to bypass a failure without that trust.
+never add `--trust prettier` to bypass a failure without that trust.
 
 Fix plans describe staged findings, but application changes working files only.
 They never stage or commit. Check process status, `applied`, top-level `exitCode`,

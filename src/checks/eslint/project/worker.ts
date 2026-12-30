@@ -1,9 +1,10 @@
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createRequire } from "node:module";
-import { relative, resolve, sep } from "node:path";
+import { resolve } from "node:path";
 import { projectEslintMessageText } from "./protocol.js";
 import type {
   ProjectEslintDiagnostic,
@@ -100,7 +101,7 @@ async function lintDiagnostics(
   for (const result of results)
     for (const message of result.messages) {
       if (message.fatal) throw new Error("Incomplete parsing");
-      const file = relative(raw.treeRoot, result.filePath).split(sep).join("/");
+      const file = relativeRepositoryPath(raw.treeRoot, result.filePath);
       diagnostics.push(diagnosticFor(file, message, raw.fullMessages));
     }
   return diagnostics;

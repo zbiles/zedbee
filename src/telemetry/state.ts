@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { sha256Hex } from "../shared/sha256.js";
 import { LIMITS } from "../settings/limits.js";
 import {
@@ -71,7 +72,7 @@ function readPrivate(
       constants.O_RDONLY | constants.O_NONBLOCK | (constants.O_NOFOLLOW ?? 0),
     );
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
   try {
@@ -121,7 +122,7 @@ export class TelemetryStore {
         throw new Error("Unsafe telemetry directory");
       return true;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      if (isFileNotFound(error)) return false;
       throw error;
     }
   }

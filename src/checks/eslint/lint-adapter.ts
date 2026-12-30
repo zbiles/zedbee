@@ -183,7 +183,7 @@ async function collectManagedLint(
   return {
     comparisonContext: verifyComparisonInputs(
       dependencies,
-      context.config.reporting.diagnosticMessages,
+      context.config.reporting.messages,
     ),
     checkId: "lint",
     ...lintCoverageEvidence(context, narrow, selected, changes),

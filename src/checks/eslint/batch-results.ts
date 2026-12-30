@@ -1,4 +1,4 @@
-import { relative, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 
 export class InvalidEslintBatch extends Error {
   constructor() {
@@ -14,7 +14,7 @@ export function validatedBatchResults<T extends { filePath: string }>(
 ): readonly { file: string; result: T }[] {
   const remaining = new Set(files);
   const checked = results.map((result) => {
-    const file = relative(root, result.filePath).split(sep).join("/");
+    const file = relativeRepositoryPath(root, result.filePath);
     if (!remaining.delete(file)) throw new InvalidEslintBatch();
     return { file, result };
   });

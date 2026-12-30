@@ -1,5 +1,8 @@
 import { DAY, HOUR, MINUTE } from "../settings/units.js";
+import { countNoun } from "../shared/count-label.js";
+
 const DURATION = /^([1-9][0-9]{0,7})([mhd])$/u;
+
 const MULTIPLIERS = {
   m: MINUTE,
   h: HOUR,
@@ -31,9 +34,9 @@ export function parseTemporaryReportMaxAge(value: string): number {
 export function formatTemporaryReportMaxAge(value: string): string {
   const { amount, unit } = parseDuration(value);
   const labels = {
-    m: amount === 1 ? "minute" : "minutes",
-    h: amount === 1 ? "hour" : "hours",
-    d: amount === 1 ? "day" : "days",
+    m: countNoun(amount, "minute"),
+    h: countNoun(amount, "hour"),
+    d: countNoun(amount, "day"),
   } as const;
   return `${amount} ${labels[unit]}`;
 }

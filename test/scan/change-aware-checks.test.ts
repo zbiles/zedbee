@@ -21,7 +21,7 @@ async function fixture(profile: ProfileId) {
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, profile }) + "\n",
+    JSON.stringify({ schemaVersion: 2, profile }) + "\n",
   );
   await repo.write(
     "tsconfig.json",
@@ -139,9 +139,9 @@ describe("check exclusions", () => {
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
-        pathExclusions: [
+        exclusions: [
           {
             files: ["script.py"],
             checks: ["secrets"],
@@ -187,7 +187,7 @@ describe("coverage for a scoped formatting policy", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -357,7 +357,7 @@ it("counts eligible Python files in mixed changes and ignores disabled policies"
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: "error",
@@ -386,7 +386,7 @@ it("does not report Python coverage when every Python check is disabled", async 
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: "off",

@@ -2,7 +2,7 @@ import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import type {
   CheckRunContext,
-  LegacyCheckResultAdapter,
+  AttributedCheckAdapter,
   CheckApplicability,
   InspectionContext,
 } from "../contract/adapter.js";
@@ -51,11 +51,11 @@ function mayUseProjectEngine(
   );
 }
 
-// Legacy CheckResult compatibility bridge: managed and project engines both
-// return formatted text to the same staged-diff attribution path.
-export const prettierAdapter: LegacyCheckResultAdapter = {
+// Managed and project engines both return formatted text to the same
+// staged-diff attribution path.
+export const prettierAdapter: AttributedCheckAdapter = {
   id: "formatting",
-  output: "legacy-check-result",
+  output: "attributed-result",
 
   async planFixes(context, findings) {
     return planPrettierFixes(context, findings);
@@ -64,7 +64,7 @@ export const prettierAdapter: LegacyCheckResultAdapter = {
   inspect: (context: InspectionContext): Promise<CheckApplicability> =>
     inspectManagedCheck("formatting", context),
 
-  async runLegacy(context) {
+  async check(context) {
     const mayUseProject = mayUseProjectEngine(context);
 
     const candidates = await candidateFiles(context, mayUseProject);

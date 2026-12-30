@@ -39,10 +39,9 @@ To check your work before staging it, run `npx zedbee scan --working-tree`. It c
 
 With the hooks installed, Zedbee scans your commits, including staged conflict resolutions. An automatic merge commit created by `git pull` skips the Swarm scan. A direct `git merge` checks the merged result against each parent. A fast-forward creates no merge commit. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
 
-If a fresh worktree is missing Husky's ignored dispatcher, Git can accept commits
-without running Swarm. Run the project's Husky setup in each checkout, or review
-and commit the stock dispatchers listed by tracked setup where supported. See the
-[Husky worktree setup](docs/cli-reference.md#fresh-worktrees-with-husky).
+New Git worktrees need no setup: the first commit or scan installs that worktree's
+packages, then runs. See [new worktrees](docs/cli-reference.md#new-worktrees) for
+Husky projects and how to turn this off.
 
 ## What it checks
 
@@ -84,7 +83,7 @@ git fetch --no-tags origin main
 node ./node_modules/zedbee/dist/cli.js scan --base origin/main --format sarif > zedbee.sarif
 ```
 
-Run the installed CLI from the repository root. If Zedbee is installed in a subfolder such as `web/`, use `node ./web/node_modules/zedbee/dist/cli.js` instead, and install that folder's dependencies first. Project Prettier mode also requires `--trust-project-prettier` in CI.
+Run the installed CLI from the repository root. If Zedbee is installed in a subfolder such as `web/`, use `node ./web/node_modules/zedbee/dist/cli.js` instead, and install that folder's dependencies first. Project Prettier mode also requires `--trust prettier` in CI.
 
 To create a GitHub PR workflow, select **Add GitHub pull-request workflow** during `zedbee init`, or run `zedbee init --workflow github --yes`. Setup previews the file, preserves an existing workflow, and uses the maintained Zedbee Action. See [workflow setup](docs/cli-reference.md#github-pull-request-workflow-setup).
 
@@ -104,7 +103,7 @@ For coding agents and other tools, JSON is also available through `--format json
 
 ## Use Swarm with a coding agent
 
-Run `zedbee agent` to read the scan, repair, and verification workflow. To make it available as a repository skill, preview `zedbee agent --install codex` or `zedbee agent --install claude`, then add `--yes` to install. Existing skill files are preserved. Invoke `$zedbee` in Codex or `/zedbee` in Claude Code; other agents can read the output of `zedbee agent` directly.
+Run `zedbee agent show` to read the scan, repair, and verification workflow. To make it available as a repository skill, preview `zedbee agent install codex` or `zedbee agent install claude`, then add `--yes` to install. Existing skill files are preserved. Invoke `$zedbee` in Codex or `/zedbee` in Claude Code; other agents can read the output of `zedbee agent show` directly.
 
 The workflow guides the agent through the complete report, authorized repairs, relevant tests, and a rescan of the updated staged or committed proposal. It preserves unrelated work and reports incomplete analysis explicitly. See [agent workflow setup](docs/cli-reference.md#agent-workflow).
 

@@ -1,16 +1,14 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { isMissingPathError } from "../../shared/path-errors.js";
 import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+import { resolve } from "node:path";
 import { capturedSourceInput } from "../../project/source-capture.js";
 import { isContainedPath as contained } from "../../shared/repository-path.js";
 import type { CaptureFailures } from "./capture-failure.js";
 import { BoundedFileReader, decodeSource } from "./dependency-files.js";
 import { dependencyPathParts } from "./dependency-inputs.js";
 import type { DependencyRoots, SnapshotOnly } from "./dependency-roots.js";
-import {
-  canonical,
-  isLstatMissing,
-  isMissingPathError,
-} from "./path-presence.js";
+import { canonical, isLstatMissing } from "./path-presence.js";
 import type { CapturedEntry, ProbeStore } from "./probe-store.js";
 import { sha256Hex } from "../../shared/sha256.js";
 
@@ -87,7 +85,7 @@ export class EntryCapture {
       if (root === undefined || !contained(root, absolute)) continue;
       const input = capturedSourceInput(
         root,
-        relative(root, absolute).split(sep).join("/"),
+        relativeRepositoryPath(root, absolute),
       );
       if (
         input?.entry?.targetKind !== "file" ||
@@ -124,7 +122,7 @@ export class EntryCapture {
       throw new RangeError("Unsupported captured snapshot bytes");
     if (!contained(root, real))
       throw new TypeError("Invalid captured snapshot path");
-    const realPath = `${name}:${relative(root, real).split(sep).join("/")}`;
+    const realPath = `${name}:${relativeRepositoryPath(root, real)}`;
     const entry: CapturedEntry = {
       probe: { kind: "file", path: identifier, digest: textDigest, realPath },
       text,
@@ -150,7 +148,7 @@ export class EntryCapture {
           link.isSymbolicLink(),
           metadata.isDirectory(),
         );
-      const realPath = relative(allowed[1], real).split(sep).join("/");
+      const realPath = relativeRepositoryPath(allowed[1], real);
       fallback = {
         probe: {
           kind: "file",

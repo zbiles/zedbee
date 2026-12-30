@@ -1,4 +1,4 @@
-import { exactFields } from "../checks/runner/envelope.js";
+import { hasOnlyFields } from "../shared/is-record.js";
 import { serviceIdentity } from "./identity.js";
 import { ServiceState } from "./state.js";
 import { HEX, isServiceConcurrency } from "./protocol.js";
@@ -11,14 +11,17 @@ if (!process.connected) process.exit(1);
 // Observe failure immediately, and retain ownership even before startup IPC.
 const pendingIdentity = serviceIdentity();
 void pendingIdentity.catch(() => {});
+
 let starting = false,
   detached = false,
   abandoned = false;
+
 let server: Awaited<ReturnType<typeof startServiceServer>> | undefined;
 let release: (() => Promise<void>) | undefined;
 let startup: Promise<void> | undefined;
 let finishing: Promise<void> | undefined;
 let endpointStarted = false;
+
 const finish = () => {
   abandoned = true;
   return (finishing ??= (async () => {
@@ -36,21 +39,24 @@ const finish = () => {
     release = undefined;
   })());
 };
+
 process.on("disconnect", () => {
   if (!detached)
     void finish().catch(() => {
       process.exitCode = 1;
     });
 });
+
 for (const signal of ["SIGTERM", "SIGINT", "SIGHUP"] as const)
   process.on(signal, () => {
     void finish().catch(() => {
       process.exitCode = 1;
     });
   });
+
 process.on("message", (value: unknown) => {
   if (starting) {
-    if (server && exactFields(value, ["type"]) && value.type === "detach") {
+    if (server && hasOnlyFields(value, ["type"]) && value.type === "detach") {
       detached = true;
       if (process.connected) process.disconnect?.();
     }
@@ -59,7 +65,7 @@ process.on("message", (value: unknown) => {
   starting = true;
   startup = (async () => {
     if (
-      !exactFields(value, ["directory", "identity", "concurrency"]) ||
+      !hasOnlyFields(value, ["directory", "identity", "concurrency"]) ||
       typeof value.directory !== "string" ||
       typeof value.identity !== "string" ||
       !HEX.test(value.identity) ||

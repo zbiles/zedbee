@@ -56,7 +56,7 @@ async function context(
   value: Awaited<ReturnType<typeof fixtures>>,
   changeSet = changes(),
 ): Promise<CheckRunContext> {
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: value.live.root,
     changeSet,

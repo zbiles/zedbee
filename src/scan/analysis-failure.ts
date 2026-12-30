@@ -216,8 +216,7 @@ function gitCommandFailure(
       code: error.code,
       message:
         "Zedbee stopped a Git command after it exceeded the configured output limit.",
-      remediation:
-        "Increase resources.git.outputLimitBytes and run the scan again.",
+      remediation: "Increase git.maxOutputBytes and run the scan again.",
     };
   }
   if (error.code === "GIT_HARD_TIMEOUT") {
@@ -226,7 +225,7 @@ function gitCommandFailure(
       message:
         "Zedbee stopped a Git command after it exceeded the configured hard timeout.",
       remediation:
-        "Increase resources.git.hardTimeout or run zedbee scan with --no-timeout.",
+        "Increase git.timeout or run zedbee scan with --timeout off.",
     };
   }
   return undefined;

@@ -11,8 +11,7 @@ import {
 } from "./reporting-options.js";
 import type { RunScanOptions } from "./run-scan-options.js";
 
-export type DiagnosticMessages =
-  ResolvedConfig["reporting"]["diagnosticMessages"];
+export type DiagnosticMessages = ResolvedConfig["reporting"]["messages"];
 
 const diagnosticPolicyForPresentation = new WeakMap<
   object,
@@ -39,14 +38,14 @@ export class ScanPresentation {
   configure(config: ResolvedConfig): void {
     const { options } = this;
     const { reporting } = config;
-    this.diagnosticMessages = reporting.diagnosticMessages;
+    this.diagnosticMessages = reporting.messages;
     try {
       options.onConfigurationSummary?.(summarizeConfiguration(config));
     } catch {
       // Optional metadata observers cannot change the scan outcome.
     }
     this.includeSourceExcerpts = shouldIncludeSourceExcerpts(
-      reporting.sourceExcerpts,
+      reporting.source,
       options.reportingSurface,
       options.sourceExcerpts,
     );
@@ -54,7 +53,7 @@ export class ScanPresentation {
       terminalFindingLimit: reporting.terminalFindingLimit,
       temporaryReportMaxAge: reporting.temporaryReportMaxAge,
       persistSourceExcerpts: shouldPersistSourceExcerpts(
-        reporting.sourceExcerpts,
+        reporting.source,
         options.sourceExcerpts,
       ),
       agentGuidance: reporting.agentGuidance,

@@ -1,11 +1,11 @@
-import { exactFields } from "../checks/runner/envelope.js";
+import { hasOnlyFields } from "../shared/is-record.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { isServiceConcurrency } from "./protocol.js";
 import type { ServiceStatus } from "./server.js";
 
 export function decodeStatus(value: unknown): ServiceStatus {
   if (
-    !exactFields(value, [
+    !hasOnlyFields(value, [
       "state",
       "pid",
       "activeSessions",
@@ -26,6 +26,6 @@ export function decodeStatus(value: unknown): ServiceStatus {
 }
 
 export function expectStopped(result: unknown): void {
-  if (!exactFields(result, ["state"]) || result.state !== "stopped")
+  if (!hasOnlyFields(result, ["state"]) || result.state !== "stopped")
     throw new ServiceUnavailableError();
 }

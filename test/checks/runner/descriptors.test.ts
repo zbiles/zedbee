@@ -28,12 +28,12 @@ describe("default managed execution descriptors", () => {
       )!;
       const input = context();
       if (adapter.output === "observations") await adapter.collect(input);
-      else await adapter.runLegacy(input);
+      else await adapter.check(input);
       expect(run).toHaveBeenCalledWith(
         expect.objectContaining({
           version: 1,
           checkId: id,
-          operation: id === "formatting" ? "runLegacy" : "collect",
+          operation: id === "formatting" ? "check" : "collect",
         }),
         { signal: input.signal },
       );
@@ -77,7 +77,7 @@ describe("default managed execution descriptors", () => {
           ? Number(
               (await adapter.collect(input)).targetObservations[0]!.identity,
             )
-          : Number((await adapter.runLegacy(input)).findings[0]!.id);
+          : Number((await adapter.check(input)).findings[0]!.id);
       expect(workerPid).toBeGreaterThan(0);
       expect(workerPid).not.toBe(process.pid);
       if (adapter.planFixes)

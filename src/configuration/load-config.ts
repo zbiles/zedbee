@@ -1,3 +1,5 @@
+import { isMissingPathError } from "../shared/path-errors.js";
+import { upgradeConfigSource } from "./upgrade-config.js";
 import { LIMITS } from "../settings/limits.js";
 import { CONFIG_FILENAME } from "./selection-path.js";
 import { constants } from "node:fs";
@@ -22,10 +24,7 @@ async function exists(path: string): Promise<boolean> {
     await access(path);
     return true;
   } catch (error) {
-    const code = (error as NodeJS.ErrnoException).code;
-    if (code === "ENOENT" || code === "ENOTDIR") {
-      return false;
-    }
+    if (isMissingPathError(error)) return false;
     throw error;
   }
 }
@@ -102,4 +101,14 @@ export async function loadConfig(
 
   const source = await readWorkingTreeConfig(configPath);
   return parseConfigSource(source, configPath);
+}
+
+/** Reads the settings of an earlier commit, which may predate this release. */
+export async function loadEarlierConfig(
+  configPath: string,
+): Promise<ResolvedConfig> {
+  return parseConfigSource(
+    upgradeConfigSource(await readWorkingTreeConfig(configPath)),
+    configPath,
+  );
 }

@@ -1,4 +1,5 @@
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { dirname, join, resolve } from "node:path";
 import type * as ts from "typescript";
 import type {
   RepositoryInspection,
@@ -76,7 +77,7 @@ class InstalledManifests {
 
   private isInstalledIn(directory: string, name: string): boolean {
     const manifestPath = join(directory, "node_modules", name, "package.json");
-    const path = relative(this.root, manifestPath).split(sep).join("/");
+    const path = relativeRepositoryPath(this.root, manifestPath);
     const witness =
       this.files.get(`repository:${path}`) ??
       (directory === this.root

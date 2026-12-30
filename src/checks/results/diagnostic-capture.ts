@@ -157,8 +157,7 @@ export async function captureDiagnosticDetails(
   collect: () => Promise<CheckObservationSet>,
 ): Promise<CheckObservationSet> {
   // Remote adapters already return reviewed details from their worker scope.
-  if (context.config?.reporting?.diagnosticMessages === "source-free")
-    return collect();
+  if (context.config?.reporting?.messages === "source-free") return collect();
   const scope: DetailScope = {
     items: [],
     targetRoot: canonicalRoot(context.snapshots.targetDir),

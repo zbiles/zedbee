@@ -3,7 +3,7 @@ import {
   type InitFileChange,
 } from "../../shared/file-change.js";
 import { isRecord } from "../../shared/is-record.js";
-import { SCAN_HOOK_NAMES } from "../command.js";
+import { HookInstallationError, SCAN_HOOK_NAMES } from "../command.js";
 import {
   hookFile,
   hooksPathValue,
@@ -48,7 +48,9 @@ async function installerChanges(
 ): Promise<InitFileChange[]> {
   const manifest = await hookFile(repositoryRoot, "package.json");
   if (manifest === undefined)
-    throw new Error("Tracked hook setup requires package.json.");
+    throw new HookInstallationError(
+      "Tracked hooks need a package.json in the repository root, because its prepare script activates them. Rerun zedbee init with --hook raw, or let --hook auto choose.",
+    );
   const manifestAfter = withTrackedPrepare(manifest.contents);
   const installer = await hookFile(repositoryRoot, ".husky/install.mjs");
   if (installer !== undefined && installer.contents !== TRACKED_INSTALL_SCRIPT)
@@ -112,11 +114,7 @@ export async function newHuskyIntegration(
   if (beforePath !== null)
     throw new Error("Zedbee will not replace an existing hook integration.");
   const changes = await installerChanges(repositoryRoot);
-  await validateLocalHookMigration(
-    repositoryRoot,
-    commands["pre-commit"],
-    commands["pre-merge-commit"],
-  );
+  await validateLocalHookMigration(repositoryRoot);
   for (const name of SCAN_HOOK_NAMES) {
     changes.push(
       await changedFile(

@@ -32,7 +32,7 @@ afterEach(async () => {
 });
 
 const config: ResolvedConfig = resolveConfig({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "recommended",
   checks: {
     formatting: "error",
@@ -327,7 +327,6 @@ describe("buildFixPlan", () => {
     });
 
     expect(plan.publicPlan).toMatchObject({
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["formatting", "lint", "reactCorrectness"],
       summary: { fixes: 2, files: 1, blocking: 1, warnings: 0, skipped: 0 },
@@ -697,7 +696,7 @@ describe("buildFixPlan", () => {
   it("uses the indexed configuration when the working copy disables a fix", async () => {
     const repository = await createGitRepository("zedbee-fix-indexed-config-");
     const strictConfig = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -759,7 +758,7 @@ describe("buildFixPlan", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: "error",
           lint: {
@@ -830,7 +829,7 @@ describe("buildFixPlan", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: "off",
           lint: {

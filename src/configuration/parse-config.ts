@@ -5,6 +5,7 @@ import { ConfigError } from "./config-error.js";
 import { configFileSchema, type CheckId } from "./schema.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
+import { isOutdatedConfig } from "./upgrade-config.js";
 import { resolveConfig } from "./profiles.js";
 
 function lineAndColumn(
@@ -147,6 +148,14 @@ export function parseConfigSource(
   const firstParseError = parseErrors[0];
   if (firstParseError !== undefined) {
     throw invalidJsonc(configPath, source, firstParseError);
+  }
+
+  if (isOutdatedConfig(value)) {
+    throw new ConfigError(
+      "CONFIG_OUTDATED",
+      `${basename(configPath)} was written for an earlier Zedbee release. Run zedbee init to upgrade it; your choices are kept.`,
+      configPath,
+    );
   }
 
   const parsed = configFileSchema.safeParse(value);

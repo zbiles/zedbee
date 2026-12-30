@@ -34,7 +34,7 @@ const sourceChecks: readonly CheckId[] = [
 
 async function contextFor(
   paths: readonly string[],
-  config = resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+  config = resolveConfig({ schemaVersion: 2, profile: "thorough" }),
   unrelatedWorkspace = false,
 ): Promise<CheckRunContext> {
   const baseline = await createInspectionFixture();
@@ -236,7 +236,7 @@ describe("project discovery diagnostics through dispatch", () => {
     "does not parse explicitly excluded changed sources during %s",
     async (checkId) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         overrides: [
           { files: ["pkg/excluded.js"], checks: { [checkId]: "off" } },
@@ -291,11 +291,11 @@ describe("project discovery diagnostics through dispatch", () => {
       const snapshots = await buildSnapshotPair(repository.root, git);
       onTestFinished(snapshots.cleanup);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         ...(excluded
           ? {
-              pathExclusions: [
+              exclusions: [
                 {
                   files: ["internal/app/index.jsx"],
                   checks: ["reactAccessibility"],
@@ -375,7 +375,7 @@ describe("project discovery diagnostics through dispatch", () => {
       const changeSet = await readStagedChangeSet(git);
       const snapshots = await buildSnapshotPair(repository.root, git);
       onTestFinished(snapshots.cleanup);
-      const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+      const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
       const results = await dispatchChecks(adaptersFor(["types"]), {
         repositoryRoot: repository.root,
         changeSet,
@@ -408,12 +408,12 @@ describe("project discovery diagnostics through dispatch", () => {
     "respects a per-file %s before reporting missing projects",
     async (policyKind) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         ...(policyKind === "override"
           ? { overrides: [{ files: ["src/**"], checks: { lint: "off" } }] }
           : {
-              pathExclusions: [
+              exclusions: [
                 {
                   files: ["src/**"],
                   checks: ["lint"],
@@ -433,7 +433,7 @@ describe("project discovery diagnostics through dispatch", () => {
 
   it("reports the enabled changed file when another file is excluded", async () => {
     const config: ResolvedConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       overrides: [{ files: ["src/ignored.ts"], checks: { lint: "off" } }],
     });
@@ -457,7 +457,7 @@ describe("project discovery diagnostics through dispatch", () => {
     "uses actual file policy for an off root and enabled override: $path",
     async ({ path, status }) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { lint: "off" },
         overrides: [{ files: ["src/enabled.ts"], checks: { lint: "error" } }],
@@ -533,7 +533,7 @@ describe("project discovery diagnostics through dispatch", () => {
 
   it("lets project Prettier consider Python through its plugins", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "project" } },
     });

@@ -61,7 +61,7 @@ describe("observation cache keys", () => {
       }
     }
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         cyclomaticComplexity: { severity: "error" },
         readabilityComplexity: { severity: "error" },
@@ -225,7 +225,7 @@ describe("observation cache keys", () => {
       }),
     );
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         cyclomaticComplexity: { severity: "error" },
         readabilityComplexity: { severity: "error" },

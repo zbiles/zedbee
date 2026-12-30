@@ -2,6 +2,7 @@ import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createGitRepository } from "./git-repository.js";
 
 export const compilerWorkspaceNames = ["web", "extension", "e2e"] as const;
+
 export const compilerChecks = Object.fromEntries(
   CHECK_IDS.map((id) => [
     id,
@@ -16,7 +17,7 @@ export async function createSeparateCompilerWorkspaces(
   await repo.write(".gitignore", "node_modules/\n");
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, checks: compilerChecks }),
+    JSON.stringify({ schemaVersion: 2, checks: compilerChecks }),
   );
   for (const name of compilerWorkspaceNames) {
     const manifest = {

@@ -35,7 +35,7 @@ export class ProjectPrettierTrustError extends Error {
 
   constructor(projectRoot: string) {
     super(
-      "Using the project's Prettier requires explicit trust for this repository. Re-run zedbee init or pass --trust-project-prettier for this invocation.",
+      "Using the project's Prettier requires explicit trust for this repository. Re-run zedbee init or pass --trust prettier for this invocation.",
     );
     this.name = "ProjectPrettierTrustError";
     this.projectRoot = projectRoot;

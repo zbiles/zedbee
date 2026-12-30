@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
   deliverDashboard,
@@ -14,20 +15,13 @@ import {
   terminalText,
   type TerminalTextTone,
 } from "../../terminal/text/style.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 export type DoctorOutputFormat = "auto" | "text" | "json";
 
 export interface DoctorCommandOptions extends DiagnosticContext {
   readonly format: DoctorOutputFormat;
   readonly color: boolean;
-}
-
-export interface DoctorCommandIO {
-  readonly stdoutIsTTY: boolean;
-  readonly width: number;
-  readonly env: Record<string, string | undefined>;
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 export interface DoctorCommandResult {
@@ -104,7 +98,7 @@ function renderText(result: DoctorCommandResult, color: boolean): string {
 
 export async function executeDoctorCommand(
   options: DoctorCommandOptions,
-  io: DoctorCommandIO,
+  io: CommandIO,
   dependencies: DoctorCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<DoctorCommandResult> {
   try {
@@ -133,7 +127,7 @@ export async function executeDoctorCommand(
         ),
       );
     if (options.format === "json") {
-      io.writeStdout(JSON.stringify(result, null, 2) + "\n");
+      io.writeStdout(jsonDocument("doctor", exitCode, { diagnostics }));
     } else if (useStaticDashboard(options.format, io)) {
       await deliverDashboard(
         () =>

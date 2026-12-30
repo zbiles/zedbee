@@ -100,9 +100,9 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
   return Object.freeze({
     schemaVersion: config.schemaVersion,
     profile: config.profile,
-    pathExclusions: immutableConfigurationSnapshot(
-      config.pathExclusions,
-    ) as ResolvedConfig["pathExclusions"],
+    exclusions: immutableConfigurationSnapshot(
+      config.exclusions,
+    ) as ResolvedConfig["exclusions"],
     checks: Object.freeze(
       Object.fromEntries(
         Object.entries(config.checks).map(([id, policy]) => [
@@ -113,7 +113,7 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
     ) as ResolvedConfig["checks"],
     overrides: Object.freeze(config.overrides.map(snapshotOverride)),
     reporting: immutableConfigurationSnapshot(config.reporting),
-    resources: immutableConfigurationSnapshot(config.resources),
+    git: immutableConfigurationSnapshot(config.git),
     configurationOrigins: snapshotConfigurationOrigins(
       config.configurationOrigins,
     ),

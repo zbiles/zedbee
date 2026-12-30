@@ -22,7 +22,7 @@ it.each(["local", "service"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "deadCode" ? "error" : "off"]),
         ),
@@ -105,7 +105,7 @@ it.each([".zedbeerc.jsonc", "policies/custom.jsonc"])(
     await repo.write("package.json", JSON.stringify({ name: "app" }));
     const policy = (entries: readonly string[]) =>
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [
             id,
@@ -160,7 +160,7 @@ it("reports unsupported baseline entry policy through the dead-code check bounda
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
           id,

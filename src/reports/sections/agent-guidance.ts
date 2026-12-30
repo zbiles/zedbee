@@ -2,7 +2,6 @@ import {
   type AgentGuidance,
   RECOMMENDED_AGENT_GUIDANCE,
 } from "../../configuration/agent-guidance.js";
-import { displayProse } from "../../shared/display-text.js";
 import { changedScopeLabel } from "./source-identity.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";
 

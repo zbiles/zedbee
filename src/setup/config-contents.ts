@@ -2,9 +2,11 @@ import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
 import {
   CHECK_IDS,
+  CONFIG_VERSION,
   type CheckId,
   type ProfileId,
 } from "../configuration/schema.js";
+import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { isRecord } from "../shared/is-record.js";
 import {
   newFormattingValue,
@@ -72,7 +74,7 @@ function newConfigContents(selection: ConfigSelection): string {
   return `${JSON.stringify(
     {
       $schema: selection.schemaReference ?? INSTALLED_SCHEMA,
-      schemaVersion: 1,
+      schemaVersion: CONFIG_VERSION,
       profile,
       ...(checks === undefined ? {} : { checks }),
       ...(overrides.length === 0 ? {} : { overrides }),
@@ -148,7 +150,7 @@ function updatedConfigContents(
     ["$schema"],
     selection.schemaReference ?? INSTALLED_SCHEMA,
   );
-  updated = setJsoncValue(updated, ["schemaVersion"], 1);
+  updated = setJsoncValue(updated, ["schemaVersion"], CONFIG_VERSION);
   if (selection.profileExplicit)
     updated = setJsoncValue(updated, ["profile"], selection.profile);
   if (checks !== undefined)
@@ -172,5 +174,5 @@ export function configContents(
 ): string {
   return before === null
     ? newConfigContents(selection)
-    : updatedConfigContents(before, selection);
+    : updatedConfigContents(upgradeConfigSource(before), selection);
 }

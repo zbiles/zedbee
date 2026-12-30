@@ -665,6 +665,8 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
 
   const environment = {
     HUSKY: "1",
+    // new-worktree.test.ts covers the automatic install.
+    ZEDBEE_WORKTREE_INSTALL: "off",
     XDG_CONFIG_HOME: worktree,
     XDG_CACHE_HOME: await mkdtemp(join(packDirectory, "husky-service-")),
   };
@@ -696,7 +698,7 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
     const output = result.stdout + result.stderr;
     expect(result.exitCode, output).not.toBe(0);
     expect(output).toContain("Zedbee could not start");
-    expect(output).toContain("./web/node_modules/zedbee/dist/cli.js");
+    expect(output).toContain("web/node_modules/zedbee/dist/cli.js");
     expect(output).not.toContain("custom step");
   };
   await writeFile(join(worktree, "notes.md"), "A worktree note.\n");

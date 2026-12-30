@@ -1,3 +1,4 @@
+import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
 import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
@@ -10,6 +11,7 @@ import { type TerminalTextTone, terminalText } from "../terminal/text/style.js";
 import { fixesFor, projectPublicFixPlan } from "./public-plan.js";
 import { presentFixResult } from "./result-presentation.js";
 import type { FixPlan, FixPlanCheckIssue, FixResult } from "./types.js";
+import { countLabel } from "../shared/count-label.js";
 
 function safeText(value: unknown, field: string): string {
   try {
@@ -47,7 +49,7 @@ function checkIssueLines(
 }
 
 function fixLabel(count: number): string {
-  return `${count} ${count === 1 ? "fix" : "fixes"}`;
+  return countLabel(count, "fix", "fixes");
 }
 
 type StyledText = readonly [text: string, tone: TerminalTextTone];
@@ -118,7 +120,7 @@ export function renderPlanText(
     terminalText("Zedbee managed fix plan.", "primary", color),
     secondary(`Checks: ${plan.selectedChecks.join(", ")}`),
     secondary(
-      `${fixLabel(summary.fixes)} across ${summary.files} ${summary.files === 1 ? "file" : "files"}`,
+      `${fixLabel(summary.fixes)} across ${countLabel(summary.files, "file")}`,
     ),
     secondary(
       `Blocking: ${summary.blocking}; warnings: ${summary.warnings}; skipped: ${summary.skipped}`,
@@ -172,9 +174,10 @@ export function cleanupFailureDetails(
   };
 }
 
-export function publicPlan(
+/** The JSON output of a fix run that ends with `exitCode`. */
+export function renderFixJson(
   plan: FixPlan,
-  applied: boolean,
+  exitCode: 0 | 1 | 2,
   {
     result,
     cleanupFailure,
@@ -184,13 +187,10 @@ export function publicPlan(
     readonly cleanupFailure?: CleanupFailureDetails | undefined;
     readonly interrupted?: boolean;
   } = {},
-) {
-  const rendered = projectPublicFixPlan(plan);
-  return {
-    applied,
-    ...rendered,
-    exitCode:
-      cleanupFailure === undefined && !interrupted ? rendered.exitCode : 2,
+): string {
+  return jsonDocument("fix", exitCode, {
+    applied: result !== undefined,
+    plan: projectPublicFixPlan(plan),
     ...(interrupted ? { interrupted: true } : {}),
     ...(cleanupFailure === undefined ? {} : { cleanupFailure }),
     ...(result === undefined
@@ -213,7 +213,7 @@ export function publicPlan(
             })),
           },
         }),
-  };
+  });
 }
 
 function styleFixResultLine(line: string, color: boolean): string {
@@ -269,7 +269,7 @@ export function renderResultText(
   ];
   if (presentation.alreadyFixedFiles.length > 0) {
     lines.push(
-      `${presentation.alreadyFixedFiles.length} ${presentation.alreadyFixedFiles.length === 1 ? "file already contains" : "files already contain"} the planned fixes in the working tree.`,
+      `${countLabel(presentation.alreadyFixedFiles.length, "file already contains", "files already contain")} the planned fixes in the working tree.`,
       "Stage the files you want to keep before running zedbee scan.",
     );
   }
@@ -277,7 +277,7 @@ export function renderResultText(
     if (lines.at(-1) !== "") lines.push("");
     if (check.status === "completed") {
       lines.push(
-        `${check.checkId}: READY — ${check.fixes} ${check.fixes === 1 ? "fix" : "fixes"} found in plan`,
+        `${check.checkId}: READY — ${countLabel(check.fixes, "fix", "fixes")} found in plan`,
       );
     } else if (check.status === "incomplete") {
       lines.push(`${check.checkId}: INCOMPLETE`);

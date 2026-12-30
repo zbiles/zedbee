@@ -293,7 +293,7 @@ describe("prepareTerminalPresentation", () => {
     expect(request.json).not.toContain('"text"');
   });
 
-  it.each(["always", "--include-source"])(
+  it.each(["always", "--source", "include"])(
     "preserves ordinary source when resolved policy represents %s",
     async () => {
       const { store, maintain } = recordingStore({
@@ -316,7 +316,7 @@ describe("prepareTerminalPresentation", () => {
     },
   );
 
-  it("strips ordinary source when resolved policy represents --no-source", async () => {
+  it("strips ordinary source when resolved policy represents --source omit", async () => {
     const { store, maintain } = recordingStore({
       reportPath: "/tmp/zedbee/complete.json",
       warnings: [],
