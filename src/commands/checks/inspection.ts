@@ -17,10 +17,8 @@ import {
   createPythonAdapters,
   PYTHON_TARGET_ID,
 } from "../../checks/python/adapters.js";
-import {
-  discoverPythonInstallation,
-  type PythonInstallation,
-} from "../../checks/python/installation.js";
+import { discoverPythonInstallation } from "../../checks/python/installation.js";
+import type { PythonInstallation } from "../../checks/python/staged-runtime.js";
 import { pythonChangedPaths } from "../../checks/python/selection.js";
 import { projectWorkspaceComparison } from "../../checks/project/workspace-comparison.js";
 import {
