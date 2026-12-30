@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { main, runCli } from "../src/cli.js";
-import { ZEDBEE_VERSION } from "../src/shared/package-version.js";
+import { main, runCli } from "../../src/cli.js";
+import { ZEDBEE_VERSION } from "../../src/shared/package-version.js";
 
 it.each(["--version", "-V"])(
   "prints the running package version for %s",

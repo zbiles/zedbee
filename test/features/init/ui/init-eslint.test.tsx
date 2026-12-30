@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { InitApp } from "../../../src/features/init/ui/app.js";
-import type { InitProposal } from "../../../src/features/init/domain/types.js";
-import { waitForAssertion } from "../../helpers/wait-for-assertion.js";
+import { InitApp } from "../../../../src/features/init/ui/app.js";
+import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
 
 const base: InitProposal = {
   repositoryRoot: "/repo",

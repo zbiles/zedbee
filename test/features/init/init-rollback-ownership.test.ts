@@ -1,12 +1,12 @@
 import { chmod, lstat, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderInitFailure } from "../../src/features/init/domain/presentation.js";
-import { applyInitProposal } from "../../src/features/init/domain/apply-proposal.js";
-import { createInitProposal } from "../../src/features/init/domain/proposal.js";
-import { initFileChange } from "../../src/shared/file-change.js";
-import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { createGitRepository } from "../helpers/git-repository.js";
+import { renderInitFailure } from "../../../src/features/init/domain/presentation.js";
+import { applyInitProposal } from "../../../src/features/init/domain/apply-proposal.js";
+import { createInitProposal } from "../../../src/features/init/domain/proposal.js";
+import { initFileChange } from "../../../src/shared/file-change.js";
+import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
+import { createGitRepository } from "../../helpers/git-repository.js";
 
 describe("init rollback ownership", () => {
   it.each(["modified", "new", "mode", "replaced", "ordinary"] as const)(

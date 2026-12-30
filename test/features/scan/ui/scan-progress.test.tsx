@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { render } from "ink-testing-library";
-import { LiveDashboard } from "../../../src/features/scan/ui/live/dashboard.js";
+import { LiveDashboard } from "../../../../src/features/scan/ui/live/dashboard.js";
 import {
   createScanProgress,
   updateScanProgress,
-} from "../../../src/features/scan/state/live/progress.js";
-import { createFinding } from "../../helpers/scan-report.js";
+} from "../../../../src/features/scan/state/live/progress.js";
+import { createFinding } from "../../../helpers/scan-report.js";
 
 describe("bounded live progress", () => {
   it("renders the cold reference without adding a check", () => {
