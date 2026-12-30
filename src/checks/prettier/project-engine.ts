@@ -1,3 +1,7 @@
+import {
+  forkWorkerBootstrap,
+  siblingModulePath,
+} from "../project-tools/worker-bootstrap.js";
 import { LIMITS } from "../../settings/limits.js";
 import { childEnvironment } from "../../settings/child-environment.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
@@ -27,21 +31,12 @@ import {
 import {
   createProjectProcessOwner,
   type ProjectProcessOwner,
-} from "./project-process.js";
+} from "../project-tools/process-owner.js";
 import { pendingFailure, ProjectRequests } from "./project-requests.js";
 import {
   awaitWorkerReady,
   type ProjectWorkerStartup,
 } from "./project-startup.js";
-
-const RUNNING_FROM_SOURCE = import.meta.url.endsWith(".ts");
-
-/** Resolves a sibling module path with the extension this build runs from. */
-function siblingModulePath(stem: string): string {
-  return fileURLToPath(
-    new URL(`${stem}.${RUNNING_FROM_SOURCE ? "ts" : "js"}`, import.meta.url),
-  );
-}
 
 export interface ProjectFormatterSession {
   classify(file: string): Promise<ProjectFormatSupport>;
@@ -64,10 +59,6 @@ export interface ProjectFormatterInput {
   readonly signal: AbortSignal;
   /** Borrowed captured import workspace; the caller owns its lifetime. */
   readonly importWorkspace?: ProjectWorkspace;
-}
-
-function sourceExecArgv(): readonly string[] {
-  return RUNNING_FROM_SOURCE ? ["--import", import.meta.resolve("tsx")] : [];
 }
 
 export function owningProjectRoot(
@@ -126,16 +117,13 @@ function forkBootstrap(
   input: ProjectFormatterInput,
   workspace: ProjectWorkspace,
 ): ChildProcess {
-  const bootstrap = siblingModulePath("../runner/bootstrap");
-  return fork(bootstrap, [], {
+  return forkWorkerBootstrap({
     cwd:
       input.importWorkspace === undefined
         ? workspace.workerCwd
         : resolve(workspace.treeRoot, input.projectRoot),
     env: childEnvironment({ home: workspace.root, inheritLocale: true }),
-    execArgv: [...sourceExecArgv()],
     stdio: ["ignore", "ignore", "ignore", "ipc"],
-    detached: process.platform !== "win32",
     serialization: "advanced",
   });
 }
@@ -316,7 +304,7 @@ async function openSession(
     if (input.importWorkspace === undefined) await workspace.dispose();
     else releaseWorkspace?.();
   };
-  const workerEntry = siblingModulePath("./project-worker");
+  const workerEntry = siblingModulePath(import.meta.url, "./project-worker");
   const owner = await createProjectProcessOwner().catch(async () => {
     await disposeWorkspace();
     throw new ProjectPrettierFailureError(

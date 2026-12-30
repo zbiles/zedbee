@@ -1,12 +1,18 @@
-import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
+import {
+  baselineUsesProjectEslint,
+  loadBaselineConfig,
+} from "./baseline-selection.js";
+import {
+  type ProjectEslintInput,
+  ProjectEslintFailureError,
+  type ProjectEslintResult,
+} from "./types.js";
+import { findWorkspace } from "../../../project/workspaces.js";
+import type { ResolvedConfig } from "../../../configuration/schema.js";
+import type { SnapshotSide } from "../../../configuration/file-policy.js";
+import { contextSnapshot } from "../../project/snapshot-side.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
-import { loadConfig } from "../../../configuration/load-config.js";
-import { CONFIG_FILENAME } from "../../../configuration/selection-path.js";
-import { resolveConfig } from "../../../configuration/profiles.js";
-import { resolveWorkspaceLintPolicy } from "../../../configuration/target-policy.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { relative, dirname, join, resolve } from "node:path";
-import { access, realpath } from "node:fs/promises";
+import { realpath } from "node:fs/promises";
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -19,49 +25,13 @@ import {
   requireProjectEslintTrust,
   projectEslintSourceMessagesAllowed,
 } from "./trust.js";
-import {
-  ProjectEslintFailureError,
-  type ProjectEslintResult,
-} from "./types.js";
-import { ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
-import {
-  createProjectEslintInstallationResolver,
-  readBoundedJsonObject,
-} from "./installation.js";
+import { createProjectEslintInstallationResolver } from "./installation.js";
 import type { EslintAnalysis, Observation } from "../../../findings/types.js";
-import { renamedPaths } from "../../../findings/attribution/source-moves.js";
 import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
 import { coverageEvidence } from "../../../findings/coverage-evidence.js";
 import { selectedChangedPaths } from "../../project/changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
-import {
-  canonicalizeSnapshotRoot,
-  isContainedPath,
-  readContainedFile,
-} from "../../../project/read-json.js";
-import { captureSnapshotRegistry } from "../../../project/snapshot-registry.js";
-
-async function readSources(
-  root: string,
-  files: readonly string[],
-): Promise<Record<string, string>> {
-  const sources: Record<string, string> = {};
-  if (files.length === 0) return sources;
-  const registry = await captureSnapshotRegistry(
-    await canonicalizeSnapshotRoot(root),
-    files,
-  );
-  const reads = await joinSnapshotReaders(
-    files.map(async (file) => ({
-      file,
-      text: await readContainedFile(registry, file),
-    })),
-  );
-  for (const { file, text } of reads) sources[file] = text;
-  return sources;
-}
-
-const LINTABLE_SOURCE = MANAGED_SOURCE_PATH;
+import { pairingSources } from "./pairing-sources.js";
 
 const PROJECT_ESLINT_REMEDIATION = `Verify the selected project's ESLint ${SUPPORTED_PROJECT_ESLINT_VERSION} installation, npm lockfile, supported flat configuration, and explicit ESLint trust. Run zedbee doctor for setup details. No managed fallback was used.`;
 
@@ -82,169 +52,37 @@ function projectEslintIncomplete(error: unknown): CheckIncompleteError {
   );
 }
 
-type PairingSourcesInput = {
-  readonly baselineDir: string;
-  readonly targetDir: string;
-  readonly baselineFiles: readonly string[];
-  readonly targetFiles: readonly string[];
-  readonly baselineObservations: readonly Observation[];
-  readonly targetObservations: readonly Observation[];
-  readonly changeSet: CheckRunContext["changeSet"];
-};
-
-type PairingSourcesReader = (
-  root: string,
-  files: readonly string[],
-) => Promise<Record<string, string>>;
-
-/** Reads only sources needed to relocate an observation, including renames. */
-export async function pairingSources(
-  input: PairingSourcesInput,
-  read: PairingSourcesReader = readSources,
-) {
-  if (
-    input.baselineObservations.length === 0 ||
-    input.targetObservations.length === 0
-  )
-    return { baseline: {}, target: {} };
-  const renames = renamedPaths(input.changeSet.files);
-  const baselineFiles = new Set(input.baselineFiles);
-  const targetFiles = new Set(input.targetFiles);
-  const targetLocations = new Set(
-    input.targetObservations.map(({ location }) => location?.file),
+function targetWorkspace(context: CheckRunContext, side: SnapshotSide) {
+  return findWorkspace(
+    contextSnapshot(context, side).inspection,
+    context.target.relativeRoot,
   );
-  const baselineNeeded = new Set<string>();
-  const targetNeeded = new Set<string>();
-  for (const { location } of input.baselineObservations) {
-    if (location === undefined) continue;
-    const file = location.file;
-    const target = renames.get(file) ?? file;
-    if (
-      !baselineFiles.has(file) ||
-      !targetFiles.has(target) ||
-      !targetLocations.has(target)
-    )
-      continue;
-    baselineNeeded.add(file);
-    targetNeeded.add(target);
-  }
-  const [baseline, target] = await joinSnapshotReaders([
-    read(input.baselineDir, [...baselineNeeded].sort()),
-    read(input.targetDir, [...targetNeeded].sort()),
-  ]);
-  return { baseline: baseline!, target: target! };
-}
-
-function declaresEslintConfig(manifest: Record<string, unknown>): boolean {
-  return Object.hasOwn(manifest, "eslintConfig");
-}
-
-async function hasConfiguration(
-  root: string,
-  project: string,
-): Promise<boolean> {
-  let directory = resolve(root, project);
-  for (;;) {
-    const present = await joinSnapshotReaders(
-      ESLINT_CONFIG_FILE_NAMES.map((name) =>
-        access(join(directory, name)).then(
-          () => true,
-          () => false,
-        ),
-      ),
-    );
-    if (present.includes(true)) return true;
-    const manifest = await readBoundedJsonObject(
-      join(directory, "package.json"),
-    ).catch(() => undefined);
-    if (manifest !== undefined && declaresEslintConfig(manifest)) return true;
-    const parent = dirname(directory);
-    if (!isContainedPath(root, parent)) return false;
-    directory = parent;
-  }
-}
-
-type InspectionSide = "baseline" | "target";
-
-function workspaceFor(
-  inspection: CheckRunContext["targetInspection"],
-  projectRoot: string,
-) {
-  return inspection.workspaces.find((w) => w.relativeRoot === projectRoot);
 }
 
 function lintableFiles(
   context: CheckRunContext,
-  side: InspectionSide,
+  side: SnapshotSide,
   narrow: boolean,
 ): string[] {
   const selected = narrow
     ? selectedChangedPaths(context, "lint", side)
     : undefined;
-  const inspection =
-    side === "baseline" ? context.baselineInspection : context.targetInspection;
   return (
-    workspaceFor(inspection, context.target.relativeRoot)?.sourceFiles.filter(
+    targetWorkspace(context, side)?.sourceFiles.filter(
       (file) =>
-        LINTABLE_SOURCE.test(file) &&
+        MANAGED_SOURCE_PATH.test(file) &&
         (selected === undefined || selected.has(file)) &&
         context.policyForFile("lint", file, side).severity !== "off",
     ) ?? []
   );
 }
 
-async function loadBaselineConfig(context: CheckRunContext) {
-  const relativeConfig = normalizeRepositoryRelativePath(
-    relative(
-      resolve(context.repositoryRoot),
-      resolve(
-        context.config.configPath ??
-          join(context.repositoryRoot, CONFIG_FILENAME),
-      ),
-    ),
-  );
-  const baselineConfigPath = join(
-    context.snapshots.baselineDir,
-    relativeConfig,
-  );
-  return access(baselineConfigPath).then(
-    () => loadConfig(context.snapshots.baselineDir, baselineConfigPath),
-    () => resolveConfig(undefined),
-  );
-}
-
-/** Whether the baseline also selected project ESLint and had configuration. */
-async function baselineUsesProjectEslint(
-  context: CheckRunContext,
-  baselineConfig: Awaited<ReturnType<typeof loadBaselineConfig>>,
-): Promise<boolean> {
-  const baselineWorkspace = workspaceFor(
-    context.baselineInspection,
-    context.target.relativeRoot,
-  );
-  if (baselineWorkspace === undefined) return false;
-  const previousPolicy = resolveWorkspaceLintPolicy(
-    baselineConfig,
-    baselineWorkspace,
-  );
-  return (
-    previousPolicy.engine === "project" &&
-    previousPolicy.severity !== "off" &&
-    (await hasConfiguration(
-      context.snapshots.baselineDir,
-      context.target.relativeRoot,
-    ))
-  );
-}
-
 function observationsOf(
-  result: ProjectEslintResult | undefined,
+  result: ProjectEslintResult,
   full: boolean,
 ): Observation[] {
-  return (
-    result?.diagnostics.map((diagnostic) =>
-      convertProjectEslintDiagnostic(diagnostic, full),
-    ) ?? []
+  return result.diagnostics.map((diagnostic) =>
+    convertProjectEslintDiagnostic(diagnostic, full),
   );
 }
 
@@ -255,12 +93,9 @@ function projectEslintAnalysis(
   full: boolean,
 ): EslintAnalysis {
   const excludedFiles =
-    workspaceFor(
-      context.targetInspection,
-      context.target.relativeRoot,
-    )?.sourceFiles.filter(
+    targetWorkspace(context, "target")?.sourceFiles.filter(
       (file) =>
-        LINTABLE_SOURCE.test(file) &&
+        MANAGED_SOURCE_PATH.test(file) &&
         context.policyForFile("lint", file, "target").severity === "off",
     ).length ?? 0;
   return {
@@ -276,150 +111,213 @@ function projectEslintAnalysis(
   };
 }
 
-export async function collectProjectEslint(
+type SharedRunInput = Omit<ProjectEslintInput, "files" | "snapshotRoot">;
+
+/** Everything the runs of one check share: consent, scope and installation. */
+interface ProjectLintSession {
+  readonly context: CheckRunContext;
+  readonly input: SharedRunInput;
+  readonly narrow: boolean;
+  /** Whether consent and configuration allow source-bearing messages. */
+  readonly full: boolean;
+}
+
+async function openSession(
   context: CheckRunContext,
-): Promise<CheckObservationSet> {
-  try {
-    const checkoutRoot = await realpath(context.repositoryRoot);
-    const projectRoot = context.target.relativeRoot;
-    const permit = await requireProjectEslintTrust(checkoutRoot, projectRoot);
-    const full =
-      context.config.reporting.projectEslintMessages === "full" &&
-      projectEslintSourceMessagesAllowed(permit);
-    const narrow = await projectLintScopeIsNarrow(context);
-    const before = lintableFiles(context, "baseline", narrow),
-      after = lintableFiles(context, "target", narrow);
+): Promise<ProjectLintSession> {
+  const checkoutRoot = await realpath(context.repositoryRoot);
+  const projectRoot = context.target.relativeRoot;
+  const permit = await requireProjectEslintTrust(checkoutRoot, projectRoot);
+  const full =
+    context.config.reporting.projectEslintMessages === "full" &&
+    projectEslintSourceMessagesAllowed(permit);
+  return {
+    context,
+    narrow: await projectLintScopeIsNarrow(context),
+    full,
     // Both sides use the target's installation, so inspect it once.
-    const input = {
+    input: {
       checkoutRoot,
       projectRoot,
       signal: context.signal,
       permit,
-      messages: full ? ("full" as const) : ("redacted" as const),
+      messages: full ? "full" : "redacted",
       allowSourceMessages: full,
       installationSnapshotRoot: context.snapshots.targetDir,
       resolveInstallation: createProjectEslintInstallationResolver(
         checkoutRoot,
         context.snapshots.targetDir,
       ),
-    };
-    const target = await runProjectEslint({
+    },
+  };
+}
+
+/** Baseline coverage gathered across every workspace that supplied it. */
+interface BaselineLint {
+  readonly files: string[];
+  readonly checkedFiles: string[];
+  readonly observations: Observation[];
+  /** False when no baseline workspace ran the project's ESLint. */
+  compared: boolean;
+}
+
+function recordBaseline(
+  baseline: BaselineLint,
+  result: ProjectEslintResult,
+  full: boolean,
+): void {
+  for (const file of result.checkedFiles) baseline.checkedFiles.push(file);
+  for (const observation of observationsOf(result, full))
+    baseline.observations.push(observation);
+  baseline.compared = true;
+}
+
+/** Lints files renamed into this project where their old workspace had them. */
+async function collectRenamedFiles(
+  { context, input, full }: ProjectLintSession,
+  baselineConfig: ResolvedConfig,
+  targetFiles: ReadonlySet<string>,
+  baseline: BaselineLint,
+): Promise<void> {
+  const oldPaths = new Set(
+    [...context.changeSet.files.values()].flatMap((file) =>
+      file.status === "renamed" &&
+      file.previousPath !== undefined &&
+      targetFiles.has(file.path)
+        ? [file.previousPath]
+        : [],
+    ),
+  );
+  for (const workspace of context.baselineInspection.workspaces) {
+    if (workspace.relativeRoot === input.projectRoot) continue;
+    const files = workspace.sourceFiles.filter(
+      (file) =>
+        oldPaths.has(file) &&
+        context.policyForFile("lint", file, "baseline").severity !== "off",
+    );
+    if (
+      files.length === 0 ||
+      !(await baselineUsesProjectEslint(context, baselineConfig, workspace))
+    )
+      continue;
+    const permit = await requireProjectEslintTrust(
+      input.checkoutRoot,
+      workspace.relativeRoot,
+    );
+    const oldFull = full && projectEslintSourceMessagesAllowed(permit);
+    const result = await runProjectEslint({
       ...input,
-      snapshotRoot: context.snapshots.targetDir,
-      files: after,
+      messages: oldFull ? "full" : "redacted",
+      allowSourceMessages: oldFull,
+      projectRoot: workspace.relativeRoot,
+      permit,
+      snapshotRoot: context.snapshots.baselineDir,
+      files,
     });
-    const baselineConfig = await loadBaselineConfig(context);
-    const baseline =
-      (await baselineUsesProjectEslint(context, baselineConfig)) &&
-      before.length > 0
-        ? await runProjectEslint({
-            ...input,
-            snapshotRoot: context.snapshots.baselineDir,
-            files: before,
-          })
-        : undefined;
-    const baselineObservations = observationsOf(baseline, full);
-    const baselineFiles = [...before];
-    const checkedFiles =
-      context.baseComparison && narrow
-        ? [...target.checkedFiles, ...(baseline?.checkedFiles ?? [])]
-        : undefined;
-    const targetFiles = new Set(after);
-    const oldPaths = new Set(
-      [...context.changeSet.files.values()].flatMap((file) =>
-        file.status === "renamed" &&
-        file.previousPath !== undefined &&
-        targetFiles.has(file.path)
-          ? [file.previousPath]
-          : [],
-      ),
-    );
-    let compared = baseline !== undefined;
-    for (const oldWorkspace of context.baselineInspection.workspaces) {
-      if (oldWorkspace.relativeRoot === projectRoot) continue;
-      const files = oldWorkspace.sourceFiles.filter(
-        (file) =>
-          oldPaths.has(file) &&
-          context.policyForFile("lint", file, "baseline").severity !== "off",
-      );
-      if (files.length === 0) continue;
-      const policy = resolveWorkspaceLintPolicy(baselineConfig, oldWorkspace);
-      if (
-        policy.engine !== "project" ||
-        policy.severity === "off" ||
-        !(await hasConfiguration(
-          context.snapshots.baselineDir,
-          oldWorkspace.relativeRoot,
-        ))
-      )
-        continue;
-      const oldPermit = await requireProjectEslintTrust(
-        checkoutRoot,
-        oldWorkspace.relativeRoot,
-      );
-      const oldFull = full && projectEslintSourceMessagesAllowed(oldPermit);
-      const old = await runProjectEslint({
-        ...input,
-        messages: oldFull ? "full" : "redacted",
-        allowSourceMessages: oldFull,
-        projectRoot: oldWorkspace.relativeRoot,
-        permit: oldPermit,
-        snapshotRoot: context.snapshots.baselineDir,
-        files,
-      });
-      baselineFiles.push(...files);
-      if (checkedFiles !== undefined)
-        for (const file of old.checkedFiles) checkedFiles.push(file);
-      baselineObservations.push(
-        ...old.diagnostics.map((diagnostic) =>
-          convertProjectEslintDiagnostic(diagnostic, oldFull),
-        ),
-      );
-      compared = true;
-    }
-    const targetObservations = observationsOf(target, full);
-    const sources = await pairingSources({
-      baselineDir: context.snapshots.baselineDir,
-      targetDir: context.snapshots.targetDir,
-      baselineFiles,
-      targetFiles: after,
-      baselineObservations,
-      targetObservations,
-      changeSet: context.changeSet,
+    baseline.files.push(...files);
+    recordBaseline(baseline, result, oldFull);
+  }
+}
+
+async function collectBaseline(
+  session: ProjectLintSession,
+  files: readonly string[],
+  targetFiles: readonly string[],
+): Promise<BaselineLint> {
+  const { context, input, full } = session;
+  const baseline: BaselineLint = {
+    files: [...files],
+    checkedFiles: [],
+    observations: [],
+    compared: false,
+  };
+  const baselineConfig = await loadBaselineConfig(context);
+  const workspace = targetWorkspace(context, "baseline");
+  if (
+    workspace !== undefined &&
+    (await baselineUsesProjectEslint(context, baselineConfig, workspace)) &&
+    files.length > 0
+  ) {
+    const result = await runProjectEslint({
+      ...input,
+      snapshotRoot: context.snapshots.baselineDir,
+      files,
     });
-    const paired = pairLocationObservations(
-      {
-        observations: baselineObservations,
-        files: sources.baseline,
-      },
-      {
-        observations: targetObservations,
-        files: sources.target,
-      },
+    recordBaseline(baseline, result, full);
+  }
+  await collectRenamedFiles(
+    session,
+    baselineConfig,
+    new Set(targetFiles),
+    baseline,
+  );
+  return baseline;
+}
+
+function scopeReason(
+  context: CheckRunContext,
+): NonNullable<CheckObservationSet["scopeReason"]> {
+  if (context.policy.when === "always") return "policy";
+  return context.mergeComparison ? "merge" : "projectConfig";
+}
+
+async function collectWithProjectEslint(
+  context: CheckRunContext,
+): Promise<CheckObservationSet> {
+  const session = await openSession(context);
+  const { input, narrow, full } = session;
+  const baselineFiles = lintableFiles(context, "baseline", narrow);
+  const targetFiles = lintableFiles(context, "target", narrow);
+  const target = await runProjectEslint({
+    ...input,
+    snapshotRoot: context.snapshots.targetDir,
+    files: targetFiles,
+  });
+  const baseline = await collectBaseline(session, baselineFiles, targetFiles);
+  const targetObservations = observationsOf(target, full);
+  const sources = await pairingSources({
+    baselineDir: context.snapshots.baselineDir,
+    targetDir: context.snapshots.targetDir,
+    baselineFiles: baseline.files,
+    targetFiles,
+    baselineObservations: baseline.observations,
+    targetObservations,
+    changeSet: context.changeSet,
+  });
+  return {
+    checkId: "lint",
+    ...(context.baseComparison && narrow
+      ? {
+          coverageEvidence: coverageEvidence("selected", [
+            ...target.checkedFiles,
+            ...baseline.checkedFiles,
+          ]),
+        }
+      : {}),
+    ...(!narrow && !context.changeSet.isEmpty
+      ? { scopeReason: scopeReason(context) }
+      : {}),
+    target: context.target,
+    ...pairLocationObservations(
+      { observations: baseline.observations, files: sources.baseline },
+      { observations: targetObservations, files: sources.target },
       context.changeSet,
-    );
-    return {
-      checkId: "lint",
-      ...(context.baseComparison && narrow
-        ? {
-            coverageEvidence: coverageEvidence("selected", checkedFiles ?? []),
-          }
-        : {}),
-      ...(!narrow && !context.changeSet.isEmpty
-        ? {
-            scopeReason:
-              context.policy.when === "always"
-                ? ("policy" as const)
-                : context.mergeComparison
-                  ? ("merge" as const)
-                  : ("projectConfig" as const),
-          }
-        : {}),
-      target: context.target,
-      ...paired,
-      projectDelta: true,
-      eslintAnalysis: projectEslintAnalysis(context, target, compared, full),
-    };
+    ),
+    projectDelta: true,
+    eslintAnalysis: projectEslintAnalysis(
+      context,
+      target,
+      baseline.compared,
+      full,
+    ),
+  };
+}
+
+export async function collectProjectEslint(
+  context: CheckRunContext,
+): Promise<CheckObservationSet> {
+  try {
+    return await collectWithProjectEslint(context);
   } catch (error) {
     context.signal.throwIfAborted();
     throw projectEslintIncomplete(error);
