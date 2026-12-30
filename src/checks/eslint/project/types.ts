@@ -1,5 +1,5 @@
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
-import type { ProjectEslintPermit } from "./trust.js";
+import type { ProjectEslintPermit } from "./permit.js";
 
 export type ProjectEslintFailureCode =
   | "PROJECT_ESLINT_TRUST_REQUIRED"
