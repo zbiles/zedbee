@@ -1,21 +1,21 @@
-import { LIMITS } from "../settings/limits.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import type {
-  AnalyzerExecutor,
-  AnalyzerExecutionSession,
-} from "../checks/runner/executor.js";
-import type { ServiceState } from "./state.js";
-import {
-  AnalyzerCapacityError,
-  analyzerRequestRetentionBytes,
-  exactFields,
-} from "../checks/runner/envelope.js";
 import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
 } from "../checks/results/incomplete-error.js";
+import {
+  AnalyzerCapacityError,
+  analyzerRequestRetentionBytes,
+  exactFields,
+} from "../checks/runner/envelope.js";
+import type {
+  AnalyzerExecutionSession,
+  AnalyzerExecutor,
+} from "../checks/runner/executor.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
 import {
   type ByteBudget,
   HEX,
@@ -23,18 +23,18 @@ import {
   throwFirstRejection,
   verifyProof,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import {
-  exchange,
   type ServerConnectionState,
+  exchange,
 } from "./server-connection-state.js";
 import {
   closeSession,
   openSession,
   operateSession,
 } from "./server-sessions.js";
-import { ServiceConnection } from "./transport.js";
 import type { ServiceStatus } from "./server.js";
+import type { ServiceState } from "./state.js";
+import { ServiceConnection } from "./transport.js";
 
 export interface SessionOwner {
   readonly sessionId: string;
@@ -99,27 +99,24 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
       .send({
         type: "challenge",
         nonce: connection.serverNonce,
-        proof: proof(
-          host.secret,
-          "server",
-          host.identity,
-          connection.clientNonce,
-          connection.serverNonce,
-        ),
+        proof: proof(host.secret, {
+          role: "server",
+          identity: host.identity,
+          clientNonce: connection.clientNonce,
+          serverNonce: connection.serverNonce,
+        }),
       })
       .catch(() => peer.destroy());
   } else if (
     connection.phase === 1 &&
     exactFields(value, ["type", "proof"]) &&
     value.type === "authenticate" &&
-    verifyProof(
-      value.proof,
-      host.secret,
-      "client",
-      host.identity,
-      connection.clientNonce,
-      connection.serverNonce,
-    )
+    verifyProof(value.proof, host.secret, {
+      role: "client",
+      identity: host.identity,
+      clientNonce: connection.clientNonce,
+      serverNonce: connection.serverNonce,
+    })
   ) {
     connection.phase = 2;
     clearTimeout(connection.handshake);
@@ -335,13 +332,12 @@ export function acceptServiceConnection(
     () => socket.destroy(),
     LIMITS.service.handshakeMs,
   );
-  const peer = new ServiceConnection(
-    socket,
-    host.input,
-    host.output,
-    (value, release) => receive(connection, value, release),
-    host.resultOutput,
-  );
+  const peer = new ServiceConnection(socket, {
+    input: host.input,
+    output: host.output,
+    resultOutput: host.resultOutput,
+    receive: (value, release) => receive(connection, value, release),
+  });
   const connection: ServerConnectionState = {
     socket,
     host,

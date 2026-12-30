@@ -4,10 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ServiceState } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
-import {
-  connectService,
-  executorForConnection,
-} from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import * as executors from "../../src/checks/runner/executor.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 

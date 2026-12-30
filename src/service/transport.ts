@@ -1,9 +1,9 @@
-import { LIMITS } from "../settings/limits.js";
 import { chmod, lstat, unlink } from "node:fs/promises";
+import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
-import { createServer, type Server, type Socket } from "node:net";
-import type { ServiceState } from "./state.js";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
 import { ResultAssembler } from "./large-result.js";
 import {
   ByteBudget,
@@ -11,11 +11,19 @@ import {
   encodeFrame,
   encodeJsonFrame,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import type { ServiceState } from "./state.js";
+
 export function serviceEndpoint(state: ServiceState, instance: string): string {
   return process.platform === "win32"
     ? `\\\\.\\pipe\\zedbee-${instance}`
     : join(state.directory, "ipc");
+}
+export interface ServiceConnectionOptions {
+  readonly input: ByteBudget;
+  readonly output: ByteBudget;
+  /** Large replies this peer may retain; unshared by default. */
+  readonly resultOutput?: ByteBudget;
+  receive(value: unknown, release: () => void): void;
 }
 export class ServiceConnection {
   readonly decoder: FrameDecoder;
@@ -24,15 +32,15 @@ export class ServiceConnection {
   private acceptResults = false;
   private sendingResults: Promise<void> = Promise.resolve();
   private readonly disconnected = new AbortController();
+  private readonly output: ByteBudget;
+  private readonly resultOutput: ByteBudget;
   constructor(
     readonly socket: Socket,
-    input: ByteBudget,
-    private readonly output: ByteBudget,
-    receive: (value: unknown, release: () => void) => void,
-    private readonly resultOutput = new ByteBudget(
-      LIMITS.service.retainedResultBytes,
-    ),
+    { input, output, resultOutput, receive }: ServiceConnectionOptions,
   ) {
+    this.output = output;
+    this.resultOutput =
+      resultOutput ?? new ByteBudget(LIMITS.service.retainedResultBytes);
     this.results = new ResultAssembler(
       new ByteBudget(LIMITS.service.resultBytes),
     );

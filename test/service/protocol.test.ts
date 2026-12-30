@@ -111,20 +111,61 @@ describe("private service framing and authentication", () => {
     const a = "a".repeat(64),
       b = "b".repeat(64),
       identity = "c".repeat(64);
-    const valid = proof(secret, "server", identity, a, b);
+    const valid = proof(secret, {
+      role: "server",
+      identity,
+      clientNonce: a,
+      serverNonce: b,
+    });
     expect(valid).not.toContain(secret);
-    expect(verifyProof(valid, secret, "server", identity, a, b)).toBe(true);
+    expect(
+      verifyProof(valid, secret, {
+        role: "server",
+        identity,
+        clientNonce: a,
+        serverNonce: b,
+      }),
+    ).toBe(true);
     for (const candidate of ["", "garbage", valid.slice(1), "0".repeat(64)])
-      expect(verifyProof(candidate, secret, "server", identity, a, b)).toBe(
-        false,
-      );
-    expect(verifyProof(valid, secret, "client", identity, a, b)).toBe(false);
-    expect(verifyProof(valid, secret, "server", "d".repeat(64), a, b)).toBe(
-      false,
-    );
-    expect(verifyProof(valid, secret, "server", identity, b, a)).toBe(false);
-    expect(verifyProof(valid, "e".repeat(64), "server", identity, a, b)).toBe(
-      false,
-    );
+      expect(
+        verifyProof(candidate, secret, {
+          role: "server",
+          identity,
+          clientNonce: a,
+          serverNonce: b,
+        }),
+      ).toBe(false);
+    expect(
+      verifyProof(valid, secret, {
+        role: "client",
+        identity,
+        clientNonce: a,
+        serverNonce: b,
+      }),
+    ).toBe(false);
+    expect(
+      verifyProof(valid, secret, {
+        role: "server",
+        identity: "d".repeat(64),
+        clientNonce: a,
+        serverNonce: b,
+      }),
+    ).toBe(false);
+    expect(
+      verifyProof(valid, secret, {
+        role: "server",
+        identity,
+        clientNonce: b,
+        serverNonce: a,
+      }),
+    ).toBe(false);
+    expect(
+      verifyProof(valid, "e".repeat(64), {
+        role: "server",
+        identity,
+        clientNonce: a,
+        serverNonce: b,
+      }),
+    ).toBe(false);
   });
 });

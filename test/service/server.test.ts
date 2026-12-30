@@ -6,10 +6,8 @@ import * as sources from "../../src/project/capture-sources.js";
 import { connect, createServer, type Socket } from "node:net";
 import { startServiceServer, IdleLifetime } from "../../src/service/server.js";
 import { ServiceState } from "../../src/service/state.js";
-import {
-  connectService,
-  executorForConnection,
-} from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import { serviceEndpoint } from "../../src/service/transport.js";
 import {
   encodeFrame,
