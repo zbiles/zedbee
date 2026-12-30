@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import type { GitClient } from "../../git/client.js";
 import {
@@ -78,13 +79,13 @@ export async function loadSessionConfig(
     requestedBase: baseComparison.requestedBase,
   });
   run.enterPhase("configuration");
-  const config = await dependencies.loadCommitConfig(
-    options.repositoryRoot,
-    bootstrapGit,
-    baseComparison.targetCommit,
-    options.configPath,
-    options.signal,
-  );
+  const config = await dependencies.loadCommitConfig({
+    repositoryRoot: options.repositoryRoot,
+    git: bootstrapGit,
+    targetCommit: baseComparison.targetCommit,
+    explicitConfigPath: options.configPath,
+    signal: options.signal,
+  });
   return { config: withDiagnosticPolicy(config, options), baseComparison };
 }
 
@@ -94,7 +95,7 @@ export function createSessionGit(
 ): GitClient {
   const { options, dependencies, resources } = run;
   const resourcePolicy = resolveGitResourcePolicy(config.git, {
-    ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
+    ...defined({ timeout: options.timeout }),
     ...(options.noTimeout ? { noTimeout: true } : {}),
   });
   options.onConfiguration?.(config);

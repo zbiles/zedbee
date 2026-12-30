@@ -1,23 +1,23 @@
-import { hasOnlyFields } from "../shared/is-record.js";
-import { analyzerRequestRetentionBytes } from "../checks/runner/envelope.js";
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutionSessionOptions,
   AnalyzerExecutor,
-} from "../checks/runner/executor.js";
+} from "../checks/runner/executor-types.js";
+import type { AnalyzerJobOptions } from "../checks/runner/job-options.js";
+import { hasOnlyFields } from "../shared/is-record.js";
+import { analyzerRequestRetentionBytes } from "../checks/runner/envelope.js";
 import {
   type AnalyzerRequest,
   type AnalyzerResult,
   validateAnalyzerRequest,
   validateAnalyzerResult,
 } from "../checks/runner/protocol.js";
-import type { AnalyzerJobOptions } from "../checks/runner/run-job.js";
 import { recordPerformance } from "../performance/scan-performance.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
-export interface ServiceSessionConnection {
+interface ServiceSessionConnection {
   request(
     op: string,
     fields?: Record<string, unknown>,

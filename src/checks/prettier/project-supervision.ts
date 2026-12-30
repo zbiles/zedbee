@@ -11,7 +11,7 @@ import {
   type ProjectWorkerStartup,
 } from "./project-startup.js";
 
-export interface OwnedWorker extends ProjectWorkerStartup {
+interface OwnedWorker extends ProjectWorkerStartup {
   readonly cleanup: () => Promise<void>;
 }
 

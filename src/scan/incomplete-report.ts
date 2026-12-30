@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { ChangeSummary } from "./change-summary.js";
 import { sanitizeCheckResult } from "../checks/results/sanitize-result.js";
 import { summarizeChecks } from "../findings/summarize.js";
@@ -13,6 +14,9 @@ import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
 } from "./source-mode.js";
+
+export const SNAPSHOT_CLEANUP_MESSAGE =
+  "Zedbee could not remove its temporary snapshot.";
 
 export interface ScanFailureInput {
   readonly code: string;
@@ -49,13 +53,13 @@ function incompleteCheck(
     error: {
       code: failure.code,
       message: failure.message,
-      ...(failure.path === undefined ? {} : { path: failure.path }),
+      ...defined({ path: failure.path }),
       remediation: failure.remediation,
     },
   });
 }
 
-export type ScanReportContextTail = Pick<
+type ScanReportContextTail = Pick<
   ScanReport,
   | "changedFileCount"
   | "changeSummary"
@@ -75,18 +79,12 @@ export function scanReportContextTail(
 ): ScanReportContextTail {
   return {
     changedFileCount: context.changedFileCount,
-    ...(context.changeSummary === undefined
-      ? {}
-      : { changeSummary: context.changeSummary }),
-    ...(context.changedPaths === undefined
-      ? {}
-      : { changedPaths: context.changedPaths }),
-    ...(context.partlyStagedPaths === undefined
-      ? {}
-      : { partlyStagedPaths: context.partlyStagedPaths }),
-    ...(context.pythonCoverageNotice === undefined
-      ? {}
-      : { pythonCoverageNotice: context.pythonCoverageNotice }),
+    ...defined({
+      changeSummary: context.changeSummary,
+      changedPaths: context.changedPaths,
+      partlyStagedPaths: context.partlyStagedPaths,
+      pythonCoverageNotice: context.pythonCoverageNotice,
+    }),
     startedAt: context.startedAt,
     durationMs: context.durationMs,
     configuredPathExclusions: context.configuredPathExclusions,
@@ -113,9 +111,7 @@ export function createIncompleteReport(
     mode: source.mode,
     baseline: source.baseline,
     target: source.target,
-    ...(source.requestedBase === undefined
-      ? {}
-      : { requestedBase: source.requestedBase }),
+    ...defined({ requestedBase: source.requestedBase }),
     ...scanReportContextTail(context),
     summary: summarizeChecks(results),
     checks: results,
@@ -162,7 +158,7 @@ export function withCleanupFailure(
     report,
     durationMs,
     {
-      message: "Zedbee could not remove its temporary snapshot.",
+      message: SNAPSHOT_CLEANUP_MESSAGE,
       remediation:
         "Inspect and remove the listed Zedbee snapshot, then verify temporary-directory permissions or locks. A persistent filesystem or path-identity problem can cause later cleanups to fail and leave additional snapshots.",
     },

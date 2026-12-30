@@ -1,8 +1,9 @@
+import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CHECK_IDS } from "../catalog/check-ids.js";
 import { compareCodeUnits } from "../shared/compare.js";
-export type PerformanceKind =
+type PerformanceKind =
   | "dispatcher"
   | "result"
   | "elapsed"
@@ -14,7 +15,7 @@ export type PerformanceKind =
   | "cache_lookup"
   | "cache_prepare"
   | "service";
-export interface PerformanceSample {
+interface PerformanceSample {
   checkId: string;
   kind: PerformanceKind;
   durationMs: number;
@@ -174,12 +175,10 @@ export class ScanPerformanceRecorder {
         .map((x) => ({ ...x })),
       partial: this.partial,
       executionMode: this.executionMode,
-      ...(this.changeCategory === undefined
-        ? {}
-        : { changeCategory: this.changeCategory }),
-      ...(this.workerCount === undefined
-        ? {}
-        : { workerCount: this.workerCount }),
+      ...defined({
+        changeCategory: this.changeCategory,
+        workerCount: this.workerCount,
+      }),
       phases: { ...this.phases },
       overhead: { ...this.overhead },
     };

@@ -232,17 +232,28 @@ function gitCommandFailure(
 }
 
 function configPhaseFailure(error: ConfigError): ScanFailureInput {
-  return error.code === "CONFIG_UNSUPPORTED"
-    ? {
+  switch (error.code) {
+    case "CONFIG_UNSUPPORTED":
+      return {
         code: error.code,
         message: "Zedbee found an unsupported configuration file.",
         remediation: "Replace it with .zedbeerc.jsonc and run the scan again.",
-      }
-    : {
+      };
+    case "CONFIG_OUTDATED":
+      return {
+        code: error.code,
+        message:
+          "This project's Zedbee settings were written for an earlier release.",
+        remediation:
+          "Run zedbee init to upgrade them, then stage the changes and scan again. Your choices are kept.",
+      };
+    default:
+      return {
         code: error.code,
         message: "Zedbee could not load a valid configuration.",
         remediation: "Fix the Zedbee configuration and run the scan again.",
       };
+  }
 }
 
 function snapshotPhaseFailure(

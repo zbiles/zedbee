@@ -6,7 +6,7 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import { loadSnapshotProjectSet } from "../../../src/checks/typescript/projects.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
-import { assertRequiredInstallation } from "../../../src/checks/project/required-installation.js";
+import { assertRequiredInstallation } from "../../../src/checks/typescript/required-installation.js";
 import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 import * as scopeInputs from "../../../src/checks/typescript/compiler-scope-inputs.js";
 import { classifyCompilerChanges } from "../../../src/checks/compiler/change-inputs.js";

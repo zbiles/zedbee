@@ -2,7 +2,8 @@ import { parse, type ParseError, printParseErrorCode } from "jsonc-parser";
 import { basename } from "node:path";
 import { isCheckId } from "../catalog/check-ids.js";
 import { ConfigError } from "./config-error.js";
-import { configFileSchema, type CheckId } from "./schema.js";
+import { configFileSchema } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
 import { isOutdatedConfig } from "./upgrade-config.js";
@@ -20,7 +21,7 @@ function lineAndColumn(
   };
 }
 
-export function invalidJsonc(
+function invalidJsonc(
   configPath: string,
   source: string,
   error: ParseError,
@@ -34,7 +35,7 @@ export function invalidJsonc(
   );
 }
 
-export type ValidationIssue = {
+type ValidationIssue = {
   readonly code?: string;
   readonly path: readonly (string | number)[];
   readonly keys?: readonly string[];
@@ -94,7 +95,7 @@ function supportedNames(path: string): readonly string[] {
   return policyFields(parsed.checkId);
 }
 
-export function invalidConfigMessage(
+function invalidConfigMessage(
   configPath: string,
   issue: ValidationIssue,
 ): string {

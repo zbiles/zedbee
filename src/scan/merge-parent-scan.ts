@@ -13,7 +13,7 @@ import type {
 } from "./run-scan-options.js";
 
 /** One parent's side of the merge, compared against the shared target tree. */
-export interface ParentComparison {
+interface ParentComparison {
   readonly parent: string;
   readonly tree: string;
   readonly changeSet: ChangeSet;
@@ -59,7 +59,13 @@ function parentDependencies(
       cleanup: async () => {},
     }),
     loadIndexConfig: (root, client, configPath, signal) =>
-      dependencies.loadCommitConfig(root, client, tree, configPath, signal),
+      dependencies.loadCommitConfig({
+        repositoryRoot: root,
+        git: client,
+        targetCommit: tree,
+        explicitConfigPath: configPath,
+        signal,
+      }),
     discoverIndexChangeSet: async () => changeSet,
     readIndexChangeSet: async () => changeSet,
     addIndexLineRanges: async () => changeSet,

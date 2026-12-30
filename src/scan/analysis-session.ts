@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { ScanPhase } from "../checks/dispatch/events.js";
 import { withAnalyzerExecutionSession } from "../checks/runner/session.js";
 import type { ActiveScanPhase } from "./analysis-failure.js";
@@ -77,6 +78,6 @@ export async function withAnalysisSession<T>(
   return {
     ...completion,
     state,
-    ...(cleanupFailure === undefined ? {} : { cleanupFailure }),
+    ...defined({ cleanupFailure }),
   };
 }

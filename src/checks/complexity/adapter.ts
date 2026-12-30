@@ -1,3 +1,4 @@
+import { ANALYSIS_FAILED } from "./metric-observations.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import type {
   CheckObservationSet,
@@ -41,20 +42,18 @@ async function measureSides(
   evidence: string[] | undefined,
 ): Promise<{ baseline: ComplexitySnapshot; target: ComplexitySnapshot }> {
   const [baseline, target] = await Promise.allSettled([
-    collectSnapshotMetrics(
-      context,
-      "baseline",
+    collectSnapshotMetrics(context, {
+      side: "baseline",
       metric,
-      baselinePaths(context, metric, moves),
+      selectedPaths: baselinePaths(context, metric, moves),
       evidence,
-    ),
-    collectSnapshotMetrics(
-      context,
-      "target",
+    }),
+    collectSnapshotMetrics(context, {
+      side: "target",
       metric,
-      selectedChangedPaths(context, metric.checkId, "target"),
+      selectedPaths: selectedChangedPaths(context, metric.checkId, "target"),
       evidence,
-    ),
+    }),
   ]);
   if (baseline.status === "rejected") throw baseline.reason;
   if (target.status === "rejected") throw target.reason;
@@ -132,7 +131,7 @@ function createComplexityAdapter(
         return await collectComplexity(context, metric);
       } catch (error) {
         if (error instanceof CheckIncompleteError) throw error;
-        throw new Error("Complexity analysis failed.", { cause: error });
+        throw new Error(ANALYSIS_FAILED, { cause: error });
       }
     },
   };

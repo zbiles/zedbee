@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
@@ -6,21 +7,19 @@ import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";
 import { compilerInputRelevance } from "../compiler/inputs.js";
 import { settleSnapshotSides } from "../dispatch/settle-snapshot-sides.js";
-import type { Observation } from "../../findings/types.js";
 import type {
   CheckObservationSet,
   ObservationCheckAdapter,
   CheckRunContext,
   InspectionContext,
 } from "../contract/adapter.js";
-import { createSnapshotProgram } from "./compiler-host.js";
 import { selectAffectedScope } from "./affected-scope.js";
 import { createSnapshotProjectCoverage } from "./project-coverage.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { captureAnalysisDependencies } from "./reuse-inputs.js";
-import { pairTypescriptObservations } from "./compare-diagnostics.js";
-import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";
-import { collectSide, programObservations } from "./collect-side.js";
+import { pairLocationObservations } from "../../findings/attribution/pair-locations.js";
+
+import { collectSide } from "./collect-side.js";
 
 type AffectedScope = Awaited<ReturnType<typeof selectAffectedScope>>;
 
@@ -96,9 +95,9 @@ async function collectTypes(
       ? { scopeReason: scope.reason }
       : {}),
     target: context.target,
-    ...pairTypescriptObservations(baseline, target, context.changeSet),
+    ...pairLocationObservations(baseline, target, context.changeSet),
     projectDelta: await hasProjectDelta(context),
-    ...(dependencyInputs === undefined ? {} : { dependencyInputs }),
+    ...defined({ dependencyInputs }),
   };
 }
 
@@ -119,35 +118,3 @@ export const typescriptAdapter: ObservationCheckAdapter = {
     }
   },
 };
-
-export interface InMemoryTypescriptSnapshots {
-  readonly baseline: Readonly<Record<string, string>>;
-  readonly target: Readonly<Record<string, string>>;
-  readonly live?: Readonly<Record<string, string>>;
-}
-
-/** Focused pure harness used to verify baseline comparison without filesystem fixtures. */
-export async function analyzeTypescriptSnapshots(
-  snapshots: InMemoryTypescriptSnapshots,
-): Promise<readonly Observation[]> {
-  const analyze = (
-    files: Readonly<Record<string, string>>,
-  ): readonly Observation[] => {
-    const rootNames = Object.keys(files).filter((path) =>
-      TYPESCRIPT_SOURCE.test(path),
-    );
-    const { programs } = createSnapshotProgram({
-      repositoryRoot: process.cwd(),
-      files,
-      rootNames,
-      options: { strict: true },
-    });
-    return programObservations(programs, process.cwd(), process.cwd());
-  };
-  const baseline = new Map(
-    analyze(snapshots.baseline).map((item) => [item.identity, item]),
-  );
-  return Object.freeze(
-    analyze(snapshots.target).filter((item) => !baseline.has(item.identity)),
-  );
-}

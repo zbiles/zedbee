@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
@@ -6,15 +7,15 @@ export async function lefthookFilename(
   root: string,
 ): Promise<"lefthook.yaml" | "lefthook.yml"> {
   try {
-    await lstat(join(root, "lefthook.yaml"));
-    return "lefthook.yaml";
+    await lstat(join(root, HOOK_PATHS.lefthookYaml));
+    return HOOK_PATHS.lefthookYaml;
   } catch (error) {
     if (!isFileNotFound(error)) throw error;
-    return "lefthook.yml";
+    return HOOK_PATHS.lefthookYml;
   }
 }
-import type { ScanHookName } from "../command.js";
 import { parseDocument } from "yaml";
+import type { ScanHookName } from "../scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
   replaceManagedZedbeeCommand,

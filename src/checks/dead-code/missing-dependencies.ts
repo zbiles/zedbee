@@ -1,3 +1,4 @@
+import { isMissingPathError } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 
@@ -8,12 +9,7 @@ export async function assertMissing(path: string): Promise<void> {
   try {
     await lstat(path);
   } catch (error) {
-    if (
-      ["ENOENT", "ENOTDIR"].includes(
-        (error as NodeJS.ErrnoException).code ?? "",
-      )
-    )
-      return;
+    if (isMissingPathError(error)) return;
     throw error;
   }
   throw new TypeError("Dead-code dependency resolution escaped the snapshot");

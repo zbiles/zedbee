@@ -10,7 +10,7 @@ import {
 } from "./checks/eslint-rules.js";
 import { configFileSchema } from "./schema.js";
 
-export type ConfigJsonSchema = Record<string, unknown>;
+type ConfigJsonSchema = Record<string, unknown>;
 
 const schemaPath = resolve(
   import.meta.dirname,

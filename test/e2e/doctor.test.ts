@@ -4,40 +4,20 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DOCTOR_DIAGNOSTIC_IDS } from "../../src/doctor/diagnostics.js";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const packageRoot = join(import.meta.dirname, "../..");
 let packDirectory: string;
 let tarballPath: string;
 
-async function runNpm(args: readonly string[], cwd: string) {
-  return execa("npm", args, {
-    cwd,
-    env: { npm_config_cache: join(packDirectory, "npm-cache") },
-    reject: false,
-    stdin: "ignore",
-  });
-}
-
 beforeAll(async () => {
   packDirectory = await mkdtemp(join(tmpdir(), "zedbee-doctor-pack-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarballPath = shared.path;
-    return;
-  }
-  const packed = await runNpm(
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", packDirectory],
-    packageRoot,
-  );
-  expect(packed.exitCode, packed.stderr).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarballPath = join(packDirectory, metadata[0]!.filename);
+  tarballPath = (await packedTarball(packageRoot)).path;
 });
 
 afterAll(async () => {

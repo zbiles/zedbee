@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import type { FixableCheckId } from "../checks/results/fix-candidate.js";
@@ -14,12 +15,8 @@ import type {
   WorkingFilePreview,
 } from "./types.js";
 
-export function fixesFor(item: FixPlanItem): number {
-  return item.fixes ?? (item.scope === "finding" ? item.findingIds.length : 1);
-}
-
 function totalFixes(items: readonly FixPlanItem[]): number {
-  return items.reduce((total, item) => total + fixesFor(item), 0);
+  return items.reduce((total, item) => total + item.fixes, 0);
 }
 
 function planFile(
@@ -131,10 +128,7 @@ function publicCheckIssue(issue: FixPlanCheckIssue): FixPlanCheckIssue {
       ? {}
       : { diagnostic: sanitizeAnalyzerDiagnostic(issue.diagnostic) }),
     message: issue.message,
-    ...(issue.path === undefined ? {} : { path: issue.path }),
-    ...(issue.remediation === undefined
-      ? {}
-      : { remediation: issue.remediation }),
+    ...defined({ path: issue.path, remediation: issue.remediation }),
   };
 }
 
@@ -154,9 +148,11 @@ export function planChecks(
       const completed = checkExecutions.some(
         (execution) => execution.result.status === "completed",
       );
-      const fixes = items
-        .filter((item) => item.checkId === checkId && item.status !== "skipped")
-        .reduce((total, item) => total + fixesFor(item), 0);
+      const fixes = totalFixes(
+        items.filter(
+          (item) => item.checkId === checkId && item.status !== "skipped",
+        ),
+      );
       const issues = incomplete.flatMap((execution) => {
         const error = execution.result.error;
         return error === undefined
@@ -206,17 +202,13 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
     target: plan.target,
     selectedChecks: [...plan.selectedChecks],
     exitCode: plan.exitCode,
-    ...(plan.checks === undefined
-      ? {}
-      : {
-          checks: plan.checks.map((check) => ({
-            checkId: check.checkId,
-            status: check.status,
-            fixes: check.fixes,
-            issues: check.issues.map(publicCheckIssue),
-            ...(check.reason === undefined ? {} : { reason: check.reason }),
-          })),
-        }),
+    checks: plan.checks.map((check) => ({
+      checkId: check.checkId,
+      status: check.status,
+      fixes: check.fixes,
+      issues: check.issues.map(publicCheckIssue),
+      ...defined({ reason: check.reason }),
+    })),
     summary: {
       fixes: plan.summary.fixes,
       files: plan.summary.files,
@@ -227,14 +219,10 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
     files: plan.files.map((file) => ({
       path: file.path,
       fixes: file.fixes,
-      ...(file.applicableFixes === undefined
-        ? {}
-        : { applicableFixes: file.applicableFixes }),
-      ...(file.skippedFixes === undefined
-        ? {}
-        : { skippedFixes: file.skippedFixes }),
-      ...(file.status === undefined ? {} : { status: file.status }),
-      ...(file.reasons === undefined ? {} : { reasons: [...file.reasons] }),
+      applicableFixes: file.applicableFixes,
+      skippedFixes: file.skippedFixes,
+      status: file.status,
+      reasons: [...file.reasons],
       hasUnstagedChanges: file.hasUnstagedChanges,
     })),
     items: plan.items.map((item) => ({
@@ -242,11 +230,11 @@ export function projectPublicFixPlan(plan: FixPlan): FixPlan {
       file: item.file,
       findingIds: [...item.findingIds],
       scope: item.scope,
-      ...(item.fixes === undefined ? {} : { fixes: item.fixes }),
+      fixes: item.fixes,
       blocking: item.blocking,
       warnings: item.warnings,
-      ...(item.status === undefined ? {} : { status: item.status }),
-      ...(item.reason === undefined ? {} : { reason: item.reason }),
+      status: item.status,
+      ...defined({ reason: item.reason }),
     })),
   };
 }

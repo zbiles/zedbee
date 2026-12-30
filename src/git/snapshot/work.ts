@@ -1,5 +1,5 @@
 type Side = "baseline" | "target";
-export interface SnapshotWorkOwner {
+interface SnapshotWorkOwner {
   readonly signal: AbortSignal;
   readonly failure:
     { readonly side: Side; readonly error: unknown } | undefined;
@@ -7,9 +7,7 @@ export interface SnapshotWorkOwner {
   dispose(): void;
 }
 
-export function createSnapshotWorkOwner(
-  signal?: AbortSignal,
-): SnapshotWorkOwner {
+function createSnapshotWorkOwner(signal?: AbortSignal): SnapshotWorkOwner {
   const controller = new AbortController();
   let failure: SnapshotWorkOwner["failure"];
   const abort = () => controller.abort(signal!.reason);

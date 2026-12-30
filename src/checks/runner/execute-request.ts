@@ -1,3 +1,5 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
+import { defined } from "../../shared/defined.js";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
@@ -65,7 +67,10 @@ async function runAdapter(
   loaded: Set<LoadedEngine>,
   begin: BeginExecution,
 ): Promise<unknown> {
-  if (request.checkId === "secrets" && !loaded.has("secrets")) {
+  if (
+    checkDefinition(request.checkId)?.engine === "@secretlint/core" &&
+    !loaded.has("secrets")
+  ) {
     await disableSecretlintProfiler();
     loaded.add("secrets");
   }
@@ -123,7 +128,7 @@ function failureResponse(
       ? {}
       : { exitCode: diagnostic.exitCode }),
     ...(diagnostic?.signal === undefined ? {} : { signal: diagnostic.signal }),
-    ...(incomplete === undefined ? {} : { incomplete }),
+    ...defined({ incomplete }),
   };
 }
 

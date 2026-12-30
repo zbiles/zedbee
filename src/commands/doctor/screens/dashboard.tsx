@@ -1,5 +1,5 @@
 import { Box, Text, render } from "ink";
-import type { Diagnostic } from "../../../doctor/diagnostics.js";
+import type { Diagnostic } from "../../../doctor/diagnostic-types.js";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,

@@ -16,13 +16,19 @@ export function pageScrollStep(viewportHeight: number): number {
   return Math.max(1, Math.trunc(viewportHeight) - 2);
 }
 
-export function minimalRevealOffset(
-  offset: number,
-  viewportHeight: number,
-  targetTop: number,
-  targetHeight: number,
-  contentHeight: number,
-): number {
+export function minimalRevealOffset({
+  offset,
+  viewportHeight,
+  targetTop,
+  targetHeight,
+  contentHeight,
+}: {
+  readonly offset: number;
+  readonly viewportHeight: number;
+  readonly targetTop: number;
+  readonly targetHeight: number;
+  readonly contentHeight: number;
+}): number {
   const visibleHeight = Math.max(1, Math.trunc(viewportHeight));
   const current = clampScrollOffset(offset, contentHeight, visibleHeight);
   const top = Math.max(0, Math.trunc(targetTop));
@@ -52,13 +58,13 @@ export function revealOffsetForTarget(
     content.height > terminalHeight && terminalHeight >= 3
       ? terminalHeight - 2
       : terminalHeight;
-  return minimalRevealOffset(
+  return minimalRevealOffset({
     offset,
-    visibleHeight,
-    target.y - content.y,
-    target.height,
-    content.height,
-  );
+    viewportHeight: visibleHeight,
+    targetTop: target.y - content.y,
+    targetHeight: target.height,
+    contentHeight: content.height,
+  });
 }
 
 const SGR_MOUSE = /(?:\u001b)?\[<(\d+);\d+;\d+[Mm]/gu;

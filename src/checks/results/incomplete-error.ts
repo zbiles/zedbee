@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { sanitizeStructuralParseFailures } from "../structural-security/parse-failures.js";
 import type {
   StructuralParseFailures,
@@ -108,12 +109,14 @@ export function incompleteErrorDetails(
     code,
     message,
     remediation,
-    ...(path === undefined ? {} : { path }),
-    ...(paths === undefined ? {} : { paths }),
-    ...(snapshot === undefined ? {} : { snapshot }),
-    ...(projectPaths === undefined ? {} : { projectPaths }),
-    ...(parseFailures === undefined ? {} : { parseFailures }),
-    ...(disposition === undefined ? {} : { disposition }),
-    ...(diagnostic === undefined ? {} : { diagnostic }),
+    ...defined({
+      path,
+      paths,
+      snapshot,
+      projectPaths,
+      parseFailures,
+      disposition,
+      diagnostic,
+    }),
   };
 }

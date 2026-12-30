@@ -7,11 +7,9 @@ import {
   prepareTerminalPresentation,
   type PreparePresentationOptions,
 } from "../../src/reports/presentation.js";
-import type {
-  TemporaryReportRequest,
-  TemporaryReportResult,
-  TemporaryReportStore,
-} from "../../src/reports/temporary/store.js";
+import type { TemporaryReportRequest } from "../../src/reports/temporary/common.js";
+import type { TemporaryReportResult } from "../../src/reports/temporary/common.js";
+import type { TemporaryReportStore } from "../../src/reports/temporary/common.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
 import type { ScanReport } from "../../src/scan/report.js";

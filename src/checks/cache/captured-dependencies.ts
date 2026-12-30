@@ -33,9 +33,7 @@ export class CapturedDependencies {
   ) {
     this.roots = new DependencyRoots(context, snapshotOnly);
     this.entries = new EntryCapture(
-      this.roots,
-      this.failures,
-      this.store,
+      { roots: this.roots, failures: this.failures, store: this.store },
       snapshotOnly,
       useCapturedSources,
     );

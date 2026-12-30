@@ -11,7 +11,7 @@ import {
 } from "./reporting-options.js";
 import type { RunScanOptions } from "./run-scan-options.js";
 
-export type DiagnosticMessages = ResolvedConfig["reporting"]["messages"];
+type DiagnosticMessages = ResolvedConfig["reporting"]["messages"];
 
 const diagnosticPolicyForPresentation = new WeakMap<
   object,

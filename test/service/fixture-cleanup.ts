@@ -1,7 +1,7 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { ServiceState } from "../../src/service/state.js";
-import type { ServiceStatus } from "../../src/service/server.js";
+import type { ServiceStatus } from "../../src/service/status-reply.js";
 
 // Used only after every fixture-owned client has finished its cleanup proof.
 export async function removeServiceFixture(

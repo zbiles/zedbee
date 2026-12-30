@@ -1,24 +1,17 @@
 import pythonPins from "../../checks/python/pins.json" with { type: "json" };
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
-import type { ChecksDescriptionContext } from "./check-description.js";
+import type {
+  ChecksDescriptionContext,
+  FormattingEngines,
+  EffectiveEngines,
+} from "./contract.js";
 import { describeManagedEngine } from "./catalog.js";
 import { inspectProjectPrettierDiscovery } from "../../setup/prettier/discovery.js";
 import { PYTHON_TARGET_ID } from "../../checks/python/adapters.js";
 import type { CheckId } from "../../catalog/check-ids.js";
-import type { CheckDescription, ChecksCommandDependencies } from "./command.js";
+import type { CheckDescription } from "../../checks/contract/description.js";
+import type { ChecksCommandDependencies } from "./contract.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
-
-export type EffectiveEngines = NonNullable<
-  CheckDescription["effectiveEngines"]
->;
-
-/** The formatting engines the selected files use, and how to summarize them. */
-export interface FormattingEngines {
-  readonly usesProject: boolean;
-  readonly discoveryFailed: boolean;
-  readonly effective: EffectiveEngines;
-  readonly summary: CheckDescription["engine"];
-}
 
 /** Whether the root policy or any override selects this engine. */
 export function configuresEngine(
@@ -34,7 +27,7 @@ export function configuresEngine(
   );
 }
 
-export function summarizeFormattingEngines(
+function summarizeFormattingEngines(
   effectiveFormattingEngines: EffectiveEngines,
   engineVersions: Map<string, string>,
 ): CheckDescription["engine"] {
@@ -53,13 +46,19 @@ export function summarizeFormattingEngines(
         });
 }
 
-export async function resolveFormattingEngines(
-  repositoryRoot: string,
-  config: ResolvedConfig,
-  selectedFormatting: SelectedCheckApplicability["selectedFormatting"],
-  engineVersions: Map<string, string>,
-  dependencies: ChecksCommandDependencies,
-): Promise<FormattingEngines> {
+export async function resolveFormattingEngines({
+  repositoryRoot,
+  config,
+  selectedFormatting,
+  engineVersions,
+  dependencies,
+}: {
+  readonly repositoryRoot: string;
+  readonly config: ResolvedConfig;
+  readonly selectedFormatting: SelectedCheckApplicability["selectedFormatting"];
+  readonly engineVersions: Map<string, string>;
+  readonly dependencies: ChecksCommandDependencies;
+}): Promise<FormattingEngines> {
   const formattingUsesProject =
     selectedFormatting === undefined
       ? configuresEngine(config, "formatting", "project")

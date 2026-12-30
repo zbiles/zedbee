@@ -1,9 +1,13 @@
+import { defined } from "../shared/defined.js";
 import { parseIntentToAddPaths } from "../git/index-debug.js";
 import { ConfigError } from "./config-error.js";
 import { LIMITS } from "../settings/limits.js";
 import type { GitClient } from "../git/client.js";
 import { basename } from "node:path";
-import { isGitResourceFailure, unreadableGitConfig } from "./git-config.js";
+import {
+  isGitResourceFailure,
+  unreadableGitConfig,
+} from "./git-config-errors.js";
 
 export interface IndexEntry {
   readonly mode: string;
@@ -12,24 +16,27 @@ export interface IndexEntry {
   readonly path: string;
 }
 
-export interface TreeEntry {
+interface TreeEntry {
   readonly mode: string;
   readonly type: string;
   readonly objectId: string;
   readonly path: string;
 }
 
-export function parseIndexEntries(
-  output: string,
-  configPath: string,
-): IndexEntry[] {
+/** Git separates an entry's fields from its path with a tab. */
+function splitRecord(record: string): { header: string; path: string } {
+  const separator = record.indexOf("\t");
+  return separator === -1
+    ? { header: "", path: "" }
+    : { header: record.slice(0, separator), path: record.slice(separator + 1) };
+}
+
+function parseIndexEntries(output: string, configPath: string): IndexEntry[] {
   return output
     .split("\0")
     .filter((record) => record !== "")
     .map((record) => {
-      const separator = record.indexOf("\t");
-      const header = separator === -1 ? "" : record.slice(0, separator);
-      const path = separator === -1 ? "" : record.slice(separator + 1);
+      const { header, path } = splitRecord(record);
       const match = /^(\d{6}) ([0-9a-f]+) ([0-3])$/u.exec(header);
       if (match === null || path === "") {
         throw unreadableGitConfig(configPath, "the Git index");
@@ -43,7 +50,7 @@ export function parseIndexEntries(
     });
 }
 
-export function literalPathspec(path: string): string {
+function literalPathspec(path: string): string {
   return `:(literal)${path}`;
 }
 
@@ -57,11 +64,11 @@ export async function indexedEntries(
   const [result, debug] = await Promise.all([
     git.run(["ls-files", "--stage", "-z", "--", ...pathspecs], {
       maxOutputBytes: LIMITS.git.indexQueryBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     }),
     git.run(["ls-files", "--debug", "-z", "--", ...pathspecs], {
       maxOutputBytes: LIMITS.git.indexQueryBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     }),
   ]);
   const intentToAdd = parseIntentToAddPaths(debug.stdout);
@@ -106,9 +113,7 @@ function parseTreeEntries(output: string, configPath: string): TreeEntry[] {
     .slice(0, -1)
     .split("\0")
     .map((record) => {
-      const separator = record.indexOf("\t");
-      const header = separator === -1 ? "" : record.slice(0, separator);
-      const path = separator === -1 ? "" : record.slice(separator + 1);
+      const { header, path } = splitRecord(record);
       const match = /^(\d{6}) ([a-z]+) ([0-9a-f]{40}|[0-9a-f]{64})$/u.exec(
         header,
       );
@@ -141,13 +146,19 @@ export function singleRegularTreeEntry(
   return entry;
 }
 
-export async function targetTreeEntries(
-  git: GitClient,
-  targetCommit: string,
-  repositoryPaths: readonly string[],
-  configPath: string,
-  signal?: AbortSignal,
-): Promise<ReadonlyMap<string, TreeEntry>> {
+export async function targetTreeEntries({
+  git,
+  targetCommit,
+  repositoryPaths,
+  configPath,
+  signal,
+}: {
+  readonly git: GitClient;
+  readonly targetCommit: string;
+  readonly repositoryPaths: readonly string[];
+  readonly configPath: string;
+  readonly signal: AbortSignal | undefined;
+}): Promise<ReadonlyMap<string, TreeEntry>> {
   let result: Awaited<ReturnType<GitClient["run"]>>;
   try {
     result = await git.run(
@@ -160,7 +171,7 @@ export async function targetTreeEntries(
       ],
       {
         maxOutputBytes: LIMITS.git.indexQueryBytes,
-        ...(signal === undefined ? {} : { signal }),
+        ...defined({ signal }),
       },
     );
   } catch (error) {

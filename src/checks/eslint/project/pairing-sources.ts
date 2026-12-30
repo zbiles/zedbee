@@ -6,7 +6,7 @@ import { readContainedFile } from "../../../project/read-contained-file.js";
 import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
 import type { CheckRunContext } from "../../contract/adapter.js";
 
-export async function readSources(
+async function readSources(
   root: string,
   files: readonly string[],
 ): Promise<Record<string, string>> {

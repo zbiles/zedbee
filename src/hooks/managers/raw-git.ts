@@ -1,11 +1,12 @@
-import type { ScanHookName } from "../command.js";
+import { HOOK_PATHS } from "../hook-paths.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 import { updateHuskyHook } from "./husky.js";
 
 export function updateRawGitHook(
   before: string | null | undefined,
   command?: string,
   hookName: ScanHookName = "pre-commit",
-  preCommitPath = ".git/hooks/pre-commit",
+  preCommitPath: string = HOOK_PATHS.gitPreCommit,
 ): string {
   const firstLine = before?.split("\n", 1)[0] ?? "";
   if (

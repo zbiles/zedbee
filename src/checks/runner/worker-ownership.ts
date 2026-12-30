@@ -1,14 +1,6 @@
 import { randomBytes } from "node:crypto";
+import type { AnalyzerTreeWitness } from "./ownership-hooks.js";
 import type { WorkerSession } from "./worker-job.js";
-
-export type AnalyzerTreeWitness =
-  | { readonly id: string; readonly kind: "posix"; readonly pgid: number }
-  | { readonly id: string; readonly kind: "windows"; readonly jobName: string };
-
-export interface WorkerOwnershipHooks {
-  acquire(witness: AnalyzerTreeWitness): Promise<void>;
-  release(witness: AnalyzerTreeWitness): Promise<void>;
-}
 
 /** Tells a session's owner which process tree to clean up if this one dies. */
 export class WorkerTreeOwnership {

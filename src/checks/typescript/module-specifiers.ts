@@ -1,6 +1,6 @@
 import ts from "typescript";
 
-export interface ImportComment {
+interface ImportComment {
   readonly type: "Block" | "Line";
   readonly start: number;
   readonly end: number;

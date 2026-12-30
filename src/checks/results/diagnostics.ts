@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   CHECK_DEFINITIONS,
   checkDefinition,
@@ -9,7 +10,7 @@ import {
   type AnalyzerOperation,
   type AnalyzerFailureCategory,
 } from "../../findings/analyzer-diagnostic.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { managedCheckMetadata } from "../contract/metadata.js";
 import { readInstalledPackageVersion } from "../contract/engine-identity.js";
 import { sanitizeEslintFailure } from "../eslint/failure.js";
@@ -50,7 +51,8 @@ export function sanitizeAnalyzerDiagnostic(
         value.exitCode < 0 ||
         value.exitCode > 0xffffffff)) ||
     (value.signal !== undefined && !SIGNALS.has(value.signal)) ||
-    (value.failure !== undefined && value.checkId !== "lint")
+    (value.failure !== undefined &&
+      checkDefinition(value.checkId)?.projectEngine !== "eslint")
   )
     throw new TypeError("Invalid analyzer diagnostic");
   return Object.freeze({
@@ -59,26 +61,32 @@ export function sanitizeAnalyzerDiagnostic(
     category: value.category,
     engine: Object.freeze({
       name: value.engine.name,
-      ...(value.engine.version === undefined
-        ? {}
-        : { version: value.engine.version }),
+      ...defined({ version: value.engine.version }),
     }),
-    ...(value.snapshot === undefined ? {} : { snapshot: value.snapshot }),
-    ...(value.exitCode === undefined ? {} : { exitCode: value.exitCode }),
-    ...(value.signal === undefined ? {} : { signal: value.signal }),
+    ...defined({
+      snapshot: value.snapshot,
+      exitCode: value.exitCode,
+      signal: value.signal,
+    }),
     ...(value.failure === undefined
       ? {}
       : { failure: sanitizeEslintFailure(value.failure) }),
   });
 }
 
-export function analyzerDiagnostic(
-  checkId: CheckId,
-  operation: AnalyzerOperation,
-  category: AnalyzerFailureCategory,
-  exitCode?: number | null,
-  signal?: string | null,
-): AnalyzerDiagnostic {
+export function analyzerDiagnostic({
+  checkId,
+  operation,
+  category,
+  exitCode,
+  signal,
+}: {
+  readonly checkId: CheckId;
+  readonly operation: AnalyzerOperation;
+  readonly category: AnalyzerFailureCategory;
+  readonly exitCode?: number | null | undefined;
+  readonly signal?: string | null | undefined;
+}): AnalyzerDiagnostic {
   const name = CHECK_DEFINITIONS[checkId].engine;
   const version =
     name === "osv" ? undefined : readInstalledPackageVersion(name);

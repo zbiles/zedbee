@@ -49,6 +49,22 @@ function childDepth(
   return node.name === "ConditionalExpression" ? depth + 1 : depth;
 }
 
+/** Where the walk is: the function being scored, and the syntax around it. */
+interface Surroundings {
+  readonly frame: Frame | undefined;
+  readonly depth: number;
+  /** Boolean operator of the parent, whose repeats cost nothing. */
+  readonly operator: string | undefined;
+  readonly scope: string;
+}
+
+const TOP_LEVEL: Surroundings = {
+  frame: undefined,
+  depth: 0,
+  operator: undefined,
+  scope: "",
+};
+
 /** Walks one syntax tree, charging each decision to its enclosing function. */
 class ReadabilityScorer {
   readonly metrics: Frame[] = [];
@@ -60,15 +76,9 @@ class ReadabilityScorer {
     this.#lines = new SourceLines(source);
   }
 
-  visit(
-    node: SyntaxNode,
-    frame: Frame | undefined,
-    depth: number,
-    parentOp?: string,
-    scope = "",
-  ): void {
-    if (node.name === "ClassDefinition")
-      this.#visitClass(node, frame, depth, scope);
+  visit(node: SyntaxNode, around: Surroundings = TOP_LEVEL): void {
+    const { frame, depth, scope } = around;
+    if (node.name === "ClassDefinition") this.#visitClass(node, around);
     else if (
       node.name === "FunctionDefinition" ||
       node.name === "LambdaExpression"
@@ -77,21 +87,16 @@ class ReadabilityScorer {
     else {
       if (decisions.has(node.name)) this.#add(frame, node.from, 1 + depth);
       const op = booleanOperator(node);
-      if (op && op !== parentOp) this.#add(frame, node.from, 1);
-      this.#visitChildren(node, frame, depth, op, scope);
+      if (op && op !== around.operator) this.#add(frame, node.from, 1);
+      this.#visitChildren(node, { ...around, operator: op });
     }
   }
 
-  #visitClass(
-    node: SyntaxNode,
-    frame: Frame | undefined,
-    depth: number,
-    scope: string,
-  ): void {
+  #visitClass(node: SyntaxNode, around: Surroundings): void {
     const name = node.getChild("VariableName");
-    const nextScope = `${scope}${name ? this.source.slice(name.from, name.to) : "<class>"}.`;
+    const scope = `${around.scope}${name ? this.source.slice(name.from, name.to) : "<class>"}.`;
     for (let child = node.firstChild; child; child = child.nextSibling)
-      this.visit(child, frame, depth, undefined, nextScope);
+      this.visit(child, { ...around, operator: undefined, scope });
   }
 
   #visitFunction(node: SyntaxNode, scope: string): void {
@@ -112,16 +117,11 @@ class ReadabilityScorer {
     };
     this.metrics.push(frame);
     for (let child = node.firstChild; child; child = child.nextSibling)
-      this.visit(child, frame, 0, undefined, identity + ".");
+      this.visit(child, { ...TOP_LEVEL, frame, scope: `${identity}.` });
   }
 
-  #visitChildren(
-    node: SyntaxNode,
-    frame: Frame | undefined,
-    depth: number,
-    op: string | undefined,
-    scope: string,
-  ): void {
+  #visitChildren(node: SyntaxNode, around: Surroundings): void {
+    const { frame, depth } = around;
     let branchDepth = depth;
     let comprehensionDepth = depth;
     const isIf = node.name === "IfStatement";
@@ -141,7 +141,7 @@ class ReadabilityScorer {
         comprehensionDepth++;
       }
       const nested = childDepth(node, child, depth, branchDepth);
-      this.visit(child, frame, nested, op, scope);
+      this.visit(child, { ...around, depth: nested });
     }
   }
 
@@ -174,6 +174,6 @@ export async function scorePythonReadability(
   if (hasSyntaxError(tree))
     throw new Error("Python source could not be parsed.");
   const scorer = new ReadabilityScorer(source);
-  scorer.visit(tree.topNode, undefined, 0);
+  scorer.visit(tree.topNode);
   return scorer.metrics;
 }

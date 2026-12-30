@@ -1,10 +1,9 @@
+import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { renderFixPlanJson } from "./public-plan.js";
 import type { PreparedFixPlan } from "./types.js";
-import type {
-  TemporaryReportStore,
-  TemporaryReportResult,
-} from "../reports/temporary/store.js";
+import type { TemporaryReportStore } from "../reports/temporary/common.js";
+import type { TemporaryReportResult } from "../reports/temporary/common.js";
 
 export async function maintainPlan(
   plan: PreparedFixPlan,
@@ -24,7 +23,7 @@ export async function maintainPlan(
       maxAgeMs: plan.temporaryReportMaxAgeMs,
       reportKind: "fix-plan",
       ...(diagnostics ? { diagnostics: true } : {}),
-      ...(json === undefined ? {} : { json }),
+      ...defined({ json }),
     });
   } catch {
     return {

@@ -1,14 +1,12 @@
 import { defined } from "../shared/defined.js";
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
+import { CONFIG_VERSION } from "./config-version.js";
+import type { ProfileId } from "./profile-ids.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
-import {
-  CHECK_IDS,
-  CONFIG_VERSION,
-  type CheckId,
-  type ConfigFile,
-  type ProfileId,
-} from "./schema.js";
+import type { ConfigFile } from "./schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { CheckPolicyInput } from "./schema/checks.js";
 import type {
   PathExclusion,
@@ -162,9 +160,7 @@ function resolveOverrides(
         : { excludeFiles: Object.freeze([...override.excludeFiles]) }),
       checks: Object.freeze(checks),
       configurationOrigins: freezeOrigins(configurationOrigins),
-      ...(override.generated === undefined
-        ? {}
-        : { generated: override.generated }),
+      ...defined({ generated: override.generated }),
     };
   });
 }
@@ -178,9 +174,7 @@ function resolvePathExclusions(
       return {
         syntax: entry.syntax,
         basePath: entry.basePath,
-        ...(entry.generated === undefined
-          ? {}
-          : { generated: entry.generated }),
+        ...defined({ generated: entry.generated }),
         files: Object.freeze([...entry.files]),
         checks,
         reason: entry.reason.trim(),

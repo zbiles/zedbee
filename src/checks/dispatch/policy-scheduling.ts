@@ -1,8 +1,16 @@
-import { checksWhere } from "../../catalog/check-definitions.js";
+import { SOURCE_PATH } from "../../project/source-paths.js";
+import { hasPythonChange } from "../python/selection.js";
+import { usesProjectEngine } from "../../configuration/project-engine.js";
+import {
+  checksWhere,
+  checkDefinition,
+  CHECK_DEFINITIONS,
+  type CheckDefinition,
+} from "../../catalog/check-definitions.js";
 import { PYTHON_TARGET_ID } from "../python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
@@ -22,10 +30,7 @@ import {
   compilerInputRelevance,
   hasTypeScriptInputs,
 } from "../compiler/inputs.js";
-import {
-  COMPILER_SOURCE as JAVASCRIPT_SOURCE,
-  TYPESCRIPT_SOURCE,
-} from "../compiler/paths.js";
+import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";
 
 const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 
@@ -70,45 +75,19 @@ export function targetWorkspaces(
 
 function workspacePaths(
   checkId: CheckId,
-  workspace: WorkspaceInspection,
+  { manifestPath, tsconfigPaths, sourceFiles }: WorkspaceInspection,
 ): readonly string[] {
-  switch (checkId) {
-    case "types":
-      return workspace.sourceFiles.filter((path) =>
-        TYPESCRIPT_SOURCE.test(path),
-      );
-    case "lint":
-    case "cyclomaticComplexity":
-    case "readabilityComplexity":
-    case "structuralSecurity":
-    case "reactCorrectness":
-    case "reactAccessibility":
-      return workspace.sourceFiles.filter((path) =>
-        JAVASCRIPT_SOURCE.test(path),
-      );
-    case "deadCode":
-      return [
-        workspace.manifestPath,
-        ...workspace.sourceFiles.filter((path) => JAVASCRIPT_SOURCE.test(path)),
-      ];
-    case "dependencyArchitecture":
-      return [
-        workspace.manifestPath,
-        ...workspace.tsconfigPaths,
-        ...workspace.sourceFiles.filter((path) => JAVASCRIPT_SOURCE.test(path)),
-      ];
-    case "vulnerabilities":
-      return [workspace.manifestPath];
-    case "formatting":
-      return [
-        workspace.manifestPath,
-        ...workspace.sourceFiles,
-        ...workspace.tsconfigPaths,
-      ];
-    case "secrets":
-    case "duplication":
-      return [];
-  }
+  const paths = {
+    manifest: () => [manifestPath],
+    tsconfig: () => tsconfigPaths,
+    source: () => sourceFiles,
+    javascript: () => sourceFiles.filter((path) => SOURCE_PATH.test(path)),
+    typescript: () =>
+      sourceFiles.filter((path) => TYPESCRIPT_SOURCE.test(path)),
+  };
+  return CHECK_DEFINITIONS[checkId].workspaceFiles.flatMap((kind) =>
+    paths[kind](),
+  );
 }
 
 function ownsPath(target: CheckTarget, path: string): boolean {
@@ -125,13 +104,14 @@ function actualRelevantPaths(
   inspection: RepositoryInspection,
   changeSet: ChangeSet,
 ): readonly string[] {
+  const files = checkDefinition(checkId)?.files;
   const paths = targetWorkspaces(target, inspection).flatMap((workspace) =>
     workspacePaths(checkId, workspace),
   );
-  if (checkId === "vulnerabilities" && target.kind === "repository") {
+  if (files === "lockfiles" && target.kind === "repository") {
     paths.push(...inspection.lockfiles);
   }
-  if (checkId === "formatting" || checkId === "secrets") {
+  if (files === "any") {
     paths.push(
       ...[...changeSet.files.values()]
         .filter((file) => file.status !== "deleted")
@@ -145,23 +125,23 @@ function actualRelevantPaths(
   );
 }
 
-export async function shouldScheduleTarget(
-  checkId: CheckId,
-  target: CheckTarget,
-  targetPolicy: Readonly<ResolvedCheckPolicy>,
-  context: InspectionContext,
-  policyForFile: FilePolicyResolver,
-): Promise<boolean> {
+interface ScheduledTarget {
+  readonly checkId: CheckId;
+  readonly target: CheckTarget;
+  readonly targetPolicy: Readonly<ResolvedCheckPolicy>;
+  readonly context: InspectionContext;
+  readonly policyForFile: FilePolicyResolver;
+}
+
+export async function shouldScheduleTarget({
+  checkId,
+  target,
+  targetPolicy,
+  context,
+  policyForFile,
+}: ScheduledTarget): Promise<boolean> {
   if (target.kind === "repository" && target.id === PYTHON_TARGET_ID) {
-    return [...context.changeSet.files.values()].some(
-      (file) =>
-        file.status !== "deleted" &&
-        /\.pyi?$/u.test(file.path) &&
-        policyForFile(checkId, file.path, "target").severity !== "off" &&
-        (checkId !== "formatting" ||
-          policyForFile("formatting", file.path, "target").engine !==
-            "project"),
-    );
+    return hasPythonChange(context.changeSet, checkId, policyForFile);
   }
   const inspection = context.targetInspection;
   const changeSet = context.changeSet;
@@ -169,15 +149,14 @@ export async function shouldScheduleTarget(
     return targetPolicy.severity !== "off";
   }
 
-  if (
-    checkId === "lint" &&
-    "engine" in targetPolicy &&
-    targetPolicy.engine === "project"
-  ) {
+  const { compiler, projectEngine } = CHECK_DEFINITIONS[
+    checkId
+  ] as CheckDefinition;
+  if (projectEngine === "eslint" && usesProjectEngine(targetPolicy)) {
     return (
       !changeSet.isEmpty &&
       actualRelevantPaths(checkId, target, inspection, changeSet).some(
-        (path) => policyForFile("lint", path, "target").severity !== "off",
+        (path) => policyForFile(checkId, path, "target").severity !== "off",
       )
     );
   }
@@ -187,7 +166,7 @@ export async function shouldScheduleTarget(
     "target",
   );
   const compilerInputChange =
-    checkId === "lint" &&
+    compiler === "typed-rules" &&
     (
       await Promise.all(
         targetWorkspaces(target, inspection).map(
@@ -200,7 +179,7 @@ export async function shouldScheduleTarget(
   return actualRelevantPaths(checkId, target, inspection, changeSet).some(
     (path) => {
       if (
-        checkId === "formatting" &&
+        projectEngine === "prettier" &&
         !isFormattingCandidate(
           path,
           policyForFile("formatting", path, "target").engine,
@@ -220,10 +199,17 @@ export async function shouldScheduleTarget(
 
 export async function resolveScheduledTargetPolicy(
   config: ResolvedConfig,
-  checkId: CheckId,
-  target: CheckTarget,
-  context: InspectionContext,
-  policyForFile: FilePolicyResolver,
+  {
+    checkId,
+    target,
+    context,
+    policyForFile,
+  }: {
+    readonly checkId: CheckId;
+    readonly target: CheckTarget;
+    readonly context: InspectionContext;
+    readonly policyForFile: FilePolicyResolver;
+  },
 ): Promise<Readonly<ResolvedCheckPolicy> | undefined> {
   const policy = resolveTargetPolicy(
     config,
@@ -231,13 +217,13 @@ export async function resolveScheduledTargetPolicy(
     target,
     context.targetInspection,
   );
-  return (await shouldScheduleTarget(
+  return (await shouldScheduleTarget({
     checkId,
     target,
-    policy,
+    targetPolicy: policy,
     context,
     policyForFile,
-  ))
+  }))
     ? policy
     : undefined;
 }

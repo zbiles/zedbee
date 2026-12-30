@@ -1,5 +1,7 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { SnapshotSet } from "./observation-set.js";
-import { CHECK_IDS, type CheckId } from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../catalog/check-ids.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import type { ResolvedComplexityPolicy } from "../../configuration/resolved-config.js";
 import type { ResolvedDuplicationPolicy } from "../../configuration/resolved-config.js";
@@ -21,11 +23,11 @@ export function effectiveMetricPolicy(
 ): MetricDeltaPolicy | undefined {
   // Vulnerability severity is descriptive evidence, not a user-configured
   // threshold. It participates in ordinary baseline identity comparison.
-  if (checkId === "vulnerabilities") return undefined;
+  const metric = checkDefinition(checkId)?.metric;
+  if (metric === "severity") return undefined;
 
-  const isComplexity =
-    checkId === "cyclomaticComplexity" || checkId === "readabilityComplexity";
-  const isDuplication = checkId === "duplication";
+  const isComplexity = metric === "complexity";
+  const isDuplication = metric === "cloned-share";
   const limit = isComplexity
     ? (policy as ResolvedComplexityPolicy).max
     : isDuplication
@@ -59,7 +61,7 @@ export function metricFindings(
 ): Finding[] {
   if (!target.some((observation) => observation.metric !== undefined))
     return [];
-  if (checkId === "vulnerabilities") return [];
+  if (checkDefinition(checkId)?.metric === "severity") return [];
   if (!CHECK_IDS.includes(checkId as CheckId)) {
     throw new TypeError("Metric check has no supported effective policy limit");
   }

@@ -1,3 +1,4 @@
+import { isInFolder } from "../../../shared/repository-path.js";
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
@@ -195,11 +196,8 @@ export function createProjectEslintInstallationResolver(
     try {
       inspection ??= inspectInstallation(checkoutRoot, snapshotRoot);
       const { root, packages, engineDeclarationRoots } = await inspection;
-      const engineDeclared = [...engineDeclarationRoots].some(
-        (declaredRoot) =>
-          declaredRoot === "." ||
-          declaredRoot === projectRoot ||
-          projectRoot.startsWith(`${declaredRoot}/`),
+      const engineDeclared = [...engineDeclarationRoots].some((declaredRoot) =>
+        isInFolder(declaredRoot, projectRoot),
       );
       if (!engineDeclared)
         throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");

@@ -1,9 +1,10 @@
+import { defined } from "../../shared/defined.js";
 import {
   changeSetFromMap,
   type ChangeSet,
   type ChangedFile,
 } from "../../git/change-set.js";
-import { CHECK_IDS } from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
@@ -12,10 +13,8 @@ import type {
 } from "../../configuration/resolved-config.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import {
-  immutableConfigurationSnapshot,
-  snapshotManagedPolicy,
-} from "../../configuration/settings-registry.js";
+import { snapshotManagedPolicy } from "../../configuration/settings-registry.js";
+import { immutableConfigurationSnapshot } from "../../configuration/immutable-configuration.js";
 import { readonlyMap } from "../../shared/immutable-map.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type {
@@ -40,9 +39,7 @@ export function immutablePolicy<
 function snapshotChangedFile(file: ChangedFile): Readonly<ChangedFile> {
   return Object.freeze({
     path: file.path,
-    ...(file.previousPath === undefined
-      ? {}
-      : { previousPath: file.previousPath }),
+    ...defined({ previousPath: file.previousPath }),
     status: file.status,
     addedRanges: Object.freeze(
       file.addedRanges.map((range) =>
@@ -80,9 +77,7 @@ function snapshotOverride(
     configurationOrigins: snapshotConfigurationOrigins(
       override.configurationOrigins,
     ),
-    ...(override.generated === undefined
-      ? {}
-      : { generated: override.generated }),
+    ...defined({ generated: override.generated }),
   });
 }
 
@@ -118,9 +113,7 @@ function snapshotConfig(config: ResolvedConfig): ResolvedConfig {
       config.configurationOrigins,
     ),
     failOnIncomplete: config.failOnIncomplete,
-    ...(config.configPath === undefined
-      ? {}
-      : { configPath: config.configPath }),
+    ...defined({ configPath: config.configPath }),
   });
 }
 
@@ -144,11 +137,11 @@ function snapshotInspection(
     workspaces: Object.freeze(
       inspection.workspaces.map((workspace) =>
         Object.freeze({
-          ...(workspace.name === undefined ? {} : { name: workspace.name }),
+          ...defined({ name: workspace.name }),
           relativeRoot: workspace.relativeRoot,
-          ...(workspace.canonicalRelativeRoot === undefined
-            ? {}
-            : { canonicalRelativeRoot: workspace.canonicalRelativeRoot }),
+          ...defined({
+            canonicalRelativeRoot: workspace.canonicalRelativeRoot,
+          }),
           manifestPath: workspace.manifestPath,
           sourceFiles: Object.freeze([...workspace.sourceFiles]),
           tsconfigPaths: Object.freeze([...workspace.tsconfigPaths]),
@@ -229,7 +222,7 @@ export function inspectionContext(
       ...context.config,
       checks: { ...context.config.checks, [checkId]: policy },
     }),
-    ...(context.signal === undefined ? {} : { signal: context.signal }),
+    ...defined({ signal: context.signal }),
     filePolicyConfig: context.filePolicyConfig ?? context.config,
     baselineInspection: context.baselineInspection,
     targetInspection: context.targetInspection,

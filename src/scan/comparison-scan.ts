@@ -1,4 +1,5 @@
-import type { DispatchOptions } from "../checks/dispatch/dispatcher.js";
+import { defined } from "../shared/defined.js";
+import type { DispatchOptions } from "../checks/dispatch/options.js";
 import type { ScanEvent } from "../checks/dispatch/events.js";
 import { summarizeChecks } from "../findings/summarize.js";
 import type { SelectedIndexComparison } from "../git/comparison/selected.js";
@@ -28,7 +29,7 @@ import type {
 } from "./session/types.js";
 import { enrichSourceExcerpts, omitSourceExcerpts } from "./source-excerpts.js";
 
-export interface ComparisonScanInput {
+interface ComparisonScanInput {
   readonly options: RunScanOptions;
   readonly dependencies: RunScanDependencies;
   readonly startedAt: string;
@@ -55,7 +56,7 @@ export class ComparisonScan {
       {
         ...options,
         mergeComparison,
-        ...(selectedComparison === undefined ? {} : { selectedComparison }),
+        ...defined({ selectedComparison }),
         dependencies,
         onConfiguration: (config) => this.presentation.configure(config),
         dispatchOptions: () => this.dispatchOptions(),
@@ -72,7 +73,7 @@ export class ComparisonScan {
         ? undefined
         : (options.cache ?? dependencies.createObservationCache?.());
     return {
-      ...(cache === undefined ? {} : { cache }),
+      ...defined({ cache }),
       onEvent: (event) => this.observe(event),
     };
   }
@@ -99,18 +100,12 @@ export class ComparisonScan {
       repositoryRoot: this.input.options.repositoryRoot,
       source: state.source,
       changedFileCount: state.changedFileCount,
-      ...(state.changeSummary === undefined
-        ? {}
-        : { changeSummary: state.changeSummary }),
-      ...(state.changedPaths === undefined
-        ? {}
-        : { changedPaths: state.changedPaths }),
-      ...(state.partlyStagedPaths === undefined
-        ? {}
-        : { partlyStagedPaths: state.partlyStagedPaths }),
-      ...(state.pythonCoverageNotice === undefined
-        ? {}
-        : { pythonCoverageNotice: state.pythonCoverageNotice }),
+      ...defined({
+        changeSummary: state.changeSummary,
+        changedPaths: state.changedPaths,
+        partlyStagedPaths: state.partlyStagedPaths,
+        pythonCoverageNotice: state.pythonCoverageNotice,
+      }),
       startedAt: this.input.startedAt,
       durationMs: this.elapsedMs(),
       configuredPathExclusions: state.configuredPathExclusions,

@@ -1,3 +1,5 @@
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
@@ -7,10 +9,8 @@ import type {
   CheckAdapter,
   CheckExecutionResult,
 } from "../contract/adapter.js";
-import type { ScanEvent } from "./events.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { checkLabel } from "../../catalog/check-label.js";
-import type { ObservationCache } from "../cache/store.js";
 import { adapterBaseContext, type DispatchContext } from "./context.js";
 import { snapshotAdapter } from "./adapter.js";
 import { createDispatchObservationCollector } from "./observation-collector.js";
@@ -18,15 +18,7 @@ import { settleInspectionCoverage } from "./coverage.js";
 import { inspectAdapter } from "./inspection.js";
 import { settleIncomplete, type DispatchSchedule } from "./schedule.js";
 import { scheduleTargets } from "./target-scheduling.js";
-
-export interface DispatchOptions {
-  clock?: () => number;
-  onEvent?: (event: ScanEvent) => void;
-  cache?: ObservationCache;
-  cacheEngineIdentity?: (checkId: string) => string | undefined;
-  /** Invoke adapter fix providers after staged findings receive policy filtering. */
-  collectFixes?: boolean;
-}
+import type { DispatchOptions } from "./options.js";
 
 function compareResults(
   left: CheckExecutionResult,
@@ -42,7 +34,7 @@ export interface PreparedCheckDispatch {
   readonly hasJobs: boolean;
   readonly scheduledTargets: readonly {
     checkId: string;
-    target: import("../../catalog/check-target.js").CheckTarget;
+    target: CheckTarget;
   }[];
 }
 
@@ -102,8 +94,7 @@ function createDispatchSchedule(
     ),
     hasChangedJs: [...context.changeSet.files.values()].some(
       (file) =>
-        file.status !== "deleted" &&
-        /\.(?:[cm]?[jt]s|[jt]sx)$/u.test(file.path),
+        file.status !== "deleted" && MANAGED_SOURCE_PATH.test(file.path),
     ),
     settled: [],
     jobs: [],

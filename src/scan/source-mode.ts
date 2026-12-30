@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { type ScanMode } from "../catalog/scan-mode.js";
 import {
   isGitObjectId,
@@ -30,7 +31,7 @@ export function sanitizeScanSourceIdentity(
       mode: "base",
       baseline: isGitObjectId(source.baseline) ? source.baseline : null,
       target: isGitObjectId(source.target) ? source.target : null,
-      ...(requestedBase === undefined ? {} : { requestedBase }),
+      ...defined({ requestedBase }),
     };
   }
   const mode = source.mode === "worktree" ? "worktree" : "index";

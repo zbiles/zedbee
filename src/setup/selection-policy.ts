@@ -1,4 +1,6 @@
-import type { CheckId, ProfileId } from "../configuration/schema.js";
+import type { ProfileId } from "../configuration/profile-ids.js";
+import { defined } from "../shared/defined.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { DetectedHookIntegration } from "../hooks/integrations/integration.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {
@@ -56,9 +58,7 @@ function eslintOptions(
   selection: InitSelection,
 ): Partial<CreateInitProposalOptions> {
   return {
-    ...(selection.eslintEngine === undefined
-      ? {}
-      : { eslintEngine: selection.eslintEngine }),
+    ...defined({ eslintEngine: selection.eslintEngine }),
     ...(selection.eslintMessages === undefined
       ? {}
       : {
@@ -81,9 +81,7 @@ function hookOptions(integration: DetectedHookIntegration) {
     hookActivation: integration.activation,
     hookChanges: integration.changes,
     hooksPathChange: integration.hooksPathChange,
-    ...(integration.change === undefined
-      ? {}
-      : { hookChange: integration.change }),
+    ...defined({ hookChange: integration.change }),
   };
 }
 
@@ -159,14 +157,12 @@ export function buildInitSelectionOptions(
     ...context.base,
     ...(profileExplicit === false ? {} : { profile: chosen.profile }),
     ...eslintOptions(chosen),
-    ...(chosen.checks === undefined ? {} : { checks: chosen.checks }),
+    ...defined({ checks: chosen.checks }),
     ...(context.defaults.checks !== undefined ||
     selection.changedChecks === undefined
       ? {}
       : { changedChecks: selection.changedChecks }),
-    ...(chosen.osvUnavailable === undefined
-      ? {}
-      : { osvUnavailable: chosen.osvUnavailable }),
+    ...defined({ osvUnavailable: chosen.osvUnavailable }),
     ...hookOptions(integration),
     workflow: chosen.workflow,
     formattingScope: chosen.scope,

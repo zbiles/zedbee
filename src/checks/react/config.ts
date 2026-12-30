@@ -1,3 +1,4 @@
+import { SOURCE_GLOBS } from "../../project/source-paths.js";
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
@@ -6,7 +7,6 @@ import { createRequire } from "node:module";
 import type { ESLint, Linter } from "eslint";
 import { managedHooksPlugin } from "../../configuration/react-hooks/managed-hooks-plugin.js";
 import { managedAccessibilityPlugin } from "./managed-accessibility-plugin.js";
-import { COMPILER_SOURCE_FILES as SOURCE_FILES } from "../compiler/paths.js";
 
 const require = createRequire(import.meta.url);
 
@@ -29,7 +29,7 @@ export function managedReactCorrectnessConfig(
   const reactConfigs = reactPlugin.configs.flat as unknown as ReactFlatConfigs;
   const hooksConfigs = reactHooksPlugin.configs.flat as HooksFlatConfigs;
   return {
-    files: SOURCE_FILES,
+    files: SOURCE_GLOBS,
     plugins: {
       react: reactPlugin,
       "react-hooks": reactHooksPlugin as unknown as ESLint.Plugin,
@@ -50,7 +50,7 @@ export function managedReactAccessibilityConfig(
     readonly flatConfigs: { readonly recommended: Linter.Config };
   };
   return {
-    files: SOURCE_FILES,
+    files: SOURCE_GLOBS,
     plugins: { "jsx-a11y": jsxA11yPlugin as ESLint.Plugin },
     rules: { ...jsxA11yPlugin.flatConfigs.recommended.rules },
     ...(settings === undefined

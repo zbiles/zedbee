@@ -46,11 +46,11 @@ export function pythonRuleFindings(
   context: CheckRunContext,
   { baseline, target }: PythonSides,
 ): Finding[] {
-  return comparePythonDiagnostics(
-    observations(id, context, baseline, "baseline"),
-    observations(id, context, target, "target"),
-    baseline.files,
-    target.files,
-    context.changeSet,
-  );
+  return comparePythonDiagnostics({
+    baseline: observations(id, context, baseline, "baseline"),
+    target: observations(id, context, target, "target"),
+    baselineFiles: baseline.files,
+    targetFiles: target.files,
+    changes: context.changeSet,
+  });
 }

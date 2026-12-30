@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import {
   type EslintFailureDetails,
   ERROR_TYPES,
@@ -24,9 +25,11 @@ export function sanitizeEslintFailure(
   )
     throw new TypeError("Invalid ESLint failure diagnostic");
   return Object.freeze({
-    ...(value.type === undefined ? {} : { type: value.type }),
-    ...(value.ruleId === undefined ? {} : { ruleId: value.ruleId }),
-    ...(value.reason === undefined ? {} : { reason: value.reason }),
+    ...defined({
+      type: value.type,
+      ruleId: value.ruleId,
+      reason: value.reason,
+    }),
   });
 }
 
@@ -80,7 +83,7 @@ export function eslintFailureDetails(error: unknown): EslintFailureDetails {
     );
   return sanitizeEslintFailure({
     type,
-    ...(ruleId === undefined ? {} : { ruleId }),
+    ...defined({ ruleId }),
     ...(recognized
       ? { reason: "rule-execution-incompatible-types" as const }
       : {}),

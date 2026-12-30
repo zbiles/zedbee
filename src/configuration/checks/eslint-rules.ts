@@ -9,21 +9,11 @@ import { dirname, join } from "node:path";
 import type { ESLint, Rule } from "eslint";
 import type { EslintRuleConfiguration } from "../settings-definition.js";
 import { freezeRuleSettings } from "../freeze-rule-settings.js";
-export { freezeRuleSettings } from "../freeze-rule-settings.js";
 
 const require = createRequire(import.meta.url);
 const eslintRoot = dirname(require.resolve("eslint/package.json"));
 
 export type RuleCheckId = ConfigurableRuleCheckId;
-export type LintRuleSettings = Readonly<
-  Record<string, EslintRuleConfiguration>
->;
-export type ReactCorrectnessRuleSettings = Readonly<
-  Record<string, EslintRuleConfiguration>
->;
-export type ReactAccessibilityRuleSettings = Readonly<
-  Record<string, EslintRuleConfiguration>
->;
 
 type RuleInventory = ReadonlyMap<string, Rule.RuleModule>;
 

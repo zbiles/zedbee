@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../headings.js";
 import { gatesCommit } from "../../../catalog/scan-mode.js";
 import type { Finding } from "../../../findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
@@ -46,10 +47,10 @@ export function headline(
   const title = !gatesCommit(report.mode)
     ? scanOutcomeHeading(report)
     : report.outcome === "pass"
-      ? "BEE-UTIFUL"
+      ? HEADINGS.allowedPersonality
       : report.outcome === "blocked"
-        ? "THAT STINGS"
-        : "SCAN INCOMPLETE";
+        ? HEADINGS.blockedPersonality
+        : HEADINGS.scanIncomplete;
   return [
     title,
     ...resultDetailLines(report, visible, width),

@@ -1,3 +1,5 @@
+import { HOOK_PATHS } from "../hooks/hook-paths.js";
+import { HOOKS_PATH_SETTING } from "../hooks/hook-paths.js";
 import { isAbsolute, join, resolve } from "node:path";
 import { GitClient } from "../git/client.js";
 import { hasZedbeeScanCommand } from "../hooks/managers/husky.js";
@@ -12,7 +14,7 @@ import { readHookData } from "../hooks/read-hook-data.js";
 import { hasZedbeeSimpleGitHooksConfig } from "../hooks/managers/simple-git-hooks.js";
 import { hasLefthookRunCommand } from "../hooks/state.js";
 import { inspectHookMaintenance } from "../hooks/update-notice.js";
-import type { Diagnostic } from "./diagnostics.js";
+import type { Diagnostic } from "./diagnostic-types.js";
 
 type HuskyPreCommit = NonNullable<
   Awaited<ReturnType<typeof inspectHookMaintenance>>["huskyPreCommit"]
@@ -32,7 +34,7 @@ async function inactiveDispatcherDiagnostic({
 }: HuskySetup): Promise<Diagnostic | undefined> {
   const state = await readHuskyHook(
     root,
-    join(root, ".husky/_/pre-commit"),
+    join(root, HOOK_PATHS.huskyRuntimePreCommit),
     "pre-commit",
   );
   if (state?.source !== undefined && state.verification === "inactive")
@@ -96,7 +98,7 @@ async function readPreCommitSources(root: string) {
     : resolve(root, hookOutput.stdout);
   const [installedHook, huskyHook, lefthook, manifest] = await Promise.all([
     readHookData(hookPath, true),
-    readHookData(join(root, ".husky/pre-commit")),
+    readHookData(join(root, HOOK_PATHS.huskyPreCommit)),
     readHookData(join(root, await lefthookFilename(root))),
     readHookData(join(root, "package.json")),
   ]);
@@ -178,13 +180,13 @@ export async function hookStateDiagnostic(
   const { hookUpdate, huskyPreCommit, installedCliCommand } =
     await inspectHookMaintenance(root, huskyOptedOut);
   const hooksPath = await new GitClient(root).run(
-    ["config", "--get", "core.hooksPath"],
+    ["config", "--get", HOOKS_PATH_SETTING],
     { reject: false },
   );
   const configuredPath = hooksPath.stdout.trim();
   const relativeHusky =
     !isAbsolute(configuredPath) &&
-    resolve(root, configuredPath) === resolve(root, ".husky/_");
+    resolve(root, configuredPath) === resolve(root, HOOK_PATHS.huskyRuntime);
   const cliPath = installedCliCommand?.[1];
   const cli = cliPath === undefined ? "zedbee" : `node ${shellQuote(cliPath)}`;
   const trackedAdvice = `Run the repository's normal Husky setup here. Where supported, run ${cli} init --hook tracked, then review and commit the indicated files.`;

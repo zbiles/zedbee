@@ -1,3 +1,5 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
+import { defined } from "../../shared/defined.js";
 import {
   ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST,
   type Attribution,
@@ -39,16 +41,12 @@ function sanitizeMessageRedaction(
 function sanitizeLocation(location: SourceLocation): SourceLocation {
   return {
     file: normalizeRepositoryRelativePath(location.file),
-    ...(location.startLine === undefined
-      ? {}
-      : { startLine: location.startLine }),
-    ...(location.startColumn === undefined
-      ? {}
-      : { startColumn: location.startColumn }),
-    ...(location.endLine === undefined ? {} : { endLine: location.endLine }),
-    ...(location.endColumn === undefined
-      ? {}
-      : { endColumn: location.endColumn }),
+    ...defined({
+      startLine: location.startLine,
+      startColumn: location.startColumn,
+      endLine: location.endLine,
+      endColumn: location.endColumn,
+    }),
   };
 }
 
@@ -132,7 +130,7 @@ export function sanitizeFinding(finding: Finding): Finding {
     message: displayProse(finding.message, "finding message", {
       allowEmpty: true,
     }),
-    ...(location === undefined ? {} : { location }),
+    ...defined({ location }),
     ...(finding.remediation === undefined
       ? {}
       : {
@@ -140,14 +138,14 @@ export function sanitizeFinding(finding: Finding): Finding {
             allowEmpty: true,
           }),
         }),
-    ...(automaticFix === undefined ? {} : { automaticFix }),
+    ...defined({ automaticFix }),
     ...(finding.sourceExcerpt === undefined
       ? {}
       : {
           sourceExcerpt: sanitizeSourceExcerpt(
             finding.sourceExcerpt,
             location,
-            check === "secrets",
+            checkDefinition(check)?.redactsSource === true,
           ),
         }),
     ...(finding.messageRedaction === undefined

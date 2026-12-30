@@ -1,3 +1,5 @@
+import type { CheckId } from "../../catalog/check-ids.js";
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { RepositoryInspection } from "../../project/types.js";
@@ -74,16 +76,17 @@ export function selectedChangedPaths(
     | "target"
     | "policyForFile"
   >,
-  checkId: import("../../configuration/schema.js").CheckId,
+  checkId: CheckId,
   side: SnapshotSide,
 ): ReadonlySet<string> {
+  const readsAnyFile = checkDefinition(checkId)?.files === "any";
   const candidates =
     context.target.kind === "repository"
       ? new Set(
           [...context.changeSet.files.values()].flatMap((file) =>
             side === "baseline"
               ? file.status === "added" ||
-                (checkId === "secrets" && file.status === "deleted")
+                (readsAnyFile && file.status === "deleted")
                 ? []
                 : [file.previousPath ?? file.path]
               : file.status === "deleted"

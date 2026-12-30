@@ -11,10 +11,7 @@ export interface SnapshotLocationObservations {
 }
 
 function anchoredOpening(observation: Observation): boolean {
-  return (
-    observation.check === "reactAccessibility" &&
-    observation.rule === "jsx-a11y/no-noninteractive-element-interactions"
-  );
+  return observation.rule === "jsx-a11y/no-noninteractive-element-interactions";
 }
 
 function comparisonIdentity(

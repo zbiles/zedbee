@@ -1,4 +1,5 @@
 import { relativeRepositoryPath } from "../shared/repository-path.js";
+import type { Diagnostic } from "./diagnostic-types.js";
 import {
   escapeLabelControls,
   workspaceLabel,
@@ -18,7 +19,6 @@ import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
 } from "../checks/eslint/project/types.js";
-import type { Diagnostic } from "./diagnostics.js";
 
 interface ProjectEslintWorkspaceReport {
   readonly description: string;

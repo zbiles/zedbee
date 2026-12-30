@@ -1,3 +1,4 @@
+import { checkDefinition } from "../catalog/check-definitions.js";
 import type { CheckResult, Finding } from "../findings/types.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 
@@ -46,7 +47,7 @@ export class SecretLines {
   constructor(checks: readonly CheckResult[]) {
     for (const check of checks) {
       for (const finding of check.findings) {
-        if (finding.check !== "secrets") continue;
+        if (!checkDefinition(finding.check)?.redactsSource) continue;
         const secret = secretRange(finding);
         if (secret === undefined) continue;
         const fileRanges = this.ranges.get(secret.file) ?? [];

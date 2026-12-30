@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import type { Observation, ObservationEntity } from "../types.js";
 
@@ -84,13 +85,11 @@ function assertSyntaxEntity(
 export function assertSourceSafeEntityObservation(
   observation: Observation,
 ): void {
-  const syntax =
-    observation.check === "cyclomaticComplexity" ||
-    observation.check === "readabilityComplexity";
-  if (!syntax && observation.check !== "deadCode") return;
+  const kind = checkDefinition(observation.check)?.entity;
+  if (kind === undefined) return;
   const entity = observation.entity;
   if (entity === undefined || observation.comparisonIdentity !== undefined)
     throw new TypeError("Expected source-safe entity metadata");
-  if (syntax) assertSyntaxEntity(observation, entity);
+  if (kind === "syntax") assertSyntaxEntity(observation, entity);
   else assertOpaqueAnalyzerEntity(observation, entity);
 }

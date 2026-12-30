@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { Environment } from "../../settings/environment.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
 import { createInitProposal } from "../../setup/proposal.js";
@@ -57,16 +58,18 @@ export async function promptForInitProposal(
     proposal,
     {
       width: io.width,
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ signal: options.signal }),
       ...(formatting.allProjectsTrusted
         ? { projectPrettierTrustStored: true }
         : {}),
       color: options.color && !new Environment(io.env).noColor,
       animations: options.animations && !new Environment(io.env).noColor,
     },
-    proposalForSelection,
-    formatting.evaluateForPrompt,
-    formatInitProposal,
+    {
+      proposalForSelection,
+      evaluateExecutableImport: formatting.evaluateForPrompt,
+      prepareReview: formatInitProposal,
+    },
   );
   return decision === false
     ? { confirmed: false, proposal }

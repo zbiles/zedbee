@@ -1,5 +1,5 @@
 import type { formatWorkingSource } from "../checks/prettier/fix-provider.js";
-import type { AnalyzerExecutor } from "../checks/runner/executor.js";
+import type { AnalyzerExecutor } from "../checks/runner/executor-types.js";
 import type { ApplyFixProgress } from "./apply-progress.js";
 import type { ProjectFixFormattingOwner } from "./project-formatting.js";
 import type { PreparedFixPlan } from "./types.js";

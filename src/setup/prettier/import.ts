@@ -21,7 +21,7 @@ import {
 import { collectIgnoreExclusions } from "./ignore-exclusions.js";
 import { loadScope } from "./project-config.js";
 
-export interface PrettierSettingsImportPreview {
+interface PrettierSettingsImportPreview {
   readonly pathExclusions?: readonly PathExclusion[];
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];
@@ -151,6 +151,36 @@ function rebasedOverrideFiles(
   return pattern;
 }
 
+/** A nested scope's own settings come first, so its overrides win over them. */
+function scopeOverrides(
+  scope: string,
+  loaded: Awaited<ReturnType<typeof loadScope>>,
+  limitations: string[],
+): readonly ImportedFormattingOverride[] {
+  const base =
+    scope === "."
+      ? []
+      : [
+          Object.freeze({
+            files: Object.freeze([`${scope}/**`]),
+            excludeFiles: Object.freeze([]),
+            settings: Object.freeze({
+              ...DEFAULT_FORMATTING_SETTINGS,
+              ...loaded.settings,
+            }),
+          }),
+        ];
+  const rebased = loaded.overrides.flatMap((override) => {
+    const files = override.files
+      .map((pattern) => rebasedOverrideFiles(scope, pattern, limitations))
+      .filter((pattern): pattern is string => pattern !== undefined);
+    return files.length === 0
+      ? []
+      : [Object.freeze({ ...override, files: Object.freeze(files) })];
+  });
+  return [...base, ...rebased];
+}
+
 export async function previewPrettierSettingsImport(
   repositoryRoot: string,
   evaluatedConfigs: ReadonlyMap<string, ImportableNativeConfig> = new Map(),
@@ -192,29 +222,8 @@ export async function previewPrettierSettingsImport(
   for (const scope of orderedScopes(registry, configs)) {
     const loaded = await loadScope(registry, configs, evaluatedConfigs, scope);
     limitations.push(...loaded.limitations);
-    if (scope === ".") {
-      settings = loaded.settings;
-    } else {
-      overrides.push(
-        Object.freeze({
-          files: Object.freeze([`${scope}/**`]),
-          excludeFiles: Object.freeze([]),
-          settings: Object.freeze({
-            ...DEFAULT_FORMATTING_SETTINGS,
-            ...loaded.settings,
-          }),
-        }),
-      );
-    }
-    for (const override of loaded.overrides) {
-      const files = override.files
-        .map((pattern) => rebasedOverrideFiles(scope, pattern, limitations))
-        .filter((pattern): pattern is string => pattern !== undefined);
-      if (files.length)
-        overrides.push(
-          Object.freeze({ ...override, files: Object.freeze(files) }),
-        );
-    }
+    if (scope === ".") settings = loaded.settings;
+    overrides.push(...scopeOverrides(scope, loaded, limitations));
   }
 
   return {

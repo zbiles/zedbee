@@ -1,3 +1,4 @@
+import { comparesBaseline } from "./selection.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import {
   coverageEvidence,
@@ -49,7 +50,7 @@ function requireComplete(
   { baseline, target }: PythonSides,
 ): void {
   const incomplete = [
-    ...(id === "formatting" ? [] : baseline.result.files),
+    ...(comparesBaseline(id) ? baseline.result.files : []),
     ...target.result.files,
   ].find((file) => file.incompleteChecks?.includes(engineCheck[id]));
   if (incomplete)
@@ -83,8 +84,8 @@ function analyzedCoverage(
   context: CheckRunContext,
   { baseline, target }: PythonSides,
 ): CoverageEvidence {
-  const formatting = id === "formatting";
-  const before = formatting ? [] : baseline.result.files;
+  const compares = comparesBaseline(id);
+  const before = compares ? baseline.result.files : [];
   return coverageEvidence("selected", [
     ...before
       .filter((file) => isEnabled(context, id, file.path, "baseline"))
@@ -93,7 +94,7 @@ function analyzedCoverage(
       .filter(
         (file) =>
           isEnabled(context, id, file.path, "target") &&
-          (!formatting || file.formattedText !== undefined),
+          (compares || file.formattedText !== undefined),
       )
       .map((file) => file.path),
   ]);

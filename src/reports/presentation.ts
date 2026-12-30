@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { comparePreviewFindings } from "./sections/finding-priority.js";
 import { compareFindings } from "../findings/summarize.js";
 import type { Finding } from "../findings/types.js";
@@ -9,16 +10,13 @@ import type {
 } from "../scan/reporting-options.js";
 import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
 import { validateTemporaryReportPath } from "./report-path.js";
-import type {
-  ReportMaintenanceWarning,
-  ReportMaintenanceDiagnostics,
-  TemporaryReportRequest,
-  TemporaryReportResult,
-  TemporaryReportStore,
-} from "./temporary/store.js";
+import type { ReportMaintenanceWarning } from "./temporary/common.js";
+import type { ReportMaintenanceDiagnostics } from "./temporary/common.js";
+import type { TemporaryReportRequest } from "./temporary/common.js";
+import type { TemporaryReportResult } from "./temporary/common.js";
+import type { TemporaryReportStore } from "./temporary/common.js";
 
-export type TerminalReportStatus =
-  "available" | "unavailable" | "not-requested";
+type TerminalReportStatus = "available" | "unavailable" | "not-requested";
 
 export interface TerminalPresentation {
   readonly maintenanceDiagnostics?: Readonly<ReportMaintenanceDiagnostics>;
@@ -83,7 +81,7 @@ function presentation(input: {
     ...(input.reportPath === undefined
       ? {}
       : { reportPath: validateTemporaryReportPath(input.reportPath) }),
-    ...(input.maximumAge === undefined ? {} : { maximumAge: input.maximumAge }),
+    ...defined({ maximumAge: input.maximumAge }),
     ...(input.completeOutputFallback ? { completeOutputFallback: true } : {}),
     warnings: freezeWarnings(input.warnings),
   });

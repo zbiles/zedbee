@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
@@ -31,7 +32,7 @@ export interface ProjectPrettierDiscovery {
   readonly status: "available" | "missing" | "unsupported";
 }
 
-export const DATA_CONFIG_FILE_NAMES = [
+const DATA_CONFIG_FILE_NAMES = [
   ".prettierrc",
   ".prettierrc.json",
   ".prettierrc.json5",
@@ -261,7 +262,7 @@ async function discoveryForProject(
     ...(usableInstallation === undefined
       ? {}
       : { packageRoot: usableInstallation.packageRoot }),
-    ...(declaredRange === undefined ? {} : { declaredRange }),
+    ...defined({ declaredRange }),
     configPaths,
     executableConfig,
     status,

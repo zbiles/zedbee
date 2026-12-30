@@ -1,9 +1,9 @@
 import { formatWorkingSource } from "../checks/prettier/fix-provider.js";
-import {
-  type AnalyzerExecutionSession,
-  type AnalyzerExecutor,
-  createLocalAnalyzerExecutor,
-} from "../checks/runner/executor.js";
+import type {
+  AnalyzerExecutionSession,
+  AnalyzerExecutor,
+} from "../checks/runner/executor-types.js";
+import { createLocalAnalyzerExecutor } from "../checks/runner/executor.js";
 import { withAnalyzerExecutionSession } from "../checks/runner/session.js";
 import { retainCleanupFailure } from "../scan/cleanup-failure.js";
 import type {

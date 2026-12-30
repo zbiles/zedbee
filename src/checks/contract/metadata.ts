@@ -2,11 +2,11 @@ import {
   CHECK_DEFINITIONS,
   type CheckDefinition,
 } from "../../catalog/check-definitions.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 
-export type ObservationInputCoverage = CheckDefinition["observationInputs"];
+type ObservationInputCoverage = CheckDefinition["observationInputs"];
 
-export interface ManagedCheckMetadata {
+interface ManagedCheckMetadata {
   readonly id: CheckId;
   /** Inputs outside this declaration make observation caching ineligible. */
   readonly observationInputs: ObservationInputCoverage;

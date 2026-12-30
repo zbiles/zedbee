@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 import type { CheckObservationSet } from "../../../src/checks/contract/adapter.js";
-import { createDiagnosticMessageSanitizer } from "../../../src/checks/results/diagnostic-messages.js";
+import { createDiagnosticMessageSanitizer } from "../../../src/checks/dispatch/diagnostic-messages.js";
 
 const token = `ghp_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}`;
+
 function set(message: string, checkId = "types"): CheckObservationSet {
   const observation = {
     check: checkId,

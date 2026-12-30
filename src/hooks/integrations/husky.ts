@@ -1,5 +1,6 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import type { InitFileChange } from "../../shared/file-change.js";
-import { resolveInstalledCliCommand, SCAN_HOOK_NAMES } from "../command.js";
+import { resolveInstalledCliCommand } from "../command.js";
 import {
   hooksPathValue,
   huskyLineEndingChange,
@@ -12,6 +13,7 @@ import {
 import { shellQuote } from "../installed-command.js";
 import { managedUpdateReason, updateHuskyHook } from "../managers/husky.js";
 import { managedHookUpdateNotice } from "../notice-messages.js";
+import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
 import { changedFile, exists } from "./hook-files.js";
 import {
   huskyActivation,
@@ -29,14 +31,14 @@ import { sharedHuskyIntegration, sharedHuskyOwner } from "./shared-husky.js";
  * How setup treats an existing Husky runtime: `refresh` keeps it tracked when
  * it already is, `tracked` commits it, `repository` never touches it.
  */
-export type HuskyRuntimeMode = "refresh" | "tracked" | "repository";
+type HuskyRuntimeMode = "refresh" | "tracked" | "repository";
 
 /** Explicit tracked setup may only replace no hooks path or the tracked one. */
 async function assertTrackedHuskyTarget(
   repositoryRoot: string,
   existingPath: string | null,
 ): Promise<void> {
-  if (existingPath !== null && existingPath !== ".husky/_")
+  if (existingPath !== null && existingPath !== HOOK_PATHS.huskyRuntime)
     throw new Error("Zedbee will not replace an existing hook integration.");
   if (existingPath === null) await validateLocalHookMigration(repositoryRoot);
 }
@@ -133,12 +135,17 @@ export async function existingHuskyIntegration(
         ? ordinaryHuskyActivation(activation, policy, notices, cli)
         : trackedHuskyActivation(
             activation,
-            explicitTracked || existingPath === ".husky/_",
+            explicitTracked || existingPath === HOOK_PATHS.huskyRuntime,
             stageRuntime,
             notices,
           ),
     ...(explicitTracked && existingPath === null
-      ? { hooksPathChange: { before: null, after: ".husky/_" as const } }
+      ? {
+          hooksPathChange: {
+            before: null,
+            after: HOOK_PATHS.huskyRuntime,
+          },
+        }
       : {}),
     change: changes[0]!,
     changes: [

@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import type { ParsedAdvisoryResponse } from "./schemas.js";
 import type { OsvAdvisory, OsvRangeEvent } from "./types.js";
 
@@ -16,18 +17,12 @@ export function normalizeAdvisory(parsed: ParsedAdvisoryResponse): OsvAdvisory {
                 events: Object.freeze(
                   range.events.map((event) => {
                     const normalized: OsvRangeEvent = Object.freeze({
-                      ...(event.introduced === undefined
-                        ? {}
-                        : { introduced: event.introduced }),
-                      ...(event.fixed === undefined
-                        ? {}
-                        : { fixed: event.fixed }),
-                      ...(event.last_affected === undefined
-                        ? {}
-                        : { lastAffected: event.last_affected }),
-                      ...(event.limit === undefined
-                        ? {}
-                        : { limit: event.limit }),
+                      ...defined({
+                        introduced: event.introduced,
+                        fixed: event.fixed,
+                        lastAffected: event.last_affected,
+                        limit: event.limit,
+                      }),
                     });
                     return normalized;
                   }),

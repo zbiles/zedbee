@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { CheckResult } from "../../findings/types.js";
 import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
@@ -5,7 +6,7 @@ import type { CheckExecutionResult } from "../contract/adapter.js";
 import type { CollectObservations } from "./observation-collector.js";
 import type { DispatchContext } from "./context.js";
 import { executionResult } from "./execution-result.js";
-import type { DispatchOptions } from "./dispatcher.js";
+import type { DispatchOptions } from "./options.js";
 import type { ScanEvent } from "./events.js";
 import {
   incompleteResult,
@@ -64,7 +65,7 @@ export function settleSkipped(
     schedule,
     {
       checkId: skip.checkId,
-      ...(skip.target === undefined ? {} : { target: skip.target }),
+      ...defined({ target: skip.target }),
       status: "skipped",
       durationMs: 0,
       findings: [],

@@ -1,3 +1,6 @@
+import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
+import { checkDefinition } from "../../catalog/check-definitions.js";
+import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import type { Linter } from "eslint";
@@ -44,7 +47,7 @@ export function eslintDiagnosticMessage(
   message?: string,
   messageId?: string,
 ): string {
-  if (rule === "eslint/parsing-error") return "The source could not be parsed.";
+  if (rule === PARSING_ERROR_RULE) return "The source could not be parsed.";
   if (!isConfigurableRuleCheckId(check))
     return "The analyzer reported a diagnostic.";
   try {
@@ -96,10 +99,7 @@ function location(file: string, message: Linter.LintMessage): SourceLocation {
   const endColumn = positiveInteger(message.endColumn);
   return {
     file,
-    ...(startLine === undefined ? {} : { startLine }),
-    ...(startColumn === undefined ? {} : { startColumn }),
-    ...(endLine === undefined ? {} : { endLine }),
-    ...(endColumn === undefined ? {} : { endColumn }),
+    ...defined({ startLine, startColumn, endLine, endColumn }),
   };
 }
 
@@ -120,7 +120,7 @@ export function convertEslintMessage(
   check = "lint",
 ): Observation {
   const rule = message.fatal
-    ? "eslint/parsing-error"
+    ? PARSING_ERROR_RULE
     : (message.ruleId ?? "eslint/unknown");
   const severity: Severity = message.severity === 1 ? "warning" : "error";
   const normalizedLocation = location(repositoryPath, message);
@@ -130,8 +130,7 @@ export function convertEslintMessage(
     check,
     rule,
     identity: identity(rule, normalizedLocation),
-    ...(check === "lint" ||
-    (check === "reactCorrectness" && rule === "react/no-unescaped-entities")
+    ...(check === "lint" || checkDefinition(check)?.movableRules?.includes(rule)
       ? {
           comparisonIdentity: sha256Hex(
             check === "lint"
@@ -146,7 +145,7 @@ export function convertEslintMessage(
       snapshotRoot,
     ),
     location: normalizedLocation,
-    ...(automaticFix === undefined ? {} : { automaticFix }),
+    ...defined({ automaticFix }),
   };
   recordDiagnosticDetail(observation, message.message, snapshotRoot);
   return observation;

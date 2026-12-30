@@ -3,16 +3,7 @@ import {
   InitOperation,
   type InitOperationState,
 } from "../../../src/commands/init/operation.js";
-
-function deferred<T>() {
-  let resolve!: (value: T) => void;
-  let reject!: (cause: unknown) => void;
-  const promise = new Promise<T>((done, fail) => {
-    resolve = done;
-    reject = fail;
-  });
-  return { promise, resolve, reject };
-}
+import { deferred } from "../../helpers/deferred.js";
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 

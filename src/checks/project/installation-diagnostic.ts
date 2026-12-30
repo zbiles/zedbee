@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { relatedWorkspaces } from "./related-workspaces.js";
 import type {
   RepositoryInspection,
@@ -77,7 +78,7 @@ export async function reviewedInstallationLabels(
     return {
       name,
       workspace: workspace.relativeRoot,
-      ...(npmInstallRoot === undefined ? {} : { npmInstallRoot }),
+      ...defined({ npmInstallRoot }),
     };
   } catch {
     return undefined;

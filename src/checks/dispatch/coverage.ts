@@ -1,4 +1,5 @@
-import type { CheckId } from "../../configuration/schema.js";
+import { hasPythonChange } from "../python/selection.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
 import {
@@ -95,15 +96,10 @@ function pythonCoversNativeCheck(
     pythonChecks.has(adapter.id) &&
     !hasChangedJs &&
     inspectPolicy.when !== "always" &&
-    [...context.changeSet.files.values()].some(
-      (file) =>
-        file.status !== "deleted" &&
-        /\.pyi?$/u.test(file.path) &&
-        context.policyForFile(adapter.id as CheckId, file.path, "target")
-          .severity !== "off" &&
-        (adapter.id !== "formatting" ||
-          context.policyForFile("formatting", file.path, "target").engine !==
-            "project"),
+    hasPythonChange(
+      context.changeSet,
+      adapter.id as CheckId,
+      context.policyForFile,
     )
   );
 }

@@ -1,11 +1,11 @@
+import { checkDefinition } from "../catalog/check-definitions.js";
+import { CONFIG_VERSION } from "../configuration/config-version.js";
+import type { ProfileId } from "../configuration/profile-ids.js";
+import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { RECOMMENDED_AGENT_GUIDANCE } from "../configuration/agent-guidance.js";
-import {
-  CHECK_IDS,
-  CONFIG_VERSION,
-  type CheckId,
-  type ProfileId,
-} from "../configuration/schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { isRecord } from "../shared/is-record.js";
 import {
@@ -48,7 +48,7 @@ function newChecks({
           CHECK_IDS.map((check) => [
             check,
             checks.includes(check)
-              ? check === "vulnerabilities"
+              ? checkDefinition(check)?.executionClass === "network"
                 ? { severity: "error", onUnavailable: osvUnavailable }
                 : "error"
               : "off",
@@ -76,7 +76,7 @@ function newConfigContents(selection: ConfigSelection): string {
       $schema: selection.schemaReference ?? INSTALLED_SCHEMA,
       schemaVersion: CONFIG_VERSION,
       profile,
-      ...(checks === undefined ? {} : { checks }),
+      ...defined({ checks }),
       ...(overrides.length === 0 ? {} : { overrides }),
       reporting: {
         agentGuidance: RECOMMENDED_AGENT_GUIDANCE,

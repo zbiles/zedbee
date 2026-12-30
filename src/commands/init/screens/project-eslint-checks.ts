@@ -1,4 +1,5 @@
-import type { CheckId } from "../../../configuration/schema.js";
+import { checkDefinition } from "../../../catalog/check-definitions.js";
+import type { CheckId } from "../../../catalog/check-ids.js";
 import type { InitProposal } from "../../../setup/types.js";
 
 /** Checks the project's own ESLint decides once it is the engine. */
@@ -8,6 +9,6 @@ export function controlledByProjectEslint(
 ): boolean {
   return (
     engine === "project" &&
-    (check === "reactCorrectness" || check === "reactAccessibility")
+    checkDefinition(check)?.replacedByProjectEslint === true
   );
 }

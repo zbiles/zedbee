@@ -71,7 +71,11 @@ function setupFailure(
     paths: typescriptFiles,
     projectPaths: workspace.tsconfigPaths,
     diagnostic: {
-      ...analyzerDiagnostic("lint", operation, "startup"),
+      ...analyzerDiagnostic({
+        checkId: "lint",
+        operation,
+        category: "startup",
+      }),
       snapshot: side,
     },
   });

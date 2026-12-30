@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../src/configuration/schema.js";
-import { parseBenchmarkHistory } from "../../../bench/report.mjs";
+import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
+import { parseBenchmarkHistory } from "../../../bench/phases/history-parser.mjs";
 
 describe("performance baselines", () => {
   it("tracks every shipped adapter separately in every fixture", async () => {

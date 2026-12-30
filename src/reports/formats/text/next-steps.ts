@@ -1,3 +1,6 @@
+import { HEADINGS } from "../../headings.js";
+import { REPORT_PATH_PREFIX } from "../../headings.js";
+import { defined } from "../../../shared/defined.js";
 import type { Finding, ManagedAutomaticFix } from "../../../findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
 import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
@@ -22,11 +25,11 @@ export function calloutLines(
     installedCliCommand,
   );
   const hasCompleteReport = callouts.some(
-    (line) => line.kind === "text" && line.value === "COMPLETE REPORT",
+    (line) => line.kind === "text" && line.value === HEADINGS.completeReport,
   );
   return [
     ...callouts.flatMap((line) => [
-      ...(line.kind === "text" && line.value === "COMPLETE REPORT"
+      ...(line.kind === "text" && line.value === HEADINGS.completeReport
         ? managedFixes.flatMap((value) => wrapWords(value, width))
         : []),
       ...(line.kind === "text"
@@ -54,7 +57,7 @@ export function completeManagedFixLines(
     ? []
     : [
         "",
-        "NEXT STEP",
+        HEADINGS.nextStep,
         ...managedFixes.flatMap((line) => wrapWords(line, width)),
       ];
 }
@@ -82,13 +85,11 @@ export function guidanceLines(
       reportPath: presentation.reportPath,
       maximumAge: presentation.maximumAge,
       automaticFixes,
-      ...(report.installedCliCommand === undefined
-        ? {}
-        : { installedCliCommand: report.installedCliCommand }),
+      ...defined({ installedCliCommand: report.installedCliCommand }),
     }).flatMap((line) =>
       line === ""
         ? [""]
-        : line.startsWith("Full report: ")
+        : line.startsWith(REPORT_PATH_PREFIX)
           ? opaquePathLines("Full report", presentation.reportPath!, width)
           : wrapWords(line, width),
     ),

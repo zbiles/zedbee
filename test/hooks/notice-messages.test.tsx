@@ -6,7 +6,7 @@ import { renderToString } from "ink";
 import { expect, it } from "vitest";
 import { createReport } from "../helpers/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { HOOK_UPDATE_NOTICE } from "../../src/hooks/update-notice.js";
+import { HOOK_UPDATE_NOTICE } from "../../src/hooks/notice-messages.js";
 import { HUSKY_ACTIVATION_NOTICE } from "../../src/hooks/notice-messages.js";
 import { renderText } from "../../src/reports/formats/text.js";
 import { renderJson } from "../../src/reports/formats/json.js";

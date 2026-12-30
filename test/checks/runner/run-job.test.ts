@@ -1,11 +1,12 @@
-import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
 // Test the shipped process boundary without development-loader teardown changing
 // deliberate worker exit codes on Windows Node 24.
 import { runAnalyzerJob } from "../../../dist/checks/runner/run-job.js";
@@ -15,20 +16,19 @@ import { DEFAULT_FORMATTING_SETTINGS } from "../../../dist/configuration/checks/
 const workerEntry = fileURLToPath(
   new URL("./fixtures/worker.mjs", import.meta.url),
 );
-const scratch: string[] = [];
-afterEach(async () => {
-  await Promise.all(
-    scratch.splice(0).map((path) => rm(path, { recursive: true, force: true })),
-  );
-});
+
+const scratch = removedAfterEach();
+
 const request = (source: string) => ({
   version: 1 as const,
   checkId: "formatting" as const,
   operation: "format-working-source" as const,
   input: { file: "a.js", source, settings: DEFAULT_FORMATTING_SETTINGS },
 });
+
 const fixture = (mode: string, extra = {}) =>
   request(JSON.stringify({ mode, ...extra }));
+
 const alive = (pid: number) => {
   try {
     process.kill(pid, 0);

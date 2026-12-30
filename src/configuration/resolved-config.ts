@@ -5,7 +5,9 @@ import type {
   FormattingEngine,
   FormattingSettings,
 } from "./checks/formatting.js";
-import type { CheckId, CONFIG_VERSION, ProfileId } from "./schema.js";
+import type { CONFIG_VERSION } from "./config-version.js";
+import type { ProfileId } from "./profile-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,
@@ -15,9 +17,9 @@ export type CheckSeverity = "off" | "warn" | "error";
 export type CheckTiming = "relevant" | "always";
 export type DiagnosticMessagePolicy = "contextual" | "source-free";
 export type SourceExcerptPolicy = "never" | "interactive" | "always";
-export type TerminalFindingLimit = number | "all";
+type TerminalFindingLimit = number | "all";
 
-export interface ResolvedReportingPolicy {
+interface ResolvedReportingPolicy {
   readonly messages: DiagnosticMessagePolicy;
   readonly projectEslintMessages: "redacted" | "full";
   readonly source: SourceExcerptPolicy;
@@ -26,18 +28,18 @@ export interface ResolvedReportingPolicy {
   readonly agentGuidance: AgentGuidance;
 }
 
-export interface ResolvedGitPolicy {
+interface ResolvedGitPolicy {
   readonly warnAfter?: string;
   readonly timeout?: string;
   readonly maxOutputBytes?: number;
 }
 
-export interface ResolvedCheckPolicyBase {
+interface ResolvedCheckPolicyBase {
   severity: CheckSeverity;
   when: CheckTiming;
 }
 
-export interface ResolvedFormattingPolicy extends ResolvedCheckPolicyBase {
+interface ResolvedFormattingPolicy extends ResolvedCheckPolicyBase {
   engine: FormattingEngine;
   settings: Readonly<FormattingSettings>;
 }
@@ -47,15 +49,15 @@ export interface ResolvedDuplicationPolicy extends ResolvedCheckPolicyBase {
   settings: Readonly<DuplicationSettings>;
 }
 
-export interface ResolvedRulePolicy extends ResolvedCheckPolicyBase {
+interface ResolvedRulePolicy extends ResolvedCheckPolicyBase {
   rules: Readonly<Record<string, EslintRuleConfiguration>>;
 }
 
-export interface ResolvedAccessibilityPolicy extends ResolvedRulePolicy {
+interface ResolvedAccessibilityPolicy extends ResolvedRulePolicy {
   settings: Readonly<AccessibilitySettings>;
 }
 
-export interface ResolvedLintPolicy extends ResolvedRulePolicy {
+interface ResolvedLintPolicy extends ResolvedRulePolicy {
   engine: "managed" | "project";
   typeInformation: "required" | "when-available";
 }

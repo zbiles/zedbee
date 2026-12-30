@@ -6,7 +6,7 @@ import {
   PUBLIC_FINDING_FIELDS,
   PUBLIC_LOCATION_FIELDS,
   PUBLIC_SOURCE_EXCERPT_FIELDS,
-} from "../../../src/checks/results/public-result-fields.js";
+} from "./public-result-fields.js";
 import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
 import {
   PUBLIC_CHECK_TARGET_FIELDS,

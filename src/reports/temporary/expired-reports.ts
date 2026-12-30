@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, unlink } from "node:fs/promises";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
 import type { ReportLifecycleState } from "./lifecycle-state.js";
@@ -21,7 +22,7 @@ async function removeExpiredReport(
   try {
     metadata = await lstat(path);
   } catch (error) {
-    if (errorCode(error) === "ENOENT") {
+    if (isFileNotFound(error)) {
       if (diagnostics) diagnostics.alreadyMissing++;
       return "dropped";
     }
@@ -47,7 +48,7 @@ async function removeExpiredReport(
     if (diagnostics) diagnostics.removedExpired++;
     return "removed";
   } catch (error) {
-    if (errorCode(error) === "ENOENT") {
+    if (isFileNotFound(error)) {
       if (diagnostics) diagnostics.alreadyMissing++;
       return "dropped";
     }

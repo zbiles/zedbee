@@ -1,3 +1,8 @@
+import {
+  LOCKFILE_MANAGERS,
+  lockfileManager,
+  PNPM_WORKSPACE_FILE,
+} from "../../project/package-manager.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -41,7 +46,7 @@ async function readInstallCandidates(
   const { parsePackageManifest } =
     await import("../../project/package-manifest.js");
   const pnpmControls = related.map(({ relativeRoot }) =>
-    posix.join(relativeRoot, "pnpm-workspace.yaml"),
+    posix.join(relativeRoot, PNPM_WORKSPACE_FILE),
   );
   const paths = [
     ...related.map(({ manifestPath }) => manifestPath),
@@ -110,9 +115,7 @@ function isSoleNpmInstall(
 ): boolean {
   if (
     selected.locks.length !== 1 ||
-    !["package-lock.json", "npm-shrinkwrap.json"].includes(
-      posix.basename(selected.locks[0]!),
-    )
+    lockfileManager(posix.basename(selected.locks[0]!)) !== "npm"
   )
     return false;
   const covered = installs.filter(
@@ -162,8 +165,6 @@ async function liveInstallMetadataMatches(
   target: string,
   selectedLock: string,
 ): Promise<boolean> {
-  const { LOCKFILE_MANAGERS } =
-    await import("../../project/package-manager.js");
   const { captureSnapshotRegistry } =
     await import("../../project/capture-snapshot-registry.js");
   const { canonicalizeSnapshotRoot } =
@@ -172,7 +173,7 @@ async function liveInstallMetadataMatches(
     await import("../../project/read-contained-file.js");
   const controls = new Map<string, number>();
   for (let root = target; ; root = posix.dirname(root)) {
-    for (const name of ["package.json", ".npmrc", "pnpm-workspace.yaml"])
+    for (const name of ["package.json", ".npmrc", PNPM_WORKSPACE_FILE])
       controls.set(
         posix.join(root, name),
         LIMITS.installedPackages.configBytes,

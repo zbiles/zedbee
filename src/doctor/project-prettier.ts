@@ -1,9 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { formattingRequirements } from "../checks/prettier/formatting-requirements.js";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../checks/prettier/project-installation.js";
 import {
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
@@ -16,7 +14,7 @@ import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js"
 import { inspectRepository } from "../project/inspect-repository.js";
 import { resolveGitRepositoryRoot } from "../git/repository-root.js";
 import { withSnapshots } from "./diagnostic-repository.js";
-import type { Diagnostic, DiagnosticContext } from "./diagnostics.js";
+import type { Diagnostic, DiagnosticContext } from "./diagnostic-types.js";
 
 interface ProjectPrettierEntry {
   readonly projectRoot: string;

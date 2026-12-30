@@ -71,7 +71,7 @@ async function materializePair(
   }
 }
 
-export async function buildCommitSnapshotPairOptimized(
+async function buildCommitSnapshotPairOptimized(
   repositoryRoot: string,
   git: GitClient,
   { baselineCommit, targetCommit }: CommitRange,

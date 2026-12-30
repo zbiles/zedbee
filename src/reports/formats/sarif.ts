@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { JSON_VERSION } from "../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../../scan/comparison-repair.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
@@ -11,7 +12,7 @@ import type {
   Finding,
   SourceLocation,
 } from "../../findings/types.js";
-import { checkLabel } from "../sections/check-label.js";
+import { checkLabel } from "../../catalog/check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { sanitizeScanSourceIdentity } from "../../scan/source-mode.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";
@@ -97,9 +98,7 @@ function createRegion(
       : undefined;
   return {
     startLine,
-    ...(startColumn === undefined ? {} : { startColumn }),
-    ...(endLine === undefined ? {} : { endLine }),
-    ...(endColumn === undefined ? {} : { endColumn }),
+    ...defined({ startColumn, endLine, endColumn }),
   };
 }
 
@@ -113,7 +112,7 @@ function createLocation(
     {
       physicalLocation: {
         artifactLocation: { uri: artifactUri(location.file) },
-        ...(region === undefined ? {} : { region }),
+        ...defined({ region }),
       },
     },
   ];
@@ -132,16 +131,14 @@ function createResult(
     level: finding.severity === "error" ? "error" : "warning",
     message: { text: finding.message },
     partialFingerprints: { "zedbee/v1": finding.id },
-    ...(locations === undefined ? {} : { locations }),
+    ...defined({ locations }),
     properties: {
       checkId: finding.check,
       ruleId: finding.rule,
       attributionKind: finding.attribution.kind,
       staged: finding.attribution.staged,
       evidence: [...finding.attribution.evidence].sort(compareCodeUnits),
-      ...(finding.remediation === undefined
-        ? {}
-        : { remediation: finding.remediation }),
+      ...defined({ remediation: finding.remediation }),
       ...(finding.automaticFix === undefined
         ? {}
         : {
@@ -192,13 +189,11 @@ function createNotification(
     properties: {
       checkId: check.checkId,
       errorCode: error.code,
-      ...(error.diagnostic === undefined
-        ? {}
-        : { diagnostic: error.diagnostic }),
-      ...(check.incompleteDisposition === undefined
-        ? {}
-        : { disposition: check.incompleteDisposition }),
-      ...(check.target === undefined ? {} : { target: check.target }),
+      ...defined({
+        diagnostic: error.diagnostic,
+        disposition: check.incompleteDisposition,
+        target: check.target,
+      }),
       durationMs: check.durationMs,
       ...checkErrorDetailFields(error),
     },
@@ -223,7 +218,7 @@ function createInvocation(
     toolExecutionNotifications: notifications,
     properties: {
       schemaVersion: JSON_VERSION,
-      ...(hookUpdate === undefined ? {} : { hookUpdate }),
+      ...defined({ hookUpdate }),
       outcome: report.outcome,
       exitCode: report.exitCode,
       ...sourceIdentityFields(source),

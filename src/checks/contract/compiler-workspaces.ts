@@ -1,3 +1,4 @@
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { resolveWorkspaceLintPolicy } from "../../configuration/target-policy.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
@@ -13,7 +14,7 @@ import type { InspectionContext } from "./adapter.js";
 import { workspaceTarget } from "./workspace-target.js";
 
 /** Which workspaces a compiler-backed check must analyze, and why not others. */
-export interface CompilerWorkspaceSelection {
+interface CompilerWorkspaceSelection {
   readonly workspaces: readonly WorkspaceInspection[];
   readonly independentTargets: readonly CheckTarget[];
   readonly unchangedLintTargets: readonly CheckTarget[];
@@ -96,7 +97,7 @@ async function workspaceRelevance(
   workspace: WorkspaceInspection,
   endpoints: ChangedEndpoints,
 ): Promise<Relevance> {
-  const isLint = checkId === "lint";
+  const isLint = checkDefinition(checkId)?.compiler === "typed-rules";
   if (
     isLint &&
     !always &&

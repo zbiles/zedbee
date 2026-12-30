@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { sanitizeComparisonContext } from "../checks/project/comparison-context.js";
 import { sanitizeEslintAnalysis } from "../checks/results/sanitize-eslint-analysis.js";
 import { sanitizeFormattingCoverage } from "../checks/results/sanitize-formatting.js";
@@ -25,12 +26,10 @@ export function copyFinding(
     ...(finding.location === undefined
       ? {}
       : { location: Object.freeze({ ...finding.location }) }),
-    ...(finding.remediation === undefined
-      ? {}
-      : { remediation: finding.remediation }),
-    ...(finding.automaticFix === undefined
-      ? {}
-      : { automaticFix: finding.automaticFix }),
+    ...defined({
+      remediation: finding.remediation,
+      automaticFix: finding.automaticFix,
+    }),
     ...(sourceExcerpt === undefined
       ? {}
       : { sourceExcerpt: Object.freeze({ ...sourceExcerpt }) }),
@@ -57,21 +56,19 @@ export function copyCheck(
     ...(check.eslintAnalysis === undefined
       ? {}
       : { eslintAnalysis: sanitizeEslintAnalysis(check.eslintAnalysis) }),
-    ...(check.scopeReason === undefined
-      ? {}
-      : { scopeReason: check.scopeReason }),
+    ...defined({ scopeReason: check.scopeReason }),
     checkId: check.checkId,
-    ...(check.target === undefined ? {} : { target: check.target }),
+    ...defined({ target: check.target }),
     status: check.status,
     durationMs: check.durationMs,
     findings: Object.freeze([...findings]),
     ...(check.error === undefined
       ? {}
       : { error: Object.freeze({ ...check.error }) }),
-    ...(check.skipReason === undefined ? {} : { skipReason: check.skipReason }),
-    ...(check.incompleteDisposition === undefined
-      ? {}
-      : { incompleteDisposition: check.incompleteDisposition }),
+    ...defined({
+      skipReason: check.skipReason,
+      incompleteDisposition: check.incompleteDisposition,
+    }),
     ...(check.formattingCoverage === undefined
       ? {}
       : {

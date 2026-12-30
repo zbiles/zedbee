@@ -4,7 +4,7 @@ import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { snapshotEntryPoints } from "../../../src/checks/dead-code/entry-configuration.js";
-import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { captureAnalysisSources } from "../../../src/checks/runner/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
 
 it("reads arbitrary selected policy paths from immutable captured bytes", async () => {
@@ -30,7 +30,12 @@ it("reads arbitrary selected policy paths from immutable captured bytes", async 
     });
     await withAnalysisSourceCapture(capture!, async () => {
       expect(
-        await snapshotEntryPoints(inspection, config, f.root, true),
+        await snapshotEntryPoints({
+          inspection,
+          config,
+          repositoryRoot: f.root,
+          baseline: true,
+        }),
       ).toEqual(["src/start.ts"]);
     });
   } finally {

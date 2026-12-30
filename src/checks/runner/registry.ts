@@ -1,4 +1,4 @@
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { CheckAdapter } from "../contract/adapter.js";
 
 /** Fixed trusted entries only. No request may supply an import or command. */

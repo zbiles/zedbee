@@ -15,7 +15,7 @@ import type {
   ExactFixEdit,
 } from "../results/fix-candidate.js";
 
-export interface ManagedEslintFixInput {
+interface ManagedEslintFixInput {
   readonly context: CheckRunContext;
   readonly checkId: "lint" | "reactCorrectness";
   readonly files: readonly string[];

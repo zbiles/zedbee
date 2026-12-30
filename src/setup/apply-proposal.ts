@@ -1,3 +1,5 @@
+import { HOOK_PATHS } from "../hooks/hook-paths.js";
+import { HOOKS_PATH_SETTING } from "../hooks/hook-paths.js";
 import { realpath, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { CONFIG_FILENAME } from "../configuration/selection-path.js";
@@ -29,7 +31,7 @@ async function assertHooksPathFresh(
   if (proposal.hooksPathChange !== undefined) await validateGitConfig(root);
   if (
     proposal.hooksPathChange !== undefined &&
-    (proposal.hooksPathChange.after !== ".husky/_" ||
+    (proposal.hooksPathChange.after !== HOOK_PATHS.huskyRuntime ||
       (await hooksPathValue(root)) !== proposal.hooksPathChange.before)
   ) {
     throw new Error("Zedbee initialization proposal is stale.");
@@ -58,7 +60,7 @@ function isAlreadyWritten(
 ): boolean {
   return (
     (change.relativePath === CONFIG_FILENAME ||
-      change.relativePath === ".husky/.gitattributes" ||
+      change.relativePath === HOOK_PATHS.huskyAttributes ||
       change.relativePath.startsWith(".husky/_/")) &&
     before === change.after &&
     mode === proposedMode
@@ -112,17 +114,17 @@ async function applyHooksPathChange(
     "config",
     "--local",
     "--get",
-    "core.hooksPath",
+    HOOKS_PATH_SETTING,
   ]);
   if (previous.exitCode !== 0 && previous.exitCode !== 1)
     throw new Error("Could not inspect local Git hook configuration.");
   signal?.throwIfAborted();
-  await git.run(["config", "--local", "core.hooksPath", change.after]);
+  await git.run(["config", "--local", HOOKS_PATH_SETTING, change.after]);
   transaction.onRollback(() =>
     git.run(
       previous.exitCode === 1
-        ? ["config", "--local", "--unset", "core.hooksPath"]
-        : ["config", "--local", "core.hooksPath", previous.stdout],
+        ? ["config", "--local", "--unset", HOOKS_PATH_SETTING]
+        : ["config", "--local", HOOKS_PATH_SETTING, previous.stdout],
     ),
   );
 }

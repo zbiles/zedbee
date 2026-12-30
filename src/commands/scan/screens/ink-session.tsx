@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import { render } from "ink";
 import type { ScanEvent } from "../../../checks/dispatch/events.js";
 import type { TerminalPresentation } from "../../../reports/presentation.js";
@@ -14,7 +15,7 @@ import { ScanApp, type ScanAppProps } from "./app.js";
 import { createScanProgress, updateScanProgress } from "./live/progress.js";
 import { ScanResultDashboard } from "./result/dashboard.js";
 
-export interface InkSessionDependencies {
+interface InkSessionDependencies {
   readonly interactive?: boolean;
   readonly wait?: (milliseconds: number) => Promise<void>;
 }
@@ -37,7 +38,7 @@ function resultRenderOptions(
     ...(automatic && reportStatus === "available" && reportPath !== undefined
       ? { trailingLine: validateTemporaryReportPath(reportPath) }
       : {}),
-    ...(signal === undefined ? {} : { signal }),
+    ...defined({ signal }),
   };
 }
 
@@ -113,7 +114,7 @@ class LiveInkSession {
       maxFps: inkMaxFps(animations),
       alternateScreen: requestedFormat === "auto",
       onRender: () => this.moveToScreenStart(),
-      ...(interactive === undefined ? {} : { interactive }),
+      ...defined({ interactive }),
     };
   }
 

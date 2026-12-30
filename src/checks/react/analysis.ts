@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { ESLint } from "eslint";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -29,11 +30,11 @@ import {
 } from "./analysis-failure.js";
 import type { ReactVersionResolver } from "./version.js";
 
-export type ReactEslintEngineFactory = (
+type ReactEslintEngineFactory = (
   options: ManagedEslintOptions,
 ) => Pick<ESLint, "lintFiles">;
 
-export type ReactVersionResolverFactory = (
+type ReactVersionResolverFactory = (
   inspection: RepositoryInspection,
 ) => Promise<ReactVersionResolver>;
 
@@ -51,7 +52,7 @@ export interface ReactEngines {
   readonly createVersionResolver: ReactVersionResolverFactory;
 }
 
-export interface ReactSideRequest {
+interface ReactSideRequest {
   readonly target: CheckTarget;
   readonly side: SnapshotSide;
   /** Limits analysis to these files and those a policy always checks. */
@@ -96,7 +97,7 @@ export class ReactAnalysis {
       return {
         canonicalRoot,
         groups,
-        ...(reactVersion === undefined ? {} : { reactVersion }),
+        ...defined({ reactVersion }),
       };
     } catch (error) {
       context.signal.throwIfAborted();
@@ -114,9 +115,7 @@ export class ReactAnalysis {
       mode: this.mode,
       managedIgnores: [],
       ruleOverrides: group.rules,
-      ...(group.accessibilitySettings === undefined
-        ? {}
-        : { accessibilitySettings: group.accessibilitySettings }),
+      ...defined({ accessibilitySettings: group.accessibilitySettings }),
       ...(prepared.reactVersion === undefined
         ? {}
         : {

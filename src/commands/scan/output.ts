@@ -1,10 +1,11 @@
+import { HEADINGS } from "../../reports/headings.js";
 import { terminalColorEnabled } from "../../terminal/text/style.js";
 import { renderSarif } from "../../reports/formats/sarif.js";
 import { renderText } from "../../reports/formats/text.js";
 import { renderJson } from "../../reports/formats/json.js";
 import type { TerminalPresentation } from "../../reports/presentation.js";
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
-import type { ReportMaintenanceWarning } from "../../reports/temporary/store.js";
+import type { ReportMaintenanceWarning } from "../../reports/temporary/common.js";
 import type { ScanReport } from "../../scan/report.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";
@@ -16,7 +17,7 @@ function renderMaintenanceWarnings(
   if (warnings.length === 0) return "";
   return `${warnings
     .flatMap((warning) => [
-      "REPORT MAINTENANCE WARNING",
+      HEADINGS.reportMaintenance,
       warning.code.replaceAll("_", " "),
       `Issue: ${warning.message}`,
       ...(warning.path === undefined

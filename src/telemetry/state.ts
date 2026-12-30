@@ -34,7 +34,7 @@ const stateSchema = z.strictObject({
   events: z.array(telemetryEventSchema).max(LIMITS.telemetry.queuedEvents),
 });
 
-export type TelemetryState = z.infer<typeof stateSchema>;
+type TelemetryState = z.infer<typeof stateSchema>;
 
 const persistedSchema = z.strictObject({
   version: z.literal(2),

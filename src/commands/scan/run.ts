@@ -1,11 +1,11 @@
-import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
+import type { AnalyzerExecutor } from "../../checks/runner/executor-types.js";
 import type { LocalScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
 } from "../../reports/presentation.js";
 import type { createTemporaryReportStore } from "../../reports/temporary/store.js";
-import type { createTextScanProgress } from "../../reports/text-scan-progress.js";
+import type { createTextScanProgress } from "./text-scan-progress.js";
 import type { ScanReport } from "../../scan/report.js";
 import type {
   ReportingSurface,

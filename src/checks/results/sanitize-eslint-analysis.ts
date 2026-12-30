@@ -1,8 +1,8 @@
+import type { EslintAnalysis } from "../../findings/types.js";
+import { defined } from "../../shared/defined.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../catalog/supported-eslint-version.js";
 
-export function sanitizeEslintAnalysis(
-  value: import("../../findings/types.js").EslintAnalysis,
-): import("../../findings/types.js").EslintAnalysis {
+export function sanitizeEslintAnalysis(value: EslintAnalysis): EslintAnalysis {
   if (
     !value ||
     (value.messageNotice !== undefined &&
@@ -20,12 +20,10 @@ export function sanitizeEslintAnalysis(
   )
     throw new TypeError("Invalid project ESLint coverage");
   return {
-    ...(value.messageNotice === undefined
-      ? {}
-      : { messageNotice: value.messageNotice }),
-    ...(value.excludedFiles === undefined
-      ? {}
-      : { excludedFiles: value.excludedFiles }),
+    ...defined({
+      messageNotice: value.messageNotice,
+      excludedFiles: value.excludedFiles,
+    }),
     version: value.version,
     checkedFiles: value.checkedFiles,
     ignoredFiles: value.ignoredFiles,

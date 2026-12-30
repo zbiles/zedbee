@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import { sanitizeAnalyzerDiagnostic } from "../../checks/results/diagnostics.js";
 import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
@@ -102,7 +103,7 @@ export function writeCommandDiagnostics(
     io.writeStderr(
       `ZEDBEE DIAGNOSTICS\n${JSON.stringify({
         command: options.command,
-        ...(scan === undefined ? {} : { scan }),
+        ...defined({ scan }),
         runtime: {
           node: process.versions.node,
           platform: process.platform,
@@ -113,10 +114,10 @@ export function writeCommandDiagnostics(
           : {}),
         cancelled: options.cancelled,
         cleanupFailed: options.cleanupFailed,
-        ...(options.renderingFailed === undefined
-          ? {}
-          : { renderingFailed: options.renderingFailed }),
-        ...(reportMaintenance === undefined ? {} : { reportMaintenance }),
+        ...defined({
+          renderingFailed: options.renderingFailed,
+          reportMaintenance,
+        }),
         analyzers: analyzerDiagnostics(options.entries),
         checks: checkTimings(options.entries),
         stages,

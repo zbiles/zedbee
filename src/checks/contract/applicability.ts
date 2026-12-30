@@ -1,8 +1,11 @@
 import pLimit from "p-limit";
-import { CHECK_DEFINITIONS } from "../../catalog/check-definitions.js";
+import {
+  CHECK_DEFINITIONS,
+  checkDefinition,
+} from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { WorkspaceInspection } from "../../project/types.js";
@@ -66,7 +69,7 @@ function applicable(
   return {
     applies: true,
     executionClass: executionClassFor(checkId),
-    requiresBaseline: checkId !== "formatting",
+    requiresBaseline: checkDefinition(checkId)?.output !== "attributed-result",
     targets,
   };
 }
@@ -132,6 +135,7 @@ const inspectVulnerabilities: Inspect = ({ context, always }) => {
 const inspectProjectGraph: Inspect<
   "dependencyArchitecture" | "deadCode"
 > = async ({ checkId, context, always }) => {
+  const usesEntryPoints = checkDefinition(checkId)?.entryPoints === true;
   const acquire = pLimit(4);
   const selected = await joinSnapshotReaders(
     context.targetInspection.workspaces.map((workspace) =>
@@ -143,7 +147,7 @@ const inspectProjectGraph: Inspect<
               context,
               workspaceTarget(workspace),
               "all",
-              checkId === "deadCode" ? "deadCode" : undefined,
+              { entryPoints: usesEntryPoints },
             ),
       })),
     ),
@@ -154,9 +158,7 @@ const inspectProjectGraph: Inspect<
       .filter(({ relevant }) => relevant)
       .map(({ workspace }) => workspace)
       .sort((a, b) => compareCodeUnits(a.relativeRoot, b.relativeRoot)),
-    checkId === "deadCode"
-      ? "No supported changed project files"
-      : NO_CHANGED_SOURCE,
+    usesEntryPoints ? "No supported changed project files" : NO_CHANGED_SOURCE,
   );
 };
 
@@ -190,7 +192,7 @@ const inspectCompilerCheck: Inspect<"lint" | "types"> = async (request) => {
     ...applicableWorkspaces(
       checkId,
       workspaces,
-      checkId === "types"
+      checkDefinition(checkId)?.compiler === "program"
         ? "No supported changed TypeScript source files"
         : sourceSkipReason(context),
     ),

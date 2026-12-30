@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { isFileNotFound } from "../shared/path-errors.js";
 import { LIMITS } from "../settings/limits.js";
 import {
@@ -83,7 +84,7 @@ export class TelemetryDetailsStore {
       run_id: event.run_id,
       timestamp: event.timestamp,
       details,
-      ...(performance === undefined ? {} : { performance }),
+      ...defined({ performance }),
     });
     while (
       envelope.performance &&
@@ -144,9 +145,7 @@ export class TelemetryDetailsStore {
         return undefined;
       return {
         ...value.details,
-        ...(value.performance === undefined
-          ? {}
-          : { performance: value.performance }),
+        ...defined({ performance: value.performance }),
       };
     } catch {
       return undefined;

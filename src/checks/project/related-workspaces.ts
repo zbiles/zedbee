@@ -1,3 +1,4 @@
+import { isInFolder } from "../../shared/repository-path.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -8,10 +9,7 @@ export function relatedWorkspaces(
   inspection: RepositoryInspection,
   workspace: WorkspaceInspection,
 ): readonly WorkspaceInspection[] {
-  return inspection.workspaces.filter(
-    ({ relativeRoot }) =>
-      relativeRoot === "." ||
-      relativeRoot === workspace.relativeRoot ||
-      workspace.relativeRoot.startsWith(`${relativeRoot}/`),
+  return inspection.workspaces.filter(({ relativeRoot }) =>
+    isInFolder(relativeRoot, workspace.relativeRoot),
   );
 }

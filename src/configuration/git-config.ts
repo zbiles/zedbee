@@ -1,12 +1,21 @@
+import { defined } from "../shared/defined.js";
 import type { GitClient } from "../git/client.js";
 import { basename, join } from "node:path";
-import { GitCommandError } from "../git/errors.js";
-import { CONFIG_FILENAME, repositoryConfigPath } from "./selection-path.js";
+import {
+  CONFIG_FILENAME,
+  repositoryConfigPath,
+  UNSUPPORTED_CONFIG_FILENAMES,
+} from "./selection-path.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 import { resolveConfig } from "./profiles.js";
 import { parseConfigSource } from "./parse-config.js";
-import { UNSUPPORTED_CONFIG_FILENAMES } from "./load-config.js";
-import { ConfigError } from "./config-error.js";
+import { ConfigError, unsupportedConfigFile } from "./config-error.js";
+import {
+  type GitConfigLocation,
+  isGitResourceFailure,
+  missingExplicitGitConfig,
+  unreadableGitConfig,
+} from "./git-config-errors.js";
 import { LIMITS } from "../settings/limits.js";
 import {
   indexedEntries,
@@ -15,15 +24,6 @@ import {
   singleRegularTreeEntry,
   targetTreeEntries,
 } from "./git-config-entries.js";
-
-export function isGitResourceFailure(error: unknown): boolean {
-  return (
-    error instanceof GitCommandError &&
-    (error.code === "GIT_ABORTED" || error.code === "GIT_HARD_TIMEOUT")
-  );
-}
-
-type GitConfigLocation = "the Git index" | "the target Git commit";
 
 function gitCandidatePaths(
   repositoryPath: string,
@@ -34,19 +34,25 @@ function gitCandidatePaths(
     : [repositoryPath];
 }
 
-function missingGitConfig(
-  repositoryRoot: string,
-  configPath: string,
-  explicitConfigPath: string | undefined,
-  location: GitConfigLocation,
-  isPresent: (filename: string) => boolean,
-): ResolvedConfig {
+function missingGitConfig({
+  repositoryRoot,
+  configPath,
+  explicitConfigPath,
+  location,
+  isPresent,
+}: {
+  readonly repositoryRoot: string;
+  readonly configPath: string;
+  readonly explicitConfigPath: string | undefined;
+  readonly location: GitConfigLocation;
+  readonly isPresent: (filename: string) => boolean;
+}): ResolvedConfig {
   if (explicitConfigPath !== undefined) {
     throw missingExplicitGitConfig(configPath, location);
   }
   const unsupported = UNSUPPORTED_CONFIG_FILENAMES.find(isPresent);
   if (unsupported !== undefined) {
-    throw unsupportedGitConfig(repositoryRoot, unsupported);
+    throw unsupportedConfigFile(repositoryRoot, unsupported);
   }
   return resolveConfig(undefined);
 }
@@ -68,18 +74,24 @@ function selectGitConfigPath(
   return { configPath, repositoryPath };
 }
 
-async function readGitConfigBlob(
-  git: GitClient,
-  objectId: string,
-  configPath: string,
-  location: GitConfigLocation,
-  signal?: AbortSignal,
-): Promise<ResolvedConfig> {
+async function readGitConfigBlob({
+  git,
+  objectId,
+  configPath,
+  location,
+  signal,
+}: {
+  readonly git: GitClient;
+  readonly objectId: string;
+  readonly configPath: string;
+  readonly location: GitConfigLocation;
+  readonly signal: AbortSignal | undefined;
+}): Promise<ResolvedConfig> {
   let source: Awaited<ReturnType<GitClient["run"]>>;
   try {
     source = await git.run(["cat-file", "blob", objectId], {
       maxOutputBytes: LIMITS.files.configBytes,
-      ...(signal === undefined ? {} : { signal }),
+      ...defined({ signal }),
     });
   } catch (error) {
     if (signal?.aborted === true || isGitResourceFailure(error)) throw error;
@@ -90,39 +102,6 @@ async function readGitConfigBlob(
     );
   }
   return parseConfigSource(source.stdout, configPath);
-}
-
-export function unreadableGitConfig(
-  configPath: string,
-  location: GitConfigLocation,
-): ConfigError {
-  return new ConfigError(
-    "CONFIG_INVALID",
-    `Zedbee could not safely read ${basename(configPath)} from ${location}.`,
-    configPath,
-  );
-}
-
-function missingExplicitGitConfig(
-  configPath: string,
-  location: GitConfigLocation,
-): ConfigError {
-  return new ConfigError(
-    "CONFIG_INVALID",
-    `Zedbee configuration file ${basename(configPath)} does not exist in ${location}.`,
-    configPath,
-  );
-}
-
-export function unsupportedGitConfig(
-  repositoryRoot: string,
-  filename: string,
-): ConfigError {
-  return new ConfigError(
-    "CONFIG_UNSUPPORTED",
-    `Unsupported Zedbee configuration file ${filename}; use ${CONFIG_FILENAME}.`,
-    join(repositoryRoot, filename),
-  );
 }
 
 export async function loadConfigFromIndex(
@@ -151,62 +130,70 @@ export async function loadConfigFromIndex(
   }
   const selectedEntries = entries.get(repositoryPath) ?? [];
   if (selectedEntries.length === 0) {
-    return missingGitConfig(
+    return missingGitConfig({
       repositoryRoot,
       configPath,
       explicitConfigPath,
-      "the Git index",
-      (filename) => (entries.get(filename) ?? []).length > 0,
-    );
+      location: "the Git index",
+      isPresent: (filename) => (entries.get(filename) ?? []).length > 0,
+    });
   }
 
   const entry = singleRegularEntry(selectedEntries, configPath);
-  return readGitConfigBlob(
+  return readGitConfigBlob({
     git,
-    entry.objectId,
+    objectId: entry.objectId,
     configPath,
-    "the Git index",
+    location: "the Git index",
     signal,
-  );
+  });
 }
 
-export async function loadConfigFromCommit(
-  repositoryRoot: string,
-  git: GitClient,
-  targetCommit: string,
-  explicitConfigPath?: string,
-  signal?: AbortSignal,
-): Promise<ResolvedConfig> {
+export interface CommitConfigOptions {
+  readonly repositoryRoot: string;
+  readonly git: GitClient;
+  readonly targetCommit: string;
+  readonly explicitConfigPath?: string | undefined;
+  readonly signal?: AbortSignal | undefined;
+}
+
+export async function loadConfigFromCommit({
+  repositoryRoot,
+  git,
+  targetCommit,
+  explicitConfigPath,
+  signal,
+}: CommitConfigOptions): Promise<ResolvedConfig> {
   const { configPath, repositoryPath } = selectGitConfigPath(
     repositoryRoot,
     explicitConfigPath,
   );
 
   const candidatePaths = gitCandidatePaths(repositoryPath, explicitConfigPath);
-  const entries = await targetTreeEntries(
+  const entries = await targetTreeEntries({
     git,
     targetCommit,
-    candidatePaths,
+    repositoryPaths: candidatePaths,
     configPath,
     signal,
-  );
+  });
   const entry = entries.get(repositoryPath);
   if (entry === undefined) {
-    return missingGitConfig(
+    return missingGitConfig({
       repositoryRoot,
       configPath,
       explicitConfigPath,
-      "the target Git commit",
-      (filename) => entries.has(filename),
-    );
+      location: "the target Git commit",
+      isPresent: (filename) => entries.has(filename),
+    });
   }
 
   const regularEntry = singleRegularTreeEntry(entry, configPath);
-  return readGitConfigBlob(
+  return readGitConfigBlob({
     git,
-    regularEntry.objectId,
+    objectId: regularEntry.objectId,
     configPath,
-    "the target Git commit",
+    location: "the target Git commit",
     signal,
-  );
+  });
 }

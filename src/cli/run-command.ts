@@ -51,9 +51,15 @@ async function packagesReady(invocation: Invocation): Promise<boolean> {
 export async function runCommand(
   definition: CommandDefinition,
   options: CommonOptions,
-  argument: string | undefined,
-  invocation: Invocation,
-  isTopLevel: boolean,
+  {
+    argument,
+    invocation,
+    isTopLevel,
+  }: {
+    readonly argument: string | undefined;
+    readonly invocation: Invocation;
+    readonly isTopLevel: boolean;
+  },
 ): Promise<void> {
   const skipped = definition.skip?.(options);
   if (skipped !== undefined) {

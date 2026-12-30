@@ -2,7 +2,7 @@ import { Box } from "ink";
 import {
   PROFILE_IDS,
   type ProfileId,
-} from "../../../../configuration/schema.js";
+} from "../../../../configuration/profile-ids.js";
 import { focusMarker } from "../../../../terminal/choice-row.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
 import { PROFILE_FOCUS_INDEX } from "../focus.js";

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { filterCapturedCompilerFiles } from "./captured-directory.js";
 import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
@@ -26,8 +27,6 @@ import {
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
 
-export { compilerNodeIdentity } from "./compiler-host-state.js";
-
 const resolvedDependencies = new WeakMap<
   ts.Program,
   ReadonlyMap<string, ReadonlySet<string>>
@@ -53,7 +52,7 @@ export interface SnapshotProgramInput {
   readonly dependencies?: CapturedDependencies;
 }
 
-export interface SnapshotProgram {
+interface SnapshotProgram {
   readonly program: ts.Program;
   readonly programs: readonly ts.Program[];
   readonly localReads: readonly string[];
@@ -253,9 +252,9 @@ function addReferencedPrograms(
       rootNames: reference.commandLine.fileNames,
       options: referencedOptions,
       host: createHost(state, referencedOptions),
-      ...(reference.commandLine.projectReferences === undefined
-        ? {}
-        : { projectReferences: reference.commandLine.projectReferences }),
+      ...defined({
+        projectReferences: reference.commandLine.projectReferences,
+      }),
     });
     programs.push(referencedProgram);
     addReferencedPrograms(

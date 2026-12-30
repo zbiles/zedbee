@@ -86,7 +86,7 @@ export async function projectInputsMayHaveChanged(
   context: InspectionContext,
   target: CheckTarget,
   sourceChanges: "all" | "deletions" = "all",
-  entryInputs?: "deadCode",
+  { entryPoints = false }: { readonly entryPoints?: boolean } = {},
 ): Promise<boolean> {
   const { changed, deleted } = changeIndex(context.changeSet);
   if (changed.size === 0) return false;
@@ -106,7 +106,7 @@ export async function projectInputsMayHaveChanged(
   ]) {
     const workspace = workspaceIndex(inspection).get(target.relativeRoot);
     if (workspace === undefined) continue;
-    if (entryInputs === "deadCode") {
+    if (entryPoints) {
       if (
         changed.has(deadCodePolicyPath(context.repositoryRoot, context.config))
       )

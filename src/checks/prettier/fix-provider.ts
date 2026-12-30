@@ -11,11 +11,9 @@ import type {
   FormattingFixSelection,
   ProjectPrettierInstallation,
 } from "./project-types.js";
-import {
-  owningProjectRoot,
-  resolveProjectPrettierInstallation,
-  snapshotIdentity,
-} from "./project-engine.js";
+import { owningProjectRoot } from "./project-engine.js";
+import { snapshotIdentity } from "./project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "./project-installation.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Finding } from "../../findings/types.js";
 import {
@@ -55,6 +53,56 @@ async function cachedInstallation(
   return installation;
 }
 
+/** Files and their findings, each in a stable order. */
+function fixableFindingsByFile(
+  findings: readonly Finding[],
+): readonly (readonly [string, readonly Finding[]])[] {
+  const byFile = new Map<string, Finding[]>();
+  for (const finding of findings) {
+    if (!isFixableFormattingFinding(finding)) continue;
+    const file = normalizeRepositoryRelativePath(finding.location.file);
+    const found = byFile.get(file);
+    if (found === undefined) byFile.set(file, [finding]);
+    else found.push(finding);
+  }
+  return [...byFile]
+    .sort(([left], [right]) => compareCodeUnits(left, right))
+    .map(([file, found]) => [
+      file,
+      found.sort((left, right) => compareCodeUnits(left.id, right.id)),
+    ]);
+}
+
+/** Resolves each project's formatter, and the snapshot's identity, only once. */
+class FixEngineSelector {
+  private readonly installations = new Map<
+    string,
+    ProjectPrettierInstallation
+  >();
+  private identity: string | undefined;
+
+  constructor(private readonly context: CheckRunContext) {}
+
+  async project(file: string): Promise<FormattingFixSelection> {
+    const projectRoot = owningProjectRoot(
+      this.context.targetInspection.workspaces,
+      file,
+    );
+    const installation = await cachedInstallation(
+      this.installations,
+      this.context,
+      projectRoot,
+    );
+    this.identity ??= await snapshotIdentity(this.context.snapshots.targetDir);
+    return {
+      engine: "project",
+      projectRoot,
+      installationIdentity: installation.identity,
+      snapshotIdentity: this.identity,
+    };
+  }
+}
+
 /**
  * Plans whole-working-file formatting for the reported target findings only.
  * The candidate deliberately contains settings or a project engine reference
@@ -65,65 +113,26 @@ export async function planPrettierFixes(
   context: CheckRunContext,
   findings: readonly Finding[],
 ): Promise<readonly FormatFileFixCandidate[]> {
-  const findingsByFile = new Map<string, Finding[]>();
-  for (const finding of findings) {
-    if (!isFixableFormattingFinding(finding)) continue;
-    const file = normalizeRepositoryRelativePath(finding.location.file);
-    const fileFindings = findingsByFile.get(file);
-    if (fileFindings === undefined) {
-      findingsByFile.set(file, [finding]);
-    } else {
-      fileFindings.push(finding);
-    }
-  }
-
-  let projectSnapshotIdentity: string | undefined;
-  const installations = new Map<string, ProjectPrettierInstallation>();
+  const engines = new FixEngineSelector(context);
   const candidates: FormatFileFixCandidate[] = [];
-  for (const [file, fileFindings] of [...findingsByFile.entries()].sort(
-    ([left], [right]) => compareCodeUnits(left, right),
-  )) {
+  for (const [file, fileFindings] of fixableFindingsByFile(findings)) {
     const policy = context.policyForFile("formatting", file, "target");
     if (policy.severity === "off") continue;
-    const isProject = policy.engine === "project";
-    if (!isProject && prettierParserFor(file) === undefined) continue;
-    let selection: FormattingFixSelection = {
-      engine: "managed",
-      settings: policy.settings,
-    };
-    if (isProject) {
-      const projectRoot = owningProjectRoot(
-        context.targetInspection.workspaces,
-        file,
-      );
-      const installation = await cachedInstallation(
-        installations,
-        context,
-        projectRoot,
-      );
-      projectSnapshotIdentity ??= await snapshotIdentity(
-        context.snapshots.targetDir,
-      );
-      selection = {
-        engine: "project",
-        projectRoot,
-        installationIdentity: installation.identity,
-        snapshotIdentity: projectSnapshotIdentity,
-      };
-    }
-    const sortedFindings = [...fileFindings].sort((left, right) =>
-      compareCodeUnits(left.id, right.id),
-    );
+    if (policy.engine !== "project" && prettierParserFor(file) === undefined)
+      continue;
     candidates.push({
       kind: "format-file",
       checkId: "formatting",
       file,
-      findingIds: sortedFindings.map((finding) => finding.id),
-      severities: sortedFindings.map((finding) =>
+      findingIds: fileFindings.map((finding) => finding.id),
+      severities: fileFindings.map((finding) =>
         finding.severity === "error" ? "error" : "warning",
       ),
       settings: policy.settings,
-      selection,
+      selection:
+        policy.engine === "project"
+          ? await engines.project(file)
+          : { engine: "managed", settings: policy.settings },
     });
   }
   return sanitizeFixCandidatesOfKind(

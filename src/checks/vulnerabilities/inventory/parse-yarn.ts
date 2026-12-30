@@ -1,3 +1,4 @@
+import { defined } from "../../../shared/defined.js";
 import semver from "semver";
 import * as yarnLockfile from "@yarnpkg/lockfile";
 import { isMap, isScalar } from "yaml";
@@ -89,7 +90,7 @@ function parseClassic(
       version: validateExactVersion(entry.version),
       ecosystem: "npm",
       lockfilePath,
-      ...(line === undefined ? {} : { line }),
+      ...defined({ line }),
       dependencyPath: Object.freeze([name]),
     });
     validateDependencyRecordCount(records.length);

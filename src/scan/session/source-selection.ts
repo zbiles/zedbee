@@ -1,4 +1,7 @@
-import { checksWhere } from "../../catalog/check-definitions.js";
+import {
+  checksWhere,
+  checkDefinition,
+} from "../../catalog/check-definitions.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import {
   deadCodePolicyPath,
@@ -8,7 +11,7 @@ import { viteInputPathsForInspection } from "../../checks/dead-code/vite-inputs.
 import type { PreparedCheckDispatch } from "../../checks/dispatch/dispatcher.js";
 import { selectedChangedPaths } from "../../checks/project/changed-file-paths.js";
 import { projectWorkspaceComparison } from "../../checks/project/workspace-comparison.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { RepositoryInspection } from "../../project/types.js";
@@ -38,19 +41,23 @@ export async function entryCaptureInputs(
   dispatchContext: SessionDispatchContext,
   prepared: PreparedCheckDispatch | undefined,
 ): Promise<readonly (readonly string[])[]> {
-  if (!prepared?.scheduledTargets.some(({ checkId }) => checkId === "deadCode"))
+  if (
+    !prepared?.scheduledTargets.some(
+      ({ checkId }) => checkDefinition(checkId)?.entryPoints,
+    )
+  )
     return [[], []];
   const { repositoryRoot } = run.options;
   const { config } = dispatchContext;
   return joinSnapshotReaders(
     [dispatchContext.baselineInspection, dispatchContext.targetInspection].map(
       async (inspection, side) => {
-        const entries = await snapshotEntryPoints(
+        const entries = await snapshotEntryPoints({
           inspection,
           config,
           repositoryRoot,
-          side === 0,
-        ).catch(() => []); // The adapter reports unsupported policy per check.
+          baseline: side === 0,
+        }).catch(() => []); // The adapter reports unsupported policy per check.
 
         return [
           deadCodePolicyPath(repositoryRoot, config),
@@ -107,7 +114,7 @@ export function localSourcePaths(
             snapshotSide,
           ),
         ];
-        if (checkId === "secrets") return changed;
+        if (checkDefinition(checkId)?.files === "any") return changed;
         return [
           ...changed.filter(
             (path) => MANAGED_SOURCE_PATH.test(path) && sourceSet.has(path),

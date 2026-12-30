@@ -6,10 +6,15 @@ import type {
 
 export function selectOutputFormat(
   requested: RequestedOutputFormat,
-  _stdinIsTTY: boolean,
-  stdoutIsTTY: boolean,
-  width?: number,
-  env: Readonly<Record<string, string | undefined>> = {},
+  {
+    stdoutIsTTY,
+    width,
+    env = {},
+  }: {
+    readonly stdoutIsTTY: boolean;
+    readonly width?: number;
+    readonly env?: Readonly<Record<string, string | undefined>>;
+  },
 ): OutputFormat {
   if (requested !== "auto") {
     return requested;

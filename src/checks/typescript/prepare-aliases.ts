@@ -146,8 +146,8 @@ export async function prepareSnapshotAliases(
   snapshotRoot: string,
   inspection: RepositoryInspection,
   selected: WorkspaceInspection,
-  collectCommentImports?: CommentImports,
   options?: {
+    readonly collectCommentImports?: CommentImports;
     readonly registry?: SnapshotRegistry;
     readonly onSpecifier?: (sourcePath: string, specifier: string) => void;
   },
@@ -174,7 +174,7 @@ export async function prepareSnapshotAliases(
       for (const specifier of sourceModuleSpecifiers(
         sourcePath,
         source,
-        collectCommentImports,
+        options?.collectCommentImports,
       )) {
         options?.onSpecifier?.(sourcePath, specifier);
         const target = aliases.resolve(sourcePath, specifier);

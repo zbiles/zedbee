@@ -3,7 +3,7 @@ import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { complexityAdapters } from "../../src/checks/complexity/adapter.js";
 import { structuralSecurityAdapter } from "../../src/checks/structural-security/adapter.js";
 import { resolveConfig } from "../../src/configuration/profiles.js";
-import type { CheckId } from "../../src/configuration/schema.js";
+import type { CheckId } from "../../src/catalog/check-ids.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";

@@ -283,7 +283,7 @@ describe("GitHub workflow initialization", () => {
       repo.root,
       undefined,
       false,
-      async (proposal, _options, select) => {
+      async (proposal, _options, { proposalForSelection: select }) => {
         const selected = select({
           profile: proposal.profile,
           osvUnavailable: "block",

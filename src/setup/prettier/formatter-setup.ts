@@ -1,3 +1,5 @@
+import { folderLabel } from "../../shared/repository-path.js";
+import { defined } from "../../shared/defined.js";
 import { readProjectPrettierTrust } from "../../checks/prettier/project-trust.js";
 import type {
   InitFormattingDetection,
@@ -53,11 +55,11 @@ export async function resolveFormattingSetup(
       const sharedConfig = sharedConfigs.get(entry.projectRoot);
       return Object.freeze({
         projectRoot: entry.projectRoot,
-        ...(entry.version === undefined ? {} : { version: entry.version }),
+        ...defined({ version: entry.version }),
         status: entry.status,
         executableConfig: entry.executableConfig,
         configPaths: Object.freeze([...entry.configPaths]),
-        ...(sharedConfig === undefined ? {} : { sharedConfig }),
+        ...defined({ sharedConfig }),
       });
     }),
   );
@@ -77,9 +79,7 @@ export async function resolveFormattingSetup(
     imported: Object.freeze({
       settings: preview.settings,
       overrides: preview.overrides,
-      ...(preview.pathExclusions === undefined
-        ? {}
-        : { pathExclusions: preview.pathExclusions }),
+      ...defined({ pathExclusions: preview.pathExclusions }),
       limitations: Object.freeze(limitations),
     }),
     detection,
@@ -94,9 +94,7 @@ export class ProjectPrettierTrustRequiredError extends Error {
   readonly projectRoot: string;
   constructor(projectRoot: string) {
     super(
-      `Using the project's Prettier in ${
-        projectRoot === "." ? "the repository root" : projectRoot
-      } requires explicit trust. Re-run with --trust prettier or interactively.`,
+      `Using the project's Prettier in ${folderLabel(projectRoot)} requires explicit trust. Re-run with --trust prettier or interactively.`,
     );
     this.name = "ProjectPrettierTrustRequiredError";
     this.projectRoot = projectRoot;

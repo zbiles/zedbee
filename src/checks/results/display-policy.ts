@@ -1,3 +1,5 @@
+import { usesProjectEngine } from "../../configuration/project-engine.js";
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import { isConfigurableRuleCheckId } from "../../configuration/settings-registry.js";
 import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
 import { type CheckId, isCheckId } from "../../catalog/check-ids.js";
@@ -14,11 +16,7 @@ function applySeverity(
     ruleOwned && "rules" in policy ? policy.rules?.[finding.rule] : undefined;
   const level = Array.isArray(configured) ? configured[0] : configured;
   if (level === "off" || level === 0) return undefined;
-  if (
-    finding.check === "lint" &&
-    "engine" in policy &&
-    policy.engine === "project"
-  )
+  if (ruleOwned && usesProjectEngine(policy))
     return {
       ...finding,
       severity: policy.severity === "warn" ? "warning" : finding.severity,
@@ -42,7 +40,7 @@ function filePolicyFor(
     (policyForFile.pathExclusionsForFile?.(checkId, file, "target").length ??
       0) > 0;
   if (excluded) return undefined;
-  return checkId === "duplication"
+  return checkDefinition(checkId)?.metric === "cloned-share"
     ? policy
     : policyForFile(checkId, file, "target");
 }

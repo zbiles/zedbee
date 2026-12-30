@@ -1,3 +1,5 @@
+import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
+import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { Finding } from "../../findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { compareFindings } from "../../findings/summarize.js";
@@ -36,20 +38,25 @@ const IMPLICIT_ANY_RULES = new Set([
   "typescript/TS7031",
 ]);
 
+function isCompilerFinding({ check }: Finding): boolean {
+  return checkDefinition(check)?.compiler === "program";
+}
+
 export function isUnresolvedModule(finding: Finding): boolean {
-  return finding.check === "types" && UNRESOLVED_MODULE_RULES.has(finding.rule);
+  return (
+    isCompilerFinding(finding) && UNRESOLVED_MODULE_RULES.has(finding.rule)
+  );
 }
 
 function priority(finding: Finding): number {
   if (finding.severity !== "error") return 4;
   if (
-    finding.rule === "eslint/parsing-error" ||
-    (finding.check === "types" &&
+    finding.rule === PARSING_ERROR_RULE ||
+    (isCompilerFinding(finding) &&
       ACTIONABLE_COMPILER_CODES.has(finding.rule.replace("typescript/", "")))
   )
     return 0;
-  if (finding.check === "secrets" || finding.check === "structuralSecurity")
-    return 1;
+  if (checkDefinition(finding.check)?.urgent) return 1;
   if (
     finding.rule.startsWith("@typescript-eslint/no-unsafe-") ||
     IMPLICIT_ANY_RULES.has(finding.rule)

@@ -1,5 +1,11 @@
+import { usesProjectEngine } from "../../configuration/project-engine.js";
+import {
+  checkDefinition,
+  usesCompiler,
+} from "../../catalog/check-definitions.js";
+import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import { sameCheckTarget } from "../../catalog/check-target.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { recordPerformance } from "../../performance/scan-performance.js";
 import { validateDependencyInputs } from "../cache/captured-dependencies.js";
 import {
@@ -17,10 +23,7 @@ import {
 } from "../contract/metadata.js";
 import { hasWorkspaceAliases } from "../project/workspace-comparison.js";
 import { captureDiagnosticDetails } from "../results/diagnostic-capture.js";
-import {
-  createDiagnosticMessageSanitizer,
-  SOURCE_BEARING_MESSAGES,
-} from "../results/diagnostic-messages.js";
+import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
 import {
   hasDiagnosticDetailSession,
   needsContextualDiagnosticDetails,
@@ -29,7 +32,7 @@ import {
 import type { AdapterSnapshot } from "./adapter.js";
 import { DispatchCacheKeys } from "./cache-key-inputs.js";
 import type { DispatchContext } from "./context.js";
-import type { DispatchOptions } from "./dispatcher.js";
+import type { DispatchOptions } from "./options.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 type ObservationAdapter = Extract<AdapterSnapshot, { output: "observations" }>;
@@ -51,7 +54,7 @@ function hasCurrentDependencies(
     validateDependencyInputs(
       set.dependencyInputs,
       runContext,
-      checkId === "deadCode" ? "knip" : false,
+      checkDefinition(checkId)?.entryPoints ? "knip" : false,
     )
   );
 }
@@ -81,7 +84,7 @@ function isReusable(
   return (
     !lacksRequestedDetails(checkId, cached, runContext) &&
     cached.checkId === checkId &&
-    (!["types", "lint"].includes(checkId) ||
+    (!usesCompiler(checkId) ||
       cached.comparisonContext?.status === "comparable") &&
     sameCheckTarget(cached.target, runContext.target) &&
     hasCurrentDependencies(checkId, cached, runContext)
@@ -122,11 +125,7 @@ class DispatchObservationCollector {
     adapter: ObservationAdapter,
     runContext: CheckRunContext,
   ): Promise<CheckObservationSet> {
-    if (
-      adapter.id === "lint" &&
-      "engine" in runContext.policy &&
-      runContext.policy.engine === "project"
-    )
+    if (usesProjectEngine(runContext.policy))
       return Reflect.apply(adapter.collect, undefined, [runContext]);
     const engineIdentity = this.mayUseCache(adapter.id, runContext)
       ? this.engineIdentityFor(adapter.id)
@@ -249,7 +248,7 @@ class DispatchObservationCollector {
   ): Promise<boolean> {
     return (
       !runContext.signal.aborted &&
-      (checkId !== "deadCode" ||
+      (!checkDefinition(checkId)?.entryPoints ||
         (await this.keys.matchesSnapshotFiles(collected.dependencyInputs))) &&
       hasCurrentDependencies(checkId, collected, runContext)
     );

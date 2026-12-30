@@ -1,5 +1,5 @@
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
-import type { ProjectEslintPermit } from "./trust.js";
+import type { ProjectEslintPermit } from "./permit.js";
 
 export type ProjectEslintFailureCode =
   | "PROJECT_ESLINT_TRUST_REQUIRED"
@@ -62,6 +62,7 @@ export interface ProjectEslintDiagnostic {
   readonly endColumn?: number;
   readonly fatal?: boolean;
 }
+
 export interface ProjectEslintResult {
   readonly version: string;
   readonly messages: "redacted" | "full";
@@ -69,6 +70,7 @@ export interface ProjectEslintResult {
   readonly checkedFiles: readonly string[];
   readonly ignoredFiles: readonly string[];
 }
+
 export interface ProjectEslintInput {
   readonly checkoutRoot: string;
   readonly snapshotRoot: string;
@@ -86,10 +88,12 @@ export interface ProjectEslintInput {
     projectRoot: string,
   ) => Promise<ProjectEslintInstallation>;
 }
+
 export interface ProjectEslintInstallation {
   readonly entry: string;
   readonly version: typeof SUPPORTED_PROJECT_ESLINT_VERSION;
 }
+
 export interface ProjectEslintRequest {
   readonly type: "run";
   readonly treeRoot: string;

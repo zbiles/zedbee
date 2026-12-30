@@ -1,10 +1,7 @@
 import type { Key } from "ink";
-import {
-  CHECK_IDS,
-  PROFILE_IDS,
-  type CheckId,
-} from "../../../configuration/schema.js";
-import type { InitInputContext } from "./input.js";
+import { PROFILE_IDS } from "../../../configuration/profile-ids.js";
+import { CHECK_IDS } from "../../../catalog/check-ids.js";
+import type { CheckId } from "../../../catalog/check-ids.js";
 import {
   firstCheckFocusIndex,
   formattingFocusIndex,
@@ -21,6 +18,7 @@ import {
   WORKTREE_HOOK_FOCUS_INDEX,
 } from "./focus.js";
 import { offeredFormattingChoices } from "./formatting-options.js";
+import type { InitInputContext } from "./input-context.js";
 import { controlledByProjectEslint } from "./project-eslint-checks.js";
 
 function toggleHook({ form }: InitInputContext): void {

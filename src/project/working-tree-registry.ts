@@ -1,3 +1,4 @@
+import { isMissingPathError } from "../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { GitClient } from "../git/client.js";
@@ -12,18 +13,12 @@ import { hasIgnoredDirectorySegment } from "./ignored-directories.js";
 import { unsafePath } from "./paths.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 
-function missingPath(error: unknown): boolean {
-  return ["ENOENT", "ENOTDIR"].includes(
-    (error as NodeJS.ErrnoException).code ?? "",
-  );
-}
-
 async function hasGitMarker(directory: string): Promise<boolean> {
   try {
     await lstat(join(directory, ".git"));
     return true;
   } catch (error) {
-    if (missingPath(error)) return false;
+    if (isMissingPathError(error)) return false;
     throw error;
   }
 }
@@ -39,7 +34,7 @@ async function checkoutBoundary(
     if (metadata.isSymbolicLink()) return undefined;
     return metadata.isDirectory() && (await hasGitMarker(directory));
   } catch (error) {
-    if (!missingPath(error)) throw error;
+    if (!isMissingPathError(error)) throw error;
     return false;
   }
 }
@@ -72,7 +67,7 @@ function keptPath(
 ): string | undefined {
   if (result.status === "rejected") {
     // Deleted index entries should not become live project candidates.
-    if (missingPath(result.reason)) return undefined;
+    if (isMissingPathError(result.reason)) return undefined;
     throw result.reason;
   }
   const { path, target } = result.value;

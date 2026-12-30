@@ -1,4 +1,4 @@
-export type GitErrorCode =
+type GitErrorCode =
   | "GIT_ABORTED"
   | "GIT_COMMAND_FAILED"
   | "GIT_HARD_TIMEOUT"
@@ -29,3 +29,6 @@ export function assertSuccessfulExit(exitCode: number): void {
       exitCode,
     );
 }
+
+export const INVALID_BATCH_RESPONSE =
+  "Git returned an invalid batch object response.";

@@ -9,7 +9,10 @@ import { observationCheckResult } from "../../../src/checks/results/observation-
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import {
+  createInspectionFixture,
+  createInspectionFixtures,
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const execaHarness = vi.hoisted(() => ({
@@ -94,11 +97,7 @@ async function duplicationContext(
   targetChanged = true,
   paths = { template: "src/template.ts", changed: "src/changed.ts" },
 ): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
     await fixture.write("src/debt-a.ts", source("debtA", "debt"));
@@ -145,11 +144,7 @@ async function duplicationContext(
 }
 
 async function enlargementContext(): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
     await fixture.write("src/b.ts", assignmentSource("second", 14));
@@ -183,11 +178,7 @@ async function enlargementContext(): Promise<CheckRunContext> {
 }
 
 async function selfDuplicationContext(): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });
   }
@@ -224,11 +215,7 @@ async function selfDuplicationContext(): Promise<CheckRunContext> {
 }
 
 async function nestedWorkspaceContext(): Promise<CheckRunContext> {
-  const [baseline, staged, live] = await Promise.all([
-    createInspectionFixture(),
-    createInspectionFixture(),
-    createInspectionFixture(),
-  ]);
+  const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", {
       name: "root",

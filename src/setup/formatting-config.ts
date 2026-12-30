@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { isRecord } from "../shared/is-record.js";
 import type {
@@ -74,9 +75,7 @@ export function formattingConfigForInit(
   if (options.formatting === undefined) return undefined;
   return {
     choice: options.formatting,
-    ...(options.formattingImport === undefined
-      ? {}
-      : { imported: options.formattingImport }),
+    ...defined({ imported: options.formattingImport }),
     ...(options.formatting === "project"
       ? {
           projectRoots: options.formattingProjectRoots ?? [],

@@ -1,11 +1,8 @@
 import { parse } from "jsonc-parser";
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
-import {
-  CHECK_IDS,
-  PROFILE_IDS,
-  type ProfileId,
-  type CheckId,
-} from "../configuration/schema.js";
+import { PROFILE_IDS, type ProfileId } from "../configuration/profile-ids.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { Environment, RepositoryInspection } from "../project/types.js";
 import type { CreateInitProposalOptions, InitOsvUnavailable } from "./types.js";
 

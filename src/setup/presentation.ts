@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { parse } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
@@ -25,14 +26,10 @@ export function publicProposal(proposal: InitProposal) {
     diagnosticMessages: proposal.diagnosticMessages ?? "contextual",
     workflow: proposal.workflow ?? "none",
     workflowAvailable: proposal.workflowAvailable ?? false,
-    ...(proposal.workflowMessage === undefined
-      ? {}
-      : { workflowMessage: proposal.workflowMessage }),
+    ...defined({ workflowMessage: proposal.workflowMessage }),
     hook: proposal.hook,
     hookActivation: proposal.hookActivation,
-    ...(proposal.hooksPathChange === undefined
-      ? {}
-      : { hooksPathChange: proposal.hooksPathChange }),
+    ...defined({ hooksPathChange: proposal.hooksPathChange }),
     detectedEnvironments: proposal.detectedEnvironments,
     recommendedChecks: proposal.recommendedChecks,
     eslintEngine: proposal.eslintEngine ?? "managed",
@@ -45,9 +42,7 @@ export function publicProposal(proposal: InitProposal) {
     formatting: proposal.formatting ?? "managed",
     formattingScope: proposal.formattingScope ?? "repository",
     formattingScopeRoots: proposal.formattingScopeRoots ?? [],
-    ...(proposal.formattingDetection === undefined
-      ? {}
-      : { formattingDetection: proposal.formattingDetection }),
+    ...defined({ formattingDetection: proposal.formattingDetection }),
     ...(proposal.formattingImport === undefined
       ? {}
       : {

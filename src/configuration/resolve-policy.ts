@@ -20,7 +20,8 @@ import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicies,
 } from "./resolved-config.js";
-import type { CheckId, ConfigFile } from "./schema.js";
+import type { ConfigFile } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { CheckPolicyInput } from "./schema/checks.js";
 import type { EslintRuleConfiguration } from "./settings-definition.js";
 import { isConfigurableRuleCheckId } from "./settings-registry.js";

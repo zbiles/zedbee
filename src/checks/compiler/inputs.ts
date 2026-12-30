@@ -1,6 +1,6 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
-  COMPILER_SOURCE,
   TYPESCRIPT_SOURCE,
   COMPILER_DEPENDENCY,
   COMPILER_CONFIGURATION,
@@ -25,7 +25,7 @@ export function hasTypeScriptInputs(workspace: WorkspaceInspection): boolean {
   return workspace.sourceFiles.some((path) => TYPESCRIPT_SOURCE.test(path));
 }
 
-export type CompilerInputRelevance = Readonly<{
+type CompilerInputRelevance = Readonly<{
   relevant: boolean;
   reason:
     | "source"
@@ -41,6 +41,7 @@ type ScopedDecisions = WeakMap<
   Promise<CompilerInputRelevance>,
   WeakMap<WorkspaceInspection, Promise<CompilerInputRelevance>>
 >;
+
 const scopedDecisions: ScopedDecisions = new WeakMap();
 const scopedMergeDecisions: ScopedDecisions = new WeakMap();
 const scopedBaseDecisions: ScopedDecisions = new WeakMap();
@@ -96,7 +97,7 @@ function pathRelevance(
   ordinaryDocs: ReadonlySet<string>,
 ): CompilerInputRelevance | undefined {
   const name = posix.basename(path);
-  if (COMPILER_SOURCE.test(path)) return { relevant: true, reason: "source" };
+  if (SOURCE_PATH.test(path)) return { relevant: true, reason: "source" };
   if (COMPILER_DEPENDENCY.test(name))
     return { relevant: true, reason: "dependency" };
   if (COMPILER_CONFIGURATION.test(name))
@@ -158,7 +159,7 @@ export function compilerInputRelevance(
     [...changedCompilerPaths(context.changeSet)].every(
       (path) =>
         isOrdinaryCompilerPath(path) &&
-        !COMPILER_SOURCE.test(path) &&
+        !SOURCE_PATH.test(path) &&
         !COMPILER_DEPENDENCY.test(posix.basename(path)) &&
         !COMPILER_CONFIGURATION.test(posix.basename(path)),
     )

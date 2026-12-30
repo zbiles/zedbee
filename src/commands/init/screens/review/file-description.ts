@@ -1,3 +1,6 @@
+import { CONFIG_FILENAME } from "../../../../configuration/selection-path.js";
+import { GITHUB_WORKFLOW_PATH } from "../../../../setup/github-workflow.js";
+import { HOOK_PATHS } from "../../../../hooks/hook-paths.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 
 const LEFTHOOK_DESCRIPTION =
@@ -6,41 +9,41 @@ const LEFTHOOK_DESCRIPTION =
 /** What each setup file is for, completing "Create …" or "Update …". */
 const FILE_DESCRIPTIONS: ReadonlyMap<string, string> = new Map([
   [
-    ".zedbeerc.jsonc",
+    CONFIG_FILENAME,
     "Zedbee's repository configuration with the selected profile, checks, and reporting settings.",
   ],
   [
-    ".github/workflows/zedbee.yml",
+    GITHUB_WORKFLOW_PATH,
     "the GitHub pull-request workflow to run Zedbee scans and upload their reports.",
   ],
   [
-    ".git/hooks/pre-commit",
+    HOOK_PATHS.gitPreCommit,
     "the Git pre-commit hook so Zedbee runs before each commit.",
   ],
   [
-    ".git/hooks/pre-merge-commit",
+    HOOK_PATHS.gitPreMergeCommit,
     "the Git pre-merge-commit hook so Zedbee checks changes from every parent before an automatic merge commit.",
   ],
   [
-    ".husky/.gitattributes",
+    HOOK_PATHS.huskyAttributes,
     "Git attributes that keep the hook scripts at LF line endings in each worktree.",
   ],
   [
-    ".husky/pre-merge-commit",
+    HOOK_PATHS.huskyPreMergeCommit,
     "the tracked pre-merge-commit hook so Zedbee checks changes from every parent before an automatic merge commit.",
   ],
   [
-    ".husky/pre-commit",
+    HOOK_PATHS.huskyPreCommit,
     "the tracked pre-commit hook so Zedbee runs before each commit.",
   ],
-  ["lefthook.yml", LEFTHOOK_DESCRIPTION],
-  ["lefthook.yaml", LEFTHOOK_DESCRIPTION],
+  [HOOK_PATHS.lefthookYml, LEFTHOOK_DESCRIPTION],
+  [HOOK_PATHS.lefthookYaml, LEFTHOOK_DESCRIPTION],
   [
     "package.json",
     "package.json to configure hook setup while preserving existing scripts.",
   ],
   [
-    ".husky/install.mjs",
+    HOOK_PATHS.huskyInstaller,
     "the tracked installer used by prepare; it skips CI and installs without Zedbee.",
   ],
 ]);

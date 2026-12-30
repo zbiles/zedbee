@@ -19,7 +19,7 @@ import { Invocation } from "./invocation.js";
 import { runCommand } from "./run-command.js";
 
 /** Every command, in the order `--help` lists them. */
-export const COMMANDS: readonly (CommandDefinition | CommandGroup)[] = [
+const COMMANDS: readonly (CommandDefinition | CommandGroup)[] = [
   initCommand,
   scanCommand,
   fixCommand,
@@ -50,13 +50,11 @@ function register(
     command.addArgument(definition.argument);
   for (const option of definition.options) command.addOption(option);
   command.action(async () => {
-    await runCommand(
-      definition,
-      command.opts(),
-      command.args[0],
+    await runCommand(definition, command.opts(), {
+      argument: command.args[0],
       invocation,
       isTopLevel,
-    );
+    });
   });
 }
 

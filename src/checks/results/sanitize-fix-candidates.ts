@@ -1,3 +1,4 @@
+import { isExactFixCheck, isFormatFixCheck } from "./fix-candidate.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayLabel } from "../../shared/display-text.js";
@@ -15,7 +16,7 @@ import type {
 
 type CandidateRecord = Record<PropertyKey, unknown>;
 
-export interface FixCandidateScope {
+interface FixCandidateScope {
   readonly checkId: string;
   readonly findingIds: readonly string[];
 }
@@ -114,7 +115,7 @@ function compareEdits(left: ExactFixEdit, right: ExactFixEdit): number {
 
 function sanitizeExactCandidate(input: CandidateRecord): ExactFileFixCandidate {
   const checkId = ownData(input, "checkId");
-  if (checkId !== "lint" && checkId !== "reactCorrectness") {
+  if (!isExactFixCheck(checkId)) {
     throw new TypeError("Expected an exact-file fixable check id");
   }
   const file = normalizeRepositoryRelativePath(
@@ -188,7 +189,7 @@ function sanitizeSelection(value: unknown): FormattingFixSelection {
 function sanitizeFormatCandidate(
   input: CandidateRecord,
 ): FormatFileFixCandidate {
-  if (ownData(input, "checkId") !== "formatting") {
+  if (!isFormatFixCheck(ownData(input, "checkId"))) {
     throw new TypeError("Expected a formatting check id");
   }
   const file = normalizeRepositoryRelativePath(

@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { CHECK_IDS } from "../catalog/check-ids.js";
 import {
@@ -158,8 +159,7 @@ function scanPerformance(value: unknown): ScanPerformanceSummary {
     checks: Object.freeze(checks) as unknown as CheckPerformance[],
     partial,
     executionMode,
-    ...(changeCategory === undefined ? {} : { changeCategory }),
-    ...(workerCount === undefined ? {} : { workerCount }),
+    ...defined({ changeCategory, workerCount }),
     phases: timings(input.phases, SCAN_PERFORMANCE_PHASES),
     overhead: timings(input.overhead, SCAN_PERFORMANCE_OVERHEADS),
   });

@@ -1,8 +1,7 @@
+import { fixPlanItem } from "../helpers/fix-plan.js";
 import { describe, expect, it } from "vitest";
-import {
-  executeScanCommand,
-  type ScanCommandDependencies,
-} from "../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import type { ScanCommandDependencies } from "../../src/commands/scan/run.js";
 import { executeFixCommand } from "../../src/commands/fix/command.js";
 import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/reports/formats/json.js";
@@ -360,15 +359,13 @@ describe("safe diagnostic delivery", () => {
         checks: [],
         summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
         items: [
-          {
+          fixPlanItem({
             checkId: "formatting",
             file: "src/value.ts",
             findingIds: ["f-1"],
             scope: "working-file",
-            fixes: 1,
             blocking: 1,
-            warnings: 0,
-          },
+          }),
         ],
       },
     });

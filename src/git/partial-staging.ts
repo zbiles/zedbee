@@ -1,3 +1,4 @@
+import { isMissingPathError } from "../shared/path-errors.js";
 import { copyFile, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -53,12 +54,7 @@ async function existsInWorkingTree(path: string): Promise<boolean> {
     await lstat(path);
     return true;
   } catch (error) {
-    if (
-      ["ENOENT", "ENOTDIR"].includes(
-        (error as NodeJS.ErrnoException).code ?? "",
-      )
-    )
-      return false;
+    if (isMissingPathError(error)) return false;
     throw error;
   }
 }

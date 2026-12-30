@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../../scan/comparison-repair.js";
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
@@ -44,10 +45,10 @@ function serializeFinding(
             reasons: [...finding.messageRedaction.reasons],
           },
         }),
-    ...(finding.location === undefined ? {} : { location: finding.location }),
-    ...(finding.remediation === undefined
-      ? {}
-      : { remediation: finding.remediation }),
+    ...defined({
+      location: finding.location,
+      remediation: finding.remediation,
+    }),
     ...(finding.automaticFix === undefined
       ? {}
       : {
@@ -61,7 +62,7 @@ function serializeFinding(
             stagesChanges: false,
           },
         }),
-    ...(sourceExcerpt === undefined ? {} : { sourceExcerpt }),
+    ...defined({ sourceExcerpt }),
     attribution: {
       kind: finding.attribution.kind,
       staged: finding.attribution.staged,
@@ -80,24 +81,17 @@ function serializeCheck(
       ? undefined
       : {
           code: check.error.code,
-          ...(check.error.diagnostic === undefined
-            ? {}
-            : { diagnostic: check.error.diagnostic }),
+          ...defined({ diagnostic: check.error.diagnostic }),
           message: check.error.message,
           ...checkErrorDetailFields(check.error),
         };
   return {
-    ...(check.eslintAnalysis === undefined
-      ? {}
-      : { eslintAnalysis: check.eslintAnalysis }),
-    ...(check.comparisonContext === undefined
-      ? {}
-      : { comparisonContext: check.comparisonContext }),
+    ...defined({
+      eslintAnalysis: check.eslintAnalysis,
+      comparisonContext: check.comparisonContext,
+    }),
     checkId: check.checkId,
-    ...(check.target === undefined ? {} : { target: check.target }),
-    ...(check.scopeReason === undefined
-      ? {}
-      : { scopeReason: check.scopeReason }),
+    ...defined({ target: check.target, scopeReason: check.scopeReason }),
     status: check.status,
     durationMs: check.durationMs,
     findings: [...check.findings]
@@ -105,14 +99,12 @@ function serializeCheck(
       .map((finding) =>
         serializeFinding(finding, installedCliCommand, includeSourceExcerpts),
       ),
-    ...(error === undefined ? {} : { error }),
-    ...(check.skipReason === undefined ? {} : { skipReason: check.skipReason }),
-    ...(check.incompleteDisposition === undefined
-      ? {}
-      : { incompleteDisposition: check.incompleteDisposition }),
-    ...(check.formattingCoverage === undefined
-      ? {}
-      : { formattingCoverage: check.formattingCoverage }),
+    ...defined({
+      error,
+      skipReason: check.skipReason,
+      incompleteDisposition: check.incompleteDisposition,
+      formattingCoverage: check.formattingCoverage,
+    }),
     ...(check.formattingProvenance === undefined ||
     check.formattingProvenance.length === 0
       ? {}
@@ -140,8 +132,7 @@ export function renderJson(
   const hookUpdate = hookUpdateNotice(report);
   return jsonDocument("scan", report.exitCode, {
     outcome: report.outcome,
-    ...(diagnostics === undefined ? {} : { diagnostics }),
-    ...(hookUpdate === undefined ? {} : { hookUpdate }),
+    ...defined({ diagnostics, hookUpdate }),
     repositoryRoot: ".",
     ...sourceIdentityFields(source),
     changedFileCount: report.changedFileCount,
@@ -156,9 +147,7 @@ export function renderJson(
     ...(report.partlyStagedPaths === undefined
       ? {}
       : { partlyStagedPaths: [...report.partlyStagedPaths] }),
-    ...(report.changeSummary === undefined
-      ? {}
-      : { changeSummary: report.changeSummary }),
+    ...defined({ changeSummary: report.changeSummary }),
     startedAt: report.startedAt,
     durationMs: report.durationMs,
     ...(report.configuredPathExclusions.length === 0

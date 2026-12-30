@@ -1,5 +1,10 @@
+import {
+  checkDefinition,
+  usesCompiler,
+} from "../../catalog/check-definitions.js";
+import { defined } from "../../shared/defined.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { compareObservationSets } from "../../findings/attribution/compare.js";
 import type { SourceMoveMap } from "../../findings/attribution/source-moves.js";
 import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
@@ -37,7 +42,7 @@ function requireComparableInputs(
 ): void {
   if (
     rawSet.projectDelta === true &&
-    (checkId === "types" || checkId === "lint") &&
+    usesCompiler(checkId) &&
     rawSet.eslintAnalysis === undefined &&
     comparison === undefined
   )
@@ -64,17 +69,17 @@ async function movesFor(
   set: SnapshotSet,
   context: CheckRunContext,
 ): Promise<SourceMoveMap | undefined> {
-  const isComplexity =
-    checkId === "cyclomaticComplexity" || checkId === "readabilityComplexity";
+  const definition = checkDefinition(checkId);
+  const movableRules = definition?.movableRules;
   const supportsMoves = [...set.baseline, ...set.target].some(
     (observation) =>
-      (isComplexity && observation.metric !== undefined) ||
-      (checkId === "reactCorrectness" &&
-        observation.rule === "react/no-unescaped-entities"),
+      (definition?.metric === "complexity" &&
+        observation.metric !== undefined) ||
+      movableRules?.includes(observation.rule),
   );
   return supportsMoves
     ? await sourceMoves(context, checkId as CheckId, {
-        crossFileOnly: checkId !== "reactCorrectness",
+        crossFileOnly: movableRules === undefined,
       })
     : undefined;
 }
@@ -157,8 +162,7 @@ function completedResult(
       : {
           coverageEvidence: sanitizeCoverageEvidence(rawSet.coverageEvidence),
         }),
-    ...(comparison === undefined ? {} : { comparisonContext: comparison }),
-    ...(eslintAnalysis === undefined ? {} : { eslintAnalysis }),
+    ...defined({ comparisonContext: comparison, eslintAnalysis }),
     ...(rawSet.scopeReason === undefined
       ? {}
       : { scopeReason: sanitizeScopeReason(rawSet.scopeReason) }),
@@ -199,7 +203,10 @@ export async function observationCheckResult(
   assertUniqueMetricFingerprints("target", set.target);
   const moves = await movesFor(checkId, set, context);
   const sources = await captureObservationSources(context, set, moves);
-  if (context.mergeComparison === true || checkId === "reactAccessibility")
+  if (
+    context.mergeComparison === true ||
+    checkDefinition(checkId)?.pairsByLocation
+  )
     set = await pairByLocation(set, sources, context.changeSet);
   if (moves !== undefined)
     set = await pairBySourceMove(set, moves, sources, {
@@ -215,7 +222,8 @@ export async function observationCheckResult(
     set,
     entities,
     context,
-    checkId === "vulnerabilities" && metricPolicy === undefined,
+    checkDefinition(checkId)?.metric === "severity" &&
+      metricPolicy === undefined,
   );
   const metrics = metricFindings(checkId, set, entities, context);
   return completedResult(checkId, rawSet, {

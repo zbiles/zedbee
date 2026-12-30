@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli.js";
 import { executeScanCommand } from "../../src/commands/scan/command.js";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { startTelemetry } from "../../src/telemetry/client.js";
 import {
   telemetryBatchSchema,

@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type {
   ProjectPrettierInstallation,
   FormattingProvenance,
@@ -31,13 +32,13 @@ function projectFailureResult(
     durationMs: 0,
     code: error.code,
     message: error.message,
-    ...(error.failure.file === undefined ? {} : { path: error.failure.file }),
+    ...defined({ path: error.failure.file }),
     remediation,
   });
 }
 
 /** What checking project-formatted files adds to the overall result. */
-export interface ProjectFormattingOutcome {
+interface ProjectFormattingOutcome {
   readonly findings: Finding[];
   readonly provenance: FormattingProvenance[];
   readonly ignored: { file: string; reason: string }[];

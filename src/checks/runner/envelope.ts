@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { hasOnlyFields } from "../../shared/is-record.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
@@ -14,13 +15,13 @@ import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,
 } from "../results/incomplete-error.js";
+import type { AnalyzerJobOptions } from "./job-options.js";
 import {
   validateAnalyzerResult,
   type AnalyzerRequest,
   type AnalyzerResult,
 } from "./protocol.js";
 import { types } from "node:util";
-import type { AnalyzerJobOptions } from "./run-job.js";
 
 const arrayBufferBytes = Object.getOwnPropertyDescriptor(
   ArrayBuffer.prototype,
@@ -129,13 +130,13 @@ export function jobFailure(
   signal?: string | null,
 ): AnalyzerJobError {
   return new AnalyzerJobError(
-    analyzerDiagnostic(
-      request.checkId,
-      request.operation,
+    analyzerDiagnostic({
+      checkId: request.checkId,
+      operation: request.operation,
       category,
       exitCode,
       signal,
-    ),
+    }),
   );
 }
 
@@ -195,15 +196,15 @@ function decodeFailure(
         ? ("baseline" as const)
         : ("target" as const);
   const diagnostic = {
-    ...analyzerDiagnostic(
-      request.checkId,
-      request.operation,
+    ...analyzerDiagnostic({
+      checkId: request.checkId,
+      operation: request.operation,
       category,
-      value.exitCode as number | undefined,
-      value.signal as string | undefined,
-    ),
+      exitCode: value.exitCode as number | undefined,
+      signal: value.signal as string | undefined,
+    }),
     ...(supplied?.failure === undefined ? {} : { failure: supplied.failure }),
-    ...(snapshot === undefined ? {} : { snapshot }),
+    ...defined({ snapshot }),
   };
   if (value.signal !== undefined && diagnostic.signal !== value.signal)
     throw jobFailure(request, "invalid-response");

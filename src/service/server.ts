@@ -1,37 +1,27 @@
 import { randomBytes } from "node:crypto";
 import type { Server } from "node:net";
 import { performance } from "node:perf_hooks";
-import {
-  type AnalyzerExecutionSession,
-  type AnalyzerExecutor,
-  createLocalAnalyzerExecutor,
-} from "../checks/runner/executor.js";
+import type {
+  AnalyzerExecutionSession,
+  AnalyzerExecutor,
+} from "../checks/runner/executor-types.js";
+import { createLocalAnalyzerExecutor } from "../checks/runner/executor.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { LIMITS } from "../settings/limits.js";
 import { ByteBudget } from "./protocol.js";
-import {
-  type ServiceConnectionHost,
-  type ServiceStopRequest,
-  type SessionOwner,
-  acceptServiceConnection,
-} from "./server-connection.js";
+import type {
+  ServiceConnectionHost,
+  ServiceStopRequest,
+  SessionOwner,
+} from "./server-connection-host.js";
+import { acceptServiceConnection } from "./server-connection.js";
 import {
   type ServiceState,
   type StateLease,
   removeLeaseUnlessDeferred,
 } from "./state.js";
+import type { ServiceStatus } from "./status-reply.js";
 import { type ServiceConnection, listenPrivate } from "./transport.js";
-
-export type ServiceStatus =
-  | { readonly state: "stopped" }
-  | { readonly state: "unavailable" }
-  | {
-      readonly state: "running";
-      readonly pid: number;
-      readonly activeSessions: number;
-      readonly draining?: true;
-      readonly concurrency: 1 | 2 | 4;
-    };
 
 export class IdleLifetime {
   active = 0;

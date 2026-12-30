@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { CheckFixCandidate } from "../results/fix-candidate.js";
 import type { Finding } from "../../findings/types.js";
 import type {
@@ -193,7 +194,7 @@ async function collectManagedLint(
     target: context.target,
     ...pairLocationObservations(baseline, target, context.changeSet),
     projectDelta: await hasProjectDelta(context),
-    ...(dependencyInputs === undefined ? {} : { dependencyInputs }),
+    ...defined({ dependencyInputs }),
   };
 }
 

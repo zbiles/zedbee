@@ -8,16 +8,11 @@ import {
   writeLocalGrant,
 } from "../../project-tools/local-grants.js";
 import { canonicalTrustRoot } from "../../../git/common-directory.js";
+import {
+  PROJECT_ESLINT_PERMIT_BRAND,
+  type ProjectEslintPermit,
+} from "./permit.js";
 import { ProjectEslintFailureError } from "./types.js";
-
-export const PROJECT_ESLINT_PERMIT_BRAND: unique symbol = Symbol(
-  "zedbee.projectEslintPermit",
-);
-
-export interface ProjectEslintPermit {
-  readonly projectRoot: string;
-  readonly [PROJECT_ESLINT_PERMIT_BRAND]: true;
-}
 
 const permits = new WeakMap<
   object,

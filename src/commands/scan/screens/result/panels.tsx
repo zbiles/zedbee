@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../../../reports/headings.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
 import { opaqueTemporaryReportPath } from "../../../../reports/report-path.js";
@@ -71,7 +72,7 @@ export function DisclosuresPanel({
 }: PanelSize & { readonly disclosures: ScanReport["networkDisclosures"] }) {
   if (disclosures.length === 0) return null;
   return (
-    <PaddedPanel title="DISCLOSURES" width={width} color={color}>
+    <PaddedPanel title={HEADINGS.disclosures} width={width} color={color}>
       {disclosures.map((disclosure, index) => (
         <TonedText
           key={`${disclosure.checkId}:${disclosure.target}:${index}`}
@@ -92,7 +93,7 @@ export function IncompleteChecksPanel({
 }: PanelSize & { readonly checks: readonly IncompleteCheckPresentation[] }) {
   if (checks.length === 0) return null;
   return (
-    <PaddedPanel title="INCOMPLETE CHECKS" width={width} color={color}>
+    <PaddedPanel title={HEADINGS.incompleteChecks} width={width} color={color}>
       {checks.map(({ title, fields }, index) => (
         <IncompleteCheckEntry
           key={index}
@@ -150,7 +151,7 @@ export function ReportWarningsPanel({
 }: PanelSize & { readonly warnings: TerminalPresentation["warnings"] }) {
   if (warnings.length === 0) return null;
   return (
-    <PaddedPanel title="REPORT WARNINGS" width={width} color={color}>
+    <PaddedPanel title={HEADINGS.reportWarnings} width={width} color={color}>
       {warnings.map((warning, index) => (
         <ReportWarning
           key={`${warning.code}:${warning.path ?? ""}:${index}`}

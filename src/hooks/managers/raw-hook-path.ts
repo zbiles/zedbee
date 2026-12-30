@@ -1,7 +1,8 @@
+import { UNSAFE_HOOK_TARGET } from "../hook-paths.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
 import { GitClient } from "../../git/client.js";
-import type { ScanHookName } from "../command.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 
 export async function resolveRawGitHookPath(
   root: string,
@@ -12,7 +13,7 @@ export async function resolveRawGitHookPath(
     new Error(
       requireRegularCommonDirectory
         ? "Zedbee refused an unsafe initialization target."
-        : "Zedbee refused an unsafe hook target.",
+        : UNSAFE_HOOK_TARGET,
     );
   if (hookName !== "pre-commit" && hookName !== "pre-merge-commit")
     throw unsafe();

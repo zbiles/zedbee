@@ -3,7 +3,7 @@ import {
   type AccessibilitySettings,
 } from "./checks/accessibility.js";
 import { compareCodeUnits } from "../shared/compare.js";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
@@ -28,7 +28,7 @@ export const CONFIGURABLE_CHECK_IDS = [
   "reactAccessibility",
 ] as const satisfies readonly CheckId[];
 
-export type ConfigurableCheckId = (typeof CONFIGURABLE_CHECK_IDS)[number];
+type ConfigurableCheckId = (typeof CONFIGURABLE_CHECK_IDS)[number];
 
 export const CONFIGURABLE_RULE_CHECK_IDS = [
   "lint",
@@ -39,7 +39,7 @@ export const CONFIGURABLE_RULE_CHECK_IDS = [
 export type ConfigurableRuleCheckId =
   (typeof CONFIGURABLE_RULE_CHECK_IDS)[number];
 
-export interface ManagedSettingsDefinitions {
+interface ManagedSettingsDefinitions {
   readonly formatting: ManagedSettingsDefinition<FormattingSettings>;
   readonly duplication: ManagedSettingsDefinition<DuplicationSettings>;
   readonly reactAccessibility: ManagedSettingsDefinition<AccessibilitySettings>;
@@ -73,7 +73,6 @@ export function isConfigurableRuleCheckId(
   );
 }
 
-export { immutableConfigurationSnapshot } from "./immutable-configuration.js";
 import {
   immutableConfigurationSnapshot,
   unsupportedConfiguration,

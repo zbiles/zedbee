@@ -1,5 +1,5 @@
 import { isRecord } from "../../shared/is-record.js";
-import type { ScanHookName } from "../command.js";
+import type { ScanHookName } from "../scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
   updateHuskyHook,

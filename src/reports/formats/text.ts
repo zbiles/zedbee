@@ -1,3 +1,4 @@
+import { HEADINGS } from "../headings.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
 import type { Finding } from "../../findings/types.js";
 import {
@@ -32,7 +33,7 @@ import {
 } from "./text/notices.js";
 import { styleTextLines } from "./text/style.js";
 
-export interface TextRendererOptions {
+interface TextRendererOptions {
   width: number;
   color: boolean;
   verbose?: boolean;
@@ -82,13 +83,13 @@ function automaticTextLines(
     ...calloutLines(callouts.opening, width),
     "",
     ...findingSectionLines(
-      "BLOCKING FINDINGS",
+      HEADINGS.blockingFindings,
       sections.blockingFindings,
       width,
       verbose,
     ),
     ...findingSectionLines(
-      "WARNINGS",
+      HEADINGS.warnings,
       sections.warningFindings,
       width,
       verbose,
@@ -97,11 +98,15 @@ function automaticTextLines(
     ...wrapAll(projectEslintNotices(report), width),
     ...wrapAll(pythonCoverageNotices(report), width),
     ...skippedReasonLines(sanitized.checks, width),
-    ...disclosureSectionLines("DISCLOSURES", sections.disclosures, width),
+    ...disclosureSectionLines(
+      HEADINGS.disclosures,
+      sections.disclosures,
+      width,
+    ),
     ...reportWarningsSectionLines(sections.reportWarnings, width),
     ...incompleteSectionLines(sections.incompleteChecks, width),
     "",
-    "SCAN RESULT",
+    HEADINGS.scanResult,
     ...automaticHeadline(report, presentation, selectedFindings, width),
     ...wrapAll(emptyStagedGuidance(report), width),
     ...hookUpdateLines(report, width),
@@ -143,7 +148,7 @@ function requestedTextLines(
     ),
     ...renderedFindings(displayedFindings, width, verbose),
     ...disclosureSectionLines(
-      "NETWORK DISCLOSURE",
+      HEADINGS.networkDisclosure,
       report.networkDisclosures,
       width,
     ),

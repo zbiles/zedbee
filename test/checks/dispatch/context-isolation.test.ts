@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CheckId } from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type {

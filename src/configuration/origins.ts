@@ -1,9 +1,11 @@
+import type { ProfileId } from "./profile-ids.js";
 import type {
   ResolvedCheckPolicies,
   ResolvedCheckPolicyPatch,
   ResolvedCheckPolicy,
 } from "./resolved-config.js";
-import { CHECK_IDS, type CheckId, type ProfileId } from "./schema.js";
+import { CHECK_IDS } from "../catalog/check-ids.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedConfigurationOrigins,
   SettingOrigin,
@@ -33,7 +35,7 @@ export function freezeOrigins(
   ) as ResolvedConfigurationOrigins;
 }
 
-export function recordOrigin(
+function recordOrigin(
   origins: MutableCheckPathOrigins,
   checkId: CheckId,
   key: string,
@@ -52,7 +54,7 @@ export function originForRepository(
   );
 }
 
-export function policyOriginKeys(
+function policyOriginKeys(
   checkId: CheckId,
   policy: ResolvedCheckPolicy | ResolvedCheckPolicyPatch,
 ): readonly string[] {

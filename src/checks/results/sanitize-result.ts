@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type {
   CheckResult,
   Finding,
@@ -88,7 +89,7 @@ export function sanitizeCheckResult(
       overrides.checkId ?? result.checkId,
       "result check id",
     ),
-    ...(target === undefined ? {} : { target }),
+    ...defined({ target }),
     status,
     durationMs,
     findings: Array.from(result.findings, sanitizeFinding),
@@ -102,7 +103,7 @@ export function sanitizeCheckResult(
             allowEmpty: true,
           }),
         }),
-    ...(incompleteDisposition === undefined ? {} : { incompleteDisposition }),
+    ...defined({ incompleteDisposition }),
     ...(result.formattingCoverage === undefined
       ? {}
       : {

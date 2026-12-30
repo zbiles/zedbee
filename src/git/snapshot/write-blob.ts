@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
-import { assertNotAborted } from "../errors.js";
+import { assertNotAborted, INVALID_BATCH_RESPONSE } from "../errors.js";
 import type { GitBlobStream } from "./batch-object-stream.js";
 import {
   containedPath,
@@ -95,14 +95,14 @@ export async function writeRegularBlob(
       assertNotAborted(signal);
       written += chunk.length;
       if (written > blob.size) {
-        throw new Error("Git returned an invalid batch object response.");
+        throw new Error(INVALID_BATCH_RESPONSE);
       }
       if (!containsNul && chunk.includes(0)) containsNul = true;
       prefix.add(chunk);
       await writeFully(handle, chunk);
     }
     if (written !== blob.size) {
-      throw new Error("Git returned an invalid batch object response.");
+      throw new Error(INVALID_BATCH_RESPONSE);
     }
     await handle.chmod(entry.mode === "100755" ? 0o755 : 0o644);
   } finally {
@@ -135,12 +135,12 @@ export async function writeSymlinkBlob(
     assertNotAborted(signal);
     length += chunk.length;
     if (length > blob.size) {
-      throw new Error("Git returned an invalid batch object response.");
+      throw new Error(INVALID_BATCH_RESPONSE);
     }
     chunks.push(Buffer.from(chunk));
   }
   if (length !== blob.size) {
-    throw new Error("Git returned an invalid batch object response.");
+    throw new Error(INVALID_BATCH_RESPONSE);
   }
   const bytes = Buffer.concat(chunks, length);
   await createParentDirectories(destinationRoot, entry.path);

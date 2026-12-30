@@ -2,11 +2,11 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
+import type { AnalyzerExecutor } from "../../src/checks/runner/executor-types.js";
 import {
   createDefaultDiagnosticProbe,
   runDiagnostics,
 } from "../../src/doctor/diagnostics.js";
-import type { AnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import {
   acquireServiceExecutor,
   serviceStatus,

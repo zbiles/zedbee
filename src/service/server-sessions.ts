@@ -1,6 +1,6 @@
+import type { AnalyzerExecutionSession } from "../checks/runner/executor-types.js";
 import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
-import type { AnalyzerExecutionSession } from "../checks/runner/executor.js";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";

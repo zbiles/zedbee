@@ -1,3 +1,8 @@
+import type {
+  Diagnostic,
+  DiagnosticContext,
+} from "../../doctor/diagnostic-types.js";
+import { defined } from "../../shared/defined.js";
 import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
@@ -7,8 +12,6 @@ import {
 import {
   defaultDiagnosticProbe,
   runDiagnostics,
-  type Diagnostic,
-  type DiagnosticContext,
 } from "../../doctor/diagnostics.js";
 import {
   terminalColorEnabled,
@@ -17,19 +20,19 @@ import {
 } from "../../terminal/text/style.js";
 import type { CommandIO } from "../shared/command-io.js";
 
-export type DoctorOutputFormat = "auto" | "text" | "json";
+type DoctorOutputFormat = "auto" | "text" | "json";
 
 export interface DoctorCommandOptions extends DiagnosticContext {
   readonly format: DoctorOutputFormat;
   readonly color: boolean;
 }
 
-export interface DoctorCommandResult {
+interface DoctorCommandResult {
   readonly exitCode: 0 | 2;
   readonly diagnostics: readonly Diagnostic[];
 }
 
-export interface DoctorCommandDependencies {
+interface DoctorCommandDependencies {
   diagnose(context: DiagnosticContext): Promise<readonly Diagnostic[]>;
   renderDashboard?(
     diagnostics: readonly Diagnostic[],
@@ -106,13 +109,11 @@ export async function executeDoctorCommand(
       ...(await dependencies.diagnose({
         cwd: options.cwd,
         environment: options.environment,
-        ...(options.configPath === undefined
-          ? {}
-          : { configPath: options.configPath }),
-        ...(options.projectPrettierTrust === undefined
-          ? {}
-          : { projectPrettierTrust: options.projectPrettierTrust }),
-        ...(options.signal === undefined ? {} : { signal: options.signal }),
+        ...defined({
+          configPath: options.configPath,
+          projectPrettierTrust: options.projectPrettierTrust,
+          signal: options.signal,
+        }),
       })),
     ]);
     const exitCode = diagnostics.some(({ status }) => status === "fail")

@@ -1,3 +1,4 @@
+import type { RepositoryInspection } from "./types.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import type { WorkspaceInspection } from "./types.js";
 
@@ -49,7 +50,7 @@ export function physicalWorkspaceOrder<T extends PhysicalWorkspace>(
 }
 
 export function findWorkspace(
-  inspection: import("./types.js").RepositoryInspection,
+  inspection: RepositoryInspection,
   relativeRoot: string,
 ): WorkspaceInspection | undefined {
   return inspection.workspaces.find(

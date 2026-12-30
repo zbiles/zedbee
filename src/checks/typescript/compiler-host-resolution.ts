@@ -15,7 +15,7 @@ import {
 import { dependencyResolutionContainingFile } from "./dependency-resolution-path.js";
 
 /** Resolves a path the compiler gave relative to the project's lookup base. */
-export type AbsolutePath = (path: string) => string;
+type AbsolutePath = (path: string) => string;
 
 interface ResolutionCaches {
   readonly snapshot: ts.ModuleResolutionCache;
@@ -149,11 +149,19 @@ function rememberEdge(
 /** Resolves one import: captured files first, then installed packages. */
 function resolveSpecifier(
   resolution: ModuleResolution,
-  specifier: string,
-  containingFile: string,
-  redirectedReference: ts.ResolvedProjectReference | undefined,
-  resolutionOptions: ts.CompilerOptions,
-  mode: ts.ResolutionMode,
+  {
+    specifier,
+    containingFile,
+    redirectedReference,
+    resolutionOptions,
+    mode,
+  }: {
+    readonly specifier: string;
+    readonly containingFile: string;
+    readonly redirectedReference: ts.ResolvedProjectReference | undefined;
+    readonly resolutionOptions: ts.CompilerOptions;
+    readonly mode: ts.ResolutionMode;
+  },
 ): ts.ResolvedModuleWithFailedLookupLocations {
   const { state, absolutePath, moduleHost, snapshotModuleHost } = resolution;
   const caches = resolution.cachesFor(resolutionOptions);
@@ -225,17 +233,16 @@ export function createModuleResolver(
     containingSourceFile,
   ) =>
     moduleLiterals.map((literal) =>
-      resolveSpecifier(
-        resolution,
-        literal.text,
+      resolveSpecifier(resolution, {
+        specifier: literal.text,
         containingFile,
         redirectedReference,
         resolutionOptions,
-        ts.getModeForUsageLocation(
+        mode: ts.getModeForUsageLocation(
           containingSourceFile,
           literal,
           resolutionOptions,
         ),
-      ),
+      }),
     );
 }

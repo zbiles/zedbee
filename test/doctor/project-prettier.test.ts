@@ -1,4 +1,4 @@
-import { cp, lstat, mkdir, mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -9,17 +9,9 @@ import {
 } from "../../src/checks/prettier/project-trust.js";
 import { createDefaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
 import { createGitRepository } from "../helpers/git-repository.js";
+import { markerExists } from "../helpers/marker-exists.js";
 
 const repositoryPackageRoot = fileURLToPath(new URL("../../", import.meta.url));
-
-async function markerExists(root: string, name: string): Promise<boolean> {
-  try {
-    await lstat(join(root, name));
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 describe("doctor project Prettier diagnosis", () => {
   it("reports a detected setup without executing project configuration", async () => {

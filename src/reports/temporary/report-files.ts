@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import { link, lstat, open, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
@@ -74,7 +75,7 @@ export async function rollbackReport(
       return;
     }
   } catch (error) {
-    if (errorCode(error) === "ENOENT") return;
+    if (isFileNotFound(error)) return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -86,7 +87,7 @@ export async function rollbackReport(
   try {
     await unlink(reportPath);
   } catch (error) {
-    if (errorCode(error) === "ENOENT") return;
+    if (isFileNotFound(error)) return;
     warnings.push(
       warning(
         "TEMP_REPORT_CLEANUP_FAILED",
@@ -161,7 +162,7 @@ async function removeReportTemporary(
   try {
     await unlink(temporary);
   } catch (error) {
-    if (errorCode(error) !== "ENOENT") {
+    if (!isFileNotFound(error)) {
       warnings.push(
         warning(
           "TEMP_REPORT_CLEANUP_FAILED",

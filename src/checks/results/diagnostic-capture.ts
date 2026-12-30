@@ -1,4 +1,5 @@
-import { SOURCE_BEARING_MESSAGES } from "./diagnostic-messages.js";
+import { defined } from "../../shared/defined.js";
+import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
 import type { Observation } from "../../findings/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
@@ -72,11 +73,11 @@ export function recordDiagnosticDetail(
     observation,
     original,
     root,
-    ...(source === undefined ? {} : { source }),
+    ...defined({ source }),
   });
 }
 
-export /** Reads files an analyzer did not supply, once each and within the budget. */
+/** Reads files an analyzer did not supply, once each and within the budget. */
 class FallbackSources {
   private readonly reads = new Map<string, Promise<string | undefined>>();
   private bytes = 0;

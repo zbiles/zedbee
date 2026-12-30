@@ -7,6 +7,14 @@ type PathOperations = Pick<
 
 export const CONFIG_FILENAME = ".zedbeerc.jsonc";
 
+export const UNSUPPORTED_CONFIG_FILENAMES = [
+  ".zedbeerc.js",
+  ".zedbeerc.cjs",
+  ".zedbeerc.mjs",
+  ".zedbeerc.ts",
+  ".zedbeerc.json",
+] as const;
+
 /** The same containment policy is used by commands and selected-source loaders. */
 export function repositoryConfigPath(
   repositoryRoot: string,

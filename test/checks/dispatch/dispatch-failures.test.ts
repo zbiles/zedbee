@@ -187,12 +187,12 @@ describe("dispatchChecks", () => {
   });
 
   it("retains safe analyzer failure diagnostics in incomplete results", async () => {
-    const diagnostic = analyzerDiagnostic(
-      "lint",
-      "collect",
-      "abnormal-exit",
-      7,
-    );
+    const diagnostic = analyzerDiagnostic({
+      checkId: "lint",
+      operation: "collect",
+      category: "abnormal-exit",
+      exitCode: 7,
+    });
     const adapter = createAdapter("lint", "project-analysis", async () => {
       throw new AnalyzerJobError(diagnostic);
     });

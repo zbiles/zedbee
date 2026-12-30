@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -79,9 +80,7 @@ export class WorkerFiles {
     this.rememberClassification(file, classified);
     return {
       kind: "supported",
-      ...(classified.configFile === undefined
-        ? {}
-        : { configFile: classified.configFile }),
+      ...defined({ configFile: classified.configFile }),
     };
   }
 
@@ -142,7 +141,7 @@ export class WorkerFiles {
     return {
       kind: "supported",
       options,
-      ...(configFile === undefined ? {} : { configFile }),
+      ...defined({ configFile }),
     };
   }
 

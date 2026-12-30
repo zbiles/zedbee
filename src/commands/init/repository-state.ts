@@ -14,9 +14,7 @@ import {
 } from "../../setup/github-workflow.js";
 import type { InitRun } from "./run.js";
 
-export async function existingConfig(
-  repositoryRoot: string,
-): Promise<string | null> {
+async function existingConfig(repositoryRoot: string): Promise<string | null> {
   const path = join(repositoryRoot, CONFIG_FILENAME);
   try {
     const state = await lstat(path);

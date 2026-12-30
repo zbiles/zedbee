@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
@@ -8,7 +8,7 @@ import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
-} from "../../src/git/snapshot/serial-build.js";
+} from "../helpers/serial-snapshot-build.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

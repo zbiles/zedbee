@@ -1,3 +1,4 @@
+import { fixPlanFile } from "../../helpers/fix-plan.js";
 import { buildFixPlan } from "../../../src/fixes/build-plan.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
@@ -10,10 +11,8 @@ import { GitClient } from "../../../src/git/client.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
-import {
-  resolveProjectPrettierInstallation,
-  snapshotIdentity,
-} from "../../../src/checks/prettier/project-engine.js";
+import { snapshotIdentity } from "../../../src/checks/prettier/project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
 import {
   persistProjectPrettierTrust,
   revokeProjectPrettierTrust,
@@ -106,8 +105,11 @@ function planFor(
       target: "index",
       selectedChecks: ["formatting"],
       exitCode: 0,
+      checks: [],
       summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-      files: [{ path: "value.ts", fixes: 1, hasUnstagedChanges: true }],
+      files: [
+        fixPlanFile({ path: "value.ts", fixes: 1, hasUnstagedChanges: true }),
+      ],
       items: [],
     },
     workingFiles: new Map([

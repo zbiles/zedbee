@@ -2,11 +2,11 @@ import type { FileHandle } from "node:fs/promises";
 import { closeSync } from "node:fs";
 import { createRequire } from "node:module";
 
-export interface KernelFileLease {
+interface KernelFileLease {
   acquire(): boolean;
   close(): Promise<void>;
 }
-export interface SynchronousKernelFileLease {
+interface SynchronousKernelFileLease {
   acquire(): boolean;
   close(): void;
 }

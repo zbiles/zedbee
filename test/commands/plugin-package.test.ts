@@ -23,7 +23,7 @@ import {
   checkPlugin,
   preparePlugin,
   PLUGIN_FILES,
-} from "../../scripts/prepare-plugin.mjs";
+} from "../../scripts/plugin/plugin-package.mjs";
 
 const temporary: string[] = [];
 async function temp() {

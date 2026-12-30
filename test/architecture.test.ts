@@ -128,8 +128,100 @@ describe("source folder layers", () => {
   });
 });
 
+/** The source file a relative specifier names, if it is inside `src`. */
+function importedFile(path: string, specifier: string): string | undefined {
+  if (!specifier.startsWith(".") || specifier.endsWith(".json"))
+    return undefined;
+  const target = resolve(dirname(path), specifier);
+  if (relative(SOURCE_ROOT, target).startsWith("..")) return undefined;
+  const found = [
+    target,
+    target.replace(/\.([cm]?)js$/u, ".$1ts"),
+    target.replace(/\.js$/u, ".tsx"),
+  ].find((candidate) => SOURCE_FILES.includes(candidate));
+  if (found === undefined)
+    throw new Error(`${path} imports ${specifier}, which is not in src`);
+  return found;
+}
+
+/** Every file reached by following imports, the start only through a cycle. */
+function reachableFiles(
+  start: string,
+  imports: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const reached = new Set<string>();
+  const pending = [...(imports.get(start) ?? [])];
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (reached.has(file)) continue;
+    reached.add(file);
+    pending.push(...(imports.get(file) ?? []));
+  }
+  return reached;
+}
+
+/** Groups of files that all import each other, directly or through others. */
+function importCycles(
+  imports: ReadonlyMap<string, readonly string[]>,
+): string[][] {
+  const reached = new Map(
+    [...imports.keys()].map((file) => [file, reachableFiles(file, imports)]),
+  );
+  const groups = new Set(
+    [...reached]
+      .filter(([file, files]) => files.has(file))
+      .map(([file, files]) =>
+        [...files]
+          .filter((other) => reached.get(other)?.has(file))
+          .sort()
+          .join("\n"),
+      ),
+  );
+  return [...groups].sort().map((group) => group.split("\n"));
+}
+
+/**
+ * Temporary: cycles still being removed. Delete a group once it is gone, and
+ * never add one.
+ */
+describe("source import cycles", () => {
+  it("has none", () => {
+    const name = (path: string) =>
+      relative(SOURCE_ROOT, path).split(sep).join("/");
+    const imports = new Map(
+      SOURCE_FILES.map((path) => [
+        name(path),
+        importedSpecifiers(path, readFileSync(path, "utf8"))
+          .map((specifier) => importedFile(path, specifier))
+          .filter((target) => target !== undefined)
+          .map(name),
+      ]),
+    );
+    expect(importCycles(imports)).toEqual([]);
+  });
+
+  it("groups the files of each cycle", () => {
+    const imports = new Map([
+      ["entry", ["a", "d"]],
+      ["a", ["b"]],
+      ["b", ["c"]],
+      ["c", ["a", "leaf"]],
+      ["d", ["e", "a"]],
+      ["e", ["d"]],
+      ["self", ["self"]],
+      ["leaf", []],
+    ]);
+    expect(importCycles(imports)).toEqual([
+      ["a", "b", "c"],
+      ["d", "e"],
+      ["self"],
+    ]);
+  });
+});
+
 const MAX_FILE_LINES = 400;
 const MAX_FUNCTION_LINES = 80;
+/** Longer lists become one object, so each argument is named at the call. */
+const MAX_PARAMETERS = 4;
 
 /** Files that must stay whole. Everything else splits when it outgrows a limit. */
 const WHOLE_FILES: Readonly<Record<string, string>> = {
@@ -137,6 +229,14 @@ const WHOLE_FILES: Readonly<Record<string, string>> = {
   "telemetry/finding-catalog.ts": "generated",
   "telemetry/schema.ts": "also vendored whole by the private collector",
 };
+
+/** Signatures TypeScript's compiler host fixes. */
+const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
+
+/** Returns TypeScript's unnamed `resolveModuleNameLiterals` callback. */
+const CONTEXTUAL_CALLBACK_FILES = [
+  "checks/typescript/compiler-host-resolution.ts",
+];
 
 /** Describes each function longer than the limit. */
 function longFunctions(path: string, text: string): string[] {
@@ -151,6 +251,23 @@ function longFunctions(path: string, text: string): string[] {
       if (lines > MAX_FUNCTION_LINES)
         found.push(`${path}:${first + 1} has a ${lines}-line function`);
     }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+/** Describes each function with too many positional parameters. */
+function longParameterLists(path: string, text: string): string[] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isFunctionLike(node) &&
+      node.parameters.length > MAX_PARAMETERS &&
+      !TYPESCRIPT_CALLBACKS.has(node.name?.getText() ?? "")
+    )
+      found.push(`${path}: ${node.getText().split("\n")[0]}`);
     ts.forEachChild(node, visit);
   };
   visit(source);
@@ -173,6 +290,15 @@ describe("source size", () => {
   it(`keeps functions within ${MAX_FUNCTION_LINES} lines`, () => {
     expect(
       files.flatMap(({ path, text }) => longFunctions(path, text)),
+    ).toEqual([]);
+  });
+
+  it(`takes at most ${MAX_PARAMETERS} positional parameters`, () => {
+    const allowed = new Set(CONTEXTUAL_CALLBACK_FILES);
+    expect(
+      files
+        .filter(({ path }) => !allowed.has(path))
+        .flatMap(({ path, text }) => longParameterLists(path, text)),
     ).toEqual([]);
   });
 

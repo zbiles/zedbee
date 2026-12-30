@@ -1,7 +1,7 @@
+import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
 import { typescriptDiagnosticMessage } from "./diagnostic-message.js";
 
-export { typescriptDiagnosticMessage } from "./diagnostic-message.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import * as ts from "typescript";
@@ -119,7 +119,7 @@ export function convertTypescriptDiagnostic(
     comparisonIdentity: messageIdentity,
     severity: severity(diagnostic.category),
     message: sanitized,
-    ...(location === undefined ? {} : { location }),
+    ...defined({ location }),
   };
   recordDiagnosticDetail(
     observation,

@@ -15,7 +15,7 @@ import {
 import { settleSnapshotWork } from "../../git/snapshot/work.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 
-export interface ObservationCacheKeyInput {
+interface ObservationCacheKeyInput {
   readonly checkId: string;
   readonly engineIdentity: string;
   readonly policy: Readonly<ResolvedCheckPolicy>;

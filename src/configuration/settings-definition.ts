@@ -1,8 +1,9 @@
 import type { z } from "zod";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 
-export type SettingScope = "repository" | "workspace" | "file";
-export type EslintRuleSeverity = "off" | "warn" | "error" | 0 | 1 | 2;
+type SettingScope = "repository" | "workspace" | "file";
+type EslintRuleSeverity = "off" | "warn" | "error" | 0 | 1 | 2;
+
 export type EslintRuleConfiguration =
   EslintRuleSeverity | readonly [EslintRuleSeverity, ...unknown[]];
 

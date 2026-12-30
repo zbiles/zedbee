@@ -1,3 +1,6 @@
+import { HEADINGS } from "../../../reports/headings.js";
+import { REPORT_PATH_PREFIX } from "../../../reports/headings.js";
+import { defined } from "../../../shared/defined.js";
 import { Box, Text } from "ink";
 import type { TerminalPresentation } from "../../../reports/presentation.js";
 import {
@@ -28,7 +31,9 @@ function stepLines({
       automaticFixes,
       installedCliCommand,
     );
-    return managedFixes.length === 0 ? [] : ["NEXT STEP", ...managedFixes];
+    return managedFixes.length === 0
+      ? []
+      : [HEADINGS.nextStep, ...managedFixes];
   }
   if (
     presentation.reportPath === undefined ||
@@ -44,7 +49,7 @@ function stepLines({
     reportPath: presentation.reportPath,
     maximumAge: presentation.maximumAge,
     automaticFixes,
-    ...(installedCliCommand === undefined ? {} : { installedCliCommand }),
+    ...defined({ installedCliCommand }),
   });
 }
 
@@ -60,7 +65,7 @@ function StepLine({
   readonly color: boolean;
 }) {
   if (line === "") return <Text> </Text>;
-  if (reportPath === undefined || !line.startsWith("Full report: ")) {
+  if (reportPath === undefined || !line.startsWith(REPORT_PATH_PREFIX)) {
     return (
       <TonedText tone="primary" color={color}>
         {line}

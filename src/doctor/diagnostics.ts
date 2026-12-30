@@ -3,6 +3,7 @@ import { Environment } from "../settings/environment.js";
 import { metadataSizeFailure } from "../project/metadata-limit.js";
 import { loadConfig } from "../configuration/load-config.js";
 import { ConfigError } from "../configuration/config-error.js";
+import type { Diagnostic, DiagnosticContext } from "./diagnostic-types.js";
 import {
   escapeLabelControls,
   inspectWorkspaceInstallations,
@@ -16,6 +17,7 @@ import {
   probeLockfileSupport,
   probeOnlineServiceDisclosure,
   probeOsvConnectivity,
+  type VulnerabilityProbeDependencies,
 } from "./vulnerability-diagnostics.js";
 import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
@@ -26,7 +28,6 @@ import { DEFAULT_FORMATTING_SETTINGS } from "../configuration/checks/formatting.
 import { acquireServiceExecutor } from "../service/client.js";
 import { parseLockfileInventory } from "../checks/vulnerabilities/inventory/parse-lockfile.js";
 import { createOsvClient } from "../checks/vulnerabilities/osv/client.js";
-import type { OsvClient } from "../checks/vulnerabilities/osv/types.js";
 import { GitClient } from "../git/client.js";
 import { inspectRepository } from "../project/inspect-repository.js";
 import {
@@ -52,24 +53,7 @@ export const DOCTOR_DIAGNOSTIC_IDS = [
   "online-service-disclosure",
 ] as const;
 
-export type DiagnosticId = (typeof DOCTOR_DIAGNOSTIC_IDS)[number];
-
-export interface Diagnostic {
-  readonly id: string;
-  readonly status: "pass" | "warning" | "fail";
-  readonly message: string;
-  readonly remediation?: string;
-}
-
-export interface DiagnosticContext {
-  readonly cwd: string;
-  readonly environment: Readonly<Record<string, string | undefined>>;
-  readonly configPath?: string;
-  /** Explicit invocation-only consent for the project Prettier probe. */
-  readonly projectPrettierTrust?: boolean;
-  readonly projectEslintTrust?: boolean;
-  readonly signal?: AbortSignal;
-}
+type DiagnosticId = (typeof DOCTOR_DIAGNOSTIC_IDS)[number];
 
 export type DiagnosticProbe = (
   id: DiagnosticId,
@@ -135,12 +119,10 @@ export async function runDiagnostics(
   return Object.freeze(diagnostics);
 }
 
-export interface DefaultDiagnosticDependencies {
+interface DefaultDiagnosticDependencies extends VulnerabilityProbeDependencies {
   readonly acquireServiceExecutor: typeof acquireServiceExecutor;
   readonly lintSource: typeof lintSource;
   readonly nodeVersion: string;
-  readonly parseLockfileInventory: typeof parseLockfileInventory;
-  readonly osvClient: OsvClient;
 }
 
 const DEFAULT_PROBE_DEPENDENCIES: DefaultDiagnosticDependencies = {

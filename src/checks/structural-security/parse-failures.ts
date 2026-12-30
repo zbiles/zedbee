@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { LIMITS } from "../../settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type { StructuralParseFailures } from "../../findings/types.js";
@@ -84,8 +85,7 @@ export function sanitizeStructuralParseFailures(
           snapshot,
           line,
           column,
-          ...(typescriptCode === undefined ? {} : { typescriptCode }),
-          ...(expectedToken === undefined ? {} : { expectedToken }),
+          ...defined({ typescriptCode, expectedToken }),
           reason: structuralParseReason(typescriptCode, expectedToken),
         });
       }),

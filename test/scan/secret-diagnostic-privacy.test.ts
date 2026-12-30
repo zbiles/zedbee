@@ -2,7 +2,7 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";

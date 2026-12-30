@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export type ReactCheckId = "reactCorrectness" | "reactAccessibility";
@@ -19,7 +20,7 @@ function reactAnalysisFailure(
     message: `${REACT_CHECK_LABEL[id]} analysis could not analyze every requested source file.`,
     remediation:
       "Verify that the source file uses supported JavaScript or TypeScript syntax, then retry. If it does, report a Zedbee React analyzer compatibility issue.",
-    ...(path === undefined ? {} : { path }),
+    ...defined({ path }),
   });
 }
 

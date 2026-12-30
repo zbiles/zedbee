@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { withAnalysisSession } from "../../src/scan/analysis-session.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { createGitRepository } from "../helpers/git-repository.js";

@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import type { GitClient } from "./client.js";
 
 /** The two commits a base comparison is made between. */
@@ -67,6 +68,6 @@ export function commitDiffRunOptions(
 ) {
   return {
     env: { GIT_ATTR_SOURCE: targetCommit },
-    ...(signal === undefined ? {} : { signal }),
+    ...defined({ signal }),
   };
 }

@@ -1,3 +1,5 @@
+import { HOOK_PATHS } from "./hook-paths.js";
+import { HOOKS_PATH_SETTING } from "./hook-paths.js";
 import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -57,7 +59,7 @@ export async function isStockHuskyHelper(
   return source !== undefined && source === (await bundledHuskyRuntime());
 }
 
-const HUSKY_LICENSE = ".husky/_/LICENSE.zedbee-husky";
+const HUSKY_LICENSE = HOOK_PATHS.huskyRuntimeLicense;
 
 const HUSKY_DISPATCHER_PATHS = TRACKED_HOOK_NAMES.map(
   (name) => `.husky/_/${name}`,
@@ -77,7 +79,7 @@ async function trackedRuntimeEntries(
   root: string,
 ): Promise<ReadonlyMap<string, string>> {
   const { stdout } = await new GitClient(root).run(
-    ["ls-files", "--stage", "--", ".husky/_"],
+    ["ls-files", "--stage", "--", HOOK_PATHS.huskyRuntime],
     { reject: false },
   );
   return new Map(
@@ -92,7 +94,7 @@ export async function trackedRuntimePolicy(
   root: string,
 ): Promise<"untracked" | "partial" | "tracked"> {
   const entries = await trackedRuntimeEntries(root);
-  const required = [...HUSKY_DISPATCHER_PATHS, ".husky/_/h"];
+  const required = [...HUSKY_DISPATCHER_PATHS, HOOK_PATHS.huskyRuntimeScript];
   if (!required.some((path) => entries.has(path))) return "untracked";
   return required.every((path) => entries.has(path)) ? "tracked" : "partial";
 }
@@ -101,7 +103,11 @@ export async function trackedRuntimeNeedsStaging(
   root: string,
 ): Promise<boolean> {
   const entries = await trackedRuntimeEntries(root);
-  const required = [...HUSKY_DISPATCHER_PATHS, ".husky/_/h", HUSKY_LICENSE];
+  const required = [
+    ...HUSKY_DISPATCHER_PATHS,
+    HOOK_PATHS.huskyRuntimeScript,
+    HUSKY_LICENSE,
+  ];
   return !required.every(
     (path) =>
       entries.has(path) &&
@@ -159,7 +165,7 @@ export async function hookFile(
 
 export async function hooksPathValue(root: string): Promise<string | null> {
   const configured = await new GitClient(root).run(
-    ["config", "--get", "core.hooksPath"],
+    ["config", "--get", HOOKS_PATH_SETTING],
     { reject: false },
   );
   if (configured.exitCode !== 0 && configured.exitCode !== 1)
@@ -180,8 +186,8 @@ export async function trackedRuntimeChanges(
     readFile(join(huskyRoot, "LICENSE"), "utf8"),
   ]);
   const entries: Array<[string, string, number]> = [
-    [".husky/_/.gitignore", "*", 0o644],
-    [".husky/_/h", runtime, 0o644],
+    [HOOK_PATHS.huskyRuntimeIgnore, "*", 0o644],
+    [HOOK_PATHS.huskyRuntimeScript, runtime, 0o644],
     [HUSKY_LICENSE, license, 0o644],
     ...TRACKED_HOOK_NAMES.map((name): [string, string, number] => [
       `.husky/_/${name}`,
@@ -198,7 +204,7 @@ export async function trackedRuntimeChanges(
       return (
         before !== undefined &&
         before !== after &&
-        !(path === ".husky/_/.gitignore" && before === "*\n") &&
+        !(path === HOOK_PATHS.huskyRuntimeIgnore && before === "*\n") &&
         !(after === HUSKY_DISPATCHER && isStockHuskyDispatcher(before))
       );
     })
@@ -213,7 +219,7 @@ export async function trackedRuntimeChanges(
 export async function huskyLineEndingChange(
   root: string,
 ): Promise<InitFileChange> {
-  const path = ".husky/.gitattributes";
+  const path = HOOK_PATHS.huskyAttributes;
   const file = await hookFile(root, path);
   const before = file?.contents ?? null;
   const patterns = [

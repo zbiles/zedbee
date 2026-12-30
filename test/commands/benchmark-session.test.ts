@@ -1,10 +1,8 @@
 import { expect, it } from "vitest";
-import { withPhaseSession } from "../../bench/phase-session.mjs";
+import { withPhaseSession } from "../../bench/phases/phase-session.mjs";
 
-import {
-  createLocalAnalyzerExecutor,
-  type AnalyzerExecutionSession,
-} from "../../dist/checks/runner/executor.js";
+import type { AnalyzerExecutionSession } from "../../src/checks/runner/executor-types.js";
+import { createLocalAnalyzerExecutor } from "../../dist/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../dist/checks/runner/session.js";
 import { runAnalyzerJob } from "../../dist/checks/runner/run-job.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/configuration/checks/formatting.js";

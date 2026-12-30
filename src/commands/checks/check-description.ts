@@ -1,10 +1,10 @@
+import { defined } from "../../shared/defined.js";
 import {
   PYTHON_TARGET_ID,
   PYTHON_CHECKS,
 } from "../../checks/python/adapters.js";
 import { executionClassFor } from "../../checks/contract/applicability.js";
-import type { CheckId } from "../../configuration/schema.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
   type SelectedAnalyzers,
@@ -13,18 +13,7 @@ import {
 } from "./engines.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
 import { CATALOG } from "./catalog.js";
-import type { FormattingEngines } from "./engines.js";
-import type { SelectedCheckApplicability } from "./inspection.js";
-
-/** What describing each check needs. */
-export interface ChecksDescriptionContext {
-  readonly config: ResolvedConfig;
-  readonly applicability: SelectedCheckApplicability;
-  /** Installed package versions already read, by package name. */
-  readonly engineVersions: Map<string, string>;
-  readonly formatting: FormattingEngines;
-  readonly lintUsesProject: boolean;
-}
+import type { ChecksDescriptionContext } from "./contract.js";
 
 function describeLimitation(
   id: CheckId,
@@ -83,7 +72,10 @@ export function describeCheck(
       : {}),
     targets: Object.freeze([...runtime.targets]),
     executionClass: runtime.executionClass,
-    network: id !== "vulnerabilities" ? "none" : "online-package-metadata-only",
+    network:
+      executionClassFor(id) === "network"
+        ? "online-package-metadata-only"
+        : "none",
     engine: describeEngine(id, selected, context),
     ...(id === "formatting"
       ? {
@@ -99,6 +91,6 @@ export function describeCheck(
       ? {}
       : { automaticFix: CATALOG[id].automaticFix }),
     configuration: describeConfiguration(id, config),
-    ...(runtime.reason === undefined ? {} : { reason: runtime.reason }),
+    ...defined({ reason: runtime.reason }),
   });
 }

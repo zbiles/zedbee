@@ -1,10 +1,11 @@
+import { defined } from "../../shared/defined.js";
 import {
   resolveHookCommand,
   HookInstallationError,
 } from "../../hooks/command.js";
 import { Environment } from "../../settings/environment.js";
 import { projectInstallTargets } from "../../setup/install-project.js";
-import { DEFAULT_DEPENDENCIES } from "./command.js";
+import { DEFAULT_DEPENDENCIES } from "./default-dependencies.js";
 import type { InitRun } from "./run.js";
 
 type HookCommandResolution =
@@ -42,7 +43,7 @@ export async function resolveInitHookCommand(
       width: io.width,
       color: options.color && !new Environment(io.env).noColor,
       animations: options.animations,
-      ...(options.signal === undefined ? {} : { signal: options.signal }),
+      ...defined({ signal: options.signal }),
     });
     if (!installed) return { cancelled: true };
     return {

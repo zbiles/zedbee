@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
@@ -19,9 +20,8 @@ export function executionResult(
   const { target, policyForFile, fixCandidates } = scope;
   return {
     result: sanitizeCheckResult(result),
-    ...(target === undefined ? {} : { target }),
+    ...defined({ target }),
     policy,
-    ...(policyForFile === undefined ? {} : { policyForFile }),
-    ...(fixCandidates === undefined ? {} : { fixCandidates }),
+    ...defined({ policyForFile, fixCandidates }),
   };
 }

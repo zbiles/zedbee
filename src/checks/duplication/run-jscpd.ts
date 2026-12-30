@@ -3,8 +3,8 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { jscpdOptions } from "../../configuration/checks/duplication.js";
 import { LIMITS } from "../../settings/limits.js";
-import { createManagedOutputDirectory } from "../project/managed-output-directory.js";
-import { writeManagedJsonConfig } from "../project/managed-json-config.js";
+import { createManagedOutputDirectory } from "./managed-output-directory.js";
+import { writeManagedJsonConfig } from "./managed-json-config.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
@@ -13,7 +13,7 @@ import { isAnalyzerWorker } from "../runner/context.js";
 
 const JSCPD_REPORT = "jscpd-report.json";
 
-export interface JscpdRun {
+interface JscpdRun {
   readonly root: string;
   /** Repository-relative files to compare. */
   readonly files: readonly string[];
@@ -43,13 +43,13 @@ async function execute(
   if (result.exitCode !== 0 && result.exitCode !== 1) {
     throw new Error("Duplication analysis failed.", {
       cause: new AnalyzerJobError(
-        analyzerDiagnostic(
-          "duplication",
-          "collect",
-          "abnormal-exit",
-          result.exitCode,
-          result.signal,
-        ),
+        analyzerDiagnostic({
+          checkId: "duplication",
+          operation: "collect",
+          category: "abnormal-exit",
+          exitCode: result.exitCode,
+          signal: result.signal,
+        }),
       ),
     });
   }

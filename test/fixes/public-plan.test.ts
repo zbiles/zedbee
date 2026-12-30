@@ -1,3 +1,4 @@
+import { fixPlanItem } from "../helpers/fix-plan.js";
 import { expect, it } from "vitest";
 import { renderPlanText } from "../../src/fixes/presentation.js";
 import {
@@ -19,19 +20,16 @@ it("groups items once when projecting hundreds of file summaries", () => {
       mode: 0o644,
       hasUnstagedChanges: false,
     });
-    items.push({
-      checkId: "lint",
-      get file() {
-        pathReads++;
-        return path;
-      },
-      findingIds: [`finding-${index}`],
-      scope: "finding",
-      fixes: 1,
-      blocking: 1,
-      warnings: 0,
-      status: "applicable",
-    });
+    items.push(
+      fixPlanItem({
+        get file() {
+          pathReads++;
+          return path;
+        },
+        findingIds: [`finding-${index}`],
+        blocking: 1,
+      }),
+    );
   }
   const plan = createPublicPlan({
     selected: ["lint"],
@@ -68,12 +66,19 @@ it("retains legacy per-finding and whole-file fix counts in text and JSON", () =
   const plan = createPublicPlan({
     selected: ["lint", "formatting"],
     items: [
-      { ...base, checkId: "lint", scope: "finding", findingIds: ["a", "b"] },
+      {
+        ...base,
+        checkId: "lint",
+        scope: "finding",
+        findingIds: ["a", "b"],
+        fixes: 2,
+      },
       {
         ...base,
         checkId: "formatting",
         scope: "working-file",
         findingIds: ["a", "b"],
+        fixes: 1,
       },
     ],
     workingFiles: new Map([[source.path, source]]),

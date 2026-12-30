@@ -1,3 +1,4 @@
+import type { WorkspaceInspection } from "../../project/types.js";
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import { posix } from "node:path";
 import { changeSetFromMap, type ChangedFile } from "../../git/change-set.js";
@@ -14,10 +15,11 @@ const ownerIndexes = new WeakMap<
   RepositoryInspection,
   {
     readonly aliases: boolean;
-    readonly physical: readonly import("../../project/types.js").WorkspaceInspection[];
-    readonly lexical: readonly import("../../project/types.js").WorkspaceInspection[];
+    readonly physical: readonly WorkspaceInspection[];
+    readonly lexical: readonly WorkspaceInspection[];
   }
 >();
+
 function ownerIndex(inspection: RepositoryInspection) {
   let index = ownerIndexes.get(inspection);
   if (index !== undefined) return index;
@@ -38,6 +40,7 @@ function ownerIndex(inspection: RepositoryInspection) {
   ownerIndexes.set(inspection, index);
   return index;
 }
+
 export function hasWorkspaceAliases(inspection: RepositoryInspection): boolean {
   return ownerIndex(inspection).aliases;
 }

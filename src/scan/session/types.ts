@@ -1,8 +1,8 @@
 import type { CheckExecutionResult } from "../../checks/contract/adapter.js";
-import type { DispatchOptions } from "../../checks/dispatch/dispatcher.js";
+import type { DispatchOptions } from "../../checks/dispatch/options.js";
 import type { ScanEvent } from "../../checks/dispatch/events.js";
-import type { AnalyzerExecutor } from "../../checks/runner/executor.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { AnalyzerExecutor } from "../../checks/runner/executor-types.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { PathExclusion } from "../../configuration/resolved-config.js";
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import type { ChangeSet } from "../../git/change-set.js";

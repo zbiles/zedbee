@@ -5,7 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -39,7 +39,7 @@ it.each([".", "web"])(
         );
         return join(scratch, JSON.parse(packed.stdout)[0].filename as string);
       };
-      const tarball = sharedPackedTarball()?.path ?? (await pack(root));
+      const { path: tarball } = await packedTarball(root);
       const fixtures = [
         ["react", "react-19-2-0", "^19.2.0"],
         ["react-dom", "react-dom-19-2-0", "^19.2.0"],

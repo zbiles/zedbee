@@ -1,4 +1,8 @@
-import { checksWhere } from "../../catalog/check-definitions.js";
+import { defined } from "../../shared/defined.js";
+import {
+  checksWhere,
+  checkDefinition,
+} from "../../catalog/check-definitions.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
 import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
 import {
@@ -9,7 +13,7 @@ import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
 import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";
 import { sanitizeCheckResult } from "../results/sanitize-result.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type {
   CheckResult,
   Finding,
@@ -82,13 +86,15 @@ export function validateAnalyzerRequest(request: AnalyzerRequest): void {
   )
     throw new TypeError("Invalid analyzer request");
   const operation = request.operation;
+  const attributed =
+    checkDefinition(request.checkId)?.output === "attributed-result";
   if (
     !(
       ["collect", "check", "planFixes", "format-working-source"] as string[]
     ).includes(operation) ||
-    (operation === "collect" && request.checkId === "formatting") ||
+    (operation === "collect" && attributed) ||
     ((operation === "check" || operation === "format-working-source") &&
-      request.checkId !== "formatting") ||
+      !attributed) ||
     (operation === "planFixes" && !FIX_CHECKS.has(request.checkId))
   )
     throw new TypeError("Invalid analyzer operation");
@@ -182,9 +188,7 @@ function sanitizeOptionalFields(
             input.dependencyInputs,
           ),
         }),
-    ...(input.projectDelta === undefined
-      ? {}
-      : { projectDelta: input.projectDelta }),
+    ...defined({ projectDelta: input.projectDelta }),
   };
 }
 

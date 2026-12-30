@@ -1,7 +1,7 @@
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { ChangedEntity, Observation } from "../../findings/types.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { compareCodeUnits } from "../../findings/attribution/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import pLimit from "p-limit";
 import { readContainedFile } from "../../project/read-contained-file.js";
 import { collectChangedEntities } from "../../findings/attribution/entities.js";

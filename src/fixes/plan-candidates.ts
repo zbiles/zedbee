@@ -1,3 +1,4 @@
+import { defined } from "../shared/defined.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import {
   createExactEditMapping,
@@ -41,7 +42,7 @@ function itemForExact(
     fixes: edits.length,
     status:
       reason === undefined ? ("applicable" as const) : ("skipped" as const),
-    ...(reason === undefined ? {} : { reason }),
+    ...defined({ reason }),
     severities: Object.freeze(
       edits.map((edit) => ({
         findingId: edit.findingId,
@@ -102,7 +103,7 @@ function finalizeItems(
           warnings: unique.filter(([, severity]) => severity === "warning")
             .length,
           status: draft.status,
-          ...(draft.reason === undefined ? {} : { reason: draft.reason }),
+          ...defined({ reason: draft.reason }),
         });
       })
       .sort(compareItems),

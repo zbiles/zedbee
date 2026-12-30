@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { canonicalText } from "../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type {
@@ -189,9 +190,7 @@ function toFinding(
     ...(target.location === undefined
       ? { location: Object.freeze({ file: entity.file }) }
       : { location: target.location }),
-    ...(target.remediation === undefined
-      ? {}
-      : { remediation: target.remediation }),
+    ...defined({ remediation: target.remediation }),
     attribution,
   });
 }
@@ -293,14 +292,14 @@ function attributePreparedMetricDelta(
     );
   }
 
-  const evidence = metricDeltaEvidence(
-    targetSnapshot.identity,
-    policySnapshot.limit,
+  const evidence = metricDeltaEvidence({
+    identity: targetSnapshot.identity,
+    limit: policySnapshot.limit,
     baselineValue,
     targetValue,
     targetOnlyAboveLimit,
     crossesLimit,
-  );
+  });
   return toFinding(
     targetSnapshot,
     Object.freeze({
@@ -313,14 +312,21 @@ function attributePreparedMetricDelta(
   );
 }
 
-function metricDeltaEvidence(
-  identity: string,
-  limit: number,
-  baselineValue: number | undefined,
-  targetValue: number,
-  targetOnlyAboveLimit: boolean,
-  crossesLimit: boolean,
-): string[] {
+function metricDeltaEvidence({
+  identity,
+  limit,
+  baselineValue,
+  targetValue,
+  targetOnlyAboveLimit,
+  crossesLimit,
+}: {
+  readonly identity: string;
+  readonly limit: number;
+  readonly baselineValue: number | undefined;
+  readonly targetValue: number;
+  readonly targetOnlyAboveLimit: boolean;
+  readonly crossesLimit: boolean;
+}): string[] {
   const reason = targetOnlyAboveLimit
     ? "target-only-above-limit"
     : crossesLimit

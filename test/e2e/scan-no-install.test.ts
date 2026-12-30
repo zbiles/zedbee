@@ -13,28 +13,16 @@ import { execa } from "execa";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 
 const packageRoot = join(import.meta.dirname, "../..");
 let scratch: string, cli: string;
 
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-no-install-pack-"));
-  const shared = sharedPackedTarball();
-  let tarball = shared?.path;
-  if (tarball === undefined) {
-    const packed = await execa(
-      "npm",
-      ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
-      {
-        cwd: packageRoot,
-        env: { npm_config_cache: join(scratch, "pack-cache") },
-      },
-    );
-    tarball = join(scratch, JSON.parse(packed.stdout)[0].filename);
-  }
+  const { path: tarball } = await packedTarball(packageRoot);
   const installation = join(scratch, "installed");
   await mkdir(installation);
   await writeFile(
@@ -46,7 +34,7 @@ beforeAll(async () => {
     }),
   );
   await installPackedFixture(
-    tarball!,
+    tarball,
     packageRoot,
     installation,
     join(scratch, "install-cache"),

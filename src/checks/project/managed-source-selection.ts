@@ -3,14 +3,14 @@ import type {
   FilePolicyResolver,
   SnapshotSide,
 } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
-export interface ManagedSourceSelection<K extends CheckId> {
+interface ManagedSourceSelection<K extends CheckId> {
   readonly checkId: K;
   readonly inspection: RepositoryInspection;
   readonly target: CheckTarget;

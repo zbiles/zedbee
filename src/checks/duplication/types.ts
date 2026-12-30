@@ -1,4 +1,4 @@
-import type { Observation, SourceLocation } from "../../findings/types.js";
+import type { SourceLocation } from "../../findings/types.js";
 
 export interface JscpdFileFragment {
   readonly name: string;
@@ -57,5 +57,3 @@ export interface NormalizedDuplicationReport {
   readonly percentage: number;
   readonly clones: readonly NormalizedClone[];
 }
-
-export type DuplicationObservation = Observation;

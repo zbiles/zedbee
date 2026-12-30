@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
-import { assertRequiredInstallation } from "../../../src/checks/project/required-installation.js";
+import { assertRequiredInstallation } from "../../../src/checks/typescript/required-installation.js";
 import {
   comparisonContext,
   sanitizeComparisonContext,
@@ -113,7 +113,7 @@ it.each([
     const { inspectRepository } =
       await import("../../../src/project/inspect-repository.js");
     const { assertRequiredInstallation } =
-      await import("../../../src/checks/project/required-installation.js");
+      await import("../../../src/checks/typescript/required-installation.js");
     const inspection = await inspectRepository(f.root);
     const program = {
       getOptionsDiagnostics: () => [

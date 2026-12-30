@@ -1,4 +1,3 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { chmod, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -6,55 +5,26 @@ import {
   executeDoctorCommand,
   type DoctorCommandOptions,
 } from "../../../src/commands/doctor/command.js";
+import type { Diagnostic } from "../../../src/doctor/diagnostic-types.js";
 import {
   createDefaultDiagnosticProbe,
   DOCTOR_DIAGNOSTIC_IDS,
   defaultDiagnosticProbe,
   runDiagnostics,
-  type Diagnostic,
   type DiagnosticProbe,
 } from "../../../src/doctor/diagnostics.js";
 import { OsvUnavailableError } from "../../../src/checks/vulnerabilities/osv/errors.js";
 import { ConfigError } from "../../../src/configuration/config-error.js";
 import { NODE_ENGINE_RANGE } from "../../../src/platform/node-support.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
+import { stripAnsi } from "../../helpers/terminal-frame.js";
+import { captureCommandIO } from "../../helpers/command-io.js";
 
 const passProbe: DiagnosticProbe = async (id) => ({
   id,
   status: "pass",
   message: `${id} is ready.`,
 });
-
-function terminal(
-  options: {
-    readonly stdoutIsTTY?: boolean;
-    readonly width?: number;
-    readonly env?: Record<string, string | undefined>;
-  } = {},
-): CommandIO & {
-  stdout: string[];
-  stderr: string[];
-  stdoutIsTTY: boolean;
-  width: number;
-  env: Record<string, string | undefined>;
-} {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
-  return {
-    stdout,
-    stderr,
-    stdinIsTTY: false,
-    stdoutIsTTY: options.stdoutIsTTY ?? false,
-    width: options.width ?? 80,
-    env: options.env ?? {},
-    writeStdout: (value) => stdout.push(value),
-    writeStderr: (value) => stderr.push(value),
-  };
-}
-
-function stripAnsi(value: string): string {
-  return value.replaceAll(/\u001b\[[0-9;]*m/gu, "");
-}
 
 function doctorOptions(
   overrides: Partial<DoctorCommandOptions> = {},
@@ -552,7 +522,7 @@ describe("doctor diagnostics", () => {
 
 describe("executeDoctorCommand", () => {
   it("renders one large colored Doctor panel in a wide interactive terminal", async () => {
-    const io = terminal({ stdoutIsTTY: true, width: 100 });
+    const io = captureCommandIO({ stdoutIsTTY: true, width: 100 });
     const renders: Array<{
       diagnostics: readonly Diagnostic[];
       options: { readonly width: number; readonly color: boolean };
@@ -593,22 +563,31 @@ describe("executeDoctorCommand", () => {
   });
 
   it.each([
-    ["narrow terminal", terminal({ stdoutIsTTY: true, width: 79 }), {}, true],
+    [
+      "narrow terminal",
+      captureCommandIO({ stdoutIsTTY: true, width: 79 }),
+      {},
+      true,
+    ],
     [
       "redirected output",
-      terminal({ stdoutIsTTY: false, width: 120 }),
+      captureCommandIO({ stdoutIsTTY: false, width: 120 }),
       {},
       false,
     ],
     [
       "dumb terminal",
-      terminal({ stdoutIsTTY: true, width: 120, env: { TERM: "dumb" } }),
+      captureCommandIO({
+        stdoutIsTTY: true,
+        width: 120,
+        env: { TERM: "dumb" },
+      }),
       { environment: { TERM: "dumb" } },
       false,
     ],
     [
       "CI pseudo-terminal",
-      terminal({ stdoutIsTTY: true, width: 120, env: { CI: "true" } }),
+      captureCommandIO({ stdoutIsTTY: true, width: 120, env: { CI: "true" } }),
       { environment: { CI: "true" } },
       false,
     ],
@@ -627,7 +606,7 @@ describe("executeDoctorCommand", () => {
   );
 
   it("lets explicit text force the plain view in a wide terminal", async () => {
-    const io = terminal({ stdoutIsTTY: true, width: 120 });
+    const io = captureCommandIO({ stdoutIsTTY: true, width: 120 });
 
     await executeDoctorCommand(doctorOptions({ format: "text" }), io, {
       diagnose: async () => [
@@ -654,7 +633,7 @@ describe("executeDoctorCommand", () => {
   });
 
   it("returns zero for pass/warning diagnostics and deterministic JSON", async () => {
-    const io = terminal();
+    const io = captureCommandIO();
     const result = await executeDoctorCommand(
       doctorOptions({ format: "json" }),
       io,
@@ -679,7 +658,7 @@ describe("executeDoctorCommand", () => {
   });
 
   it("returns two on any failure and keeps piped text ANSI-free", async () => {
-    const io = terminal();
+    const io = captureCommandIO();
     const result = await executeDoctorCommand(
       doctorOptions({ format: "text" }),
       io,
@@ -717,7 +696,7 @@ it("stops scheduling probes when the current request is cancelled", async () => 
 });
 
 it("delivers the original failed diagnosis once when the dashboard fails", async () => {
-  const io = terminal({ stdoutIsTTY: true, width: 90 });
+  const io = captureCommandIO({ stdoutIsTTY: true, width: 90 });
   const diagnostics = [
     { id: "node", status: "fail", message: "Retained failure detail" },
   ] as const;
