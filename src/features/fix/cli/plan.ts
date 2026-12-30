@@ -1,7 +1,7 @@
 import { defined } from "../../../shared/defined.js";
 import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
 import { validConfigPath } from "../../../core/configuration/selection-path.js";
-import { FixApplyInterruptedError } from "../domain/apply-errors.js";
+import { FixApplyInterruptedError } from "../contract/apply-errors.js";
 import { maintainPlan } from "../domain/plan-store.js";
 import type { PreparedFixPlan, FixResult } from "../contract/types.js";
 import { Environment } from "../../../shared/settings/environment.js";

@@ -1,18 +1,22 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import { AnalyzerJobError } from "../../../core/checks/results/diagnostics.js";
+import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../core/checks/results/incomplete-error.js";
+} from "../../../core/checks/failures/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
 } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { proof, throwFirstRejection, verifyProof } from "./protocol.js";
+import {
+  proof,
+  throwFirstRejection,
+  verifyProof,
+} from "../contract/protocol.js";
 import { SHA256_HEX } from "../../../shared/sha256.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import {
@@ -24,7 +28,7 @@ import {
   openSession,
   operateSession,
 } from "./server-sessions.js";
-import { ServiceConnection } from "./transport.js";
+import { ServiceConnection } from "../data/transport.js";
 
 function wireError(error: unknown): object {
   if (error instanceof AnalyzerCapacityError)

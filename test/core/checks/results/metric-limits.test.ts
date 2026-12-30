@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { collectMetricEntitySpans } from "../../../../src/core/findings/attribution/entities.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
 import type { CheckId } from "../../../../src/core/catalog/check-ids.js";

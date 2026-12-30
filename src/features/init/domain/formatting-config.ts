@@ -5,7 +5,7 @@ import type {
   CreateInitProposalOptions,
   InitFormattingChoice,
   InitFormattingImport,
-} from "./types.js";
+} from "../contract/types.js";
 
 /** The `checks.formatting` entry written to a configuration init creates. */
 export function newFormattingValue(formatting: FormattingConfigInput): unknown {

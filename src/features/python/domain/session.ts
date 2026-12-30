@@ -6,7 +6,7 @@ import {
 } from "../../../core/findings/coverage-evidence.js";
 import type { CheckResult, Finding } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";
 import {
   engineCheck,
@@ -19,7 +19,7 @@ import { capturePythonSources } from "./capture-sources.js";
 import { pythonComplexityFindings } from "./complexity-findings.js";
 import { analyzePythonSnapshot } from "./engine.js";
 import { pythonFormatFindings } from "./format-findings.js";
-import type { PythonInstallation } from "./staged-runtime.js";
+import type { PythonInstallation } from "../data/staged-runtime.js";
 import { pythonRuleFindings } from "./rule-findings.js";
 
 type AvailableInstallation = Extract<

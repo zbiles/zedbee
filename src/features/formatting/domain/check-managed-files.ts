@@ -2,7 +2,7 @@ import * as prettier from "prettier";
 import { prettierOptions } from "../../../core/configuration/checks/formatting.js";
 import type { Finding, CheckResult } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
 import { attributeFormatting } from "./formatting-findings.js";
 import { sourceForFile } from "../data/formatting-source.js";

@@ -22,7 +22,7 @@ import {
   type ReactCorrectnessConfigFactory,
 } from "../../managed-eslint/index.js";
 import { contextSnapshot } from "../../../core/checks/project/snapshot-side.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   groupAnalysisFailure,
   REACT_CHECK_LABEL,

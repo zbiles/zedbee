@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type {
   EvaluatedExecutableImports,
   InitProposal,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import { InitOperation, type InitOperationState } from "./operation.js";
 
 export type InitPhase = "configure" | "review";

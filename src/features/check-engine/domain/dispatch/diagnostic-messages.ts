@@ -23,7 +23,7 @@ export function createDiagnosticMessageSanitizer() {
     if (message === undefined) {
       if (checkDefinition(observation.check)?.engine === "typescript") {
         const { typescriptDiagnosticMessage } =
-          await import("../../../../core/checks/compiler/diagnostic-message.js");
+          await import("../../../../core/checks/failures/typescript-message.js");
         const code = /^typescript\/TS(\d+)$/u.exec(observation.rule)?.[1];
         message = typescriptDiagnosticMessage(
           code === undefined ? -1 : Number(code),

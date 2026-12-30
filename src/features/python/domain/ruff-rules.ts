@@ -1,4 +1,4 @@
-import { incompletePythonAnalysis } from "./analysis-error.js";
+import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import {
   selectedChecks,
   type PythonSnapshotFile,

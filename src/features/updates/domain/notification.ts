@@ -14,8 +14,8 @@ import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import { owningWorkspace } from "../../../core/project/workspace-owner.js";
 import { projectInstallManager } from "../../init/index.js";
 import { terminalText } from "../../../shared/text/style.js";
-import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
-import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
+import { isUpdateCacheFresh, readUpdateCache } from "../data/cache.js";
+import { updateFromMetadata, type UpdateNotice } from "../contract/metadata.js";
 
 function scheduleRefresh(env: EnvironmentVariables): void {
   launchBackgroundNode(new URL("../worker.js", import.meta.url), env);

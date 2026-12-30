@@ -1,10 +1,8 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { Worker } from "node:worker_threads";
 import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
-import {
-  sanitizeDependencyInputManifest,
-  type DependencyInputManifest,
-} from "../../../core/checks/cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "../../../core/checks/cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "../../../core/checks/contract/dependency-manifest.js";
 import type { AnalysisSourceCaptureTransport } from "../../../core/project/source-transport-validation.js";
 import type { ManagedKnipConfig } from "./managed-config.js";
 

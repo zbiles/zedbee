@@ -4,7 +4,7 @@ import { readProjectPrettierTrust } from "../../../formatting/index.js";
 import type {
   InitFormattingDetection,
   InitFormattingImport,
-} from "../types.js";
+} from "../../contract/types.js";
 import { discoverProjectPrettier } from "../../data/prettier/discovery.js";
 import type { ExecutableConfigTarget } from "./executable-imports.js";
 import { previewPrettierSettingsImport } from "./import.js";

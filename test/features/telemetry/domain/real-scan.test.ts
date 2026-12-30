@@ -7,8 +7,8 @@ import { startTelemetry } from "../../../../src/features/telemetry/domain/client
 import {
   telemetryBatchSchema,
   type TelemetryEvent,
-} from "../../../../src/features/telemetry/domain/schema.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/domain/state.js";
+} from "../../../../src/features/telemetry/contract/schema.js";
+import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
 import {
   sendTelemetry,
   TELEMETRY_ENDPOINT,

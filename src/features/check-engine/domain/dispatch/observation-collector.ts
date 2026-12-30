@@ -21,7 +21,7 @@ import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "../../../../core/checks/contract/metadata.js";
-import { hasWorkspaceAliases } from "../../../../core/checks/project/workspace-comparison.js";
+import { hasWorkspaceAliases } from "../../../../core/checks/contract/workspace-comparison.js";
 import { captureDiagnosticDetails } from "../../../../core/checks/results/diagnostic-capture.js";
 import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
 import {

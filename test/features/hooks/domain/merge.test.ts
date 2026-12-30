@@ -25,7 +25,7 @@ import { generatedHookLine } from "../../../../src/features/hooks/domain/install
 import { updateRawGitHook } from "../../../../src/features/hooks/domain/managers/raw-git.js";
 import { initFileChange } from "../../../../src/shared/file-change.js";
 import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../../src/features/init/contract/types.js";
 import {
   createGitRepository,
   type TestGitRepository,

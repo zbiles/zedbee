@@ -35,10 +35,7 @@ import {
 } from "../../vulnerabilities/index.js";
 import { GitClient } from "../../../core/git/client.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import {
-  isSupportedNodeVersion,
-  NODE_ENGINE_RANGE,
-} from "../../../core/platform/node-support.js";
+import { isSupportedNodeVersion, NODE_ENGINE_RANGE } from "./node-support.js";
 import { countLabel } from "../../../shared/count-label.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [

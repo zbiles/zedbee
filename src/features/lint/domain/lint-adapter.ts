@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import type { CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import type { Finding } from "../../../core/findings/types.js";
 import type {
   InspectionContext,
@@ -13,7 +13,7 @@ import { collectLintSide } from "./collect-lint-side.js";
 import { prepareLintSide } from "./prepare-lint-side.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { verifyComparisonInputs } from "../../../core/checks/project/comparison-inputs.js";
+import { verifyComparisonInputs } from "../../../core/checks/cache/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { collectRenamedBaselines } from "../../../core/checks/results/renamed-baselines.js";

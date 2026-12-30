@@ -1,5 +1,5 @@
 import { Box, Text } from "ink";
-import type { InitProposal } from "../../domain/types.js";
+import type { InitProposal } from "../../contract/types.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 import {
   BrandedCommandPanel,

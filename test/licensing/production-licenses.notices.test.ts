@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { NODE_ENGINE_RANGE } from "../../src/core/platform/node-support.js";
+import { NODE_ENGINE_RANGE } from "../../src/features/doctor/domain/node-support.js";
 import {
   projectRoot,
   type Lockfile,

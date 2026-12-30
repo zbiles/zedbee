@@ -6,7 +6,7 @@ import {
 import { loadConfigFromCommit } from "../../../../core/configuration/git-config.js";
 import { loadConfigFromIndex } from "../../../../core/configuration/git-config.js";
 import { GitClient } from "../../../../core/git/client.js";
-import { resolveBaseComparison } from "../../../../core/git/comparison/base.js";
+import { resolveBaseComparison } from "../../data/comparison/base.js";
 import { captureSelectedIndexComparison } from "../../../../core/git/comparison/selected.js";
 import {
   addCommitLineRanges,

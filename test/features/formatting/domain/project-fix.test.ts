@@ -11,8 +11,8 @@ import { GitClient } from "../../../../src/core/git/client.js";
 import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
 import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { snapshotIdentity } from "../../../../src/features/formatting/domain/project-snapshot-identity.js";
-import { resolveProjectPrettierInstallation } from "../../../../src/features/formatting/domain/project-installation.js";
+import { snapshotIdentity } from "../../../../src/features/formatting/data/project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "../../../../src/features/formatting/data/project-installation.js";
 import {
   persistProjectPrettierTrust,
   revokeProjectPrettierTrust,

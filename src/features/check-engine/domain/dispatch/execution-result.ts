@@ -4,7 +4,7 @@ import type { FilePolicyResolver } from "../../../../core/configuration/file-pol
 import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
 import type { CheckResult } from "../../../../core/findings/types.js";
 import type { CheckExecutionResult } from "../../../../core/checks/contract/adapter.js";
-import type { CheckFixCandidate } from "../../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../../core/checks/contract/fix-candidate.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
 
 /** Wraps a result with the policy that later decides whether it blocks. */

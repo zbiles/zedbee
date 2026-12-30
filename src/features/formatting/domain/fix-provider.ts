@@ -9,9 +9,9 @@ import type {
   FormattingFixSelection,
   ProjectPrettierInstallation,
 } from "../../../core/checks/contract/project-prettier.js";
-import { owningProjectRoot } from "./project-engine.js";
-import { snapshotIdentity } from "./project-snapshot-identity.js";
-import { resolveProjectPrettierInstallation } from "./project-installation.js";
+import { owningProjectRoot } from "../data/project-engine.js";
+import { snapshotIdentity } from "../data/project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "../data/project-installation.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Finding } from "../../../core/findings/types.js";
 import {
@@ -21,7 +21,7 @@ import {
 import type {
   FormatFileFixCandidate,
   CheckFixCandidate,
-} from "../../../core/checks/results/fix-candidate.js";
+} from "../../../core/checks/contract/fix-candidate.js";
 import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
 
 function isFixableFormattingFinding(finding: Finding): finding is Finding & {

@@ -1,6 +1,6 @@
 import { defined } from "../../../shared/defined.js";
 import { sha256Hex } from "../../../shared/sha256.js";
-import { typescriptDiagnosticMessage } from "../../../core/checks/compiler/diagnostic-message.js";
+import { typescriptDiagnosticMessage } from "../../../core/checks/failures/typescript-message.js";
 
 import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
 import { isAbsolute, relative, resolve, sep } from "node:path";

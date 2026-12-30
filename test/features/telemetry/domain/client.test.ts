@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/domain/state.js";
-import type { TelemetryEvent } from "../../../../src/features/telemetry/domain/schema.js";
+import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
+import type { TelemetryEvent } from "../../../../src/features/telemetry/contract/schema.js";
 import type { ScanReport } from "../../../../src/features/reports/domain/scan-report.js";
 const roots: string[] = [];
 function fixture() {

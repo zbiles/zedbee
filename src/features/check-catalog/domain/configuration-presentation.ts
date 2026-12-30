@@ -3,7 +3,7 @@ import { countNoun } from "../../../shared/count-label.js";
 import type {
   CheckConfigurationDescription,
   EffectiveSettingDescription,
-} from "../../../core/checks/contract/description.js";
+} from "../contract/description.js";
 
 const UNSAFE_TERMINAL_CHARACTER = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
 

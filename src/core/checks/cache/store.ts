@@ -6,7 +6,7 @@ import { isFileNotFound } from "../../../shared/path-errors.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
 import { sha256Hex } from "../../../shared/sha256.js";
-import { sanitizeComparisonContext } from "../project/comparison-context.js";
+import { sanitizeComparisonContext } from "../contract/comparison-context.js";
 import { randomBytes } from "node:crypto";
 import {
   lstat,
@@ -32,10 +32,8 @@ import {
 } from "../contract/metadata.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import {
-  sanitizeDependencyInputManifest,
-  type DependencyInputManifest,
-} from "./dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "./dependency-inputs.js";
+import type { DependencyInputManifest } from "../contract/dependency-manifest.js";
 
 const KEY = /^[a-f0-9]{64}$/u;
 const ENTRY_SUFFIX = ".json";

@@ -12,7 +12,7 @@ import type {
   InitFormattingScope,
   InitOsvUnavailable,
   InitWorkflowChoice,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import { defined } from "../../../shared/defined.js";
 import { defineCommand } from "../../../shared/command/command-definition.js";
 import {

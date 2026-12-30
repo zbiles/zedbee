@@ -8,7 +8,7 @@ import {
   describeEngine,
   describeEffectiveFormattingEngines,
 } from "./engines.js";
-import type { CheckDescription } from "../../../core/checks/contract/description.js";
+import type { CheckDescription } from "../contract/description.js";
 import { CATALOG } from "./catalog.js";
 import type { ChecksDescriptionContext } from "./contract.js";
 

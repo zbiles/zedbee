@@ -3,9 +3,9 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { TelemetryStore } from "../../../../src/features/telemetry/domain/state.js";
+import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
 import { drainTelemetry } from "../../../../src/features/telemetry/worker.js";
-import { telemetryEventSchema } from "../../../../src/features/telemetry/domain/schema.js";
+import { telemetryEventSchema } from "../../../../src/features/telemetry/contract/schema.js";
 const roots: string[] = [];
 afterEach(() => {
   vi.unstubAllEnvs();

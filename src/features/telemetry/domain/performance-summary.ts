@@ -3,7 +3,7 @@ import {
   INCOMPLETE_CODES,
   isTelemetryCheckId,
   type ScanPerformanceTelemetry,
-} from "./schema.js";
+} from "../contract/schema.js";
 import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
 import type { ScanReport } from "../../reports/index.js";
 type ChangedFileBucket = ScanPerformanceTelemetry["changed_file_count_bucket"];

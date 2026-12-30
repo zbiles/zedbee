@@ -5,7 +5,7 @@ import {
   isContainedImportSpecifier,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
-import { CheckIncompleteError } from "../../../core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 export function validateSpecifier(sourcePath: string, specifier: string): void {
   if (!isContainedImportSpecifier(sourcePath, specifier))

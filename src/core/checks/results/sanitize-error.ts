@@ -5,8 +5,8 @@ import type { CheckError } from "../../findings/types.js";
 import type { ValidatedSnapshotPath } from "../../git/snapshot/path.js";
 import { isGitObjectId } from "../../git/comparison/base-ref.js";
 import { displayLabel, displayProse } from "../../../shared/display-text.js";
-import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
-import { sanitizeStructuralParseFailures } from "./structural-parse-failures.js";
+import { sanitizeAnalyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
+import { sanitizeStructuralParseFailures } from "../failures/structural-parse-failures.js";
 
 function normalizedPathList(paths: readonly string[]): readonly string[] {
   return Object.freeze(

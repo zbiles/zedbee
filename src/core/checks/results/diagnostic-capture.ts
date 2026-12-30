@@ -10,7 +10,7 @@ import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../contract/adapter.js";
-import type { DiagnosticDetail } from "./diagnostic-details.js";
+import type { DiagnosticDetail } from "../contract/diagnostic-details.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
 import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { readContainedFile } from "../../project/read-contained-file.js";

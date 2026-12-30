@@ -134,9 +134,9 @@ describe("package contents", () => {
       assertRequiredPackageFiles,
       REQUIRED_PACKAGE_FILES,
     } = await import(pathToFileURL(allowlistPath).href);
-    const metadata = "dist/features/python/domain/pins.json";
+    const metadata = "dist/features/python/data/pins.json";
     const options = {
-      sourcePaths: ["src/features/python/domain/installation.ts"],
+      sourcePaths: ["src/features/python/data/installation.ts"],
       reviewedOverridePaths: [],
     };
     expect(REQUIRED_PACKAGE_FILES).toContain(metadata);

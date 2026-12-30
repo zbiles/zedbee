@@ -15,7 +15,7 @@ import {
 } from "../../../../src/features/doctor/domain/diagnostics.js";
 import { OsvUnavailableError } from "../../../../src/features/vulnerabilities/domain/osv/errors.js";
 import { ConfigError } from "../../../../src/core/configuration/config-error.js";
-import { NODE_ENGINE_RANGE } from "../../../../src/core/platform/node-support.js";
+import { NODE_ENGINE_RANGE } from "../../../../src/features/doctor/domain/node-support.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { stripAnsi } from "../../../helpers/terminal-frame.js";
 import { captureCommandIO } from "../../../helpers/command-io.js";

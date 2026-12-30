@@ -1,6 +1,6 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/results/incomplete-error.js";
+import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import type { ConfigFile } from "../../../../src/core/configuration/schema.js";
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";

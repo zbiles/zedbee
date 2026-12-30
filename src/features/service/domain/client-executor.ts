@@ -12,7 +12,7 @@ import {
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { recordPerformance } from "../../../core/performance/scan-performance.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { throwFirstRejection } from "./protocol.js";
+import { throwFirstRejection } from "../contract/protocol.js";
 import { SHA256_HEX } from "../../../shared/sha256.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */

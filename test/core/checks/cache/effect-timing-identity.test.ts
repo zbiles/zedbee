@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createObservationCacheKey } from "../../../../src/core/checks/cache/key.js";
+import { createObservationCacheKey } from "../../../../src/features/check-engine/domain/cache-key/key.js";
 import { observationCacheEngineIdentity } from "../../../../src/core/checks/contract/engine-identity.js";
 import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { createInspectionFixture } from "../../project/fixture.js";

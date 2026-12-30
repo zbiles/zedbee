@@ -1,5 +1,5 @@
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import { summarizeConfiguration } from "../../../core/configuration/summary.js";
+import { summarizeConfiguration } from "./configuration-summary.js";
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanPresentationPolicy,

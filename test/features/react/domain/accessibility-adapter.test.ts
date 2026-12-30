@@ -3,7 +3,7 @@ import type {
   CheckRunContext,
   InspectionContext,
 } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
 import { reactAccessibilityAdapter } from "../../../../src/features/react/domain/accessibility-adapter.js";
 import { configFileSchema } from "../../../../src/core/configuration/schema.js";

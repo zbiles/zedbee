@@ -1,6 +1,6 @@
 import type { CoverageEvidence } from "../../findings/coverage-evidence.js";
 import type { ComparisonContext } from "../../findings/comparison-context.js";
-import type { DiagnosticDetail } from "../results/diagnostic-details.js";
+import type { DiagnosticDetail } from "./diagnostic-details.js";
 import type { ScopeReason } from "../../catalog/scope-reason.js";
 import type { EslintAnalysis } from "../../findings/types.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
@@ -17,8 +17,8 @@ import type { ChangeSet } from "../../git/change-set.js";
 import type { SnapshotPair } from "../../git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckFixCandidate } from "../results/fix-candidate.js";
-import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
+import type { CheckFixCandidate } from "./fix-candidate.js";
+import type { DependencyInputManifest } from "./dependency-manifest.js";
 
 export type ExecutionClass = "lightweight" | "project-analysis" | "network";
 

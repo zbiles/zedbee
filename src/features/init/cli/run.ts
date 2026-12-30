@@ -10,7 +10,7 @@ import type {
   InitFormattingChoice,
   InitFormattingScope,
   InitProposal,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import type { TelemetrySummary } from "../../telemetry/index.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
 import type { InitPromptOptions } from "../state/prompt-options.js";

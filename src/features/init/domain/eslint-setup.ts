@@ -8,7 +8,7 @@ import {
 } from "../../../core/configuration/target-policy.js";
 import type { RepositoryInspection } from "../../../core/project/types.js";
 import { setJsoncValue } from "./jsonc-edit.js";
-import type { CreateInitProposalOptions } from "./types.js";
+import type { CreateInitProposalOptions } from "../contract/types.js";
 
 export class ProjectEslintSetupError extends Error {
   constructor(message: string) {

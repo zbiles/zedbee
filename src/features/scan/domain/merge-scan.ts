@@ -5,7 +5,7 @@ import type { ChangeSet } from "../../../core/git/change-set.js";
 import {
   MergeComparisonError,
   resolveMergeComparison,
-} from "../../../core/git/comparison/merge.js";
+} from "../data/comparison/merge.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
 import { bootstrapGitPolicy } from "../../../core/git/resource-policy.js";
 import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";

@@ -3,12 +3,12 @@ import { hasOnlyFields } from "../../../shared/is-record.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { acquireServiceClient } from "./acquire-client.js";
-import type { ServiceClient } from "./client-connection.js";
+import type { ServiceClient } from "../data/client-connection.js";
 import { executorForConnection } from "./client-executor.js";
-import { connectService } from "./connect-service.js";
-import { serviceLocation } from "./identity.js";
-import { isServiceConcurrency } from "./protocol.js";
-import { ServiceState, type StateLease } from "./state.js";
+import { connectService } from "../data/connect-service.js";
+import { serviceLocation } from "../data/identity.js";
+import { isServiceConcurrency } from "../contract/protocol.js";
+import { ServiceState, type StateLease } from "../data/state.js";
 import {
   type ServiceStatus,
   decodeStatus,

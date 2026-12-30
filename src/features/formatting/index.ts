@@ -22,17 +22,17 @@ export {
 } from "./data/project-trust.js";
 export { addFormattingForExactCandidates } from "./domain/fix-provider.js";
 export { formattingRequirements } from "./domain/formatting-requirements.js";
-export { openProjectFormatter } from "./domain/project-engine.js";
-export { ProjectPrettierFailureError } from "./domain/project-error.js";
-export { resolveProjectPrettierInstallation } from "./domain/project-installation.js";
-export type { ProjectFormatterSession } from "./domain/project-session.js";
-export { snapshotIdentity } from "./domain/project-snapshot-identity.js";
+export { openProjectFormatter } from "./data/project-engine.js";
+export { ProjectPrettierFailureError } from "./contract/project-error.js";
+export { resolveProjectPrettierInstallation } from "./data/project-installation.js";
+export type { ProjectFormatterSession } from "./data/project-session.js";
+export { snapshotIdentity } from "./data/project-snapshot-identity.js";
 export {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
-} from "./domain/project-version.js";
+} from "./data/project-version.js";
 export {
   type ProjectWorkspace,
   createProjectWorkspace,
-} from "./domain/project-workspace.js";
-export { ProjectWorkspaceLayoutError } from "./domain/workspace-layout-error.js";
+} from "./data/project-workspace.js";
+export { ProjectWorkspaceLayoutError } from "./contract/workspace-layout-error.js";

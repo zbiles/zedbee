@@ -2,7 +2,7 @@ import type { InitSelection } from "../domain/selection-policy.js";
 import type {
   EvaluatedExecutableImports,
   InitProposal,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import type { InitOperation } from "./operation.js";
 import type { InitChoices, InitForm } from "./form.js";
 import type { InitPhase } from "./review-state.js";

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
 
 import { collectChangedEntities } from "../../../../src/core/findings/attribution/entities.js";
-import { attributeMetricDelta } from "../../../../src/core/findings/attribution/metrics.js";
+import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
 
 describe("collectComplexityObservations", () => {
   it("attributes object-property arrow metrics to the arrow instead of the enclosing function", async () => {

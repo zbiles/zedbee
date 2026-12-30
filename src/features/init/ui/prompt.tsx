@@ -1,4 +1,4 @@
-import type { InitProposal } from "../domain/types.js";
+import type { InitProposal } from "../contract/types.js";
 import { runAlternateScreenPrompt } from "../../../shared/ui/alternate-screen-prompt.js";
 import { alternateScreenRenderOptions } from "../../../shared/ui/alternate-screen-render.js";
 import type { InitPromptOptions } from "../state/prompt-options.js";

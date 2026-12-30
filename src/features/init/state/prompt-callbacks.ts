@@ -2,7 +2,7 @@ import type { InitSelection } from "../domain/selection-policy.js";
 import type {
   InitProposal,
   EvaluatedExecutableImports,
-} from "../domain/types.js";
+} from "../contract/types.js";
 
 /** Work the setup screens ask for while the user makes choices. */
 

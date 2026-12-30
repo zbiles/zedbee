@@ -5,11 +5,11 @@ import type { InspectionContext } from "../../contract/adapter.js";
 import type { RepositoryInspection } from "../../../project/types.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../../cache/dependency-roots.js";
-import type { DependencyInputManifest } from "../../cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "../../contract/dependency-manifest.js";
 import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
 import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
 import { readContainedFile } from "../../../project/read-contained-file.js";
-import { CheckIncompleteError } from "../../results/incomplete-error.js";
+import { CheckIncompleteError } from "../../failures/incomplete-error.js";
 
 export interface Witness {
   root: string;

@@ -6,7 +6,7 @@ import {
   detectRepositoryTools,
   emptyRepositoryContext,
   type CallerContext,
-} from "./ai-context.js";
+} from "../data/ai-context.js";
 import type { TelemetryDelivery } from "./delivery.js";
 import {
   FINISHED_EVENTS,
@@ -21,7 +21,7 @@ import {
   type ScanPerformanceTelemetry,
   type TelemetryCommand,
   type TelemetryEvent,
-} from "./schema.js";
+} from "../contract/schema.js";
 
 const TELEMETRY_SUMMARY_KEYS = [
   "empty_input",

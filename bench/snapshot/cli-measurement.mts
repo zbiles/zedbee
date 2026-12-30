@@ -72,7 +72,7 @@ async function installSample({
   const client = await importBuilt(root, "features/service/domain/client.js");
   const { serviceLocation, serviceIdentity } = await importBuilt(
     root,
-    "features/service/domain/identity.js",
+    "features/service/data/identity.js",
   );
   const location = await serviceLocation();
   const identity = await serviceIdentity();
@@ -168,7 +168,7 @@ async function assertServiceUse({
     throw new Error("Warm service was not reused");
   const { ServiceState } = await importBuilt(
     installation.root,
-    "features/service/domain/state.js",
+    "features/service/data/state.js",
   );
   const record = await new ServiceState(installation.location.directory).read();
   if (record?.identity !== installation.identity.content)

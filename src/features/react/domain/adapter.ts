@@ -16,7 +16,7 @@ import {
   managedReactCorrectnessConfig,
 } from "../../managed-eslint/index.js";
 import { changedFilePaths } from "../../../core/checks/project/changed-file-paths.js";
-import type { CheckFixCandidate } from "../../../core/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import {
   sourceMoves,
   workspaceOwns,

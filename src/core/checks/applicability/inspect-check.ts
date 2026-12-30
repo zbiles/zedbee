@@ -15,8 +15,8 @@ import {
   duplicationInputsMayHaveChanged,
 } from "./duplication-paths.js";
 import { isFormattingCandidate } from "./formatting-paths.js";
-import { projectInputsMayHaveChanged } from "../project/project-inputs.js";
-import { projectWorkspaceComparison } from "../project/workspace-comparison.js";
+import { projectInputsMayHaveChanged } from "./project-inputs.js";
+import { projectWorkspaceComparison } from "../contract/workspace-comparison.js";
 import type {
   CheckApplicability,
   ExecutionClass,

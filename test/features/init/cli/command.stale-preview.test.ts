@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
 import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
 import { initFileChange } from "../../../../src/shared/file-change.js";
-import type { InitProposal } from "../../../../src/features/init/domain/types.js";
+import type { InitProposal } from "../../../../src/features/init/contract/types.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { packageRoot, terminal, dependencies } from "./command-fixture.js";
 

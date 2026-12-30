@@ -1,4 +1,4 @@
-import type { CheckDescription } from "../../../core/checks/contract/description.js";
+import type { CheckDescription } from "../contract/description.js";
 import type { ThemeTone } from "../../../shared/ui/theme.js";
 
 export function applicabilityDisplay(

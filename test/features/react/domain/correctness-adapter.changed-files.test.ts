@@ -1,6 +1,6 @@
 import { cleanEslintResults } from "../../../helpers/eslint-results.js";
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
 import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";

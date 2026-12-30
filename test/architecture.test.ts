@@ -7,6 +7,18 @@ import { describe, expect, it } from "vitest";
 /** These hold several folders, each with its own place in the order. */
 const GROUPS = new Set(["shared", "core", "features"]);
 
+/** Folders inside `core/checks`, lowest first, held to the same order. */
+const CHECK_KIT = [
+  "contract",
+  "failures",
+  "project",
+  "cache",
+  "results",
+  "compiler",
+  "applicability",
+  "processes",
+].map((folder) => `core/checks/${folder}`);
+
 /**
  * Folders under `src`, lowest first. A folder may import itself and any folder
  * before it, never one after it. Type-only imports count: a type that two
@@ -26,7 +38,7 @@ const LAYERS = [
   "core/findings",
   "core/configuration",
   "core/performance",
-  "core/checks",
+  ...CHECK_KIT,
   "features/hooks",
   "features/formatting",
   "features/vulnerabilities",
@@ -54,7 +66,7 @@ const LAYERS = [
   "features/updates",
   "features/agent",
   "app",
-] as const;
+];
 
 /** Files directly in `src` are entry points. They may import every layer. */
 const ENTRY_POINTS = "entry points";
@@ -93,6 +105,7 @@ function importedSpecifiers(path: string, text: string): string[] {
 
 function layerOf(path: string): string {
   const [first, second, ...rest] = relative(SOURCE_ROOT, path).split(sep);
+  if (first === "core" && second === "checks") return `core/checks/${rest[0]!}`;
   if (second === undefined) return ENTRY_POINTS;
   return GROUPS.has(first!) && rest.length > 0 ? `${first}/${second}` : first!;
 }
@@ -341,9 +354,9 @@ const HELPER_ENTRIES = [
   "core/checks/processes/bootstrap.ts",
   "features/check-workers/data/supervisor.ts",
   "features/dead-code/domain/knip-worker.ts",
-  "features/formatting/domain/project-worker.ts",
-  "features/lint/domain/project/worker.ts",
-  "features/service/domain/identity-worker.ts",
+  "features/formatting/data/project-worker.ts",
+  "features/lint/data/project/worker.ts",
+  "features/service/data/identity-worker.ts",
   "features/telemetry/worker.ts",
   "features/updates/worker.ts",
 ];
@@ -411,8 +424,8 @@ const MAX_PARAMETERS = 4;
 const WHOLE_FILES: Readonly<Record<string, string>> = {
   "features/init/data/install-dependency.mjs":
     "also ships alone inside the agent plugin",
-  "features/telemetry/domain/finding-catalog.ts": "generated",
-  "features/telemetry/domain/schema.ts":
+  "features/telemetry/contract/finding-catalog.ts": "generated",
+  "features/telemetry/contract/schema.ts":
     "also vendored whole by the private collector",
 };
 

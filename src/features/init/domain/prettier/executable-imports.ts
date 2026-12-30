@@ -16,7 +16,7 @@ import type {
   ExecutableEvaluatedConfig,
   EvaluatedExecutableImports,
   InitFormattingImport,
-} from "../types.js";
+} from "../../contract/types.js";
 import { previewPrettierSettingsImport } from "./import.js";
 
 interface EvaluatedExecutableImport {

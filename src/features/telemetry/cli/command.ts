@@ -1,7 +1,7 @@
 import { jsonDocument } from "../../../shared/json-document.js";
 import type { OutputFormat } from "../../../shared/command/flags.js";
-import { TelemetryStore } from "../domain/state.js";
-import { TelemetryDetailsStore } from "../domain/details-store.js";
+import { TelemetryStore } from "../data/state.js";
+import { TelemetryDetailsStore } from "../data/details-store.js";
 import { telemetryContext } from "../domain/policy.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
 import {

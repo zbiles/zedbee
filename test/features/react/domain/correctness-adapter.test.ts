@@ -4,7 +4,7 @@ import { join, posix } from "node:path";
 import type { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/core/checks/results/observation-result.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
 import { managedReactCorrectnessConfig } from "../../../../src/features/managed-eslint/domain/react-config.js";
 import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";

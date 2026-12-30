@@ -3,15 +3,15 @@ import { dirname, join, relative, resolve } from "node:path";
 import type * as ts from "typescript";
 import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
-import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { CheckIncompleteError } from "../failures/incomplete-error.js";
 import {
   installationReady,
   type InstallationScope,
-} from "../project/installation-readiness.js";
+} from "./installation-readiness.js";
 import {
   packagesNamedBy,
   projectDiagnostics,
-} from "../project/missing-package-diagnostic.js";
+} from "./missing-package-diagnostic.js";
 import { relatedWorkspaces } from "../project/related-workspaces.js";
 
 interface RequiredInstallationOptions extends InstallationScope {
@@ -120,7 +120,7 @@ async function missingInstallationError(
     INSTALLATION_MESSAGE,
     INSTALLATION_CONTEXTUAL_PREFIX,
     INSTALLATION_REMEDIATION,
-  } = await import("../project/installation-diagnostic.js");
+  } = await import("../results/installation-diagnostic.js");
   const labels =
     options.diagnosticMessages === "source-free"
       ? undefined

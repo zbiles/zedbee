@@ -8,7 +8,7 @@ import type { InitSelection } from "../domain/selection-policy.js";
 import type {
   InitProposal,
   EvaluatedExecutableImports,
-} from "../domain/types.js";
+} from "../contract/types.js";
 import type { InitPromptOptions } from "./prompt-options.js";
 
 export interface InitAppProps extends InitPromptOptions {

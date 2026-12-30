@@ -5,7 +5,7 @@ import {
   type ArtifactKind,
   type CheckInputContract,
   inputContractFor,
-} from "../../../core/checks/applicability/input-contract.js";
+} from "./input-contract.js";
 import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";

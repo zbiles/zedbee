@@ -4,8 +4,8 @@ import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { WorkspaceInspection } from "../../project/types.js";
-import { CheckIncompleteError } from "../results/incomplete-error.js";
-import { analyzerDiagnostic } from "../results/diagnostics.js";
+import { CheckIncompleteError } from "../failures/incomplete-error.js";
+import { analyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
 import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,

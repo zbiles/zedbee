@@ -4,7 +4,7 @@ import type {
   InspectionContext,
 } from "../../../core/checks/contract/adapter.js";
 import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
-import type { CheckApplicabilityDescription } from "../../../core/checks/contract/description.js";
+import type { CheckApplicabilityDescription } from "../contract/description.js";
 import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
 import {
   inspectionContext,
@@ -24,7 +24,7 @@ import {
   type PythonInstallation,
   pythonChangedPaths,
 } from "../../python/index.js";
-import { projectWorkspaceComparison } from "../../../core/checks/project/workspace-comparison.js";
+import { projectWorkspaceComparison } from "../../../core/checks/contract/workspace-comparison.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
