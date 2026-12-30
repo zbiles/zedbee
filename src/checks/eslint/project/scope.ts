@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { isBuiltin } from "node:module";
 import { lstat, realpath } from "node:fs/promises";
 import { posix, relative, resolve, sep } from "node:path";
@@ -41,7 +42,7 @@ function capturedPackageNames(
       const source = await readContainedFile(
         registry,
         manifest.repositoryPath,
-        { maxBytes: 1024 * 1024 },
+        { maxBytes: LIMITS.files.manifestBytes },
       ).catch(() => undefined);
       if (source === undefined) return undefined;
       try {
@@ -150,7 +151,7 @@ export async function projectLintScopeIsNarrow(
         return false;
       seen.add(file);
       const source = await readContainedFile(registry, file, {
-        maxBytes: 1024 * 1024,
+        maxBytes: LIMITS.files.manifestBytes,
       }).catch(() => undefined);
       if (source === undefined) return false;
       if (file.endsWith(".json")) continue;

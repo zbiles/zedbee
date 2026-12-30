@@ -1,15 +1,10 @@
+import { LIMITS } from "../../../../src/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseNpmLockfile } from "../../../../src/checks/vulnerabilities/inventory/parse-npm.js";
 import { parseLockfileInventory } from "../../../../src/checks/vulnerabilities/inventory/parse-lockfile.js";
 import { LockfileInventoryError } from "../../../../src/checks/vulnerabilities/inventory/errors.js";
-import {
-  MAX_DEPENDENCY_RECORDS,
-  MAX_LOCKFILE_BYTES,
-  MAX_LOCKFILE_NESTING,
-  MAX_PACKAGE_NAME_LENGTH,
-} from "../../../../src/checks/vulnerabilities/inventory/limits.js";
 import { inspectRepository } from "../../../../src/inspection/inspect-repository.js";
 import { createInspectionFixture } from "../../../inspection/fixture.js";
 
@@ -199,13 +194,16 @@ describe("parseNpmLockfile", () => {
 
   it("enforces byte, record, nesting, and package-name limits", () => {
     expect(() =>
-      parseNpmLockfile(" ".repeat(MAX_LOCKFILE_BYTES + 1), "package-lock.json"),
+      parseNpmLockfile(
+        " ".repeat(LIMITS.lockfiles.bytes + 1),
+        "package-lock.json",
+      ),
     ).toThrowError(
       expect.objectContaining({ code: "LOCKFILE_LIMIT_EXCEEDED" }),
     );
 
     const packages = Object.fromEntries(
-      Array.from({ length: MAX_DEPENDENCY_RECORDS + 1 }, (_, index) => [
+      Array.from({ length: LIMITS.lockfiles.dependencies + 1 }, (_, index) => [
         `node_modules/package-${index}`,
         { version: "1.0.0" },
       ]),
@@ -219,12 +217,12 @@ describe("parseNpmLockfile", () => {
       expect.objectContaining({ code: "LOCKFILE_LIMIT_EXCEEDED" }),
     );
 
-    const nested = `${'{"value":'.repeat(MAX_LOCKFILE_NESTING + 1)}null${"}".repeat(MAX_LOCKFILE_NESTING + 1)}`;
+    const nested = `${'{"value":'.repeat(LIMITS.lockfiles.nesting + 1)}null${"}".repeat(LIMITS.lockfiles.nesting + 1)}`;
     expect(() => parseNpmLockfile(nested, "package-lock.json")).toThrowError(
       expect.objectContaining({ code: "LOCKFILE_LIMIT_EXCEEDED" }),
     );
 
-    const longName = "a".repeat(MAX_PACKAGE_NAME_LENGTH + 1);
+    const longName = "a".repeat(LIMITS.lockfiles.packageNameLength + 1);
     expect(() =>
       parseNpmLockfile(
         JSON.stringify({
@@ -273,7 +271,7 @@ describe("parseLockfileInventory", () => {
     await repository.writeJson("package.json", { name: "fixture" });
     await repository.write(
       "package-lock.json",
-      " ".repeat(MAX_LOCKFILE_BYTES + 1),
+      " ".repeat(LIMITS.lockfiles.bytes + 1),
     );
     const inspection = await inspectRepository(repository.root);
 

@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import koffi from "koffi";
 import { WINDOWS_JOB_TERMINATION_EXIT_CODE } from "./exit-status.js";
 import { createOwnedWindowsJobHandle } from "../../runtime/windows-pipe.js";
@@ -116,6 +117,8 @@ export function createWindowsJob(capabilityName?: string): WindowsJob {
 export async function stopWindowsJob(job: WindowsJob): Promise<void> {
   job.terminate();
   while (job.activeProcesses() !== 0)
-    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) =>
+      setTimeout(resolve, LIMITS.processes.pollMs),
+    );
   job.close();
 }

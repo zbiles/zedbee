@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { exactFields } from "../checks/runner/envelope.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
@@ -131,7 +132,7 @@ export async function acquireServiceExecutor(
   let client = await connectCurrent();
   if (!client) {
     const start = performance.now();
-    while (!client && performance.now() - start < 30000) {
+    while (!client && performance.now() - start < LIMITS.service.startupMs) {
       // A competing upgrader can lose its drain socket while the old owner is
       // still cleaning up. Wait for ownership availability or matching discovery
       // before starting; a premature busy candidate cannot replace that owner.
@@ -148,7 +149,10 @@ export async function acquireServiceExecutor(
         }
       }
       client = await connectCurrent();
-      if (!client) await new Promise((resolve) => setTimeout(resolve, 25));
+      if (!client)
+        await new Promise((resolve) =>
+          setTimeout(resolve, LIMITS.service.pollMs),
+        );
     }
   }
   if (!client) throw new ServiceUnavailableError();

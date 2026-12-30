@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import type { BigIntStats } from "node:fs";
 import {
   chmod,
@@ -21,7 +22,6 @@ const MANAGED_CONFIG_PREFIX = "zedbee-managed-config-";
 const MANAGED_OUTPUT_PREFIX = "zedbee-managed-output-";
 const MANAGED_CONFIG_NAME = /^[a-z0-9][a-z0-9-]*$/u;
 const MANAGED_ARTIFACT_NAME = /^[a-z0-9][a-z0-9._-]*$/u;
-const MAX_MANAGED_JSON_BYTES = 64 * 1024 * 1024;
 
 export interface ManagedConfigFile {
   readonly path: string;
@@ -157,7 +157,7 @@ export async function createManagedOutputDirectory(
     if (
       metadata.isSymbolicLink() ||
       !metadata.isFile() ||
-      metadata.size > BigInt(MAX_MANAGED_JSON_BYTES) ||
+      metadata.size > BigInt(LIMITS.files.managedJsonBytes) ||
       (await realpath(artifactPath)) !== artifactPath
     ) {
       throw new ManagedConfigError(
@@ -169,7 +169,7 @@ export async function createManagedOutputDirectory(
       const opened = await handle.stat({ bigint: true });
       if (
         !opened.isFile() ||
-        opened.size > BigInt(MAX_MANAGED_JSON_BYTES) ||
+        opened.size > BigInt(LIMITS.files.managedJsonBytes) ||
         !hasIdentity(opened, fileIdentity(metadata))
       ) {
         throw new ManagedConfigError(
@@ -177,7 +177,11 @@ export async function createManagedOutputDirectory(
         );
       }
       return (
-        await readBoundedBytes(handle, artifactName, MAX_MANAGED_JSON_BYTES)
+        await readBoundedBytes(
+          handle,
+          artifactName,
+          LIMITS.files.managedJsonBytes,
+        )
       ).toString("utf8");
     } finally {
       await handle.close();

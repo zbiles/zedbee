@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { fileURLToPath } from "node:url";
@@ -37,8 +38,6 @@ import {
 import { jscpdOptions } from "../../config/settings/duplication.js";
 import type { ResolvedDuplicationPolicy } from "../../config/schema.js";
 
-const FALLBACK_DIGEST_CONCURRENCY = 4;
-
 type MissingFragment = ReturnType<typeof missingCloneFragmentLocations>[number];
 
 export async function createFallbackTokenHashes(
@@ -71,7 +70,7 @@ export async function createFallbackTokenHashes(
   const hashes = new Map<number, string>();
   await forEachConcurrently(
     ranges,
-    FALLBACK_DIGEST_CONCURRENCY,
+    LIMITS.concurrency.fallbackDigests,
     async (range) => {
       const hash = await digest(
         registry,
@@ -152,7 +151,7 @@ async function collectSide(
           shell: false,
           reject: false,
           stdin: "ignore",
-          forceKillAfterDelay: 2_000,
+          forceKillAfterDelay: LIMITS.processes.terminationGraceMs,
           killDescendants: !isAnalyzerWorker(),
           cancelSignal: signal,
         },

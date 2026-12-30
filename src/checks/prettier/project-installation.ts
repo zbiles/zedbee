@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
@@ -21,8 +22,6 @@ import type {
   ProjectPrettierFailure,
   ProjectPrettierInstallation,
 } from "./project-types.js";
-const MAX_ENTRY_BYTES = 8 * 1024 * 1024;
-const MAX_MANIFEST_BYTES = 1024 * 1024;
 
 async function readBoundedFile(
   path: string,
@@ -73,7 +72,10 @@ async function snapshotPrettierDeclaration(
   while (isContainedPath(snapshotRoot, directory)) {
     try {
       const manifest = JSON.parse(
-        await readBounded(join(directory, "package.json"), MAX_MANIFEST_BYTES),
+        await readBounded(
+          join(directory, "package.json"),
+          LIMITS.files.manifestBytes,
+        ),
       );
       const declaration = manifestPrettierDeclaration(manifest);
       if (declaration !== undefined) return declaration;
@@ -108,7 +110,7 @@ async function resolveEntryUrl(packageRoot: string): Promise<string> {
     /* Fall through to declared entry points. */
   }
   const manifest = JSON.parse(
-    await readBounded(manifestPath, MAX_MANIFEST_BYTES),
+    await readBounded(manifestPath, LIMITS.files.manifestBytes),
   ) as {
     main?: string;
     module?: string;
@@ -151,12 +153,15 @@ async function installedManifestAt(
     return undefined;
   }
   const metadata = await lstat(canonicalManifest);
-  if (!metadata.isFile() || metadata.size > BigInt(MAX_MANIFEST_BYTES)) {
+  if (
+    !metadata.isFile() ||
+    metadata.size > BigInt(LIMITS.files.manifestBytes)
+  ) {
     return undefined;
   }
   let bytes: Buffer;
   try {
-    bytes = await readBoundedFile(manifestPath, MAX_MANIFEST_BYTES);
+    bytes = await readBoundedFile(manifestPath, LIMITS.files.manifestBytes);
   } catch {
     return undefined;
   }
@@ -173,10 +178,17 @@ async function entryDigest(entryPath: string): Promise<string> {
     const hash = createHash("sha256");
     let read = 0;
     while (true) {
-      const bytes = await readBoundedBytes(handle, entryPath, MAX_ENTRY_BYTES);
+      const bytes = await readBoundedBytes(
+        handle,
+        entryPath,
+        LIMITS.projectPrettier.entryBytes,
+      );
       if (bytes.byteLength === 0) break;
-      if (read + bytes.byteLength > MAX_ENTRY_BYTES) {
-        throw new ContainedFileSizeError(entryPath, MAX_ENTRY_BYTES);
+      if (read + bytes.byteLength > LIMITS.projectPrettier.entryBytes) {
+        throw new ContainedFileSizeError(
+          entryPath,
+          LIMITS.projectPrettier.entryBytes,
+        );
       }
       hash.update(bytes);
       read += bytes.byteLength;
@@ -256,7 +268,7 @@ export async function resolveProjectPrettierInstallation(
     const entryMetadata = await lstat(entryPath);
     if (
       !entryMetadata.isFile() ||
-      entryMetadata.size > BigInt(MAX_ENTRY_BYTES)
+      entryMetadata.size > BigInt(LIMITS.projectPrettier.entryBytes)
     ) {
       throw installationFailure(
         "PROJECT_PRETTIER_INSTALL_MISSING",

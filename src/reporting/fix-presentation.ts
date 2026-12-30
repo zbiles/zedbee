@@ -1,10 +1,10 @@
+import { LIMITS } from "../settings/limits.js";
 import { fixesFor, projectPublicFixPlan } from "../fixes/public-plan.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/diagnostics.js";
 import { AnalysisSessionCleanupError } from "../scan/analysis-failure.js";
 import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
 import { presentFixResult } from "../fixes/result-presentation.js";
 import {
-  FIX_PLAN_FILE_SUMMARY_LIMIT,
   type FixPlan,
   type FixPlanCheckIssue,
   type FixResult,
@@ -14,7 +14,6 @@ import { displayProse } from "../core/display-text.js";
 import { opaqueTemporaryReportPath } from "./report-path.js";
 import type { ReportMaintenanceWarning } from "./temporary-reports.js";
 import { terminalText, type TerminalTextTone } from "../core/terminal-style.js";
-export const COMPACT_DETAIL_LIMIT = 25;
 function safeText(value: unknown, field: string): string {
   try {
     return displayProse(value, field);
@@ -106,7 +105,7 @@ export function renderPlanText(
   const items =
     reportPath === undefined
       ? plan.items
-      : plan.items.slice(0, COMPACT_DETAIL_LIMIT);
+      : plan.items.slice(0, LIMITS.fixes.compactDetails);
   for (const item of items) {
     if (item.status === "skipped") {
       lines.push(

@@ -178,7 +178,7 @@ describe("captured source moves", () => {
   it("falls back without exemptions when its budget is exhausted", () => {
     const result = buildSourceMoveMap({
       ...input({ "old.jsx": debt }, { "new.jsx": debt }),
-      limits: { maxBytes: 1 },
+      limits: { totalBytes: 1 },
     });
     expect(result.pairs).toEqual([]);
     expect(result.diagnostics).toEqual(["SOURCE_MOVE_BUDGET_EXCEEDED"]);
@@ -242,19 +242,17 @@ describe("move syntax ownership and accounting", () => {
   });
 });
 
-it.each([
-  { maxFiles: 1 },
-  { maxEntities: 1 },
-  { maxTokens: 1 },
-  { maxMilliseconds: 0 },
-])("retains no exemptions after bounded processing stops: %j", (limits) => {
-  const result = buildSourceMoveMap({
-    ...input({ "old.jsx": debt }, { "new.jsx": debt }),
-    limits,
-  });
-  expect(result.pairs).toEqual([]);
-  expect(result.diagnostics).toEqual(["SOURCE_MOVE_BUDGET_EXCEEDED"]);
-});
+it.each([{ files: 1 }, { entities: 1 }, { tokens: 1 }, { runMs: 0 }])(
+  "retains no exemptions after bounded processing stops: %j",
+  (limits) => {
+    const result = buildSourceMoveMap({
+      ...input({ "old.jsx": debt }, { "new.jsx": debt }),
+      limits,
+    });
+    expect(result.pairs).toEqual([]);
+    expect(result.diagnostics).toEqual(["SOURCE_MOVE_BUDGET_EXCEEDED"]);
+  },
+);
 
 it("does not use policy differences to guess between identical removed donors", () => {
   const value = input({ "a.jsx": debt, "b.jsx": debt }, { "new.jsx": debt });

@@ -1,3 +1,4 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { describe, expect, it } from "vitest";
 import { phaseFailure } from "../../src/scan/analysis-failure.js";
 import * as readJson from "../../src/inspection/read-json.js";
@@ -183,7 +184,7 @@ describe("repository metadata size boundary", () => {
     "handles a valid manifest at the limit plus %i byte(s)",
     async (offset) => {
       const fixture = await createInspectionFixture();
-      const size = readJson.MAX_REPOSITORY_DATA_BYTES + offset;
+      const size = LIMITS.files.repositoryDataBytes + offset;
       // JSON whitespace keeps the manifest valid at each size.
       await fixture.write("web/package.json", "{}" + " ".repeat(size - 2));
       const registry = await captureSnapshotRegistry(

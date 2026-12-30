@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isUtf8 } from "node:buffer";
 import { createHash } from "node:crypto";
@@ -69,9 +70,9 @@ export async function captureAnalysisSources(
   )
     throw new TypeError("Invalid source selections.");
   if (
-    selections.length > 20_000 ||
+    selections.length > LIMITS.sourceCapture.files ||
     selections.reduce((sum, selection) => sum + selection.paths.length, 0) >
-      20_000
+      LIMITS.sourceCapture.files
   )
     return undefined;
   if (
@@ -84,8 +85,7 @@ export async function captureAnalysisSources(
           0,
         ),
       0,
-    ) >
-    4 * 1024 * 1024
+    ) > LIMITS.sourceCapture.pathBytes
   )
     return undefined;
   selections = selections.map((selection) => ({
@@ -123,7 +123,10 @@ export async function captureAnalysisSources(
         if (entry?.targetKind === "file") {
           // This raw checked read deliberately does not consult the active view.
           const bytes = await readContainedBytes(registry, path, {
-            maxBytes: Math.min(8 * 1024 * 1024, 32 * 1024 * 1024 - totalBytes),
+            maxBytes: Math.min(
+              LIMITS.sourceCapture.fileBytes,
+              LIMITS.sourceCapture.totalBytes - totalBytes,
+            ),
           });
           byteLength = bytes.length;
           totalBytes += byteLength;
@@ -297,7 +300,8 @@ function transportString(
 ): item is string {
   if (typeof item !== "string" || item.includes("\0")) return false;
   budget.metadataUnits += item.length;
-  if (budget.metadataUnits > 16 * 1024 * 1024) transportCapacity();
+  if (budget.metadataUnits > LIMITS.sourceCapture.metadataUnits)
+    transportCapacity();
   return true;
 }
 
@@ -355,7 +359,7 @@ function isTransportByteLength(value: unknown): value is number {
     typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value >= 0 &&
-    value <= 8 * 1024 * 1024
+    value <= LIMITS.sourceCapture.fileBytes
   );
 }
 
@@ -404,7 +408,7 @@ function validateTransportFile(
   const byteLength = file.byteLength;
   if (!isTransportByteLength(byteLength)) return invalidTransport();
   budget.rawBytes += byteLength;
-  if (budget.rawBytes > 32 * 1024 * 1024) transportCapacity();
+  if (budget.rawBytes > LIMITS.sourceCapture.totalBytes) transportCapacity();
   const entry = file.entry;
   if (entry === undefined)
     return validateTransportContent(file, byteLength, false);
@@ -465,9 +469,9 @@ function validateTransportRoot(
   const rootEntries: unknown[] = root.entries;
   const rootFiles: unknown[] = root.files;
   if (
-    rootAliases.length > 20_000 ||
-    (budget.entries += rootEntries.length) > 40_000 ||
-    (budget.selections += rootFiles.length) > 20_000
+    rootAliases.length > LIMITS.sourceCapture.files ||
+    (budget.entries += rootEntries.length) > LIMITS.sourceCapture.entries ||
+    (budget.selections += rootFiles.length) > LIMITS.sourceCapture.files
   )
     transportCapacity();
   validateTransportAliases(budget, rootAliases, aliases);
@@ -494,7 +498,7 @@ function validateSourceTransport(
     selections: 0,
     entries: 0,
   };
-  if (roots.length > 20_000) transportCapacity();
+  if (roots.length > LIMITS.sourceCapture.files) transportCapacity();
   const aliases = new Set<string>();
   for (const root of roots) validateTransportRoot(budget, root, aliases);
 }

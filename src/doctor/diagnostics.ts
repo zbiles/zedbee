@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { ConfigError, loadConfig } from "../config/load-config.js";
@@ -144,7 +145,7 @@ const DEFAULT_PROBE_DEPENDENCIES: DefaultDiagnosticDependencies = {
   lintSource,
   nodeVersion: process.versions.node,
   parseLockfileInventory,
-  osvClient: createOsvClient({ timeoutMs: 5_000, retries: 0 }),
+  osvClient: createOsvClient({ timeoutMs: LIMITS.osv.probeMs, retries: 0 }),
 };
 
 async function probeGit(context: DiagnosticContext): Promise<Diagnostic> {

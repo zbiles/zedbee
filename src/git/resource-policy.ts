@@ -1,4 +1,5 @@
-export const DEFAULT_GIT_OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
+import { HOUR, MINUTE, SECOND } from "../settings/units.js";
+import { LIMITS } from "../settings/limits.js";
 
 export interface ScanResourcePolicy {
   readonly gitSoftTimeoutMs: number | undefined;
@@ -18,12 +19,11 @@ type ResourceConfiguration = Readonly<{
 }>;
 
 const DURATION_PATTERN = /^([1-9][0-9]*)(ms|s|m|h)$/u;
-const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
 const DURATION_MULTIPLIERS: Readonly<Record<string, number>> = {
   ms: 1,
-  s: 1_000,
-  m: 60_000,
-  h: 3_600_000,
+  s: SECOND,
+  m: MINUTE,
+  h: HOUR,
 };
 
 function configuration(value: unknown): ResourceConfiguration {
@@ -46,7 +46,7 @@ export function parseScanDuration(value: unknown, field: string): number {
   if (
     !Number.isSafeInteger(milliseconds) ||
     milliseconds <= 0 ||
-    milliseconds > MAX_TIMER_DELAY_MS
+    milliseconds > LIMITS.processes.timerMs
   ) {
     throw new TypeError(
       `${field} must resolve to a positive whole millisecond.`,
@@ -60,7 +60,7 @@ function optionalDuration(value: unknown, field: string): number | undefined {
 }
 
 function outputLimit(value: unknown): number {
-  if (value === undefined) return DEFAULT_GIT_OUTPUT_LIMIT_BYTES;
+  if (value === undefined) return LIMITS.git.outputBytes;
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
     throw new TypeError(
       "gitOutputLimitBytes must be a positive whole byte count.",

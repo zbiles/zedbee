@@ -1,10 +1,8 @@
+import { LIMITS } from "../settings/limits.js";
 import type { ScanEvent, ScanPhase } from "../checks/events.js";
 import { checkLabel } from "../core/check-label.js";
 import { displayLabel } from "../core/display-text.js";
 import { SCAN_PHASE_LABELS } from "./scan-phase-labels.js";
-
-const INTERVAL_MS = 30_000;
-const INITIAL_DELAY_MS = 3_000;
 
 /** Text output is also used by hooks whose stdout and stderr are captured. */
 export function createTextScanProgress(write: (line: string) => void) {
@@ -74,9 +72,9 @@ export function createTextScanProgress(write: (line: string) => void) {
       };
       const timer = setTimeout(() => {
         report();
-        interval = setInterval(report, INTERVAL_MS);
+        interval = setInterval(report, LIMITS.terminal.progressIntervalMs);
         interval.unref();
-      }, INITIAL_DELAY_MS);
+      }, LIMITS.terminal.progressDelayMs);
       timer.unref();
       return () => {
         clearTimeout(timer);

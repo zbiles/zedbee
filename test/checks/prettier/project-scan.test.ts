@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../src/settings/limits.js";
 import {
   cp,
   mkdir,
@@ -19,7 +20,6 @@ import { inspectRepository } from "../../../src/inspection/inspect-repository.js
 import { resolveConfig } from "../../../src/config/profiles.js";
 import type { ResolvedConfig } from "../../../src/config/schema.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
-import { PROJECT_FORMAT_SOURCE_MAX_BYTES } from "../../../src/checks/prettier/project-protocol.js";
 import { persistProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
@@ -303,7 +303,7 @@ describe("project Prettier scan integration", () => {
     const repository = await scanFixture();
     await writeFile(
       join(repository.root, "asset.bin"),
-      "x".repeat(PROJECT_FORMAT_SOURCE_MAX_BYTES + 1),
+      "x".repeat(LIMITS.projectPrettier.sourceBytes + 1),
     );
     await repository.git(["add", "--", "asset.bin"]);
 
@@ -359,7 +359,7 @@ describe("project Prettier scan integration", () => {
     const repository = await scanFixture();
     await writeFile(
       join(repository.root, "large.ts"),
-      `// ${"x".repeat(PROJECT_FORMAT_SOURCE_MAX_BYTES)}`,
+      `// ${"x".repeat(LIMITS.projectPrettier.sourceBytes)}`,
     );
     await repository.git(["add", "--", "large.ts"]);
 

@@ -1,9 +1,10 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
 } from "../cache/captured-dependencies.js";
 import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
-import { DEPENDENCY_LIMITS } from "../cache/dependency-inputs.js";
+import {} from "../cache/dependency-inputs.js";
 
 const captures = Symbol("compiler dependency captures");
 export const compilerPrograms = Symbol("snapshot compiler programs");
@@ -52,7 +53,8 @@ export function captureAnalysisDependencies(
   store.set(
     key,
     capture,
-    DEPENDENCY_LIMITS.bytes * 2 + DEPENDENCY_LIMITS.metadataBytes * 2,
+    LIMITS.dependencyInputs.bytes * 2 +
+      LIMITS.dependencyInputs.metadataBytes * 2,
   );
   return capture;
 }

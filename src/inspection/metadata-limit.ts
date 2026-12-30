@@ -1,8 +1,6 @@
+import { LIMITS } from "../settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
-import {
-  ContainedFileSizeError,
-  MAX_REPOSITORY_DATA_BYTES,
-} from "./read-json.js";
+import { ContainedFileSizeError } from "./read-json.js";
 
 /** Only render a fixed diagnostic and a validated repository-relative path. */
 export function metadataSizeFailure(error: unknown):
@@ -14,7 +12,7 @@ export function metadataSizeFailure(error: unknown):
   | undefined {
   if (
     !(error instanceof ContainedFileSizeError) ||
-    error.maxBytes !== MAX_REPOSITORY_DATA_BYTES
+    error.maxBytes !== LIMITS.files.repositoryDataBytes
   )
     return undefined;
   let path: string | undefined;

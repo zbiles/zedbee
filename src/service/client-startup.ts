@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { spawn } from "node:child_process";
 import { dirname } from "node:path";
 import { exactFields } from "../checks/runner/envelope.js";
@@ -102,7 +103,7 @@ export async function startCandidate(
         // failure still awaits the candidate's cleanup and actual exit.
         timer = setTimeout(() => {
           void fail();
-        }, 30000);
+        }, LIMITS.service.startupMs);
         startupSent = true;
         child.send(
           {

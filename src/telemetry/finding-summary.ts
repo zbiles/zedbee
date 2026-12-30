@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { compareCodeUnits } from "../core/compare.js";
 import type { ScanReport } from "../scan/report.js";
 import {
@@ -7,8 +8,6 @@ import {
   isTelemetryCheckId,
 } from "./schema.js";
 import { allowedFindingRule } from "./finding-rules.js";
-
-const MAX_COUNT = 1_000_000;
 type BreakdownKey =
   | "finding_breakdown_version"
   | "finding_breakdown_status"
@@ -47,16 +46,17 @@ export function summarizeFindings(
   return {
     finding_breakdown_version: 1,
     finding_breakdown_status:
-      unmapped > 0 || report.summary.findings.length > MAX_COUNT
+      unmapped > 0 || report.summary.findings.length > LIMITS.telemetry.count
         ? "truncated"
         : "complete",
     finding_groups: [...groups.values()].map((row) => ({
       ...row,
-      count: Math.min(MAX_COUNT, row.count),
+      count: Math.min(LIMITS.telemetry.count, row.count),
     })),
-    finding_unmapped_count: Math.min(MAX_COUNT, unmapped),
+    finding_unmapped_count: Math.min(LIMITS.telemetry.count, unmapped),
     finding_omitted_count: 0,
-    finding_counts_clipped: report.summary.findings.length > MAX_COUNT,
+    finding_counts_clipped:
+      report.summary.findings.length > LIMITS.telemetry.count,
     completed_check_ids: TELEMETRY_CHECK_IDS.filter(
       (id) =>
         report.checks.some(
@@ -86,8 +86,8 @@ export function fitScanDetails(details: ScanDetails): ScanDetails {
     const removed = value.finding_groups?.pop();
     if (!removed) throw new Error("Scan details exceed metadata budget");
     const omitted = (value.finding_omitted_count ?? 0) + removed.count;
-    value.finding_counts_clipped ||= omitted > MAX_COUNT;
-    value.finding_omitted_count = Math.min(MAX_COUNT, omitted);
+    value.finding_counts_clipped ||= omitted > LIMITS.telemetry.count;
+    value.finding_omitted_count = Math.min(LIMITS.telemetry.count, omitted);
     value.finding_breakdown_status = "truncated";
   }
   return value;

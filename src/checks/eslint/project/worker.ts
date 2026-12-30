@@ -1,12 +1,10 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { relative, resolve, sep } from "node:path";
-import {
-  PROJECT_ESLINT_MAX_BYTES,
-  projectEslintMessageText,
-} from "./protocol.js";
+import { projectEslintMessageText } from "./protocol.js";
 import type {
   ProjectEslintDiagnostic,
   ProjectEslintFailureCode,
@@ -21,7 +19,7 @@ type LintMessage = Awaited<
 function send(value: unknown): void {
   const serialized = JSON.stringify(value);
   const payload =
-    Buffer.byteLength(serialized) <= PROJECT_ESLINT_MAX_BYTES
+    Buffer.byteLength(serialized) <= LIMITS.projectEslint.messageBytes
       ? serialized
       : JSON.stringify({ ok: false, code: "PROJECT_ESLINT_OUTPUT_LIMIT" });
   writeSync(4, payload + "\n");

@@ -1,16 +1,8 @@
+import { LIMITS } from "../settings/limits.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { isContainedPath } from "../inspection/read-json.js";
 import type { WorkspaceInspection } from "../inspection/types.js";
-
-// Readiness inspects metadata only: no imports, compiler programs, package
-// contents, directory enumeration, version resolution, or network requests.
-const MAX_WORKSPACES = 512;
-const MAX_DECLARATIONS = 8_192;
-const MAX_PROBES = 4_096;
-const MAX_ANCESTORS = 64;
-const MAX_MANIFEST_BYTES = 1024 * 1024;
-const MAX_REPORTED_GAPS = 8;
 
 interface InstallationGap {
   readonly workspace: string;
@@ -51,6 +43,8 @@ function supportedInstalledPath(
 
 /** Check selected declarations against this checkout's bounded installation
  * surface. A present manifest is a setup hint, never compiler comparability. */
+// Readiness inspects metadata only: no imports, compiler programs, package
+// contents, directory enumeration, version resolution, or network requests.
 export async function inspectWorkspaceInstallations(
   repositoryRoot: string,
   workspaces: readonly Pick<
@@ -66,20 +60,20 @@ export async function inspectWorkspaceInstallations(
   const gaps: InstallationGap[] = [];
   let gapCount = 0;
   let declarations = 0;
-  let limited = workspaces.length > MAX_WORKSPACES;
+  let limited = workspaces.length > LIMITS.doctor.workspaces;
   const gap = (
     workspace: string,
     name: string,
     kind: InstallationGap["kind"],
   ) => {
     gapCount++;
-    if (gaps.length < MAX_REPORTED_GAPS)
+    if (gaps.length < LIMITS.doctor.reportedGaps)
       gaps.push({ workspace, name, kind });
   };
   const probe = async (path: string) => {
     const cached = observed.get(path);
     if (cached !== undefined) return cached;
-    if (observed.size >= MAX_PROBES) {
+    if (observed.size >= LIMITS.doctor.probes) {
       limited = true;
       return "unverified" as const;
     }
@@ -90,7 +84,7 @@ export async function inspectWorkspaceInstallations(
       // accepted by scans (including a canonical root node_modules link).
       if (supportedInstalledPath(checkout, rootPackages, canonical)) {
         const metadata = await lstat(canonical);
-        if (metadata.isFile() && metadata.size <= MAX_MANIFEST_BYTES)
+        if (metadata.isFile() && metadata.size <= LIMITS.files.manifestBytes)
           result = "present";
       }
     } catch (error) {
@@ -99,7 +93,7 @@ export async function inspectWorkspaceInstallations(
         // unsupported link is never mistaken for an absent installation.
         const components = relative(checkout, path).split(sep);
         let ancestor = checkout;
-        if (components.length <= MAX_ANCESTORS) {
+        if (components.length <= LIMITS.doctor.ancestors) {
           for (const component of components) {
             ancestor = join(ancestor, component);
             try {
@@ -116,18 +110,14 @@ export async function inspectWorkspaceInstallations(
               )
                 break;
             } catch (ancestorError) {
-              if (
-                (ancestorError as NodeJS.ErrnoException).code !== "ENOENT"
-              )
+              if ((ancestorError as NodeJS.ErrnoException).code !== "ENOENT")
                 break;
               try {
                 // A dangling link exists lexically, but its target is not a
                 // supported installation. Only genuine absence is missing.
                 await lstat(ancestor);
               } catch (metadataError) {
-                if (
-                  (metadataError as NodeJS.ErrnoException).code === "ENOENT"
-                )
+                if ((metadataError as NodeJS.ErrnoException).code === "ENOENT")
                   result = "missing";
               }
               break;
@@ -140,7 +130,10 @@ export async function inspectWorkspaceInstallations(
     return result;
   };
 
-  outer: for (const workspace of workspaces.slice(0, MAX_WORKSPACES)) {
+  outer: for (const workspace of workspaces.slice(
+    0,
+    LIMITS.doctor.workspaces,
+  )) {
     const project = resolve(checkout, workspace.relativeRoot);
     if (
       !isContainedPath(checkout, project) ||
@@ -151,16 +144,14 @@ export async function inspectWorkspaceInstallations(
     }
     const names = new Set<string>();
     for (const declaration of workspace.dependencyDeclarations) {
-      if (++declarations > MAX_DECLARATIONS) {
+      if (++declarations > LIMITS.doctor.declarations) {
         limited = true;
         break outer;
       }
       // Optional packages and peers may legitimately be absent. This deliberately
       // checks declared typings only, not every tool or source import.
       if (
-        !["dependencies", "devDependencies"].includes(
-          declaration.section,
-        ) ||
+        !["dependencies", "devDependencies"].includes(declaration.section) ||
         !declaration.name.startsWith("@types/")
       )
         continue;
@@ -176,19 +167,19 @@ export async function inspectWorkspaceInstallations(
     for (const name of [...names].sort()) {
       let directory = project;
       let outcome: "present" | "missing" | "unverified" = "unverified";
-      for (let depth = 0; depth < MAX_ANCESTORS; depth++) {
+      for (let depth = 0; depth < LIMITS.doctor.ancestors; depth++) {
         outcome = await probe(
           join(directory, "node_modules", name, "package.json"),
         );
         if (outcome !== "missing" || directory === checkout) break;
         directory = dirname(directory);
-        if (depth === MAX_ANCESTORS - 1) {
+        if (depth === LIMITS.doctor.ancestors - 1) {
           outcome = "unverified";
           limited = true;
         }
       }
       if (outcome !== "present") gap(workspace.relativeRoot, name, outcome);
-      if (limited && observed.size >= MAX_PROBES) break outer;
+      if (limited && observed.size >= LIMITS.doctor.probes) break outer;
     }
   }
   const parts: string[] = [];

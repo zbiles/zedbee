@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { posix } from "node:path";
 import type {
   RepositoryInspection,
@@ -54,7 +55,7 @@ export async function reviewedInstallationLabels(
     const labels = `${name} ${workspace.relativeRoot}`;
     for (const path of paths) {
       const source = await readContainedFile(registry, path, {
-        maxBytes: 64 * 1024,
+        maxBytes: LIMITS.installedPackages.configBytes,
       });
       const messages = await detectDiagnosticSecrets(source, path);
       for (const range of messages) {
@@ -118,7 +119,7 @@ async function reviewedNpmInstallRoot(
       manifest: parsePackageManifest(
         JSON.parse(
           await readContainedFile(registry, workspace.manifestPath, {
-            maxBytes: 64 * 1024,
+            maxBytes: LIMITS.installedPackages.configBytes,
           }),
         ),
         workspace.manifestPath,
@@ -194,13 +195,16 @@ async function liveInstallMetadataMatches(
   const controls = new Map<string, number>();
   for (let root = target; ; root = posix.dirname(root)) {
     for (const name of ["package.json", ".npmrc", "pnpm-workspace.yaml"])
-      controls.set(posix.join(root, name), 64 * 1024);
+      controls.set(
+        posix.join(root, name),
+        LIMITS.installedPackages.configBytes,
+      );
     for (const name of Object.keys(LOCKFILE_MANAGERS))
       controls.set(posix.join(root, name), 0);
     if (root === ".") break;
     if (controls.size > 144) return false;
   }
-  controls.set(selectedLock, 8 * 1024 * 1024);
+  controls.set(selectedLock, LIMITS.lockfiles.bytes);
   const paths = [...controls.keys()];
   const [snapshot, live] = await Promise.all([
     captureSnapshotRegistry(snapshotRoot, paths),

@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { render } from "ink";
 import type { InkRenderOptions, InkSession } from "./options.js";
 import type { TerminalPresentation } from "../reporting/presentation.js";
@@ -14,12 +15,8 @@ export interface InkSessionDependencies {
   readonly wait?: (milliseconds: number) => Promise<void>;
 }
 
-export const INK_ANIMATION_FRAME_MS = 80;
-export const INK_MINIMUM_DISPLAY_MS = 400;
-export const INK_EVENT_MAX_FPS = 30;
-
 export function inkMaxFps(_animations: boolean): number {
-  return INK_EVENT_MAX_FPS;
+  return LIMITS.terminal.framesPerSecond;
 }
 
 function wait(milliseconds: number): Promise<void> {
@@ -103,7 +100,7 @@ export async function openInkSession(
         } catch {
           notifyError();
         }
-      }, INK_ANIMATION_FRAME_MS)
+      }, LIMITS.terminal.animationFrameMs)
     : undefined;
   let liveMounted = true;
   const close = async (): Promise<void> => {
@@ -123,7 +120,8 @@ export async function openInkSession(
       viewOptions.signal?.throwIfAborted();
       if (viewOptions.animations) {
         const remaining =
-          INK_MINIMUM_DISPLAY_MS - Math.max(0, performance.now() - started);
+          LIMITS.terminal.minimumDisplayMs -
+          Math.max(0, performance.now() - started);
         if (remaining > 0) await (dependencies.wait ?? wait)(remaining);
       }
       viewOptions.signal?.throwIfAborted();

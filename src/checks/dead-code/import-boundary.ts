@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   isContainedImportSpecifier,
   WINDOWS_PATH,
@@ -17,7 +18,6 @@ import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
 
 const NODE_CONDITIONS = new Set(["require", "import", "node", "default"]);
 const BROWSER_CONDITIONS = new Set(["require", "import", "browser", "default"]);
-const MAX_TARGET_DEPTH = 32;
 
 function unsafeImport(): never {
   throw new TypeError("Dead-code import escaped the snapshot");
@@ -232,7 +232,7 @@ export async function createKnipImportValidator(
     )
       unsafeImport();
     if (seen.has(path)) return;
-    if (seen.size > MAX_TARGET_DEPTH)
+    if (seen.size > LIMITS.deadCode.exportTargetDepth)
       throw new TypeError("Package entrypoints are too deeply nested");
     seen.add(path);
     const entry = registry.resolve(path);
@@ -313,7 +313,7 @@ export async function createKnipImportValidator(
       conditions: ReadonlySet<string>,
       depth: number,
     ): Promise<string | undefined> => {
-      if (depth > MAX_TARGET_DEPTH)
+      if (depth > LIMITS.deadCode.exportTargetDepth)
         throw new TypeError("Package import aliases are too deeply nested");
       if (typeof value === "string") return visitTarget(value);
       const items: readonly unknown[] = Array.isArray(value)

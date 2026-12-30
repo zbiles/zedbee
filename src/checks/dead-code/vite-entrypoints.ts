@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { posix, relative, sep } from "node:path";
 import type * as Typescript from "typescript";
 import { compareCodeUnits } from "../../core/compare.js";
@@ -20,8 +21,6 @@ const SOURCE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/iu;
 const CONFIGS = ["js", "mjs", "ts", "cjs", "mts", "cts"].map(
   (ext) => `vite.config.${ext}`,
 );
-const MAX_HTML_BYTES = 256 * 1024;
-const MAX_NODES = 16384;
 const prefix = (workspace: WorkspaceInspection) =>
   workspace.relativeRoot === "." ? "" : `${workspace.relativeRoot}/`;
 export const declaresVite = (workspace: WorkspaceInspection): boolean =>
@@ -117,7 +116,7 @@ function attribute(node: HtmlNode, name: string): string | undefined {
   );
 }
 async function parseHtml(text: string, path: string): Promise<HtmlNode> {
-  if (Buffer.byteLength(text) > MAX_HTML_BYTES)
+  if (Buffer.byteLength(text) > LIMITS.deadCode.htmlBytes)
     unsupported(path, "HTML exceeds the 256 KiB parser budget");
   try {
     const { parsers } = await import("prettier/plugins/html");
@@ -179,7 +178,8 @@ async function htmlSources(
   let count = 0;
   while (pending.length) {
     const node = pending.pop()!;
-    if (++count > MAX_NODES) unsupported(path, "HTML exceeds the node budget");
+    if (++count > LIMITS.deadCode.syntaxNodes)
+      unsupported(path, "HTML exceeds the node budget");
     const step = visitHtmlNode(node, path, explicitSources, sources);
     if (step === "stop") return [];
     if (step === "descend") pending.push(...(node.children ?? []));
@@ -390,7 +390,7 @@ async function readHtml(
 ): Promise<string> {
   try {
     return await readContainedFile(registry, html, {
-      maxBytes: MAX_HTML_BYTES,
+      maxBytes: LIMITS.deadCode.htmlBytes,
     });
   } catch (error) {
     if (error instanceof ContainedFileSizeError)

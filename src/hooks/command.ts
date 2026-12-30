@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
@@ -24,8 +25,6 @@ export class HookInstallationError extends Error {
   }
 }
 
-const MAX_MANIFEST_BYTES = 1024 * 1024;
-
 type InstalledCommand = {
   command: string;
   packageRoot: string;
@@ -37,12 +36,12 @@ async function readInstalledManifest(manifestPath: string): Promise<unknown> {
   const handle = await open(manifestPath, "r");
   try {
     const metadata = await handle.stat();
-    if (!metadata.isFile() || metadata.size > MAX_MANIFEST_BYTES)
+    if (!metadata.isFile() || metadata.size > LIMITS.files.manifestBytes)
       throw new RangeError("Unsupported Zedbee package manifest");
     const bytes = await readBoundedBytes(
       handle,
       manifestPath,
-      MAX_MANIFEST_BYTES,
+      LIMITS.files.manifestBytes,
     );
     return JSON.parse(bytes.toString("utf8"));
   } finally {

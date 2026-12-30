@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createHash } from "node:crypto";
 
@@ -70,7 +71,8 @@ export function analysisStore<T>(family: symbol):
       if (
         !Number.isSafeInteger(bytes) ||
         bytes < 0 ||
-        session.retainedBytes - previous + bytes > 384 * 1024 * 1024 ||
+        session.retainedBytes - previous + bytes >
+          LIMITS.analysisReuse.retainedBytes ||
         (store.size >= 256 && !store.has(key))
       )
         return;

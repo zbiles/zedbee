@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import type { PathExclusion } from "../config/schema.js";
 import { posix } from "node:path";
 import JSON5 from "json5";
@@ -27,8 +28,6 @@ import {
 } from "./prettier-discovery.js";
 import { editorConfigImport } from "./prettier-editorconfig.js";
 import { isRecord } from "../core/is-record.js";
-
-const CONFIG_MAX_BYTES = 1024 * 1024;
 const SUPPORTED_OPTION_KEYS = new Set(Object.keys(DEFAULT_FORMATTING_SETTINGS));
 const SUPPORTED_SETTINGS_SCHEMA = formattingSettingsSchema.partial();
 
@@ -139,7 +138,7 @@ async function loadPackagePrettierValue(
       ? await readJsonData(registry, path)
       : parseYaml(
           await readContainedFile(registry, path, {
-            maxBytes: CONFIG_MAX_BYTES,
+            maxBytes: LIMITS.files.configBytes,
           }),
         );
   return isRecord(manifest) ? manifest.prettier : undefined;
@@ -159,7 +158,7 @@ async function loadConfigValue(
   repositoryPath: string,
 ): Promise<unknown> {
   const contents = await readContainedFile(registry, repositoryPath, {
-    maxBytes: CONFIG_MAX_BYTES,
+    maxBytes: LIMITS.files.configBytes,
   });
   const extension = posix.extname(repositoryPath);
   if (extension === ".json5") return JSON5.parse(contents) as unknown;
@@ -572,10 +571,13 @@ async function importIgnoreFiles(
     if (registry.resolve(path)?.targetKind !== "file") continue;
     try {
       const contents = await readContainedFile(registry, path, {
-        maxBytes: 256 * 1024,
+        maxBytes: LIMITS.files.editorConfigBytes,
       });
       const files = contents.split(/\r\n|\n|\r/u);
-      if (files.length > 10000 || contents.includes("\0"))
+      if (
+        files.length > LIMITS.projectPrettier.ignoreLines ||
+        contents.includes("\0")
+      )
         throw new Error("Unsupported ignore file");
       exclusions.push(
         Object.freeze({

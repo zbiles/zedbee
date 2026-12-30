@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { childEnvironment } from "../../settings/child-environment.js";
 import { owningWorkspace } from "../../inspection/workspace-owner.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
@@ -32,8 +33,6 @@ import {
   awaitWorkerReady,
   type ProjectWorkerStartup,
 } from "./project-startup.js";
-
-const CLOSE_GRACE_MS = 2_000;
 
 const RUNNING_FROM_SOURCE = import.meta.url.endsWith(".ts");
 
@@ -294,7 +293,10 @@ async function superviseWorker(
     await Promise.race([
       exited,
       new Promise<void>((resolveRace) => {
-        graceTimer = setTimeout(resolveRace, CLOSE_GRACE_MS);
+        graceTimer = setTimeout(
+          resolveRace,
+          LIMITS.projectPrettier.closeGraceMs,
+        );
       }),
     ]);
     clearTimeout(graceTimer);

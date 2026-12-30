@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { posix } from "node:path";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
 import {
@@ -6,8 +7,6 @@ import {
 } from "../config/settings/formatting.js";
 import { readContainedFile } from "../inspection/read-json.js";
 import type { SnapshotRegistry } from "../inspection/snapshot-registry.js";
-
-const EDITORCONFIG_MAX_BYTES = 256 * 1024;
 
 import {
   parseEditorConfig,
@@ -84,7 +83,7 @@ export async function editorConfigImport(
     if (registry.resolve(path)?.targetKind === "file") {
       try {
         const contents = await readContainedFile(registry, path, {
-          maxBytes: EDITORCONFIG_MAX_BYTES,
+          maxBytes: LIMITS.files.editorConfigBytes,
         });
         const config = parseEditorConfig(contents);
         parsed.push({ directory: current, config });

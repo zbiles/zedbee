@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { posix } from "node:path";
 import {
@@ -7,9 +8,6 @@ import {
 } from "./types.js";
 import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
 import { isRecord } from "../../../core/is-record.js";
-
-export const PROJECT_ESLINT_MAX_BYTES = 1024 * 1024;
-export const PROJECT_ESLINT_MAX_FILES = 20_000;
 export function projectEslintMessageText(
   message: string,
   fullMessages: boolean,
@@ -22,7 +20,7 @@ export function validProjectEslintPath(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.length > 0 &&
-    value.length <= 4096 &&
+    value.length <= LIMITS.results.pathCodePoints &&
     !/[\\\x00-\x1f\x7f]/u.test(value) &&
     !value.startsWith("/") &&
     !/^[A-Za-z]:/u.test(value) &&
@@ -140,7 +138,8 @@ export function parseProjectEslintResult(
   const checkedFiles: unknown[] = value.checkedFiles;
   const ignoredFiles: unknown[] = value.ignoredFiles;
   assertCoverage(checkedFiles, ignoredFiles, requestedFiles);
-  if (diagnostics.length > 10_000) throw protocolInvalid();
+  if (diagnostics.length > LIMITS.projectEslint.diagnostics)
+    throw protocolInvalid();
   const checked = new Set<unknown>(checkedFiles);
   return {
     version: SUPPORTED_PROJECT_ESLINT_VERSION,

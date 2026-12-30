@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   Environment,
   type EnvironmentVariables,
@@ -270,7 +271,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
             try {
               findingBreakdown = summarizeFindings(report);
               summary.finding_count = Math.min(
-                1_000_000,
+                LIMITS.telemetry.count,
                 report.summary.findings.length,
               );
             } catch {}
@@ -293,7 +294,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
         ...summary,
         outcome: finishedOutcome(command, code, summary.outcome),
         duration_ms: Math.min(
-          604_800_000,
+          LIMITS.telemetry.durationMs,
           Math.max(0, Math.round(performance.now() - started)),
         ),
       });
@@ -317,7 +318,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
             signal?.addEventListener("abort", onAbort, { once: true });
           }),
           new Promise<void>((resolve) => {
-            timer = setTimeout(resolve, 1000);
+            timer = setTimeout(resolve, LIMITS.telemetry.flushMs);
           }),
         ]);
       } finally {

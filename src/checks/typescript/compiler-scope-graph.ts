@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   acquireCompilerProof,
   compilerProofSlot,
@@ -277,7 +278,7 @@ export async function proveCompilerWorkspaceIndependence(
       let edges = 0;
       const charge = (count = 1) => {
         edges += count;
-        if (edges > 4096) throw new ProofLimit();
+        if (edges > LIMITS.compilerProof.edges) throw new ProofLimit();
       };
       const librarySeen = new Set<string>();
       const ts = await import("typescript");

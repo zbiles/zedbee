@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { createHash, randomUUID } from "node:crypto";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -88,7 +89,10 @@ async function discoverCompanion(
     try {
       const manifest = JSON.parse(
         (
-          await readRegularFile(join(projectRoot, "package.json"), 1024 * 1024)
+          await readRegularFile(
+            join(projectRoot, "package.json"),
+            LIMITS.files.manifestBytes,
+          )
         ).toString("utf8"),
       ) as Record<string, unknown>;
       for (const section of [
@@ -153,8 +157,8 @@ const runGit = promisify(execFile);
 const parserAsset = pins.parserAsset;
 const binaryAsset = (os: string, cpu: string) =>
   pins.targets.find((target) => target.os === os && target.cpu === cpu)!.asset;
-const parserLimit = 1024 * 1024;
-const binaryLimit = 64 * 1024 * 1024;
+const parserLimit = LIMITS.python.parserBytes;
+const binaryLimit = LIMITS.python.runtimeBytes;
 
 type Target = (typeof pins.targets)[number];
 function currentTarget(): Target {
@@ -179,7 +183,10 @@ async function runtimeDirectory(root: string): Promise<string> {
   const { stdout } = await runGit(
     "git",
     ["-C", root, "rev-parse", "--absolute-git-dir"],
-    { timeout: 10000, maxBuffer: 65536 },
+    {
+      timeout: LIMITS.python.probeMs,
+      maxBuffer: LIMITS.python.probeOutputBytes,
+    },
   );
   return join(stdout.trim(), "zedbee", "python");
 }
@@ -270,7 +277,9 @@ async function downloadAsset(
   fetcher: typeof fetch,
 ): Promise<Buffer> {
   const url = `https://github.com/zbiles/zedbee/releases/download/v${ZEDBEE_VERSION}/${name}`;
-  const response = await fetcher(url, { signal: AbortSignal.timeout(60000) });
+  const response = await fetcher(url, {
+    signal: AbortSignal.timeout(LIMITS.python.downloadMs),
+  });
   if (!response.ok || !response.body)
     throw new Error(`Unable to download ${name} (HTTP ${response.status}).`);
   const declared = response.headers.get("content-length");

@@ -1,3 +1,4 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import {
   access,
   chmod,
@@ -32,7 +33,6 @@ import {
   type GitBlobVisitor,
 } from "../../src/git/batch-object-stream.js";
 import { GitCommandError } from "../../src/git/errors.js";
-import { DEFAULT_GIT_OUTPUT_LIMIT_BYTES } from "../../src/git/resource-policy.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPairSerial as buildSnapshotPair,
@@ -1214,7 +1214,7 @@ describe("buildCommitSnapshotPair", () => {
   it("materializes an unchanged blob larger than the ordinary Git output cap", async () => {
     const repository = await createGitRepository();
     const largePath = join(repository.root, "unchanged-large.bin");
-    const largeSize = DEFAULT_GIT_OUTPUT_LIMIT_BYTES + 1;
+    const largeSize = LIMITS.git.outputBytes + 1;
     const handle = await open(largePath, "w");
     try {
       await handle.truncate(largeSize);
@@ -1227,7 +1227,7 @@ describe("buildCommitSnapshotPair", () => {
       resourcePolicy: {
         gitSoftTimeoutMs: undefined,
         gitHardTimeoutMs: undefined,
-        gitOutputLimitBytes: DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
+        gitOutputLimitBytes: LIMITS.git.outputBytes,
       },
     });
 

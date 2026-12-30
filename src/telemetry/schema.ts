@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { z } from "zod";
 import { allowedFindingRule } from "./finding-rules.js";
 
@@ -35,7 +36,7 @@ export const TELEMETRY_EVENTS = [
   "setup_finished",
   "command_finished",
 ] as const;
-const count = z.number().int().min(0).max(1_000_000);
+const count = z.number().int().min(0).max(LIMITS.telemetry.count);
 const identity = z.string().uuid();
 const unique = <T>(values: T[]) => new Set(values).size === values.length;
 const checkIds = z.array(z.enum(TELEMETRY_CHECK_IDS)).max(13).refine(unique);
@@ -73,7 +74,12 @@ const telemetryV1EventFields = z.strictObject({
       "applied",
     ])
     .optional(),
-  duration_ms: z.number().int().min(0).max(604_800_000).optional(),
+  duration_ms: z
+    .number()
+    .int()
+    .min(0)
+    .max(LIMITS.telemetry.durationMs)
+    .optional(),
   empty_input: z.boolean().optional(),
   check_ids: checkIds.optional(),
   enabled_check_ids: checkIds.optional(),
@@ -323,7 +329,7 @@ const telemetryV2EventSchema = z
       if (event.finding_count !== undefined) invalid();
     } else if (event.finding_count === undefined) invalid();
     else if (event.finding_counts_clipped) {
-      if (event.finding_count !== 1_000_000) invalid();
+      if (event.finding_count !== LIMITS.telemetry.count) invalid();
     } else if (
       (event.finding_groups ?? []).reduce(
         (total, row) => total + row.count,
@@ -335,7 +341,7 @@ const telemetryV2EventSchema = z
     )
       invalid();
   });
-const milliseconds = z.number().int().min(0).max(604_800_000);
+const milliseconds = z.number().int().min(0).max(LIMITS.telemetry.durationMs);
 export const INCOMPLETE_CODES = [
   "other",
   "SECRET_FILE_TOO_LARGE",

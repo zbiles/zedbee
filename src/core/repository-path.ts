@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { isAbsolute, relative, sep } from "node:path";
 export function normalizeRepositoryPath(path: string): string {
   return path.split(sep).join("/");
@@ -23,11 +24,6 @@ const WINDOWS_DRIVE = /^[A-Za-z]:/;
 
 export const UNSAFE_PATH_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 
-/** Repository paths are bounded by Unicode code points, not UTF-16 units. */
-export const MAX_REPOSITORY_PATH_CODE_POINTS = 4096;
-
-export const MAX_REPOSITORY_SEGMENT_CODE_POINTS = 255;
-
 function exceedsCodePoints(value: string, limit: number): boolean {
   if (value.length <= limit) return false;
   let count = 0;
@@ -47,7 +43,7 @@ export function normalizeRepositoryRelativePath(file: string): string {
     typeof file !== "string" ||
     file.length === 0 ||
     UNSAFE_PATH_CHARACTER.test(file) ||
-    exceedsCodePoints(file, MAX_REPOSITORY_PATH_CODE_POINTS)
+    exceedsCodePoints(file, LIMITS.results.pathCodePoints)
   ) {
     return invalidPath(file);
   }
@@ -66,7 +62,7 @@ export function normalizeRepositoryRelativePath(file: string): string {
     if (
       segment === ".." ||
       UNSAFE_PATH_CHARACTER.test(segment) ||
-      exceedsCodePoints(segment, MAX_REPOSITORY_SEGMENT_CODE_POINTS)
+      exceedsCodePoints(segment, LIMITS.results.pathSegmentCodePoints)
     ) {
       return invalidPath(file);
     }

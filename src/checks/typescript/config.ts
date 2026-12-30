@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot-work.js";
 import { configCandidates, referencedConfigPath } from "./config-candidates.js";
 import {
@@ -279,8 +280,6 @@ interface CachedSnapshotProgramFiles {
   readonly metadata: ReadonlyMap<string, string>;
 }
 
-const METADATA_BATCH = 32;
-
 async function metadataFor(
   registry: SnapshotRegistry,
 ): Promise<Map<string, string>> {
@@ -295,15 +294,21 @@ async function metadataFor(
           undefined,
     );
   const metadata = new Map<string, string>();
-  for (let start = 0; start < entries.length; start += METADATA_BATCH) {
+  for (
+    let start = 0;
+    start < entries.length;
+    start += LIMITS.concurrency.metadataReads
+  ) {
     const batch = await joinSnapshotReaders(
-      entries.slice(start, start + METADATA_BATCH).map(async (entry) => {
-        const value = await lstat(entry.absolutePath, { bigint: true });
-        return [
-          entry.absolutePath,
-          `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
-        ] as const;
-      }),
+      entries
+        .slice(start, start + LIMITS.concurrency.metadataReads)
+        .map(async (entry) => {
+          const value = await lstat(entry.absolutePath, { bigint: true });
+          return [
+            entry.absolutePath,
+            `${value.dev}:${value.ino}:${value.mode}:${value.size}:${value.mtimeNs}:${value.ctimeNs}`,
+          ] as const;
+        }),
     );
     for (const [path, value] of batch) metadata.set(path, value);
   }
@@ -381,8 +386,6 @@ async function prepareSnapshotProgramFiles(
   }
 }
 
-const READ_BATCH = 16;
-
 async function readLoadableFiles(
   registry: SnapshotRegistry,
   canonicalRoot: string,
@@ -394,10 +397,14 @@ async function readLoadableFiles(
     return captured === undefined || captured.text !== undefined;
   });
   const files = new Map<string, string>();
-  for (let start = 0; start < entries.length; start += READ_BATCH) {
+  for (
+    let start = 0;
+    start < entries.length;
+    start += LIMITS.concurrency.fileReads
+  ) {
     const batch = await joinSnapshotReaders(
       entries
-        .slice(start, start + READ_BATCH)
+        .slice(start, start + LIMITS.concurrency.fileReads)
         .map(
           async (entry) =>
             [

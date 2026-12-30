@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { gt, prerelease, satisfies, valid, validRange } from "semver";
 import { readBoundedBody } from "../core/read-bounded-body.js";
 
@@ -68,7 +69,7 @@ export async function fetchLatestMetadata(
 ): Promise<ReleaseMetadata | undefined> {
   try {
     const response = await fetcher("https://registry.npmjs.org/zedbee/latest", {
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(LIMITS.updates.requestMs),
       redirect: "error",
       headers: { accept: "application/json" },
     });
@@ -76,7 +77,10 @@ export async function fetchLatestMetadata(
       await response.body?.cancel();
       return undefined;
     }
-    const bytes = await readBoundedBody(response.body, 64 * 1024);
+    const bytes = await readBoundedBody(
+      response.body,
+      LIMITS.updates.responseBytes,
+    );
     if (bytes === undefined) return undefined;
     return releaseMetadata(JSON.parse(bytes.toString("utf8")));
   } catch {

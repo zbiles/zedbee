@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   closeSync,
@@ -19,7 +20,6 @@ import { compareCodeUnits } from "../../core/compare.js";
 import { isContainedPath as contained } from "../../core/repository-path.js";
 import { capturedSourceInput } from "../../inspection/source-capture.js";
 import {
-  DEPENDENCY_LIMITS,
   dependencyPathParts,
   dependencyTextBytes,
   isInstalledDependencyPath,
@@ -35,7 +35,7 @@ export interface DependencyCaptureContext {
 export type DependencyCaptureFailure =
   | Readonly<{
       reason: "capacity";
-      resource: keyof typeof DEPENDENCY_LIMITS;
+      resource: keyof typeof LIMITS.dependencyInputs;
       observed: number;
       limit: number;
     }>
@@ -132,14 +132,14 @@ export class CapturedDependencies {
   }
 
   private capacity(
-    resource: keyof typeof DEPENDENCY_LIMITS,
+    resource: keyof typeof LIMITS.dependencyInputs,
     observed: number,
   ): void {
     this.fail({
       reason: "capacity",
       resource,
       observed: Math.min(observed, Number.MAX_SAFE_INTEGER),
-      limit: DEPENDENCY_LIMITS[resource],
+      limit: LIMITS.dependencyInputs[resource],
     });
   }
 
@@ -326,16 +326,19 @@ export class CapturedDependencies {
     this.metadataBytes += bytes;
     if (
       this.metadataBytes + this.lookupBytes >
-      DEPENDENCY_LIMITS.metadataBytes
+      LIMITS.dependencyInputs.metadataBytes
     ) {
       this.lexicalLookups.clear();
       this.lookupBytes = 0;
     }
-    if (this.metadataBytes > DEPENDENCY_LIMITS.metadataBytes) {
+    if (this.metadataBytes > LIMITS.dependencyInputs.metadataBytes) {
       this.capacity("metadataBytes", this.metadataBytes);
       return false;
     }
-    if (this.entries.size + this.listings.size >= DEPENDENCY_LIMITS.probes) {
+    if (
+      this.entries.size + this.listings.size >=
+      LIMITS.dependencyInputs.probes
+    ) {
       this.capacity("probes", this.entries.size + this.listings.size + 1);
       return false;
     }
@@ -351,9 +354,9 @@ export class CapturedDependencies {
     if (
       this.supported &&
       this.entries.get(entry.probe.path) === entry &&
-      this.lookupBytes + bytes <= 4 * 1024 * 1024 &&
+      this.lookupBytes + bytes <= LIMITS.observationCache.lookupBytes &&
       this.metadataBytes + this.lookupBytes + bytes <=
-        DEPENDENCY_LIMITS.metadataBytes
+        LIMITS.dependencyInputs.metadataBytes
     ) {
       this.lexicalLookups.set(absolute, entry);
       this.lookupBytes += bytes;
@@ -412,11 +415,11 @@ export class CapturedDependencies {
 
   /** Records a capacity failure when one more file of `size` bytes does not fit. */
   private exceedsByteBudget(size: number): boolean {
-    if (size > DEPENDENCY_LIMITS.fileBytes) {
+    if (size > LIMITS.dependencyInputs.fileBytes) {
       this.capacity("fileBytes", size);
       return true;
     }
-    if (this.bytes + size > DEPENDENCY_LIMITS.bytes) {
+    if (this.bytes + size > LIMITS.dependencyInputs.bytes) {
       this.capacity("bytes", this.bytes + size);
       return true;
     }
@@ -562,8 +565,8 @@ export class CapturedDependencies {
       }
       if (
         !before.isFile() ||
-        before.size > DEPENDENCY_LIMITS.fileBytes ||
-        this.bytes + before.size > DEPENDENCY_LIMITS.bytes
+        before.size > LIMITS.dependencyInputs.fileBytes ||
+        this.bytes + before.size > LIMITS.dependencyInputs.bytes
       )
         throw new RangeError("Dependency capture bound");
       const buffer = this.readExactly(fd, before.size);
@@ -766,7 +769,7 @@ export class CapturedDependencies {
         }))
         .sort((a, b) => compareCodeUnits(a.name, b.name));
       this.names += names.length;
-      if (this.names > DEPENDENCY_LIMITS.names) {
+      if (this.names > LIMITS.dependencyInputs.names) {
         this.capacity("names", this.names);
         return names;
       }

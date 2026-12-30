@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import type { RefObject } from "react";
 import { SetupPanel, ReviewPanel } from "./init-view.js";
 export { PROJECT_PRETTIER_DISCLOSURE, InitActionButton } from "./init-view.js";
@@ -47,10 +48,8 @@ export interface InitAppProps extends InitPromptOptions {
   readonly onMouseCleanupReady?: (cleanup: () => void) => void;
 }
 
-const INIT_EVENT_MAX_FPS = 30;
-
 export function initMaxFps(): number {
-  return INIT_EVENT_MAX_FPS;
+  return LIMITS.terminal.framesPerSecond;
 }
 
 export function initRenderOptions() {

@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../src/settings/limits.js";
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
@@ -7,10 +8,7 @@ import {
   CapturedDependencies,
   validateDependencyInputs,
 } from "../../../src/checks/cache/captured-dependencies.js";
-import {
-  DEPENDENCY_LIMITS,
-  sanitizeDependencyInputManifest,
-} from "../../../src/checks/cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "../../../src/checks/cache/dependency-inputs.js";
 import { createInspectionFixture } from "../../inspection/fixture.js";
 
 describe("captured dependency view", () => {
@@ -19,7 +17,7 @@ describe("captured dependency view", () => {
     const path = join(live.root, "node_modules/huge/index.d.ts");
     await live.write(
       "node_modules/huge/index.d.ts",
-      "x".repeat(DEPENDENCY_LIMITS.fileBytes + 1),
+      "x".repeat(LIMITS.dependencyInputs.fileBytes + 1),
     );
     const view = new CapturedDependencies({ repositoryRoot: live.root });
     expect(view.readCapturedFile(path)).toBeUndefined();
@@ -284,7 +282,7 @@ describe("captured dependency view", () => {
 
   it("bypasses retention for oversized dependencies without hiding them from the engine", async () => {
     const live = await createInspectionFixture();
-    const source = " ".repeat(DEPENDENCY_LIMITS.fileBytes + 1);
+    const source = " ".repeat(LIMITS.dependencyInputs.fileBytes + 1);
     await live.write("node_modules/x/index.d.ts", source);
     const view = new CapturedDependencies({ repositoryRoot: live.root });
     const path = join(live.root, "node_modules/x/index.d.ts");
@@ -328,7 +326,7 @@ describe("captured dependency view", () => {
         version: 1,
         roots: "a".repeat(64),
         probes: Array.from(
-          { length: DEPENDENCY_LIMITS.probes + 1 },
+          { length: LIMITS.dependencyInputs.probes + 1 },
           (_, index) => ({
             kind: "missing",
             path: `packages:${index}.d.ts`,
@@ -341,7 +339,7 @@ describe("captured dependency view", () => {
         version: 1,
         roots: "a".repeat(64),
         probes: Array.from(
-          { length: Math.ceil(DEPENDENCY_LIMITS.metadataBytes / 3000) },
+          { length: Math.ceil(LIMITS.dependencyInputs.metadataBytes / 3000) },
           (_, index) => ({
             kind: "missing",
             path: `packages:${"x".repeat(3000)}${index}.d.ts`,
@@ -536,13 +534,13 @@ it("evicts optional lookup acceleration before denying mandatory capture metadat
     lookupBytes: number;
   };
   expect(budget.lookupBytes).toBeGreaterThan(0);
-  budget.metadataBytes = DEPENDENCY_LIMITS.metadataBytes - 800;
+  budget.metadataBytes = LIMITS.dependencyInputs.metadataBytes - 800;
   expect(
     view.fileExists(join(f.root, "node_modules/example/missing.d.ts")),
   ).toBe(false);
   expect(view.failure()).toBeUndefined();
   expect(budget.metadataBytes + budget.lookupBytes).toBeLessThanOrEqual(
-    DEPENDENCY_LIMITS.metadataBytes,
+    LIMITS.dependencyInputs.metadataBytes,
   );
   expect(view.validate(view.manifest()!)).toBe(true);
 });

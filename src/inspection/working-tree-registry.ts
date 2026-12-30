@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { compareCodeUnits } from "../core/compare.js";
@@ -12,8 +13,6 @@ import {
   hasIgnoredDirectorySegment,
   type SnapshotRegistry,
 } from "./snapshot-registry.js";
-
-const REALPATH_BATCH = 16;
 
 function missingPath(error: unknown): boolean {
   return ["ENOENT", "ENOTDIR"].includes(
@@ -96,12 +95,18 @@ async function containedSelection(
   selectedPaths: ReadonlySet<string>,
 ): Promise<string[]> {
   const containedPaths: string[] = [];
-  for (let start = 0; start < paths.length; start += REALPATH_BATCH) {
+  for (
+    let start = 0;
+    start < paths.length;
+    start += LIMITS.concurrency.fileReads
+  ) {
     const settled = await Promise.allSettled(
-      paths.slice(start, start + REALPATH_BATCH).map(async (path) => ({
-        path,
-        target: await realpath(join(canonicalRoot, path)),
-      })),
+      paths
+        .slice(start, start + LIMITS.concurrency.fileReads)
+        .map(async (path) => ({
+          path,
+          target: await realpath(join(canonicalRoot, path)),
+        })),
     );
     for (const result of settled) {
       const kept = keptPath(canonicalRoot, selectedPaths, result);

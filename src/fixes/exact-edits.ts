@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { diffChars } from "diff";
 import type { ExactFixEdit } from "../checks/fix-candidate.js";
 
@@ -79,7 +80,7 @@ export function createExactEditMapping(
   const components =
     base === working
       ? [{ value: base }]
-      : diffChars(base, working, { timeout: 1_000 });
+      : diffChars(base, working, { timeout: LIMITS.fixes.characterDiffMs });
   if (components === undefined) return undefined;
   const spans: Span[] = [];
   const removals: { start: number; end: number }[] = [];

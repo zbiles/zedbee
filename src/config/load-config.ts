@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { CONFIG_FILENAME, repositoryConfigPath } from "./selection-path.js";
 import { constants } from "node:fs";
 import { access, open } from "node:fs/promises";
@@ -21,8 +22,6 @@ const UNSUPPORTED_CONFIG_FILENAMES = [
   ".zedbeerc.ts",
   ".zedbeerc.json",
 ] as const;
-const INDEX_QUERY_OUTPUT_LIMIT_BYTES = 64 * 1024;
-const CONFIG_CONTENT_LIMIT_BYTES = 1024 * 1024;
 
 function isGitResourceFailure(error: unknown): boolean {
   return (
@@ -194,10 +193,10 @@ export async function readWorkingTreeConfig(
   );
   try {
     const metadata = await handle.stat();
-    if (!metadata.isFile() || metadata.size > CONFIG_CONTENT_LIMIT_BYTES) {
+    if (!metadata.isFile() || metadata.size > LIMITS.files.configBytes) {
       throw tooLarge();
     }
-    const buffer = Buffer.allocUnsafe(CONFIG_CONTENT_LIMIT_BYTES + 1);
+    const buffer = Buffer.allocUnsafe(LIMITS.files.configBytes + 1);
     let length = 0;
     while (length < buffer.length) {
       const { bytesRead } = await handle.read(
@@ -211,7 +210,7 @@ export async function readWorkingTreeConfig(
       }
       length += bytesRead;
     }
-    if (length > CONFIG_CONTENT_LIMIT_BYTES) {
+    if (length > LIMITS.files.configBytes) {
       throw tooLarge();
     }
     return buffer.toString("utf8", 0, length);
@@ -411,11 +410,11 @@ async function indexedEntries(
   const pathspecs = paths.map(literalPathspec);
   const [result, debug] = await Promise.all([
     git.run(["ls-files", "--stage", "-z", "--", ...pathspecs], {
-      maxOutputBytes: INDEX_QUERY_OUTPUT_LIMIT_BYTES,
+      maxOutputBytes: LIMITS.git.indexQueryBytes,
       ...(signal === undefined ? {} : { signal }),
     }),
     git.run(["ls-files", "--debug", "-z", "--", ...pathspecs], {
-      maxOutputBytes: INDEX_QUERY_OUTPUT_LIMIT_BYTES,
+      maxOutputBytes: LIMITS.git.indexQueryBytes,
       ...(signal === undefined ? {} : { signal }),
     }),
   ]);
@@ -512,7 +511,7 @@ async function targetTreeEntries(
         ...repositoryPaths.map(literalPathspec),
       ],
       {
-        maxOutputBytes: INDEX_QUERY_OUTPUT_LIMIT_BYTES,
+        maxOutputBytes: LIMITS.git.indexQueryBytes,
         ...(signal === undefined ? {} : { signal }),
       },
     );
@@ -557,7 +556,7 @@ async function readGitConfigBlob(
   let source: Awaited<ReturnType<GitClient["run"]>>;
   try {
     source = await git.run(["cat-file", "blob", objectId], {
-      maxOutputBytes: CONFIG_CONTENT_LIMIT_BYTES,
+      maxOutputBytes: LIMITS.files.configBytes,
       ...(signal === undefined ? {} : { signal }),
     });
   } catch (error) {

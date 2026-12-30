@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { ActionButtonFace } from "./action-button-face.js";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   useWindowSize,
   type DOMElement,
 } from "ink";
-import { FIX_PLAN_FILE_SUMMARY_LIMIT, type FixPlan } from "../fixes/types.js";
+import { type FixPlan } from "../fixes/types.js";
 import { hasApplicableFixes as planHasApplicableFixes } from "../fixes/availability.js";
 import type { FixPromptOptions } from "./options.js";
 import {
@@ -34,8 +35,6 @@ import { colorProp, ZEDBEE_THEME } from "./theme.js";
 import { alternateScreenRenderOptions } from "./alternate-screen-render.js";
 import { runAlternateScreenPrompt } from "./alternate-screen-prompt.js";
 
-const FIX_EVENT_MAX_FPS = 30;
-
 export interface FixAppProps extends FixPromptOptions {
   readonly plan: FixPlan;
   readonly terminalSize?: Readonly<{ columns: number; rows: number }>;
@@ -45,7 +44,7 @@ export interface FixAppProps extends FixPromptOptions {
 }
 
 export function fixMaxFps(): number {
-  return FIX_EVENT_MAX_FPS;
+  return LIMITS.terminal.framesPerSecond;
 }
 
 export function fixRenderOptions() {
@@ -257,7 +256,7 @@ function FileSummaries({
   const files =
     reportPath === undefined
       ? plan.files
-      : plan.files.slice(0, FIX_PLAN_FILE_SUMMARY_LIMIT);
+      : plan.files.slice(0, LIMITS.fixes.confirmationFiles);
   const itemsByFile = groupItemsByFile(plan.items);
   return (
     <>

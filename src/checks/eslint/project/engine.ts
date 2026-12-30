@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { childEnvironment } from "../../../settings/child-environment.js";
 import { fork } from "node:child_process";
 import { realpath } from "node:fs/promises";
@@ -8,8 +9,6 @@ import { resolveProjectEslintInstallation } from "./installation.js";
 import { normalizeProjectRoot, projectEslintPermitAllows } from "./trust.js";
 import {
   parseProjectEslintResult,
-  PROJECT_ESLINT_MAX_BYTES,
-  PROJECT_ESLINT_MAX_FILES,
   projectEslintMessageText,
   validProjectEslintPath,
 } from "./protocol.js";
@@ -25,8 +24,6 @@ export type {
   ProjectEslintResult,
   ProjectEslintDiagnostic,
 } from "./types.js";
-
-const MAX_RUN_MS = 30_000;
 const WORKER_FAILURE_CODES = new Set([
   "PROJECT_ESLINT_CONFIG_INVALID",
   "PROJECT_ESLINT_CONFIG_UNSUPPORTED",
@@ -55,7 +52,7 @@ export async function runProjectEslint(
       "PROJECT_ESLINT_MESSAGES_TRUST_REQUIRED",
     );
   if (
-    input.files.length > PROJECT_ESLINT_MAX_FILES ||
+    input.files.length > LIMITS.projectEslint.files ||
     new Set(input.files).size !== input.files.length ||
     input.files.some(
       (file) =>
@@ -121,7 +118,10 @@ export async function runProjectEslint(
       files: input.files,
       fullMessages,
     };
-    if (Buffer.byteLength(JSON.stringify(request)) > PROJECT_ESLINT_MAX_BYTES)
+    if (
+      Buffer.byteLength(JSON.stringify(request)) >
+      LIMITS.projectEslint.messageBytes
+    )
       throw new ProjectEslintFailureError("PROJECT_ESLINT_OUTPUT_LIMIT");
     return await new Promise<ProjectEslintResult>((resolve, reject) => {
       let settled = false,
@@ -143,7 +143,7 @@ export async function runProjectEslint(
         finish(new ProjectEslintFailureError("PROJECT_ESLINT_CANCELLED"));
       const timer = setTimeout(
         () => finish(new ProjectEslintFailureError("PROJECT_ESLINT_TIMEOUT")),
-        MAX_RUN_MS,
+        LIMITS.projectEslint.runMs,
       );
       input.signal.addEventListener("abort", abort, { once: true });
       child.on("error", () =>
@@ -193,7 +193,7 @@ export async function runProjectEslint(
       output.on("data", (chunk: Buffer) => {
         if (settled) return;
         count += chunk.length;
-        if (count > PROJECT_ESLINT_MAX_BYTES + 1) {
+        if (count > LIMITS.projectEslint.messageBytes + 1) {
           finish(new ProjectEslintFailureError("PROJECT_ESLINT_OUTPUT_LIMIT"));
           return;
         }

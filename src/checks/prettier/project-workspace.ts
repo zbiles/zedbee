@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   lstat,
   mkdir,
@@ -57,9 +58,6 @@ export class ProjectWorkspaceLayoutError extends Error {
   }
 }
 
-const MAX_MIRROR_FILE_BYTES = 32 * 1024 * 1024;
-const MAX_DEPENDENCY_LINKS = 1024;
-
 function repositoryRelative(
   root: string,
   absolute: string,
@@ -101,7 +99,7 @@ async function copyRegularFiles(
         continue;
       }
       if (!metadata.isFile()) continue;
-      if (metadata.size > MAX_MIRROR_FILE_BYTES) continue;
+      if (metadata.size > LIMITS.mirror.fileBytes) continue;
       const path = repositoryRelative(snapshotRoot, absolute);
       if (path === undefined) continue;
       const destination = join(treeRoot, ...path.split("/"));
@@ -242,7 +240,7 @@ async function planDependencyLinks(
     }
   }
 
-  if (links.size > MAX_DEPENDENCY_LINKS) {
+  if (links.size > LIMITS.mirror.dependencyLinks) {
     throw new ProjectWorkspaceLayoutError(
       "The project declares more dependencies than the formatting workspace supports.",
     );

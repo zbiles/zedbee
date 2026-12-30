@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { realpath } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -12,13 +13,7 @@ import type {
   ProjectPrettierRequest,
   ProjectPrettierReply,
 } from "./project-types.js";
-import {
-  IMPORT_MAX_LIMITATION_LENGTH,
-  IMPORT_MAX_LIMITATIONS,
-  IMPORT_MAX_OVERRIDES,
-  isPatternList,
-  parseProjectRequest,
-} from "./project-protocol.js";
+import { isPatternList, parseProjectRequest } from "./project-protocol.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
@@ -69,24 +64,27 @@ function projectIgnoreFiles(): ProjectIgnoreFiles {
 /** Trims an import reply so the parent's protocol limits always accept it. */
 function boundedImport(config: ImportableNativeConfig): ImportableNativeConfig {
   const limitations = [...config.limitations];
-  if (config.overrides.length > IMPORT_MAX_OVERRIDES) {
+  if (config.overrides.length > LIMITS.projectPrettier.importOverrides) {
     limitations.push(
-      `Only the first ${IMPORT_MAX_OVERRIDES} configuration overrides were copied.`,
+      `Only the first ${LIMITS.projectPrettier.importOverrides} configuration overrides were copied.`,
     );
   }
   const bounded = limitations.map((entry) =>
-    entry.length > IMPORT_MAX_LIMITATION_LENGTH
-      ? `${entry.slice(0, IMPORT_MAX_LIMITATION_LENGTH - 3)}...`
+    entry.length > LIMITS.projectPrettier.importLimitationLength
+      ? `${entry.slice(0, LIMITS.projectPrettier.importLimitationLength - 3)}...`
       : entry,
   );
   return {
     settings: config.settings,
-    overrides: config.overrides.slice(0, IMPORT_MAX_OVERRIDES),
+    overrides: config.overrides.slice(
+      0,
+      LIMITS.projectPrettier.importOverrides,
+    ),
     limitations:
-      bounded.length > IMPORT_MAX_LIMITATIONS
+      bounded.length > LIMITS.projectPrettier.importLimitations
         ? [
-            ...bounded.slice(0, IMPORT_MAX_LIMITATIONS - 1),
-            `${bounded.length - (IMPORT_MAX_LIMITATIONS - 1)} further limitations were omitted.`,
+            ...bounded.slice(0, LIMITS.projectPrettier.importLimitations - 1),
+            `${bounded.length - (LIMITS.projectPrettier.importLimitations - 1)} further limitations were omitted.`,
           ]
         : bounded,
   };
@@ -207,10 +205,11 @@ type ClassifiedFile =
   SupportedFile | Exclude<ProjectFormatSupport, { kind: "supported" }>;
 
 const classificationCache = new Map<string, SupportedFile>();
-const CLASSIFICATION_CACHE_MAX_ENTRIES = 128;
 
 function rememberClassification(file: string, result: SupportedFile): void {
-  if (classificationCache.size >= CLASSIFICATION_CACHE_MAX_ENTRIES) {
+  if (
+    classificationCache.size >= LIMITS.projectPrettier.classificationEntries
+  ) {
     const oldest = classificationCache.keys().next().value as
       string | undefined;
     if (oldest !== undefined) classificationCache.delete(oldest);

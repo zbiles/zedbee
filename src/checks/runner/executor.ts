@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { randomUUID } from "node:crypto";
 import { executionClassFor } from "../applicability.js";
 import {
@@ -260,7 +261,7 @@ class LocalExecutor implements AnalyzerExecutor {
     let retainedBytes: number;
     try {
       retainedBytes = analyzerRequestRetentionBytes(request);
-      if (this.acceptedBytes + retainedBytes > 64 * 1024 * 1024)
+      if (this.acceptedBytes + retainedBytes > LIMITS.analyzerJobs.requestBytes)
         throw new AnalyzerCapacityError("request");
       request = structuredClone(request);
       validateAnalyzerRequest(request);

@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import { spawn } from "node:child_process";
 import { constants } from "node:fs";
@@ -205,8 +206,6 @@ function isOutputLimitExceeded(error: unknown): boolean {
   );
 }
 
-const DEFAULT_DIAGNOSTIC_LIMIT_BYTES = 100_000_000;
-
 async function* batchObjectInput(
   objectIds: readonly string[],
 ): AsyncIterable<Buffer> {
@@ -381,7 +380,7 @@ export class GitClient {
         reject: false,
         shell: false,
         stdin: "ignore",
-        forceKillAfterDelay: 2_000,
+        forceKillAfterDelay: LIMITS.processes.terminationGraceMs,
         extendEnv: false,
         env: commandEnvironment(command.path, {
           ...options.env,
@@ -464,7 +463,7 @@ export class GitClient {
     const diagnosticLimit =
       options.maxOutputBytes ??
       resourcePolicy?.gitOutputLimitBytes ??
-      DEFAULT_DIAGNOSTIC_LIMIT_BYTES;
+      LIMITS.git.diagnosticBytes;
     let diagnosticLimitExceeded = false;
     let visitorFailed = false;
     let visitorFailure: unknown;
@@ -491,7 +490,10 @@ export class GitClient {
       child.stderr.destroy();
       if (child.exitCode !== null || child.signalCode !== null) return;
       child.kill();
-      forceKillTimer ??= setTimeout(() => child.kill("SIGKILL"), 2_000);
+      forceKillTimer ??= setTimeout(
+        () => child.kill("SIGKILL"),
+        LIMITS.processes.terminationGraceMs,
+      );
     };
     const deadline = gitDeadline(this.clientOptions, options.signal);
     const { signal } = deadline;

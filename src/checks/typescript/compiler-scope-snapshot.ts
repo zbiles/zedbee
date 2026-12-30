@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { dirname, resolve, relative, sep } from "node:path";
 import type {
   RepositoryInspection,
@@ -61,7 +62,9 @@ async function addInput(
   limit: number,
 ): Promise<string> {
   const { inspection, session } = scope;
-  const remaining = Math.floor((8 * 1024 * 1024 - scope.textBytes) / 2);
+  const remaining = Math.floor(
+    (LIMITS.compilerProof.totalBytes - scope.textBytes) / 2,
+  );
   if (remaining <= 0) throw new Error("Proof text limit");
   const text = await readProofInput(
     inspection.snapshotRoot,
@@ -91,7 +94,9 @@ export async function readWorkspaceInputs(
     await addInput(
       scope,
       path,
-      side.sourceFiles.includes(path) ? 1024 * 1024 : 64 * 1024,
+      side.sourceFiles.includes(path)
+        ? LIMITS.compilerProof.sourceBytes
+        : LIMITS.compilerProof.configBytes,
     );
   // The production host can see all captured repository source files. Resolve
   // their names too; an edge outside this workspace prevents narrowing.
@@ -101,7 +106,7 @@ export async function readWorkspaceInputs(
   for (const w of inspection.workspaces) {
     inventory.add(resolve(inspection.snapshotRoot, w.manifestPath));
     if (!texts.has(resolve(inspection.snapshotRoot, w.manifestPath)))
-      await addInput(scope, w.manifestPath, 64 * 1024);
+      await addInput(scope, w.manifestPath, LIMITS.compilerProof.configBytes);
   }
 }
 
@@ -143,7 +148,11 @@ export async function separateLocksAreSelfContained(
     if (packageManifest === null || packageManifest.workspaces !== undefined)
       return false;
     const lock = JSON.parse(
-      await addInput(scope, `${root}/package-lock.json`, 2 * 1024 * 1024),
+      await addInput(
+        scope,
+        `${root}/package-lock.json`,
+        LIMITS.compilerProof.lockfileBytes,
+      ),
     );
     if (
       !lock?.packages ||
@@ -167,7 +176,7 @@ function possibleManifestPaths(scope: SnapshotScope): ReadonlySet<string> {
       manifests.add(
         snapshotRelative(scope, resolve(directory, "package.json")),
       );
-      if (manifests.size > 4096) throw new ProofLimit();
+      if (manifests.size > LIMITS.compilerProof.edges) throw new ProofLimit();
       if (directory === inspection.snapshotRoot) break;
       directory = dirname(directory);
     }
@@ -200,7 +209,7 @@ export async function witnessAbsentNestedManifests(
     session.witnesses.push({
       root: inspection.snapshotRoot,
       path,
-      limit: 64 * 1024,
+      limit: LIMITS.compilerProof.configBytes,
     });
     absentPaths.add(resolve(inspection.snapshotRoot, path));
   }
@@ -246,7 +255,7 @@ async function witnessLookup(
       session.changes.unclassifiedPaths.has(path)
     )
       throw Error("Unsupported resolution metadata");
-    const text = await addInput(scope, path, 1024 * 1024);
+    const text = await addInput(scope, path, LIMITS.compilerProof.sourceBytes);
     if (/\.json$/iu.test(path)) {
       JSON.parse(text);
       scope.localJsonInputs.add(absolute);

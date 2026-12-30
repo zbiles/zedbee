@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { inspectManagedCheck } from "../applicability.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
@@ -40,11 +41,7 @@ import {
   type ProjectFormatterSession,
 } from "./project-engine.js";
 import type { FormattingProvenance } from "./project-types.js";
-import {
-  collectProjectFormattingInventory,
-  PROJECT_FORMATTING_INVENTORY_MAX_FILES,
-} from "./project-inventory.js";
-import { PROJECT_FORMAT_SOURCE_MAX_BYTES } from "./project-protocol.js";
+import { collectProjectFormattingInventory } from "./project-inventory.js";
 
 function relevantFiles(context: CheckRunContext): string[] {
   return [...context.changeSet.files.values()]
@@ -305,7 +302,7 @@ async function runProjectFiles(
         const source = await sourceForFile(
           context,
           file,
-          PROJECT_FORMAT_SOURCE_MAX_BYTES,
+          LIMITS.projectPrettier.sourceBytes,
         );
         if (source === undefined) continue;
         const result = await session.format(file, source);
@@ -394,7 +391,7 @@ async function projectInventoryFiles(
     ) {
       continue;
     }
-    if (combined.size === PROJECT_FORMATTING_INVENTORY_MAX_FILES) {
+    if (combined.size === LIMITS.projectPrettier.inventoryFiles) {
       inventoryTruncated = true;
       break;
     }

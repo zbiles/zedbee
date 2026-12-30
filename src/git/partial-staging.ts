@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { copyFile, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -57,7 +58,7 @@ export async function readPartlyStagedPaths(
     };
     for (const file of changes.files.values()) {
       const size = Buffer.byteLength(file.path) + 1;
-      if (bytes + size > 24_000) await flush();
+      if (bytes + size > LIMITS.git.argumentBytes) await flush();
       batch.push(file.path);
       bytes += size;
     }

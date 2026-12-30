@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
@@ -20,8 +21,6 @@ import type { SnapshotRegistry } from "../inspection/snapshot-registry.js";
 
 const PRETTIER_PACKAGE_NAME = "prettier";
 const NODE_MODULES = "node_modules";
-const PRETTIER_MANIFEST_MAX_BYTES = 1024 * 1024;
-const CONFIG_MAX_BYTES = 1024 * 1024;
 
 export interface ProjectPrettierDiscovery {
   /** Normalized repository-relative project root; "." for the repository root. */
@@ -121,7 +120,7 @@ async function installedPrettierAt(
   let parsed: unknown;
   try {
     parsed = JSON.parse(
-      await readBoundedFile(canonicalManifest, PRETTIER_MANIFEST_MAX_BYTES),
+      await readBoundedFile(canonicalManifest, LIMITS.files.manifestBytes),
     ) as unknown;
   } catch {
     return undefined;
@@ -219,7 +218,9 @@ async function configPathsForProject(
   for (const path of packageYamlPaths) {
     try {
       const manifest = parseYaml(
-        await readContainedFile(registry, path, { maxBytes: CONFIG_MAX_BYTES }),
+        await readContainedFile(registry, path, {
+          maxBytes: LIMITS.files.configBytes,
+        }),
       ) as unknown;
       if (manifestPrettierConfig(manifest) !== undefined) paths.push(path);
     } catch {

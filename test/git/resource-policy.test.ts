@@ -1,15 +1,13 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
-  resolveScanResourcePolicy,
-} from "../../src/git/resource-policy.js";
+import { resolveScanResourcePolicy } from "../../src/git/resource-policy.js";
 
 describe("resolveScanResourcePolicy", () => {
   it("uses an unbounded hard timeout and bounded Git output by default", () => {
     expect(resolveScanResourcePolicy({}, {})).toEqual({
       gitSoftTimeoutMs: undefined,
       gitHardTimeoutMs: undefined,
-      gitOutputLimitBytes: DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
+      gitOutputLimitBytes: LIMITS.git.outputBytes,
     });
   });
 
@@ -63,7 +61,7 @@ describe("resolveScanResourcePolicy", () => {
     ).toEqual({
       gitSoftTimeoutMs: 5_000,
       gitHardTimeoutMs: undefined,
-      gitOutputLimitBytes: DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
+      gitOutputLimitBytes: LIMITS.git.outputBytes,
     });
   });
 

@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import { type FixPromptOptions } from "../ui/options.js";
 import {
@@ -231,7 +232,10 @@ async function reviewFixPlan(
   const { options, dependencies, stages, diagnosticEntries } = run;
   summarize(run, {
     check_ids: [...prepared.publicPlan.selectedChecks],
-    skipped_count: Math.min(1_000_000, prepared.publicPlan.summary.skipped),
+    skipped_count: Math.min(
+      LIMITS.telemetry.count,
+      prepared.publicPlan.summary.skipped,
+    ),
   });
   const format = formatFor(options);
   diagnosticEntries.push(
@@ -315,7 +319,7 @@ async function applyConfirmedPlan(
   run.appliedResult = result;
   summarize(run, {
     outcome: "applied",
-    applied_count: Math.min(1_000_000, result.appliedFixes),
+    applied_count: Math.min(LIMITS.telemetry.count, result.appliedFixes),
   });
   diagnosticEntries.push(...result.issues);
   await closeExecutor(run);
@@ -423,7 +427,10 @@ function reportFixFailure(run: FixRun, error: unknown): void {
     retainedResult !== undefined
   ) {
     summarize(run, {
-      applied_count: Math.min(1_000_000, retainedResult.appliedFixes),
+      applied_count: Math.min(
+        LIMITS.telemetry.count,
+        retainedResult.appliedFixes,
+      ),
     });
     if (appliedResult === undefined)
       diagnosticEntries.push(...retainedResult.issues);

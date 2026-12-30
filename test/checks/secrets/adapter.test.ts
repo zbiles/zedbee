@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../src/settings/limits.js";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import type { SecretLintCoreResult } from "@secretlint/types";
@@ -5,7 +6,6 @@ import { compareObservationSets } from "../../../src/attribution/compare.js";
 import type { CheckRunContext } from "../../../src/checks/adapter.js";
 import { createSecretsAdapter } from "../../../src/checks/secrets/adapter.js";
 import { SECRET_LINT_CONFIG } from "../../../src/checks/secrets/config.js";
-import { MAX_SECRET_FILE_BYTES } from "../../../src/checks/secrets/content.js";
 import { resolveConfig } from "../../../src/config/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import {
@@ -314,7 +314,7 @@ describe("secretsAdapter", () => {
     };
     await writeFile(
       `${run.snapshots.targetDir}/generated.txt`,
-      "x".repeat(MAX_SECRET_FILE_BYTES + 1),
+      "x".repeat(LIMITS.secrets.fileBytes + 1),
     );
     await writeFile(`${run.snapshots.targetDir}/included.txt`, "included");
     const scanned: string[] = [];
@@ -389,7 +389,7 @@ describe("secretsAdapter", () => {
     ]);
     await writeFile(
       `${largeRun.snapshots.targetDir}/large.txt`,
-      "x".repeat(MAX_SECRET_FILE_BYTES + 1),
+      "x".repeat(LIMITS.secrets.fileBytes + 1),
     );
     await expect(
       createSecretsAdapter({

@@ -1,8 +1,9 @@
+import { DAY, HOUR, MINUTE } from "../settings/units.js";
 const DURATION = /^([1-9][0-9]{0,7})([mhd])$/u;
 const MULTIPLIERS = {
-  m: 60_000,
-  h: 3_600_000,
-  d: 86_400_000,
+  m: MINUTE,
+  h: HOUR,
+  d: DAY,
 } as const;
 
 function parseDuration(value: string): {

@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
@@ -81,8 +82,6 @@ interface LintBatchScope {
   readonly projectPaths: readonly string[] | undefined;
   readonly operation: AnalyzerOperation;
 }
-
-const SOURCE_READ_BATCH = 16;
 
 function lintBatches(
   prepared: PreparedLintSide,
@@ -413,9 +412,13 @@ async function observedSourceFiles(
   if (unread.length > 0) {
     signal.throwIfAborted();
     const registry = await captureSnapshotRegistry(prepared.canonicalRoot);
-    for (let start = 0; start < unread.length; start += SOURCE_READ_BATCH) {
+    for (
+      let start = 0;
+      start < unread.length;
+      start += LIMITS.concurrency.fileReads
+    ) {
       signal.throwIfAborted();
-      const batch = unread.slice(start, start + SOURCE_READ_BATCH);
+      const batch = unread.slice(start, start + LIMITS.concurrency.fileReads);
       const settled = await Promise.allSettled(
         batch.map((path) => readContainedFile(registry, path)),
       );

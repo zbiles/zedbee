@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { parse, type ParseError } from "jsonc-parser";
 import { configFileSchema, type ResolvedConfig } from "../../config/schema.js";
 import {
@@ -44,7 +45,9 @@ export async function snapshotEntryPoints(
   try {
     const errors: ParseError[] = [];
     const value: unknown = parse(
-      await readContainedFile(registry, path, { maxBytes: 1024 * 1024 }),
+      await readContainedFile(registry, path, {
+        maxBytes: LIMITS.files.configBytes,
+      }),
       errors,
       { allowTrailingComma: true, disallowComments: false },
     );

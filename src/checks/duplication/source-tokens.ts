@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import ts from "typescript";
 import {
   ContainedFileSizeError,
@@ -33,7 +34,7 @@ export async function loadDuplicationSources(
     let text: string;
     try {
       text = await readContainedFile(registry, file, {
-        maxBytes: 8 * 1024 * 1024,
+        maxBytes: LIMITS.duplication.sourceBytes,
       });
     } catch (error) {
       if (!(error instanceof ContainedFileSizeError)) throw error;

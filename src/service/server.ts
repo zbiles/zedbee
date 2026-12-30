@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { randomBytes } from "node:crypto";
 import { performance } from "node:perf_hooks";
 import {
@@ -9,10 +10,9 @@ import {
   type StateLease,
   type ServiceState,
 } from "./state.js";
-import { ByteBudget, GLOBAL_BYTES } from "./protocol.js";
+import { ByteBudget } from "./protocol.js";
 import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { listenPrivate, type ServiceConnection } from "./transport.js";
-import { RETAINED_RESULT_BYTES } from "./large-result.js";
 import {
   acceptServiceConnection,
   type ServiceConnectionHost,
@@ -51,7 +51,7 @@ export async function startServiceServer(
   concurrency: 1 | 2 | 4,
   releaseOwnership: () => Promise<void>,
 ) {
-  const resultOutput = new ByteBudget(RETAINED_RESULT_BYTES);
+  const resultOutput = new ByteBudget(LIMITS.service.retainedResultBytes);
   const instance = randomBytes(32).toString("hex"),
     secret = randomBytes(32).toString("hex");
   const owners = new WeakMap<AnalyzerExecutionSession, SessionOwner>();
@@ -77,9 +77,9 @@ export async function startServiceServer(
       },
     }),
     idle = new IdleLifetime();
-  const input = new ByteBudget(GLOBAL_BYTES),
-    decoded = new ByteBudget(GLOBAL_BYTES),
-    output = new ByteBudget(GLOBAL_BYTES);
+  const input = new ByteBudget(LIMITS.service.bufferedBytes),
+    decoded = new ByteBudget(LIMITS.service.bufferedBytes),
+    output = new ByteBudget(LIMITS.service.bufferedBytes);
   const clients = new Set<ServiceConnection>(),
     cleaning = new Set<Promise<void>>();
   let drainRequests = 0,
@@ -160,7 +160,9 @@ export async function startServiceServer(
         await request.exchange("io-acquire", { sessionId: id });
         if (request.drain) {
           while (idle.active > 0 && !request.peer.socket.destroyed && !stopping)
-            await new Promise((resolve) => setTimeout(resolve, 25));
+            await new Promise((resolve) =>
+              setTimeout(resolve, LIMITS.service.pollMs),
+            );
         }
         if (request.peer.socket.destroyed || stopping)
           throw new ServiceUnavailableError();

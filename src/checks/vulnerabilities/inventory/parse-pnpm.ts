@@ -1,10 +1,6 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { isCollection, isMap, isNode, isPair, isScalar, type Node } from "yaml";
 import { inventoryError } from "./errors.js";
-import {
-  MAX_LOCKFILE_NESTING,
-  MAX_LOCKFILE_NODES,
-  MAX_LOCKFILE_STRING_LENGTH,
-} from "./limits.js";
 import {
   finalizeDependencyRecords,
   plainRecord,
@@ -26,7 +22,7 @@ function validateYamlTree(root: Node | null): void {
   const visit = (node: Node | null, depth: number): void => {
     if (node === null) return;
     count += 1;
-    if (count > MAX_LOCKFILE_NODES || depth > MAX_LOCKFILE_NESTING) {
+    if (count > LIMITS.lockfiles.nodes || depth > LIMITS.lockfiles.nesting) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",
         "The pnpm lockfile exceeds structural safety limits.",
@@ -35,7 +31,7 @@ function validateYamlTree(root: Node | null): void {
     if (
       isScalar(node) &&
       typeof node.value === "string" &&
-      node.value.length > MAX_LOCKFILE_STRING_LENGTH
+      node.value.length > LIMITS.lockfiles.stringLength
     ) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",

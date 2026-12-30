@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { configCandidates } from "./config-candidates.js";
 import type * as ts from "typescript";
 import { posix, resolve, relative, sep } from "node:path";
@@ -59,14 +60,16 @@ export async function loadCompilerScopeInputs(
       // not optimize a graph containing links, including links in parent paths.
       if (registry.entries().some((e) => e.kind === "symlink"))
         throw new Unsupported();
-      const remaining = Math.floor((8 * 1024 * 1024 - retained) / 2);
+      const remaining = Math.floor(
+        (LIMITS.compilerProof.totalBytes - retained) / 2,
+      );
       if (remaining <= 0) throw new ProofLimit();
       const text = await readContainedFile(registry, path, {
         maxBytes: Math.min(limit, remaining),
       });
       signal?.throwIfAborted();
       retained += text.length * 2;
-      if (retained > 8 * 1024 * 1024) throw new ProofLimit();
+      if (retained > LIMITS.compilerProof.totalBytes) throw new ProofLimit();
       files.set(resolve(inspection.snapshotRoot, path), text);
       inputPaths.add(path);
       return text;
@@ -107,7 +110,7 @@ export async function loadCompilerScopeInputs(
       if (visiting.has(path)) throw new Unsupported();
       if (configs.has(path)) return;
       if (configs.size >= 64) throw new ProofLimit();
-      const text = await read(path, 64 * 1024);
+      const text = await read(path, LIMITS.compilerProof.configBytes);
       const errors: ParseError[] = [];
       const data: unknown = parse(text, errors, { allowTrailingComma: true });
       if (
@@ -140,7 +143,8 @@ export async function loadCompilerScopeInputs(
       visiting.delete(path);
     };
     for (const path of workspace.tsconfigPaths) await load(path);
-    for (const path of sources) await read(path, 1024 * 1024);
+    for (const path of sources)
+      await read(path, LIMITS.compilerProof.sourceBytes);
     const canonical =
       workspace.relativeRoot === "."
         ? "tsconfig.json"
@@ -153,7 +157,10 @@ export async function loadCompilerScopeInputs(
     for (const side of inspection.workspaces)
       for (const path of side.sourceFiles) {
         inventoryBytes += path.length * 2 + 128;
-        if (inventory.size >= 20000 || inventoryBytes > 4 * 1024 * 1024)
+        if (
+          inventory.size >= LIMITS.compilerProof.inventoryFiles ||
+          inventoryBytes > LIMITS.compilerProof.inventoryBytes
+        )
           throw new ProofLimit();
         const absolute = resolve(inspection.snapshotRoot, path);
         if (!inventory.has(absolute)) inventory.set(absolute, "");

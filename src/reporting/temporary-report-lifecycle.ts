@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { randomUUID } from "node:crypto";
 import { link, lstat, open, readdir, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
@@ -36,8 +37,6 @@ type ParsedReportLifecycleState =
   ReportLifecycleState | LegacyReportLifecycleState;
 
 export const STATE_FILE_NAME = ".lifecycle.json";
-const MAX_STATE_BYTES = 1024 * 1024;
-const MAX_STATE_REPORTS = 10_000;
 const REPORT_NAME =
   /^zedbee-(?:scan-report|fix-plan)-[0-9]{14}(?:-[0-9]+)?\.json$/u;
 
@@ -90,7 +89,7 @@ function parseState(serialized: string): ParsedReportLifecycleState {
       (value.generation as number) < 1 ||
       (value.generation as number) >= Number.MAX_SAFE_INTEGER ||
       !Array.isArray(value.reports) ||
-      value.reports.length > MAX_STATE_REPORTS ||
+      value.reports.length > LIMITS.reports.stateReports ||
       value.reports.some(
         (report) =>
           typeof report !== "object" ||
@@ -108,7 +107,7 @@ function parseState(serialized: string): ParsedReportLifecycleState {
     if (
       !hasOnlyKeys(value, ["schemaVersion", "reports"]) ||
       !Array.isArray(value.reports) ||
-      value.reports.length > MAX_STATE_REPORTS ||
+      value.reports.length > LIMITS.reports.stateReports ||
       value.reports.some(
         (report) =>
           typeof report !== "object" ||
@@ -134,13 +133,13 @@ function parseState(serialized: string): ParsedReportLifecycleState {
 }
 
 export function serializeState(state: ReportLifecycleState): string {
-  if (state.reports.length > MAX_STATE_REPORTS) {
+  if (state.reports.length > LIMITS.reports.stateReports) {
     throw new StateLimitError(
       "Temporary-report lifecycle record limit reached",
     );
   }
   const serialized = `${JSON.stringify(state)}\n`;
-  if (Buffer.byteLength(serialized, "utf8") > MAX_STATE_BYTES) {
+  if (Buffer.byteLength(serialized, "utf8") > LIMITS.reports.stateBytes) {
     throw new StateLimitError("Temporary-report lifecycle byte limit reached");
   }
   return serialized;
@@ -207,7 +206,7 @@ async function isOrdinaryTimingFile(directory: string): Promise<boolean> {
       typeof value.durationMs === "number" &&
       Number.isFinite(value.durationMs) &&
       value.durationMs >= 0 &&
-      value.durationMs <= 86_400_000
+      value.durationMs <= LIMITS.reports.timingMs
     );
   } catch {
     return false;
@@ -255,7 +254,7 @@ export async function loadState(
     const parsed = parseState(
       await readBoundedRegularFile(
         join(repositoryDirectory, STATE_FILE_NAME),
-        MAX_STATE_BYTES,
+        LIMITS.reports.stateBytes,
       ),
     );
     if (parsed.schemaVersion === 2) {
@@ -351,7 +350,7 @@ export async function writeUniqueReport(
     );
 
     const stem = `zedbee-${reportKind}-${reportTimestamp(nowMs)}`;
-    for (let attempt = 0; attempt < MAX_STATE_REPORTS; attempt += 1) {
+    for (let attempt = 0; attempt < LIMITS.reports.stateReports; attempt += 1) {
       const fileName = `${stem}${attempt === 0 ? "" : `-${attempt + 1}`}.json`;
       const path = trackedReportPath(repositoryDirectory, fileName);
       if (path === undefined) {

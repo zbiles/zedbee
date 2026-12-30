@@ -1,11 +1,10 @@
+import { LIMITS } from "../../settings/limits.js";
 import type { ChildProcess } from "node:child_process";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type { ProjectProcessOwner } from "./project-process.js";
 import { pendingFailure } from "./project-requests.js";
 import type { ProjectPrettierInstallation } from "./project-types.js";
 import type { ProjectWorkspace } from "./project-workspace.js";
-
-const READY_TIMEOUT_MS = 10_000;
 
 export interface ProjectWorkerStartup {
   readonly input: {
@@ -70,7 +69,7 @@ export function awaitWorkerReady(startup: ProjectWorkerStartup): {
           ),
         ),
       );
-    }, READY_TIMEOUT_MS));
+    }, LIMITS.projectPrettier.readyTimeoutMs));
     const onMessage = (message: unknown): void => {
       const type = (message as { type?: string } | null)?.type;
       if (type === "ready-for-ownership") {

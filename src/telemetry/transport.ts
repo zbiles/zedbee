@@ -1,5 +1,5 @@
+import { LIMITS } from "../settings/limits.js";
 import { telemetryBatchSchema, type TelemetryEvent } from "./schema.js";
-import { TELEMETRY_REQUEST_BYTES } from "./batch.js";
 export const TELEMETRY_ENDPOINT = "https://telemetry.zedbee.dev/v1/events";
 export type TelemetrySend = (
   events: readonly TelemetryEvent[],
@@ -14,11 +14,14 @@ export async function sendTelemetry(
   try {
     const batch = telemetryBatchSchema.parse({ events });
     const body = JSON.stringify(batch);
-    if (Buffer.byteLength(body) > TELEMETRY_REQUEST_BYTES) return false;
+    if (Buffer.byteLength(body) > LIMITS.telemetry.requestBytes) return false;
     const response = await fetcher(TELEMETRY_ENDPOINT, {
       method: "POST",
       redirect: "error",
-      signal: AbortSignal.any([signal, AbortSignal.timeout(2000)]),
+      signal: AbortSignal.any([
+        signal,
+        AbortSignal.timeout(LIMITS.telemetry.requestMs),
+      ]),
       headers: { "content-type": "application/json" },
       body,
     });

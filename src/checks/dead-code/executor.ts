@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { Worker } from "node:worker_threads";
 import type { DependencyCaptureContext } from "../cache/captured-dependencies.js";
 import {
@@ -6,7 +7,6 @@ import {
 } from "../cache/dependency-inputs.js";
 import type { AnalysisSourceCaptureTransport } from "../../inspection/source-capture.js";
 import type { ManagedKnipConfig } from "./managed-config.js";
-import { MAX_KNIP_REPORT_BYTES } from "./parse-report.js";
 
 export interface KnipJob {
   readonly context: DependencyCaptureContext;
@@ -36,7 +36,8 @@ export function sanitizeKnipReply(value: unknown): {
     value.report === null ||
     !("issues" in value.report) ||
     !Array.isArray(value.report.issues) ||
-    Buffer.byteLength(JSON.stringify(value.report)) > MAX_KNIP_REPORT_BYTES
+    Buffer.byteLength(JSON.stringify(value.report)) >
+      LIMITS.deadCode.reportBytes
   )
     throw new TypeError("Invalid Knip report");
   const metadata =

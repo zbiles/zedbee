@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { createHash } from "node:crypto";
 import type { CheckResult, Finding, Observation } from "../../core/types.js";
@@ -93,7 +94,10 @@ export function createPythonAnalysis(
         text = await readContainedFile(registry, path, {
           maxBytes: Math.max(
             1,
-            Math.min(2 * 1024 * 1024, 16 * 1024 * 1024 - bytes),
+            Math.min(
+              LIMITS.python.sourceBytes,
+              LIMITS.python.sessionBytes - bytes,
+            ),
           ),
           requireValidUtf8: true,
         });
@@ -109,7 +113,7 @@ export function createPythonAnalysis(
         throw error;
       }
       bytes += Buffer.byteLength(text, "utf8");
-      if (bytes > 16 * 1024 * 1024)
+      if (bytes > LIMITS.python.sessionBytes)
         throw new CheckIncompleteError({
           code: "PYTHON_SOURCE_LIMIT",
           message: "Selected Python source exceeds the analysis size limit.",

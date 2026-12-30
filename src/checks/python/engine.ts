@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { childEnvironment } from "../../settings/child-environment.js";
 import { spawn } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
@@ -133,7 +134,7 @@ function run(
     });
     child.stdout.on("data", (chunk: Buffer) => {
       size += chunk.length;
-      if (size > 16 * 1024 * 1024) {
+      if (size > LIMITS.python.outputBytes) {
         stop(incomplete());
       } else output += decoder.write(chunk);
     });
@@ -153,15 +154,15 @@ export async function analyzePythonSnapshot(
 ): Promise<PythonSnapshotResult> {
   if (
     !isAbsolute(options.executable) ||
-    !Number.isFinite(options.timeoutMs ?? 30000) ||
-    (options.timeoutMs ?? 30000) <= 0
+    !Number.isFinite(options.timeoutMs ?? LIMITS.python.runMs) ||
+    (options.timeoutMs ?? LIMITS.python.runMs) <= 0
   )
     throw incomplete();
   if (options.files.length > 1000) throw incomplete();
   const seen = new Set<string>();
   for (const file of options.files) {
     if (
-      Buffer.byteLength(file.text, "utf8") > 4 * 1024 * 1024 ||
+      Buffer.byteLength(file.text, "utf8") > LIMITS.python.fileBytes ||
       Buffer.byteLength(file.path, "utf8") > 512 ||
       !file.path ||
       file.path.includes("\\") ||
@@ -307,7 +308,7 @@ export async function analyzePythonSnapshot(
             ...files.map((f) => f.path),
           ],
           root,
-          options.timeoutMs ?? 30000,
+          options.timeoutMs ?? LIMITS.python.runMs,
           options.signal,
         );
         if (out.code !== 0 && out.code !== 1) throw incomplete();
@@ -404,7 +405,7 @@ export async function analyzePythonSnapshot(
             "-",
           ],
           root,
-          options.timeoutMs ?? 30000,
+          options.timeoutMs ?? LIMITS.python.runMs,
           options.signal,
           file.text,
         );

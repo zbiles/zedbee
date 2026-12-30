@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import { diffLines } from "diff";
 import type { Observation, SourceLocation } from "../core/types.js";
@@ -46,7 +47,9 @@ function unchangedLineSpans(
   before: string,
   after: string,
 ): readonly UnchangedLineSpan[] {
-  const components = diffLines(before, after, { timeout: 2_000 });
+  const components = diffLines(before, after, {
+    timeout: LIMITS.results.lineDiffMs,
+  });
   if (components === undefined)
     throw new Error("Diagnostic comparison timed out.");
   const mapped: UnchangedLineSpan[] = [];

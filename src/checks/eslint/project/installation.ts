@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -19,7 +20,7 @@ import {
 
 export async function readBoundedJsonObject(
   path: string,
-  maxBytes = 1024 * 1024,
+  maxBytes = LIMITS.files.manifestBytes,
 ): Promise<Record<string, unknown>> {
   const metadata = await lstat(path);
   if (!metadata.isFile() || metadata.size > maxBytes)
@@ -81,8 +82,6 @@ async function installed(
   }
   throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
 }
-
-const SHADOW_SCAN_BATCH = 32;
 type LockedPackages = Record<string, Record<string, unknown>>;
 type InstalledWorkspace = Awaited<
   ReturnType<typeof discoverWorkspaces>
@@ -93,7 +92,7 @@ type InstalledDeclaration =
 async function readLockedPackages(snapshot: string): Promise<LockedPackages> {
   const lock = await readBoundedJsonObject(
     join(snapshot, "package-lock.json"),
-    16 * 1024 * 1024,
+    LIMITS.projectEslint.entryBytes,
   );
   if (
     ![2, 3].includes(lock.lockfileVersion as number) ||
@@ -120,14 +119,20 @@ async function assertNoShadowInstallations(
         !workspaceRoots.has(entry.repositoryPath),
     )
     .map((entry) => entry.repositoryPath);
-  for (let start = 0; start < directories.length; start += SHADOW_SCAN_BATCH) {
+  for (
+    let start = 0;
+    start < directories.length;
+    start += LIMITS.concurrency.metadataReads
+  ) {
     const shadows = await Promise.all(
-      directories.slice(start, start + SHADOW_SCAN_BATCH).map((directory) =>
-        lstat(join(root, directory, "node_modules")).then(
-          () => true,
-          () => false,
+      directories
+        .slice(start, start + LIMITS.concurrency.metadataReads)
+        .map((directory) =>
+          lstat(join(root, directory, "node_modules")).then(
+            () => true,
+            () => false,
+          ),
         ),
-      ),
     );
     if (shadows.includes(true))
       throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");

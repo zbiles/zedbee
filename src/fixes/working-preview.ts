@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
 import { compareCodeUnits } from "../core/compare.js";
@@ -8,18 +9,10 @@ import {
   canonicalizeSnapshotRoot,
   readContainedBytes,
 } from "../inspection/read-json.js";
-import {
-  MAX_WORKING_FILE_BYTES,
-  workingFileDigest,
-} from "./write-working-file.js";
+import { workingFileDigest } from "./write-working-file.js";
 import { decodeLosslessUtf8 } from "../core/utf8.js";
 import type { WorkingFilePreview } from "./types.js";
 import type { CheckFixCandidate } from "../checks/fix-candidate.js";
-
-export const WORKING_PREVIEW_CONCURRENCY = 8;
-export const WORKING_PREVIEW_FILE_BYTES = MAX_WORKING_FILE_BYTES;
-export const WORKING_PREVIEW_TOTAL_BYTES = 64 * 1024 * 1024;
-const STATUS_PATH_BYTES = 24 * 1024;
 
 export interface WorkingPreviewDependencies {
   changedWorkingFiles?: typeof changedWorkingFiles;
@@ -70,7 +63,7 @@ export async function changedWorkingFiles(
   };
   for (const file of previews.keys()) {
     const size = Buffer.byteLength(file, "utf8") + 12;
-    if (bytes + size > STATUS_PATH_BYTES) await flush();
+    if (bytes + size > LIMITS.fixes.statusPathBytes) await flush();
     batch.push(file);
     bytes += size;
   }
@@ -95,8 +88,8 @@ export async function changedWorkingFiles(
     async (blob) => {
       stagedBytes += blob.size;
       if (
-        blob.size > WORKING_PREVIEW_FILE_BYTES ||
-        stagedBytes > WORKING_PREVIEW_TOTAL_BYTES
+        blob.size > LIMITS.fixes.fileBytes ||
+        stagedBytes > LIMITS.fixes.previewBytes
       ) {
         throw new Error(
           "Zedbee working-file previews exceeded the source byte budget.",
@@ -142,7 +135,7 @@ export async function mapPreviewFiles<T>(
   };
   await Promise.allSettled(
     Array.from(
-      { length: Math.min(files.length, WORKING_PREVIEW_CONCURRENCY) },
+      { length: Math.min(files.length, LIMITS.fixes.previewConcurrency) },
       worker,
     ),
   );
@@ -175,8 +168,8 @@ export async function workingFilePreviews(
     if (!metadata.isFile() || metadata.isSymbolicLink())
       throw new TypeError("Zedbee refused an unsafe working-file path.");
     if (
-      metadata.size > WORKING_PREVIEW_FILE_BYTES ||
-      reservedBytes + metadata.size > WORKING_PREVIEW_TOTAL_BYTES
+      metadata.size > LIMITS.fixes.fileBytes ||
+      reservedBytes + metadata.size > LIMITS.fixes.previewBytes
     ) {
       throw new Error(
         "Zedbee working-file previews exceeded the source byte budget.",

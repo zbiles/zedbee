@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat, realpath, unlink } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
@@ -276,7 +277,7 @@ export function createTemporaryReportStore(options?: {
           typeof value.durationMs !== "number" ||
           !Number.isFinite(value.durationMs) ||
           value.durationMs < 0 ||
-          value.durationMs > 86_400_000
+          value.durationMs > LIMITS.reports.timingMs
         )
           return undefined;
         if (nowMs - value.createdAtMs >= request.maxAgeMs) {
@@ -297,7 +298,7 @@ export function createTemporaryReportStore(options?: {
         request.maxAgeMs === 0 ||
         !Number.isFinite(request.durationMs) ||
         request.durationMs < 0 ||
-        request.durationMs > 86_400_000
+        request.durationMs > LIMITS.reports.timingMs
       )
         return;
       await timing(request, async (directory, nowMs) => {

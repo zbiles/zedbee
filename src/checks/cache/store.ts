@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { sanitizeScopeReason } from "../../core/scope-reason.js";
 import { sanitizeComparisonContext } from "../comparison-context.js";
 import { createHash, randomBytes } from "node:crypto";
@@ -161,8 +162,8 @@ export class ObservationCacheStore implements ObservationCache {
 
   constructor(options: ObservationCacheStoreOptions) {
     this.root = options.root;
-    this.maxEntries = options.maxEntries ?? 256;
-    this.maxBytes = options.maxBytes ?? 64 * 1024 * 1024;
+    this.maxEntries = options.maxEntries ?? LIMITS.observationCache.entries;
+    this.maxBytes = options.maxBytes ?? LIMITS.observationCache.bytes;
     if (
       !Number.isSafeInteger(this.maxEntries) ||
       this.maxEntries < 1 ||

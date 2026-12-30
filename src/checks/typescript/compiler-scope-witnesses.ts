@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot-work.js";
 import { createHash } from "node:crypto";
 import type { InspectionContext } from "../adapter.js";
@@ -103,7 +104,6 @@ async function witnessHolds(
   signal?.throwIfAborted();
   return proofDigest(text) === witness.digest;
 }
-const WITNESS_BATCH = 16;
 async function rootWitnessesHold(
   root: string,
   witnesses: readonly Witness[],
@@ -116,10 +116,14 @@ async function rootWitnessesHold(
   );
   signal?.throwIfAborted();
   if (registry.entries().some((e) => e.kind === "symlink")) return false;
-  for (let start = 0; start < witnesses.length; start += WITNESS_BATCH) {
+  for (
+    let start = 0;
+    start < witnesses.length;
+    start += LIMITS.concurrency.fileReads
+  ) {
     const held = await joinSnapshotReaders(
       witnesses
-        .slice(start, start + WITNESS_BATCH)
+        .slice(start, start + LIMITS.concurrency.fileReads)
         .map((witness) => witnessHolds(registry, witness, signal)),
     );
     if (held.includes(false)) return false;
@@ -223,7 +227,7 @@ export function compilerProofSlot(
       const bytes = JSON.stringify(record).length * 2;
       if (
         retained.records.size >= 256 ||
-        retained.bytes + bytes > 32 * 1024 * 1024
+        retained.bytes + bytes > LIMITS.compilerProof.witnessBytes
       )
         return false;
       retained.records.set(key, record);

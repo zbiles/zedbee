@@ -1,8 +1,8 @@
+import { LIMITS } from "../settings/limits.js";
 import { isGitObjectId } from "./base-ref.js";
 import { GitCommandError } from "./errors.js";
 
 const BATCH_HEADER = /^([\da-f]{40}|[\da-f]{64}) blob (0|[1-9]\d*)$/u;
-const MAX_BATCH_HEADER_BYTES = 160;
 
 function protocolFailure(): never {
   throw new GitCommandError(
@@ -48,7 +48,7 @@ class ByteReader {
       const piece = this.current.subarray(this.offset, end);
       pieces.push(piece);
       length += piece.length;
-      if (length > MAX_BATCH_HEADER_BYTES) return protocolFailure();
+      if (length > LIMITS.git.batchHeaderBytes) return protocolFailure();
       this.offset = newline === -1 ? end : newline + 1;
       if (newline !== -1) return Buffer.concat(pieces, length);
     }

@@ -1,9 +1,9 @@
+import { LIMITS } from "../settings/limits.js";
 import { sanitizeComparisonContext } from "../checks/comparison-context.js";
 import { sanitizeCoverageEvidence } from "../core/coverage-evidence.js";
 import {
   sanitizeEslintAnalysis,
   sanitizeFormattingCoverage,
-  SOURCE_EXCERPT_MAX_CODE_POINTS,
 } from "../checks/sanitize-result.js";
 import type { CheckResult, Finding, SourceExcerpt } from "../core/types.js";
 import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
@@ -94,7 +94,7 @@ function overlapsSecretLine(
 function excerptLine(line: string, lineNumber: number): SourceExcerpt {
   const normalized = sanitizeSourceLine(line);
   const codePoints = Array.from(normalized);
-  if (codePoints.length <= SOURCE_EXCERPT_MAX_CODE_POINTS) {
+  if (codePoints.length <= LIMITS.results.excerptCodePoints) {
     return Object.freeze({
       line: lineNumber,
       text: normalized,
@@ -105,7 +105,7 @@ function excerptLine(line: string, lineNumber: number): SourceExcerpt {
   return Object.freeze({
     line: lineNumber,
     text: `${codePoints
-      .slice(0, SOURCE_EXCERPT_MAX_CODE_POINTS - 1)
+      .slice(0, LIMITS.results.excerptCodePoints - 1)
       .join("")}…`,
     redacted: false,
     truncated: true,
@@ -262,7 +262,7 @@ export async function enrichSourceExcerpts(
         )
           return undefined;
         return readContainedLines(registry, path, [...lines], {
-          maxCodePoints: SOURCE_EXCERPT_MAX_CODE_POINTS + 1,
+          maxCodePoints: LIMITS.results.excerptCodePoints + 1,
         });
       }).catch(() => undefined),
     );

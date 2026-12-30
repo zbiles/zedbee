@@ -21,3 +21,24 @@ it("reads environment variables in one place", () => {
     .map((path) => relative(SOURCE_ROOT, path).split(sep).join("/"));
   expect(readers.sort()).toEqual(Object.keys(ALLOWED).sort());
 });
+
+/** Numbers that describe a format or a drawing rather than a limit. */
+const LIMIT_DECLARATION =
+  /const [A-Z0-9_]*(?:BYTES|LIMIT|TIMEOUT|_MS|MAX_|BATCH|CONCURRENCY)[A-Z0-9_]* = [\d_]+/u;
+const INLINE_LIMIT =
+  /\d \* 1024\b|\b1024 \* \d|(?:timeout|timeoutMs|maxBuffer): [\d_]+|AbortSignal\.timeout\([\d_]+\)/u;
+
+it("declares limits and timeouts in one place", () => {
+  const strays = readdirSync(SOURCE_ROOT, { recursive: true })
+    .map(String)
+    .filter((path) => /\.tsx?$/u.test(path) && !path.startsWith("settings"))
+    .flatMap((path) =>
+      readFileSync(join(SOURCE_ROOT, path), "utf8")
+        .split("\n")
+        .filter(
+          (line) => LIMIT_DECLARATION.test(line) || INLINE_LIMIT.test(line),
+        )
+        .map((line) => `${path}: ${line.trim()}`),
+    );
+  expect(strays).toEqual([]);
+});

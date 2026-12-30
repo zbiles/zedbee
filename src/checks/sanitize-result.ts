@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { sanitizeScopeReason } from "../core/scope-reason.js";
 import { sanitizeCoverageEvidence } from "../core/coverage-evidence.js";
 import { isGitObjectId } from "../git/base-ref.js";
@@ -32,8 +33,6 @@ import { sanitizeAnalyzerDiagnostic } from "./diagnostics.js";
 import { isDiagnosticRedaction } from "../core/diagnostic-redaction.js";
 
 const ATTRIBUTION_KINDS = new Set<Attribution["kind"]>(ATTRIBUTION_KIND_LIST);
-
-export const SOURCE_EXCERPT_MAX_CODE_POINTS = 500;
 
 function sanitizeStatus(value: unknown): CheckResult["status"] {
   if (value !== "completed" && value !== "skipped" && value !== "incomplete") {
@@ -221,7 +220,7 @@ function sanitizeSourceExcerpt(
   }
   if (
     typeof text !== "string" ||
-    Array.from(text).length > SOURCE_EXCERPT_MAX_CODE_POINTS
+    Array.from(text).length > LIMITS.results.excerptCodePoints
   ) {
     throw new TypeError("Expected bounded source excerpt text");
   }

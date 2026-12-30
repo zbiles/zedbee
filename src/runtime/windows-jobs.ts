@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { ServiceUnavailableError } from "./service-unavailable.js";
 import type { WindowsNative } from "./windows-native.js";
 import type { WindowsSecurity } from "./windows-security.js";
@@ -74,7 +75,9 @@ export function createJobOperations(
             ) === 0
           )
             break;
-          await new Promise((resolve) => setTimeout(resolve, 20));
+          await new Promise((resolve) =>
+            setTimeout(resolve, LIMITS.processes.pollMs),
+          );
         }
         finish();
       },

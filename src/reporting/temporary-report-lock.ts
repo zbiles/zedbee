@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { openKernelFileLease } from "../core/kernel-lease.js";
 import { constants } from "node:fs";
 import { lstat, open, type FileHandle } from "node:fs/promises";
@@ -11,8 +12,6 @@ import {
 } from "./temporary-report-common.js";
 
 export const LOCK_FILE_NAME = ".lifecycle.lock";
-const LOCK_TIMEOUT_MS = 2_000;
-const LOCK_RETRY_MS = 25;
 
 interface Lease {
   acquire(): boolean;
@@ -97,7 +96,7 @@ async function openLease(path: string): Promise<OwnedLock> {
 export async function acquireLock(
   repositoryDirectory: string,
   warnings: ReportMaintenanceWarning[],
-  timeoutMs = LOCK_TIMEOUT_MS,
+  timeoutMs = LIMITS.reports.lockTimeoutMs,
 ): Promise<OwnedLock> {
   const lock = await openLease(join(repositoryDirectory, LOCK_FILE_NAME));
   const deadline = performance.now() + timeoutMs;
@@ -116,7 +115,7 @@ export async function acquireLock(
         );
       }
       await new Promise((resolve) =>
-        setTimeout(resolve, Math.min(LOCK_RETRY_MS, remaining)),
+        setTimeout(resolve, Math.min(LIMITS.reports.lockRetryMs, remaining)),
       );
     }
   } catch (error) {

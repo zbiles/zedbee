@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import type * as NodeFs from "node:fs";
 import { posix, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -6,7 +7,7 @@ import {
   CapturedDependencies,
   type DependencyCaptureContext,
 } from "../cache/captured-dependencies.js";
-import { DEPENDENCY_LIMITS } from "../cache/dependency-inputs.js";
+import {} from "../cache/dependency-inputs.js";
 import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
 
 export const VIRTUAL_ROOT = "/snapshot";
@@ -28,7 +29,7 @@ export async function createKnipFilesystem(
     throw new TypeError("Invalid Knip snapshot owner");
   const registry = await captureSnapshotRegistry(snapshotRoot);
   const entries = registry.entries();
-  if (entries.length > DEPENDENCY_LIMITS.probes)
+  if (entries.length > LIMITS.dependencyInputs.probes)
     throw new RangeError("Knip snapshot capacity");
   const capture = new CapturedDependencies(context, "knip");
   const { memfs } = (await import(
@@ -44,7 +45,7 @@ export async function createKnipFilesystem(
   let metadataBytes = 0;
   for (const entry of entries) {
     metadataBytes += Buffer.byteLength(entry.repositoryPath) + 256;
-    if (metadataBytes > DEPENDENCY_LIMITS.metadataBytes)
+    if (metadataBytes > LIMITS.dependencyInputs.metadataBytes)
       throw new RangeError("Knip inventory capacity");
     const path = virtual(entry.repositoryPath);
     if (entry.kind === "directory") {
@@ -63,7 +64,7 @@ export async function createKnipFilesystem(
     fs.symlinkSync(virtual(target), virtual(entry.repositoryPath));
   }
   const managed = JSON.stringify(config);
-  if (Buffer.byteLength(managed) > DEPENDENCY_LIMITS.fileBytes)
+  if (Buffer.byteLength(managed) > LIMITS.dependencyInputs.fileBytes)
     throw new RangeError("Knip config capacity");
   fs.mkdirSync("/managed");
   fs.writeFileSync(MANAGED_CONFIG, managed);

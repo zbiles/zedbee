@@ -1,10 +1,7 @@
+import { LIMITS } from "../settings/limits.js";
 import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
-
-export const MAX_FRAME = 16 * 1024 * 1024;
-export const AUTH_FRAME = 4096;
-export const GLOBAL_BYTES = 64 * 1024 * 1024;
 export const HEX = /^[a-f0-9]{64}$/u;
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 export type ServiceConcurrency = 1 | 2 | 4;
@@ -150,7 +147,10 @@ export function decodeJson(bytes: Buffer): unknown {
   }
   return JSON.parse(UTF8.decode(bytes));
 }
-export function encodeJsonFrame(json: string, limit = MAX_FRAME): Buffer {
+export function encodeJsonFrame(
+  json: string,
+  limit = LIMITS.service.frameBytes,
+): Buffer {
   const length = Buffer.byteLength(json);
   if (!length || length > limit) throw new AnalyzerCapacityError("request");
   const frame = Buffer.allocUnsafe(length + 4);
@@ -158,7 +158,10 @@ export function encodeJsonFrame(json: string, limit = MAX_FRAME): Buffer {
   frame.write(json, 4);
   return frame;
 }
-export function encodeFrame(value: unknown, limit = MAX_FRAME): Buffer {
+export function encodeFrame(
+  value: unknown,
+  limit = LIMITS.service.frameBytes,
+): Buffer {
   const json = JSON.stringify(value);
   if (json === undefined) throw new ServiceUnavailableError();
   return encodeJsonFrame(json, limit);

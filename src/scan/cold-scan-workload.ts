@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { posix } from "node:path";
 import {
   TYPESCRIPT_SOURCE,
@@ -13,7 +14,7 @@ export async function detectColdScanWorkload(
   changeSet: ChangeSet,
   policyForFile: FilePolicyResolver,
   signal: AbortSignal,
-  outputLimitBytes = 1024 * 1024,
+  outputLimitBytes = LIMITS.git.workloadBytes,
 ): Promise<"simple" | "multi" | undefined> {
   if (changeSet.files.size > 100) return undefined;
   const candidates = [...changeSet.files.values()].filter(
@@ -25,7 +26,7 @@ export async function detectColdScanWorkload(
   );
   if (!candidates.length) return undefined;
   const entries = await git.run(["ls-files", "--stage", "-z"], {
-    maxOutputBytes: Math.min(1024 * 1024, outputLimitBytes),
+    maxOutputBytes: Math.min(LIMITS.git.workloadBytes, outputLimitBytes),
     signal,
   });
   if (!entries.stdout.endsWith("\0")) return undefined;

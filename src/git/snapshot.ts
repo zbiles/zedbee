@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   resolveIndexBaseline,
   captureSelectedIndexComparison,
@@ -72,7 +73,7 @@ export async function countSnapshotFileLines(
     if ((error as NodeJS.ErrnoException).code === "ELOOP") return undefined;
     throw error;
   }
-  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const buffer = Buffer.allocUnsafe(LIMITS.files.readChunkBytes);
   const decoder = new StringDecoder("utf8");
   let lines = 0;
   let hasTrailingText = false;
@@ -157,8 +158,6 @@ interface SnapshotEntry {
   objectId: string;
   path: string;
 }
-
-const MAX_SYMLINK_TARGET_BYTES = 1024 * 1024;
 
 const OBJECT_ID = "(?:[\\da-f]{40}|[\\da-f]{64})";
 const STAGED_ENTRY = new RegExp(
@@ -406,7 +405,7 @@ async function writeSymlinkBlob(
   blob: GitBlobStream,
   signal?: AbortSignal,
 ): Promise<void> {
-  if (blob.size > MAX_SYMLINK_TARGET_BYTES) return invalidSelectedPath();
+  if (blob.size > LIMITS.git.symlinkTargetBytes) return invalidSelectedPath();
   const chunks: Buffer[] = [];
   let length = 0;
   for await (const chunk of blob.chunks) {

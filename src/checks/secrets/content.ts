@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { InvalidUtf8Error } from "../../core/utf8.js";
 import { RepositoryInspectionError } from "../../inspection/types.js";
 import { compareCodeUnits } from "../../core/compare.js";
@@ -16,9 +17,6 @@ import {
 } from "../../inspection/snapshot-registry.js";
 import { capturedSourceRegistry } from "../../inspection/source-capture.js";
 import type { ChangedFile } from "../../git/change-set.js";
-
-export const MAX_SECRET_FILE_BYTES = 1024 * 1024;
-const SOURCE_PAIR_CONCURRENCY = 8;
 
 export type SecretContentErrorCode =
   "SECRET_FILE_INVALID_UTF8" | "SECRET_FILE_TOO_LARGE" | "SECRET_FILE_UNSAFE";
@@ -97,7 +95,7 @@ async function readTextSource(
   let content: string;
   try {
     content = await readContainedFile(registry, repositoryPath, {
-      maxBytes: MAX_SECRET_FILE_BYTES,
+      maxBytes: LIMITS.secrets.fileBytes,
       requireValidUtf8: true,
     });
   } catch (error) {
@@ -239,10 +237,12 @@ export async function collectSecretSourcePairs(
   for (
     let start = 0;
     start < changed.length;
-    start += SOURCE_PAIR_CONCURRENCY
+    start += LIMITS.concurrency.sourcePairs
   ) {
     const settled = await Promise.allSettled(
-      changed.slice(start, start + SOURCE_PAIR_CONCURRENCY).map(readPair),
+      changed
+        .slice(start, start + LIMITS.concurrency.sourcePairs)
+        .map(readPair),
     );
     for (const result of settled) {
       if (result.status === "rejected") throw result.reason;

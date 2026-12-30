@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { realpathSync } from "node:fs";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { resolve } from "node:path";
@@ -52,7 +53,7 @@ const safeText = (s: string) =>
     .replace(/[\p{Cc}\p{Cf}\u2028\u2029]+/gu, " ")
     .replace(/\s+/gu, " ")
     .trim()
-    .slice(0, 4096)
+    .slice(0, LIMITS.diagnosticDetails.messageLength)
     .trimEnd();
 
 /** Raw upstream prose lives only inside a bounded collect scope, never in observations. */
@@ -69,12 +70,20 @@ export function recordDiagnosticDetail(
     !managed.has(observation.check) ||
     list.length >= 256 ||
     original.length > 16384 ||
-    (source?.length ?? 0) > 1024 * 1024
+    (source?.length ?? 0) > LIMITS.diagnosticDetails.proseBytes
   )
     return;
-  if (scope.proseBytes + original.length * 2 > 1024 * 1024) return;
+  if (
+    scope.proseBytes + original.length * 2 >
+    LIMITS.diagnosticDetails.proseBytes
+  )
+    return;
   if (source !== undefined && !scope.sources.has(source)) {
-    if (scope.sourceBytes + source.length * 2 > 8 * 1024 * 1024) return;
+    if (
+      scope.sourceBytes + source.length * 2 >
+      LIMITS.diagnosticDetails.sourceBytes
+    )
+      return;
     scope.sources.add(source);
     scope.sourceBytes += source.length * 2;
   }
@@ -434,12 +443,12 @@ export async function captureDiagnosticDetails(
                     file,
                   ]));
                 const text = await readContainedFile(registry, file, {
-                  maxBytes: 1024 * 1024,
+                  maxBytes: LIMITS.diagnosticDetails.proseBytes,
                 });
                 if (
-                  text.length > 1024 * 1024 ||
+                  text.length > LIMITS.diagnosticDetails.proseBytes ||
                   fallbackSourceBytes + text.length * 2 + scope.sourceBytes >
-                    8 * 1024 * 1024
+                    LIMITS.diagnosticDetails.sourceBytes
                 )
                   return undefined;
                 fallbackSourceBytes += text.length * 2;
@@ -458,7 +467,7 @@ export async function captureDiagnosticDetails(
           secretCache,
         );
         bytes += detail.message.length * 2;
-        if (bytes > 1024 * 1024) break;
+        if (bytes > LIMITS.diagnosticDetails.proseBytes) break;
         details.push(detail);
       }
       list.length = 0;
@@ -483,12 +492,12 @@ export function sanitizeDiagnosticDetails(
       typeof v.findingId !== "string" ||
       !/^[a-f0-9]{64}$/u.test(v.findingId) ||
       typeof v.message !== "string" ||
-      v.message.length > 4096 ||
+      v.message.length > LIMITS.diagnosticDetails.messageLength ||
       safeText(v.message) !== v.message
     )
       throw new TypeError("Invalid diagnostic detail");
     bytes += v.message.length * 2;
-    if (bytes > 1024 * 1024)
+    if (bytes > LIMITS.diagnosticDetails.proseBytes)
       throw new TypeError("Diagnostic detail budget exceeded");
     let redaction: DiagnosticDetail["redaction"];
     const redactionValue: unknown = v.redaction;
@@ -517,7 +526,7 @@ export function retainDiagnosticDetails(set: CheckObservationSet): void {
     ]),
   );
   for (const [id, observation] of targets)
-    if (store.size < 4096)
+    if (store.size < LIMITS.diagnosticDetails.entries)
       store.set(id, {
         ...(observation.message.includes("[source]") ||
         WITHHELD_EXPLANATIONS[observation.rule] !== undefined

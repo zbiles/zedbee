@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../settings/limits.js";
 import {
   validateExactVersion,
   validatePackageName,
@@ -10,9 +11,6 @@ import type { OsvAdvisory, OsvClient, OsvPackageQuery } from "./types.js";
 
 const OSV_ORIGIN = "https://api.osv.dev";
 const QUERY_BATCH_URL = `${OSV_ORIGIN}/v1/querybatch`;
-const DEFAULT_BATCH_SIZE = 1_000;
-const QUERY_BATCH_CONCURRENCY = 4;
-const MAX_QUERIES = 20_000;
 const PROBE_QUERY: OsvPackageQuery = Object.freeze({
   name: "@zedbee/osv-connectivity-probe",
   version: "0.0.0",
@@ -141,10 +139,10 @@ export function osvRetryDelay(attempt: number): Promise<void> {
 
 export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
   const fetchImpl = options.fetch ?? globalThis.fetch;
-  const timeoutMs = options.timeoutMs ?? 15_000;
+  const timeoutMs = options.timeoutMs ?? LIMITS.osv.requestMs;
   const retries = options.retries ?? 2;
   const retryDelay = options.retryDelay ?? osvRetryDelay;
-  const batchSize = options.batchSize ?? DEFAULT_BATCH_SIZE;
+  const batchSize = options.batchSize ?? LIMITS.osv.batchSize;
   const detailConcurrency = options.detailConcurrency ?? 4;
   const maxPages = options.maxPages ?? 10;
 
@@ -264,7 +262,7 @@ export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
     packages: readonly OsvPackageQuery[],
     signal: AbortSignal,
   ): Promise<ReadonlyMap<string, readonly OsvAdvisory[]>> => {
-    if (packages.length > MAX_QUERIES) {
+    if (packages.length > LIMITS.osv.queries) {
       throw new OsvAnalysisError(
         "OSV_QUERY_LIMIT_EXCEEDED",
         "The dependency inventory contains too many OSV queries.",
@@ -288,7 +286,7 @@ export function createOsvClient(options: OsvClientOptions = {}): OsvClient {
     while (pending.length > 0) {
       const next: QueryEntry[] = [];
       const batches = chunks(pending, batchSize);
-      for (const group of chunks(batches, QUERY_BATCH_CONCURRENCY)) {
+      for (const group of chunks(batches, LIMITS.osv.batchConcurrency)) {
         const batchResults = await settleBatch(group, (batch) =>
           queryBatch(batch, signal),
         );

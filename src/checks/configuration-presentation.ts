@@ -1,11 +1,8 @@
+import { LIMITS } from "../settings/limits.js";
 import type {
   CheckConfigurationDescription,
   EffectiveSettingDescription,
 } from "./description.js";
-
-const TERMINAL_VALUE_PREVIEW_CODEPOINTS = 240;
-const OVERRIDE_PATTERN_PREVIEW_COUNT = 3;
-const OVERRIDE_PATTERN_PREVIEW_CODEPOINTS = 80;
 const UNSAFE_TERMINAL_CHARACTER = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
 
 function pluralizeValue(count: number): string {
@@ -64,23 +61,23 @@ export function terminalValuePreview(value: unknown): string {
   const rendered = JSON.stringify(value);
   return boundedPreview(
     terminalSafeText(rendered === undefined ? "null" : rendered),
-    TERMINAL_VALUE_PREVIEW_CODEPOINTS,
+    LIMITS.results.valuePreviewCodePoints,
   ).text;
 }
 
 function overridePatternPreview(pattern: string): string {
   return boundedPreview(
     terminalSafeText(pattern),
-    OVERRIDE_PATTERN_PREVIEW_CODEPOINTS,
+    LIMITS.results.patternPreviewCodePoints,
   ).text;
 }
 
 function patternListPreview(patterns: readonly string[]): string {
   const rendered = patterns
-    .slice(0, OVERRIDE_PATTERN_PREVIEW_COUNT)
+    .slice(0, LIMITS.results.patternPreviews)
     .map(overridePatternPreview)
     .join(", ");
-  const omitted = Math.max(0, patterns.length - OVERRIDE_PATTERN_PREVIEW_COUNT);
+  const omitted = Math.max(0, patterns.length - LIMITS.results.patternPreviews);
   return omitted === 0
     ? rendered
     : `${rendered}, ... [truncated] (+${omitted} patterns)`;

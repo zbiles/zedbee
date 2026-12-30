@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { randomBytes } from "node:crypto";
 import { connect } from "node:net";
 import {
@@ -9,13 +10,7 @@ import {
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
 import { AnalyzerJobError } from "../checks/diagnostics.js";
 import { CheckIncompleteError } from "../checks/incomplete-error.js";
-import {
-  ByteBudget,
-  GLOBAL_BYTES,
-  HEX,
-  proof,
-  verifyProof,
-} from "./protocol.js";
+import { ByteBudget, HEX, proof, verifyProof } from "./protocol.js";
 import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { ServiceConnection, serviceEndpoint } from "./transport.js";
 import { type ServiceState, type ServiceRecord } from "./state.js";
@@ -47,7 +42,7 @@ interface Pending {
 export class ServiceClient {
   private next = 0;
   private pending = new Map<number, Pending>();
-  private readonly retained = new ByteBudget(GLOBAL_BYTES);
+  private readonly retained = new ByteBudget(LIMITS.service.bufferedBytes);
   private closed = false;
   private cleanup: Promise<void> | undefined;
   private readonly ownership: ClientOwnership;
@@ -208,15 +203,18 @@ export async function connectService(
     client: ServiceClient | undefined;
   const nonce = randomBytes(32).toString("hex");
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => socket.destroy(), 10000);
+    const timer = setTimeout(
+      () => socket.destroy(),
+      LIMITS.service.handshakeMs,
+    );
     socket.once("close", () => {
       clearTimeout(timer);
       if (!client) reject(new ServiceUnavailableError());
     });
     const peer = new ServiceConnection(
       socket,
-      new ByteBudget(GLOBAL_BYTES),
-      new ByteBudget(GLOBAL_BYTES),
+      new ByteBudget(LIMITS.service.bufferedBytes),
+      new ByteBudget(LIMITS.service.bufferedBytes),
       (value, release) => {
         try {
           if (client) {

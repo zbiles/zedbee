@@ -1,10 +1,7 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { performance } from "node:perf_hooks";
 import { describe, expect, it, vi } from "vitest";
-import {
-  INK_MINIMUM_DISPLAY_MS,
-  inkMaxFps,
-  openInkSession,
-} from "../../src/ui/render-ink.js";
+import { inkMaxFps, openInkSession } from "../../src/ui/render-ink.js";
 import { executeScanCommand } from "../../src/commands/scan.js";
 import type { RunScanOptions } from "../../src/scan/run-scan.js";
 import type { ScanReport } from "../../src/scan/report.js";
@@ -224,7 +221,7 @@ describe("runInkScan", () => {
     },
   );
   it("retains the 400 ms minimum live-dashboard duration", () => {
-    expect(INK_MINIMUM_DISPLAY_MS).toBe(400);
+    expect(LIMITS.terminal.minimumDisplayMs).toBe(400);
   });
 
   it("keeps the animated live interface visible before the compact report", async () => {

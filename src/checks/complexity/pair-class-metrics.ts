@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { diffLines } from "diff";
 import {
   collectMetricEntitySpans,
@@ -89,7 +90,9 @@ function pairFileMembers(
   const baseline = members(before, file);
   const target = members(after, file);
   if (baseline.length === 0 || target.length === 0) return new Map();
-  const components = diffLines(before, after, { timeout: 2_000 });
+  const components = diffLines(before, after, {
+    timeout: LIMITS.results.lineDiffMs,
+  });
   if (components === undefined)
     throw new Error("Complexity comparison timed out.");
   const unchanged: { before: number; after: number; count: number }[] = [];

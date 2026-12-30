@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { ImportSourceCapture } from "./project-import-capture.js";
@@ -13,8 +14,6 @@ export function isImportPackageName(name: string): boolean {
     !name.split("/").some((part) => part === "." || part === "..")
   );
 }
-const MAX_PACKAGES = 1024;
-const MAX_LOOKUP_DEPTH = 64;
 
 /** Follow only manifest-declared installed package edges, within shared budgets. */
 export function captureImportDependencies(
@@ -28,7 +27,11 @@ export function captureImportDependencies(
     name: string,
   ): Promise<string | undefined> => {
     let directory = source;
-    for (let depth = 0; depth < MAX_LOOKUP_DEPTH; depth++) {
+    for (
+      let depth = 0;
+      depth < LIMITS.projectPrettier.importLookupDepth;
+      depth++
+    ) {
       signal.throwIfAborted();
       const candidate = join(directory, "node_modules", name);
       const metadata = await lstat(candidate).catch(() => undefined);
@@ -59,7 +62,8 @@ export function captureImportDependencies(
       }
       return;
     }
-    if (packages.size >= MAX_PACKAGES) throw new ImportCaptureError();
+    if (packages.size >= LIMITS.projectPrettier.importPackages)
+      throw new ImportCaptureError();
     packages.set(canonical, destination);
     await capture.copy(canonical, destination, key);
     const manifestPath = join(canonical, "package.json");
@@ -87,11 +91,13 @@ export function captureImportDependencies(
       for (const name of Object.keys(declarations)) {
         if (!isImportPackageName(name)) throw new ImportCaptureError();
         names.add(name);
-        if (names.size > MAX_PACKAGES) throw new ImportCaptureError();
+        if (names.size > LIMITS.projectPrettier.importPackages)
+          throw new ImportCaptureError();
       }
     }
     for (const name of [...names].sort()) {
-      if (++edges > 4096) throw new ImportCaptureError();
+      if (++edges > LIMITS.projectPrettier.importEdges)
+        throw new ImportCaptureError();
       const installed = await find(canonical, name);
       if (installed === undefined) continue; // Missing optional/peer packages stay unavailable.
       await capture.recordLink(

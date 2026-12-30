@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   type ImportableNativeConfig,
   type ProjectFormatSupport,
@@ -17,14 +18,6 @@ import { isRecord } from "../../core/is-record.js";
 const KNOWN_FAILURE_CODES: ReadonlySet<string> = new Set(
   PROJECT_PRETTIER_ERROR_CODES,
 );
-
-export const PROJECT_PROTOCOL_MAX_BYTES = 8 * 1024 * 1024;
-export const PROJECT_FORMAT_SOURCE_MAX_BYTES = 4 * 1024 * 1024;
-const MAX_CONFIG_BYTES = 1024 * 1024;
-
-export const IMPORT_MAX_OVERRIDES = 256;
-export const IMPORT_MAX_LIMITATIONS = 64;
-export const IMPORT_MAX_LIMITATION_LENGTH = 1024;
 
 function exactKeys(
   value: Record<string, unknown>,
@@ -64,7 +57,7 @@ export function parseProjectRequest(value: unknown): ProjectPrettierRequest {
       throw new TypeError("Invalid project formatter request");
     }
     normalizeRepositoryRelativePath(value.file);
-    if (byteLength(value.source) > PROJECT_FORMAT_SOURCE_MAX_BYTES) {
+    if (byteLength(value.source) > LIMITS.projectPrettier.sourceBytes) {
       throw new TypeError("Project formatter source exceeds its limit");
     }
     return {
@@ -202,7 +195,7 @@ function parseFormatResult(value: unknown): ProjectFormatResult {
     if (!exactKeys(value, ["kind", "text"]) || typeof value.text !== "string") {
       throw new TypeError("Invalid formatted result");
     }
-    if (byteLength(value.text) > PROJECT_PROTOCOL_MAX_BYTES) {
+    if (byteLength(value.text) > LIMITS.projectPrettier.messageBytes) {
       throw new TypeError("Formatted output exceeds its limit");
     }
     return { kind: "formatted", text: value.text };
@@ -226,7 +219,7 @@ function parseFailure(value: unknown): ProjectPrettierFailure {
     !KNOWN_FAILURE_CODES.has(value.code) ||
     typeof value.message !== "string" ||
     value.message.length === 0 ||
-    value.message.length > 4096 ||
+    value.message.length > LIMITS.projectPrettier.failureMessageLength ||
     typeof value.projectRoot !== "string" ||
     (value.file !== undefined && typeof value.file !== "string")
   ) {
@@ -250,7 +243,7 @@ function parseImportableConfig(value: unknown): ImportableNativeConfig {
   const settings = parseSettings(value.settings, "imported settings");
   if (
     !Array.isArray(value.overrides) ||
-    value.overrides.length > IMPORT_MAX_OVERRIDES
+    value.overrides.length > LIMITS.projectPrettier.importOverrides
   ) {
     throw new TypeError("Invalid imported configuration overrides");
   }
@@ -283,12 +276,12 @@ function parseImportableConfig(value: unknown): ImportableNativeConfig {
   });
   if (
     !Array.isArray(value.limitations) ||
-    value.limitations.length > IMPORT_MAX_LIMITATIONS ||
+    value.limitations.length > LIMITS.projectPrettier.importLimitations ||
     value.limitations.some(
       (entry) =>
         typeof entry !== "string" ||
         entry.length === 0 ||
-        entry.length > IMPORT_MAX_LIMITATION_LENGTH,
+        entry.length > LIMITS.projectPrettier.importLimitationLength,
     )
   ) {
     throw new TypeError("Invalid imported configuration limitations");
@@ -331,7 +324,10 @@ export function parseProjectReply(
     if (!exactKeys(value, ["id", "operation", "result"])) {
       throw new TypeError("Invalid project formatter reply fields");
     }
-    if (byteLength(JSON.stringify(value.result)) > MAX_CONFIG_BYTES * 4) {
+    if (
+      byteLength(JSON.stringify(value.result)) >
+      LIMITS.files.configBytes * 4
+    ) {
       throw new TypeError("Imported configuration exceeds its limit");
     }
     return {

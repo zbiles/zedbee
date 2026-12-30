@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import * as ts from "typescript";
 import type { MetricEntitySpan } from "./entities.js";
@@ -33,15 +34,8 @@ export interface SourceMoveMap {
   }[];
   readonly diagnostics: readonly string[];
 }
-export const SOURCE_MOVE_LIMITS = Object.freeze({
-  maxFiles: 128,
-  maxBytes: 4 * 1024 * 1024,
-  maxEntities: 10_000,
-  maxTokens: 250_000,
-  maxMilliseconds: 2_000,
-});
 
-type SourceMoveLimits = Record<keyof typeof SOURCE_MOVE_LIMITS, number>;
+type SourceMoveLimits = Record<keyof typeof LIMITS.sourceMoves, number>;
 type SelectedFiles = [string, SourceMoveFile][];
 type Entity = MetricEntitySpan["entity"];
 
@@ -110,11 +104,11 @@ function exceedsInputBudget(
   limits: SourceMoveLimits,
 ): boolean {
   return (
-    files.length > limits.maxFiles ||
+    files.length > limits.files ||
     files.reduce((sum, [, file]) => sum + Buffer.byteLength(file.source), 0) >
-      limits.maxBytes ||
+      limits.totalBytes ||
     files.reduce((sum, [, file]) => sum + file.entities.length, 0) >
-      limits.maxEntities
+      limits.entities
   );
 }
 
@@ -132,7 +126,7 @@ function family(entity: Entity): string {
 }
 
 function assertWithinTime(state: CollectState): void {
-  if (performance.now() - state.started > state.limits.maxMilliseconds)
+  if (performance.now() - state.started > state.limits.runMs)
     throw new RangeError("budget");
 }
 
@@ -188,7 +182,7 @@ function sourceTokens(parsed: ts.SourceFile, state: CollectState): Token[] {
       end: node.getEnd(),
       text: `${node.kind}:${node.getText(parsed)}`,
     });
-    if (++state.tokenCount > state.limits.maxTokens)
+    if (++state.tokenCount > state.limits.tokens)
       throw new RangeError("budget");
   };
   visit(parsed);
@@ -213,7 +207,7 @@ function spanTokens(
     index < tokens.length && tokens[index]!.end <= span.endOffset;
     index++
   ) {
-    if (++state.entityTokenCount > state.limits.maxTokens)
+    if (++state.entityTokenCount > state.limits.tokens)
       throw new RangeError("budget");
     selected.push(tokens[index]!);
   }
@@ -428,11 +422,11 @@ export function buildSourceMoveMap(input: {
   readonly baseline: Readonly<Record<string, SourceMoveFile>>;
   readonly target: Readonly<Record<string, SourceMoveFile>>;
   readonly changes: ChangeSet["files"];
-  readonly limits?: Partial<Record<keyof typeof SOURCE_MOVE_LIMITS, number>>;
+  readonly limits?: Partial<Record<keyof typeof LIMITS.sourceMoves, number>>;
   readonly signal?: AbortSignal;
 }): SourceMoveMap {
   input.signal?.throwIfAborted();
-  const limits: SourceMoveLimits = { ...SOURCE_MOVE_LIMITS, ...input.limits };
+  const limits: SourceMoveLimits = { ...LIMITS.sourceMoves, ...input.limits };
   const started = performance.now();
   const paths = changedPaths(input.changes);
   const renames = renamedPaths(input.changes);

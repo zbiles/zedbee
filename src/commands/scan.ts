@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
 import type { CheckId } from "../config/schema.js";
 import { validConfigPath } from "../config/selection-path.js";
@@ -248,7 +249,10 @@ function observeScanReport(run: ScanRun, report: ScanReport): void {
       ].filter((id): id is CheckId =>
         TELEMETRY_CHECK_IDS.includes(id as CheckId),
       ),
-      finding_count: Math.min(1_000_000, report.summary.findings.length),
+      finding_count: Math.min(
+        LIMITS.telemetry.count,
+        report.summary.findings.length,
+      ),
     });
   } catch {
     /* Metadata observers cannot change the scan result. */

@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   constants,
@@ -37,7 +38,7 @@ function readReserved(
   const hash = createHash("sha256"),
     parts: Buffer[] = [];
   let bytes = 0;
-  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const buffer = Buffer.allocUnsafe(LIMITS.files.readChunkBytes);
   while (BigInt(bytes) < size) {
     // A concurrent growth must not read beyond the reserved size; final
     // descriptor/path observations still reject any observed mutation.
@@ -67,7 +68,9 @@ function hashFile(
   budget?: BigInt64Array<SharedArrayBuffer>,
 ): { hash: string; text?: string; bytes: number } {
   const before = lstatSync(path, { bigint: true });
-  const limit = collect ? 1024 * 1024 : 256 * 1024 * 1024;
+  const limit = collect
+    ? LIMITS.service.installedManifestBytes
+    : LIMITS.service.installedFileBytes;
   if (
     !before.isFile() ||
     before.isSymbolicLink() ||
@@ -202,7 +205,8 @@ function collectIdentityFiles(root: string, tree: string) {
   }> = [];
   let directoryCount = 0;
   function walk(directory: string, packageRoot: string): void {
-    if (++directoryCount > 20000) throw new ServiceUnavailableError();
+    if (++directoryCount > LIMITS.service.installedDirectories)
+      throw new ServiceUnavailableError();
     const before = lstatSync(directory, { bigint: true });
     if (!before.isDirectory() || before.isSymbolicLink())
       throw new ServiceUnavailableError();
@@ -233,7 +237,8 @@ function collectIdentityFiles(root: string, tree: string) {
     const packageRoot = packages[index]!;
     if (seen.has(packageRoot)) continue;
     seen.add(packageRoot);
-    if (seen.size > 2048) throw new ServiceUnavailableError();
+    if (seen.size > LIMITS.service.installedPackages)
+      throw new ServiceUnavailableError();
     const manifestPath = join(packageRoot, "package.json");
     const captured = hashFile(manifestPath, true);
     manifests.set(manifestPath, captured.hash);
@@ -304,7 +309,7 @@ export async function installedContentIdentityInWorker(
   // Four thread startups are only worthwhile once there is enough file I/O.
   // Small installations stay on this metadata worker, never on the CLI thread.
   const hashes =
-    installation.files.length < 4096
+    installation.files.length < LIMITS.service.installedFiles
       ? hashLocally(installation)
       : await hashFilesInWorkers(
           installation.files.map((file) => file.path),

@@ -1,7 +1,6 @@
+import { LIMITS } from "../settings/limits.js";
 import { CHECK_IDS } from "../core/check-ids.js";
 import {
-  MAX_DIAGNOSTIC_COUNT,
-  MAX_DIAGNOSTIC_DURATION_MS,
   SCAN_CHANGE_CATEGORIES,
   SCAN_EXECUTION_MODES,
   SCAN_PERFORMANCE_OVERHEADS,
@@ -68,7 +67,7 @@ function duration(value: unknown): number {
     typeof value !== "number" ||
     !Number.isFinite(value) ||
     value < 0 ||
-    value > MAX_DIAGNOSTIC_DURATION_MS
+    value > LIMITS.telemetry.durationMs
   )
     throw new TypeError("Invalid diagnostic duration");
   return value;
@@ -78,7 +77,7 @@ function count(value: unknown): number {
     typeof value !== "number" ||
     !Number.isSafeInteger(value) ||
     value < 0 ||
-    value > MAX_DIAGNOSTIC_COUNT
+    value > LIMITS.telemetry.count
   )
     throw new TypeError("Invalid diagnostic count");
   return value;

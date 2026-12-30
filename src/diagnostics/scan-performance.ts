@@ -1,8 +1,7 @@
+import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CHECK_IDS } from "../core/check-ids.js";
 import { compareCodeUnits } from "../core/compare.js";
-export const MAX_DIAGNOSTIC_DURATION_MS = 604_800_000;
-export const MAX_DIAGNOSTIC_COUNT = 1_000_000;
 export type PerformanceKind =
   | "dispatcher"
   | "result"
@@ -78,7 +77,7 @@ export const SCAN_CHANGE_CATEGORIES = [
 export const SCAN_WORKER_COUNTS = [1, 2, 4] as const;
 const active = new AsyncLocalStorage<ScanPerformanceRecorder>();
 const bounded = (v: number) =>
-  Math.min(MAX_DIAGNOSTIC_DURATION_MS, Math.max(0, Math.round(v)));
+  Math.min(LIMITS.telemetry.durationMs, Math.max(0, Math.round(v)));
 const CACHE_COUNTER_FIELDS: Partial<
   Record<PerformanceKind, "cache_hits" | "cache_misses" | "cache_bypasses">
 > = {
@@ -143,7 +142,7 @@ export class ScanPerformanceRecorder {
       };
       this.checks.set(sample.checkId, row);
     }
-    if (sample.durationMs > MAX_DIAGNOSTIC_DURATION_MS) this.partial = true;
+    if (sample.durationMs > LIMITS.telemetry.durationMs) this.partial = true;
     const ms = bounded(sample.durationMs);
     if (
       (SCAN_PERFORMANCE_OVERHEADS as readonly string[]).includes(sample.kind)
@@ -154,7 +153,7 @@ export class ScanPerformanceRecorder {
       return;
     }
     if (sample.kind === "elapsed") {
-      row.task_count = Math.min(MAX_DIAGNOSTIC_COUNT, row.task_count + 1);
+      row.task_count = Math.min(LIMITS.telemetry.count, row.task_count + 1);
       row.elapsed_sum_ms = bounded(row.elapsed_sum_ms + ms);
       row.elapsed_max_ms = Math.max(row.elapsed_max_ms, ms);
     } else if (sample.kind === "queue" || sample.kind === "worker") {
@@ -165,7 +164,7 @@ export class ScanPerformanceRecorder {
     } else {
       const key = CACHE_COUNTER_FIELDS[sample.kind];
       if (key !== undefined)
-        row[key] = Math.min(MAX_DIAGNOSTIC_COUNT, row[key] + 1);
+        row[key] = Math.min(LIMITS.telemetry.count, row[key] + 1);
     }
   }
   snapshot(): ScanPerformanceSummary {

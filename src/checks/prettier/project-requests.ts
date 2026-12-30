@@ -1,9 +1,7 @@
+import { LIMITS } from "../../settings/limits.js";
 import type { ChildProcess, Serializable } from "node:child_process";
 import { ProjectPrettierFailureError } from "./project-error.js";
-import {
-  parseProjectReply,
-  PROJECT_PROTOCOL_MAX_BYTES,
-} from "./project-protocol.js";
+import { parseProjectReply } from "./project-protocol.js";
 import type {
   ProjectPrettierFailure,
   ProjectPrettierReply,
@@ -121,7 +119,7 @@ export class ProjectRequests {
       const serialized = JSON.stringify(message);
       if (
         Buffer.byteLength(serialized, "utf8") >
-        PROJECT_PROTOCOL_MAX_BYTES * 4
+        LIMITS.projectPrettier.messageBytes * 4
       ) {
         this.pending.delete(id);
         rejectRequest(

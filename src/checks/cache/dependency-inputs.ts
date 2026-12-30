@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { isRecord } from "../../core/is-record.js";
 
 /** Private cache/worker metadata. Never include source bytes or absolute paths. */
@@ -31,13 +32,6 @@ export interface DependencyInputManifest {
   readonly probes: readonly DependencyProbe[];
 }
 
-export const DEPENDENCY_LIMITS = Object.freeze({
-  probes: 50_000,
-  bytes: 64 * 1024 * 1024,
-  fileBytes: 8 * 1024 * 1024,
-  names: 20_000,
-  metadataBytes: 32 * 1024 * 1024,
-});
 const HASH = /^[a-f0-9]{64}$/u;
 const ROOTS = new Set([
   "packages",
@@ -58,7 +52,7 @@ export function isInstalledDependencyPath(path: string): boolean {
 }
 
 export function dependencyPathParts(value: unknown): readonly [string, string] {
-  if (typeof value !== "string" || value.length > 4096)
+  if (typeof value !== "string" || value.length > LIMITS.results.pathCodePoints)
     throw new TypeError("Invalid dependency path");
   const separator = value.indexOf(":");
   if (separator < 0) throw new TypeError("Invalid dependency path");
@@ -127,12 +121,12 @@ function manifestBudget(): ManifestBudget {
   return {
     charge: (text) => {
       metadataBytes += dependencyTextBytes(text) + 256;
-      if (metadataBytes > DEPENDENCY_LIMITS.metadataBytes)
+      if (metadataBytes > LIMITS.dependencyInputs.metadataBytes)
         throw new TypeError("Oversized dependency metadata");
     },
     countNames: (count) => {
       names += count;
-      if (names > DEPENDENCY_LIMITS.names)
+      if (names > LIMITS.dependencyInputs.names)
         throw new TypeError("Oversized dependency directory");
     },
   };
@@ -270,7 +264,7 @@ export function sanitizeDependencyInputManifest(
   if (
     input.version !== 1 ||
     !Array.isArray(input.probes) ||
-    input.probes.length > DEPENDENCY_LIMITS.probes
+    input.probes.length > LIMITS.dependencyInputs.probes
   )
     throw new TypeError("Invalid dependency manifest");
   const seen = new Set<string>();

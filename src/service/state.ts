@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { openKernelFileLease } from "../core/kernel-lease.js";
 import { constants, type BigIntStats } from "node:fs";
 import {
@@ -234,7 +235,9 @@ export class ServiceState {
     const removal = await this.leaseFile("removal.lock", true);
     try {
       while (!removal.acquire())
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await new Promise((resolve) =>
+          setTimeout(resolve, LIMITS.processes.pollMs),
+        );
       try {
         const file = await this.checkedFile(path);
         try {

@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 import type {
@@ -330,7 +331,10 @@ export function acceptServiceConnection(
   host: ServiceConnectionHost,
 ): ServiceConnection {
   // Deadline only for unauthenticated peers to prevent exhausting client slots.
-  const handshake = setTimeout(() => socket.destroy(), 10000);
+  const handshake = setTimeout(
+    () => socket.destroy(),
+    LIMITS.service.handshakeMs,
+  );
   const peer = new ServiceConnection(
     socket,
     host.input,

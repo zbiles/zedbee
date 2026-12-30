@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { constants } from "node:fs";
 import { createHash } from "node:crypto";
 import { lstat, open, realpath, type FileHandle } from "node:fs/promises";
@@ -240,7 +241,7 @@ export async function readBoundedBytes(
   let total = 0;
   while (true) {
     const buffer = Buffer.allocUnsafe(
-      Math.min(64 * 1024, maxBytes - total + 1),
+      Math.min(LIMITS.files.readChunkBytes, maxBytes - total + 1),
     );
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, null);
     if (bytesRead === 0) break;
@@ -314,7 +315,7 @@ async function decodeUtf8Chunks(
   finished: () => boolean,
 ): Promise<void> {
   const decoder = new StringDecoder("utf8");
-  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const buffer = Buffer.allocUnsafe(LIMITS.files.readChunkBytes);
   while (!finished()) {
     const { bytesRead } = await handle.read(buffer, 0, buffer.length, null);
     if (bytesRead === 0) break;
@@ -458,8 +459,6 @@ export async function digestContainedLineRange(
   );
 }
 
-export const MAX_REPOSITORY_DATA_BYTES = 16 * 1024 * 1024;
-
 export async function readBoundedRepositoryData(
   registry: SnapshotRegistry,
   repositoryPath: string,
@@ -467,7 +466,7 @@ export async function readBoundedRepositoryData(
 ): Promise<string> {
   return readContainedFile(registry, repositoryPath, {
     ...hooks,
-    maxBytes: MAX_REPOSITORY_DATA_BYTES,
+    maxBytes: LIMITS.files.repositoryDataBytes,
   });
 }
 

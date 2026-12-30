@@ -1,6 +1,5 @@
+import { LIMITS } from "../settings/limits.js";
 import { normalizeRepositoryRelativePath } from "./repository-path.js";
-
-const COVERAGE_SAMPLE_LIMIT = 10;
 
 /** Bound ephemeral presentation evidence before crossing the worker boundary. */
 export function coverageEvidence(
@@ -17,7 +16,7 @@ export function coverageEvidence(
   });
   return {
     kind,
-    paths: safe.slice(0, COVERAGE_SAMPLE_LIMIT),
+    paths: safe.slice(0, LIMITS.results.coverageSamples),
     total: unique.length,
   };
 }
@@ -45,7 +44,7 @@ export function sanitizeCoverageEvidence(
   )
     throw new TypeError("Invalid cached coverage evidence");
   const paths: string[] = [];
-  for (const path of value.paths.slice(0, COVERAGE_SAMPLE_LIMIT)) {
+  for (const path of value.paths.slice(0, LIMITS.results.coverageSamples)) {
     try {
       if (typeof path !== "string" || path.includes("\\")) continue;
       const safe = normalizeRepositoryRelativePath(path);

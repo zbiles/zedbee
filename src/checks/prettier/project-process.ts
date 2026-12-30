@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { stopProcessGroup } from "../runner/process-group.js";
 import type { WindowsJob } from "../runner/windows-job.js";
 
@@ -21,7 +22,9 @@ export class ProjectProcessOwner {
     if (this.windowsJob) {
       this.windowsJob.terminate();
       while (this.windowsJob.activeProcesses() !== 0) {
-        await new Promise<void>((resolve) => setTimeout(resolve, 20));
+        await new Promise<void>((resolve) =>
+          setTimeout(resolve, LIMITS.processes.pollMs),
+        );
       }
       this.windowsJob.close();
     } else if (this.pid !== undefined) {

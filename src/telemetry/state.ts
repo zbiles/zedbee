@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   type Stats,
   closeSync,
@@ -21,17 +22,13 @@ import {
   telemetryV1EventSchema as telemetryEventSchema,
   type TelemetryV1Event as TelemetryEvent,
 } from "./schema.js";
-import {
-  TELEMETRY_MAX_QUEUE_BYTES,
-  TELEMETRY_MAX_QUEUED_EVENTS,
-  withinTelemetryRetention,
-} from "./retention.js";
+import { withinTelemetryRetention } from "./retention.js";
 const stateSchema = z.strictObject({
   version: z.literal(1),
   enabled: z.boolean(),
   installation_id: z.string().uuid().optional(),
   notice_version: z.number().int().min(0).max(1),
-  events: z.array(telemetryEventSchema).max(TELEMETRY_MAX_QUEUED_EVENTS),
+  events: z.array(telemetryEventSchema).max(LIMITS.telemetry.queuedEvents),
 });
 export type TelemetryState = z.infer<typeof stateSchema>;
 const persistedSchema = z.strictObject({
@@ -255,10 +252,10 @@ export class TelemetryStore {
       if (!state.enabled) return;
       state.events = [...state.events, event]
         .filter((e) => withinTelemetryRetention(e.timestamp))
-        .slice(-TELEMETRY_MAX_QUEUED_EVENTS);
+        .slice(-LIMITS.telemetry.queuedEvents);
       while (
         Buffer.byteLength(JSON.stringify(state.events)) >
-        TELEMETRY_MAX_QUEUE_BYTES
+        LIMITS.telemetry.queueBytes
       )
         state.events.shift();
     });

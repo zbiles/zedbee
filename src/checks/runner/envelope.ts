@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
@@ -17,7 +18,6 @@ import {
   type AnalyzerResult,
 } from "./protocol.js";
 import { types } from "node:util";
-import { MAX_DIAGNOSTIC_DURATION_MS } from "../../diagnostics/scan-performance.js";
 import type { AnalyzerJobOptions } from "./run-job.js";
 
 const arrayBufferBytes = Object.getOwnPropertyDescriptor(
@@ -80,7 +80,10 @@ export function analyzerRequestRetentionBytes(value: unknown): number {
         for (const key in item)
           if (Object.hasOwn(item, key)) {
             bytes += 64 + key.length * 2;
-            if (++fields > 100_000 || bytes > 64 * 1024 * 1024)
+            if (
+              ++fields > LIMITS.analyzerJobs.requestFields ||
+              bytes > LIMITS.analyzerJobs.requestBytes
+            )
               throw new AnalyzerCapacityError("request");
             const descriptor = Object.getOwnPropertyDescriptor(item, key)!;
             if (!("value" in descriptor))
@@ -89,7 +92,8 @@ export function analyzerRequestRetentionBytes(value: unknown): number {
           }
       }
     } else bytes += 8;
-    if (bytes > 64 * 1024 * 1024) throw new AnalyzerCapacityError("request");
+    if (bytes > LIMITS.analyzerJobs.requestBytes)
+      throw new AnalyzerCapacityError("request");
   }
   return bytes;
 }
@@ -231,7 +235,7 @@ export function isJobTimingMs(value: unknown): value is number {
     typeof value === "number" &&
     Number.isSafeInteger(value) &&
     value >= 0 &&
-    value <= MAX_DIAGNOSTIC_DURATION_MS
+    value <= LIMITS.telemetry.durationMs
   );
 }
 /** Report elapsed time to an observer; observer failures never affect a job. */
@@ -253,7 +257,7 @@ export function reportJobTiming(
     options,
     kind,
     Math.min(
-      MAX_DIAGNOSTIC_DURATION_MS,
+      LIMITS.telemetry.durationMs,
       Math.max(0, Math.round(performance.now() - startedAt)),
     ),
   );

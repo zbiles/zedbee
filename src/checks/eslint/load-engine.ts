@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
@@ -73,8 +74,6 @@ async function assertInspectorPath(
   }
 }
 
-const INSPECTOR_PATH_BATCH = 16;
-
 /** Checks paths in parallel batches; the earliest bad path decides the error. */
 async function assertInspectorPaths(
   cwd: string,
@@ -82,10 +81,14 @@ async function assertInspectorPaths(
 ): Promise<void> {
   let rootPromise: Promise<string> | undefined;
   const canonicalRoot = (): Promise<string> => (rootPromise ??= realpath(cwd));
-  for (let start = 0; start < paths.length; start += INSPECTOR_PATH_BATCH) {
+  for (
+    let start = 0;
+    start < paths.length;
+    start += LIMITS.concurrency.fileReads
+  ) {
     const settled = await Promise.allSettled(
       paths
-        .slice(start, start + INSPECTOR_PATH_BATCH)
+        .slice(start, start + LIMITS.concurrency.fileReads)
         .map((path) => assertInspectorPath(cwd, path, canonicalRoot)),
     );
     for (const result of settled)

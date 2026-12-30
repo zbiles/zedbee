@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { resolve } from "node:path";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 
@@ -13,7 +14,7 @@ export function createPackageMetadataReader(
       );
     if (
       !match ||
-      path.length > 4096 ||
+      path.length > LIMITS.results.pathCodePoints ||
       /[\\\0:]/u.test(path) ||
       path
         .split("/")

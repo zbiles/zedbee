@@ -1,15 +1,8 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { expect, it } from "vitest";
 import { sanitizeDependencyInputManifest } from "../../src/checks/cache/dependency-inputs.js";
-import {
-  ByteBudget,
-  encodeFrame,
-  MAX_FRAME,
-} from "../../src/service/protocol.js";
-import {
-  MAX_RESULT_BYTES,
-  RESULT_CHUNK_BYTES,
-  ResultAssembler,
-} from "../../src/service/large-result.js";
+import { ByteBudget, encodeFrame } from "../../src/service/protocol.js";
+import { ResultAssembler } from "../../src/service/large-result.js";
 
 it("rejects JSON-expanded dependency paths before they can exceed the bounded result transport", () => {
   const prefix = Array.from({ length: 22 }, () => "\u0001".repeat(100)).join(
@@ -24,7 +17,7 @@ it("rejects JSON-expanded dependency paths before they can exceed the bounded re
     (sum, probe) => sum + Buffer.byteLength(JSON.stringify(probe)) + 1,
     128,
   );
-  expect(wireBytes).toBeGreaterThan(MAX_RESULT_BYTES);
+  expect(wireBytes).toBeGreaterThan(LIMITS.service.resultBytes);
   expect(() =>
     sanitizeDependencyInputManifest({
       version: 1,
@@ -48,10 +41,10 @@ it("transports a supported dependency witness beyond one frame without relaxing 
     })),
   });
   const bytes = Buffer.from(JSON.stringify(manifest));
-  expect(bytes.length).toBeGreaterThan(MAX_FRAME);
-  expect(bytes.length).toBeLessThan(MAX_RESULT_BYTES);
+  expect(bytes.length).toBeGreaterThan(LIMITS.service.frameBytes);
+  expect(bytes.length).toBeLessThan(LIMITS.service.resultBytes);
   expect(() => encodeFrame(manifest)).toThrow();
-  const budget = new ByteBudget(MAX_RESULT_BYTES);
+  const budget = new ByteBudget(LIMITS.service.resultBytes);
   const assembler = new ResultAssembler(budget);
   let received: unknown;
   let release: (() => void) | undefined;
@@ -60,12 +53,16 @@ it("transports a supported dependency witness beyond one frame without relaxing 
     release = done;
   };
   assembler.accept({ type: "result-start", bytes: bytes.length }, accept);
-  for (let offset = 0; offset < bytes.length; offset += RESULT_CHUNK_BYTES) {
+  for (
+    let offset = 0;
+    offset < bytes.length;
+    offset += LIMITS.service.resultChunkBytes
+  ) {
     assembler.accept(
       {
         type: "result-chunk",
         data: bytes
-          .subarray(offset, offset + RESULT_CHUNK_BYTES)
+          .subarray(offset, offset + LIMITS.service.resultChunkBytes)
           .toString("base64"),
       },
       accept,

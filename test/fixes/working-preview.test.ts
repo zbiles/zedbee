@@ -1,3 +1,4 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   copyFile,
@@ -16,9 +17,6 @@ import {
   changedWorkingFiles,
   mapPreviewFiles,
   workingFilePreviews,
-  WORKING_PREVIEW_CONCURRENCY,
-  WORKING_PREVIEW_FILE_BYTES,
-  WORKING_PREVIEW_TOTAL_BYTES,
 } from "../../src/fixes/working-preview.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -118,12 +116,12 @@ describe("working-file preview capture", () => {
     const assertion = expect(result).rejects.toThrow("fixture failure");
     await Promise.resolve();
     await Promise.resolve();
-    expect(maximum).toBeLessThanOrEqual(WORKING_PREVIEW_CONCURRENCY);
+    expect(maximum).toBeLessThanOrEqual(LIMITS.fixes.previewConcurrency);
     expect(returned).toBe(false);
     release();
     await assertion;
     expect(active).toBe(0);
-    expect(started).toBe(WORKING_PREVIEW_CONCURRENCY);
+    expect(started).toBe(LIMITS.fixes.previewConcurrency);
   });
 
   it("settles active reads and stops scheduling when cancelled", async () => {
@@ -149,7 +147,7 @@ describe("working-file preview capture", () => {
   it("enforces per-file and aggregate byte budgets before loading source", async () => {
     const repo = await createGitRepository();
     await repo.write("large.ts", "");
-    await truncate(join(repo.root, "large.ts"), WORKING_PREVIEW_FILE_BYTES + 1);
+    await truncate(join(repo.root, "large.ts"), LIMITS.fixes.fileBytes + 1);
     await expect(
       workingFilePreviews(
         repo.root,
@@ -159,14 +157,14 @@ describe("working-file preview capture", () => {
         dependencies,
       ),
     ).rejects.toThrow("source byte budget");
-    const count = WORKING_PREVIEW_TOTAL_BYTES / WORKING_PREVIEW_FILE_BYTES + 1;
+    const count = LIMITS.fixes.previewBytes / LIMITS.fixes.fileBytes + 1;
     const files = Array.from(
       { length: count },
       (_, index) => `files/${index}.ts`,
     );
     for (const file of files) {
       await repo.write(file, "");
-      await truncate(join(repo.root, file), WORKING_PREVIEW_FILE_BYTES);
+      await truncate(join(repo.root, file), LIMITS.fixes.fileBytes);
     }
     await expect(
       workingFilePreviews(

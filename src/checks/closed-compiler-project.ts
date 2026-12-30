@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import type * as Typescript from "typescript";
 import pLimit from "p-limit";
 import { parse, type ParseError } from "jsonc-parser";
@@ -55,7 +56,7 @@ async function proveClosedProject(
     const errors: ParseError[] = [];
     const config: unknown = parse(
       await readContainedFile(registry, workspace.tsconfigPaths[0]!, {
-        maxBytes: 64 * 1024,
+        maxBytes: LIMITS.compilerProof.configBytes,
       }),
       errors,
       { allowTrailingComma: true },
@@ -73,8 +74,8 @@ async function proveClosedProject(
         return false;
       const source = await readContainedFile(registry, path, {
         maxBytes: Math.min(
-          1024 * 1024,
-          Math.floor((8 * 1024 * 1024 - bytes) / 2),
+          LIMITS.compilerProof.sourceBytes,
+          Math.floor((LIMITS.compilerProof.totalBytes - bytes) / 2),
         ),
       });
       bytes += source.length * 2;

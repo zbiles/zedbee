@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   constants,
   openSync,
@@ -26,11 +27,6 @@ import {
   type TelemetryEvent,
   type TelemetryV1Event,
 } from "./schema.js";
-import {
-  TELEMETRY_MAX_QUEUE_BYTES,
-  TELEMETRY_MAX_QUEUED_EVENTS,
-  TELEMETRY_RETENTION_MS,
-} from "./retention.js";
 
 const envelopeSchema = z.strictObject({
   event_id: z.string().uuid(),
@@ -87,7 +83,7 @@ export class TelemetryDetailsStore {
     });
     while (
       envelope.performance &&
-      Buffer.byteLength(JSON.stringify(envelope)) > 17_000
+      Buffer.byteLength(JSON.stringify(envelope)) > LIMITS.telemetry.detailBytes
     ) {
       envelope.performance.performance_status = "partial";
       if (envelope.performance.check_performance.length)
@@ -129,7 +125,11 @@ export class TelemetryDetailsStore {
       const stat = fstatSync(fd);
       owned(stat);
       if (before.ino !== stat.ino || before.dev !== stat.dev) return undefined;
-      if (!stat.isFile() || stat.nlink !== 1 || stat.size > 17_000)
+      if (
+        !stat.isFile() ||
+        stat.nlink !== 1 ||
+        stat.size > LIMITS.telemetry.detailBytes
+      )
         return undefined;
       const value = envelopeSchema.parse(JSON.parse(readFileSync(fd, "utf8")));
       if (
@@ -208,14 +208,14 @@ export class TelemetryDetailsStore {
         const orphan =
           pending !== undefined &&
           !pending.has(entry.name.slice(0, -5)) &&
-          age > 60_000;
+          age > LIMITS.telemetry.temporaryFileMs;
         if (
-          age > TELEMETRY_RETENTION_MS ||
-          (temporary && age > 60_000) ||
+          age > LIMITS.telemetry.retentionMs ||
+          (temporary && age > LIMITS.telemetry.temporaryFileMs) ||
           (!temporary &&
             (orphan ||
-              count >= TELEMETRY_MAX_QUEUED_EVENTS ||
-              bytes + entry.stat.size > TELEMETRY_MAX_QUEUE_BYTES))
+              count >= LIMITS.telemetry.queuedEvents ||
+              bytes + entry.stat.size > LIMITS.telemetry.queueBytes))
         ) {
           this.unlinkEntry(entry.name);
         } else if (!temporary) {

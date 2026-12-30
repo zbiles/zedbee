@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { exactFields } from "../checks/runner/envelope.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
 import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
@@ -21,7 +22,9 @@ export class ClientOwnership {
     const lease = this.leases.get(id);
     if (!lease) throw new ServiceUnavailableError();
     while (!lease.acquire())
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await new Promise((resolve) =>
+        setTimeout(resolve, LIMITS.processes.pollMs),
+      );
     await lease.close();
     this.leases.delete(id);
     await this.state.removeLease(id);

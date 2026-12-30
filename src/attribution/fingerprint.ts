@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   UNSAFE_PATH_CHARACTER,
   normalizeRepositoryRelativePath,
@@ -15,9 +16,6 @@ import type {
 } from "../core/types.js";
 import { displayLabel, displayProse } from "../core/display-text.js";
 import { requireObject } from "../core/is-record.js";
-// Internal keys may combine multiple maximum-length repository paths and a
-// lockfile's bounded dependency ancestry before they are hashed.
-const MAX_CANONICAL_IDENTITY_LENGTH = 128 * 1024;
 
 const MANAGED_AUTOMATIC_FIXES = Object.freeze({
   lint: Object.freeze({
@@ -148,7 +146,7 @@ function canonicalIdentityText(value: unknown, field: string): string {
   if (
     typeof value !== "string" ||
     value.length === 0 ||
-    value.length > MAX_CANONICAL_IDENTITY_LENGTH ||
+    value.length > LIMITS.results.identityLength ||
     value.trim() !== value ||
     UNSAFE_PATH_CHARACTER.test(value)
   ) {

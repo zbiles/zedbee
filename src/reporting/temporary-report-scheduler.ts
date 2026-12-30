@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { link, lstat, open, realpath, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
@@ -32,9 +33,6 @@ interface Entry {
   dev: string;
   ino: string;
 }
-const SLOT_COUNT = 4096;
-const BATCH_SIZE = 64;
-const REGISTRATION_PROBES = 128;
 
 // Registration claims a slot independently of the scheduler lock. No directory
 // enumeration is needed: later runs walk a small, fixed set of slot names.
@@ -81,9 +79,9 @@ export async function scheduleReportMaintenance(
     const cursorPath = join(scheduler, "cursor.json");
     const cursor = await readCursor(cursorPath);
     if (cursor === undefined) return;
-    for (let i = 0; i < BATCH_SIZE; i++) {
+    for (let i = 0; i < LIMITS.reports.cleanupBatch; i++) {
       await visitSlot(
-        slotPath(scheduler, (cursor + i) % SLOT_COUNT),
+        slotPath(scheduler, (cursor + i) % LIMITS.reports.scheduleSlots),
         root,
         currentDirectory,
         nowMs,
@@ -93,7 +91,9 @@ export async function scheduleReportMaintenance(
     await atomicReplace(
       scheduler,
       cursorPath,
-      JSON.stringify((cursor + BATCH_SIZE) % SLOT_COUNT),
+      JSON.stringify(
+        (cursor + LIMITS.reports.cleanupBatch) % LIMITS.reports.scheduleSlots,
+      ),
       warnings,
     );
   } catch {
@@ -110,7 +110,7 @@ async function readCursor(path: string): Promise<number | undefined> {
     return typeof value === "number" &&
       Number.isSafeInteger(value) &&
       value >= 0 &&
-      value < SLOT_COUNT
+      value < LIMITS.reports.scheduleSlots
       ? value
       : undefined;
   } catch (error) {
@@ -126,7 +126,9 @@ async function visitSlot(
   platform: NodeJS.Platform,
 ): Promise<void> {
   try {
-    const entry: unknown = JSON.parse(await readBoundedRegularFile(path, 2048));
+    const entry: unknown = JSON.parse(
+      await readBoundedRegularFile(path, LIMITS.reports.registrationBytes),
+    );
     if (!validEntry(entry)) return;
     if (entry.directory === basename(currentDirectory)) {
       if (await isStaleLocalEntry(currentDirectory, entry)) await unlink(path);
@@ -174,10 +176,13 @@ async function register(scheduler: string, entry: Entry): Promise<boolean> {
     await handle.writeFile(JSON.stringify(entry));
     await handle.sync();
     await handle.close();
-    const start = randomInt(SLOT_COUNT);
-    for (let i = 0; i < REGISTRATION_PROBES; i++) {
+    const start = randomInt(LIMITS.reports.scheduleSlots);
+    for (let i = 0; i < LIMITS.reports.registrationProbes; i++) {
       try {
-        await link(temporary, slotPath(scheduler, (start + i) % SLOT_COUNT));
+        await link(
+          temporary,
+          slotPath(scheduler, (start + i) % LIMITS.reports.scheduleSlots),
+        );
         return true;
       } catch (error) {
         if (errorCode(error) !== "EEXIST") throw error;

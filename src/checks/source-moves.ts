@@ -1,7 +1,7 @@
+import { LIMITS } from "../settings/limits.js";
 import { collectMetricEntitySpans } from "../attribution/entities.js";
 import {
   buildSourceMoveMap,
-  SOURCE_MOVE_LIMITS,
   type SourceMoveFile,
   type SourceMoveMap,
 } from "../attribution/source-moves.js";
@@ -91,7 +91,7 @@ export async function sourceMoves(
           (path) => membership.has(path) && /\.(?:[cm]?[jt]sx?)$/iu.test(path),
         );
         fileCount += paths.length;
-        if (fileCount > SOURCE_MOVE_LIMITS.maxFiles)
+        if (fileCount > LIMITS.sourceMoves.files)
           throw new RangeError("Move source budget");
         const root = await canonicalizeSnapshotRoot(
           side === "baseline"
@@ -122,12 +122,15 @@ export async function sourceMoves(
           )
             continue;
           const source = await readContainedFile(registry, path, {
-            maxBytes: Math.min(512 * 1024, SOURCE_MOVE_LIMITS.maxBytes - bytes),
+            maxBytes: Math.min(
+              LIMITS.sourceMoves.fileBytes,
+              LIMITS.sourceMoves.totalBytes - bytes,
+            ),
           });
           bytes += Buffer.byteLength(source);
           const spans = collectMetricEntitySpans(source, path);
           entities += spans.length;
-          if (entities > SOURCE_MOVE_LIMITS.maxEntities)
+          if (entities > LIMITS.sourceMoves.entities)
             throw new RangeError("Move entity budget");
           files[path] = { source, entities: spans };
         }
@@ -139,7 +142,7 @@ export async function sourceMoves(
       };
     })();
     if (key !== undefined)
-      store?.set(key, captured, SOURCE_MOVE_LIMITS.maxBytes * 6);
+      store?.set(key, captured, LIMITS.sourceMoves.totalBytes * 6);
   }
   try {
     const sources = await captured;
@@ -200,7 +203,7 @@ export async function sourceMoves(
         signal: context.signal,
       });
       if (key !== undefined)
-        syntaxStore?.set(key, syntax, SOURCE_MOVE_LIMITS.maxBytes * 6);
+        syntaxStore?.set(key, syntax, LIMITS.sourceMoves.totalBytes * 6);
     }
     const equivalent = (pair: SourceMoveMap["pairs"][number]) =>
       baseline[pair.baseline.entity.file]?.policyIdentity ===
@@ -216,7 +219,7 @@ export async function sourceMoves(
       ],
     };
     if (mapKey !== undefined)
-      mapStore?.set(mapKey, result, SOURCE_MOVE_LIMITS.maxBytes * 6);
+      mapStore?.set(mapKey, result, LIMITS.sourceMoves.totalBytes * 6);
     return result;
   } catch (error) {
     context.signal.throwIfAborted();

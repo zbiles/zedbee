@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
@@ -211,7 +212,7 @@ async function snapshotIdentity(
     }
     const hash = createHash("sha256");
     for await (const chunk of createReadStream(entry.canonicalPath, {
-      highWaterMark: 64 * 1024,
+      highWaterMark: LIMITS.files.readChunkBytes,
       signal,
     })) {
       hash.update(chunk as Buffer);

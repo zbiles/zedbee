@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import {
   spawn,
   type ChildProcess,
@@ -14,10 +15,8 @@ import {
   processGroupHasDescendants,
   signalProcessGroup,
 } from "./process-group.js";
-
 // This process must remain engine-free and responsive even when its worker is
 // synchronously blocked. The parent owns it until its complete process tree stops.
-const GRACE_MS = 2_000;
 let worker: ChildProcess | undefined;
 let pid: number | undefined;
 let finished = false;
@@ -110,15 +109,19 @@ function stop(cancelled: boolean): void {
   }
   if (cancelled && worker.connected) worker.send({ type: "cancel" }, () => {});
   if (process.platform === "win32") {
-    poll = setInterval(checkWindowsStopped, 20);
-    if (cancelled) timer = setTimeout(forceWindows, GRACE_MS);
+    poll = setInterval(checkWindowsStopped, LIMITS.processes.pollMs);
+    if (cancelled)
+      timer = setTimeout(forceWindows, LIMITS.processes.terminationGraceMs);
     else forceWindows();
     return;
   }
   // SIGTERM on completion discards the worker and any surviving descendants;
   // cancellation first permits managed child cleanup through AbortSignal.
   if (!cancelled) signalGroup("SIGTERM");
-  timer = setTimeout(() => signalGroup("SIGKILL"), GRACE_MS);
+  timer = setTimeout(
+    () => signalGroup("SIGKILL"),
+    LIMITS.processes.terminationGraceMs,
+  );
   poll = setInterval(() => {
     if (workerClosed && !groupAlive()) complete();
   }, 20);

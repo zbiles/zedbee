@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { configCandidates } from "./config-candidates.js";
 import { posix, relative, sep } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
@@ -95,11 +96,16 @@ function createResolver(
           const text = await readContainedFile(
             registry,
             path,
-            retainMissingCandidates ? { maxBytes: 64 * 1024 } : {},
+            retainMissingCandidates
+              ? { maxBytes: LIMITS.compilerProof.configBytes }
+              : {},
           );
           signal?.throwIfAborted();
           retainedBytes += text.length * 2;
-          if (retainMissingCandidates && retainedBytes > 4 * 1024 * 1024) {
+          if (
+            retainMissingCandidates &&
+            retainedBytes > LIMITS.compilerProof.inventoryBytes
+          ) {
             exhausted = true;
             return undefined;
           }

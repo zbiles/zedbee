@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { coverageEvidence } from "../../core/coverage-evidence.js";
 import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
 import { findWorkspace } from "../../inspection/workspaces.js";
@@ -28,10 +29,7 @@ import { COMPILER_SOURCE } from "../compiler-paths.js";
 import { collectStructuralSecurityObservations } from "./rules.js";
 
 import { StructuralParseError } from "./parser.js";
-import {
-  MAX_STRUCTURAL_PARSE_FAILURES,
-  structuralParseReason,
-} from "./parse-failures.js";
+import { structuralParseReason } from "./parse-failures.js";
 
 interface FailureCollection {
   files: StructuralParseFailure[];
@@ -77,7 +75,7 @@ function recordParseFailure(
   error: unknown,
 ): void {
   if (!(error instanceof StructuralParseError)) throw error;
-  if (failures.files.length === MAX_STRUCTURAL_PARSE_FAILURES) {
+  if (failures.files.length === LIMITS.results.parseFailures) {
     failures.omitted++;
     return;
   }

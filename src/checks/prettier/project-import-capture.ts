@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
 import {
@@ -19,9 +20,6 @@ export interface ImportCaptureProvenance {
   readonly sha256: string;
   readonly configPaths: readonly string[];
 }
-const MAX_BYTES = 128 * 1024 * 1024;
-const MAX_ENTRIES = 20_000;
-const MAX_FILE_BYTES = 32 * 1024 * 1024;
 const OMITTED = new Set([
   ".git",
   "node_modules",
@@ -50,7 +48,7 @@ export async function readBoundedImportFile(
   const handle = await open(source, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const before = await handle.stat();
-    if (!before.isFile() || before.size > MAX_FILE_BYTES)
+    if (!before.isFile() || before.size > LIMITS.mirror.fileBytes)
       throw new ImportCaptureError();
     const buffer = Buffer.alloc(before.size + 1);
     let offset = 0;
@@ -87,7 +85,8 @@ async function directoryNames(source: string): Promise<string[]> {
   const directory = await opendir(source);
   let seen = 0;
   for await (const entry of directory) {
-    if (++seen > MAX_ENTRIES) throw new ImportCaptureError();
+    if (++seen > LIMITS.projectPrettier.importEntries)
+      throw new ImportCaptureError();
     if (!OMITTED.has(entry.name)) names.push(entry.name);
   }
   return names.sort();
@@ -110,7 +109,8 @@ export function createImportSourceCapture(
     data: Buffer | string,
     root: string,
   ): Promise<void> => {
-    if (++entries > MAX_ENTRIES) throw new ImportCaptureError();
+    if (++entries > LIMITS.projectPrettier.importEntries)
+      throw new ImportCaptureError();
     sources.set(key, {
       source,
       root,
@@ -186,7 +186,10 @@ export function createImportSourceCapture(
       key: string,
     ): Promise<void> => {
       const size = (await lstat(source)).size;
-      if (size > MAX_FILE_BYTES || (bytes += size) > MAX_BYTES)
+      if (
+        size > LIMITS.mirror.fileBytes ||
+        (bytes += size) > LIMITS.projectPrettier.importBytes
+      )
         throw new ImportCaptureError();
       const data = await readBoundedImportFile(source, canonicalRoot);
       if (data.length !== size) throw new ImportCaptureError();

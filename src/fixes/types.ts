@@ -5,9 +5,6 @@ import {
 import type { FormattingSettings } from "../config/settings/formatting.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
 
-/** Number of file actions the interactive confirmation can show at once. */
-export const FIX_PLAN_FILE_SUMMARY_LIMIT = 12;
-
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;
   readonly file: string;

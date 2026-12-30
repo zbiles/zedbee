@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { createHash, randomUUID } from "node:crypto";
 import { constants, type BigIntStats } from "node:fs";
 import { lstat, open, rename, unlink, type FileHandle } from "node:fs/promises";
@@ -55,8 +56,6 @@ export interface WriteWorkingFileRequest {
   readonly signal?: AbortSignal;
   readonly dependencies?: WriteWorkingFileDependencies;
 }
-
-export const MAX_WORKING_FILE_BYTES = 4 * 1024 * 1024;
 const activeTargets = new Set<string>();
 
 function unsafePath(): Error {
@@ -204,8 +203,8 @@ async function readWorkingBytes(
     const state = await handle.stat({ bigint: true });
     if (!state.isFile() || !sameIdentity(identity(state), target.identity))
       throw changedFile();
-    if (state.size > BigInt(MAX_WORKING_FILE_BYTES)) throw changedFile();
-    const bytes = await readBoundedBytes(handle, file, MAX_WORKING_FILE_BYTES);
+    if (state.size > BigInt(LIMITS.fixes.fileBytes)) throw changedFile();
+    const bytes = await readBoundedBytes(handle, file, LIMITS.fixes.fileBytes);
     await validateAncestors(target.ancestors);
     const current = await lstat(target.path, { bigint: true });
     if (

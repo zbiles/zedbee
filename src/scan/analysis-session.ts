@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { checksWhere } from "../core/check-definitions.js";
 import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
@@ -863,7 +864,7 @@ async function analyzeSession(
               : [input.git.selectedComparison.diffBase]),
           ],
           {
-            maxOutputBytes: 64 * 1024,
+            maxOutputBytes: LIMITS.git.indexQueryBytes,
             ...(signal === undefined ? {} : { signal }),
           },
         );
@@ -962,7 +963,7 @@ async function prepareSession(run: SessionRun): Promise<AnalysisSession> {
         changeSet,
         policyForFile,
         signal,
-        config.resources.gitOutputLimitBytes ?? 1024 * 1024,
+        config.resources.gitOutputLimitBytes ?? LIMITS.git.workloadBytes,
       );
       if (workload !== undefined)
         options.onEvent?.({

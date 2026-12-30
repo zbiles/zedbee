@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Environment } from "../settings/environment.js";
@@ -52,7 +53,7 @@ if (
   const deadline = setTimeout(() => {
     controller.abort();
     process.exit(0);
-  }, 5000);
+  }, LIMITS.telemetry.workerMs);
   try {
     await drainTelemetry(
       new TelemetryStore(new UserDirectories().telemetry),

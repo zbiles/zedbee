@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { joinSnapshotReaders } from "../../git/snapshot-work.js";
 import ts from "typescript";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
@@ -402,15 +403,20 @@ export interface PreparedSnapshotAliases {
   readonly sourceFiles: readonly string[];
 }
 
-const SOURCE_READ_BATCH = 16;
-
 /** Reads sources ahead in bounded batches, yielding them in input order. */
 async function* readSourcesInOrder(
   registry: SnapshotRegistry,
   sourcePaths: readonly string[],
 ): AsyncGenerator<readonly [string, string]> {
-  for (let start = 0; start < sourcePaths.length; start += SOURCE_READ_BATCH) {
-    const batch = sourcePaths.slice(start, start + SOURCE_READ_BATCH);
+  for (
+    let start = 0;
+    start < sourcePaths.length;
+    start += LIMITS.concurrency.fileReads
+  ) {
+    const batch = sourcePaths.slice(
+      start,
+      start + LIMITS.concurrency.fileReads,
+    );
     const sources = await joinSnapshotReaders(
       batch.map((sourcePath) => readContainedFile(registry, sourcePath)),
     );

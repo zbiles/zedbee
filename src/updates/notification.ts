@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   Environment,
   type EnvironmentVariables,
@@ -13,11 +14,7 @@ import { discoverWorkspaces } from "../inspection/workspaces.js";
 import { owningWorkspace } from "../inspection/workspace-owner.js";
 import { projectInstallManager } from "../init/install-project.js";
 import { terminalText } from "../core/terminal-style.js";
-import {
-  isUpdateCacheFresh,
-  readUpdateCache,
-  UPDATE_MAX_AGE,
-} from "./cache.js";
+import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 
 function scheduleRefresh(env: EnvironmentVariables): void {
@@ -55,7 +52,7 @@ export function getUpdateNotice(options: {
         /* Optional. */
       }
     }
-    if (cache === undefined || now - cache.checkedAt > UPDATE_MAX_AGE)
+    if (cache === undefined || now - cache.checkedAt > LIMITS.updates.maxAgeMs)
       return undefined;
     return updateFromMetadata(
       cache.metadata,
