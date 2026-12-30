@@ -1,5 +1,5 @@
 import type { ScanEvent } from "../../../../checks/dispatch/events.js";
-import { checkLabel } from "../../../../reports/sections/check-label.js";
+import { checkLabel } from "../../../../catalog/check-label.js";
 import type { ThemeTone } from "../../../../terminal/theme.js";
 
 export type LiveStatus =

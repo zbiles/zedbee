@@ -1,3 +1,5 @@
+import { GITHUB_WORKFLOW_PATH } from "./github-workflow.js";
+import { HOOK_PATHS } from "../hooks/hook-paths.js";
 import { lstatIfPresent } from "../shared/path-errors.js";
 import { normalizeRepositoryPath } from "../shared/repository-path.js";
 import { readFile, realpath } from "node:fs/promises";
@@ -19,17 +21,17 @@ import { isContainedPath } from "../shared/repository-path.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 
 const EXACT_TARGETS = new Set([
-  ".github/workflows/zedbee.yml",
+  GITHUB_WORKFLOW_PATH,
   CONFIG_FILENAME,
-  "lefthook.yml",
-  "lefthook.yaml",
+  HOOK_PATHS.lefthookYml,
+  HOOK_PATHS.lefthookYaml,
   "package.json",
-  ".husky/pre-commit",
-  ".husky/.gitattributes",
-  ".husky/install.mjs",
-  ".husky/_/.gitignore",
-  ".husky/_/h",
-  ".husky/_/LICENSE.zedbee-husky",
+  HOOK_PATHS.huskyPreCommit,
+  HOOK_PATHS.huskyAttributes,
+  HOOK_PATHS.huskyInstaller,
+  HOOK_PATHS.huskyRuntimeIgnore,
+  HOOK_PATHS.huskyRuntimeScript,
+  HOOK_PATHS.huskyRuntimeLicense,
   ...TRACKED_HOOK_NAMES.flatMap((name) => [
     `.husky/${name}`,
     `.husky/_/${name}`,
@@ -90,9 +92,9 @@ async function validatedRawGitPath(
   change: InitFileChange,
 ): Promise<string> {
   const hookName =
-    change.relativePath === ".git/hooks/pre-commit"
+    change.relativePath === HOOK_PATHS.gitPreCommit
       ? "pre-commit"
-      : change.relativePath === ".git/hooks/pre-merge-commit"
+      : change.relativePath === HOOK_PATHS.gitPreMergeCommit
         ? "pre-merge-commit"
         : undefined;
   if (
@@ -119,8 +121,8 @@ export async function validateChange(
   let path: string;
   if (change.absolutePath !== undefined) {
     if (
-      change.relativePath === ".git/hooks/pre-commit" ||
-      change.relativePath === ".git/hooks/pre-merge-commit"
+      change.relativePath === HOOK_PATHS.gitPreCommit ||
+      change.relativePath === HOOK_PATHS.gitPreMergeCommit
     ) {
       path = await validatedRawGitPath(root, change);
     } else {

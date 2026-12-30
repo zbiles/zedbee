@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectComplexityObservations } from "../../../src/checks/complexity/collect-observations.js";
+import { collectComplexityObservations } from "../../helpers/complexity-observations.js";
 import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
 import { pairClassMetricObservations } from "../../../src/checks/complexity/pair-class-metrics.js";
 import type { Observation } from "../../../src/findings/types.js";

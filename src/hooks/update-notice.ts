@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "./hook-paths.js";
 import { Environment } from "../settings/environment.js";
 import { lefthookFilename } from "./managers/lefthook.js";
 import { realpath } from "node:fs/promises";
@@ -32,8 +33,6 @@ import {
   SHARED_HUSKY_ACTIVATION_NOTICE,
   type HookUpdateNotice,
 } from "./notice-messages.js";
-
-export { HOOK_UPDATE_NOTICE } from "./notice-messages.js";
 
 /** Unexpected shapes read as empty: advice must never fail on bad data. */
 function recordOrEmpty(value: unknown): Record<string, unknown> {
@@ -181,7 +180,7 @@ async function huskyBodyUnreachable(
   effectivePath: string,
   scripts: ReadonlySet<string>,
 ): Promise<boolean> {
-  const preCommit = await readHookData(join(root, ".husky/pre-commit"));
+  const preCommit = await readHookData(join(root, HOOK_PATHS.huskyPreCommit));
   const effectiveHook = scripts.has(effectivePath)
     ? await readHookData(effectivePath, true)
     : undefined;
@@ -202,7 +201,9 @@ async function managerSources(
   if (choice !== "lefthook") return [];
   // Match init's filename precedence, including an unreadable preferred file.
   const source =
-    managers[(await lefthookFilename(root)) === "lefthook.yaml" ? 2 : 1];
+    managers[
+      (await lefthookFilename(root)) === HOOK_PATHS.lefthookYaml ? 2 : 1
+    ];
   return source === undefined ? [] : managerCommands(source, true);
 }
 
@@ -235,8 +236,8 @@ async function inspectManagedHooks({
   readonly huskyOptedOut: boolean;
 }): Promise<HuskyAdvice> {
   const managers = await Promise.all(
-    ["package.json", "lefthook.yml", "lefthook.yaml"].map((name) =>
-      readHookData(join(root, name)),
+    ["package.json", HOOK_PATHS.lefthookYml, HOOK_PATHS.lefthookYaml].map(
+      (name) => readHookData(join(root, name)),
     ),
   );
   const choice = await detectHookChoice(root, {

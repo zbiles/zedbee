@@ -1,10 +1,11 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { Observation } from "../../findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
 import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { COMPILER_SOURCE } from "../compiler/paths.js";
+
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -47,7 +48,7 @@ async function collectSide(
   const workspace = findWorkspace(inspection, context.target.relativeRoot);
   if (workspace === undefined) return Object.freeze([]);
   const sourceFiles = workspace.sourceFiles
-    .filter((path) => COMPILER_SOURCE.test(path))
+    .filter((path) => SOURCE_PATH.test(path))
     .sort(compareCodeUnits);
   if (sourceFiles.length === 0) return Object.freeze([]);
   const registry = await captureSnapshotRegistry(canonicalRoot);

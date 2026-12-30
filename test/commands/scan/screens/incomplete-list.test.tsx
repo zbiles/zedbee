@@ -1,7 +1,9 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { CheckResult } from "../../../../src/findings/types.js";
+import { stripAnsi } from "../../../helpers/terminal-frame.js";
+import { forceColorInEachTest } from "../../../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
+forceColorInEachTest();
 const cleanupPath = "/private/tmp/zedbee-snapshot-validated-123";
 const remediation = "Remove the temporary directory manually, then scan again.";
 
@@ -29,24 +31,6 @@ const checks: readonly CheckResult[] = [
     },
   },
 ];
-
-function visible(value: string): string {
-  return value.replaceAll(/\u001b\[[0-9;]*m/gu, "");
-}
-
-afterEach(() => {
-  if (originalForceColor === undefined) {
-    delete process.env.FORCE_COLOR;
-  } else {
-    process.env.FORCE_COLOR = originalForceColor;
-  }
-  vi.resetModules();
-});
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
 
 describe("IncompleteList", () => {
   it("renders only incomplete checks in deterministic report order", async () => {
@@ -104,10 +88,12 @@ describe("IncompleteList", () => {
       ).lastFrame()!;
 
       expect(
-        Math.max(...frame.split("\n").map((line) => [...visible(line)].length)),
+        Math.max(
+          ...frame.split("\n").map((line) => [...stripAnsi(line)].length),
+        ),
       ).toBeLessThanOrEqual(width);
-      expect(visible(frame).replaceAll(/\s/gu, "")).toContain(cleanupPath);
-      expect(visible(frame).replaceAll(/\s+/gu, " ")).toContain(
+      expect(stripAnsi(frame).replaceAll(/\s/gu, "")).toContain(cleanupPath);
+      expect(stripAnsi(frame).replaceAll(/\s+/gu, " ")).toContain(
         "Remove the temporary directory manually, then scan again.",
       );
     },
@@ -129,16 +115,18 @@ describe("IncompleteList", () => {
     ).lastFrame()!;
     const lines = frame.split("\n");
     const heading = lines.find((line) =>
-      visible(line).includes("INCOMPLETE CHECKS"),
+      stripAnsi(line).includes("INCOMPLETE CHECKS"),
     )!;
     const message = lines.find((line) =>
-      visible(line).includes("could not remove"),
+      stripAnsi(line).includes("could not remove"),
     )!;
     const path = lines.find((line) =>
-      visible(line).includes("Path: src/app.ts"),
+      stripAnsi(line).includes("Path: src/app.ts"),
     )!;
-    const cleanup = lines.find((line) => visible(line).includes(cleanupPath))!;
-    const fix = lines.find((line) => visible(line).includes("Fix:"))!;
+    const cleanup = lines.find((line) =>
+      stripAnsi(line).includes(cleanupPath),
+    )!;
+    const fix = lines.find((line) => stripAnsi(line).includes("Fix:"))!;
 
     expect(heading).toContain("\u001b[38;2;232;184;76m");
     expect(message).toContain("\u001b[38;2;231;233;239m");
@@ -187,7 +175,7 @@ it("renders parse locations and both omission counts in a narrow terminal", asyn
     }),
   ).lastFrame()!;
   for (const output of [
-    visible(frame),
+    stripAnsi(frame),
     incompleteSectionLines(presentIncompleteChecks([check]), width).join("\n"),
   ]) {
     expect(
@@ -251,7 +239,7 @@ it("groups matching installation failures in the final Ink dashboard", async () 
   ).lastFrame()!;
   expect(frame.match(/COMPARISON INSTALLATION UNAVAILABLE/gu)).toHaveLength(2);
   expect(
-    visible(frame).match(/Checks:\s+Lint, TypeScript/gu),
+    stripAnsi(frame).match(/Checks:\s+Lint, TypeScript/gu),
     frame,
   ).toHaveLength(2);
   expect(frame).toContain("npm --prefix e2e ci");

@@ -1,9 +1,7 @@
 import { realpath } from "node:fs/promises";
 import { formattingRequirements } from "../checks/prettier/formatting-requirements.js";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../checks/prettier/project-installation.js";
 import {
   readProjectPrettierTrust,
   requireProjectPrettierTrust,

@@ -12,7 +12,7 @@ import {
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 import { capturedSourceInput } from "./source-capture.js";
 
-export interface ContainedFileReadOptions extends ContainedFileReadHooks {
+interface ContainedFileReadOptions extends ContainedFileReadHooks {
   readonly maxBytes?: number;
   readonly requireValidUtf8?: boolean;
 }

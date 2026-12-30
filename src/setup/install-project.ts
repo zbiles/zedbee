@@ -1,3 +1,8 @@
+import { namedPackageManager } from "../project/package-manager.js";
+import {
+  LOCKFILE_MANAGERS,
+  PNPM_WORKSPACE_FILE,
+} from "../project/package-manager.js";
 import { defined } from "../shared/defined.js";
 import { realpath } from "node:fs/promises";
 import { join, posix } from "node:path";
@@ -21,15 +26,13 @@ export interface ProjectInstallTarget {
   readonly workspaceRoot?: boolean;
 }
 
-const LOCKFILES = [
-  ["package-lock.json", "npm"],
-  ["npm-shrinkwrap.json", "npm"],
-  ["pnpm-lock.yaml", "pnpm"],
-  ["pnpm-workspace.yaml", "pnpm"],
-  ["yarn.lock", "yarn"],
-  ["bun.lock", "bun"],
-  ["bun.lockb", "bun"],
-] as const;
+/** Files that show which package manager a folder uses. */
+const MANAGER_FILES = Object.entries(LOCKFILE_MANAGERS).flatMap(
+  ([name, manager]) =>
+    name === "pnpm-lock.yaml"
+      ? [[name, manager] as const, [PNPM_WORKSPACE_FILE, manager] as const]
+      : [[name, manager] as const],
+);
 
 export function projectInstallManager(
   project: DiscoveredWorkspace,
@@ -43,10 +46,8 @@ export function projectInstallManager(
     const manifest = projects.find(
       (candidate) => candidate.relativeRoot === directory,
     )?.manifest;
-    const declared = /^(npm|pnpm|yarn|bun)@/u.exec(
-      manifest?.packageManager ?? "",
-    )?.[1];
-    const lock = LOCKFILES.find(([filename]) =>
+    const declared = namedPackageManager(manifest?.packageManager ?? "");
+    const lock = MANAGER_FILES.find(([filename]) =>
       paths.has(posix.join(directory, filename)),
     );
     if (declared !== undefined || lock !== undefined) {
@@ -60,7 +61,7 @@ export function projectInstallManager(
   const workspaceRoot =
     project.relativeRoot === "." &&
     (project.manifest.workspacePatterns.length > 0 ||
-      paths.has("pnpm-workspace.yaml"));
+      paths.has(PNPM_WORKSPACE_FILE));
   return { manager, classicYarn, workspaceRoot };
 }
 

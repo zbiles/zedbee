@@ -15,7 +15,7 @@ import {
  * object where a permit is expected; authority still comes from the private
  * WeakSet below, so a cast or JSON-parsed object is never accepted.
  */
-export const PROJECT_PRETTIER_PERMIT_BRAND: unique symbol = Symbol(
+const PROJECT_PRETTIER_PERMIT_BRAND: unique symbol = Symbol(
   "zedbee.projectPrettierPermit",
 );
 
@@ -29,7 +29,7 @@ export interface ProjectPrettierPermit {
   readonly [PROJECT_PRETTIER_PERMIT_BRAND]: true;
 }
 
-export class ProjectPrettierTrustError extends Error {
+class ProjectPrettierTrustError extends Error {
   readonly code = "PROJECT_PRETTIER_TRUST_REQUIRED";
   readonly projectRoot: string;
 
@@ -153,7 +153,7 @@ export async function readProjectPrettierTrust(
   return values.includes(GRANTED) ? GRANTED : undefined;
 }
 
-export interface ProjectPrettierTrustSnapshot {
+interface ProjectPrettierTrustSnapshot {
   readonly key: string;
   readonly previous: string | undefined;
 }

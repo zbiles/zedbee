@@ -3,11 +3,9 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  assertUpgradeCommit,
-  smokeConsumerUpgrades,
-} from "../../scripts/smoke-consumer-upgrade.mjs";
-import { verifyUpgradeEvidence } from "../../scripts/tag-tested-release.mjs";
+import { verifyUpgradeEvidence } from "../../scripts/release/release-evidence.mjs";
+import { smokeConsumerUpgrades } from "../../scripts/release/upgrade/consumer-upgrades.mjs";
+import { assertUpgradeCommit } from "../../scripts/release/upgrade/hook-report.mjs";
 
 describe("release upgrade evidence", () => {
   const identity = {

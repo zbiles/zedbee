@@ -12,7 +12,6 @@ export const BEE_GRID = [
   "000ybyby00",
 ] as const;
 
-export const LOGICAL_PIXEL_COLUMNS = 2;
 export const MIRRORED_STINGER_ROW = 7;
 
 export const MOTION_DASHES = [

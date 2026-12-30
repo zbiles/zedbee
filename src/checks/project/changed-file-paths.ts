@@ -1,3 +1,4 @@
+import type { CheckId } from "../../catalog/check-ids.js";
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -75,7 +76,7 @@ export function selectedChangedPaths(
     | "target"
     | "policyForFile"
   >,
-  checkId: import("../../configuration/schema.js").CheckId,
+  checkId: CheckId,
   side: SnapshotSide,
 ): ReadonlySet<string> {
   const readsAnyFile = checkDefinition(checkId)?.files === "any";

@@ -16,7 +16,7 @@ export interface DetectedHookIntegration {
 export type HookCommands = Readonly<Record<ScanHookName, string>>;
 
 /** What a repository declares, read once and shared by every manager. */
-export interface HookProject {
+interface HookProject {
   readonly root: string;
   readonly manifest: Record<string, unknown> | undefined;
   readonly dependencies: ReadonlySet<string>;

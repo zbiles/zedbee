@@ -1,3 +1,4 @@
+import { isInFolder } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
 import { posix } from "node:path";
 import {
@@ -24,9 +25,9 @@ import type {
 
 export const MANAGED_REACT_VERSION = "19.2.0";
 
-export type ReactVersionSource = "lockfile" | "manifest" | "fallback";
+type ReactVersionSource = "lockfile" | "manifest" | "fallback";
 
-export interface ReactVersionResolution {
+interface ReactVersionResolution {
   readonly version: string;
   readonly source: ReactVersionSource;
 }
@@ -35,7 +36,7 @@ export type ReactVersionResolver = (
   workspace: WorkspaceInspection,
 ) => Promise<ReactVersionResolution>;
 
-export type ReactLockfileInventoryParser = (
+type ReactLockfileInventoryParser = (
   inspection: RepositoryInspection,
   lockfile: string,
 ) => Promise<DependencyInventory>;
@@ -144,12 +145,7 @@ function globalRecordOwnsWorkspace(
   workspaceRoot: string,
 ): boolean {
   if (record.importer !== undefined) return false;
-  const root = lockfileRoot(record.lockfilePath);
-  return (
-    root === "." ||
-    workspaceRoot === root ||
-    workspaceRoot.startsWith(`${root}/`)
-  );
+  return isInFolder(lockfileRoot(record.lockfilePath), workspaceRoot);
 }
 
 function uniqueLockedVersion(

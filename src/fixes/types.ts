@@ -1,3 +1,4 @@
+import type { AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
 import type {
   CheckFixCandidate,
   FixableCheckId,
@@ -9,11 +10,10 @@ export interface FixPlanItem {
   readonly findingIds: readonly string[];
   readonly scope: "finding" | "working-file";
   /** Exact edit count, or one for a whole-file formatting action. */
-  readonly fixes?: number;
+  readonly fixes: number;
   readonly blocking: number;
   readonly warnings: number;
-  /** Present on freshly built plans; optional only for private legacy fixtures. */
-  readonly status?: "applicable" | "skipped";
+  readonly status: "applicable" | "skipped";
   /** Source-free explanation required when status is skipped. */
   readonly reason?: string;
 }
@@ -30,16 +30,15 @@ export interface FixPlanFile {
   readonly path: string;
   /** Individual exact edits plus at most one formatting action. */
   readonly fixes: number;
-  /** Present on freshly built plans; optional only for private legacy fixtures. */
-  readonly applicableFixes?: number;
-  readonly skippedFixes?: number;
-  readonly status?: "applicable" | "partial" | "skipped";
-  readonly reasons?: readonly string[];
+  readonly applicableFixes: number;
+  readonly skippedFixes: number;
+  readonly status: "applicable" | "partial" | "skipped";
+  readonly reasons: readonly string[];
   readonly hasUnstagedChanges: boolean;
 }
 
 export interface FixPlanCheckIssue {
-  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: AnalyzerDiagnostic;
   readonly code: string;
   readonly message: string;
   readonly path?: string;
@@ -61,8 +60,7 @@ export interface FixPlan {
   readonly selectedChecks: readonly FixableCheckId[];
   /** One or more incomplete selected checks produce partial status 1. */
   readonly exitCode: 0 | 1 | 2;
-  /** Present on freshly built plans; optional only for private legacy fixtures. */
-  readonly checks?: readonly FixPlanCheck[];
+  readonly checks: readonly FixPlanCheck[];
   readonly summary: FixPlanSummary;
   readonly files: readonly FixPlanFile[];
   readonly items: readonly FixPlanItem[];
@@ -88,10 +86,10 @@ export interface PreparedFixPlan {
   readonly temporaryReportMaxAgeMs: number;
 }
 
-export type FixIssueKind = "conflict" | "stale" | "write" | "format";
+type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
-  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: AnalyzerDiagnostic;
   readonly kind: FixIssueKind;
   readonly file: string;
   readonly checkIds: readonly FixableCheckId[];

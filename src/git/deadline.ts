@@ -1,7 +1,7 @@
 import { GitCommandError } from "./errors.js";
 import type { GitResourcePolicy } from "./resource-policy.js";
 
-export interface GitDeadlineOptions {
+interface GitDeadlineOptions {
   readonly resourcePolicy?: GitResourcePolicy;
   readonly onSoftTimeout?: () => void;
 }

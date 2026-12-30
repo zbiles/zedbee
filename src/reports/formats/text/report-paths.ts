@@ -1,3 +1,4 @@
+import { REPORT_PATH_PREFIX } from "../../headings.js";
 import {
   chunkTerminalCells,
   terminalCellWidth,
@@ -9,7 +10,7 @@ export function opaquePathLines(
   path: string,
   width: number,
 ): string[] {
-  const prefix = label === "Path" ? "       Path: " : "Full report: ";
+  const prefix = label === "Path" ? "       Path: " : REPORT_PATH_PREFIX;
   const prefixWidth = terminalCellWidth(prefix);
   const chunks = chunkTerminalCells(
     opaqueTemporaryReportPath(path),

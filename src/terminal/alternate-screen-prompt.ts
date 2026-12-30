@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { render } from "ink";
 import { disableTerminalMouse } from "./mouse.js";
 
-export interface AlternateScreenPromptHandlers<T> {
+interface AlternateScreenPromptHandlers<T> {
   onDecision(value: T): void;
   onMouseCleanupReady(cleanup: () => void): void;
 }

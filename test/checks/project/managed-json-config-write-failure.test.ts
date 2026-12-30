@@ -2,7 +2,7 @@ import { access, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { writeManagedJsonConfig } from "../../../src/checks/project/managed-json-config.js";
+import { writeManagedJsonConfig } from "../../../src/checks/duplication/managed-json-config.js";
 
 // A write that never completes must not leave a temporary directory behind,
 // and the original write error must be rethrown instead of surfacing a

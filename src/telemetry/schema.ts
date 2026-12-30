@@ -18,7 +18,7 @@ export const TELEMETRY_CHECK_IDS = [
   "reactAccessibility",
   "vulnerabilities",
 ] as const;
-export type TelemetryCheckId = (typeof TELEMETRY_CHECK_IDS)[number];
+type TelemetryCheckId = (typeof TELEMETRY_CHECK_IDS)[number];
 export function isTelemetryCheckId(value: string): value is TelemetryCheckId {
   return (TELEMETRY_CHECK_IDS as readonly string[]).includes(value);
 }
@@ -29,7 +29,7 @@ export const TELEMETRY_COMMANDS = [
   "checks",
   "doctor",
 ] as const;
-export const TELEMETRY_EVENTS = [
+const TELEMETRY_EVENTS = [
   "scan_started",
   "scan_finished",
   "fix_finished",
@@ -202,7 +202,7 @@ export const telemetryV1EventSchema = telemetryV1EventFields.superRefine(
 );
 export type TelemetryV1Event = z.infer<typeof telemetryV1EventSchema>;
 
-export const AI_TOOLS = ["claude_code", "codex", "cursor"] as const;
+const AI_TOOLS = ["claude_code", "codex", "cursor"] as const;
 export function callerAiToolFields(
   candidates: readonly (typeof AI_TOOLS)[number][],
 ): {
@@ -220,7 +220,7 @@ export function callerAiToolFields(
   };
 }
 const toolIds = z.array(z.enum(AI_TOOLS)).max(3).refine(unique);
-export const findingGroupSchema = z
+const findingGroupSchema = z
   .strictObject({
     check_id: z.enum(TELEMETRY_CHECK_IDS),
     rule_id: z.string().max(128),
@@ -293,7 +293,7 @@ export const scanDetailsSchema = z
   });
 export type ScanDetails = z.infer<typeof scanDetailsSchema>;
 export type FindingGroup = z.infer<typeof findingGroupSchema>;
-export const SCAN_DETAIL_KEYS = Object.keys(
+const SCAN_DETAIL_KEYS = Object.keys(
   scanDetailsSchema.shape,
 ) as (keyof ScanDetails)[];
 const telemetryV2EventSchema = z

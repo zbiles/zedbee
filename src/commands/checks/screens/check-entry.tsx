@@ -4,7 +4,7 @@ import {
   configurationOverrideLine,
   configurationSummary,
   configurationValueLine,
-} from "../../../checks/contract/configuration-presentation.js";
+} from "../configuration-presentation.js";
 import type { CheckDescription } from "../../../checks/contract/description.js";
 import { displayRepositoryPath } from "../../../shared/display-text.js";
 import type { ThemeTone } from "../../../terminal/theme.js";

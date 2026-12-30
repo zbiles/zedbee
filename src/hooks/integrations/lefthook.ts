@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import {
   lefthookFilename,
   updateLefthookConfig,
@@ -10,8 +11,8 @@ import { managerActivation } from "./manager-activation.js";
 export const lefthookIntegration: HookIntegration = {
   async detects({ root, dependencies }) {
     return (
-      (await exists(root, "lefthook.yml")) ||
-      (await exists(root, "lefthook.yaml")) ||
+      (await exists(root, HOOK_PATHS.lefthookYml)) ||
+      (await exists(root, HOOK_PATHS.lefthookYaml)) ||
       dependencies.has("lefthook")
     );
   },

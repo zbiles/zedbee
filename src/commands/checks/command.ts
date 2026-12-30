@@ -6,7 +6,7 @@ import {
 } from "../../reports/static-dashboard.js";
 import type { CheckDescription } from "../../checks/contract/description.js";
 import { loadConfigFromIndex } from "../../configuration/git-config.js";
-import { CHECK_IDS } from "../../configuration/schema.js";
+import { CHECK_IDS } from "../../catalog/check-ids.js";
 import { GitClient } from "../../git/client.js";
 import { captureSelectedIndexComparison } from "../../git/comparison/selected.js";
 import { terminalColorEnabled } from "../../terminal/text/style.js";

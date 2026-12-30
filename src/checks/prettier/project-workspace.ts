@@ -14,7 +14,7 @@ import {
   planDependencyLinks,
 } from "./workspace-dependency-links.js";
 
-export interface ProjectWorkspaceInput extends DependencyLinkInput {
+interface ProjectWorkspaceInput extends DependencyLinkInput {
   readonly projectRoot: string;
 }
 

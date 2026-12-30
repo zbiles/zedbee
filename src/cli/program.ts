@@ -19,7 +19,7 @@ import { Invocation } from "./invocation.js";
 import { runCommand } from "./run-command.js";
 
 /** Every command, in the order `--help` lists them. */
-export const COMMANDS: readonly (CommandDefinition | CommandGroup)[] = [
+const COMMANDS: readonly (CommandDefinition | CommandGroup)[] = [
   initCommand,
   scanCommand,
   fixCommand,

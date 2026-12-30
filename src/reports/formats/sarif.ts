@@ -12,7 +12,7 @@ import type {
   Finding,
   SourceLocation,
 } from "../../findings/types.js";
-import { checkLabel } from "../sections/check-label.js";
+import { checkLabel } from "../../catalog/check-label.js";
 import type { ScanReport } from "../../scan/report.js";
 import { sanitizeScanSourceIdentity } from "../../scan/source-mode.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";

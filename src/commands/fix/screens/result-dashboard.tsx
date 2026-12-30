@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../../reports/headings.js";
 import { Box, Text } from "ink";
 import {
   presentFixResult,
@@ -159,7 +160,7 @@ function ApplicationIssuesPanel({
 
 function NextStepPanel({ width, color }: PanelSize) {
   return (
-    <BrandedCommandPanel title="NEXT STEP" width={width} color={color}>
+    <BrandedCommandPanel title={HEADINGS.nextStep} width={width} color={color}>
       <Text> </Text>
       <Box paddingX={2}>
         <TonedText tone="secondary" color={color}>

@@ -4,17 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { captureEnvironment } from "../../bench/report.mjs";
+import { selectPerformanceBase } from "../../bench/phases/checkout-comparison.mjs";
 
-import {
-  compareBenchmarkReports,
-  selectPerformanceBase,
-} from "../../bench/compare.mjs";
+import { captureEnvironment } from "../../bench/phases/environment.mjs";
 
-import {
-  assertPerformanceEvidence,
-  verificationSteps,
-} from "../../scripts/release-check.mjs";
+import { compareBenchmarkReports } from "../../bench/phases/report-comparison.mjs";
+
+import { assertPerformanceEvidence } from "../../scripts/release/release-readiness.mjs";
+import { verificationSteps } from "../../scripts/release/verification-steps.mjs";
 
 function report(commit = "a".repeat(40), coldMs = 1_000, warmMs = 500) {
   return {

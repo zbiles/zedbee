@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { ProfileId } from "../../../configuration/profile-ids.js";
-import { CHECK_IDS, type CheckId } from "../../../configuration/schema.js";
+import { CHECK_IDS } from "../../../catalog/check-ids.js";
+import type { CheckId } from "../../../catalog/check-ids.js";
 import type { InitSelection } from "../../../setup/selection-policy.js";
 import type {
   EvaluatedExecutableImports,

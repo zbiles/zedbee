@@ -14,7 +14,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -23,24 +23,7 @@ let tarballPath: string;
 
 beforeAll(async () => {
   packDirectory = await mkdtemp(join(tmpdir(), "zedbee-init-pack-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarballPath = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", packDirectory],
-    {
-      cwd: packageRoot,
-      env: { npm_config_cache: join(packDirectory, "npm-cache") },
-      reject: false,
-      stdin: "ignore",
-    },
-  );
-  expect(packed.exitCode, packed.stderr).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarballPath = join(packDirectory, metadata[0]!.filename);
+  tarballPath = (await packedTarball(packageRoot)).path;
 });
 
 afterAll(async () => {

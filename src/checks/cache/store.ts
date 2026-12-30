@@ -1,3 +1,5 @@
+import type { ScopeReason } from "../../catalog/scope-reason.js";
+import type { ComparisonContext } from "../../findings/comparison-context.js";
 import { defined } from "../../shared/defined.js";
 import { lstatIfPresent } from "../../shared/path-errors.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
@@ -68,15 +70,15 @@ export interface ObservationCache {
   set(key: string, value: CheckObservationSet): Promise<void>;
 }
 
-export interface ObservationCacheStoreOptions {
+interface ObservationCacheStoreOptions {
   readonly root: string;
   readonly maxEntries?: number;
   readonly maxBytes?: number;
 }
 
 interface CachePayload {
-  readonly scopeReason?: import("../../catalog/scope-reason.js").ScopeReason;
-  readonly comparisonContext?: import("../../findings/comparison-context.js").ComparisonContext;
+  readonly scopeReason?: ScopeReason;
+  readonly comparisonContext?: ComparisonContext;
   readonly checkId: string;
   readonly target: CheckTarget;
   readonly baselineObservations: readonly Observation[];

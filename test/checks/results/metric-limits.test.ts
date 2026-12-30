@@ -3,7 +3,7 @@ import { collectMetricEntitySpans } from "../../../src/findings/attribution/enti
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import type { CheckId } from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/catalog/check-ids.js";
 import type { Observation } from "../../../src/findings/types.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { context, metric } from "./observation-fixture.js";

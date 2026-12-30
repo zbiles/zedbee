@@ -38,7 +38,7 @@ function projectFailureResult(
 }
 
 /** What checking project-formatted files adds to the overall result. */
-export interface ProjectFormattingOutcome {
+interface ProjectFormattingOutcome {
   readonly findings: Finding[];
   readonly provenance: FormattingProvenance[];
   readonly ignored: { file: string; reason: string }[];

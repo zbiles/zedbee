@@ -1,3 +1,4 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { hasPythonChange } from "../python/selection.js";
 import { usesProjectEngine } from "../../configuration/project-engine.js";
 import {
@@ -9,7 +10,7 @@ import {
 import { PYTHON_TARGET_ID } from "../python/adapters.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type { FilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
@@ -29,10 +30,7 @@ import {
   compilerInputRelevance,
   hasTypeScriptInputs,
 } from "../compiler/inputs.js";
-import {
-  COMPILER_SOURCE as JAVASCRIPT_SOURCE,
-  TYPESCRIPT_SOURCE,
-} from "../compiler/paths.js";
+import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";
 
 const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 
@@ -83,8 +81,7 @@ function workspacePaths(
     manifest: () => [manifestPath],
     tsconfig: () => tsconfigPaths,
     source: () => sourceFiles,
-    javascript: () =>
-      sourceFiles.filter((path) => JAVASCRIPT_SOURCE.test(path)),
+    javascript: () => sourceFiles.filter((path) => SOURCE_PATH.test(path)),
     typescript: () =>
       sourceFiles.filter((path) => TYPESCRIPT_SOURCE.test(path)),
   };
@@ -128,7 +125,7 @@ function actualRelevantPaths(
   );
 }
 
-export interface ScheduledTarget {
+interface ScheduledTarget {
   readonly checkId: CheckId;
   readonly target: CheckTarget;
   readonly targetPolicy: Readonly<ResolvedCheckPolicy>;

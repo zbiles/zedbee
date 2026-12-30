@@ -6,7 +6,7 @@ import { renderJson } from "../../src/reports/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createReport } from "../helpers/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 
 function sample() {
   const recorder = new ScanPerformanceRecorder();

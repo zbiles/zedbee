@@ -14,10 +14,8 @@ import {
   buildSnapshotPair,
 } from "../../src/git/snapshot/build.js";
 import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-} from "../../src/checks/prettier/project-engine.js";
+import { openProjectFormatter } from "../../src/checks/prettier/project-engine.js";
+import { resolveProjectPrettierInstallation } from "../../src/checks/prettier/project-installation.js";
 import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
 import {
@@ -26,6 +24,23 @@ import {
 } from "./git-repository.js";
 
 const repositoryPackageRoot = fileURLToPath(new URL("../../", import.meta.url));
+
+/** A minimal plugin that prints every `.fixturetxt` file as `FIXTURE`. */
+export const FIXTURE_PLUGIN = `export const languages = [
+  { name: "Fixture", parsers: ["fixture"], extensions: [".fixturetxt"] },
+];
+export const parsers = {
+  fixture: {
+    parse: (text) => text,
+    astFormat: "fixture-ast",
+    locStart: () => 0,
+    locEnd: (node) => node.length,
+  },
+};
+export const printers = {
+  "fixture-ast": { print: () => "FIXTURE\\n" },
+};
+`;
 
 export interface ProjectPrettierFixture {
   readonly root: string;

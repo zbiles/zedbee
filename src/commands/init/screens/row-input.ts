@@ -1,6 +1,7 @@
 import type { Key } from "ink";
 import { PROFILE_IDS } from "../../../configuration/profile-ids.js";
-import { CHECK_IDS, type CheckId } from "../../../configuration/schema.js";
+import { CHECK_IDS } from "../../../catalog/check-ids.js";
+import type { CheckId } from "../../../catalog/check-ids.js";
 import {
   firstCheckFocusIndex,
   formattingFocusIndex,

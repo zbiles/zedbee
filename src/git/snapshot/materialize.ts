@@ -1,3 +1,4 @@
+import { INVALID_BATCH_RESPONSE } from "../errors.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { GitClient } from "../client.js";
 import type { SnapshotEntry } from "./entries.js";
@@ -42,7 +43,7 @@ export async function materializeEntries(
       const entry = blobs[entryIndex];
       entryIndex += 1;
       if (entry === undefined || blob.objectId !== entry.objectId) {
-        throw new Error("Git returned an invalid batch object response.");
+        throw new Error(INVALID_BATCH_RESPONSE);
       }
       if (entry.mode === "120000") {
         await writeSymlinkBlob(destinationRoot, entry, blob, signal);
@@ -60,7 +61,7 @@ export async function materializeEntries(
     options,
   );
   if (entryIndex !== blobs.length) {
-    throw new Error("Git returned an invalid batch object response.");
+    throw new Error(INVALID_BATCH_RESPONSE);
   }
   return unsupported.sort(
     (left, right) =>

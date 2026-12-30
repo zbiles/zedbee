@@ -1,3 +1,4 @@
+import { HEADINGS } from "../../../../reports/headings.js";
 import { Box } from "ink";
 import type { TerminalPresentation } from "../../../../reports/presentation.js";
 import {
@@ -12,7 +13,7 @@ import {
   BrandedCommandPanel,
 } from "../../../../terminal/branded-command-frame.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
-import { ReportNotices } from "../../../shared/report-notices.js";
+import { ReportNotices } from "../report-notices.js";
 import { Callouts } from "./callouts.js";
 import { HookUpdatePanel } from "./hook-update-panel.js";
 import { OutcomePanel } from "./outcome-panel.js";
@@ -51,12 +52,12 @@ function SectionPanels({ report, presentation, ...size }: DashboardProps) {
   return (
     <>
       <FindingPanel
-        title="BLOCKING FINDINGS"
+        title={HEADINGS.blockingFindings}
         findings={sections.blockingFindings}
         {...size}
       />
       <FindingPanel
-        title="WARNINGS"
+        title={HEADINGS.warnings}
         findings={sections.warningFindings}
         {...size}
       />

@@ -7,7 +7,8 @@ import {
   serializeConfigJsonSchema,
 } from "../../src/configuration/json-schema.js";
 import { DISPLAY_TEXT_LIMITS } from "../../src/shared/display-text.js";
-import { CHECK_IDS, configFileSchema } from "../../src/configuration/schema.js";
+import { configFileSchema } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 
 const validExamples = [
   {

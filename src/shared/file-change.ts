@@ -1,5 +1,5 @@
 import { defined } from "./defined.js";
-import { sha256Hex } from "../shared/sha256.js";
+import { sha256Hex } from "./sha256.js";
 
 export interface InitFileChange {
   readonly relativePath: string;
@@ -43,7 +43,7 @@ export function exactFilePreview(
 }
 
 /** A path shown to the user and, for linked Git metadata, where it really is. */
-export interface FileChangeTarget {
+interface FileChangeTarget {
   readonly relativePath: string;
   readonly absolutePath?: string | undefined;
 }

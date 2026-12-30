@@ -1,3 +1,4 @@
+import { HEADINGS } from "../headings.js";
 import type { IncompleteCheckPresentation } from "../sections/incomplete-checks.js";
 import {
   wrapLabeledTerminalWords,
@@ -11,7 +12,7 @@ export function incompleteSectionLines(
   if (incomplete.length === 0) return [];
   return [
     "",
-    "INCOMPLETE CHECKS",
+    HEADINGS.incompleteChecks,
     ...incomplete.flatMap(({ title, fields }, index) => [
       ...(index === 0 ? [] : [""]),
       ...wrapTerminalWords(title, width),

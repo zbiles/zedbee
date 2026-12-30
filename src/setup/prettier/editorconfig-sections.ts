@@ -3,7 +3,7 @@ import {
   editorConfigOptions,
   type EditorProperties,
   type parseEditorConfig,
-} from "../../checks/prettier/editorconfig.js";
+} from "./editorconfig-syntax.js";
 import type { ImportedFormattingOverride } from "../../checks/prettier/project-types.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,

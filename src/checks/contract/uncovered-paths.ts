@@ -1,5 +1,5 @@
 import { checkDefinition } from "../../catalog/check-definitions.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
 import {
   MANAGED_SOURCE_PATH,

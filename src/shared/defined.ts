@@ -3,7 +3,7 @@ type OptionalKeys<T> = {
 }[keyof T];
 
 /** The same fields, where one that may be undefined becomes optional. */
-export type Defined<T> = Omit<T, OptionalKeys<T>> & {
+type Defined<T> = Omit<T, OptionalKeys<T>> & {
   [K in OptionalKeys<T>]?: Exclude<T[K], undefined>;
 };
 

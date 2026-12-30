@@ -5,7 +5,7 @@ import {
 } from "../../catalog/check-definitions.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import type { WorkspaceInspection } from "../../project/types.js";

@@ -16,24 +16,27 @@ export interface IndexEntry {
   readonly path: string;
 }
 
-export interface TreeEntry {
+interface TreeEntry {
   readonly mode: string;
   readonly type: string;
   readonly objectId: string;
   readonly path: string;
 }
 
-export function parseIndexEntries(
-  output: string,
-  configPath: string,
-): IndexEntry[] {
+/** Git separates an entry's fields from its path with a tab. */
+function splitRecord(record: string): { header: string; path: string } {
+  const separator = record.indexOf("\t");
+  return separator === -1
+    ? { header: "", path: "" }
+    : { header: record.slice(0, separator), path: record.slice(separator + 1) };
+}
+
+function parseIndexEntries(output: string, configPath: string): IndexEntry[] {
   return output
     .split("\0")
     .filter((record) => record !== "")
     .map((record) => {
-      const separator = record.indexOf("\t");
-      const header = separator === -1 ? "" : record.slice(0, separator);
-      const path = separator === -1 ? "" : record.slice(separator + 1);
+      const { header, path } = splitRecord(record);
       const match = /^(\d{6}) ([0-9a-f]+) ([0-3])$/u.exec(header);
       if (match === null || path === "") {
         throw unreadableGitConfig(configPath, "the Git index");
@@ -47,7 +50,7 @@ export function parseIndexEntries(
     });
 }
 
-export function literalPathspec(path: string): string {
+function literalPathspec(path: string): string {
   return `:(literal)${path}`;
 }
 
@@ -110,9 +113,7 @@ function parseTreeEntries(output: string, configPath: string): TreeEntry[] {
     .slice(0, -1)
     .split("\0")
     .map((record) => {
-      const separator = record.indexOf("\t");
-      const header = separator === -1 ? "" : record.slice(0, separator);
-      const path = separator === -1 ? "" : record.slice(separator + 1);
+      const { header, path } = splitRecord(record);
       const match = /^(\d{6}) ([a-z]+) ([0-9a-f]{40}|[0-9a-f]{64})$/u.exec(
         header,
       );

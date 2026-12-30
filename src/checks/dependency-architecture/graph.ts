@@ -14,7 +14,7 @@ const UNSAFE_RESOLUTION = "^(?:\\.\\.(?:/|$)|/|[A-Za-z]:[/\\\\])";
 
 export type ProgramInput = Awaited<ReturnType<typeof loadSnapshotProgramInput>>;
 
-export interface GraphInputs {
+interface GraphInputs {
   readonly inspection: RepositoryInspection;
   readonly registry: SnapshotRegistry;
   readonly sourceFiles: readonly string[];

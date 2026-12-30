@@ -35,7 +35,7 @@ export async function formatInitProposal(
           ? parsed.overrides.length
           : 0;
         source = setJsoncValue(source, ["overrides", index], {
-          files: [".zedbeerc.jsonc"],
+          files: [CONFIG_FILENAME],
           checks: {
             formatting: { engine: "managed", severity: policy.severity },
           },

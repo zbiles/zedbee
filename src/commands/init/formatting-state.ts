@@ -44,63 +44,73 @@ function initFormattingScope(
   );
 }
 
+/**
+ * Project mode enables every discovered project; a non-interactive run needs
+ * invocation consent or an existing grant for each of them.
+ */
+function requireProjectTrust(
+  { options, canPrompt }: InitRun,
+  setup: FormattingSetup,
+): void {
+  if (options.formatting !== "project") return;
+  if (options.trustProjectPrettier || canPrompt) return;
+  if (
+    !setup.projectRoots.every((root) => setup.storedTrustRoots.includes(root))
+  )
+    throw new ProjectPrettierTrustRequiredError(setup.projectRoot);
+}
+
+/**
+ * Package.json#prettier string references name a shared configuration
+ * package; both executable file forms and shared packages get the same
+ * separately consented one-time evaluation. Without consent, the copy
+ * keeps its limitation.
+ */
+async function evaluateImports(
+  { options, repositoryRoot, canPrompt }: InitRun,
+  { imported, executableTargets }: FormattingSetup,
+): Promise<
+  Pick<InitFormattingState, "evaluatedImports" | "evaluateForPrompt">
+> {
+  if (executableTargets.length === 0)
+    return { evaluatedImports: undefined, evaluateForPrompt: undefined };
+  const evaluate = (signal: AbortSignal) =>
+    evaluateExecutableProjectConfigs(
+      repositoryRoot,
+      imported,
+      executableTargets,
+      signal,
+    );
+  return {
+    evaluatedImports:
+      options.formatting === "copy" && options.trustProjectPrettier
+        ? await evaluate(options.signal ?? new AbortController().signal)
+        : undefined,
+    evaluateForPrompt: canPrompt
+      ? (signal) =>
+          evaluate(
+            options.signal === undefined
+              ? signal
+              : AbortSignal.any([signal, options.signal]),
+          )
+      : undefined,
+  };
+}
+
 export async function resolveInitFormatting(
   run: InitRun,
   configBefore: string | null,
 ): Promise<InitFormattingState> {
   const { options, repositoryRoot, canPrompt } = run;
   const formattingSetup = await resolveFormattingSetup(repositoryRoot);
-  const allProjectsTrusted =
-    formattingSetup.projectRoots.length > 0 &&
-    formattingSetup.projectRoots.every((root) =>
-      formattingSetup.storedTrustRoots.includes(root),
-    );
-  // Project mode enables every discovered project; a non-interactive run
-  // needs invocation consent or an existing grant for each of them.
-  if (
-    options.formatting === "project" &&
-    !options.trustProjectPrettier &&
-    !canPrompt &&
-    formattingSetup.projectRoots.some(
-      (root) => !formattingSetup.storedTrustRoots.includes(root),
-    )
-  ) {
-    throw new ProjectPrettierTrustRequiredError(formattingSetup.projectRoot);
-  }
-  // Package.json#prettier string references name a shared configuration
-  // package; both executable file forms and shared packages get the same
-  // separately consented one-time evaluation. Without consent, the copy
-  // keeps its limitation.
-  const executableTargets = formattingSetup.executableTargets;
-  const evaluatedExecutableImports =
-    options.formatting === "copy" &&
-    options.trustProjectPrettier &&
-    executableTargets.length > 0
-      ? await evaluateExecutableProjectConfigs(
-          repositoryRoot,
-          formattingSetup.imported,
-          executableTargets,
-          options.signal ?? new AbortController().signal,
-        )
-      : undefined;
-  const evaluateExecutableImportForUi =
-    canPrompt && executableTargets.length > 0
-      ? (signal: AbortSignal) =>
-          evaluateExecutableProjectConfigs(
-            repositoryRoot,
-            formattingSetup.imported,
-            executableTargets,
-            options.signal === undefined
-              ? signal
-              : AbortSignal.any([signal, options.signal]),
-          )
-      : undefined;
-  const effectiveCopyImport =
-    evaluatedExecutableImports?.imported ?? formattingSetup.imported;
+  requireProjectTrust(run, formattingSetup);
+  const evaluation = await evaluateImports(run, formattingSetup);
+  const copied =
+    evaluation.evaluatedImports?.imported ?? formattingSetup.imported;
   if (
     options.formatting === "copy" &&
     !canPrompt &&
-    effectiveCopyImport.limitations.length > 0
+    copied.limitations.length > 0
   ) {
     throw new Error(
       "The settings copy has unresolved limitations and cannot be applied noninteractively.",
@@ -108,9 +118,12 @@ export async function resolveInitFormatting(
   }
   return {
     setup: formattingSetup,
-    allProjectsTrusted,
-    evaluatedImports: evaluatedExecutableImports,
-    evaluateForPrompt: evaluateExecutableImportForUi,
+    allProjectsTrusted:
+      formattingSetup.projectRoots.length > 0 &&
+      formattingSetup.projectRoots.every((root) =>
+        formattingSetup.storedTrustRoots.includes(root),
+      ),
+    ...evaluation,
     scope: initFormattingScope(
       options.formattingScope,
       configBefore,

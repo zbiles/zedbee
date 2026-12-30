@@ -1,3 +1,4 @@
+import { PARSING_ERROR_RULE } from "../../findings/rule-names.js";
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import { defined } from "../../shared/defined.js";
 import { sha256Hex } from "../../shared/sha256.js";
@@ -46,7 +47,7 @@ export function eslintDiagnosticMessage(
   message?: string,
   messageId?: string,
 ): string {
-  if (rule === "eslint/parsing-error") return "The source could not be parsed.";
+  if (rule === PARSING_ERROR_RULE) return "The source could not be parsed.";
   if (!isConfigurableRuleCheckId(check))
     return "The analyzer reported a diagnostic.";
   try {
@@ -119,7 +120,7 @@ export function convertEslintMessage(
   check = "lint",
 ): Observation {
   const rule = message.fatal
-    ? "eslint/parsing-error"
+    ? PARSING_ERROR_RULE
     : (message.ruleId ?? "eslint/unknown");
   const severity: Severity = message.severity === 1 ? "warning" : "error";
   const normalizedLocation = location(repositoryPath, message);

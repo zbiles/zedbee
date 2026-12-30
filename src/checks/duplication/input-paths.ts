@@ -1,3 +1,4 @@
+import { SOURCE_PATH } from "../../project/source-paths.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import type {
@@ -5,8 +6,6 @@ import type {
   WorkspaceInspection,
 } from "../../project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
-
-const SOURCE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/iu;
 
 const inputs = new WeakMap<
   RepositoryInspection,
@@ -31,7 +30,7 @@ export async function duplicationInputPaths(
   if (paths === undefined) {
     paths = Object.freeze(
       workspace.sourceFiles
-        .filter((path) => SOURCE.test(path))
+        .filter((path) => SOURCE_PATH.test(path))
         .sort(compareCodeUnits),
     );
     workspaces.set(workspace, paths);

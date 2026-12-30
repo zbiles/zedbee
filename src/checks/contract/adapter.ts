@@ -1,3 +1,8 @@
+import type { CoverageEvidence } from "../../findings/coverage-evidence.js";
+import type { ComparisonContext } from "../../findings/comparison-context.js";
+import type { DiagnosticDetail } from "../results/diagnostic-details.js";
+import type { ScopeReason } from "../../catalog/scope-reason.js";
+import type { EslintAnalysis } from "../../findings/types.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type {
   CheckResult,
@@ -22,11 +27,11 @@ export type ExecutionClass = "lightweight" | "project-analysis" | "network";
  * Formatting and Python adapters return an already attributed CheckResult instead.
  */
 export interface CheckObservationSet<TObservation = Observation> {
-  readonly coverageEvidence?: import("../../findings/coverage-evidence.js").CoverageEvidence;
-  readonly comparisonContext?: import("../../findings/comparison-context.js").ComparisonContext;
-  readonly diagnosticDetails?: readonly import("../results/diagnostic-details.js").DiagnosticDetail[];
-  readonly scopeReason?: import("../../catalog/scope-reason.js").ScopeReason;
-  readonly eslintAnalysis?: import("../../findings/types.js").EslintAnalysis;
+  readonly coverageEvidence?: CoverageEvidence;
+  readonly comparisonContext?: ComparisonContext;
+  readonly diagnosticDetails?: readonly DiagnosticDetail[];
+  readonly scopeReason?: ScopeReason;
+  readonly eslintAnalysis?: EslintAnalysis;
   readonly checkId: string;
   readonly target: CheckTarget;
   readonly baselineObservations: readonly TObservation[];
@@ -98,7 +103,7 @@ export interface CheckRunContext extends InspectionContext {
   readonly signal: AbortSignal;
 }
 
-export type CheckFixProvider = (
+type CheckFixProvider = (
   context: CheckRunContext,
   findings: readonly Finding[],
 ) => Promise<readonly CheckFixCandidate[]>;

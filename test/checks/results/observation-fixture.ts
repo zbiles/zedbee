@@ -3,7 +3,7 @@ import type { CheckTarget } from "../../../src/catalog/check-target.js";
 import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
-import type { CheckId } from "../../../src/configuration/schema.js";
+import type { CheckId } from "../../../src/catalog/check-ids.js";
 import type { ResolvedCheckPolicy } from "../../../src/configuration/resolved-config.js";
 import type { Observation } from "../../../src/findings/types.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";

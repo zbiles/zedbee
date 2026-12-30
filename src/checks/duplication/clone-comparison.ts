@@ -107,12 +107,12 @@ function pairedIndex(
 }
 
 /** One side's clones and the tokenized sources they were found in. */
-export interface CloneSide {
+interface CloneSide {
   readonly report: NormalizedDuplicationReport;
   readonly sources: DuplicationSourceIndex;
 }
 
-export interface CloneComparisonOptions {
+interface CloneComparisonOptions {
   readonly baseline: CloneSide;
   readonly target: CloneSide;
   readonly changes: ChangeSet;

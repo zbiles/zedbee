@@ -1,3 +1,4 @@
+import { folderLabel } from "../shared/repository-path.js";
 import { relativeRepositoryPath } from "../shared/repository-path.js";
 import { isFileNotFound } from "../shared/path-errors.js";
 import { LIMITS } from "../settings/limits.js";
@@ -145,11 +146,9 @@ export async function resolveHookCommand(
   const candidates = declared.length > 0 ? declared : projects;
   const location =
     candidates.length === 0
-      ? "the repository root"
+      ? folderLabel(".")
       : candidates.length === 1
-        ? candidates[0]!.relativeRoot === "."
-          ? "the repository root"
-          : candidates[0]!.relativeRoot
+        ? folderLabel(candidates[0]!.relativeRoot)
         : `one of these project folders: ${candidates.map((project) => project.relativeRoot).join(", ")}`;
   throw new HookInstallationError(
     `No usable project installation of Zedbee was found. Install zedbee as a development dependency in ${location}, then rerun zedbee init. Use --hook none to configure checks without installing a hook.`,

@@ -1,13 +1,15 @@
+import type { ScanReport } from "../../scan/report.js";
+import { HEADINGS } from "../headings.js";
 import { formatTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { resolveAgentNextStep } from "./agent-guidance.js";
-import { type AgentGuidance } from "../../configuration/agent-guidance.js";
+import type { AgentGuidance } from "../../configuration/agent-guidance.js";
 import type { TerminalPresentation } from "../presentation.js";
 
 export type ReportCalloutLine =
   | Readonly<{ kind: "text"; value: string }>
   | Readonly<{ kind: "report-path"; path: string }>;
 
-export interface ReportCallouts {
+interface ReportCallouts {
   readonly opening: readonly ReportCalloutLine[];
   readonly closing: readonly ReportCalloutLine[];
 }
@@ -54,7 +56,10 @@ function availableCallout(
                   value: `Temporary report: eligible for cleanup after ${formatTemporaryReportMaxAge(maximumAge)} during a later scan; the operating system may remove it sooner.`,
                 }),
               ]),
-          Object.freeze({ kind: "text" as const, value: "COMPLETE REPORT" }),
+          Object.freeze({
+            kind: "text" as const,
+            value: HEADINGS.completeReport,
+          }),
           Object.freeze({ kind: "report-path" as const, path }),
         ]),
   ]);
@@ -63,7 +68,7 @@ function availableCallout(
 export function buildReportCallouts(
   presentation: TerminalPresentation,
   guidance: AgentGuidance,
-  report?: import("../../scan/report.js").ScanReport,
+  report?: ScanReport,
 ): ReportCallouts {
   if (
     !presentation.automatic ||

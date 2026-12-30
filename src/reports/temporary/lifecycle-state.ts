@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { readRegularFile } from "../../shared/read-regular-file.js";
 import { lstat, readdir } from "node:fs/promises";
 import { join } from "node:path";
@@ -167,7 +168,7 @@ async function recoveredState(
   { repositoryDirectory, warnings, diagnostics }: MaintenanceRun,
   error: unknown,
 ): Promise<ReportLifecycleState> {
-  if (errorCode(error) === "ENOENT") {
+  if (isFileNotFound(error)) {
     const entries = await readdir(repositoryDirectory).catch(() => undefined);
     if (
       entries !== undefined &&

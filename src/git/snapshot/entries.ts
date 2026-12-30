@@ -39,7 +39,7 @@ function nulRecords(output: string): string[] {
   return output.slice(0, -1).split("\0");
 }
 
-export function parseStagedEntries(output: string): SnapshotEntry[] {
+function parseStagedEntries(output: string): SnapshotEntry[] {
   return nulRecords(output).map((record) => {
     const match = STAGED_ENTRY.exec(record);
     if (match === null || !supportedMode(match[1]!)) {
@@ -67,7 +67,7 @@ function parseTreeEntries(output: string): SnapshotEntry[] {
   });
 }
 
-export function validateEntryPaths(
+function validateEntryPaths(
   repositoryRoot: string,
   entries: readonly SnapshotEntry[],
 ): void {

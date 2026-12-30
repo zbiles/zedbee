@@ -1,3 +1,4 @@
+import type { ImportCaptureProvenance } from "../checks/prettier/project-import-capture.js";
 import type { ProfileId } from "../configuration/profile-ids.js";
 import type {
   ResolvedHookChoice,
@@ -5,7 +6,7 @@ import type {
   InitHookActivation,
 } from "../hooks/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
-import type { CheckId } from "../configuration/schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";
@@ -46,7 +47,7 @@ export interface ExecutableEvaluatedConfig {
   readonly path: string;
   readonly sha256: string;
   /** Bounded repository + dependency input inventory captured before execution. */
-  readonly capture?: import("../checks/prettier/project-import-capture.js").ImportCaptureProvenance;
+  readonly capture?: ImportCaptureProvenance;
 }
 
 export type InitOsvUnavailable = "block" | "warn";

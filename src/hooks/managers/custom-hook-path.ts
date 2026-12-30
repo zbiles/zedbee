@@ -1,3 +1,4 @@
+import { HOOKS_PATH_SETTING, UNSAFE_HOOK_TARGET } from "../hook-paths.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -5,7 +6,7 @@ import { GitClient } from "../../git/client.js";
 import type { ScanHookName } from "../scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
-  return new Error("Zedbee refused an unsafe hook target.");
+  return new Error(UNSAFE_HOOK_TARGET);
 }
 
 async function assertRegularDirectories(
@@ -33,7 +34,7 @@ export async function customGitHookPath(
   if (hookName !== "pre-commit" && hookName !== "pre-merge-commit")
     throw unsafeHookTarget();
   const git = new GitClient(root);
-  const configured = await git.run(["config", "--get", "core.hooksPath"], {
+  const configured = await git.run(["config", "--get", HOOKS_PATH_SETTING], {
     reject: false,
   });
   if (configured.exitCode !== 0 || configured.stdout === "") return undefined;

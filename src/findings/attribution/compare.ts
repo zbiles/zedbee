@@ -18,7 +18,7 @@ import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js
 import { NO_ATTRIBUTION } from "./range.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
-export interface ObservationComparisonEvidence {
+interface ObservationComparisonEvidence {
   readonly changedPaths: readonly string[];
   readonly changedEntityIdentities: readonly string[];
   readonly repositoryDelta: boolean;
@@ -58,8 +58,6 @@ function canonicalEntityIdentity(identity: string): string {
   }
   return identity;
 }
-
-export { compareCodeUnits } from "../../shared/compare.js";
 
 function normalizeTarget(observation: Observation): NormalizedTarget {
   const snapshot = normalizeObservation(observation);
@@ -184,7 +182,8 @@ function comparisonAttribution(
   },
 ): Attribution {
   const reason =
-    scopeEvidence(target, changes) ?? (projectDelta ? "project-delta" : undefined);
+    scopeEvidence(target, changes) ??
+    (projectDelta ? "project-delta" : undefined);
   if (reason === undefined) return NO_ATTRIBUTION;
   return {
     kind: attributionKind(target.identity.scope.kind, reason, syntaxOwnership),

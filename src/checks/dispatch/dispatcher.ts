@@ -1,3 +1,5 @@
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
@@ -32,7 +34,7 @@ export interface PreparedCheckDispatch {
   readonly hasJobs: boolean;
   readonly scheduledTargets: readonly {
     checkId: string;
-    target: import("../../catalog/check-target.js").CheckTarget;
+    target: CheckTarget;
   }[];
 }
 
@@ -92,8 +94,7 @@ function createDispatchSchedule(
     ),
     hasChangedJs: [...context.changeSet.files.values()].some(
       (file) =>
-        file.status !== "deleted" &&
-        /\.(?:[cm]?[jt]s|[jt]sx)$/u.test(file.path),
+        file.status !== "deleted" && MANAGED_SOURCE_PATH.test(file.path),
     ),
     settled: [],
     jobs: [],

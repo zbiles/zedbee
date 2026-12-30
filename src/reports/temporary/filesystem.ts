@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import {
@@ -129,7 +130,7 @@ export async function atomicReplace(
   } finally {
     if (!renamed) {
       await unlink(temporary).catch((error: unknown) => {
-        if (errorCode(error) !== "ENOENT") {
+        if (!isFileNotFound(error)) {
           warnings.push(
             warning(
               "TEMP_REPORT_CLEANUP_FAILED",

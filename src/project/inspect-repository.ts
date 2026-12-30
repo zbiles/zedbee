@@ -5,7 +5,11 @@ import { normalizeRepositoryPath } from "../shared/repository-path.js";
 import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
 import { inferEnvironments } from "./environments.js";
 import type { ContainedFileReadHooks } from "./open-contained-file.js";
-import { detectPackageManager, lockfileManager } from "./package-manager.js";
+import {
+  detectPackageManager,
+  lockfileManager,
+  PNPM_WORKSPACE_FILE,
+} from "./package-manager.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "./snapshot-root.js";
 import { MANAGED_SOURCE_PATH } from "./source-paths.js";
@@ -59,7 +63,7 @@ function assertRequiredPathsAvailable(
       MANAGED_SOURCE_PATH.test(path) ||
       TSCONFIG_NAME.test(name) ||
       name === "package.json" ||
-      name === "pnpm-workspace.yaml" ||
+      name === PNPM_WORKSPACE_FILE ||
       lockfileManager(name) !== undefined ||
       workspaces.some(({ relativeRoot, canonicalRelativeRoot }) =>
         [relativeRoot, canonicalRelativeRoot].some(

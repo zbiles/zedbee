@@ -1,3 +1,4 @@
+import { HOOK_PATHS } from "../hook-paths.js";
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { resolve } from "node:path";
 import {
@@ -31,7 +32,7 @@ async function rawHookLocation(
   return {
     absolutePath: await resolveRawGitHookPath(root, name, false),
     relativePath: `.git/hooks/${name}`,
-    preCommitPath: ".git/hooks/pre-commit",
+    preCommitPath: HOOK_PATHS.gitPreCommit,
   };
 }
 
@@ -117,8 +118,8 @@ export const customHooksIntegration: HookIntegration = {
     const custom = await customGitHookPath(root);
     return (
       custom !== undefined &&
-      custom !== resolve(root, ".husky/pre-commit") &&
-      custom !== resolve(root, ".husky/_/pre-commit")
+      custom !== resolve(root, HOOK_PATHS.huskyPreCommit) &&
+      custom !== resolve(root, HOOK_PATHS.huskyRuntimePreCommit)
     );
   },
   integrate: (root, commands) =>

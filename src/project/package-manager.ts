@@ -10,10 +10,19 @@ export const LOCKFILE_MANAGERS = {
   "bun.lockb": "bun",
 } as const satisfies Record<string, Exclude<PackageManager, "unknown">>;
 
+export const PNPM_WORKSPACE_FILE = "pnpm-workspace.yaml";
+
 export function lockfileManager(name: string): PackageManager | undefined {
   return Object.hasOwn(LOCKFILE_MANAGERS, name)
     ? LOCKFILE_MANAGERS[name as keyof typeof LOCKFILE_MANAGERS]
     : undefined;
+}
+
+/** The manager a package.json#packageManager value names, at any version. */
+export function namedPackageManager(
+  value: string,
+): Exclude<PackageManager, "unknown"> | undefined {
+  return LOCKFILE_PRECEDENCE.find((manager) => value.startsWith(`${manager}@`));
 }
 
 const LOCKFILE_PRECEDENCE = ["npm", "pnpm", "yarn", "bun"] as const;
@@ -24,11 +33,11 @@ function declaredPackageManager(
   if (value === undefined) {
     return undefined;
   }
-  const match =
-    /^(npm|pnpm|yarn|bun)@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.exec(
-      value,
-    );
-  return match?.[1] as PackageManager | undefined;
+  return /^[a-z]+@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.test(
+    value,
+  )
+    ? namedPackageManager(value)
+    : undefined;
 }
 
 export function detectPackageManager(

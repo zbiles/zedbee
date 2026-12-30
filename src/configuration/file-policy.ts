@@ -3,7 +3,7 @@ import { baselineRenameMap } from "../git/comparison/baseline-renames.js";
 import ignore from "ignore";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import type { ChangeSet } from "../git/change-set.js";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   PathExclusion,
   ResolvedCheckPolicies,

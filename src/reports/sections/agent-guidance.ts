@@ -1,3 +1,4 @@
+import type { ScanReport } from "../../scan/report.js";
 import {
   type AgentGuidance,
   RECOMMENDED_AGENT_GUIDANCE,
@@ -6,7 +7,7 @@ import { changedScopeLabel } from "./source-identity.js";
 import { hookUpdateNotice } from "../../hooks/notice-messages.js";
 
 export function resolveAgentNextStep(
-  report: import("../../scan/report.js").ScanReport,
+  report: ScanReport,
   guidance: AgentGuidance,
 ): string {
   const nextStep = resolveScanNextStep(report, guidance);
@@ -19,7 +20,7 @@ export function resolveAgentNextStep(
 }
 
 function resolveScanNextStep(
-  report: import("../../scan/report.js").ScanReport,
+  report: ScanReport,
   guidance: AgentGuidance,
 ): string {
   if (guidance.nextStep !== RECOMMENDED_AGENT_GUIDANCE.nextStep)

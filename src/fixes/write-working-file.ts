@@ -39,7 +39,7 @@ export class CommittedWriteError extends Error {
   }
 }
 
-export interface WriteWorkingFileDependencies {
+interface WriteWorkingFileDependencies {
   write?(handle: FileHandle, source: string): Promise<void>;
   chmodTemporary?(handle: FileHandle, mode: number): Promise<void>;
   syncTemporary?(handle: FileHandle): Promise<void>;

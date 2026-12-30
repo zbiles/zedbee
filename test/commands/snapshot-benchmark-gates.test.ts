@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { assessSnapshotPreparation } from "../../bench/snapshot-gates.mjs";
+import { assessSnapshotPreparation } from "../../bench/snapshot/primary-gate.mjs";
 
 function report(
   target: { snapshots?: number; total?: number; rss?: number } = {},

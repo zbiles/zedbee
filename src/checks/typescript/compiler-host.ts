@@ -27,8 +27,6 @@ import {
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
 
-export { compilerNodeIdentity } from "./compiler-host-state.js";
-
 const resolvedDependencies = new WeakMap<
   ts.Program,
   ReadonlyMap<string, ReadonlySet<string>>
@@ -54,7 +52,7 @@ export interface SnapshotProgramInput {
   readonly dependencies?: CapturedDependencies;
 }
 
-export interface SnapshotProgram {
+interface SnapshotProgram {
   readonly program: ts.Program;
   readonly programs: readonly ts.Program[];
   readonly localReads: readonly string[];

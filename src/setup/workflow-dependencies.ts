@@ -1,3 +1,4 @@
+import { namedPackageManager } from "../project/package-manager.js";
 import { defined } from "../shared/defined.js";
 import { posix } from "node:path";
 import { LOCKFILE_MANAGERS } from "../project/package-manager.js";
@@ -138,10 +139,10 @@ function requiredInstalls(
     const { packageManager } = manifests.get(relativeRoot)!;
     const declared =
       typeof packageManager === "string"
-        ? /^(npm|pnpm|yarn|bun)@/u.exec(packageManager)?.[1]
+        ? namedPackageManager(packageManager)
         : undefined;
     installs.set(relativeRoot, {
-      manager: (declared as Manager | undefined) ?? fallback,
+      manager: declared ?? fallback,
       locked: false,
     });
   }

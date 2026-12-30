@@ -2,10 +2,8 @@ import { defined } from "../shared/defined.js";
 import { LIMITS } from "../settings/limits.js";
 import { renderFixPlanJson } from "./public-plan.js";
 import type { PreparedFixPlan } from "./types.js";
-import type {
-  TemporaryReportStore,
-  TemporaryReportResult,
-} from "../reports/temporary/store.js";
+import type { TemporaryReportStore } from "../reports/temporary/common.js";
+import type { TemporaryReportResult } from "../reports/temporary/common.js";
 
 export async function maintainPlan(
   plan: PreparedFixPlan,

@@ -1,3 +1,4 @@
+import { folderLabel } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
 import { readProjectPrettierTrust } from "../../checks/prettier/project-trust.js";
 import type {
@@ -93,9 +94,7 @@ export class ProjectPrettierTrustRequiredError extends Error {
   readonly projectRoot: string;
   constructor(projectRoot: string) {
     super(
-      `Using the project's Prettier in ${
-        projectRoot === "." ? "the repository root" : projectRoot
-      } requires explicit trust. Re-run with --trust prettier or interactively.`,
+      `Using the project's Prettier in ${folderLabel(projectRoot)} requires explicit trust. Re-run with --trust prettier or interactively.`,
     );
     this.name = "ProjectPrettierTrustRequiredError";
     this.projectRoot = projectRoot;

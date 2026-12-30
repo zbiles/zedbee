@@ -1,4 +1,4 @@
-import type { AnalysisSourceSelection } from "../../project/capture-sources.js";
+import type { AnalysisSourceSelection } from "./capture-sources.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import type { AnalyzerRequest, AnalyzerResult } from "./protocol.js";
 

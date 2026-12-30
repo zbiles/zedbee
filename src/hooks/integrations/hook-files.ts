@@ -1,3 +1,4 @@
+import { UNSAFE_HOOK_TARGET } from "../hook-paths.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
@@ -8,7 +9,7 @@ import {
 import { hookFile, readRegularHookFile, type HookFile } from "../install.js";
 
 export function hookFileAt(path: string): Promise<HookFile | undefined> {
-  return readRegularHookFile(path, "Zedbee refused an unsafe hook target.");
+  return readRegularHookFile(path, UNSAFE_HOOK_TARGET);
 }
 
 export async function exists(

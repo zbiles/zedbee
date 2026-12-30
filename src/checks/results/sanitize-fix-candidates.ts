@@ -16,7 +16,7 @@ import type {
 
 type CandidateRecord = Record<PropertyKey, unknown>;
 
-export interface FixCandidateScope {
+interface FixCandidateScope {
   readonly checkId: string;
   readonly findingIds: readonly string[];
 }

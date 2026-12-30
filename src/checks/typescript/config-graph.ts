@@ -43,7 +43,7 @@ async function readConfigRequests(
   }
 }
 
-export async function readConfigGraph(
+async function readConfigGraph(
   prepared: PreparedSnapshotProgramFiles,
   configPath: string,
   seen = new Set<string>(),

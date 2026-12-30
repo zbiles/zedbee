@@ -1,3 +1,4 @@
+import { isInFolder } from "../../shared/repository-path.js";
 import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { join, posix, resolve } from "node:path";
 import type { cruise } from "dependency-cruiser";
@@ -19,9 +20,7 @@ function createAliasLookup(
   const scopes = [...prepared.workspaces.keys()].sort(compareScopeRoots);
   return (directory, request) => {
     const path = relativeRepositoryPath(snapshotRoot, resolve(directory));
-    const scope = scopes.find(
-      (root) => root === "." || path === root || path.startsWith(`${root}/`),
-    );
+    const scope = scopes.find((root) => isInFolder(root, path));
     if (scope === undefined) return undefined;
     const specifier = normalizedAliasSpecifier(request);
     return (

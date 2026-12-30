@@ -1,5 +1,5 @@
 import { hasPythonChange } from "../python/selection.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { isCheckId } from "../../catalog/check-ids.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
 import {

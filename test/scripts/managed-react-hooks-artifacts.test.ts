@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import {
   replaceAnalysis,
   generateManagedHooks,
-} from "../../scripts/generate-managed-react-hooks.mjs";
+} from "../../scripts/build/managed-react-hooks.mjs";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const region =
   "function validateNoSetStateInEffects() {}\nfunction getSetStateCall() {}\n";

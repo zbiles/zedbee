@@ -1,9 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stripVTControlCharacters } from "node:util";
-import {
-  executeScanCommand,
-  type ScanCommandDependencies,
-} from "../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import type { ScanCommandDependencies } from "../../src/commands/scan/run.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
 import { openInkSession } from "../../src/commands/scan/screens/ink-session.js";
 

@@ -3,10 +3,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -36,7 +36,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
       );
       return join(scratch, JSON.parse(packed.stdout)[0].filename as string);
     };
-    const tarball = sharedPackedTarball()?.path ?? (await pack(root));
+    const { path: tarball } = await packedTarball(root);
     const olderTypescript = await pack(
       join(root, "node_modules/typescript-5-9-3"),
     );

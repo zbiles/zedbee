@@ -15,7 +15,7 @@ import {
 import { dependencyResolutionContainingFile } from "./dependency-resolution-path.js";
 
 /** Resolves a path the compiler gave relative to the project's lookup base. */
-export type AbsolutePath = (path: string) => string;
+type AbsolutePath = (path: string) => string;
 
 interface ResolutionCaches {
   readonly snapshot: ts.ModuleResolutionCache;

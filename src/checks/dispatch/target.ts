@@ -1,3 +1,4 @@
+import { folderLabel } from "../../shared/repository-path.js";
 import { defined } from "../../shared/defined.js";
 import { checkLabel } from "../../catalog/check-label.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
@@ -38,7 +39,7 @@ import type { CollectObservations } from "./observation-collector.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 /** One check of one target, with everything needed to run and report it. */
-export interface DispatchTargetJob {
+interface DispatchTargetJob {
   readonly adapter: AdapterSnapshot;
   readonly context: DispatchContext;
   readonly target: CheckTarget;
@@ -108,8 +109,7 @@ class TargetExecution {
   }
 
   private describeTarget(): string {
-    const { id } = this.job.target;
-    return id === "." ? "the repository root" : id;
+    return folderLabel(this.job.target.id);
   }
 
   private incomplete(

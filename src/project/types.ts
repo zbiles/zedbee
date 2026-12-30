@@ -48,7 +48,7 @@ export interface RepositoryInspection {
   readonly workspaces: readonly WorkspaceInspection[];
 }
 
-export type RepositoryInspectionErrorCode =
+type RepositoryInspectionErrorCode =
   "INVALID_SNAPSHOT_DATA" | "UNSAFE_SNAPSHOT_PATH";
 
 type SymlinkFailureReason =

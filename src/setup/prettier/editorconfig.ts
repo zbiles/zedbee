@@ -1,5 +1,5 @@
 import { posix } from "node:path";
-import { parseEditorConfig } from "../../checks/prettier/editorconfig.js";
+import { parseEditorConfig } from "./editorconfig-syntax.js";
 import type { ImportedFormattingOverride } from "../../checks/prettier/project-types.js";
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 import { readContainedFile } from "../../project/read-contained-file.js";
@@ -15,7 +15,7 @@ function parentDirectory(directory: string): string | undefined {
   return parent === "" ? "." : parent;
 }
 
-export interface EditorConfigImport {
+interface EditorConfigImport {
   readonly settings: Partial<FormattingSettings>;
   readonly overrides: readonly ImportedFormattingOverride[];
   readonly limitations: readonly string[];

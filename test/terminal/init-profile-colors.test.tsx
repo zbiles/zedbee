@@ -1,18 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { InitProposal } from "../../src/setup/types.js";
+import { forceColorInEachTest } from "../helpers/force-color.js";
 
-const originalForceColor = process.env.FORCE_COLOR;
-
-beforeEach(() => {
-  process.env.FORCE_COLOR = "3";
-  vi.resetModules();
-});
-
-afterEach(() => {
-  if (originalForceColor === undefined) delete process.env.FORCE_COLOR;
-  else process.env.FORCE_COLOR = originalForceColor;
-  vi.resetModules();
-});
+forceColorInEachTest();
 
 describe("InitApp profile colors", () => {
   it("renders the selected profile white and the others gray", async () => {

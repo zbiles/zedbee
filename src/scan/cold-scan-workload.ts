@@ -1,3 +1,4 @@
+import { isInFolder } from "../shared/repository-path.js";
 import { posix } from "node:path";
 import {
   COMPILER_DEPENDENCY,
@@ -7,6 +8,70 @@ import type { FilePolicyResolver } from "../configuration/file-policy.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type { GitClient } from "../git/client.js";
 import { LIMITS } from "../settings/limits.js";
+
+/** Unmerged or unusual entries make the listing unusable. */
+function parseIndex(
+  listing: string,
+): { paths: ReadonlySet<string>; entryCount: number } | undefined {
+  if (!listing.endsWith("\0")) return undefined;
+  const records = listing.split("\0").filter(Boolean);
+  if (
+    records.some(
+      (record) =>
+        !/^(?:100644|100755|120000|160000) [a-f0-9]+ 0\t/u.test(record),
+    )
+  )
+    return undefined;
+  const paths = records
+    .filter((record) => /^100(?:644|755) /u.test(record))
+    .map((record) => record.slice(record.indexOf("\t") + 1));
+  return { paths: new Set(paths), entryCount: records.length };
+}
+
+function hasRootProject(paths: ReadonlySet<string>): boolean {
+  return paths.has("package.json") && paths.has("tsconfig.json");
+}
+
+function nestedProjectRoots(paths: ReadonlySet<string>): string[] {
+  return [...paths]
+    .filter((path) => path.endsWith("/package.json"))
+    .map((path) => path.slice(0, -"/package.json".length))
+    .filter((root) => paths.has(`${root}/tsconfig.json`));
+}
+
+function affectsProject(path: string, root: string): boolean {
+  return TYPESCRIPT_SOURCE.test(path)
+    ? isInFolder(root || ".", path)
+    : posix.dirname(path) === (root || ".");
+}
+
+function isMultiProject(
+  paths: ReadonlySet<string>,
+  entryCount: number,
+  changed: readonly string[],
+): boolean {
+  const roots = nestedProjectRoots(paths);
+  if (roots.length > 0 && hasRootProject(paths)) roots.push("");
+  return (
+    entryCount >= 2000 &&
+    roots.length >= 2 &&
+    changed.some((path) => roots.some((root) => affectsProject(path, root)))
+  );
+}
+
+function isSimpleProject(
+  paths: ReadonlySet<string>,
+  entryCount: number,
+  changed: readonly string[],
+): boolean {
+  return (
+    entryCount >= 10 &&
+    entryCount <= 2000 &&
+    hasRootProject(paths) &&
+    nestedProjectRoots(paths).length === 0 &&
+    changed.some((path) => affectsProject(path, ""))
+  );
+}
 
 /** The index listing is bounded and advisory. Unknown or sparse input gets no reference. */
 export async function detectColdScanWorkload(
@@ -31,50 +96,12 @@ export async function detectColdScanWorkload(
     maxOutputBytes: Math.min(LIMITS.git.workloadBytes, maxOutputBytes),
     signal,
   });
-  if (!entries.stdout.endsWith("\0")) return undefined;
-  const records = entries.stdout.split("\0").filter(Boolean);
-  if (
-    records.some(
-      (record) =>
-        !/^(?:100644|100755|120000|160000) [a-f0-9]+ 0\t/u.test(record),
-    )
-  )
-    return undefined;
-  const paths = new Set(
-    records
-      .filter((record) => /^100(?:644|755) /u.test(record))
-      .map((record) => record.slice(record.indexOf("\t") + 1)),
-  );
+  const index = parseIndex(entries.stdout);
+  if (index === undefined) return undefined;
+  const { paths, entryCount } = index;
   const eligible = candidates.filter(({ path }) => paths.has(path));
   if (!eligible.length) return undefined;
-  const roots = [...paths]
-    .filter((path) => path.endsWith("/package.json"))
-    .map((path) => path.slice(0, -"/package.json".length))
-    .filter((root) => paths.has(`${root}/tsconfig.json`));
-  const hasRootProject =
-    paths.has("package.json") && paths.has("tsconfig.json");
-  if (hasRootProject && roots.length > 0) roots.push("");
-  if (
-    records.length >= 2000 &&
-    roots.length >= 2 &&
-    eligible.some(({ path }) =>
-      roots.some((root) =>
-        TYPESCRIPT_SOURCE.test(path)
-          ? root === "" || path.startsWith(`${root}/`)
-          : posix.dirname(path) === (root || "."),
-      ),
-    )
-  )
-    return "multi";
-  if (
-    records.length >= 10 &&
-    records.length <= 2000 &&
-    roots.length === 0 &&
-    hasRootProject &&
-    eligible.some(
-      ({ path }) => TYPESCRIPT_SOURCE.test(path) || posix.dirname(path) === ".",
-    )
-  )
-    return "simple";
-  return undefined;
+  const changed = eligible.map(({ path }) => path);
+  if (isMultiProject(paths, entryCount, changed)) return "multi";
+  return isSimpleProject(paths, entryCount, changed) ? "simple" : undefined;
 }

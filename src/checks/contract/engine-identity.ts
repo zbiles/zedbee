@@ -11,7 +11,7 @@ import {
   isCacheableObservationCheck,
 } from "./metadata.js";
 
-export type InstalledPackageVersionReader = (
+type InstalledPackageVersionReader = (
   packageName: string,
 ) => string | undefined;
 

@@ -30,7 +30,7 @@ const SWARM_GRID = Object.freeze(
   ),
 );
 
-export const WORDMARK_GRID = Object.freeze([
+const WORDMARK_GRID = Object.freeze([
   ...ZEDBEE_GRID,
   "0".repeat(ZEDBEE_GRID[0]!.length),
   ...SWARM_GRID,

@@ -95,7 +95,7 @@ function assertEntryPoints(
 }
 
 /** Per-run inputs for the managed Knip configuration. */
-export interface ManagedKnipConfigOptions {
+interface ManagedKnipConfigOptions {
   /** The one workspace under analysis; every workspace when omitted. */
   readonly selectedWorkspace?: WorkspaceInspection;
   /** Proves that an install Knip would look for is absent. */
@@ -128,12 +128,10 @@ async function prepareAliases({
       ? inspection.workspaces
       : [selectedWorkspace]
     ).map((workspace) =>
-      prepareSnapshotAliases(
-        inspection.snapshotRoot,
-        inspection,
-        workspace,
-        { registry, collectCommentImports: helpers.collectCommentImports },
-      ),
+      prepareSnapshotAliases(inspection.snapshotRoot, inspection, workspace, {
+        registry,
+        collectCommentImports: helpers.collectCommentImports,
+      }),
     ),
   );
   return {

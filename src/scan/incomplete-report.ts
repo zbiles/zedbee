@@ -15,6 +15,9 @@ import {
   type ScanSourceIdentity,
 } from "./source-mode.js";
 
+export const SNAPSHOT_CLEANUP_MESSAGE =
+  "Zedbee could not remove its temporary snapshot.";
+
 export interface ScanFailureInput {
   readonly code: string;
   readonly message: string;
@@ -56,7 +59,7 @@ function incompleteCheck(
   });
 }
 
-export type ScanReportContextTail = Pick<
+type ScanReportContextTail = Pick<
   ScanReport,
   | "changedFileCount"
   | "changeSummary"
@@ -155,7 +158,7 @@ export function withCleanupFailure(
     report,
     durationMs,
     {
-      message: "Zedbee could not remove its temporary snapshot.",
+      message: SNAPSHOT_CLEANUP_MESSAGE,
       remediation:
         "Inspect and remove the listed Zedbee snapshot, then verify temporary-directory permissions or locks. A persistent filesystem or path-identity problem can cause later cleanups to fail and leave additional snapshots.",
     },

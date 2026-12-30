@@ -1,4 +1,4 @@
-import { configurationTextLines } from "../../checks/contract/configuration-presentation.js";
+import { configurationTextLines } from "./configuration-presentation.js";
 import { displayRepositoryPath } from "../../shared/display-text.js";
 import { terminalText } from "../../terminal/text/style.js";
 import type { ChecksCommandResult } from "./contract.js";

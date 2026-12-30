@@ -36,85 +36,107 @@ function byteLength(value: string): number {
   return Buffer.byteLength(value, "utf8");
 }
 
+type RequestFields = Record<string, unknown> & { readonly id: number };
+
+function invalidFields(): TypeError {
+  return new TypeError("Invalid project formatter request fields");
+}
+
+function parseClassifyRequest(value: RequestFields): ProjectPrettierRequest {
+  if (
+    !exactKeys(value, ["id", "operation", "file"]) ||
+    typeof value.file !== "string"
+  )
+    throw invalidFields();
+  normalizeRepositoryRelativePath(value.file);
+  return { id: value.id, operation: "classify", file: value.file };
+}
+
+function parseFormatRequest(value: RequestFields): ProjectPrettierRequest {
+  if (!exactKeys(value, ["id", "operation", "file", "source"]))
+    throw invalidFields();
+  if (typeof value.file !== "string" || typeof value.source !== "string") {
+    throw new TypeError("Invalid project formatter request");
+  }
+  normalizeRepositoryRelativePath(value.file);
+  if (byteLength(value.source) > LIMITS.projectPrettier.sourceBytes) {
+    throw new TypeError("Project formatter source exceeds its limit");
+  }
+  return {
+    id: value.id,
+    operation: "format",
+    file: value.file,
+    source: value.source,
+  };
+}
+
+/** A relative package reference needs the file it is relative to. */
+function isConfigPackageReference(
+  reference: unknown,
+  hasOrigin: boolean,
+): reference is string {
+  return (
+    typeof reference === "string" &&
+    reference.length > 0 &&
+    reference.length <= 214 &&
+    (hasOrigin || !reference.startsWith(".")) &&
+    !reference.startsWith("/") &&
+    !reference.includes("\\") &&
+    !reference.includes(":")
+  );
+}
+
+function parseConfigPackageImport(
+  value: RequestFields,
+): ProjectPrettierRequest {
+  const { configPackage, originConfig } = value;
+  const keys = ["id", "operation", "configPackage"];
+  if (originConfig !== undefined) keys.push("originConfig");
+  if (
+    !exactKeys(value, keys) ||
+    !isConfigPackageReference(configPackage, originConfig !== undefined) ||
+    (originConfig !== undefined && typeof originConfig !== "string")
+  )
+    throw invalidFields();
+  if (originConfig !== undefined) normalizeRepositoryRelativePath(originConfig);
+  return {
+    id: value.id,
+    operation: "importConfig",
+    ...defined({ originConfig }),
+    configPackage,
+  };
+}
+
+function parseImportRequest(value: RequestFields): ProjectPrettierRequest {
+  if ("configPackage" in value) return parseConfigPackageImport(value);
+  if (!exactKeys(value, ["id", "operation", "configFile"]))
+    throw invalidFields();
+  if (typeof value.configFile !== "string") {
+    throw new TypeError("Invalid project formatter request");
+  }
+  normalizeRepositoryRelativePath(value.configFile);
+  return {
+    id: value.id,
+    operation: "importConfig",
+    configFile: value.configFile,
+  };
+}
+
 export function parseProjectRequest(value: unknown): ProjectPrettierRequest {
   if (!isRecord(value) || !validId(value.id)) {
     throw new TypeError("Invalid project formatter request");
   }
-  if (value.operation === "classify") {
-    if (
-      !exactKeys(value, ["id", "operation", "file"]) ||
-      typeof value.file !== "string"
-    ) {
-      throw new TypeError("Invalid project formatter request fields");
-    }
-    normalizeRepositoryRelativePath(value.file);
-    return { id: value.id, operation: "classify", file: value.file };
+  const fields = { ...value, id: value.id };
+  switch (value.operation) {
+    case "classify":
+      return parseClassifyRequest(fields);
+    case "format":
+      return parseFormatRequest(fields);
+    case "importConfig":
+      return parseImportRequest(fields);
+    default:
+      throw new TypeError("Invalid project formatter operation");
   }
-  if (value.operation === "format") {
-    if (!exactKeys(value, ["id", "operation", "file", "source"])) {
-      throw new TypeError("Invalid project formatter request fields");
-    }
-    if (typeof value.file !== "string" || typeof value.source !== "string") {
-      throw new TypeError("Invalid project formatter request");
-    }
-    normalizeRepositoryRelativePath(value.file);
-    if (byteLength(value.source) > LIMITS.projectPrettier.sourceBytes) {
-      throw new TypeError("Project formatter source exceeds its limit");
-    }
-    return {
-      id: value.id,
-      operation: "format",
-      file: value.file,
-      source: value.source,
-    };
-  }
-  if (value.operation === "importConfig") {
-    if ("configPackage" in value) {
-      if (
-        !exactKeys(
-          value,
-          value.originConfig === undefined
-            ? ["id", "operation", "configPackage"]
-            : ["id", "operation", "configPackage", "originConfig"],
-        ) ||
-        typeof value.configPackage !== "string" ||
-        value.configPackage.length === 0 ||
-        value.configPackage.length > 214 ||
-        (value.configPackage.startsWith(".") &&
-          value.originConfig === undefined) ||
-        value.configPackage.startsWith("/") ||
-        value.configPackage.includes("\\") ||
-        value.configPackage.includes(":") ||
-        (value.originConfig !== undefined &&
-          typeof value.originConfig !== "string")
-      ) {
-        throw new TypeError("Invalid project formatter request fields");
-      }
-      if (typeof value.originConfig === "string")
-        normalizeRepositoryRelativePath(value.originConfig);
-      return {
-        id: value.id,
-        operation: "importConfig",
-        ...(typeof value.originConfig === "string"
-          ? { originConfig: value.originConfig }
-          : {}),
-        configPackage: value.configPackage,
-      };
-    }
-    if (!exactKeys(value, ["id", "operation", "configFile"])) {
-      throw new TypeError("Invalid project formatter request fields");
-    }
-    if (typeof value.configFile !== "string") {
-      throw new TypeError("Invalid project formatter request");
-    }
-    normalizeRepositoryRelativePath(value.configFile);
-    return {
-      id: value.id,
-      operation: "importConfig",
-      configFile: value.configFile,
-    };
-  }
-  throw new TypeError("Invalid project formatter operation");
 }
 
 function parseIgnoredResult(

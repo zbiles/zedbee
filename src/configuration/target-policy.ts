@@ -1,3 +1,4 @@
+import { isInFolder } from "../shared/repository-path.js";
 import { checkDefinition, checksWhere } from "../catalog/check-definitions.js";
 import { pathMatcher } from "../shared/path-matcher.js";
 import type { CheckTarget } from "../catalog/check-target.js";
@@ -5,7 +6,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../project/types.js";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
@@ -286,24 +287,19 @@ function scopeMayReachWorkspace(
     const ownsPrefix = inspection.workspaces
       .filter(
         ({ relativeRoot }) =>
-          relativeRoot !== "." &&
-          (prefix === relativeRoot || prefix.startsWith(`${relativeRoot}/`)),
+          relativeRoot !== "." && isInFolder(relativeRoot, prefix),
       )
       .sort(
         (left, right) => right.relativeRoot.length - left.relativeRoot.length,
       )[0];
-    if (
-      ownsPrefix !== undefined &&
-      root !== ownsPrefix.relativeRoot &&
-      !root.startsWith(`${ownsPrefix.relativeRoot}/`)
-    )
+    if (ownsPrefix !== undefined && !isInFolder(ownsPrefix.relativeRoot, root))
       return false;
     return (
       root === "" ||
       prefix === "" ||
       root === prefix ||
       root.startsWith(`${prefix}/`) ||
-      prefix.startsWith(`${root}/`)
+      isInFolder(root, prefix)
     );
   });
 }

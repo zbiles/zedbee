@@ -2,7 +2,7 @@ import {
   checkProgressStatus,
   type ScanEvent,
 } from "../../../../checks/dispatch/events.js";
-import { coldScanReference } from "../../../../reports/sections/cold-scan-reference.js";
+import { coldScanReference } from "../../cold-scan-reference.js";
 import { SCAN_PHASE_LABELS } from "../../../../reports/sections/scan-phase-labels.js";
 import { countLabel, countNoun } from "../../../../shared/count-label.js";
 import type { ThemeTone } from "../../../../terminal/theme.js";

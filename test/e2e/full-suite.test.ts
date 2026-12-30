@@ -12,37 +12,24 @@ import {
 import { tmpdir } from "node:os";
 import { execa } from "execa";
 import { parse as parseYaml } from "yaml";
+import { BUNDLED_PACKAGE_NAMES } from "../../scripts/packaging/bundled-inventory.mjs";
 import {
-  releaseReadiness,
-  verificationSteps,
-} from "../../scripts/release-check.mjs";
-import * as releaseCheck from "../../scripts/release-check.mjs";
-import {
-  assertAllowedPackageFiles,
   assertPackMetadata,
-  BUNDLED_PACKAGE_NAMES,
-} from "../../scripts/check-package-contents.mjs";
-import {
-  assertReleaseBaseScanReport,
   releaseArtifactFilename,
-} from "../../scripts/prepare-release-artifact.mjs";
+} from "../../scripts/packaging/pack-output.mjs";
+import { assertAllowedPackageFiles } from "../../scripts/packaging/package-allowlist.mjs";
+import { assertReleaseBaseScanReport } from "../../scripts/release/installed-package-smoke.mjs";
+import { releaseReadiness } from "../../scripts/release/release-readiness.mjs";
+import { verificationSteps } from "../../scripts/release/verification-steps.mjs";
+import {
+  commandInvocation,
+  resolveNpmCliPath,
+} from "../../scripts/shared/command-invocation.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 
 describe("release verification contract", () => {
   it("runs npm through its JavaScript entry point without a command shell", () => {
-    const commandInvocation = (
-      releaseCheck as unknown as {
-        commandInvocation?: (
-          command: string,
-          args: readonly string[],
-          options: { npmCliPath: string; nodeExecutable: string },
-        ) => { executable: string; args: readonly string[] };
-      }
-    ).commandInvocation;
-
-    expect(commandInvocation).toBeTypeOf("function");
-    if (commandInvocation === undefined) return;
     expect(
       commandInvocation("npm", ["run", "typecheck"], {
         npmCliPath: "C:\\npm\\npm-cli.js",
@@ -57,12 +44,6 @@ describe("release verification contract", () => {
   it.each(["/tmp/yarn.js", "/tmp/pnpm.cjs", process.execPath])(
     "ignores a non-npm lifecycle executable: %s",
     (npmExecPath) => {
-      const resolveNpmCliPath = (
-        releaseCheck as unknown as {
-          resolveNpmCliPath: (options: { npmExecPath: string }) => string;
-        }
-      ).resolveNpmCliPath;
-
       expect(resolveNpmCliPath({ npmExecPath })).toMatch(
         /[\\/]npm[\\/]bin[\\/]npm-cli\.js$/u,
       );
@@ -87,16 +68,6 @@ describe("release verification contract", () => {
       '{"name":"npm","version":"11.6.3"}\n',
     );
     await writeFile(npmCliPath, "process.exitCode = 0;\n");
-    const resolveNpmCliPath = (
-      releaseCheck as unknown as {
-        resolveNpmCliPath: (options: {
-          nodeExecutable: string;
-          npmExecPath: string;
-          pathValue: string;
-        }) => string;
-      }
-    ).resolveNpmCliPath;
-
     const resolved = resolveNpmCliPath({
       nodeExecutable: join(temporaryRoot, "node"),
       npmExecPath: npmCliPath,

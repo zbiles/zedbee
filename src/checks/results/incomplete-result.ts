@@ -1,3 +1,5 @@
+import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
+import type { StructuralParseFailures } from "../../findings/types.js";
 import { defined } from "../../shared/defined.js";
 import type {
   CheckResult,
@@ -5,14 +7,14 @@ import type {
 } from "../../findings/types.js";
 
 export interface IncompleteResultInput {
-  readonly diagnostic?: import("../../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: AnalyzerDiagnostic;
   readonly checkId: string;
   readonly durationMs: number;
   readonly code: string;
   readonly message: string;
   readonly target?: string;
   readonly path?: string;
-  readonly parseFailures?: import("../../findings/types.js").StructuralParseFailures;
+  readonly parseFailures?: StructuralParseFailures;
   readonly paths?: readonly string[];
   readonly snapshot?: "last-commit" | "staged";
   readonly projectPaths?: readonly string[];

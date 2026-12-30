@@ -1,3 +1,4 @@
+import { SOURCE_GLOBS } from "../../project/source-paths.js";
 import { defined } from "../../shared/defined.js";
 import {
   validateAccessibilitySettings,
@@ -14,7 +15,7 @@ import type {
   SnapshotSide,
 } from "../../configuration/file-policy.js";
 import type { EslintRuleConfiguration } from "../../configuration/settings-definition.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { markUnresettableAnalyzerState } from "../runner/session.js";
 import { cyclomaticHotspotRule } from "../complexity/cyclomatic-hotspot-rule.js";
@@ -30,7 +31,6 @@ import {
 
 const JAVASCRIPT_FILES = ["**/*.{js,jsx,mjs,cjs}"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];
-const SOURCE_FILES = ["**/*.{js,jsx,mjs,cjs,ts,tsx,mts,cts}"];
 
 export const readabilityComplexityPlugin: ESLint.Plugin = Object.freeze({
   rules: Object.freeze({
@@ -61,7 +61,7 @@ export interface ManagedConfigOptions {
   readonly trackAnalyzerState?: boolean;
 }
 
-export interface FileRuleGroup {
+interface FileRuleGroup {
   readonly fingerprint: string;
   readonly accessibilitySettings?: Readonly<AccessibilitySettings>;
   readonly files: readonly string[];
@@ -188,7 +188,7 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
   switch (options.mode) {
     case "lint":
       return {
-        files: SOURCE_FILES,
+        files: SOURCE_GLOBS,
         plugins: { "@typescript-eslint": managedTypescriptPlugin },
       };
     case "react-correctness":
@@ -204,7 +204,7 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
       return managedReactAccessibilityConfig(options.accessibilitySettings);
     case "complexity":
       return {
-        files: SOURCE_FILES,
+        files: SOURCE_GLOBS,
         plugins: {
           zedbee: readabilityComplexityPlugin,
         },
@@ -311,7 +311,7 @@ function ruleOverrideConfig(
     rules = basicLintRules(rules);
   if (Object.keys(rules).length === 0) return undefined;
   return {
-    files: SOURCE_FILES,
+    files: SOURCE_GLOBS,
     rules: rules as Linter.RulesRecord,
   };
 }

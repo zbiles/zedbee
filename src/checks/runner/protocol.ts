@@ -13,7 +13,7 @@ import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
 import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";
 import { sanitizeCheckResult } from "../results/sanitize-result.js";
-import type { CheckId } from "../../configuration/schema.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type {
   CheckResult,
   Finding,

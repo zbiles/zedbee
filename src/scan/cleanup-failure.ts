@@ -1,3 +1,4 @@
+import { SNAPSHOT_CLEANUP_MESSAGE } from "./incomplete-report.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 
 /** Keeps safe diagnoses together without losing the original internal cause. */
@@ -10,7 +11,7 @@ export class AnalysisSessionCleanupError extends Error {
     primary?: { cause: unknown; primaryFailure: ScanFailureInput },
   ) {
     super(
-      "Zedbee could not remove its temporary snapshot.",
+      SNAPSHOT_CLEANUP_MESSAGE,
       primary === undefined ? undefined : { cause: primary.cause },
     );
     this.name = "AnalysisSessionCleanupError";

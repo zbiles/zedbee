@@ -3,31 +3,16 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../src/catalog/check-ids.js";
 import { createSeparateCompilerWorkspaces } from "../helpers/separate-compiler-workspaces.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 async function installFixture(root: string, consumer: string, scratch: string) {
-  let tarball = sharedPackedTarball()?.path;
-  if (tarball === undefined) {
-    const result = await execa(
-      "npm",
-      [
-        "pack",
-        root,
-        "--json",
-        "--ignore-scripts",
-        "--pack-destination",
-        scratch,
-      ],
-      { env: { npm_config_cache: join(scratch, "pack-cache") } },
-    );
-    tarball = join(scratch, JSON.parse(result.stdout)[0].filename);
-  }
+  const { path: tarball } = await packedTarball(root);
   await installPackedFixture(tarball, root, consumer, join(scratch, "cache"));
 }
 

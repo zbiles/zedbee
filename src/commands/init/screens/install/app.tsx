@@ -21,7 +21,7 @@ const BRANDED_FRAME_ROWS = 36;
 /** Rows the brand and the panel take up around the folder list. */
 const ROWS_AROUND_TARGETS = 33;
 
-export interface InstallProjectAppProps extends ProjectInstallOptions {
+interface InstallProjectAppProps extends ProjectInstallOptions {
   readonly width: number;
   readonly color: boolean;
 }

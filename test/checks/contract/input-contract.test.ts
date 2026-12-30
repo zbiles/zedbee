@@ -1,7 +1,7 @@
 import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../src/configuration/schema.js";
+import { CHECK_IDS } from "../../../src/catalog/check-ids.js";
 import {
   cannotAnalyzeArtifact,
   inputContractFor,

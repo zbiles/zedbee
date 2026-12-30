@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { cleanBuildOutput } from "../../scripts/clean-build-output.mjs";
+import { cleanBuildOutput } from "../../scripts/build/build-output.mjs";
 
 describe("cleanBuildOutput", () => {
   it("removes only the real dist directory beneath the project root", async () => {

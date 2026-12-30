@@ -1,7 +1,7 @@
 export type PythonCheck =
   "lint" | "security" | "complexity" | "readability" | "formatting";
 
-export interface PythonFilePolicy {
+interface PythonFilePolicy {
   readonly checks?: readonly PythonCheck[];
   readonly lintRules?: readonly string[];
   readonly securityRules?: readonly string[];

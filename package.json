@@ -74,7 +74,7 @@
     "plugin:pack": "node scripts/prepare-plugin.mjs --pack",
     "benchmark": "npm run build && node --experimental-strip-types bench/run.mts",
     "benchmark:update": "npm run build && node --experimental-strip-types bench/run.mts --update",
-    "build": "node scripts/clean-build-output.mjs && node node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/finalize-build-output.mjs",
+    "build": "node scripts/install-worktree-packages.mjs && node scripts/clean-build-output.mjs && node node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/finalize-build-output.mjs",
     "licenses:generate": "node scripts/generate-production-licenses.mjs",
     "licenses:check": "node scripts/check-production-licenses.mjs",
     "notices:generate": "node scripts/generate-third-party-notices.mjs",
