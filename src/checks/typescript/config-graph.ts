@@ -89,7 +89,7 @@ export async function parsePreparedConfig(
   prepared: PreparedSnapshotProgramFiles,
   configPath: string,
 ): Promise<ts.ParsedCommandLine> {
-  const { canonicalRoot, registry, files } = prepared;
+  const { canonicalRoot, files } = prepared;
   const size = files.size;
   await readConfigGraph(prepared, configPath);
   if (files.size !== size) {
@@ -112,7 +112,7 @@ export async function parsePreparedConfig(
   }
   const parsed = ts.parseJsonConfigFileContent(
     parsedText.config,
-    configHost(canonicalRoot, files),
+    configHost(files),
     resolve(configAbsolute, ".."),
     undefined,
     configAbsolute,

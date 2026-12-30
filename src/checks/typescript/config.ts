@@ -49,7 +49,7 @@ async function programInputForConfig(
   workspace: WorkspaceInspection,
   configPath: string,
 ): Promise<SnapshotProgramInput> {
-  const { canonicalRoot, registry, files } = prepared;
+  const { canonicalRoot, registry } = prepared;
   if (registry.resolve(configPath)?.targetKind !== "file") {
     throw new SnapshotConfigurationError(configPath, [5083]);
   }

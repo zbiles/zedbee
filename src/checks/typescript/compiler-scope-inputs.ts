@@ -130,10 +130,7 @@ async function readScope(
   for (const path of sources)
     await reader.read(path, LIMITS.compilerProof.sourceBytes);
   const canonical = canonicalWorkspaceConfig(workspace);
-  const host = configHost(
-    snapshotRoot,
-    nameInventory(inspection, reader.files),
-  );
+  const host = configHost(nameInventory(inspection, reader.files));
   const projects: ScopeProject[] = [];
   for (const [path, config] of graph.configs) {
     if (path !== canonical && graph.isInheritedHelper(path)) continue;

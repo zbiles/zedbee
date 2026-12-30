@@ -3,7 +3,6 @@ import type * as ts from "typescript";
 import { filterCapturedCompilerFiles } from "./captured-directory.js";
 
 export function configHost(
-  snapshotRoot: string,
   files: ReadonlyMap<string, string>,
 ): ts.ParseConfigHost {
   return {

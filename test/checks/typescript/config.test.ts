@@ -63,7 +63,7 @@ describe("validated compiler input preparation", () => {
     ).fileNames;
     const actual = ts.parseJsonConfigFileContent(
       options,
-      configHost(value.root, captured),
+      configHost(captured),
       value.root,
     ).fileNames;
     expect(actual.sort()).toEqual(expected.sort());
