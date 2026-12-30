@@ -26,7 +26,7 @@ import {
 } from "node:path";
 import { isContainedPath } from "../shared/repository-path.js";
 import { GitClient } from "../git/client.js";
-import { customGitHookPath } from "../hooks/detect.js";
+import { customGitHookPath } from "../hooks/managers/custom-hook-path.js";
 import { hooksPathValue, TRACKED_HOOK_NAMES } from "../hooks/install.js";
 import {
   ProjectPrettierTrustRollbackError,

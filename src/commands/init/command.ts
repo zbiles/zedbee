@@ -48,10 +48,8 @@ import { join } from "node:path";
 import { CONFIG_FILENAME } from "../../configuration/selection-path.js";
 import { readWorkingTreeConfig } from "../../configuration/load-config.js";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
-import {
-  detectHookIntegration,
-  type DetectedHookIntegration,
-} from "../../hooks/detect.js";
+import { detectHookIntegration } from "../../hooks/detect.js";
+import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
 import { resolveInteractiveHookChoices } from "./hook-choices.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
 import type { RepositoryInspection } from "../../project/types.js";

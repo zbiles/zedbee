@@ -6,7 +6,11 @@ import { sharedHookOwner } from "./managers/shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
 import { isContainedPath } from "../shared/repository-path.js";
-import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
+import {
+  resolveInstalledCliCommand,
+  SCAN_HOOK_NAMES,
+  type ScanHookName,
+} from "./command.js";
 import {
   managedHookInvocation,
   installedHookCommand,
@@ -165,18 +169,18 @@ function resolveHuskyMaintenance(
     : { huskyPreCommit, hookUpdate };
 }
 
-const HOOK_NAMES = ["pre-commit", "pre-merge-commit"] as const;
-
 async function huskyHooks(
   owner: string,
   paths: readonly string[],
 ): Promise<Map<ScanHookName, HuskyHook>> {
   const states = await Promise.all(
-    HOOK_NAMES.map((name, index) => readHuskyHook(owner, paths[index]!, name)),
+    SCAN_HOOK_NAMES.map((name, index) =>
+      readHuskyHook(owner, paths[index]!, name),
+    ),
   );
   const hooks = new Map<ScanHookName, HuskyHook>();
   for (const [index, state] of states.entries())
-    if (state !== undefined) hooks.set(HOOK_NAMES[index]!, state);
+    if (state !== undefined) hooks.set(SCAN_HOOK_NAMES[index]!, state);
   return hooks;
 }
 
@@ -275,7 +279,7 @@ async function inspectHooks(
   const git = new GitClient(root);
   const [gitDirs, ...hookResults] = await Promise.all([
     git.run(["rev-parse", "--git-common-dir", "--absolute-git-dir"]),
-    ...HOOK_NAMES.map((name) =>
+    ...SCAN_HOOK_NAMES.map((name) =>
       git.run(["rev-parse", "--git-path", `hooks/${name}`]),
     ),
   ]);

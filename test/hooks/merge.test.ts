@@ -14,10 +14,8 @@ import { execa } from "execa";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { resolveHookCommand } from "../../src/hooks/command.js";
-import {
-  detectHookIntegration,
-  type DetectedHookIntegration,
-} from "../../src/hooks/detect.js";
+import { detectHookIntegration } from "../../src/hooks/detect.js";
+import type { DetectedHookIntegration } from "../../src/hooks/integrations/integration.js";
 import { installTrackedHooks } from "../../src/setup/tracked-hooks.js";
 import { hasZedbeeScanCommand } from "../../src/hooks/managers/husky.js";
 import { managedHookInvocation } from "../../src/hooks/installed-command.js";

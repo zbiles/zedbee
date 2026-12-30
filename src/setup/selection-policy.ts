@@ -1,5 +1,5 @@
 import type { CheckId, ProfileId } from "../configuration/schema.js";
-import type { DetectedHookIntegration } from "../hooks/detect.js";
+import type { DetectedHookIntegration } from "../hooks/integrations/integration.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {
   CreateInitProposalOptions,
