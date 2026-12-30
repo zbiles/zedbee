@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import koffi from "koffi";
 import {
   chmod,
@@ -16,8 +16,9 @@ import {
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ServiceState } from "../../src/service/state.js";
+import { removedAfterEach } from "../helpers/removed-after-each.js";
 
-const roots: string[] = [];
+const roots = removedAfterEach();
 async function root() {
   const value = await realpath(
     await mkdtemp(join(tmpdir(), "zedbee-service-state-")),
@@ -25,10 +26,6 @@ async function root() {
   roots.push(value);
   return value;
 }
-afterEach(async () => {
-  for (const path of roots.splice(0))
-    await rm(path, { recursive: true, force: true });
-});
 describe("private service state ownership", () => {
   it.skipIf(process.platform === "win32")(
     "uses the runtime's existing flock symbol without requiring a glibc library name",

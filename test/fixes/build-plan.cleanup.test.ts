@@ -1,6 +1,5 @@
-import { rm } from "node:fs/promises";
 import { dirname } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
 import {
@@ -9,20 +8,11 @@ import {
 } from "../../src/fixes/build-plan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
-  directories,
   changeSet,
   inspection,
   fixture,
   planDependencies,
 } from "./build-plan-fixture.js";
-
-afterEach(async () => {
-  await Promise.all(
-    directories
-      .splice(0)
-      .map((path) => rm(path, { recursive: true, force: true })),
-  );
-});
 
 describe("buildFixPlan", () => {
   it("passes cancellation into discovery and snapshot construction", async () => {

@@ -5,10 +5,7 @@ import { LiveDashboard } from "../../../../../src/commands/scan/screens/live/das
 import { pixelBeeWidth } from "../../../../../src/terminal/pixels/bee.js";
 import { pixelWordmarkWidth } from "../../../../../src/terminal/pixels/wordmark.js";
 import { events } from "./dashboard-fixture.js";
-
-function maxLineWidth(frame: string): number {
-  return Math.max(...frame.split("\n").map((line) => [...line].length));
-}
+import { maxLineWidth } from "../../../../helpers/terminal-frame.js";
 
 describe("LiveDashboard", () => {
   it.each([20, 40, 60, 96, 120, 160])(

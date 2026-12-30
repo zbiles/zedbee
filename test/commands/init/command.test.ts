@@ -1,27 +1,14 @@
 import { format } from "prettier";
-import {
-  mkdir,
-  mkdtemp,
-  readFile,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
 import { executeInitCommand } from "../../../src/commands/init/command.js";
 import { TelemetryStore } from "../../../src/telemetry/state.js";
 import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { roots, terminal, fixture, dependencies } from "./command-fixture.js";
-
-afterEach(async () => {
-  await Promise.allSettled(
-    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
-});
 
 describe("executeInitCommand", () => {
   it.each(["disable", "enable", "cancel", "environment", "failure"] as const)(

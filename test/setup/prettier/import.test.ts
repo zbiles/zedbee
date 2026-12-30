@@ -1,19 +1,11 @@
 import { previewPrettierSettingsImport } from "../../../src/setup/prettier/import.js";
 import { GitClient } from "../../../src/git/client.js";
-import { cp, lstat, mkdir } from "node:fs/promises";
+import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
 import { createInspectionFixture } from "../../project/fixture.js";
-
-async function markerExists(root: string, name: string): Promise<boolean> {
-  try {
-    await lstat(join(root, name));
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { markerExists } from "../../helpers/marker-exists.js";
 
 describe("previewPrettierSettingsImport", () => {
   it("imports only live repository settings and ignore rules despite ignored checkout symlinks", async () => {

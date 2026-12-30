@@ -13,14 +13,7 @@ import { executorForConnection } from "../../src/service/client-executor.js";
 import { serviceIdentity } from "../../src/service/identity.js";
 import { ServiceConnection } from "../../src/service/transport.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
-
-function gate() {
-  let resolve!: () => void;
-  const promise = new Promise<void>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
+import { deferred } from "../helpers/deferred.js";
 
 it.each([
   [1, false],
@@ -33,8 +26,8 @@ it.each([
     const state = new ServiceState(join(root, "s"));
     await state.prepare();
     const release = (await state.lock())!;
-    const releasing = gate(),
-      allowRelease = gate();
+    const releasing = deferred(),
+      allowRelease = deferred();
     const old = await startServiceServer(state, "a".repeat(64), 2, async () => {
       releasing.resolve();
       await allowRelease.promise;
@@ -100,8 +93,8 @@ it("retries a busy startup after discovery was cleared but ownership is still re
   const state = new ServiceState(join(root, "s"));
   await state.prepare();
   const release = (await state.lock())!;
-  const releasing = gate(),
-    allowRelease = gate();
+  const releasing = deferred(),
+    allowRelease = deferred();
   const old = await startServiceServer(state, "a".repeat(64), 2, async () => {
     releasing.resolve();
     await allowRelease.promise;
@@ -149,7 +142,7 @@ it("lets existing sessions finish while rejecting new sessions during upgrade", 
     await connectService(state, (await state.read())!),
   );
   const session = await existing.openSession();
-  const drainAccepted = gate();
+  const drainAccepted = deferred();
   const send = ServiceConnection.prototype.send;
   const witness = vi
     .spyOn(ServiceConnection.prototype, "send")

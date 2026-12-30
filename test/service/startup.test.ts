@@ -3,25 +3,18 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { ServiceState } from "../../src/service/state.js";
-
-function gate() {
-  let resolve!: () => void;
-  const promise = new Promise<void>((yes) => {
-    resolve = yes;
-  });
-  return { promise, resolve };
-}
+import { deferred } from "../helpers/deferred.js";
 
 it.each(["disconnect", "SIGTERM", "rejected-setup"])(
   "retains startup ownership through pending endpoint cleanup on %s",
   async (interruption) => {
     const root = await realpath(await mkdtemp(join(tmpdir(), "zt-")));
     const state = new ServiceState(join(root, "s"));
-    const setup = gate(),
-      allowSetup = gate(),
-      cleanup = gate(),
-      allowCleanup = gate();
-    const rejected = gate();
+    const setup = deferred(),
+      allowSetup = deferred(),
+      cleanup = deferred(),
+      allowCleanup = deferred();
+    const rejected = deferred();
     let actual:
       | Awaited<
           ReturnType<

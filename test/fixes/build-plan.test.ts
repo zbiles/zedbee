@@ -1,24 +1,14 @@
-import { rm } from "node:fs/promises";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Finding } from "../../src/findings/types.js";
 import { buildFixPlan } from "../../src/fixes/build-plan.js";
 import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
-  directories,
   config,
   completed,
   fixture,
   planDependencies,
 } from "./build-plan-fixture.js";
-
-afterEach(async () => {
-  await Promise.all(
-    directories
-      .splice(0)
-      .map((path) => rm(path, { recursive: true, force: true })),
-  );
-});
 
 const blockingFinding: Finding = {
   id: "lint-finding",

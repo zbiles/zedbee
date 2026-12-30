@@ -1,32 +1,23 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { InitCommandDependencies } from "../../../src/commands/init/run.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
+import {
+  captureCommandIO,
+  type CapturedCommandIO,
+} from "../../helpers/command-io.js";
 
 export function packageRoot(): string {
   return fileURLToPath(new URL("../../..", import.meta.url));
 }
 
-export const roots: string[] = [];
+export const roots = removedAfterEach();
 
-export function terminal(
-  tty = false,
-): CommandIO & { stdout: string[]; stderr: string[] } {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
-  return {
-    stdinIsTTY: tty,
-    stdoutIsTTY: tty,
-    width: 80,
-    env: {},
-    stdout,
-    stderr,
-    writeStdout: (value) => stdout.push(value),
-    writeStderr: (value) => stderr.push(value),
-  };
+export function terminal(tty = false): CapturedCommandIO {
+  return captureCommandIO({ stdinIsTTY: tty, stdoutIsTTY: tty });
 }
 
 export async function fixture(): Promise<string> {

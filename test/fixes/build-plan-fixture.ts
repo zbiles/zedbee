@@ -11,8 +11,9 @@ import { GitClient } from "../../src/git/client.js";
 import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { type BuildFixPlanDependencies } from "../../src/fixes/build-plan.js";
+import { removedAfterEach } from "../helpers/removed-after-each.js";
 
-export const directories: string[] = [];
+const directories = removedAfterEach();
 
 export const config: ResolvedConfig = resolveConfig({
   schemaVersion: 2,

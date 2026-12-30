@@ -1,6 +1,6 @@
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
 import { buildFixPlan } from "../../src/fixes/build-plan.js";
 import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
@@ -8,20 +8,11 @@ import { applyFixPlan } from "../../src/fixes/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
-  directories,
   config,
   completed,
   fixture,
   planDependencies,
 } from "./build-plan-fixture.js";
-
-afterEach(async () => {
-  await Promise.all(
-    directories
-      .splice(0)
-      .map((path) => rm(path, { recursive: true, force: true })),
-  );
-});
 
 describe("buildFixPlan", () => {
   it("keeps completed fixes while reporting incomplete and not-applicable providers", async () => {

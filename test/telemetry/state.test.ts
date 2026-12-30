@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   mkdtempSync,
   rmSync,
@@ -12,15 +12,13 @@ import { join } from "node:path";
 import { TelemetryStore } from "../../src/telemetry/state.js";
 import { telemetryEventSchema } from "../../src/telemetry/schema.js";
 import { randomUUID } from "node:crypto";
-const roots: string[] = [];
+import { removedAfterEach } from "../helpers/removed-after-each.js";
+const roots = removedAfterEach();
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "telemetry-state-"));
   roots.push(root);
   return { root, store: new TelemetryStore(join(root, "state")) };
 }
-afterEach(() =>
-  roots.splice(0).forEach((p) => rmSync(p, { recursive: true, force: true })),
-);
 function sample() {
   return telemetryEventSchema.parse({
     schema_version: 1,

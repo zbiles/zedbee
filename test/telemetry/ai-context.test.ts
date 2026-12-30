@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { mkdtemp, mkdir, writeFile, symlink, rm } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+import { mkdtemp, mkdir, writeFile, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
@@ -7,12 +7,8 @@ import {
   detectRepositoryTools,
 } from "../../src/telemetry/ai-context.js";
 import { Environment } from "../../src/settings/environment.js";
-const roots: string[] = [];
-afterEach(async () => {
-  await Promise.all(
-    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
-});
+import { removedAfterEach } from "../helpers/removed-after-each.js";
+const roots = removedAfterEach();
 async function fixture() {
   const root = await mkdtemp(join(tmpdir(), "ai-tool-context-"));
   roots.push(root);

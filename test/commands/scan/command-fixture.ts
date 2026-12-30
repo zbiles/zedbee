@@ -1,27 +1,15 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { type ScanCommandDependencies } from "../../../src/commands/scan/command.js";
 import type { InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
 import type { TerminalPresentation } from "../../../src/reports/presentation.js";
 import type { ScanReport } from "../../../src/scan/report.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
+import {
+  captureCommandIO,
+  type CapturedCommandIO,
+} from "../../helpers/command-io.js";
 
-export function io(tty: boolean): Omit<CommandIO, "width"> & {
-  width: number;
-  stdout: string[];
-  stderr: string[];
-} {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
-  return {
-    stdinIsTTY: tty,
-    stdoutIsTTY: tty,
-    width: 80,
-    env: {},
-    stdout,
-    stderr,
-    writeStdout: (value) => stdout.push(value),
-    writeStderr: (value) => stderr.push(value),
-  };
+export function io(tty: boolean): CapturedCommandIO {
+  return captureCommandIO({ stdinIsTTY: tty, stdoutIsTTY: tty });
 }
 
 export function dependencies(

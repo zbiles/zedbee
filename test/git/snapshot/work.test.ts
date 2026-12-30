@@ -1,14 +1,8 @@
 import { joinSnapshotReaders } from "../../../src/git/snapshot/work.js";
 import { describe, expect, it } from "vitest";
 import { settleSnapshotWork } from "../../../src/git/snapshot/work.js";
+import { deferred } from "../../helpers/deferred.js";
 
-function deferred<T = void>() {
-  let resolve!: (value: T | PromiseLike<T>) => void;
-  const promise = new Promise<T>((done) => {
-    resolve = done;
-  });
-  return { promise, resolve };
-}
 describe("snapshot construction work", () => {
   it("starts both sides and preserves a real failure while waiting for its aborted peer to close", async () => {
     const started = deferred();

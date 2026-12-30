@@ -9,22 +9,16 @@ import {
   realpath,
   unlink,
   readFile,
-  rm,
   utimes,
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { expect, it } from "vitest";
 import { createTemporaryReportStore } from "../../../src/reports/temporary/store.js";
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
 
-const roots: string[] = [];
-afterEach(async () => {
-  await Promise.all(
-    roots.splice(0).map((path) => rm(path, { recursive: true, force: true })),
-  );
-});
-
+const roots = removedAfterEach();
 it("recovers after a killed lock owner, preserves live ownership, and expires tracked reports", async () => {
   const root = await mkdtemp(join(tmpdir(), "zedbee-report-lock-"));
   roots.push(root);

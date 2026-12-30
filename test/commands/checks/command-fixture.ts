@@ -1,22 +1,14 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { type ChecksCommandDependencies } from "../../../src/commands/checks/command.js";
 import { CHECK_IDS } from "../../../src/configuration/schema.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
+import {
+  captureCommandIO,
+  type CapturedCommandIO,
+} from "../../helpers/command-io.js";
 
-export function terminal(): CommandIO & { stdout: string[]; stderr: string[] } {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
-  return {
-    stdout,
-    stderr,
-    stdinIsTTY: false,
-    stdoutIsTTY: false,
-    width: 80,
-    env: {},
-    writeStdout: (value) => stdout.push(value),
-    writeStderr: (value) => stderr.push(value),
-  };
+export function terminal(): CapturedCommandIO {
+  return captureCommandIO();
 }
 
 export const dependencies: ChecksCommandDependencies = {

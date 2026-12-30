@@ -3,24 +3,16 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ServiceState } from "../../src/service/state.js";
-
-function gate<T = void>() {
-  let resolve!: (value: T) => void, reject!: (error: Error) => void;
-  const promise = new Promise<T>((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-}
+import { deferred } from "../helpers/deferred.js";
 
 it.each(["match", "mismatch", "disconnect-before-message"])(
   "owns the eager identity before startup and gates endpoints: %s",
   async (scenario) => {
     const root = await realpath(await mkdtemp(join(tmpdir(), "zi-")));
     const state = new ServiceState(join(root, "s"));
-    const identity = gate<{ content: string }>(),
-      locked = gate(),
-      replied = gate<string>();
+    const identity = deferred<{ content: string }>(),
+      locked = deferred(),
+      replied = deferred<string>();
     let started = 0;
     let server:
       | Awaited<

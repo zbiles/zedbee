@@ -1,11 +1,11 @@
 import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../src/hooks/install.js";
 import { TRACKED_HOOK_NAMES } from "../../../src/hooks/install.js";
 import { installTrackedHooks } from "../../../src/setup/tracked-hooks.js";
-import { cp, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { projectPrettierTrustKey } from "../../../src/checks/prettier/project-trust.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { executeInitCommand } from "../../../src/commands/init/command.js";
 import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
 import { createInitProposal } from "../../../src/setup/proposal.js";
@@ -20,12 +20,6 @@ import {
   fixture,
   dependencies,
 } from "./command-fixture.js";
-
-afterEach(async () => {
-  await Promise.allSettled(
-    roots.splice(0).map((root) => rm(root, { recursive: true, force: true })),
-  );
-});
 
 describe("executeInitCommand", () => {
   it.each([

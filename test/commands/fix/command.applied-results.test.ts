@@ -22,10 +22,7 @@ import {
   expectPublicPlan,
   base,
 } from "./command-fixture.js";
-
-function stripAnsi(value: string): string {
-  return value.replaceAll(/\u001b\[[0-9;]*m/gu, "");
-}
+import { stripAnsi } from "../../helpers/terminal-frame.js";
 
 describe("executeFixCommand", () => {
   it("reports committed progress in JSON when cancelled after publication", async () => {

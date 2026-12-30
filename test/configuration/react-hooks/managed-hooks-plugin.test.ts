@@ -1,7 +1,6 @@
 import {
   mkdtempSync,
   writeFileSync,
-  rmSync,
   copyFileSync,
   readFileSync,
 } from "node:fs";
@@ -9,13 +8,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
-import { describe, it, expect, afterEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import { verifyManagedHooksAssets } from "../../../src/configuration/react-hooks/managed-hooks-plugin.js";
-const roots: string[] = [];
-afterEach(() => {
-  for (const root of roots.splice(0))
-    rmSync(root, { recursive: true, force: true });
-});
+import { removedAfterEach } from "../../helpers/removed-after-each.js";
+const roots = removedAfterEach();
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), "hooks-assets-"));
   roots.push(root);

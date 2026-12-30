@@ -1,8 +1,11 @@
-import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { expect, vi } from "vitest";
 import type { FixCommandDependencies } from "../../../src/commands/fix/run.js";
 import type { PreparedFixPlan } from "../../../src/fixes/types.js";
 import { FIXABLE_CHECK_IDS } from "../../../src/checks/results/fix-candidate.js";
+import {
+  captureCommandIO,
+  type CapturedCommandIO,
+} from "../../helpers/command-io.js";
 
 export function plan(
   overrides: Partial<PreparedFixPlan["publicPlan"]> = {},
@@ -24,21 +27,8 @@ export function plan(
   };
 }
 
-export function io(
-  tty = false,
-): CommandIO & { stdout: string[]; stderr: string[] } {
-  const stdout: string[] = [];
-  const stderr: string[] = [];
-  return {
-    stdinIsTTY: tty,
-    stdoutIsTTY: tty,
-    width: 80,
-    env: {},
-    stdout,
-    stderr,
-    writeStdout: (value) => stdout.push(value),
-    writeStderr: (value) => stderr.push(value),
-  };
+export function io(tty = false): CapturedCommandIO {
+  return captureCommandIO({ stdinIsTTY: tty, stdoutIsTTY: tty });
 }
 
 export function applicablePlan(): PreparedFixPlan {

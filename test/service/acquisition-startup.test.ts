@@ -7,6 +7,7 @@ import { tmpdir } from "node:os";
 import type { ServiceIdentity } from "../../src/service/identity.js";
 import { ServiceState } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
+import { deferred } from "../helpers/deferred.js";
 
 const mocks = vi.hoisted(() => ({
   spawn: vi.fn(),
@@ -24,20 +25,12 @@ vi.mock("../../src/service/identity.js", async (original) => ({
 }));
 import { acquireServiceExecutor } from "../../src/service/client.js";
 
-function gate<T = void>() {
-  let resolve!: (value: T) => void, reject!: (error: Error) => void;
-  const promise = new Promise<T>((yes, no) => {
-    resolve = yes;
-    reject = no;
-  });
-  return { promise, resolve, reject };
-}
 class Candidate extends EventEmitter {
   pid: number | undefined = 12345;
   connected = true;
-  sent = gate<Record<string, unknown>>();
+  sent = deferred<Record<string, unknown>>();
   messages: Record<string, unknown>[] = [];
-  lostConnection = gate();
+  lostConnection = deferred();
   signals: string[] = [];
   send(
     value: Record<string, unknown>,
@@ -76,8 +69,8 @@ async function fixture(discoveryPresent = false) {
     entry: join(root, "fixed-entry.js"),
     directory: join(root, "s"),
   };
-  const pending = gate<ServiceIdentity>(),
-    started = gate();
+  const pending = deferred<ServiceIdentity>(),
+    started = deferred();
   mocks.location.mockResolvedValue(identity);
   mocks.identity.mockImplementation(() => {
     started.resolve();
@@ -254,7 +247,7 @@ it("waits for a busy candidate's exit then polls without launching a second cand
   const release = (await state.lock())!;
   let server: Awaited<ReturnType<typeof startServiceServer>> | undefined;
   let executor: Awaited<typeof f.request> | undefined;
-  const polled = gate();
+  const polled = deferred();
   const originalRead = ServiceState.prototype.read;
   try {
     expect(mocks.spawn).toHaveBeenCalledTimes(1);

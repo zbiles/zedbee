@@ -10,10 +10,7 @@ import {
   configuredDependencies,
   configWithMutableLintRule,
 } from "./command-fixture.js";
-
-function stripAnsi(value: string): string {
-  return value.replaceAll(/\u001b\[[0-9;]*m/gu, "");
-}
+import { stripAnsi } from "../../helpers/terminal-frame.js";
 
 function configWithOverrides(
   overrides: ResolvedConfig["overrides"],
