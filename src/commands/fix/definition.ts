@@ -1,4 +1,4 @@
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Argument } from "commander";
 import {
   FIXABLE_CHECK_IDS,

@@ -1,5 +1,5 @@
 import type { CheckId, ProfileId } from "../configuration/schema.js";
-import type { DetectedHookIntegration } from "../hooks/detect.js";
+import type { DetectedHookIntegration } from "../hooks/integrations/integration.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {
   CreateInitProposalOptions,
@@ -52,55 +52,31 @@ export interface InitSelectionContext {
   readonly invocationTrust: boolean;
 }
 
-/** Data-only policy: no discovery, evaluation, persistence or prompt behavior. */
-export function buildInitSelectionOptions(
-  context: InitSelectionContext,
+function eslintOptions(
   selection: InitSelection,
-): CreateInitProposalOptions {
-  const hook = selection.hook ?? context.defaults.hook;
-  const integration = context.integrations.get(hook);
-  if (integration === undefined) throw new Error("Invalid hook selection.");
-  const formatting = selection.formatting ?? context.defaults.formatting;
-  const evaluated =
-    selection.evaluatedImport ?? context.defaults.evaluatedImport;
-  const roots = context.formatting.projectRoots;
-  const trustGranted =
-    formatting === "project" &&
-    (context.invocationTrust ||
-      (selection.projectTrust ?? context.defaults.projectTrust) === true);
-  const eslintEngine = selection.eslintEngine ?? context.defaults.eslintEngine;
-  const checks = selection.checks ?? context.defaults.checks;
-  const osvUnavailable =
-    selection.osvUnavailable ?? context.defaults.osvUnavailable;
+): Partial<CreateInitProposalOptions> {
   return {
-    ...context.base,
-    ...((selection.profileExplicit ?? context.defaults.profileExplicit) ===
-    false
+    ...(selection.eslintEngine === undefined
       ? {}
-      : { profile: selection.profile }),
-    ...(eslintEngine === undefined ? {} : { eslintEngine }),
-    ...((selection.eslintMessages ?? context.defaults.eslintMessages) ===
-    undefined
+      : { eslintEngine: selection.eslintEngine }),
+    ...(selection.eslintMessages === undefined
       ? {}
       : {
-          projectEslintMessages:
-            (selection.eslintMessages ?? context.defaults.eslintMessages)
-              ? ("full" as const)
-              : ("redacted" as const),
+          projectEslintMessages: selection.eslintMessages
+            ? ("full" as const)
+            : ("redacted" as const),
         }),
-    ...((selection.eslintTrust ?? context.defaults.eslintTrust) === true
+    ...(selection.eslintTrust === true
       ? { projectEslintTrustConfirmed: true }
       : {}),
-    ...((selection.eslintMessageTrust ??
-      context.defaults.eslintMessageTrust) === true
+    ...(selection.eslintMessageTrust === true
       ? { projectEslintMessagesConfirmed: true }
       : {}),
-    ...(checks === undefined ? {} : { checks }),
-    ...(context.defaults.checks !== undefined ||
-    selection.changedChecks === undefined
-      ? {}
-      : { changedChecks: selection.changedChecks }),
-    ...(osvUnavailable === undefined ? {} : { osvUnavailable }),
+  };
+}
+
+function hookOptions(integration: DetectedHookIntegration) {
+  return {
     hook: integration.hook,
     hookActivation: integration.activation,
     hookChanges: integration.changes,
@@ -108,35 +84,94 @@ export function buildInitSelectionOptions(
     ...(integration.change === undefined
       ? {}
       : { hookChange: integration.change }),
-    workflow: selection.workflow ?? context.defaults.workflow ?? "none",
-    formattingScope: selection.scope ?? context.defaults.scope,
-    formattingScopeRoots: roots,
+  };
+}
+
+/** The inputs each formatting choice needs beyond the choice itself. */
+function formattingChoiceOptions(
+  { formatting: detected, invocationTrust }: InitSelectionContext,
+  { formatting, evaluatedImport, projectTrust }: InitSelection,
+): Partial<CreateInitProposalOptions> {
+  const roots = detected.projectRoots;
+  if (formatting === undefined) return {};
+  if (formatting === "copy")
+    return {
+      formatting,
+      formattingImport: evaluatedImport?.imported ?? detected.imported,
+      ...(evaluatedImport === undefined
+        ? {}
+        : { executableEvaluatedConfigs: evaluatedImport.evaluatedConfigs }),
+    };
+  if (formatting === "project")
+    return {
+      formatting,
+      formattingProjectRoots: roots.filter((root) => root !== "."),
+      formattingRootProject: roots.includes("."),
+      ...(invocationTrust || projectTrust === true
+        ? {
+            projectPrettierTrustRoots: roots,
+            projectPrettierTrustConfirmed: true,
+          }
+        : {}),
+    };
+  return {
+    formatting,
+    ...(roots.length > 0 ? { projectPrettierRevokeRoots: roots } : {}),
+  };
+}
+
+/** The selection with each unanswered choice filled from the defaults. */
+function withDefaults(
+  selection: InitSelection,
+  defaults: InitSelectionContext["defaults"],
+) {
+  return {
+    ...selection,
+    profileExplicit: selection.profileExplicit ?? defaults.profileExplicit,
+    eslintEngine: selection.eslintEngine ?? defaults.eslintEngine,
+    eslintTrust: selection.eslintTrust ?? defaults.eslintTrust,
+    eslintMessages: selection.eslintMessages ?? defaults.eslintMessages,
+    eslintMessageTrust:
+      selection.eslintMessageTrust ?? defaults.eslintMessageTrust,
+    checks: selection.checks ?? defaults.checks,
+    osvUnavailable: selection.osvUnavailable ?? defaults.osvUnavailable,
+    hook: selection.hook ?? defaults.hook,
+    formatting: selection.formatting ?? defaults.formatting,
+    projectTrust: selection.projectTrust ?? defaults.projectTrust,
+    evaluatedImport: selection.evaluatedImport ?? defaults.evaluatedImport,
+    scope: selection.scope ?? defaults.scope,
+    workflow: selection.workflow ?? defaults.workflow ?? "none",
+  } as const;
+}
+
+/** Data-only policy: no discovery, evaluation, persistence or prompt behavior. */
+export function buildInitSelectionOptions(
+  context: InitSelectionContext,
+  selection: InitSelection,
+): CreateInitProposalOptions {
+  const { profileExplicit, ...chosen } = withDefaults(
+    selection,
+    context.defaults,
+  );
+  const integration = context.integrations.get(chosen.hook);
+  if (integration === undefined) throw new Error("Invalid hook selection.");
+  return {
+    ...context.base,
+    ...(profileExplicit === false ? {} : { profile: chosen.profile }),
+    ...eslintOptions(chosen),
+    ...(chosen.checks === undefined ? {} : { checks: chosen.checks }),
+    ...(context.defaults.checks !== undefined ||
+    selection.changedChecks === undefined
+      ? {}
+      : { changedChecks: selection.changedChecks }),
+    ...(chosen.osvUnavailable === undefined
+      ? {}
+      : { osvUnavailable: chosen.osvUnavailable }),
+    ...hookOptions(integration),
+    workflow: chosen.workflow,
+    formattingScope: chosen.scope,
+    formattingScopeRoots: context.formatting.projectRoots,
     formattingDetection: context.formatting.detection,
-    ...(formatting === undefined ? {} : { formatting }),
-    ...(formatting === "copy"
-      ? {
-          formattingImport: evaluated?.imported ?? context.formatting.imported,
-          ...(evaluated === undefined
-            ? {}
-            : { executableEvaluatedConfigs: evaluated.evaluatedConfigs }),
-        }
-      : {}),
-    ...(formatting === "project"
-      ? {
-          formattingProjectRoots: roots.filter((root) => root !== "."),
-          formattingRootProject: roots.includes("."),
-        }
-      : {}),
-    ...(trustGranted
-      ? {
-          projectPrettierTrustRoots: roots,
-          projectPrettierTrustConfirmed: true,
-        }
-      : {}),
-    ...((formatting === "managed" || formatting === "off") && roots.length > 0
-      ? {
-          projectPrettierRevokeRoots: roots,
-        }
-      : {}),
+    ...formattingChoiceOptions(context, chosen),
   };
 }

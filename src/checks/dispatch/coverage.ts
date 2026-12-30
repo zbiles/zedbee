@@ -4,7 +4,7 @@ import { displayRepositoryPath } from "../../shared/display-text.js";
 import {
   hasOnlyChangedPythonFiles,
   PYTHON_SOURCE_SKIP_REASON,
-} from "../contract/applicability.js";
+} from "../contract/changed-python.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
   settleIncomplete,

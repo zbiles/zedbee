@@ -33,10 +33,3 @@ export function LabeledValue({
     </Box>
   );
 }
-
-/** Incomplete-check fields that say what failed and how to fix it stand out. */
-export function incompleteFieldTone(label: string): string {
-  return label === "Issue" || label === "Fix"
-    ? ZEDBEE_THEME.primary
-    : ZEDBEE_THEME.secondary;
-}

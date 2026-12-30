@@ -5,7 +5,7 @@ import {
   type ScanCommandDependencies,
 } from "../../src/commands/scan/command.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
-import { openInkSession } from "../../src/commands/scan/render-ink.js";
+import { openInkSession } from "../../src/commands/scan/screens/ink-session.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 

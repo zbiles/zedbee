@@ -4,7 +4,7 @@ import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { createInspectionFixture } from "../project/fixture.js";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { assertRequiredInstallation } from "../../src/checks/project/comparison-context.js";
+import { assertRequiredInstallation } from "../../src/checks/project/required-installation.js";
 import { CapturedDependencies } from "../../src/checks/cache/captured-dependencies.js";
 
 it.each(["contextual", "source-free"] as const)(

@@ -1,7 +1,7 @@
 import { LIMITS } from "../../settings/limits.js";
 import type { ChildProcess } from "node:child_process";
 import { ProjectPrettierFailureError } from "./project-error.js";
-import type { ProjectProcessOwner } from "./project-process.js";
+import type { ProjectProcessOwner } from "../project-tools/process-owner.js";
 import { pendingFailure } from "./project-requests.js";
 import type { ProjectPrettierInstallation } from "./project-types.js";
 import type { ProjectWorkspace } from "./project-workspace.js";

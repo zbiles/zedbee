@@ -1,10 +1,8 @@
 import { LIMITS } from "../settings/limits.js";
 import { sanitizeComparisonContext } from "../checks/project/comparison-context.js";
 import { sanitizeCoverageEvidence } from "../findings/coverage-evidence.js";
-import {
-  sanitizeEslintAnalysis,
-  sanitizeFormattingCoverage,
-} from "../checks/results/sanitize-result.js";
+import { sanitizeEslintAnalysis } from "../checks/results/sanitize-eslint-analysis.js";
+import { sanitizeFormattingCoverage } from "../checks/results/sanitize-formatting.js";
 import type { CheckResult, Finding, SourceExcerpt } from "../findings/types.js";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import { readContainedLines } from "../project/read-json.js";

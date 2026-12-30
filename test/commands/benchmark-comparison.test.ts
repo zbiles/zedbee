@@ -5,10 +5,12 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { captureEnvironment } from "../../bench/report.mjs";
+
 import {
   compareBenchmarkReports,
   selectPerformanceBase,
 } from "../../bench/compare.mjs";
+
 import {
   assertPerformanceEvidence,
   verificationSteps,

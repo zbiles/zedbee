@@ -1,0 +1,41 @@
+import { Box } from "ink";
+import { CHECK_IDS, type CheckId } from "../../../../configuration/schema.js";
+import { ChoiceRow } from "../../../../terminal/choice-row.js";
+import { TonedText } from "../../../../terminal/toned-text.js";
+import { firstCheckFocusIndex } from "../focus.js";
+import { controlledByProjectEslint } from "../project-eslint-checks.js";
+import type { SetupSectionProps } from "./section-props.js";
+
+export function CheckChoices({
+  proposal,
+  selected,
+  focus,
+  activeTargetRef,
+  color,
+}: SetupSectionProps & { readonly selected: ReadonlySet<CheckId> }) {
+  const cursor = focus - firstCheckFocusIndex(proposal);
+  const engine = proposal.eslintEngine;
+  return (
+    <Box flexDirection="column" paddingX={2}>
+      <TonedText bold tone="primary" color={color}>
+        CHECKS
+      </TonedText>
+      {CHECK_IDS.map((check, index) => (
+        <ChoiceRow
+          key={check}
+          focused={index === cursor}
+          selected={selected.has(check)}
+          activeTargetRef={activeTargetRef}
+          color={color}
+        >
+          {check === "reactAccessibility"
+            ? "Static JSX accessibility checks"
+            : check}
+          {controlledByProjectEslint(check, engine)
+            ? " (controlled by project ESLint)"
+            : ""}
+        </ChoiceRow>
+      ))}
+    </Box>
+  );
+}

@@ -1,0 +1,56 @@
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { Finding, Observation } from "../../findings/types.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import {
+  engineCheck,
+  isEnabled,
+  type PythonSide,
+  type PythonSides,
+} from "./analysis-side.js";
+import { comparePythonDiagnostics } from "./attribution.js";
+
+type RuleCheckId = "lint" | "structuralSecurity";
+
+function observations(
+  id: RuleCheckId,
+  context: CheckRunContext,
+  snapshot: PythonSide,
+  side: SnapshotSide,
+): Observation[] {
+  const check = engineCheck[id];
+  return snapshot.result.files.flatMap((file) =>
+    !isEnabled(context, id, file.path, side)
+      ? []
+      : file.diagnostics
+          .filter((d) => d.check === check)
+          .map((d) => ({
+            check: id,
+            rule: d.ruleId,
+            identity: d.ruleId,
+            severity: "error" as const,
+            message: d.message,
+            location: {
+              file: file.path,
+              startLine: d.line,
+              endLine: d.endLine,
+              startColumn: d.column,
+              endColumn: d.endColumn,
+            },
+          })),
+  );
+}
+
+/** Attribute lint and security diagnostics by comparing both snapshots. */
+export function pythonRuleFindings(
+  id: RuleCheckId,
+  context: CheckRunContext,
+  { baseline, target }: PythonSides,
+): Finding[] {
+  return comparePythonDiagnostics(
+    observations(id, context, baseline, "baseline"),
+    observations(id, context, target, "target"),
+    baseline.files,
+    target.files,
+    context.changeSet,
+  );
+}

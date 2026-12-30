@@ -1,6 +1,5 @@
 import type { CheckId } from "../../configuration/schema.js";
 import type {
-  CheckAdapter,
   ObservationCheckAdapter,
   LegacyCheckResultAdapter,
   CheckRunContext,
@@ -78,4 +77,5 @@ export function createManagedAdapters(
     ),
   );
 }
+
 export const DEFAULT_CHECK_ADAPTERS = createManagedAdapters();

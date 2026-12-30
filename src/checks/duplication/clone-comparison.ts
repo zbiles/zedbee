@@ -2,7 +2,13 @@ import { createHash } from "node:crypto";
 import type { Observation } from "../../findings/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import type { CheckObservationSet } from "../contract/adapter.js";
+import {
+  fileContinuity,
+  previousOrdinal,
+  type FileContinuity,
+} from "./file-continuity.js";
 import { cloneObservations } from "./normalize-clone.js";
+import { tokenSpan, type TokenSpan } from "./token-span.js";
 import type {
   NormalizedCloneFragment,
   NormalizedDuplicationReport,
@@ -12,9 +18,7 @@ import type { DuplicationSourceIndex, SourceToken } from "./source-tokens.js";
 function signature(tokens: readonly SourceToken[]): string {
   return JSON.stringify(tokens.map(({ kind, text }) => [kind, text]));
 }
-function sameToken(a: SourceToken, b: SourceToken): boolean {
-  return a.kind === b.kind && a.text === b.text;
-}
+
 function sha256Hex(value: string): string {
   return createHash("sha256").update(value).digest("hex");
 }
@@ -36,48 +40,6 @@ function occurrences(report: NormalizedDuplicationReport): Observation[] {
   return [...unique.values()];
 }
 
-/** The fragment's tokens and the ordinal of its first token in the file. */
-interface TokenSpan {
-  readonly start: number;
-  readonly tokens: readonly SourceToken[];
-}
-
-function lowerBound(
-  tokens: readonly SourceToken[],
-  predicate: (token: SourceToken) => boolean,
-): number {
-  let low = 0,
-    high = tokens.length;
-  while (low < high) {
-    const mid = (low + high) >>> 1;
-    if (predicate(tokens[mid]!)) high = mid;
-    else low = mid + 1;
-  }
-  return low;
-}
-
-function span(
-  location: NormalizedCloneFragment,
-  source: DuplicationSourceIndex,
-): TokenSpan | undefined {
-  const entry = source.get(location.file);
-  if (!entry?.valid) return undefined;
-  const tokens = entry.tokens;
-  const start = lowerBound(
-    tokens,
-    location.startOffset === undefined
-      ? (token) => token.line >= location.startLine
-      : (token) => token.start >= location.startOffset!,
-  );
-  const end = lowerBound(
-    tokens,
-    location.endOffset === undefined
-      ? (token) => token.line > location.endLine
-      : (token) => token.end > location.endOffset!,
-  );
-  return end > start ? { start, tokens: tokens.slice(start, end) } : undefined;
-}
-
 function pairingKey(
   file: string,
   tokens: readonly SourceToken[],
@@ -93,89 +55,11 @@ function baselineOrdinals(
   const ordinals = new Map<string, number>();
   old.forEach((item, index) => {
     const loc = item.location as NormalizedCloneFragment;
-    const found = span(loc, baselineSources);
+    const found = tokenSpan(loc, baselineSources);
     if (found === undefined) return;
     ordinals.set(pairingKey(loc.file, found.tokens, found.start), index);
   });
   return ordinals;
-}
-
-/** How a valid target file lines up with its valid baseline file. */
-interface FileContinuity {
-  readonly prefix: number;
-  readonly suffix: number;
-  readonly nextLength: number;
-  readonly priorLength: number;
-  readonly equal: boolean;
-}
-
-function commonPrefix(
-  next: readonly SourceToken[],
-  prior: readonly SourceToken[],
-): number {
-  let prefix = 0;
-  while (
-    prefix < next.length &&
-    prefix < prior.length &&
-    sameToken(next[prefix]!, prior[prefix]!)
-  )
-    prefix++;
-  return prefix;
-}
-
-function commonSuffix(
-  next: readonly SourceToken[],
-  prior: readonly SourceToken[],
-  prefix: number,
-): number {
-  let suffix = 0;
-  while (
-    suffix < next.length - prefix &&
-    suffix < prior.length - prefix &&
-    sameToken(
-      next[next.length - suffix - 1]!,
-      prior[prior.length - suffix - 1]!,
-    )
-  )
-    suffix++;
-  return suffix;
-}
-
-function fileContinuity(
-  targetSources: DuplicationSourceIndex,
-  baselineSources: DuplicationSourceIndex,
-  previousPath: (file: string) => string,
-  mode: string,
-): Map<string, FileContinuity> {
-  const continuity = new Map<string, FileContinuity>();
-  for (const [file, source] of targetSources) {
-    const prior = baselineSources.get(previousPath(file));
-    if (!source.valid || !prior?.valid) continue;
-    const prefix = commonPrefix(source.tokens, prior.tokens);
-    continuity.set(file, {
-      prefix,
-      suffix: commonSuffix(source.tokens, prior.tokens, prefix),
-      nextLength: source.tokens.length,
-      priorLength: prior.tokens.length,
-      equal:
-        mode === "mild"
-          ? prefix === source.tokens.length && prefix === prior.tokens.length
-          : source.text === prior.text,
-    });
-  }
-  return continuity;
-}
-
-function previousOrdinal(
-  mapping: FileContinuity | undefined,
-  ordinal: number,
-  length: number,
-): number | undefined {
-  if (mapping === undefined) return undefined;
-  if (ordinal + length <= mapping.prefix) return ordinal;
-  if (ordinal >= mapping.nextLength - mapping.suffix)
-    return ordinal + mapping.priorLength - mapping.nextLength;
-  return undefined;
 }
 
 interface Comparison {
@@ -212,7 +96,7 @@ function pairedIndex(
   used: ReadonlySet<number>,
 ): number | undefined {
   if (!comparison.canPair) return undefined;
-  const found = span(loc, comparison.targetSources);
+  const found = tokenSpan(loc, comparison.targetSources);
   if (found === undefined || !mayPair(comparison, loc, found)) return undefined;
   const oldOrdinal = previousOrdinal(
     comparison.continuity.get(loc.file),
@@ -226,45 +110,63 @@ function pairedIndex(
   return index === undefined || used.has(index) ? undefined : index;
 }
 
-export function compareCloneOccurrences(
-  baseline: NormalizedDuplicationReport,
-  target: NormalizedDuplicationReport,
-  baselineSources: DuplicationSourceIndex,
-  targetSources: DuplicationSourceIndex,
-  changes: ChangeSet,
-  threshold: number,
-  mode = "mild",
-): Pick<CheckObservationSet, "baselineObservations" | "targetObservations"> {
-  if (target.percentage <= threshold)
-    return { baselineObservations: [], targetObservations: [] };
-  const old = occurrences(baseline);
+/** One side's clones and the tokenized sources they were found in. */
+export interface CloneSide {
+  readonly report: NormalizedDuplicationReport;
+  readonly sources: DuplicationSourceIndex;
+}
+
+export interface CloneComparisonOptions {
+  readonly baseline: CloneSide;
+  readonly target: CloneSide;
+  readonly changes: ChangeSet;
+  readonly threshold: number;
+  readonly mode?: string;
+}
+
+function createComparison(
+  options: CloneComparisonOptions,
+  old: readonly Observation[],
+  baselineOver: boolean,
+): Comparison {
+  const { baseline, target, changes, mode = "mild" } = options;
   const previousPath = (file: string): string =>
     changes.files.get(file)?.previousPath ?? file;
   const continuity = fileContinuity(
-    targetSources,
-    baselineSources,
+    target.sources,
+    baseline.sources,
     previousPath,
     mode,
   );
   const unchanged =
-    targetSources.size === baselineSources.size &&
-    [...targetSources.keys()].every(
+    target.sources.size === baseline.sources.size &&
+    [...target.sources.keys()].every(
       (file) => continuity.get(file)?.equal === true,
     );
-  const baselineOver = baseline.percentage > threshold;
-  const comparison: Comparison = {
-    targetSources,
+  return {
+    targetSources: target.sources,
     changes,
     mode,
     canPair: baselineOver || unchanged,
     continuity,
-    oldOrdinals: baselineOrdinals(old, baselineSources),
+    oldOrdinals: baselineOrdinals(old, baseline.sources),
     previousPath,
   };
+}
+
+export function compareCloneOccurrences(
+  options: CloneComparisonOptions,
+): Pick<CheckObservationSet, "baselineObservations" | "targetObservations"> {
+  const { baseline, target, threshold } = options;
+  if (target.report.percentage <= threshold)
+    return { baselineObservations: [], targetObservations: [] };
+  const old = occurrences(baseline.report);
+  const baselineOver = baseline.report.percentage > threshold;
+  const comparison = createComparison(options, old, baselineOver);
   const used = new Set<number>();
   const oldOutput: Observation[] = baselineOver ? [...old] : [];
   const newOutput: Observation[] = [];
-  for (const item of occurrences(target)) {
+  for (const item of occurrences(target.report)) {
     const index = pairedIndex(
       comparison,
       item.location as NormalizedCloneFragment,

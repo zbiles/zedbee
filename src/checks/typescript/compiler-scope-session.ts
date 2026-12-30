@@ -17,10 +17,14 @@ export const unknown: WorkspaceIndependenceProof = {
   reason: "unknown",
 };
 
+export type CompilerChangeInputs = Awaited<
+  ReturnType<typeof classifyCompilerChanges>
+>;
+
 /** One proof attempt. Both snapshot sides share its budget and witnesses. */
 export interface ProofSession {
   readonly context: InspectionContext;
-  readonly changes: Awaited<ReturnType<typeof classifyCompilerChanges>>;
+  readonly changes: CompilerChangeInputs;
   readonly separateInstall: boolean;
   readonly changedPaths: readonly string[];
   readonly dependencies: CapturedDependencies;

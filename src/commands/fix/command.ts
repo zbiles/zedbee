@@ -39,7 +39,7 @@ const DEFAULT_DEPENDENCIES: FixCommandDependencies = {
   buildFixPlan,
   applyFixPlan,
   async confirm(plan, options) {
-    const { runFixPrompt } = await import("./app.js");
+    const { runFixPrompt } = await import("./screens/prompt.js");
     return runFixPrompt(plan, options);
   },
   renderResultDashboard,

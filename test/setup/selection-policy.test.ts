@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { RepositoryInspection } from "../../src/project/types.js";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import {
   buildInitSelectionOptions,
   type InitSelectionContext,
@@ -13,12 +13,14 @@ const inspection: RepositoryInspection = {
   lockfiles: [],
   workspaces: [],
 };
+
 const evaluated: EvaluatedExecutableImports = {
   imported: { settings: { singleQuote: true }, overrides: [], limitations: [] },
   evaluatedConfigs: [
     { path: "web/prettier.config.js", sha256: "evaluated-bytes" },
   ],
 };
+
 function context(): InitSelectionContext {
   return {
     base: { repositoryRoot: "/repo", configBefore: null },

@@ -10,6 +10,7 @@ import {
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
@@ -21,7 +22,8 @@ import {
 } from "./inventory/errors.js";
 import type { DependencyInventory } from "./inventory/types.js";
 import { normalizeOsvInventory } from "./normalize.js";
-import { createOsvClient, osvQueryKey } from "./osv/client.js";
+import { createOsvClient } from "./osv/client.js";
+import { osvQueryKey } from "./osv/package-query.js";
 import { OsvAnalysisError, OsvUnavailableError } from "./osv/errors.js";
 import type { OsvClient, OsvPackageQuery } from "./osv/types.js";
 import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
@@ -118,7 +120,7 @@ export function createVulnerabilitiesAdapter(
   return Object.freeze({
     id: "vulnerabilities",
     output: "observations" as const,
-    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
+    inspect: (context: InspectionContext) =>
       inspectManagedCheck("vulnerabilities", context),
     async collect(context: CheckRunContext): Promise<CheckObservationSet> {
       try {

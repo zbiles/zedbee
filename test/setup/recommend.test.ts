@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createInitProposal } from "../../src/setup/recommend.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
 import { exactFilePreview } from "../../src/shared/file-change.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 

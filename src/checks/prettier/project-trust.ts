@@ -1,8 +1,14 @@
 import { canonicalTrustRoot } from "../../git/common-directory.js";
-import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { posix, resolve } from "node:path";
 import { GitClient } from "../../git/client.js";
+import {
+  GRANTED,
+  grantDigest,
+  readLocalGrant,
+  removeLocalGrant,
+  writeLocalGrant,
+} from "../project-tools/local-grants.js";
 
 /**
  * Brand for the permit type. It prevents accidentally passing an arbitrary
@@ -37,7 +43,6 @@ export class ProjectPrettierTrustError extends Error {
   }
 }
 
-const TRUST_VALUE = "v1";
 const TRUST_KEY_PREFIX = "zedbee.projectPrettierTrust";
 
 function normalizeProjectRoot(projectRoot: string): string {
@@ -106,10 +111,7 @@ export function projectPrettierTrustKey(
   projectRoot: string,
 ): string {
   const normalized = normalizeProjectRoot(projectRoot);
-  const digest = createHash("sha256")
-    .update(`${trustRoot}\0${normalized}`, "utf8")
-    .digest("hex");
-  return `${TRUST_KEY_PREFIX}-${digest}.allowed`;
+  return `${TRUST_KEY_PREFIX}-${grantDigest(trustRoot, normalized)}.allowed`;
 }
 
 function mintPermit(
@@ -140,31 +142,15 @@ export function projectPrettierPermitAllows(
   );
 }
 
-async function readLocalValue(
-  repositoryRoot: string,
-  key: string,
-): Promise<string | undefined> {
-  const result = await new GitClient(repositoryRoot).tryRun([
-    "config",
-    "--local",
-    "--no-includes",
-    "--get",
-    key,
-  ]);
-  if (result.exitCode !== 0) return undefined;
-  const value = result.stdout.trim();
-  return value === "" ? undefined : value;
-}
-
 export async function readProjectPrettierTrust(
   repositoryRoot: string,
   projectRoot: string,
 ): Promise<string | undefined> {
   const keys = await trustKeys(repositoryRoot, projectRoot);
   const values = await Promise.all(
-    keys.map((key) => readLocalValue(repositoryRoot, key)),
+    keys.map((key) => readLocalGrant(repositoryRoot, key)),
   );
-  return values.includes(TRUST_VALUE) ? TRUST_VALUE : undefined;
+  return values.includes(GRANTED) ? GRANTED : undefined;
 }
 
 export interface ProjectPrettierTrustSnapshot {
@@ -182,13 +168,8 @@ export async function persistProjectPrettierTrust(
 ): Promise<ProjectPrettierTrustSnapshot> {
   const trustRoot = await canonicalTrustRoot(repositoryRoot);
   const key = projectPrettierTrustKey(trustRoot, projectRoot);
-  const previous = await readLocalValue(repositoryRoot, key);
-  await new GitClient(repositoryRoot).run([
-    "config",
-    "--local",
-    key,
-    TRUST_VALUE,
-  ]);
+  const previous = await readLocalGrant(repositoryRoot, key);
+  await writeLocalGrant(repositoryRoot, key, GRANTED);
   return Object.freeze({ key, previous });
 }
 
@@ -197,24 +178,13 @@ export async function restoreProjectPrettierTrust(
   snapshot: ProjectPrettierTrustSnapshot,
 ): Promise<void> {
   if (snapshot.previous === undefined) {
-    const result = await new GitClient(repositoryRoot).tryRun([
-      "config",
-      "--local",
-      "--unset-all",
-      snapshot.key,
-    ]);
-    if (result.exitCode !== 0 && result.exitCode !== 5)
+    if (!(await removeLocalGrant(repositoryRoot, snapshot.key)))
       throw new Error(
         "Could not restore the local project Prettier trust grant.",
       );
     return;
   }
-  await new GitClient(repositoryRoot).run([
-    "config",
-    "--local",
-    snapshot.key,
-    snapshot.previous,
-  ]);
+  await writeLocalGrant(repositoryRoot, snapshot.key, snapshot.previous);
 }
 
 /** At least one completed grant removal could not be compensated. */
@@ -227,7 +197,7 @@ export async function revokeProjectPrettierTrust(
   const snapshots: ProjectPrettierTrustSnapshot[] = [];
   try {
     for (const key of await trustKeys(repositoryRoot, projectRoot, true)) {
-      const previous = await readLocalValue(repositoryRoot, key);
+      const previous = await readLocalGrant(repositoryRoot, key);
       if (previous === undefined) continue;
       await new GitClient(repositoryRoot).run([
         "config",
@@ -269,7 +239,7 @@ export async function requireProjectPrettierTrust(
     return mintPermit(checkoutRoot, normalized);
   }
   const stored = await readProjectPrettierTrust(repositoryRoot, normalized);
-  if (stored !== TRUST_VALUE) {
+  if (stored !== GRANTED) {
     throw new ProjectPrettierTrustError(normalized);
   }
   return mintPermit(checkoutRoot, normalized);

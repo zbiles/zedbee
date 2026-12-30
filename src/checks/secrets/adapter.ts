@@ -6,16 +6,15 @@ import type { SecretLintCoreResult } from "@secretlint/types";
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
 } from "../contract/adapter.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import type { Observation } from "../../findings/types.js";
 import { SECRET_LINT_CONFIG } from "./config.js";
-import {
-  collectSecretSourcePairs,
-  SecretContentError,
-  type SecretTextSource,
-} from "./content.js";
+import { SecretContentError } from "./content-error.js";
+import { collectSecretSourcePairs } from "./content.js";
+import type { SecretTextSource } from "./read-text-source.js";
 import { normalizeSecretlintMessages } from "./normalize.js";
 
 export interface SecretsAdapterDependencies {
@@ -78,7 +77,7 @@ export function createSecretsAdapter(
   return Object.freeze({
     id: "secrets",
     output: "observations" as const,
-    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
+    inspect: (context: InspectionContext) =>
       inspectManagedCheck("secrets", context),
     async collect(context: CheckRunContext): Promise<CheckObservationSet> {
       try {

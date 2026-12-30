@@ -28,14 +28,14 @@ import {
   openProjectFormatter,
   resolveProjectPrettierInstallation,
   snapshotIdentity,
-  type ProjectFormatterSession,
 } from "../checks/prettier/project-engine.js";
+import type { ProjectFormatterSession } from "../checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../checks/prettier/project-trust.js";
 import {
   AnalyzerJobError,
   sanitizeAnalyzerDiagnostic,
 } from "../checks/results/diagnostics.js";
-import { type AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
 import {
   CommittedWriteError,
   writeWorkingFile,

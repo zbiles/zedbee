@@ -1,11 +1,12 @@
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
 import type { DependencyRecord } from "./inventory/types.js";
-import { osvQueryKey } from "./osv/client.js";
+import { osvQueryKey } from "./osv/package-query.js";
 import type { OsvAdvisory } from "./osv/types.js";
 import semver from "semver";
 
 const severityByAdvisory = new WeakMap<OsvAdvisory, number | undefined>();
+
 const fixedByAdvisory = new WeakMap<
   OsvAdvisory,
   Map<string, string | undefined>

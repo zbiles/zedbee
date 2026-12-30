@@ -1,4 +1,5 @@
 import { sourceEntityName } from "../../../src/findings/attribution/source-identity.js";
+
 const knipName = (name: string) => sourceEntityName(JSON.stringify([name]));
 import { access, mkdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -18,7 +19,7 @@ import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
-import { writeManagedJsonConfig } from "../../../src/checks/project/config-boundary.js";
+import { writeManagedJsonConfig } from "../../../src/checks/project/managed-json-config.js";
 import { parseKnipReport } from "../../../src/checks/dead-code/parse-report.js";
 import { validateDependencyInputs } from "../../../src/checks/cache/captured-dependencies.js";
 

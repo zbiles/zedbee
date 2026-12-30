@@ -5,7 +5,8 @@ import type {
   CheckApplicability,
   InspectionContext,
 } from "../contract/adapter.js";
-import { snapshotApplicability, type AdapterSnapshot } from "./adapter.js";
+import type { AdapterSnapshot } from "./adapter.js";
+import { snapshotApplicability } from "./applicability-snapshot.js";
 import {
   immutablePolicy,
   inspectionContext,

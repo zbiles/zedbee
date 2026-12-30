@@ -58,7 +58,10 @@ describe("clone normalization", () => {
   });
 
   it("normalizes Windows separators and identifier-renamed clone tokens", () => {
-    const first = normalizeClone(rawClone(), "/snapshot", "packages/app");
+    const first = normalizeClone(rawClone(), {
+      snapshotRoot: "/snapshot",
+      workspaceRoot: "packages/app",
+    });
     const second = normalizeClone(
       rawClone({
         firstFile: { ...rawClone().firstFile, name: "src\\a.ts" },
@@ -66,8 +69,7 @@ describe("clone normalization", () => {
         fragment:
           "function renamed(input) { const output = input + 1; return output; }",
       }),
-      "/snapshot",
-      "packages/app",
+      { snapshotRoot: "/snapshot", workspaceRoot: "packages/app" },
     );
 
     expect(second.fragments.map(({ file }) => file)).toEqual([
@@ -86,8 +88,7 @@ describe("clone normalization", () => {
           total: { percentage: 12, percentageTokens: 15 },
         },
       },
-      "/snapshot",
-      ".",
+      { snapshotRoot: "/snapshot", workspaceRoot: "." },
     );
 
     expect(cloneObservations(report, 12)).toEqual([]);
@@ -109,9 +110,11 @@ describe("clone normalization", () => {
       expect(() =>
         normalizeClone(
           rawClone({ firstFile: { ...rawClone().firstFile, name } }),
-          "/snapshot",
-          ".",
-          ["src/a.ts", "src/b.ts"],
+          {
+            snapshotRoot: "/snapshot",
+            workspaceRoot: ".",
+            sourceFiles: ["src/a.ts", "src/b.ts"],
+          },
         ),
       ).toThrow("Expected a normalized repository-relative path");
     },
@@ -148,9 +151,11 @@ describe("clone normalization", () => {
           name: join(canonicalRoot, "src", "b.ts"),
         },
       }),
-      aliasRoot,
-      ".",
-      ["src/a.ts", "src/b.ts"],
+      {
+        snapshotRoot: aliasRoot,
+        workspaceRoot: ".",
+        sourceFiles: ["src/a.ts", "src/b.ts"],
+      },
     );
 
     expect(clone.fragments.map(({ file }) => file)).toEqual([
@@ -184,9 +189,11 @@ describe("clone normalization", () => {
           name: join(snapshotRoot, "src", "b.ts"),
         },
       }),
-      snapshotRoot,
-      ".",
-      ["src/a.ts", "src/b.ts"],
+      {
+        snapshotRoot,
+        workspaceRoot: ".",
+        sourceFiles: ["src/a.ts", "src/b.ts"],
+      },
     );
 
     expect(clone.fragments.map(({ file }) => file)).toEqual([
@@ -208,11 +215,19 @@ describe("clone normalization", () => {
       statistics: { total: { percentage: 1 } },
     },
   ])("fails closed on malformed report %#", (input) => {
-    expect(() => parseJscpdReport(input, "/snapshot", ".")).toThrow();
+    expect(() =>
+      parseJscpdReport(input, {
+        snapshotRoot: "/snapshot",
+        workspaceRoot: ".",
+      }),
+    ).toThrow();
   });
 
   it("changes identity when a clone is enlarged", () => {
-    const baseline = normalizeClone(rawClone(), "/snapshot", ".");
+    const baseline = normalizeClone(rawClone(), {
+      snapshotRoot: "/snapshot",
+      workspaceRoot: ".",
+    });
     const target = normalizeClone(
       rawClone({
         fragment: `${rawClone().fragment} work();`,
@@ -222,8 +237,7 @@ describe("clone normalization", () => {
           endLoc: { line: 7, column: 1, position: 110 },
         },
       }),
-      "/snapshot",
-      ".",
+      { snapshotRoot: "/snapshot", workspaceRoot: "." },
     );
 
     expect(target.identity).not.toBe(baseline.identity);
@@ -232,19 +246,13 @@ describe("clone normalization", () => {
 
   it("uses a trusted source-range hash when jscpd omits clone text", () => {
     const sourceRangeHash = "a".repeat(64);
-    const normalizeWithFallback = normalizeClone as unknown as (
-      clone: JscpdClone,
-      snapshotRoot: string,
-      workspaceRoot: string,
-      sourceFiles: readonly string[],
-      fallbackTokenHash: string,
-    ) => ReturnType<typeof normalizeClone>;
-
-    const normalized = normalizeWithFallback(
+    const normalized = normalizeClone(
       rawClone({ fragment: "" }),
-      "/snapshot",
-      ".",
-      ["src/a.ts", "src/b.ts"],
+      {
+        snapshotRoot: "/snapshot",
+        workspaceRoot: ".",
+        sourceFiles: ["src/a.ts", "src/b.ts"],
+      },
       sourceRangeHash,
     );
 
@@ -254,22 +262,16 @@ describe("clone normalization", () => {
 
   it("applies source-range hashes by clone index when parsing a report", () => {
     const sourceRangeHash = "b".repeat(64);
-    const parseWithFallback = parseJscpdReport as unknown as (
-      input: unknown,
-      snapshotRoot: string,
-      workspaceRoot: string,
-      sourceFiles: readonly string[],
-      fallbackTokenHashes: ReadonlyMap<number, string>,
-    ) => ReturnType<typeof parseJscpdReport>;
-
-    const report = parseWithFallback(
+    const report = parseJscpdReport(
       {
         duplicates: [rawClone({ fragment: "" })],
         statistics: { total: { percentage: 12, percentageTokens: 15 } },
       },
-      "/snapshot",
-      ".",
-      ["src/a.ts", "src/b.ts"],
+      {
+        snapshotRoot: "/snapshot",
+        workspaceRoot: ".",
+        sourceFiles: ["src/a.ts", "src/b.ts"],
+      },
       new Map([[0, sourceRangeHash]]),
     );
 

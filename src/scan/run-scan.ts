@@ -6,7 +6,7 @@ import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import {
   withDiagnosticDetailSession,
   applyDiagnosticDetails,
-} from "../checks/results/diagnostic-details.js";
+} from "../checks/results/diagnostic-session.js";
 import {
   ScanPerformanceRecorder,
   withScanPerformance,

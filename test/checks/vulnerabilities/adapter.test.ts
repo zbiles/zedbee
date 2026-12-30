@@ -5,7 +5,7 @@ import { createVulnerabilitiesAdapter } from "../../../src/checks/vulnerabilitie
 import type { DependencyRecord } from "../../../src/checks/vulnerabilities/inventory/types.js";
 import { LockfileInventoryError } from "../../../src/checks/vulnerabilities/inventory/errors.js";
 import { OsvUnavailableError } from "../../../src/checks/vulnerabilities/osv/errors.js";
-import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/client.js";
+import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/package-query.js";
 import type {
   OsvAdvisory,
   OsvPackageQuery,

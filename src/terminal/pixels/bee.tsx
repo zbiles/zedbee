@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Box, Text } from "ink";
 import { BEE_GRID, mirrorBee, motionDashGrid } from "./bee-grid.js";
 import {
@@ -8,6 +9,8 @@ import {
 import { colorProp, ZEDBEE_THEME } from "../theme.js";
 
 type Pixel = "0" | "w" | "y" | "b";
+
+const MOTION_GAP = 1;
 
 function pixelColor(pixel: Pixel): string {
   if (pixel === "w") {
@@ -27,25 +30,15 @@ export function pixelBeeHeight(compact: boolean): number {
   return compact ? Math.ceil(BEE_GRID.length / 2) : BEE_GRID.length;
 }
 
-function PixelRow({
-  row,
-  color,
-  compact,
-}: {
-  row: string;
-  color: boolean;
-  compact: boolean;
-}) {
-  const empty = compact ? " " : "  ";
-  const filled = compact ? "█" : "██";
+function PixelRow({ row, color }: { row: string; color: boolean }) {
   return (
     <Text>
       {[...row].map((pixel, index) =>
         pixel === "0" ? (
-          <Text key={index}>{empty}</Text>
+          <Text key={index}>{"  "}</Text>
         ) : (
           <Text key={index} {...colorProp(color, pixelColor(pixel as Pixel))}>
-            {filled}
+            ██
           </Text>
         ),
       )}
@@ -78,19 +71,13 @@ function CompactPixel({
   );
 }
 
-function SparsePixels({
-  rows,
-  left,
-  color,
-  compact,
-}: {
+interface SparsePixelsProps {
   rows: readonly string[];
   left: number;
   color: boolean;
-  compact: boolean;
-}) {
-  const cellWidth = compact ? 1 : 2;
-  const filled = compact ? "█" : "██";
+}
+
+function SparsePixels({ rows, left, color }: SparsePixelsProps) {
   return rows.flatMap((row, rowIndex) =>
     [...row].flatMap((pixel, columnIndex) =>
       pixel === "0" ? (
@@ -99,27 +86,17 @@ function SparsePixels({
         <Box
           key={`${rowIndex}-${columnIndex}`}
           position="absolute"
-          left={left + columnIndex * cellWidth}
+          left={left + columnIndex * 2}
           top={rowIndex}
         >
-          <Text {...colorProp(color, pixelColor(pixel as Pixel))}>
-            {filled}
-          </Text>
+          <Text {...colorProp(color, pixelColor(pixel as Pixel))}>██</Text>
         </Box>
       ),
     ),
   );
 }
 
-function CompactSparsePixels({
-  rows,
-  left,
-  color,
-}: {
-  rows: readonly string[];
-  left: number;
-  color: boolean;
-}) {
+function CompactSparsePixels({ rows, left, color }: SparsePixelsProps) {
   return pairPixelRows(rows).flatMap((pairs, pairIndex) =>
     pairs.flatMap(({ top, bottom }, columnIndex) =>
       top === "0" && bottom === "0" ? (
@@ -138,6 +115,81 @@ function CompactSparsePixels({
   );
 }
 
+interface BeePixels {
+  readonly bee: readonly string[];
+  /** The motion trail, when the bee moves. */
+  readonly dashes: readonly string[] | undefined;
+  readonly mirrored: boolean;
+  readonly compact: boolean;
+  readonly color: boolean;
+}
+
+/** Draws only the filled pixels, so the background shows between them. */
+function SparseBee({ bee, dashes, mirrored, compact, color }: BeePixels) {
+  const Pixels = compact ? CompactSparsePixels : SparsePixels;
+  const beeWidth = pixelBeeWidth(compact);
+  const trailWidth =
+    dashes === undefined
+      ? 0
+      : MOTION_GAP + dashes[0]!.length * (compact ? 1 : 2);
+  return (
+    <Box
+      position="relative"
+      width={beeWidth + trailWidth}
+      height={pixelBeeHeight(compact)}
+    >
+      <Pixels rows={bee} left={mirrored ? trailWidth : 0} color={color} />
+      {dashes === undefined ? null : (
+        <Pixels
+          rows={dashes}
+          left={mirrored ? 0 : beeWidth + MOTION_GAP}
+          color={color}
+        />
+      )}
+    </Box>
+  );
+}
+
+function pixelLines(
+  grid: readonly string[],
+  compact: boolean,
+  color: boolean,
+): readonly ReactNode[] {
+  if (!compact) return grid.map((row) => <PixelRow row={row} color={color} />);
+  return pairPixelRows(grid).map((pairs) =>
+    pairs.map(({ top, bottom }, column) => (
+      <CompactPixel key={column} top={top} bottom={bottom} color={color} />
+    )),
+  );
+}
+
+/** Draws every cell, with the trail behind the bee. */
+function SolidBee({ bee, dashes, mirrored, compact, color }: BeePixels) {
+  const trailLines =
+    dashes === undefined ? undefined : pixelLines(dashes, compact, color);
+  return (
+    <Box flexDirection="column">
+      {pixelLines(bee, compact, color).map((line, index) => (
+        <Box key={index} flexDirection="row">
+          {trailLines !== undefined && mirrored ? (
+            <>
+              {trailLines[index]}
+              <Text> </Text>
+            </>
+          ) : null}
+          {line}
+          {trailLines !== undefined && !mirrored ? (
+            <>
+              <Text> </Text>
+              {trailLines[index]}
+            </>
+          ) : null}
+        </Box>
+      ))}
+    </Box>
+  );
+}
+
 export function PixelBee({
   mirrored = false,
   motion = false,
@@ -153,106 +205,14 @@ export function PixelBee({
   sparse?: boolean;
   color?: boolean;
 }) {
-  const bee = mirrored ? mirrorBee(BEE_GRID) : [...BEE_GRID];
-  const dashes = motionDashGrid(motionPixel);
-  const cellWidth = compact ? 1 : 2;
-  const beeWidth = pixelBeeWidth(compact);
-  const dashWidth = dashes[0]!.length * cellWidth;
-  const motionGap = 1;
-
-  if (sparse) {
-    const beeLeft = motion && mirrored ? dashWidth + motionGap : 0;
-    const dashLeft = mirrored ? 0 : beeWidth + motionGap;
-    return (
-      <Box
-        position="relative"
-        width={beeWidth + (motion ? motionGap + dashWidth : 0)}
-        height={pixelBeeHeight(compact)}
-      >
-        {compact ? (
-          <CompactSparsePixels rows={bee} left={beeLeft} color={color} />
-        ) : (
-          <SparsePixels
-            rows={bee}
-            left={beeLeft}
-            color={color}
-            compact={compact}
-          />
-        )}
-        {motion ? (
-          compact ? (
-            <CompactSparsePixels rows={dashes} left={dashLeft} color={color} />
-          ) : (
-            <SparsePixels
-              rows={dashes}
-              left={dashLeft}
-              color={color}
-              compact={compact}
-            />
-          )
-        ) : null}
-      </Box>
-    );
-  }
-
-  if (compact) {
-    const pairedBee = pairPixelRows(bee);
-    const pairedDashes = pairPixelRows(dashes);
-    return (
-      <Box flexDirection="column">
-        {pairedBee.map((pairs, pairIndex) => (
-          <Box key={pairIndex} flexDirection="row">
-            {motion && mirrored
-              ? pairedDashes[pairIndex]!.map(({ top, bottom }, columnIndex) => (
-                  <CompactPixel
-                    key={`dash-${columnIndex}`}
-                    top={top}
-                    bottom={bottom}
-                    color={color}
-                  />
-                ))
-              : null}
-            {motion && mirrored ? <Text> </Text> : null}
-            {pairs.map(({ top, bottom }, columnIndex) => (
-              <CompactPixel
-                key={`bee-${columnIndex}`}
-                top={top}
-                bottom={bottom}
-                color={color}
-              />
-            ))}
-            {motion && !mirrored ? <Text> </Text> : null}
-            {motion && !mirrored
-              ? pairedDashes[pairIndex]!.map(({ top, bottom }, columnIndex) => (
-                  <CompactPixel
-                    key={`dash-${columnIndex}`}
-                    top={top}
-                    bottom={bottom}
-                    color={color}
-                  />
-                ))
-              : null}
-          </Box>
-        ))}
-      </Box>
-    );
-  }
-
+  const Bee = sparse ? SparseBee : SolidBee;
   return (
-    <Box flexDirection="column">
-      {bee.map((row, index) => (
-        <Box key={index} flexDirection="row">
-          {motion && mirrored ? (
-            <PixelRow row={dashes[index]!} color={color} compact={compact} />
-          ) : null}
-          {motion && mirrored ? <Text> </Text> : null}
-          <PixelRow row={row} color={color} compact={compact} />
-          {motion && !mirrored ? <Text> </Text> : null}
-          {motion && !mirrored ? (
-            <PixelRow row={dashes[index]!} color={color} compact={compact} />
-          ) : null}
-        </Box>
-      ))}
-    </Box>
+    <Bee
+      bee={mirrored ? mirrorBee(BEE_GRID) : BEE_GRID}
+      dashes={motion ? motionDashGrid(motionPixel) : undefined}
+      mirrored={mirrored}
+      compact={compact}
+      color={color}
+    />
   );
 }

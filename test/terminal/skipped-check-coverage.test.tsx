@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import { terminalCellWidth } from "../../src/terminal/text/cells.js";
 import { renderText } from "../../src/reports/formats/text.js";
 import type { TerminalPresentation } from "../../src/reports/presentation.js";
-import { ScanResultDashboard } from "../../src/commands/scan/result-dashboard.js";
+import { ScanResultDashboard } from "../../src/commands/scan/screens/result/dashboard.js";
 import { createReport } from "../helpers/scan-report.js";
 
 const scopedTarget = "workspace-for-international-storefront-integration-tests";
+
 const report = createReport({
   checks: [
     { checkId: "secrets", status: "completed", durationMs: 1, findings: [] },
@@ -28,6 +29,7 @@ const report = createReport({
     })),
   ],
 });
+
 const presentation: TerminalPresentation = {
   automatic: true,
   reportStatus: "not-requested",

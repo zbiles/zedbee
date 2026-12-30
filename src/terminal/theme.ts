@@ -11,7 +11,10 @@ export const ZEDBEE_THEME = {
   failure: "#ef6559",
   wing: "#f3f4f6",
   beeBlack: "#2e2e2e",
+  surface: "#000000",
 } as const;
+
+export type ThemeTone = keyof typeof ZEDBEE_THEME;
 
 export function colorProp(enabled: boolean, color: string): { color?: string } {
   return enabled ? { color } : {};

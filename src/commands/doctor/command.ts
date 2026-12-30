@@ -40,7 +40,7 @@ async function renderDashboard(
   diagnostics: readonly Diagnostic[],
   options: { readonly width: number; readonly color: boolean },
 ): Promise<void> {
-  const { runInkDoctor } = await import("./dashboard.js");
+  const { runInkDoctor } = await import("./screens/dashboard.js");
   await runInkDoctor(diagnostics, options);
 }
 

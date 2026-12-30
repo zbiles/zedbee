@@ -7,10 +7,8 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
-import {
-  collectComplexityObservations,
-  complexityAdapters,
-} from "../../../src/checks/complexity/adapter.js";
+import { collectComplexityObservations } from "../../../src/checks/complexity/collect-observations.js";
+import { complexityAdapters } from "../../../src/checks/complexity/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { CheckId } from "../../../src/configuration/schema.js";

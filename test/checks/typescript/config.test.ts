@@ -5,10 +5,10 @@ import { syncBuiltinESMExports } from "node:module";
 import { stat, unlink, utimes } from "node:fs/promises";
 import { join } from "node:path";
 import {
-  configHost,
   loadSnapshotProgramInput,
   loadSnapshotProgramProjects,
 } from "../../../src/checks/typescript/config.js";
+import { configHost } from "../../../src/checks/typescript/config-host.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
@@ -63,7 +63,7 @@ describe("validated compiler input preparation", () => {
     ).fileNames;
     const actual = ts.parseJsonConfigFileContent(
       options,
-      configHost(value.root, captured),
+      configHost(captured),
       value.root,
     ).fileNames;
     expect(actual.sort()).toEqual(expected.sort());

@@ -1,11 +1,9 @@
 import { createHash } from "node:crypto";
-import { realpathSync, statSync } from "node:fs";
-import { basename, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import ts from "typescript";
 import { compareCodeUnits } from "../../shared/compare.js";
 import type { Observation } from "../../findings/types.js";
-import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { isRecord } from "../../shared/is-record.js";
+import { reportedPath, type ReportSource } from "./reported-path.js";
 import type {
   JscpdClone,
   JscpdFileFragment,
@@ -66,100 +64,9 @@ function normalizedTokenHash(fragment: string): string {
   return createHash("sha256").update(tokens.join(","), "utf8").digest("hex");
 }
 
-function portableRelative(from: string, to: string): string {
-  return relative(from, to).split(sep).join("/");
-}
-
-/** The source file that is the same inode as `name`, if any. */
-function sameInodeSource(
-  name: string,
-  snapshotRoot: string,
-  sourceFiles: readonly string[],
-): string | undefined {
-  try {
-    const reportedMetadata = statSync(name);
-    const reportedBasename = basename(name).toLowerCase();
-    for (const sourceFile of sourceFiles) {
-      if (posix.basename(sourceFile).toLowerCase() !== reportedBasename) {
-        continue;
-      }
-      const sourceMetadata = statSync(resolve(snapshotRoot, sourceFile));
-      if (
-        reportedMetadata.ino !== 0 &&
-        reportedMetadata.dev === sourceMetadata.dev &&
-        reportedMetadata.ino === sourceMetadata.ino
-      ) {
-        return sourceFile;
-      }
-    }
-  } catch {
-    // Invalid or missing paths still fail with the original boundary error.
-  }
-  return undefined;
-}
-
-function absoluteReportedPath(
-  name: string,
-  snapshotRoot: string,
-  sourceFiles: readonly string[],
-): string {
-  try {
-    return normalizeRepositoryRelativePath(
-      portableRelative(snapshotRoot, name),
-    );
-  } catch (directError) {
-    try {
-      return normalizeRepositoryRelativePath(
-        portableRelative(realpathSync(snapshotRoot), realpathSync(name)),
-      );
-    } catch {
-      const sourceFile = sameInodeSource(name, snapshotRoot, sourceFiles);
-      if (sourceFile !== undefined) return sourceFile;
-      throw directError;
-    }
-  }
-}
-
-function workspaceReportedPath(
-  name: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[],
-): string {
-  const workspaceRelative = normalizeRepositoryRelativePath(
-    name.replaceAll("\\", "/"),
-  );
-  const direct = normalizeRepositoryRelativePath(
-    workspaceRoot === "."
-      ? workspaceRelative
-      : posix.join(workspaceRoot, workspaceRelative),
-  );
-  if (sourceFiles.includes(direct)) return direct;
-  const matches = sourceFiles.filter(
-    (file) =>
-      file === workspaceRelative || file.endsWith(`/${workspaceRelative}`),
-  );
-  return matches.length === 1 ? matches[0]! : direct;
-}
-
-function reportedPath(
-  name: unknown,
-  snapshotRoot: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[],
-): string {
-  if (typeof name !== "string" || name.length === 0) {
-    throw new TypeError("Expected a jscpd fragment path");
-  }
-  return isAbsolute(name)
-    ? absoluteReportedPath(name, snapshotRoot, sourceFiles)
-    : workspaceReportedPath(name, workspaceRoot, sourceFiles);
-}
-
 export function normalizeCloneFragment(
   input: JscpdFileFragment,
-  snapshotRoot: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[],
+  source: ReportSource,
 ): NormalizedCloneFragment {
   const value = object(input, "jscpd fragment");
   const startLoc = object(value.startLoc, "jscpd start location");
@@ -168,7 +75,7 @@ export function normalizeCloneFragment(
   const endLine = positiveInteger(endLoc.line, "jscpd end line");
   if (endLine < startLine) throw new TypeError("Expected ordered clone lines");
   return Object.freeze({
-    file: reportedPath(value.name, snapshotRoot, workspaceRoot, sourceFiles),
+    file: reportedPath(value.name, source),
     startLine,
     endLine,
     ...(Number.isSafeInteger(startLoc.position) &&
@@ -211,9 +118,7 @@ export function cloneIdentity(
 
 export function normalizeClone(
   raw: JscpdClone,
-  snapshotRoot: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[] = [],
+  source: ReportSource,
   fallbackTokenHash?: string,
 ): NormalizedClone {
   const value = object(raw, "jscpd clone");
@@ -225,15 +130,11 @@ export function normalizeClone(
   const fragments = [
     normalizeCloneFragment(
       value.firstFile as unknown as JscpdFileFragment,
-      snapshotRoot,
-      workspaceRoot,
-      sourceFiles,
+      source,
     ),
     normalizeCloneFragment(
       value.secondFile as unknown as JscpdFileFragment,
-      snapshotRoot,
-      workspaceRoot,
-      sourceFiles,
+      source,
     ),
   ].sort((left, right) =>
     compareCodeUnits(fragmentKey(left), fragmentKey(right)),
@@ -256,9 +157,7 @@ function jscpdReport(raw: unknown): JscpdReport {
 
 export function parseJscpdReport(
   raw: unknown,
-  snapshotRoot: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[] = [],
+  source: ReportSource,
   fallbackTokenHashes: ReadonlyMap<number, string> = new Map(),
 ): NormalizedDuplicationReport {
   const report = jscpdReport(raw);
@@ -266,13 +165,7 @@ export function parseJscpdReport(
   const total = object(statistics.total, "jscpd total statistics");
   const clones = report.duplicates
     .map((clone, index) =>
-      normalizeClone(
-        clone,
-        snapshotRoot,
-        workspaceRoot,
-        sourceFiles,
-        fallbackTokenHashes.get(index),
-      ),
+      normalizeClone(clone, source, fallbackTokenHashes.get(index)),
     )
     .sort((left, right) => compareCodeUnits(left.identity, right.identity));
   if (new Set(clones.map(({ identity }) => identity)).size !== clones.length) {
@@ -286,9 +179,7 @@ export function parseJscpdReport(
 
 export function missingCloneFragmentLocations(
   raw: unknown,
-  snapshotRoot: string,
-  workspaceRoot: string,
-  sourceFiles: readonly string[],
+  source: ReportSource,
 ): readonly Readonly<{
   index: number;
   location: NormalizedCloneFragment;
@@ -303,9 +194,7 @@ export function missingCloneFragmentLocations(
           index,
           location: normalizeCloneFragment(
             value.firstFile as unknown as JscpdFileFragment,
-            snapshotRoot,
-            workspaceRoot,
-            sourceFiles,
+            source,
           ),
         }),
       ];

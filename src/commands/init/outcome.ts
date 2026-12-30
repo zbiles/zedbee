@@ -5,7 +5,7 @@ import {
   renderText,
 } from "../../setup/presentation.js";
 import type { InitProposal } from "../../setup/types.js";
-import type { applyInitProposal } from "../../setup/write-config.js";
+import type { applyInitProposal } from "../../setup/apply-proposal.js";
 import type { InitRun } from "./run.js";
 
 /** Saves the prompted telemetry choice. Returns false only if saving failed. */

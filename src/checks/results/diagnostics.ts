@@ -8,12 +8,12 @@ import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerOperation,
   type AnalyzerFailureCategory,
-  type EslintFailureDetails,
 } from "../../findings/analyzer-diagnostic.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { managedCheckMetadata } from "../contract/metadata.js";
 import { readInstalledPackageVersion } from "../contract/engine-identity.js";
 import { sanitizeEslintFailure } from "../eslint/failure.js";
+
 const SIGNALS = new Set([
   "SIGTERM",
   "SIGKILL",
@@ -26,6 +26,7 @@ const SIGNALS = new Set([
   "SIGHUP",
   "SIGBREAK",
 ]);
+
 const VERSION = /^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?(?:\+[a-zA-Z0-9.-]+)?$/u;
 
 /** Copy only known fields and values; never accept raw exception/stdio prose. */

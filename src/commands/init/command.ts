@@ -11,8 +11,8 @@ import { TelemetryStore } from "../../telemetry/state.js";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
 import { formatInitProposal } from "../../setup/format-proposal.js";
-import { createInitProposal } from "../../setup/recommend.js";
-import { applyInitProposal } from "../../setup/write-config.js";
+import { createInitProposal } from "../../setup/proposal.js";
+import { applyInitProposal } from "../../setup/apply-proposal.js";
 import type {
   InitCommandDependencies,
   InitCommandOptions,
@@ -38,7 +38,7 @@ function telemetryStore(env: EnvironmentVariables): TelemetryStore {
 export const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
   async installProject(repositoryRoot, targets, options) {
     const { runProjectInstallPrompt } =
-      await import("./install-project-app.js");
+      await import("./screens/install/app.js");
     return runProjectInstallPrompt(targets, options, (target, signal) =>
       installProjectDependency(repositoryRoot, target, signal),
     );
@@ -61,7 +61,7 @@ export const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
     evaluateExecutableImport,
     prepareReview,
   ) {
-    const { runInitPrompt } = await import("./app.js");
+    const { runInitPrompt } = await import("./screens/prompt.js");
     return runInitPrompt(
       proposal,
       options,

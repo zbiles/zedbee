@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
 import { Worker } from "node:worker_threads";
-import type { DependencyCaptureContext } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,

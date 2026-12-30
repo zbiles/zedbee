@@ -1,3 +1,4 @@
+import { readBoundedFile } from "../project-tools/bounded-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
@@ -22,18 +23,6 @@ import type {
   ProjectPrettierFailure,
   ProjectPrettierInstallation,
 } from "./project-types.js";
-
-async function readBoundedFile(
-  path: string,
-  maxBytes: number,
-): Promise<Buffer> {
-  const handle = await openWithoutFollowing(path);
-  try {
-    return await readBoundedBytes(handle, path, maxBytes);
-  } finally {
-    await handle.close();
-  }
-}
 
 async function readBounded(path: string, maxBytes: number): Promise<string> {
   const metadata = await lstat(path);

@@ -1,0 +1,146 @@
+import {
+  initFileChange,
+  type InitFileChange,
+} from "../../shared/file-change.js";
+import { isRecord } from "../../shared/is-record.js";
+import { SCAN_HOOK_NAMES } from "../command.js";
+import {
+  hookFile,
+  hooksPathValue,
+  huskyLineEndingChange,
+  TRACKED_HUSKY_STAGING,
+  TRACKED_HUSKY_STAGING_COMMANDS,
+  TRACKED_HUSKY_STAGING_INTRO,
+  TRACKED_INSTALL_SCRIPT,
+  trackedRuntimeChanges,
+  trackedRuntimePolicy,
+  validateLocalHookMigration,
+} from "../install.js";
+import { updateHuskyHook } from "../managers/husky.js";
+import type { InitHookActivation } from "../types.js";
+import { changedFile } from "./hook-files.js";
+import type { DetectedHookIntegration, HookCommands } from "./integration.js";
+
+const TRACKED_PREPARE = "node .husky/install.mjs";
+
+/** package.json with the tracked installer appended to its prepare script. */
+function withTrackedPrepare(contents: string): string {
+  const data: unknown = JSON.parse(contents);
+  if (!isRecord(data))
+    throw new Error(
+      "Zedbee could not inspect package.json for hook integration.",
+    );
+  const scripts = data.scripts ?? {};
+  if (!isRecord(scripts)) throw new Error("Invalid package scripts.");
+  const prepare = scripts.prepare;
+  if (prepare !== undefined && typeof prepare !== "string")
+    throw new Error("Invalid prepare script.");
+  scripts.prepare = prepare
+    ? `${prepare} && ${TRACKED_PREPARE}`
+    : TRACKED_PREPARE;
+  data.scripts = scripts;
+  return `${JSON.stringify(data, null, 2)}\n`;
+}
+
+/** The prepare script and installer that activate hooks after an install. */
+async function installerChanges(
+  repositoryRoot: string,
+): Promise<InitFileChange[]> {
+  const manifest = await hookFile(repositoryRoot, "package.json");
+  if (manifest === undefined)
+    throw new Error("Tracked hook setup requires package.json.");
+  const manifestAfter = withTrackedPrepare(manifest.contents);
+  const installer = await hookFile(repositoryRoot, ".husky/install.mjs");
+  if (installer !== undefined && installer.contents !== TRACKED_INSTALL_SCRIPT)
+    throw new Error("Existing hook installer must be preserved.");
+  return [
+    initFileChange(
+      "package.json",
+      manifest.contents,
+      manifestAfter,
+      manifest.mode,
+    ),
+    initFileChange(
+      ".husky/install.mjs",
+      installer?.contents ?? null,
+      TRACKED_INSTALL_SCRIPT,
+      0o644,
+    ),
+  ];
+}
+
+function newHuskyActivation(shareRuntime: boolean): InitHookActivation {
+  if (shareRuntime)
+    return {
+      status: "active",
+      message: "The proposed tracked hooks activate in this checkout.",
+      runtimeTracking: "tracked",
+      worktreeSupport: true,
+      remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+      stagingDetails: {
+        intro: TRACKED_HUSKY_STAGING_INTRO,
+        commands: TRACKED_HUSKY_STAGING_COMMANDS,
+        prepareScript: true,
+      },
+    };
+  return {
+    status: "active",
+    message:
+      "The hooks activate in this checkout. Run the repository's normal hook setup in each fresh checkout; Git can accept commits without Swarm when dispatchers are missing.",
+    runtimeTracking: "ordinary",
+    interactiveMessage: "",
+  };
+}
+
+/**
+ * Sets up Husky where no hook manager exists. A shared runtime is committed so
+ * worktrees have it; otherwise each checkout installs its own.
+ */
+export async function newHuskyIntegration(
+  repositoryRoot: string,
+  commands: HookCommands,
+  shareRuntime: boolean,
+): Promise<DetectedHookIntegration> {
+  const beforePath = await hooksPathValue(repositoryRoot);
+  if (
+    !shareRuntime &&
+    (await trackedRuntimePolicy(repositoryRoot)) !== "untracked"
+  )
+    throw new Error(
+      "Repository-only setup cannot safely change an existing tracked Husky runtime.",
+    );
+  if (beforePath !== null)
+    throw new Error("Zedbee will not replace an existing hook integration.");
+  const changes = await installerChanges(repositoryRoot);
+  await validateLocalHookMigration(
+    repositoryRoot,
+    commands["pre-commit"],
+    commands["pre-merge-commit"],
+  );
+  for (const name of SCAN_HOOK_NAMES) {
+    changes.push(
+      await changedFile(
+        repositoryRoot,
+        `.husky/${name}`,
+        (before) =>
+          updateHuskyHook(
+            before?.replaceAll("\r\n", "\n"),
+            commands[name],
+            name,
+          ),
+        0o755,
+      ),
+    );
+  }
+  const runtime = await trackedRuntimeChanges(repositoryRoot);
+  if (runtime === undefined)
+    throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+  if (shareRuntime) changes.push(await huskyLineEndingChange(repositoryRoot));
+  changes.push(...runtime);
+  return Object.freeze({
+    hook: "husky",
+    changes,
+    hooksPathChange: { before: beforePath, after: ".husky/_" as const },
+    activation: newHuskyActivation(shareRuntime),
+  });
+}

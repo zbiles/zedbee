@@ -18,8 +18,8 @@ import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 export type ExecutionClass = "lightweight" | "project-analysis" | "network";
 
 /**
- * Snapshot-paired analyzer output. Task 7 wires normalized observations through
- * this contract; legacy finding adapters continue returning CheckResult meanwhile.
+ * Snapshot-paired analyzer output, which the dispatcher compares and attributes.
+ * Formatting and Python adapters return an already attributed CheckResult instead.
  */
 export interface CheckObservationSet<TObservation = Observation> {
   readonly coverageEvidence?: import("../../findings/coverage-evidence.js").CoverageEvidence;

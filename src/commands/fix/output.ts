@@ -23,7 +23,7 @@ export async function renderResultDashboard(
   result: FixResult,
   options: { readonly width: number; readonly color: boolean },
 ): Promise<void> {
-  const { runInkFixResult } = await import("./result-dashboard.js");
+  const { runInkFixResult } = await import("./screens/result-dashboard.js");
   await runInkFixResult(plan, result, options);
 }
 

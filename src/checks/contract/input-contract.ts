@@ -4,10 +4,6 @@ import {
 } from "../../project/source-paths.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { isSupportedPrettierPath } from "../prettier/supported-path.js";
-import {
-  COMPILER_SOURCE as JAVASCRIPT_SOURCE,
-  TYPESCRIPT_SOURCE,
-} from "../compiler/paths.js";
 
 export type ArtifactKind = "text" | "binary" | "git-lfs-pointer" | "submodule";
 
@@ -51,6 +47,7 @@ function immutableSet<T>(values: readonly T[]): ReadonlySet<T> {
 }
 
 const TEXT_ARTIFACTS = immutableSet<ArtifactKind>(["text"]);
+
 const TEXT_AND_BINARY_ARTIFACTS = immutableSet<ArtifactKind>([
   "text",
   "binary",

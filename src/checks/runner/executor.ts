@@ -1,37 +1,33 @@
-import { LIMITS } from "../../settings/limits.js";
 import { randomUUID } from "node:crypto";
+import type { AnalysisSourceSelection } from "../../project/source-capture.js";
 import { executionClassFor } from "../contract/applicability.js";
-import {
-  TYPESCRIPT_PARSER_CHECK_IDS,
-  validateAnalyzerRequest,
-  type AnalyzerRequest,
-  type AnalyzerResult,
-} from "./protocol.js";
+import { CaptureReservations } from "./capture-reservations.js";
 import {
   AnalyzerCapacityError,
-  analyzerRequestRetentionBytes,
   exactFields,
   jobFailure,
   reportJobTiming,
 } from "./envelope.js";
-export { AnalyzerCapacityError } from "./envelope.js";
+import { JobAdmission } from "./job-admission.js";
 import {
-  SupervisedWorkerSlot,
-  defaultWorkerEntry,
-  type WorkerJob,
-  type WorkerOutcome,
-  type AnalyzerTreeWitness,
-  type WorkerOwnershipHooks,
-} from "./worker-slot.js";
-export type { AnalyzerTreeWitness } from "./worker-slot.js";
+  LocalSession,
+  type LocalJob,
+  type LocalSessionOwner,
+} from "./local-session.js";
+import type { AnalyzerRequest, AnalyzerResult } from "./protocol.js";
 import type { AnalyzerJobOptions } from "./run-job.js";
 import {
-  captureAnalysisSources,
-  exportAnalysisSourceCapture,
-  type AnalysisSourceCapture,
-  type AnalysisSourceCaptureTransport,
-  type AnalysisSourceSelection,
-} from "../../project/source-capture.js";
+  dispatchToSlot,
+  evictIdleSlot,
+  idleSlotFor,
+} from "./slot-assignment.js";
+import { defaultWorkerEntry } from "./supervisor-process.js";
+import type { WorkerOutcome } from "./worker-job.js";
+import type { AnalyzerTreeWitness } from "./worker-ownership.js";
+import { SupervisedWorkerSlot } from "./worker-slot.js";
+
+export { AnalyzerCapacityError } from "./envelope.js";
+export type { AnalyzerTreeWitness } from "./worker-ownership.js";
 
 export interface AnalyzerExecutionSession {
   readonly executionMode?: "local" | "service";
@@ -42,9 +38,11 @@ export interface AnalyzerExecutionSession {
   ): Promise<AnalyzerResult<R>>;
   close(): Promise<void>;
 }
+
 export interface AnalyzerExecutionSessionOptions {
   readonly sourceSelections?: readonly AnalysisSourceSelection[];
 }
+
 export interface AnalyzerExecutor {
   /** Optional source-free preparation; the caller still owns close before open. */
   prepare?(): void;
@@ -53,6 +51,7 @@ export interface AnalyzerExecutor {
   ): Promise<AnalyzerExecutionSession>;
   close(): Promise<void>;
 }
+
 /** Internal owner handoff only; never a worker/config/service request field. */
 export interface AnalyzerOwnershipHooks {
   acquire(
@@ -64,149 +63,52 @@ export interface AnalyzerOwnershipHooks {
     witness: AnalyzerTreeWitness,
   ): Promise<void>;
 }
-type Outcome = WorkerOutcome;
-interface Job extends WorkerJob {
-  readonly session: Session;
-  readonly request: AnalyzerRequest;
-  readonly options: AnalyzerJobOptions;
-  readonly resolve: (value: unknown) => void;
-  readonly reject: (error: unknown) => void;
-  readonly retainedBytes: number;
-  readonly queuedAt: number;
-  cancel?: () => void;
-  provisional?: Outcome | undefined;
+
+function validateSessionOptions(
+  options: AnalyzerExecutionSessionOptions,
+): void {
+  if (!exactFields(options, ["sourceSelections"]))
+    throw new TypeError("Invalid analyzer session options.");
+  const selections: unknown = options.sourceSelections;
+  if (
+    selections !== undefined &&
+    (!Array.isArray(selections) ||
+      selections.some(
+        (selection) =>
+          !exactFields(selection, ["snapshotRoot", "paths"]) ||
+          typeof selection.snapshotRoot !== "string" ||
+          !Array.isArray(selection.paths) ||
+          selection.paths.some((path: unknown) => typeof path !== "string"),
+      ))
+  )
+    throw new TypeError("Invalid analyzer source selections.");
 }
-function affinity(request: AnalyzerRequest): string {
-  return TYPESCRIPT_PARSER_CHECK_IDS.has(request.checkId) ||
-    request.checkId === "types"
-    ? "syntax"
-    : request.checkId;
-}
-/** Prefer the job's own session, then the same affinity, then any free slot. */
-function idleSlotFor(
-  idle: readonly SupervisedWorkerSlot[],
-  job: Job,
-  entry: string,
-): SupervisedWorkerSlot | undefined {
-  const wanted = affinity(job.request);
-  const free = idle.filter((slot) => slot.entry === entry);
-  return (
-    free.find(
-      (slot) => slot.session === job.session && slot.affinity === wanted,
-    ) ??
-    free.find((slot) => slot.session === job.session) ??
-    free.find(
-      (slot) => slot.session === undefined && slot.affinity === wanted,
-    ) ??
-    free.find((slot) => slot.session === undefined)
-  );
-}
-async function evictIdleSlot(
-  victim: SupervisedWorkerSlot,
-  entry: string,
-): Promise<void> {
-  if (victim.entry !== entry) {
-    victim.stop();
-    await victim.closed;
-    return;
-  }
-  try {
-    await victim.release();
-  } catch {
-    /* The released session records reset failure; this queued job has not started. */
-  }
-}
-async function dispatchToSlot(
-  slot: SupervisedWorkerSlot,
-  job: Job,
-): Promise<void> {
-  slot.job = job;
-  slot.affinity = affinity(job.request);
-  const binding = slot.session === undefined;
-  slot.session = job.session;
-  await slot.dispatch({
-    version: 1,
-    type: "job",
-    sessionId: job.sessionId,
-    jobId: job.jobId,
-    request: job.request,
-    ...(binding && job.session.transport
-      ? { capture: job.session.transport }
-      : {}),
-  });
-}
-class Session implements AnalyzerExecutionSession {
-  readonly executionMode = "local" as const;
-  get workerCount(): 1 | 2 | 4 {
-    return this.owner.concurrency;
-  }
-  readonly id = randomUUID();
-  closed = false;
-  closing?: Promise<void>;
-  capture?: AnalysisSourceCapture | undefined;
-  transport?: AnalysisSourceCaptureTransport | undefined;
-  releaseFailure?: Error;
-  readonly ownership: WorkerOwnershipHooks | undefined;
-  constructor(readonly owner: LocalExecutor) {
-    this.ownership = owner.ownership
-      ? {
-          acquire: (witness) => owner.ownership!.acquire(this, witness),
-          release: (witness) => owner.ownership!.release(this, witness),
-        }
-      : undefined;
-  }
-  async run<R extends AnalyzerRequest>(
-    request: R,
-    options: AnalyzerJobOptions = {},
-  ): Promise<AnalyzerResult<R>> {
-    if (this.closed) throw new Error("Analyzer session is closed.");
-    return this.owner.enqueue(this, request, options) as Promise<
-      AnalyzerResult<R>
-    >;
-  }
-  close(): Promise<void> {
-    if (!this.closing) {
-      this.closed = true;
-      this.closing = this.owner.releaseSession(this);
-    }
-    return this.closing;
-  }
-}
-class LocalExecutor implements AnalyzerExecutor {
-  readonly sessions = new Set<Session>();
-  readonly slots = new Set<SupervisedWorkerSlot>();
-  readonly queue: Job[] = [];
-  readonly opening = new Set<Promise<void>>();
-  closed = false;
-  pumping = false;
-  captureReservations = 0;
-  acceptedJobs = 0;
-  acceptedBytes = 0;
-  closing?: Promise<void>;
+
+/** Schedules every session's jobs over a bounded set of supervised workers. */
+class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
+  private readonly sessions = new Set<LocalSession>();
+  private readonly slots = new Set<SupervisedWorkerSlot>();
+  private readonly queue: LocalJob[] = [];
+  private readonly opening = new Set<Promise<void>>();
+  private readonly admission = new JobAdmission();
+  private readonly captures: CaptureReservations;
+  private closed = false;
+  private pumping = false;
+  private closing?: Promise<void>;
   constructor(
     readonly concurrency: 1 | 2 | 4,
     readonly ownership?: AnalyzerOwnershipHooks,
-  ) {}
+  ) {
+    this.captures = new CaptureReservations(concurrency);
+  }
+
   async openSession(
     options: AnalyzerExecutionSessionOptions = {},
   ): Promise<AnalyzerExecutionSession> {
     if (this.closed) throw new Error("Analyzer executor is closed.");
     if (this.sessions.size >= 32) throw new AnalyzerCapacityError("session");
-    if (!exactFields(options, ["sourceSelections"]))
-      throw new TypeError("Invalid analyzer session options.");
-    if (
-      options.sourceSelections !== undefined &&
-      (!Array.isArray(options.sourceSelections) ||
-        options.sourceSelections.some(
-          (selection) =>
-            !exactFields(selection, ["snapshotRoot", "paths"]) ||
-            typeof selection.snapshotRoot !== "string" ||
-            !Array.isArray(selection.paths) ||
-            selection.paths.some((path: unknown) => typeof path !== "string"),
-        ))
-    )
-      throw new TypeError("Invalid analyzer source selections.");
-    const session = new Session(this);
+    validateSessionOptions(options);
+    const session = new LocalSession(this);
     this.sessions.add(session);
     let finishOpening!: () => void;
     const opening = new Promise<void>((resolve) => {
@@ -214,28 +116,8 @@ class LocalExecutor implements AnalyzerExecutor {
     });
     this.opening.add(opening);
     try {
-      // Parent captures reserve 128 MiB each for source, metadata and staging.
-      // Slots add 384 MiB parser + 128 MiB capture estimates. These limits cover
-      // retained data, not engine RSS or currently executing engine allocations.
-      if (
-        options.sourceSelections !== undefined &&
-        this.captureReservations < this.concurrency
-      ) {
-        this.captureReservations++;
-        try {
-          session.capture = await captureAnalysisSources(
-            options.sourceSelections as readonly AnalysisSourceSelection[],
-          );
-          if (session.capture)
-            session.transport = exportAnalysisSourceCapture(session.capture);
-          if (!session.transport) {
-            await session.capture?.close();
-            session.capture = undefined;
-          }
-        } finally {
-          if (!session.capture) this.captureReservations--;
-        }
-      }
+      if (options.sourceSelections !== undefined)
+        await this.captures.attach(session, options.sourceSelections);
       if (this.closed || session.closed)
         throw new Error("Analyzer executor is closed.");
       return session;
@@ -247,72 +129,57 @@ class LocalExecutor implements AnalyzerExecutor {
       finishOpening();
     }
   }
-  enqueue(
-    session: Session,
+
+  async enqueue(
+    session: LocalSession,
     request: AnalyzerRequest,
     options: AnalyzerJobOptions,
   ): Promise<unknown> {
     if (this.closed || session.closed)
-      return Promise.reject(new Error("Analyzer session is closed."));
-    if (options.signal?.aborted)
-      return Promise.reject(jobFailure(request, "cancellation"));
-    if (this.acceptedJobs >= 64)
-      return Promise.reject(new AnalyzerCapacityError("job"));
-    let retainedBytes: number;
-    try {
-      retainedBytes = analyzerRequestRetentionBytes(request);
-      if (this.acceptedBytes + retainedBytes > LIMITS.analyzerJobs.requestBytes)
-        throw new AnalyzerCapacityError("request");
-      request = structuredClone(request);
-      validateAnalyzerRequest(request);
-    } catch (error) {
-      return Promise.reject(
-        error instanceof AnalyzerCapacityError
-          ? error
-          : new TypeError("Invalid analyzer request"),
-      );
-    }
-    this.acceptedJobs++;
-    this.acceptedBytes += retainedBytes;
+      throw new Error("Analyzer session is closed.");
+    if (options.signal?.aborted) throw jobFailure(request, "cancellation");
+    const admitted = this.admission.admit(request);
     return new Promise((resolve, reject) => {
-      const job: Job = {
+      const job: LocalJob = {
         session,
         sessionId: session.id,
         jobId: randomUUID(),
-        request,
+        ...admitted,
         options,
         resolve,
         reject,
-        retainedBytes,
         queuedAt: performance.now(),
         complete: (outcome) => this.settle(job, outcome),
       };
-      job.cancel = () => {
-        const index = this.queue.indexOf(job);
-        if (index >= 0) {
-          this.queue.splice(index, 1);
-          this.settle(job, { error: jobFailure(request, "cancellation") });
-        } else {
-          const slot = [...this.slots].find((slot) => slot.job === job);
-          if (slot) slot.stop(jobFailure(request, "cancellation"), true);
-        }
-        this.pump();
-      };
+      job.cancel = () => this.cancel(job);
       options.signal?.addEventListener("abort", job.cancel, { once: true });
       this.queue.push(job);
       this.pump();
     });
   }
-  settle(job: Job, outcome: Outcome): void {
-    this.acceptedJobs--;
-    this.acceptedBytes -= job.retainedBytes;
+
+  private cancel(job: LocalJob): void {
+    const index = this.queue.indexOf(job);
+    if (index >= 0) {
+      this.queue.splice(index, 1);
+      this.settle(job, { error: jobFailure(job.request, "cancellation") });
+    } else {
+      const slot = [...this.slots].find((slot) => slot.job === job);
+      if (slot) slot.stop(jobFailure(job.request, "cancellation"), true);
+    }
+    this.pump();
+  }
+
+  private settle(job: LocalJob, outcome: WorkerOutcome): void {
+    this.admission.release(job.retainedBytes);
     if (job.cancel)
       job.options.signal?.removeEventListener("abort", job.cancel);
     job.provisional = undefined;
     if ("error" in outcome) job.reject(outcome.error);
     else job.resolve(outcome.result);
   }
-  pump(): void {
+
+  private pump(): void {
     if (this.pumping || this.closed) return;
     this.pumping = true;
     void (async () => {
@@ -332,8 +199,9 @@ class LocalExecutor implements AnalyzerExecutor {
         });
     });
   }
+
   /** One scheduling step; false when nothing more can be scheduled now. */
-  async pumpOnce(): Promise<boolean> {
+  private async pumpOnce(): Promise<boolean> {
     const networkBusy = [...this.slots].some(
       (slot) =>
         slot.job && executionClassFor(slot.job.request.checkId) === "network",
@@ -364,15 +232,17 @@ class LocalExecutor implements AnalyzerExecutor {
     await dispatchToSlot(slot, job);
     return true;
   }
+
   /** Settle a dequeued job whose signal aborted or whose session closed. */
-  cancelledBeforeDispatch(job: Job): boolean {
+  private cancelledBeforeDispatch(job: LocalJob): boolean {
     if (!job.options.signal?.aborted && !job.session.closed) return false;
     this.settle(job, {
       error: jobFailure(job.request, "cancellation"),
     });
     return true;
   }
-  newSlot(entry: string): SupervisedWorkerSlot {
+
+  private newSlot(entry: string): SupervisedWorkerSlot {
     const slot = new SupervisedWorkerSlot(
       entry,
       () => {
@@ -383,7 +253,8 @@ class LocalExecutor implements AnalyzerExecutor {
     this.slots.add(slot);
     return slot;
   }
-  async releaseSession(session: Session): Promise<void> {
+
+  async releaseSession(session: LocalSession): Promise<void> {
     for (const job of [...this.queue])
       if (job.session === session) {
         this.queue.splice(this.queue.indexOf(job), 1);
@@ -394,19 +265,16 @@ class LocalExecutor implements AnalyzerExecutor {
         .filter((slot) => slot.session === session)
         .map((slot) => slot.release()),
     );
-    session.transport = undefined;
-    const capture = session.capture;
-    session.capture = undefined;
     try {
-      await capture?.close();
+      await this.captures.detach(session);
     } finally {
-      if (capture) this.captureReservations--;
       this.sessions.delete(session);
     }
     const failure = outcomes.find((outcome) => outcome.status === "rejected");
     if (failure?.status === "rejected") throw failure.reason;
     if (session.releaseFailure) throw session.releaseFailure;
   }
+
   close(): Promise<void> {
     if (!this.closing) {
       this.closed = true;
@@ -428,6 +296,7 @@ class LocalExecutor implements AnalyzerExecutor {
     return this.closing;
   }
 }
+
 export function createLocalAnalyzerExecutor(
   options: { concurrency?: 1 | 2 | 4; ownership?: AnalyzerOwnershipHooks } = {},
 ): AnalyzerExecutor {

@@ -1,5 +1,5 @@
 import { hasProjectEslintTrust } from "../../checks/eslint/project/trust.js";
-import { effectiveInitProfile } from "../../setup/recommend.js";
+import { effectiveInitProfile } from "../../setup/recommended-checks.js";
 import type {
   InitSelectionContext,
   InitSelection,

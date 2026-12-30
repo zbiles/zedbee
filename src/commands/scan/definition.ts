@@ -1,4 +1,4 @@
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { Option } from "commander";
 import { isGitObjectId } from "../../git/comparison/base-ref.js";
 import type { RequestedOutputFormat } from "../../scan/reporting-options.js";

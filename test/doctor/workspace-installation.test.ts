@@ -325,7 +325,7 @@ describe("doctor workspace installation readiness", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../src/commands/doctor/dashboard.js");
+      await import("../../src/commands/doctor/screens/dashboard.js");
     const dashboard = render(
       React.createElement(DoctorDashboard, {
         width: 100,
