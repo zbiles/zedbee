@@ -9,7 +9,7 @@ import {
   renderWarnings,
 } from "../../fixes/presentation.js";
 import { maintainPlan } from "../../fixes/plan-store.js";
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { validConfigPath } from "../../configuration/selection-path.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
 import {

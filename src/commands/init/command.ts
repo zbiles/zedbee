@@ -42,7 +42,7 @@ import {
   type ProjectInstallTarget,
 } from "../../setup/install-project.js";
 import { TelemetryStore } from "../../telemetry/state.js";
-import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { TelemetrySummary } from "../../telemetry/command-run.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 import { CONFIG_FILENAME } from "../../configuration/selection-path.js";

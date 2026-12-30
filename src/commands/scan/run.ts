@@ -16,7 +16,7 @@ import type { RunScanOptions } from "../../scan/run-scan.js";
 import type {
   CommandTelemetry,
   TelemetrySummary,
-} from "../../telemetry/client.js";
+} from "../../telemetry/command-run.js";
 import type { InkRenderOptions, InkSession } from "../shared/ink-options.js";
 import type {
   DiagnosticEntry,
