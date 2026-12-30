@@ -8,16 +8,12 @@ import type {
 import { LIMITS } from "../../settings/limits.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import {
-  MAX_SCOPE_CONFIGS,
   ScopeConfigGraph,
   ScopeInputLimit,
   ScopeInputReader,
   UnsupportedScopeInput,
 } from "./compiler-scope-configs.js";
 import { canonicalWorkspaceConfig } from "./config-candidates.js";
-
-const MAX_SCOPE_SOURCES = 500;
-const MAX_SCOPE_PROJECTS = 32;
 
 export interface ScopeProject {
   readonly configPath: string;
@@ -116,8 +112,8 @@ async function readScope(
 ): Promise<CompilerScopeInputs> {
   const sources = [...new Set(workspace.sourceFiles)];
   if (
-    sources.length > MAX_SCOPE_SOURCES ||
-    workspace.tsconfigPaths.length > MAX_SCOPE_CONFIGS
+    sources.length > LIMITS.compilerProof.sourceFiles ||
+    workspace.tsconfigPaths.length > LIMITS.compilerProof.configFiles
   )
     throw new ScopeInputLimit();
   if (workspace.tsconfigPaths.length === 0) throw new UnsupportedScopeInput();
@@ -141,7 +137,8 @@ async function readScope(
   const projects: ScopeProject[] = [];
   for (const [path, config] of graph.configs) {
     if (path !== canonical && graph.isInheritedHelper(path)) continue;
-    if (projects.length >= MAX_SCOPE_PROJECTS) throw new ScopeInputLimit();
+    if (projects.length >= LIMITS.compilerProof.projects)
+      throw new ScopeInputLimit();
     const project = parseScopeProject({
       typescript,
       host,

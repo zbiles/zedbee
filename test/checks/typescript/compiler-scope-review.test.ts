@@ -157,11 +157,13 @@ it.each([
     const codes = [];
     for (const f of [before, after]) {
       const inspection = await inspectRepository(f.root);
-      const project = await loadSnapshotProjectSet(
-        f.root,
-        live.root,
-        inspection.workspaces.find((w) => w.relativeRoot === "extension")!,
-      );
+      const project = await loadSnapshotProjectSet({
+        snapshotRoot: f.root,
+        repositoryRoot: live.root,
+        workspace: inspection.workspaces.find(
+          (w) => w.relativeRoot === "extension",
+        )!,
+      });
       codes.push(
         project.programs
           .flatMap((p) => p.getSemanticDiagnostics())
@@ -208,14 +210,14 @@ it("retains missing dependency declarations inherited from a nested workspace's 
     repositoryRoot: live.root,
     snapshots: { baselineDir: before.root, targetDir: after.root },
   });
-  const { programs } = await loadSnapshotProjectSet(
-    before.root,
-    live.root,
-    baselineInspection.workspaces.find(
+  const { programs } = await loadSnapshotProjectSet({
+    snapshotRoot: before.root,
+    repositoryRoot: live.root,
+    workspace: baselineInspection.workspaces.find(
       (w) => w.relativeRoot === "group/extension",
     )!,
     dependencies,
-  );
+  });
   await expect(
     assertRequiredInstallation({
       programs,
@@ -266,12 +268,12 @@ it("does not establish sibling importer readiness with a different workspace's p
     repositoryRoot: live.root,
     snapshots: { baselineDir: before.root, targetDir: before.root },
   });
-  const { programs } = await loadSnapshotProjectSet(
-    before.root,
-    live.root,
+  const { programs } = await loadSnapshotProjectSet({
+    snapshotRoot: before.root,
+    repositoryRoot: live.root,
     workspace,
     dependencies,
-  );
+  });
   await expect(
     assertRequiredInstallation({
       programs,

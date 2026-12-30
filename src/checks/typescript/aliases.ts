@@ -1,5 +1,10 @@
+import {
+  isContainedPath,
+  normalizeRepositoryPath,
+} from "../../shared/repository-path.js";
+import type { SnapshotProgramInput } from "./compiler-host.js";
 import ts from "typescript";
-import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import {
   captureSnapshotRegistry,
   hasIgnoredDirectorySegment,
@@ -56,6 +61,116 @@ export function selectedTypeScriptPathMapping(
   return selected;
 }
 
+/** Resolves aliases over a captured inventory; no engine reads host paths. */
+class CapturedAliasResolver {
+  private readonly paths: ts.MapLike<string[]>;
+  private readonly base: string;
+  private readonly host: ts.ModuleResolutionHost;
+  private readonly cache: ts.ModuleResolutionCache;
+
+  constructor(
+    private readonly snapshotRoot: string,
+    private readonly input: SnapshotProgramInput,
+    private readonly registry: SnapshotRegistry,
+  ) {
+    this.paths = input.options.paths ?? {};
+    this.base = aliasBase(snapshotRoot, input.options);
+    this.host = this.createHost();
+    this.cache = ts.createModuleResolutionCache(
+      snapshotRoot,
+      (path) => path,
+      input.options,
+    );
+  }
+
+  repositoryPath(path: string): string {
+    const candidate = resolve(path);
+    if (!isContainedPath(this.snapshotRoot, candidate))
+      throw new TypeError("TypeScript alias escaped the snapshot");
+    return normalizeRepositoryPath(relative(this.snapshotRoot, candidate));
+  }
+
+  resolve(sourcePath: string, rawSpecifier: string): string | undefined {
+    const specifier = normalizedAliasSpecifier(rawSpecifier);
+    // `paths` applies only to bare module names. In particular, never feed a
+    // captured absolute redirection back into a catch-all mapping.
+    if (
+      ts.isExternalModuleNameRelative(specifier) ||
+      URL_SCHEME.test(specifier)
+    )
+      return undefined;
+    const mapping = selectedTypeScriptPathMapping(this.paths, specifier);
+    if (mapping === undefined) return undefined;
+    const candidates = mapping.targets.map((target) =>
+      this.targetPath(target, mapping.capture),
+    );
+    const resolution = ts.resolveModuleName(
+      specifier,
+      resolve(this.snapshotRoot, sourcePath),
+      this.input.options,
+      this.host,
+      this.cache,
+    ).resolvedModule;
+    if (resolution !== undefined) {
+      const entry = this.entryFor(resolution.resolvedFileName);
+      if (entry?.targetKind === "file")
+        return this.repositoryPath(entry.canonicalPath);
+    }
+    // Stylesheets and other explicit asset imports have no TS module result.
+    // Follow the selected mapping's ordered targets through the same inventory.
+    return candidates.find(
+      (path) =>
+        /\.[^/]+$/u.test(path) &&
+        this.registry.resolve(path)?.targetKind === "file",
+    );
+  }
+
+  private targetPath(target: string, capture: string | undefined): string {
+    const expanded =
+      capture === undefined ? target : target.replaceAll("*", () => capture);
+    if (expanded.includes("\\") || /%(?:2e|2f|5c)/iu.test(expanded))
+      throw new TypeError("Unsafe TypeScript alias target");
+    const path = this.repositoryPath(resolve(this.base, expanded));
+    if (hasIgnoredDirectorySegment(path))
+      throw new TypeError("TypeScript alias targets an excluded path");
+    return path;
+  }
+
+  private entryFor(path: string) {
+    try {
+      return this.registry.resolve(this.repositoryPath(path));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private createHost(): ts.ModuleResolutionHost {
+    return {
+      fileExists: (path) => this.entryFor(path)?.targetKind === "file",
+      directoryExists: (path) =>
+        this.entryFor(path)?.targetKind === "directory",
+      readFile: (path) => {
+        const entry = this.entryFor(path);
+        return entry?.targetKind === "file"
+          ? this.input.files[this.repositoryPath(entry.canonicalPath)]
+          : undefined;
+      },
+      realpath: (path) => this.entryFor(path)?.canonicalPath ?? path,
+      getCurrentDirectory: () => this.snapshotRoot,
+      useCaseSensitiveFileNames: true,
+    };
+  }
+}
+
+/** The directory that `paths` targets are relative to. */
+function aliasBase(snapshotRoot: string, options: ts.CompilerOptions): string {
+  if (options.baseUrl !== undefined) return options.baseUrl;
+  if (typeof options.pathsBasePath === "string") return options.pathsBasePath;
+  return typeof options.configFilePath === "string"
+    ? dirname(options.configFilePath)
+    : snapshotRoot;
+}
+
 /** Resolve using captured TS options and inventory; no engine reads host paths. */
 export async function loadSnapshotAliases(
   snapshotRoot: string,
@@ -69,100 +184,17 @@ export async function loadSnapshotAliases(
     snapshotRoot,
     workspace,
   );
-  const snapshotRegistry =
-    registry ?? (await captureSnapshotRegistry(snapshotRoot));
-  const paths = input.options.paths ?? {};
-  const configFilePath = input.options.configFilePath;
-  const pathsBasePath = input.options.pathsBasePath;
-  const base =
-    input.options.baseUrl ??
-    (typeof pathsBasePath === "string"
-      ? pathsBasePath
-      : typeof configFilePath === "string"
-        ? dirname(configFilePath)
-        : snapshotRoot);
-  const repositoryPath = (path: string): string => {
-    const candidate = relative(snapshotRoot, resolve(path));
-    if (
-      isAbsolute(candidate) ||
-      candidate === ".." ||
-      candidate.startsWith(`..${sep}`)
-    )
-      throw new TypeError("TypeScript alias escaped the snapshot");
-    return candidate.split(sep).join("/");
-  };
-  const entryFor = (path: string) => {
-    try {
-      return snapshotRegistry.resolve(repositoryPath(path));
-    } catch {
-      return undefined;
-    }
-  };
-  const host: ts.ModuleResolutionHost = {
-    fileExists: (path) => entryFor(path)?.targetKind === "file",
-    directoryExists: (path) => entryFor(path)?.targetKind === "directory",
-    readFile: (path) => {
-      const entry = entryFor(path);
-      return entry?.targetKind === "file"
-        ? input.files[repositoryPath(entry.canonicalPath)]
-        : undefined;
-    },
-    realpath: (path) => entryFor(path)?.canonicalPath ?? path,
-    getCurrentDirectory: () => snapshotRoot,
-    useCaseSensitiveFileNames: true,
-  };
-  const cache = ts.createModuleResolutionCache(
+  const resolver = new CapturedAliasResolver(
     snapshotRoot,
-    (path) => path,
-    input.options,
+    input,
+    registry ?? (await captureSnapshotRegistry(snapshotRoot)),
   );
+  const { configFilePath } = input.options;
   return {
-    patterns: Object.keys(paths),
+    patterns: Object.keys(input.options.paths ?? {}),
     ...(typeof configFilePath === "string"
-      ? { configPath: repositoryPath(configFilePath) }
+      ? { configPath: resolver.repositoryPath(configFilePath) }
       : {}),
-    resolve(sourcePath, rawSpecifier) {
-      const specifier = normalizedAliasSpecifier(rawSpecifier);
-      // `paths` applies only to bare module names. In particular, never feed a
-      // captured absolute redirection back into a catch-all mapping.
-      if (
-        ts.isExternalModuleNameRelative(specifier) ||
-        URL_SCHEME.test(specifier)
-      )
-        return undefined;
-      const mapping = selectedTypeScriptPathMapping(paths, specifier);
-      if (mapping === undefined) return undefined;
-      const candidates = mapping.targets.map((target) => {
-        const expanded =
-          mapping.capture === undefined
-            ? target
-            : target.replaceAll("*", () => mapping.capture!);
-        if (expanded.includes("\\") || /%(?:2e|2f|5c)/iu.test(expanded))
-          throw new TypeError("Unsafe TypeScript alias target");
-        const path = repositoryPath(resolve(base, expanded));
-        if (hasIgnoredDirectorySegment(path))
-          throw new TypeError("TypeScript alias targets an excluded path");
-        return path;
-      });
-      const resolution = ts.resolveModuleName(
-        specifier,
-        resolve(snapshotRoot, sourcePath),
-        input.options,
-        host,
-        cache,
-      ).resolvedModule;
-      if (resolution !== undefined) {
-        const entry = entryFor(resolution.resolvedFileName);
-        if (entry?.targetKind === "file")
-          return repositoryPath(entry.canonicalPath);
-      }
-      // Stylesheets and other explicit asset imports have no TS module result.
-      // Follow the selected mapping's ordered targets through the same inventory.
-      return candidates.find(
-        (path) =>
-          /\.[^/]+$/u.test(path) &&
-          snapshotRegistry.resolve(path)?.targetKind === "file",
-      );
-    },
+    resolve: (sourcePath, specifier) => resolver.resolve(sourcePath, specifier),
   };
 }

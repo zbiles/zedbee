@@ -5,7 +5,7 @@ import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { analyzerDiagnostic } from "../results/diagnostics.js";
-import { type AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,
   type CompilerProgramPurpose,
@@ -22,13 +22,19 @@ export interface SnapshotProjectSet {
 }
 
 /** Both type diagnostics and typed lint use the same configured source coverage. */
-export async function loadSnapshotProjectSet(
-  snapshotRoot: string,
-  repositoryRoot: string,
-  workspace: WorkspaceInspection,
-  dependencies?: CapturedDependencies,
-  reusePurpose: CompilerProgramPurpose = "standalone",
-): Promise<SnapshotProjectSet> {
+export async function loadSnapshotProjectSet({
+  snapshotRoot,
+  repositoryRoot,
+  workspace,
+  dependencies,
+  reusePurpose = "standalone",
+}: {
+  readonly snapshotRoot: string;
+  readonly repositoryRoot: string;
+  readonly workspace: WorkspaceInspection;
+  readonly dependencies?: CapturedDependencies | undefined;
+  readonly reusePurpose?: CompilerProgramPurpose;
+}): Promise<SnapshotProjectSet> {
   const projects = await loadSnapshotProgramProjects(
     snapshotRoot,
     repositoryRoot,

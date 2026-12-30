@@ -7,9 +7,9 @@ import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import {
   analyzeTypescriptSnapshots,
-  scopedProgramDiagnostics,
   typescriptAdapter,
 } from "../../../src/checks/typescript/adapter.js";
+import { scopedProgramDiagnostics } from "../../../src/checks/typescript/collect-side.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";

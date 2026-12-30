@@ -11,14 +11,12 @@ export function configHost(
     fileExists: (path) => files.has(resolve(path)),
     readFile: (path) => files.get(resolve(path)),
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(
-        files.keys(),
-        resolve(rootDir),
+      return filterCapturedCompilerFiles(files.keys(), resolve(rootDir), {
         extensions,
         excludes,
         includes,
         depth,
-      );
+      });
     },
     trace: () => undefined,
   };

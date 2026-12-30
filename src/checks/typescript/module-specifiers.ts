@@ -107,7 +107,6 @@ function staticModuleSpecifier(
 }
 
 /** Static spellings shared by prevalidation and managed resolver configuration. */
-
 export function sourceModuleSpecifiers(
   sourcePath: string,
   source: string,

@@ -187,14 +187,12 @@ function createHost(
     getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
     realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(
-        files.keys(),
-        absolutePath(rootDir),
+      return filterCapturedCompilerFiles(files.keys(), absolutePath(rootDir), {
         extensions,
         excludes,
         includes,
         depth,
-      );
+      });
     },
     writeFile(path) {
       state.writes.push(path);

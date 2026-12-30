@@ -50,42 +50,6 @@ function scopeModuleIndex(scope: WorkspaceInspection): ScopeModuleIndex {
   return index;
 }
 
-function enqueueSpecifierScope(
-  sourcePath: string,
-  specifier: string,
-  aliases: SnapshotAliases,
-  mappings: Record<string, readonly string[]>,
-  scopes: readonly WorkspaceInspection[],
-  scopeFor: (path: string) => WorkspaceInspection | undefined,
-  enqueue: (scope: WorkspaceInspection | undefined) => void,
-): void {
-  const target = aliases.resolve(sourcePath, specifier);
-  if (target !== undefined) {
-    mappings[normalizedAliasSpecifier(specifier)] = [target];
-    enqueue(scopeFor(target));
-  } else if (specifier.startsWith(".")) {
-    const candidate = posix.normalize(
-      posix.join(posix.dirname(sourcePath), specifier),
-    );
-    const scope = scopeFor(candidate);
-    if (scope === undefined) return;
-    const index = scopeModuleIndex(scope);
-    if (
-      index.stems.has(candidate.replace(SOURCE_EXTENSION, "")) ||
-      index.directories.has(candidate)
-    )
-      enqueue(scope);
-  } else {
-    enqueue(
-      scopes.find(
-        (scope) =>
-          scope.name !== undefined &&
-          (specifier === scope.name || specifier.startsWith(`${scope.name}/`)),
-      ),
-    );
-  }
-}
-
 export interface PreparedSnapshotAliases {
   readonly workspaces: ReadonlyMap<string, SnapshotAliases>;
   readonly paths: ReadonlyMap<
@@ -96,7 +60,6 @@ export interface PreparedSnapshotAliases {
 }
 
 /** Reads sources ahead in bounded batches, yielding them in input order. */
-
 async function* readSourcesInOrder(
   registry: SnapshotRegistry,
   sourcePaths: readonly string[],
@@ -118,8 +81,69 @@ async function* readSourcesInOrder(
   }
 }
 
-/** Prepare the selected workspace and only statically reachable sibling scopes. */
+/** The workspaces whose aliases are needed, growing as imports reach them. */
+class ReachableScopes {
+  readonly pending: WorkspaceInspection[];
+  private readonly queued: Set<string>;
+  /** Most specific workspace first, the repository root last. */
+  private readonly scopes: readonly WorkspaceInspection[];
 
+  constructor(inspection: RepositoryInspection, selected: WorkspaceInspection) {
+    this.pending = [selected];
+    this.queued = new Set([selected.relativeRoot]);
+    this.scopes = [...inspection.workspaces].sort(
+      (a, b) =>
+        Number(a.relativeRoot === ".") - Number(b.relativeRoot === ".") ||
+        b.relativeRoot.length - a.relativeRoot.length,
+    );
+  }
+
+  /** Queues the workspace that owns a path. */
+  enqueueOwner(path: string): void {
+    this.enqueue(this.scopeFor(path));
+  }
+
+  /** Queues the workspace a specifier without an alias leads to. */
+  enqueueSpecifier(sourcePath: string, specifier: string): void {
+    if (!specifier.startsWith(".")) {
+      this.enqueue(
+        this.scopes.find(
+          (scope) =>
+            scope.name !== undefined &&
+            (specifier === scope.name ||
+              specifier.startsWith(`${scope.name}/`)),
+        ),
+      );
+      return;
+    }
+    const candidate = posix.normalize(
+      posix.join(posix.dirname(sourcePath), specifier),
+    );
+    const scope = this.scopeFor(candidate);
+    if (scope === undefined) return;
+    const index = scopeModuleIndex(scope);
+    if (
+      index.stems.has(candidate.replace(SOURCE_EXTENSION, "")) ||
+      index.directories.has(candidate)
+    )
+      this.enqueue(scope);
+  }
+
+  private scopeFor(path: string): WorkspaceInspection | undefined {
+    return this.scopes.find(
+      (scope) =>
+        scope.relativeRoot === "." || path.startsWith(`${scope.relativeRoot}/`),
+    );
+  }
+
+  private enqueue(scope: WorkspaceInspection | undefined): void {
+    if (scope === undefined || this.queued.has(scope.relativeRoot)) return;
+    this.queued.add(scope.relativeRoot);
+    this.pending.push(scope);
+  }
+}
+
+/** Prepare the selected workspace and only statically reachable sibling scopes. */
 export async function prepareSnapshotAliases(
   snapshotRoot: string,
   inspection: RepositoryInspection,
@@ -135,24 +159,8 @@ export async function prepareSnapshotAliases(
   const workspaces = new Map<string, SnapshotAliases>();
   const paths = new Map<string, Readonly<Record<string, readonly string[]>>>();
   const sourceFiles = new Set<string>();
-  const pending = [selected];
-  const queued = new Set([selected.relativeRoot]);
-  const scopes = [...inspection.workspaces].sort(
-    (a, b) =>
-      Number(a.relativeRoot === ".") - Number(b.relativeRoot === ".") ||
-      b.relativeRoot.length - a.relativeRoot.length,
-  );
-  const scopeFor = (path: string) =>
-    scopes.find(
-      (scope) =>
-        scope.relativeRoot === "." || path.startsWith(`${scope.relativeRoot}/`),
-    );
-  const enqueue = (scope: WorkspaceInspection | undefined) => {
-    if (scope === undefined || queued.has(scope.relativeRoot)) return;
-    queued.add(scope.relativeRoot);
-    pending.push(scope);
-  };
-  for (const workspace of pending) {
+  const scopes = new ReachableScopes(inspection, selected);
+  for (const workspace of scopes.pending) {
     const aliases = await loadSnapshotAliases(
       snapshotRoot,
       workspace,
@@ -171,15 +179,13 @@ export async function prepareSnapshotAliases(
         collectCommentImports,
       )) {
         options?.onSpecifier?.(sourcePath, specifier);
-        enqueueSpecifierScope(
-          sourcePath,
-          specifier,
-          aliases,
-          mappings,
-          scopes,
-          scopeFor,
-          enqueue,
-        );
+        const target = aliases.resolve(sourcePath, specifier);
+        if (target === undefined) {
+          scopes.enqueueSpecifier(sourcePath, specifier);
+        } else {
+          mappings[normalizedAliasSpecifier(specifier)] = [target];
+          scopes.enqueueOwner(target);
+        }
       }
     }
     paths.set(workspace.relativeRoot, mappings);

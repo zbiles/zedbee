@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
+import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import {
-  proveCompilerWorkspaceIndependence,
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
-} from "../../../src/checks/typescript/compiler-scope-graph.js";
+} from "../../../src/checks/typescript/compiler-scope-witnesses.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";

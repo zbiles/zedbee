@@ -1,5 +1,6 @@
 import { relative } from "node:path";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { LIMITS } from "../../settings/limits.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { isRecord } from "../../shared/is-record.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
@@ -18,8 +19,6 @@ export type CompilerConfigurationInputs = Readonly<{
   complete: boolean;
   limited?: true;
 }>;
-
-const MAX_BOUNDED_CONFIGS = 64;
 
 interface ConfigRequest {
   readonly path: unknown;
@@ -107,7 +106,10 @@ export class ConfigurationDiscovery {
   ): Promise<CompilerConfigurationInputs> {
     const { reader } = this;
     reader.signal?.throwIfAborted();
-    if (reader.bounded && workspace.tsconfigPaths.length > MAX_BOUNDED_CONFIGS)
+    if (
+      reader.bounded &&
+      workspace.tsconfigPaths.length > LIMITS.compilerProof.configFiles
+    )
       return Object.freeze({
         paths: new Set<string>(),
         complete: false,
@@ -124,7 +126,8 @@ export class ConfigurationDiscovery {
       reader.signal?.throwIfAborted();
       if (
         reader.bounded &&
-        (this.parsedCount >= MAX_BOUNDED_CONFIGS || reader.exhausted)
+        (this.parsedCount >= LIMITS.compilerProof.configFiles ||
+          reader.exhausted)
       ) {
         reader.exhausted = true;
         break;

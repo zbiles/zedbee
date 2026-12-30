@@ -10,8 +10,6 @@ import {
 } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 
-const MAX_BOUNDED_FILES = 192;
-
 /** Reads requested config paths once each. A bounded reader stops acquiring
  * input, and reports itself exhausted, when a proof limit is reached. */
 export class ConfigurationInputReader {
@@ -34,7 +32,10 @@ export class ConfigurationInputReader {
     this.signal?.throwIfAborted();
     let pending = this.files.get(path);
     if (pending === undefined) {
-      if (this.bounded && this.files.size >= MAX_BOUNDED_FILES) {
+      if (
+        this.bounded &&
+        this.files.size >= LIMITS.compilerProof.configLookups
+      ) {
         this.exhausted = true;
         return Promise.resolve(undefined);
       }

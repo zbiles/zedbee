@@ -1,7 +1,7 @@
 import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
-} from "../typescript/compiler-scope-graph.js";
+} from "../typescript/compiler-scope-witnesses.js";
 import pLimit from "p-limit";
 import type {
   CheckAdapter,

@@ -11,8 +11,6 @@ import {
 } from "./config-requests.js";
 import { validateConfigPaths } from "./config-validation.js";
 
-export const MAX_SCOPE_CONFIGS = 64;
-
 export class ScopeInputLimit extends Error {}
 
 export class UnsupportedScopeInput extends Error {}
@@ -67,7 +65,8 @@ export class ScopeConfigGraph {
     this.reader.signal?.throwIfAborted();
     if (this.visiting.has(path)) throw new UnsupportedScopeInput();
     if (this.configs.has(path)) return;
-    if (this.configs.size >= MAX_SCOPE_CONFIGS) throw new ScopeInputLimit();
+    if (this.configs.size >= LIMITS.compilerProof.configFiles)
+      throw new ScopeInputLimit();
     const config = await this.readConfig(path);
     this.configs.set(path, config);
     this.visiting.add(path);
