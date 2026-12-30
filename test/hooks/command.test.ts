@@ -540,13 +540,6 @@ it("reports missing CLI dependencies for a prior guarded hook in a quoted projec
     await readFile(new URL("../../dist/cli.js", import.meta.url), "utf8"),
   );
   await repo.write(
-    "web app's/node_modules/zedbee/dist/cli/options.js",
-    await readFile(
-      new URL("../../dist/cli/options.js", import.meta.url),
-      "utf8",
-    ),
-  );
-  await repo.write(
     "web app's/node_modules/zedbee/dist/cli/program.js",
     "import 'zedbee-test-missing-dependency';\n",
   );
