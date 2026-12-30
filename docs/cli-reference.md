@@ -456,29 +456,25 @@ The installer skips CI, `HUSKY=0`, and directories without Git metadata; the
 tracked prepare script also skips when Zedbee is absent in a production-only
 install. Setup itself does not download dependencies or run project scripts.
 
-### Fresh worktrees with Husky
+### New worktrees
 
-If a fresh checkout lacks Husky's ignored dispatcher, Git can accept commits without running Swarm. Doctor warns when the active relative dispatcher is untracked or partially tracked, because another worktree may lack it. Ordinary `zedbee init --hook husky` (or auto detection) updates hook bodies and respects the repository’s current runtime tracking policy. If the stock runtime has already been tracked, refresh can maintain it. Otherwise use the repository’s normal Husky setup in each checkout, or explicitly opt into tracking with `--hook tracked`.
+A new Git worktree works without any setup. The first commit there, or the first `zedbee scan` or `zedbee fix`, installs the worktree's packages and then carries on. Later commands start straight away.
 
-Git resolves a relative `core.hooksPath=.husky/_` within each worktree. With
-the stock Husky 9.1.7 setup, run `zedbee init --hook tracked` after activating Husky.
-For an existing project, rerun init with that option. Review the generated dispatchers and bundled Husky license, then run the
-staging commands printed by setup and bring the resulting commit into each worktree. The force flag stages the listed runtime
-files even when Husky's generated ignore rules apply. The dispatcher command
-records executable mode even when `core.filemode` is false. Stage and commit
-the hook bodies and `.husky/.gitattributes` too. The attributes keep the
-shell scripts at LF line endings even when `core.autocrlf` is enabled. Keep
-the existing project prepare script.
+Swarm installs only folders whose lockfile is tracked and that another checkout of the same repository has already installed. It uses your package manager's exact-lockfile install (`npm ci`, or the pnpm, Yarn or Bun equivalent), including the project's own install scripts. Commands started together share one install, and an interrupted install is finished by the next command. It never runs in the main checkout or in CI. Set `ZEDBEE_WORKTREE_INSTALL=off` to turn it off.
 
-A new linked worktree on a branch containing these files uses them immediately
-when its effective Git hook path is `.husky/_`. Install the project
-dependencies in that worktree before committing or merging. A managed hook
-reports a missing Zedbee installation before running the existing hook
-commands. Run the project’s usual hook setup for a fresh clone or a branch
-created before the tracked dispatchers landed. If the repository uses a
-customized dispatcher or a different hook path, follow its own hook setup
-instructions. Check the effective hook path and installation with
-`zedbee doctor`.
+`npx zedbee` needs an installed copy to start. In a worktree with no packages yet, start the main checkout's copy, which installs them. Replace `.` with the folder that holds `node_modules`, such as `web`:
+
+```bash
+node "$(git rev-parse --git-common-dir)/../node_modules/zedbee/dist/checkout/start.mjs" . scan
+```
+
+#### With Husky
+
+Husky keeps the scripts that Git runs in an ignored folder, `.husky/_`. Without them, a new worktree commits without running Swarm. `zedbee init` therefore proposes tracking the stock Husky scripts whenever it can. Review them, run the staging commands that setup prints, and commit them with the hook bodies and `.husky/.gitattributes`. Worktrees made from that commit then scan from their first commit.
+
+The staging commands use `--force` because Husky ignores that folder, and record executable mode even when `core.filemode` is false. The attributes keep shell scripts at LF line endings. Keep the existing `prepare` script.
+
+If your project customizes those scripts, uses another hook path, or chose `zedbee init --hook husky`, run your usual Husky setup in each checkout. `zedbee doctor` warns when a new worktree could miss the scan.
 
 ### Setup options
 
@@ -556,7 +552,7 @@ See [the complete check matrix](checks.md), [support matrix](support.md), [priva
 - For files intentionally outside every TypeScript project, a file override can set `checks.lint.typeInformation` to `"when-available"`. Zedbee then runs basic TypeScript lint without rules that require type information. The default is `"required"`; Zedbee never reduces coverage silently.
 - Intent-to-add entries are excluded from index mode as unstaged. Git LFS pointers, submodule pointers, and binary inputs selected by enabled text/source checks remain incomplete in either source mode with every affected path reported; use `exclusions` to intentionally suppress paths for specific checks.
 - OSV connectivity failures follow `checks.vulnerabilities.onUnavailable`: `block` fails closed, while `warn` reports the incomplete check and permits the commit if nothing else blocks.
-- If a hook cannot find Zedbee, restore this checkout's dependencies using the repository's package-manager instructions. Fresh worktrees need their own available installation. Current generated hooks check their selected local CLI before starting Node and explain when no scan ran; they do not download a replacement or use another checkout's copy. Missing dependencies required by a running check are reported separately as incomplete analysis.
+- If a hook cannot find Zedbee, restore this checkout's dependencies using the repository's package-manager instructions. New worktrees [install their own packages](#new-worktrees) first; the hook explains if it cannot. Hooks never download a different Zedbee version. Missing dependencies required by a running check are reported separately as incomplete analysis.
 - Upgrading the installed package alone does not rewrite existing hooks. The next scan detects recognized outdated generated commands and displays **HOOK UPDATE NEEDED** after the scan result, inside the branded frame when using Ink. Plain-text output carries the same notice, JSON has separate `hookUpdate` metadata, and `zedbee doctor` reports a hook-state warning. This setup advice does not add findings or change the scan outcome, and repeats until the commands are refreshed. Run `zedbee init` to preview and apply the generated hook refresh. Custom hook commands are preserved and need a manual update. Lefthook and simple-git-hooks still require their normal activation step when setup reports activation as pending. Inspection is local and read-only; it never runs project hooks or downloads an update. The reminder appears when Swarm next runs, rather than in the package manager's installation output.
 - When a linked worktree uses the main checkout's Husky dispatcher, its local hook bodies are not used. `init`, `scan`, and `doctor` inspect the shared hooks; run `zedbee init` in the main checkout if they need a refresh. Equivalent beta.23 guarded hooks remain valid. Their original guard reports a missing CLI before the updated CLI can start.
 - pnpm and modern Yarn lockfiles that use YAML alias references (including anchor-based reuse) make vulnerability analysis incomplete. Zedbee deliberately disables alias expansion to keep lockfile parsing bounded. Regenerate the lockfile with the package manager rather than hand-authoring reusable YAML nodes.
@@ -591,4 +587,4 @@ The managed source-free option does not override separately authorized full proj
 
 ## `zedbee python install`
 
-Enable Python checks in the current Git checkout. This command downloads and verifies the matching runtime from the Zedbee release. Subsequent scans and hooks work offline. Each linked worktree is enabled separately.
+Enable Python checks for this clone and all its worktrees. This command downloads and verifies the matching runtime from the Zedbee release. Subsequent scans and hooks work offline.

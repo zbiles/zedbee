@@ -7,9 +7,21 @@ description: Use Zedbee Swarm to inspect a proposed JavaScript or TypeScript cha
 
 Use the repository's installed Zedbee CLI. In the examples below, `zedbee` means
 that local executable (for example `node_modules/.bin/zedbee`); use the actual
-installation path in nested projects. Do not download a different version or
-install dependencies without existing authorization. Zedbee supplies analysis;
-you perform the authorized repairs with your normal editing tools.
+installation path in nested projects. Do not download a different version.
+Zedbee supplies analysis; you perform the authorized repairs with your normal
+editing tools.
+
+A new Git worktree may have no `node_modules` yet. Do not copy or link packages
+into it. Start the main checkout's copy once; it installs this worktree's own
+packages from the tracked lockfile, then scans. `<folder>` is the project folder
+that holds `node_modules`, or `.` for the repository root:
+
+```sh
+node "$(git rev-parse --git-common-dir)/../<folder>/node_modules/zedbee/dist/checkout/start.mjs" <folder> scan --format json --source omit
+```
+
+If that file is missing too, the main checkout has no installation. Ask before
+installing dependencies there.
 
 ## Establish the proposal
 

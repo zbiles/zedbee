@@ -39,10 +39,9 @@ To check your work before staging it, run `npx zedbee scan --working-tree`. It c
 
 With the hooks installed, Zedbee scans your commits, including staged conflict resolutions. An automatic merge commit created by `git pull` skips the Swarm scan. A direct `git merge` checks the merged result against each parent. A fast-forward creates no merge commit. You can also run it manually at any time. Hooks are local and can be bypassed, so use CI with a required check if your team needs to enforce the gate before merging.
 
-If a fresh worktree is missing Husky's ignored dispatcher, Git can accept commits
-without running Swarm. Run the project's Husky setup in each checkout, or review
-and commit the stock dispatchers listed by tracked setup where supported. See the
-[Husky worktree setup](docs/cli-reference.md#fresh-worktrees-with-husky).
+New Git worktrees need no setup: the first commit or scan installs that worktree's
+packages, then runs. See [new worktrees](docs/cli-reference.md#new-worktrees) for
+Husky projects and how to turn this off.
 
 ## What it checks
 

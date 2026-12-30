@@ -236,6 +236,14 @@ and notices. CI, redirected output, JSON, SARIF, and help/version-only invocatio
 do not start an update check. Update information is informational terminal output
 and is not included in scan findings, temporary reports, or structured exports.
 
+## New worktree installs
+
+The first commit, scan or fix in a new Git worktree runs the project's own
+package manager to install the packages its lockfile records. That can contact
+the registries the project uses and run its install scripts, as an install in
+the main checkout does. It never runs in CI or when
+`ZEDBEE_WORKTREE_INSTALL=off`. See [new worktrees](cli-reference.md#new-worktrees).
+
 ## Scan cache
 
 Syntax entity names, including quoted member keys and lexical owners, and Knip issue names become deterministic opaque digests before attribution or cache persistence. Structural ownership markers remain available for comparison, without retaining the original names. Prior cache payload versions are rejected; upgrades do not retroactively erase old cache files or exported reports.
