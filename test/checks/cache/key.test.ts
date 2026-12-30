@@ -9,9 +9,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createObservationCacheKey,
   createObservationCacheKeyBuilder,
-  effectiveBehaviorFingerprint,
-  observationCacheEngineIdentity,
 } from "../../../src/checks/cache/key.js";
+import { effectiveBehaviorFingerprint } from "../../../src/checks/cache/behavior-fingerprint.js";
 import {
   ObservationCacheStore,
   type ObservationCache,
@@ -23,7 +22,10 @@ import type {
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
-import { createObservationCacheEngineIdentityResolver } from "../../../src/checks/contract/engine-identity.js";
+import {
+  createObservationCacheEngineIdentityResolver,
+  observationCacheEngineIdentity,
+} from "../../../src/checks/contract/engine-identity.js";
 import { duplicationAdapter } from "../../../src/checks/duplication/adapter.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type {

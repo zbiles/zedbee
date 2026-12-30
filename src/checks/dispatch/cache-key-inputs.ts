@@ -6,9 +6,9 @@ import type { RepositoryInspection } from "../../project/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import {
   changeSetCacheDigest,
-  createEffectiveBehaviorFingerprint,
   createObservationCacheKeyBuilder,
 } from "../cache/key.js";
+import { createEffectiveBehaviorFingerprint } from "../cache/behavior-fingerprint.js";
 import { COMPILER_SOURCE as REACT_COMPLEXITY_SOURCE_PATH } from "../compiler/paths.js";
 import type {
   CheckObservationSet,
