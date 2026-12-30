@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { resolve } from "node:path";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const debt = `export function debt(a) {

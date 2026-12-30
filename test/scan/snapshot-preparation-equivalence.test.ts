@@ -1,14 +1,14 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
-} from "../../src/git/snapshot.js";
+} from "../../src/git/snapshot/build.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

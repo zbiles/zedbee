@@ -6,7 +6,7 @@ import {
   compilerChecks,
   createSeparateCompilerWorkspaces,
 } from "../helpers/separate-compiler-workspaces.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 
 it("does not prepare or open an analyzer session when every check is disabled", async () => {
   const repo = await createGitRepository();

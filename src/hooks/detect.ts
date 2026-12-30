@@ -1,5 +1,5 @@
-import { sharedHookOwner } from "./shared-owner.js";
-import { resolveRawGitHookPath } from "./raw-hook-path.js";
+import { sharedHookOwner } from "./managers/shared-owner.js";
+import { resolveRawGitHookPath } from "./managers/raw-hook-path.js";
 import { lstat, realpath } from "node:fs/promises";
 import {
   basename,
@@ -13,8 +13,8 @@ import {
 import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
 import { shellQuote } from "./installed-command.js";
 import { GitClient } from "../git/client.js";
-import { isRecord } from "../core/is-record.js";
-import { initFileChange, type InitFileChange } from "../core/file-change.js";
+import { isRecord } from "../shared/is-record.js";
+import { initFileChange, type InitFileChange } from "../shared/file-change.js";
 import type {
   InitHookActivation,
   InitHookChoice,
@@ -28,13 +28,13 @@ import {
   refreshManagedHookBody,
   updateHuskyHook,
   ZEDBEE_COMMAND,
-} from "./husky.js";
-import { lefthookFilename, updateLefthookConfig } from "./lefthook.js";
-import { updateRawGitHook } from "./raw-git.js";
-import { updateSimpleGitHooksManifest } from "./simple-git-hooks.js";
+} from "./managers/husky.js";
+import { lefthookFilename, updateLefthookConfig } from "./managers/lefthook.js";
+import { updateRawGitHook } from "./managers/raw-git.js";
+import { updateSimpleGitHooksManifest } from "./managers/simple-git-hooks.js";
 import { managedHookUpdateNotice } from "./notice-messages.js";
 import { hasLefthookRunCommand } from "./state.js";
-import { readHuskyHook } from "./husky-state.js";
+import { readHuskyHook } from "./managers/husky-state.js";
 import {
   hasHookExecutePermission,
   hookFile,

@@ -3,15 +3,15 @@ import { configCandidates } from "./config-candidates.js";
 import type * as ts from "typescript";
 import { posix, resolve, relative, sep } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   readContainedFile,
   ContainedFileSizeError,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 export interface ScopeProject {
   readonly configPath: string;
   readonly options: ts.CompilerOptions;

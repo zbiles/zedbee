@@ -1,25 +1,25 @@
 import { LIMITS } from "../../settings/limits.js";
 import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import { isAbsolute, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../core/repository-path.js";
+} from "../../shared/repository-path.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
 import { ManagedEslintFailure } from "./failure.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
+} from "../../project/source-capture.js";
 
 export interface ManagedEslintOptions extends ManagedConfigOptions {
   readonly cwd: string;

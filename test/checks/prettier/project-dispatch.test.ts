@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { runScan } from "../../../src/scan/run-scan.js";
-import { executeChecksCommand } from "../../../src/commands/checks.js";
-import { CHECK_IDS, type ConfigFile } from "../../../src/config/schema.js";
+import { executeChecksCommand } from "../../../src/commands/checks/command.js";
+import {
+  CHECK_IDS,
+  type ConfigFile,
+} from "../../../src/configuration/schema.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));

@@ -2,16 +2,16 @@ import { describe, expect, it } from "vitest";
 import type {
   CheckRunContext,
   InspectionContext,
-} from "../../../src/checks/adapter.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
+} from "../../../src/checks/contract/adapter.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { reactAccessibilityAdapter } from "../../../src/checks/react/accessibility-adapter.js";
 import { managedReactCorrectnessConfig } from "../../../src/checks/react/config.js";
-import { configFileSchema } from "../../../src/config/schema.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { configFileSchema } from "../../../src/configuration/schema.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function accessibilityContext(dependencies: Record<string, string>) {

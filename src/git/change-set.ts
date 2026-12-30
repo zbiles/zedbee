@@ -1,6 +1,6 @@
 import parseDiff from "parse-diff";
 import type { GitClient } from "./client.js";
-import { compareCodeUnits } from "../core/compare.js";
+import { compareCodeUnits } from "../shared/compare.js";
 
 export interface LineRange {
   start: number;

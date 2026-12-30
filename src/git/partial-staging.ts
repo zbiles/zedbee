@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import type { GitClient } from "./client.js";
 import type { ChangeSet } from "./change-set.js";
-import { compareCodeUnits } from "../core/compare.js";
+import { compareCodeUnits } from "../shared/compare.js";
 
 /** Compare selected paths without retaining working-tree file contents. */
 export async function readPartlyStagedPaths(

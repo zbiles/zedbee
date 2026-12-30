@@ -1,9 +1,9 @@
 import { createHash, createHmac } from "node:crypto";
 import type { SecretLintCoreResultMessage } from "@secretlint/types";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { displayLabel } from "../../core/display-text.js";
-import type { Observation } from "../../core/types.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { displayLabel } from "../../shared/display-text.js";
+import type { Observation } from "../../findings/types.js";
 
 const INVALID_RESULT = "Secretlint returned an invalid result";
 

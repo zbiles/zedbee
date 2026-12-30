@@ -3,7 +3,7 @@ import {
   CapturedDependencies,
   type DependencyCaptureContext,
 } from "../cache/captured-dependencies.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {} from "../cache/dependency-inputs.js";
 
 const captures = Symbol("compiler dependency captures");

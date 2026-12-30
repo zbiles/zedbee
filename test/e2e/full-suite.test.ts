@@ -118,7 +118,7 @@ describe("release verification contract", () => {
       {
         id: "schema",
         command: "node",
-        args: ["dist/config/json-schema.js", "--check"],
+        args: ["dist/configuration/json-schema.js", "--check"],
       },
       { id: "licenses", command: "npm", args: ["run", "licenses:check"] },
       {
@@ -186,7 +186,7 @@ describe("release verification contract", () => {
         'mkdirSync("dist/config", { recursive: true });',
         'writeFileSync("dist/generated.js", "export const value = 1;\\n");',
         'writeFileSync("dist/generated.d.ts", "export declare const value: number;\\n");',
-        'writeFileSync("dist/config/json-schema.js", "export {};\\n");',
+        'writeFileSync("dist/configuration/json-schema.js", "export {};\\n");',
       ].join("\n"),
     );
     for (const file of [

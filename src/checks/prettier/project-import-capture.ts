@@ -12,8 +12,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
-import { compareCodeUnits } from "../../core/compare.js";
-import { isContainedPath } from "../../inspection/read-json.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { isContainedPath } from "../../project/read-json.js";
 
 export interface ImportCaptureProvenance {
   readonly version: 1;

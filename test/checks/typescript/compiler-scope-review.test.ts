@@ -1,16 +1,16 @@
 import { expect, it, vi } from "vitest";
 import { join } from "node:path";
 import { realpath } from "node:fs/promises";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import { loadSnapshotProjectSet } from "../../../src/checks/typescript/projects.js";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
-import { assertRequiredInstallation } from "../../../src/checks/comparison-context.js";
-import type { InspectionContext } from "../../../src/checks/adapter.js";
+import { assertRequiredInstallation } from "../../../src/checks/project/comparison-context.js";
+import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 import * as scopeInputs from "../../../src/checks/typescript/compiler-scope-inputs.js";
-import { classifyCompilerChanges } from "../../../src/checks/compiler-change-inputs.js";
+import { classifyCompilerChanges } from "../../../src/checks/compiler/change-inputs.js";
 import { createCompilerConfigurationInputResolver } from "../../../src/checks/typescript/configuration-paths.js";
 
 async function comparison(kind: string) {

@@ -7,13 +7,13 @@ import * as analyzerRunner from "../../src/checks/runner/run-job.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../src/checks/diagnostics.js";
+} from "../../src/checks/results/diagnostics.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { writeWorkingFile } from "../../src/fixes/write-working-file.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { createInspectionFixture } from "../inspection/fixture.js";
+import { createInspectionFixture } from "../project/fixture.js";
 import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutor,

@@ -2,13 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   executeScanCommand,
   type ScanCommandDependencies,
-} from "../../src/commands/scan.js";
+} from "../../src/commands/scan/command.js";
 import {
   executeFixCommand,
   type FixCommandDependencies,
-} from "../../src/commands/fix.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderSarif } from "../../src/renderers/sarif.js";
+} from "../../src/commands/fix/command.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderSarif } from "../../src/reports/formats/sarif.js";
 import {
   renderFixPlanJson,
   FixPlanCleanupError,
@@ -17,7 +17,7 @@ import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
 } from "../../src/scan/analysis-failure.js";
-import type { AnalyzerDiagnostic } from "../../src/core/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "../../src/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";
 
@@ -546,8 +546,9 @@ it("includes fix maintenance observations while dropping unreviewed fields", asy
 it("delivers safe scan timings to diagnostics stderr without changing the canonical outcome", async () => {
   const io = terminal();
   const { ScanPerformanceRecorder } =
-    await import("../../src/diagnostics/scan-performance.js");
-  const { ZEDBEE_VERSION } = await import("../../src/core/package-version.js");
+    await import("../../src/performance/scan-performance.js");
+  const { ZEDBEE_VERSION } =
+    await import("../../src/shared/package-version.js");
   const recorder = new ScanPerformanceRecorder();
   recorder.record({ checkId: "types", kind: "elapsed", durationMs: 150 });
   recorder.record({ checkId: "types", kind: "queue", durationMs: 100 });

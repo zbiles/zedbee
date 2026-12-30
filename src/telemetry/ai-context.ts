@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
-import { isContainedPath as contained } from "../core/repository-path.js";
+import { isContainedPath as contained } from "../shared/repository-path.js";
 import type { Environment } from "../settings/environment.js";
 import { callerAiToolFields, type ScanDetails } from "./schema.js";
 

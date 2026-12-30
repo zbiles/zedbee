@@ -1,7 +1,7 @@
 import { parse as parseYaml } from "yaml";
-import { updateHuskyHook } from "../../src/hooks/husky.js";
-import { updateLefthookConfig } from "../../src/hooks/lefthook.js";
-import { updateSimpleGitHooksManifest } from "../../src/hooks/simple-git-hooks.js";
+import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
+import { updateLefthookConfig } from "../../src/hooks/managers/lefthook.js";
+import { updateSimpleGitHooksManifest } from "../../src/hooks/managers/simple-git-hooks.js";
 import { chmod, realpath, rm, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
@@ -12,7 +12,7 @@ import {
   resolveLocalSchemaReference,
 } from "../../src/hooks/command.js";
 import { detectHookIntegration } from "../../src/hooks/detect.js";
-import { updateRawGitHook } from "../../src/hooks/raw-git.js";
+import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
 
 async function installed(
   repository: Awaited<ReturnType<typeof createGitRepository>>,
@@ -279,7 +279,7 @@ it.each(["raw", "husky", "lefthook", "simple-git-hooks"] as const)(
     const repo = await createGitRepository();
     await installed(repo, "web");
     const { mergeHookCommand, hasZedbeeScanCommand } =
-      await import("../../src/hooks/husky.js");
+      await import("../../src/hooks/managers/husky.js");
     const command = await resolveHookCommand(repo.root);
     const merge = mergeHookCommand(command);
     expect(hasZedbeeScanCommand(merge, "pre-merge-commit")).toBe(true);
@@ -540,11 +540,14 @@ it("reports missing CLI dependencies for a prior guarded hook in a quoted projec
     await readFile(new URL("../../dist/cli.js", import.meta.url), "utf8"),
   );
   await repo.write(
-    "web app's/node_modules/zedbee/dist/cli-options.js",
-    await readFile(new URL("../../dist/cli-options.js", import.meta.url), "utf8"),
+    "web app's/node_modules/zedbee/dist/cli/options.js",
+    await readFile(
+      new URL("../../dist/cli/options.js", import.meta.url),
+      "utf8",
+    ),
   );
   await repo.write(
-    "web app's/node_modules/zedbee/dist/cli-implementation.js",
+    "web app's/node_modules/zedbee/dist/cli/program.js",
     "import 'zedbee-test-missing-dependency';\n",
   );
   const { legacyGuarded } =

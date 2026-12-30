@@ -11,14 +11,14 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { CheckResult } from "../../src/core/types.js";
-import { createFilePolicyResolver } from "../../src/config/file-policy.js";
-import type { ResolvedConfig } from "../../src/config/schema.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import type { CheckResult } from "../../src/findings/types.js";
+import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
+import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   ConfigError,
   loadConfigFromCommit,
-} from "../../src/config/load-config.js";
+} from "../../src/configuration/load-config.js";
 import { GitClient, type GitOutput } from "../../src/git/client.js";
 import { GitCommandError } from "../../src/git/errors.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
@@ -27,16 +27,16 @@ import {
   resolveBaseComparison,
   type BaseComparison,
   type BaseComparisonErrorCode,
-} from "../../src/git/base-comparison.js";
+} from "../../src/git/comparison/base.js";
 import {
   type SnapshotPair,
   SnapshotConstructionCleanupError,
   SnapshotError,
-} from "../../src/git/snapshot.js";
-import { validateSnapshotPath } from "../../src/git/snapshot-path.js";
-import type { RepositoryInspection } from "../../src/inspection/types.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { dispatchChecks } from "../../src/checks/dispatcher.js";
+} from "../../src/git/snapshot/build.js";
+import { validateSnapshotPath } from "../../src/git/snapshot/path.js";
+import type { RepositoryInspection } from "../../src/project/types.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
+import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
 import {
   DEFAULT_CHECK_ADAPTERS,
   runScan as runScanProduct,
@@ -61,14 +61,14 @@ async function runScan(options: Parameters<typeof runScanProduct>[0]) {
     await executor.close();
   }
 }
-import type { ScanEvent } from "../../src/checks/events.js";
-import { prepareTerminalPresentation } from "../../src/reporting/presentation.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
+import { prepareTerminalPresentation } from "../../src/reports/presentation.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
 import { unsupportedEntryFailures } from "../../src/scan/unsupported-inputs.js";
 import type {
   TemporaryReportRequest,
   TemporaryReportStore,
-} from "../../src/reporting/temporary-reports.js";
+} from "../../src/reports/temporary/store.js";
 
 const config: ResolvedConfig = resolveConfig({
   schemaVersion: 1,
@@ -2284,7 +2284,7 @@ describe("runScan", () => {
                   unexpectedTargetReads += 1;
                   throw new Error("must not be read");
                 },
-              } as unknown as import("../../src/core/check-target.js").CheckTarget,
+              } as unknown as import("../../src/catalog/check-target.js").CheckTarget,
             ],
           }),
           runLegacy: async () => ({

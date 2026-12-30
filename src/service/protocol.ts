@@ -1,5 +1,5 @@
 import { LIMITS } from "../settings/limits.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
 export const HEX = /^[a-f0-9]{64}$/u;

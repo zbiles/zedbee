@@ -3,7 +3,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execa } from "execa";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import {
   acquireServiceExecutor,

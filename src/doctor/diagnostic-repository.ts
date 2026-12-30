@@ -1,5 +1,5 @@
 import { GitClient } from "../git/client.js";
-import { buildSnapshotPair } from "../git/snapshot.js";
+import { buildSnapshotPair } from "../git/snapshot/build.js";
 
 export async function repositoryRoot(cwd: string): Promise<string> {
   return (await new GitClient(cwd).run(["rev-parse", "--show-toplevel"]))

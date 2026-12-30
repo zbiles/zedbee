@@ -11,7 +11,10 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { resolveHookCommand } from "../../src/hooks/command.js";
-import { mergeHookCommand, updateHuskyHook } from "../../src/hooks/husky.js";
+import {
+  mergeHookCommand,
+  updateHuskyHook,
+} from "../../src/hooks/managers/husky.js";
 import { inspectHookMaintenance } from "../../src/hooks/update-notice.js";
 import { detectHookIntegration } from "../../src/hooks/detect.js";
 import { defaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
@@ -383,7 +386,8 @@ it("keeps beta.23 guarded hooks without a refresh", async () => {
 it("accepts prior guarded hook layouts with the same installed CLI", async () => {
   const { legacyGuarded, legacyHookPreflight, previousInstalledHookCommand } =
     await import("../../src/hooks/installed-command.js");
-  const { managedUpdateReason } = await import("../../src/hooks/husky.js");
+  const { managedUpdateReason } =
+    await import("../../src/hooks/managers/husky.js");
   const repo = await fixture();
   const current = await resolveHookCommand(repo.root);
   const cli = "./web/node_modules/zedbee/dist/cli.js";

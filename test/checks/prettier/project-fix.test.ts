@@ -7,9 +7,9 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
 import {
   resolveProjectPrettierInstallation,
   snapshotIdentity,

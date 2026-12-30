@@ -13,15 +13,15 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyInitProposal } from "../../src/init/write-config.js";
-import type { InitProposal } from "../../src/init/types.js";
+import { applyInitProposal } from "../../src/setup/write-config.js";
+import type { InitProposal } from "../../src/setup/types.js";
 import { detectHookIntegration } from "../../src/hooks/detect.js";
-import { updateHuskyHook } from "../../src/hooks/husky.js";
-import { updateLefthookConfig } from "../../src/hooks/lefthook.js";
-import { updateSimpleGitHooksManifest } from "../../src/hooks/simple-git-hooks.js";
-import { updateRawGitHook } from "../../src/hooks/raw-git.js";
-import { createInitProposal } from "../../src/init/recommend.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
+import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
+import { updateLefthookConfig } from "../../src/hooks/managers/lefthook.js";
+import { updateSimpleGitHooksManifest } from "../../src/hooks/managers/simple-git-hooks.js";
+import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
+import { createInitProposal } from "../../src/setup/recommend.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const roots: string[] = [];

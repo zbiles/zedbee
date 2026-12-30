@@ -5,9 +5,9 @@ import { join } from "node:path";
 import { runCli } from "../../src/cli.js";
 import { startTelemetry } from "../../src/telemetry/client.js";
 import { TelemetryStore } from "../../src/telemetry/state.js";
-import { updateHuskyHook } from "../../src/hooks/husky.js";
-import { updateSimpleGitHooksManifest } from "../../src/hooks/simple-git-hooks.js";
-import { updateLefthookConfig } from "../../src/hooks/lefthook.js";
+import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
+import { updateSimpleGitHooksManifest } from "../../src/hooks/managers/simple-git-hooks.js";
+import { updateLefthookConfig } from "../../src/hooks/managers/lefthook.js";
 const roots: string[] = [];
 afterEach(() => {
   vi.restoreAllMocks();

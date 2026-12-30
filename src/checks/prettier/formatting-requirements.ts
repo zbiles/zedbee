@@ -1,7 +1,7 @@
-import type { FilePolicyResolver } from "../../config/file-policy.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import { owningProjectRoot } from "./project-engine.js";
-import { compareCodeUnits } from "../../core/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 
 /** Discover the effective formatting owners from selected snapshot paths, not checkout manifests. */
 export function formattingRequirements(

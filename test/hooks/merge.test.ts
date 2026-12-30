@@ -18,13 +18,13 @@ import {
   detectHookIntegration,
   type DetectedHookIntegration,
 } from "../../src/hooks/detect.js";
-import { installTrackedHooks } from "../../src/init/tracked-hooks.js";
-import { hasZedbeeScanCommand } from "../../src/hooks/husky.js";
+import { installTrackedHooks } from "../../src/setup/tracked-hooks.js";
+import { hasZedbeeScanCommand } from "../../src/hooks/managers/husky.js";
 import { managedHookInvocation } from "../../src/hooks/installed-command.js";
-import { updateRawGitHook } from "../../src/hooks/raw-git.js";
-import { initFileChange } from "../../src/core/file-change.js";
-import { applyInitProposal } from "../../src/init/write-config.js";
-import type { InitProposal } from "../../src/init/types.js";
+import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
+import { initFileChange } from "../../src/shared/file-change.js";
+import { applyInitProposal } from "../../src/setup/write-config.js";
+import type { InitProposal } from "../../src/setup/types.js";
 import {
   createGitRepository,
   type TestGitRepository,

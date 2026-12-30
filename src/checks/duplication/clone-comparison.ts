@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import type { Observation } from "../../core/types.js";
+import type { Observation } from "../../findings/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import type { CheckObservationSet } from "../adapter.js";
+import type { CheckObservationSet } from "../contract/adapter.js";
 import { cloneObservations } from "./normalize-clone.js";
 import type {
   NormalizedCloneFragment,

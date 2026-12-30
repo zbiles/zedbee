@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
 import { randomUUID } from "node:crypto";
-import { executionClassFor } from "../applicability.js";
+import { executionClassFor } from "../contract/applicability.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,
   validateAnalyzerRequest,
@@ -31,7 +31,7 @@ import {
   type AnalysisSourceCapture,
   type AnalysisSourceCaptureTransport,
   type AnalysisSourceSelection,
-} from "../../inspection/source-capture.js";
+} from "../../project/source-capture.js";
 
 export interface AnalyzerExecutionSession {
   readonly executionMode?: "local" | "service";

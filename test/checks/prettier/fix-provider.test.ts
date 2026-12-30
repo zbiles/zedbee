@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import type { CheckTarget } from "../../../src/core/check-target.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import type { CheckTarget } from "../../../src/catalog/check-target.js";
 import {
   formatWorkingSource,
   planPrettierFixes,
 } from "../../../src/checks/prettier/fix-provider.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import type { Finding } from "../../../src/core/types.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { Finding } from "../../../src/findings/types.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 

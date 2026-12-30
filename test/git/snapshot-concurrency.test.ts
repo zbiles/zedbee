@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import { GitCommandError } from "../../src/git/errors.js";
-import { buildCommitSnapshotPair } from "../../src/git/snapshot.js";
+import { buildCommitSnapshotPair } from "../../src/git/snapshot/build.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const writes = vi.hoisted(() => ({

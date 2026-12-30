@@ -4,7 +4,7 @@ import {
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { createSourcePositionIndex } from "./source-position.js";
 import {

@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { persistProjectEslintTrust } from "../../src/checks/eslint/project/trust.js";
 
 async function fixture(
@@ -160,7 +160,7 @@ it("explains full-message redaction when separate permission is absent", async (
     messages: "redacted",
     messageNotice: "permission-required",
   });
-  const { renderText } = await import("../../src/renderers/text.js");
+  const { renderText } = await import("../../src/reports/formats/text.js");
   expect(renderText(report, { width: 80, color: false })).toContain(
     "Full project ESLint messages were requested",
   );

@@ -1,5 +1,5 @@
 import { LIMITS } from "../../settings/limits.js";
-import { isRecord } from "../../core/is-record.js";
+import { isRecord } from "../../shared/is-record.js";
 
 /** Private cache/worker metadata. Never include source bytes or absolute paths. */
 export type DependencyProbe =

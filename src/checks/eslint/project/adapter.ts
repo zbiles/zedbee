@@ -1,15 +1,18 @@
-import { joinSnapshotReaders } from "../../../git/snapshot-work.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
-import { loadConfig } from "../../../config/load-config.js";
-import { CONFIG_FILENAME } from "../../../config/selection-path.js";
-import { resolveConfig } from "../../../config/profiles.js";
-import { resolveWorkspaceLintPolicy } from "../../../config/target-policy.js";
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
+import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
+import { loadConfig } from "../../../configuration/load-config.js";
+import { CONFIG_FILENAME } from "../../../configuration/selection-path.js";
+import { resolveConfig } from "../../../configuration/profiles.js";
+import { resolveWorkspaceLintPolicy } from "../../../configuration/target-policy.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { relative, dirname, join, resolve } from "node:path";
 import { access, realpath } from "node:fs/promises";
-import type { CheckObservationSet, CheckRunContext } from "../../adapter.js";
-import { CheckIncompleteError } from "../../incomplete-error.js";
-import { pairLocationObservations } from "../../../attribution/pair-locations.js";
+import type {
+  CheckObservationSet,
+  CheckRunContext,
+} from "../../contract/adapter.js";
+import { CheckIncompleteError } from "../../results/incomplete-error.js";
+import { pairLocationObservations } from "../../../findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
 import { runProjectEslint } from "./engine.js";
 import {
@@ -25,18 +28,18 @@ import {
   createProjectEslintInstallationResolver,
   readBoundedJsonObject,
 } from "./installation.js";
-import type { EslintAnalysis, Observation } from "../../../core/types.js";
-import { renamedPaths } from "../../../attribution/source-moves.js";
-import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
-import { coverageEvidence } from "../../../core/coverage-evidence.js";
-import { selectedChangedPaths } from "../../changed-file-paths.js";
+import type { EslintAnalysis, Observation } from "../../../findings/types.js";
+import { renamedPaths } from "../../../findings/attribution/source-moves.js";
+import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
+import { coverageEvidence } from "../../../findings/coverage-evidence.js";
+import { selectedChangedPaths } from "../../project/changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "./scope.js";
 import {
   canonicalizeSnapshotRoot,
   isContainedPath,
   readContainedFile,
-} from "../../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
+} from "../../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../../project/snapshot-registry.js";
 
 async function readSources(
   root: string,

@@ -1,14 +1,14 @@
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import type { ScanEvent } from "../../src/checks/events.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderSarif } from "../../src/renderers/sarif.js";
-import { scanSourceIdentityLine } from "../../src/reporting/source-identity.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderSarif } from "../../src/reports/formats/sarif.js";
+import { scanSourceIdentityLine } from "../../src/reports/sections/source-identity.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 async function fixture() {

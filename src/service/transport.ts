@@ -11,7 +11,7 @@ import {
   encodeFrame,
   encodeJsonFrame,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 export function serviceEndpoint(state: ServiceState, instance: string): string {
   return process.platform === "win32"
     ? `\\\\.\\pipe\\zedbee-${instance}`
@@ -185,7 +185,7 @@ export async function listenPrivate(
   });
   try {
     if (process.platform === "win32")
-      (await import("../runtime/windows-pipe.js")).restrictWindowsPipe(
+      (await import("../platform/windows/pipe.js")).restrictWindowsPipe(
         endpoint,
       );
     else {

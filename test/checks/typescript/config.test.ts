@@ -12,13 +12,13 @@ import {
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/core/analysis-reuse.js";
+} from "../../../src/findings/analysis-reuse.js";
 import {
   captureAnalysisSources,
   withAnalysisSourceCapture,
-} from "../../../src/inspection/source-capture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+} from "../../../src/project/source-capture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,

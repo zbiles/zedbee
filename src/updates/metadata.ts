@@ -1,6 +1,6 @@
 import { LIMITS } from "../settings/limits.js";
 import { gt, prerelease, satisfies, valid, validRange } from "semver";
-import { readBoundedBody } from "../core/read-bounded-body.js";
+import { readBoundedBody } from "../shared/read-bounded-body.js";
 
 export interface ReleaseMetadata {
   readonly name: "zedbee";

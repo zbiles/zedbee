@@ -11,11 +11,11 @@ import {
   analyzerRequestRetentionBytes,
   exactFields,
 } from "../checks/runner/envelope.js";
-import { AnalyzerJobError } from "../checks/diagnostics.js";
+import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../checks/incomplete-error.js";
+} from "../checks/results/incomplete-error.js";
 import {
   type ByteBudget,
   HEX,
@@ -23,7 +23,7 @@ import {
   throwFirstRejection,
   verifyProof,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import {
   exchange,
   type ServerConnectionState,

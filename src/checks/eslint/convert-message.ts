@@ -1,18 +1,18 @@
-import { recordDiagnosticDetail } from "../diagnostic-details.js";
+import { recordDiagnosticDetail } from "../results/diagnostic-details.js";
 import type { Linter } from "eslint";
 import { createHash } from "node:crypto";
 import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../core/types.js";
-import { managedAutomaticFixFor } from "../../attribution/fingerprint.js";
-import { DISPLAY_TEXT_LIMITS } from "../../core/display-text.js";
-import { managedRuleInventory } from "../../config/settings/eslint-rules.js";
+} from "../../findings/types.js";
+import { managedAutomaticFixFor } from "../../findings/attribution/fingerprint.js";
+import { DISPLAY_TEXT_LIMITS } from "../../shared/display-text.js";
+import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
-} from "../../config/settings-registry.js";
+} from "../../configuration/settings-registry.js";
 
 // Package-owned rule metadata only; no repository input enters this cache.
 const templatesByRule = new Map<string, Readonly<Record<string, string>>>();

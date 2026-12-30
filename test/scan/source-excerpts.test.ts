@@ -1,4 +1,4 @@
-import { renderJson } from "../../src/reporting/json.js";
+import { renderJson } from "../../src/reports/formats/json.js";
 import * as fsPromises from "node:fs/promises";
 import {
   mkdir,
@@ -15,8 +15,8 @@ import type {
   CheckResult,
   Finding,
   SourceLocation,
-} from "../../src/core/types.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
+} from "../../src/findings/types.js";
+import { EMPTY_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
 import { createReport } from "../helpers/scan-report.js";
 
 const readBoundary = vi.hoisted(() => ({
@@ -36,9 +36,9 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
-vi.mock("../../src/inspection/read-json.js", async (importOriginal) => {
+vi.mock("../../src/project/read-json.js", async (importOriginal) => {
   const original =
-    await importOriginal<typeof import("../../src/inspection/read-json.js")>();
+    await importOriginal<typeof import("../../src/project/read-json.js")>();
   return {
     ...original,
     async readContainedLines(

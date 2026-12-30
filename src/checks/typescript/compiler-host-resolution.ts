@@ -1,6 +1,6 @@
 import { resolve } from "node:path";
 import * as ts from "typescript";
-import { isContainedPath } from "../../inspection/read-json.js";
+import { isContainedPath } from "../../project/read-json.js";
 import {
   URL_SCHEME,
   WINDOWS_PATH as WINDOWS_DRIVE_PATH,

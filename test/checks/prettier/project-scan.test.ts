@@ -15,10 +15,10 @@ import {
   readStagedChangeSet,
   type ChangeSet,
 } from "../../../src/git/change-set.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import type { ResolvedConfig } from "../../../src/config/schema.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { ResolvedConfig } from "../../../src/configuration/schema.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { persistProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createGitRepository } from "../../helpers/git-repository.js";

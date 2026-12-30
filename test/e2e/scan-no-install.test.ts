@@ -15,7 +15,7 @@ import {
   installPackedFixture,
   sharedPackedTarball,
 } from "../helpers/packed-install.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 const packageRoot = join(import.meta.dirname, "../..");
 let scratch: string, cli: string;
 beforeAll(async () => {

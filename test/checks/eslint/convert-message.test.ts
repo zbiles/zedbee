@@ -1,6 +1,6 @@
 import type { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
-import { normalizeObservation } from "../../../src/attribution/fingerprint.js";
+import { normalizeObservation } from "../../../src/findings/attribution/fingerprint.js";
 import { convertEslintMessage } from "../../../src/checks/eslint/convert-message.js";
 
 describe("convertEslintMessage", () => {

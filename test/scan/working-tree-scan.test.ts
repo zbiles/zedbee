@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
-import { renderText } from "../../src/renderers/text.js";
-import { renderJson } from "../../src/reporting/json.js";
+import { renderText } from "../../src/reports/formats/text.js";
+import { renderJson } from "../../src/reports/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

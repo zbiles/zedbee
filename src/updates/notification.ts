@@ -4,16 +4,16 @@ import {
   type EnvironmentVariables,
 } from "../settings/environment.js";
 import { UserDirectories } from "../settings/directories.js";
-import { launchBackgroundNode } from "../runtime/background-node.js";
+import { launchBackgroundNode } from "../platform/background-node.js";
 import { relative, sep } from "node:path";
 import { realpath } from "node:fs/promises";
 import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../core/repository-path.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
-import { discoverWorkspaces } from "../inspection/workspaces.js";
-import { owningWorkspace } from "../inspection/workspace-owner.js";
-import { projectInstallManager } from "../init/install-project.js";
-import { terminalText } from "../core/terminal-style.js";
+import { isContainedPath } from "../shared/repository-path.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { discoverWorkspaces } from "../project/workspaces.js";
+import { owningWorkspace } from "../project/workspace-owner.js";
+import { projectInstallManager } from "../setup/install-project.js";
+import { terminalText } from "../terminal/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 

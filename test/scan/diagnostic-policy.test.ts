@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import {
   withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,

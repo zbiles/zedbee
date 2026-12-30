@@ -1,5 +1,5 @@
 import { LIMITS } from "../settings/limits.js";
-import { compareCodeUnits } from "../core/compare.js";
+import { compareCodeUnits } from "../shared/compare.js";
 import type { ScanReport } from "../scan/report.js";
 import {
   TELEMETRY_CHECK_IDS,

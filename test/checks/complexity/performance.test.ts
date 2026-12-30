@@ -1,33 +1,36 @@
 import { describe, expect, it, vi } from "vitest";
 import { collectComplexityObservations } from "../../../src/checks/complexity/adapter.js";
-import { collectMetricEntitySpans } from "../../../src/attribution/entities.js";
+import { collectMetricEntitySpans } from "../../../src/findings/attribution/entities.js";
 import { pairClassMetricObservations } from "../../../src/checks/complexity/pair-class-metrics.js";
-import type { Observation } from "../../../src/core/types.js";
+import type { Observation } from "../../../src/findings/types.js";
 
 const work = vi.hoisted(() => ({ offsets: 0 }));
-vi.mock("../../../src/attribution/entities.js", async (importOriginal) => {
-  const actual =
-    await importOriginal<
-      typeof import("../../../src/attribution/entities.js")
-    >();
-  return {
-    ...actual,
-    collectMetricEntitySpans: (
-      ...args: Parameters<typeof actual.collectMetricEntitySpans>
-    ) =>
-      actual.collectMetricEntitySpans(...args).map((span) => ({
-        entity: span.entity,
-        get startOffset() {
-          work.offsets++;
-          return span.startOffset;
-        },
-        get endOffset() {
-          work.offsets++;
-          return span.endOffset;
-        },
-      })),
-  };
-});
+vi.mock(
+  "../../../src/findings/attribution/entities.js",
+  async (importOriginal) => {
+    const actual =
+      await importOriginal<
+        typeof import("../../../src/findings/attribution/entities.js")
+      >();
+    return {
+      ...actual,
+      collectMetricEntitySpans: (
+        ...args: Parameters<typeof actual.collectMetricEntitySpans>
+      ) =>
+        actual.collectMetricEntitySpans(...args).map((span) => ({
+          entity: span.entity,
+          get startOffset() {
+            work.offsets++;
+            return span.startOffset;
+          },
+          get endOffset() {
+            work.offsets++;
+            return span.endOffset;
+          },
+        })),
+    };
+  },
+);
 
 describe("complexity matching work", () => {
   it("matches many function metrics without rescanning every syntax span", async () => {

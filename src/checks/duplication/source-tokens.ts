@@ -3,8 +3,8 @@ import ts from "typescript";
 import {
   ContainedFileSizeError,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
+} from "../../project/read-json.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { forEachConcurrently } from "./concurrency.js";
 
 export interface SourceToken {

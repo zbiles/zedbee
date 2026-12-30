@@ -1,4 +1,4 @@
-import { displayLabel, displayProse } from "../../../core/display-text.js";
+import { displayLabel, displayProse } from "../../../shared/display-text.js";
 
 export type LockfileInventoryErrorCode =
   | "LOCKFILE_INVALID"
@@ -21,7 +21,10 @@ export class LockfileInventoryError extends Error {
   ) {
     super(displayProse(message, "lockfile inventory error"));
     this.name = "LockfileInventoryError";
-    this.code = displayLabel(code, "lockfile inventory error code") as LockfileInventoryErrorCode;
+    this.code = displayLabel(
+      code,
+      "lockfile inventory error code",
+    ) as LockfileInventoryErrorCode;
     if (remediation !== undefined) {
       this.remediation = displayProse(
         remediation,

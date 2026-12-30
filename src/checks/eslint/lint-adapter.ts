@@ -2,17 +2,17 @@ import { LIMITS } from "../../settings/limits.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
-} from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { verifyComparisonInputs } from "../comparison-context.js";
+} from "../../project/source-paths.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { verifyComparisonInputs } from "../project/comparison-context.js";
 import { collectProjectEslint } from "./project/adapter.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { collectRenamedBaselines } from "../renamed-baselines.js";
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { collectRenamedBaselines } from "../results/renamed-baselines.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import { isChangedSourceLintScope } from "./scope.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { compilerInputRelevance } from "../compiler-inputs.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { compilerInputRelevance } from "../compiler/inputs.js";
 import { InvalidEslintBatch, validatedBatchResults } from "./batch-results.js";
 import type * as ts from "typescript";
 import type { ESLint, Linter } from "eslint";
@@ -20,27 +20,27 @@ import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import type { Observation } from "../../core/types.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import type { Observation } from "../../findings/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   pairLocationObservations,
   type SnapshotLocationObservations,
-} from "../../attribution/pair-locations.js";
+} from "../../findings/attribution/pair-locations.js";
 import { convertEslintMessage } from "./convert-message.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { analyzerDiagnostic } from "../diagnostics.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { analyzerDiagnostic } from "../results/diagnostics.js";
 import {
   type AnalyzerOperation,
   type EslintFailureDetails,
-} from "../../core/analyzer-diagnostic.js";
+} from "../../findings/analyzer-diagnostic.js";
 import {
   createManagedEslint,
   type ManagedEslintOptions,
@@ -52,12 +52,12 @@ import {
   createSnapshotProjectCoverage,
   type SnapshotProjectCoverage,
 } from "../typescript/project-coverage.js";
-import { settleSnapshotSides } from "../settle-snapshot-sides.js";
+import { settleSnapshotSides } from "../dispatch/settle-snapshot-sides.js";
 import { isAnalyzerWorker } from "../runner/context.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../config/file-policy.js";
+} from "../../configuration/file-policy.js";
 import { groupFilesByRules } from "./managed-config.js";
 
 type LintEslintEngineFactory = (
@@ -508,7 +508,7 @@ export function createLintAdapter(
     id: "lint",
     output: "observations",
 
-    inspect: (context: import("../adapter.js").InspectionContext) =>
+    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
       inspectManagedCheck("lint", context),
 
     async planFixes(context, findings) {

@@ -1,4 +1,4 @@
-import { packageExportTargets } from "../package-export-targets.js";
+import { packageExportTargets } from "../project/package-export-targets.js";
 import { entryOwner, resolveViteEntrypoints } from "./vite-entrypoints.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
 import { prepareSnapshotAliases } from "../typescript/aliases.js";
@@ -9,16 +9,16 @@ import {
 import { pinnedKnipModuleUrl } from "./managed-knip.js";
 import { posix } from "node:path";
 import { ISSUE_TYPES } from "./parse-report.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { readJsonData } from "../../inspection/read-json.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { readJsonData } from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import { URL_SCHEME } from "../project/import-specifier.js";
 
 const IGNORE = [

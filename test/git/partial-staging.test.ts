@@ -61,7 +61,7 @@ it("ignores mtime-only changes against a captured index without writing it", asy
   const { utimes, readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
   const { captureSelectedIndexComparison } =
-    await import("../../src/git/selected-comparison.js");
+    await import("../../src/git/comparison/selected.js");
   const repo = await createGitRepository();
   await repo.write("same.ts", "old\n");
   await repo.write("changed.ts", "old\n");

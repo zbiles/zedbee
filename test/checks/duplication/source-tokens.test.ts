@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../../src/inspection/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../src/project/snapshot-registry.js";
 import { loadDuplicationSources } from "../../../src/checks/duplication/source-tokens.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 const signal = new AbortController().signal;
 async function tokenize(file: string, text: string) {

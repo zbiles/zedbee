@@ -72,7 +72,7 @@ it.each(["parent", "child", "unsupported"] as const)(
 
 it("shares a repository installation inspection between required workspaces", async () => {
   const { vi } = await import("vitest");
-  const registry = await import("../../src/inspection/snapshot-registry.js");
+  const registry = await import("../../src/project/snapshot-registry.js");
   const capture = vi.spyOn(registry, "captureSnapshotRegistry");
   try {
     const repo = await createGitRepository();

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
 
 it.each(["main.ts", "start.tsx", "boot.js", "custom.mjs"])(

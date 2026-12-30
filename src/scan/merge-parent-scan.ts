@@ -5,8 +5,8 @@ import {
 } from "../git/change-set.js";
 import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
 import type { ScanReport } from "./report.js";
-import { summarizeChecks } from "../core/summarize.js";
-import { checkProgressStatus } from "../checks/events.js";
+import { summarizeChecks } from "../findings/summarize.js";
+import { checkProgressStatus } from "../checks/dispatch/events.js";
 import type { MergeScanRun } from "./merge-scan-run.js";
 
 /** One parent's side of the merge, compared against the shared target tree. */

@@ -1,7 +1,7 @@
 import type * as Typescript from "typescript";
-import type { InspectionContext } from "../adapter.js";
+import type { InspectionContext } from "../contract/adapter.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { classifyCompilerChanges } from "../compiler-change-inputs.js";
+import type { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import type { Witness } from "./compiler-scope-witnesses.js";
 
 export interface WorkspaceIndependenceProof {

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
-import type { Observation } from "../../../core/types.js";
-import { DISPLAY_TEXT_LIMITS } from "../../../core/display-text.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import type { Observation } from "../../../findings/types.js";
+import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
 import type { ProjectEslintDiagnostic } from "./types.js";
 
 export type ProjectDiagnostic = ProjectEslintDiagnostic;

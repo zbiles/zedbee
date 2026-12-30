@@ -1,8 +1,8 @@
 import { expect, it, vi } from "vitest";
 import { loadCompilerScopeInputs } from "../../../src/checks/typescript/compiler-scope-inputs.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import * as contained from "../../../src/inspection/read-json.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import * as contained from "../../../src/project/read-json.js";
 
 async function fixture() {
   const f = await createInspectionFixture();
@@ -209,7 +209,7 @@ it.each(["alias", "outside"] as const)(
 );
 it("does not reuse cancelled change classifications or another owner", async () => {
   const { classifyCompilerChanges } =
-    await import("../../../src/checks/compiler-change-inputs.js");
+    await import("../../../src/checks/compiler/change-inputs.js");
   const { inspection, f } = await fixture();
   const first = new AbortController(),
     second = new AbortController();
@@ -218,7 +218,9 @@ it("does not reuse cancelled change classifications or another owner", async () 
     baselineInspection: inspection,
     targetInspection: inspection,
     signal: first.signal,
-    config: (await import("../../../src/config/profiles.js")).resolveConfig({
+    config: (
+      await import("../../../src/configuration/profiles.js")
+    ).resolveConfig({
       schemaVersion: 1,
     }),
     changeSet: {

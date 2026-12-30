@@ -1,19 +1,26 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { CheckIncompleteError } from "../../../src/checks/incomplete-error.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import { createVulnerabilitiesAdapter } from "../../../src/checks/vulnerabilities/adapter.js";
 import type { DependencyRecord } from "../../../src/checks/vulnerabilities/inventory/types.js";
 import { LockfileInventoryError } from "../../../src/checks/vulnerabilities/inventory/errors.js";
 import { OsvUnavailableError } from "../../../src/checks/vulnerabilities/osv/errors.js";
 import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/client.js";
-import type { OsvAdvisory, OsvPackageQuery } from "../../../src/checks/vulnerabilities/osv/types.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import type {
+  OsvAdvisory,
+  OsvPackageQuery,
+} from "../../../src/checks/vulnerabilities/osv/types.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
-function dependency(name: string, version: string, line: number): DependencyRecord {
+function dependency(
+  name: string,
+  version: string,
+  line: number,
+): DependencyRecord {
   return Object.freeze({
     name,
     version,
@@ -49,11 +56,13 @@ function advisory(id: string, name: string): OsvAdvisory {
   });
 }
 
-async function context(options: {
-  changed?: boolean;
-  when?: "relevant" | "always";
-  onUnavailable?: "block" | "warn";
-} = {}): Promise<CheckRunContext> {
+async function context(
+  options: {
+    changed?: boolean;
+    when?: "relevant" | "always";
+    onUnavailable?: "block" | "warn";
+  } = {},
+): Promise<CheckRunContext> {
   const [baseline, target, live] = await Promise.all([
     createInspectionFixture(),
     createInspectionFixture(),
@@ -118,7 +127,9 @@ describe("vulnerabilitiesAdapter", () => {
       parseInventory: async () => [],
       client: { query: async () => new Map(), probe: async () => undefined },
     });
-    await expect(adapter.inspect(await context({ changed: false }))).resolves.toEqual({
+    await expect(
+      adapter.inspect(await context({ changed: false })),
+    ).resolves.toEqual({
       applies: false,
       reason: "No dependency state changes",
     });
@@ -130,11 +141,16 @@ describe("vulnerabilitiesAdapter", () => {
   it("discloses only OSV package metadata and queries the snapshot union once", async () => {
     const run = await context();
     const before = dependency("alpha", "1.0.0", 3);
-    const after = [dependency("alpha", "1.0.0", 3), dependency("beta", "2.0.0", 8)];
+    const after = [
+      dependency("alpha", "1.0.0", 3),
+      dependency("beta", "2.0.0", 8),
+    ];
     const calls: OsvPackageQuery[][] = [];
     const adapter = createVulnerabilitiesAdapter({
       parseInventory: async (inspection) =>
-        inspection.snapshotRoot === run.baselineInspection.snapshotRoot ? [before] : after,
+        inspection.snapshotRoot === run.baselineInspection.snapshotRoot
+          ? [before]
+          : after,
       client: {
         async query(packages) {
           calls.push([...packages]);
@@ -181,7 +197,9 @@ describe("vulnerabilitiesAdapter", () => {
         probe: async () => undefined,
       },
     });
-    const error = await unavailable.collect(run).catch((caught: unknown) => caught);
+    const error = await unavailable
+      .collect(run)
+      .catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(CheckIncompleteError);
     expect(error).toMatchObject({
       code: "OSV_REQUEST_TIMEOUT",
@@ -197,7 +215,9 @@ describe("vulnerabilitiesAdapter", () => {
       },
       client: { query: async () => new Map(), probe: async () => undefined },
     });
-    const parseError = await invalid.collect(run).catch((caught: unknown) => caught);
+    const parseError = await invalid
+      .collect(run)
+      .catch((caught: unknown) => caught);
     expect(parseError).toBeInstanceOf(CheckIncompleteError);
     expect((parseError as CheckIncompleteError).disposition).toBeUndefined();
   });

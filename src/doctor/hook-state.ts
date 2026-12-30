@@ -1,15 +1,15 @@
 import { isAbsolute, join, resolve } from "node:path";
 import { GitClient } from "../git/client.js";
-import { hasZedbeeScanCommand } from "../hooks/husky.js";
-import { readHuskyHook } from "../hooks/husky-state.js";
+import { hasZedbeeScanCommand } from "../hooks/managers/husky.js";
+import { readHuskyHook } from "../hooks/managers/husky-state.js";
 import { trackedRuntimePolicy } from "../hooks/install.js";
 import { shellQuote } from "../hooks/installed-command.js";
 import {
   lefthookFilename,
   hasZedbeeLefthookConfig,
-} from "../hooks/lefthook.js";
+} from "../hooks/managers/lefthook.js";
 import { readHookData } from "../hooks/read-hook-data.js";
-import { hasZedbeeSimpleGitHooksConfig } from "../hooks/simple-git-hooks.js";
+import { hasZedbeeSimpleGitHooksConfig } from "../hooks/managers/simple-git-hooks.js";
 import { hasLefthookRunCommand } from "../hooks/state.js";
 import { inspectHookMaintenance } from "../hooks/update-notice.js";
 import type { Diagnostic } from "./diagnostics.js";

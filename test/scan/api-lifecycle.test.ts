@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import * as api from "../../src/index.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("reuses the experimental API executor across more than 64 real workspace jobs and fresh scans", async () => {

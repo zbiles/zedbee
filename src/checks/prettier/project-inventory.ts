@@ -1,7 +1,7 @@
 import { LIMITS } from "../../settings/limits.js";
 import { readdir } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
-import { compareCodeUnits } from "../../core/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import { isGeneratedLockfile } from "./supported-path.js";
 
 export interface ProjectFormattingInventory {

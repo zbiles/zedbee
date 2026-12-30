@@ -11,8 +11,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
-import { openSynchronousKernelFileLease } from "../core/kernel-lease.js";
-import { openWindowsStateLease } from "../runtime/windows-pipe.js";
+import { openSynchronousKernelFileLease } from "../platform/kernel-lease.js";
+import { openWindowsStateLease } from "../platform/windows/pipe.js";
 import {
   hasPrivateOwnership,
   writePrivateFileAtomically,

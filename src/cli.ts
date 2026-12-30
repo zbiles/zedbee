@@ -2,23 +2,23 @@
 import { existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CliDependencies } from "./cli-implementation.js";
-export type { CliDependencies } from "./cli-implementation.js";
-export { scanTimeoutOverrides } from "./cli-options.js";
+import type { CliDependencies } from "./cli/program.js";
+export type { CliDependencies } from "./cli/program.js";
+export { scanTimeoutOverrides } from "./cli/options.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,
   dependencies: CliDependencies = {},
 ): Promise<number> {
-  return (await import("./cli-implementation.js")).runCli(argv, dependencies);
+  return (await import("./cli/program.js")).runCli(argv, dependencies);
 }
 
 export async function main(
   argv: readonly string[] = process.argv,
 ): Promise<number> {
-  let implementation: typeof import("./cli-implementation.js");
+  let implementation: typeof import("./cli/program.js");
   try {
-    implementation = await import("./cli-implementation.js");
+    implementation = await import("./cli/program.js");
   } catch (error) {
     if (
       argv.includes("--hook-invocation") &&

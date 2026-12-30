@@ -3,20 +3,23 @@ import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { GitClient } from "../../src/git/client.js";
 import { readStagedChangeSet } from "../../src/git/change-set.js";
-import { buildSnapshotPair } from "../../src/git/snapshot.js";
+import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
 import { onTestFinished } from "vitest";
 import { join } from "node:path";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/descriptors.js";
-import { inspectManagedCheck } from "../../src/checks/applicability.js";
-import { dispatchChecks } from "../../src/checks/dispatcher.js";
-import type { CheckRunContext } from "../../src/checks/adapter.js";
-import { createFilePolicyResolver } from "../../src/config/file-policy.js";
-import { resolveConfig } from "../../src/config/profiles.js";
-import type { CheckId, ResolvedConfig } from "../../src/config/schema.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import { inspectManagedCheck } from "../../src/checks/contract/applicability.js";
+import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
+import { createFilePolicyResolver } from "../../src/configuration/file-policy.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
+import type {
+  CheckId,
+  ResolvedConfig,
+} from "../../src/configuration/schema.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { createInspectionFixture } from "../inspection/fixture.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
+import { createInspectionFixture } from "../project/fixture.js";
 
 const sourceChecks: readonly CheckId[] = [
   "lint",

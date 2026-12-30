@@ -1,18 +1,21 @@
 import { validatedBatchResults } from "./batch-results.js";
 import type { ESLint, Linter } from "eslint";
-import { fingerprintObservation } from "../../attribution/fingerprint.js";
-import type { CheckRunContext } from "../adapter.js";
+import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import type { CheckRunContext } from "../contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Finding } from "../../core/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Finding } from "../../findings/types.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { capturedSourceRegistry } from "../../inspection/source-capture.js";
-import { sanitizeFixCandidatesOfKind } from "../sanitize-fix-candidates.js";
-import type { ExactFileFixCandidate, ExactFixEdit } from "../fix-candidate.js";
+} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { capturedSourceRegistry } from "../../project/source-capture.js";
+import { sanitizeFixCandidatesOfKind } from "../results/sanitize-fix-candidates.js";
+import type {
+  ExactFileFixCandidate,
+  ExactFixEdit,
+} from "../results/fix-candidate.js";
 
 export interface ManagedEslintFixInput {
   readonly context: CheckRunContext;

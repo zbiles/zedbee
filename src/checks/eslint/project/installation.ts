@@ -1,5 +1,5 @@
 import { LIMITS } from "../../../settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import semver from "semver";
@@ -7,12 +7,12 @@ import {
   isContainedPath,
   openWithoutFollowing,
   readBoundedBytes,
-} from "../../../inspection/read-json.js";
+} from "../../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../../inspection/snapshot-registry.js";
-import { discoverWorkspaces } from "../../../inspection/workspaces.js";
+} from "../../../project/snapshot-registry.js";
+import { discoverWorkspaces } from "../../../project/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,

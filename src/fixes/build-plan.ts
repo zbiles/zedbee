@@ -7,21 +7,24 @@ import {
 import { publicPlan, planChecks } from "./public-plan.js";
 import { addFormattingForExactCandidates } from "../checks/prettier/fix-provider.js";
 export { renderFixPlanJson } from "./public-plan.js";
-import { freezeResult } from "../core/freeze-result.js";
-import { readonlyMap } from "../core/immutable-map.js";
+import { freezeResult } from "../shared/freeze-result.js";
+import { readonlyMap } from "../shared/immutable-map.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
-import type { CheckAdapter, CheckExecutionResult } from "../checks/adapter.js";
-import { dispatchChecks } from "../checks/dispatcher.js";
-import { loadConfigFromIndex } from "../config/load-config.js";
-import type { ResolvedConfig } from "../config/schema.js";
+import type {
+  CheckAdapter,
+  CheckExecutionResult,
+} from "../checks/contract/adapter.js";
+import { dispatchChecks } from "../checks/dispatch/dispatcher.js";
+import { loadConfigFromIndex } from "../configuration/load-config.js";
+import type { ResolvedConfig } from "../configuration/schema.js";
 import { type ChangeSet, readStagedChangeSet } from "../git/change-set.js";
 import { GitClient } from "../git/client.js";
-import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot.js";
-import { inspectRepository } from "../inspection/inspect-repository.js";
-import type { RepositoryInspection } from "../inspection/types.js";
-import { evaluatePolicy, type PolicyDecision } from "../policy/evaluate.js";
-import { parseTemporaryReportMaxAge } from "../config/report-age.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../checks/descriptors.js";
+import { buildSnapshotPair, type SnapshotPair } from "../git/snapshot/build.js";
+import { inspectRepository } from "../project/inspect-repository.js";
+import type { RepositoryInspection } from "../project/types.js";
+import { evaluatePolicy, type PolicyDecision } from "../scan/policy.js";
+import { parseTemporaryReportMaxAge } from "../configuration/report-age.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
 import {
   withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
@@ -36,7 +39,7 @@ import {
   FIXABLE_CHECK_IDS,
   type CheckFixCandidate,
   type FixableCheckId,
-} from "../checks/fix-candidate.js";
+} from "../checks/results/fix-candidate.js";
 
 export interface BuildFixPlanDependencies extends WorkingPreviewDependencies {
   captureIndexComparison?: AnalysisSessionDependencies["captureIndexComparison"];

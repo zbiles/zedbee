@@ -1,21 +1,21 @@
 import { LIMITS } from "../../settings/limits.js";
-import { InvalidUtf8Error } from "../../core/utf8.js";
-import { RepositoryInspectionError } from "../../inspection/types.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
-import type { CheckRunContext } from "../adapter.js";
-import type { UnsupportedIndexEntry } from "../../git/snapshot.js";
+import { InvalidUtf8Error } from "../../shared/utf8.js";
+import { RepositoryInspectionError } from "../../project/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import type { UnsupportedIndexEntry } from "../../git/snapshot/build.js";
 import {
   ContainedFileSizeError,
   readContainedFile,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   hasIgnoredDirectorySegment,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import { capturedSourceRegistry } from "../../inspection/source-capture.js";
+} from "../../project/snapshot-registry.js";
+import { capturedSourceRegistry } from "../../project/source-capture.js";
 import type { ChangedFile } from "../../git/change-set.js";
 
 export type SecretContentErrorCode =

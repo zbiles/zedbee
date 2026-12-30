@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { executeScanCommand } from "../../src/commands/scan.js";
-import { loadConfigFromCommit } from "../../src/config/load-config.js";
-import type { CheckResult } from "../../src/core/types.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import type { CheckResult } from "../../src/findings/types.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../../src/git/change-set.js";
-import { resolveBaseComparison } from "../../src/git/base-comparison.js";
+import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderText } from "../../src/renderers/text.js";
+} from "../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderText } from "../../src/reports/formats/text.js";
 import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -388,7 +388,7 @@ describe("partially staged reporting", () => {
 });
 
 it("keeps a renamed import blocked until its repair is staged and preserves independent unsafe blockers", async () => {
-  const { CHECK_IDS } = await import("../../src/config/schema.js");
+  const { CHECK_IDS } = await import("../../src/configuration/schema.js");
   const repo = await createGitRepository("zedbee-staged-import-");
   await repo.write("package.json", '{"name":"staged-import","type":"module"}');
   await repo.write(

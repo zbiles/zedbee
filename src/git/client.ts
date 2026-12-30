@@ -10,9 +10,9 @@ import { execa } from "execa";
 import {
   consumeGitBatchBlobOutput,
   type GitBlobVisitor,
-} from "./batch-object-stream.js";
+} from "./snapshot/batch-object-stream.js";
 import { GitCommandError } from "./errors.js";
-import { isContainedPath } from "../core/repository-path.js";
+import { isContainedPath } from "../shared/repository-path.js";
 import type { ScanResourcePolicy } from "./resource-policy.js";
 
 export interface GitRunOptions {

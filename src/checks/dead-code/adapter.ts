@@ -1,27 +1,27 @@
-import { findWorkspace } from "../../inspection/workspaces.js";
+import { findWorkspace } from "../../project/workspaces.js";
 import { snapshotEntryPoints } from "./entry-configuration.js";
 import { join } from "node:path";
-import { CheckIncompleteError } from "../incomplete-error.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { loadSnapshotAliases } from "../typescript/aliases.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { projectInputsMayHaveChanged } from "../project-inputs.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { projectInputsMayHaveChanged } from "../project/project-inputs.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
@@ -30,7 +30,7 @@ import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
 } from "../cache/dependency-inputs.js";
-import { exportCurrentAnalysisSourceCapture } from "../../inspection/source-capture.js";
+import { exportCurrentAnalysisSourceCapture } from "../../project/source-capture.js";
 import { runCapturedKnip } from "./executor.js";
 import { createManagedKnipConfig } from "./managed-config.js";
 import { parseKnipReport } from "./parse-report.js";
@@ -180,7 +180,7 @@ function mergeDependencyInputs(
 export const deadCodeAdapter: ObservationCheckAdapter = {
   id: "deadCode",
   output: "observations",
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
     inspectManagedCheck("deadCode", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {

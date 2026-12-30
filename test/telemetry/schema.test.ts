@@ -6,7 +6,7 @@ import {
 } from "../../src/telemetry/schema.js";
 import { telemetryContext } from "../../src/telemetry/policy.js";
 import { Environment } from "../../src/settings/environment.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 
 export function event(overrides: Record<string, unknown> = {}) {
   return {

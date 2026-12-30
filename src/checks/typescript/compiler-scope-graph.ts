@@ -12,15 +12,15 @@ export {
 } from "./compiler-scope-witnesses.js";
 import { lstat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import type { InspectionContext } from "../adapter.js";
+import type { InspectionContext } from "../contract/adapter.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { isContainedPath as within } from "../../inspection/read-json.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { isContainedPath as within } from "../../project/read-json.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import { loadCompilerScopeInputs } from "./compiler-scope-inputs.js";
 import { proveProjectGraph } from "./compiler-scope-project.js";
 import { createResolutionHosts } from "./compiler-scope-resolution.js";

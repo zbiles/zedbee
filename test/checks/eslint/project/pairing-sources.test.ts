@@ -10,8 +10,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import { pairingSources } from "../../../../src/checks/eslint/project/adapter.js";
-import { pairLocationObservations } from "../../../../src/attribution/pair-locations.js";
-import type { Observation } from "../../../../src/core/types.js";
+import { pairLocationObservations } from "../../../../src/findings/attribution/pair-locations.js";
+import type { Observation } from "../../../../src/findings/types.js";
 import type { ChangeSet } from "../../../../src/git/change-set.js";
 
 const diagnostic = (file: string, line: number): Observation => ({

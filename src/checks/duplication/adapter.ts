@@ -1,11 +1,14 @@
 import { LIMITS } from "../../settings/limits.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { inspectManagedCheck } from "../applicability.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
 import { execa } from "execa";
 import { isAnalyzerWorker } from "../runner/context.js";
-import { AnalyzerJobError, analyzerDiagnostic } from "../diagnostics.js";
+import {
+  AnalyzerJobError,
+  analyzerDiagnostic,
+} from "../results/diagnostics.js";
 import { duplicationInputPaths } from "./input-paths.js";
 import type { NormalizedDuplicationReport } from "./types.js";
 import { loadDuplicationSources } from "./source-tokens.js";
@@ -14,18 +17,18 @@ import { compareCloneOccurrences } from "./clone-comparison.js";
 import {
   canonicalizeSnapshotRoot,
   digestContainedLineRange,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../../project/snapshot-registry.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import {
   createManagedOutputDirectory,
   writeManagedJsonConfig,
@@ -35,8 +38,8 @@ import {
   missingCloneFragmentLocations,
   parseJscpdReport,
 } from "./normalize-clone.js";
-import { jscpdOptions } from "../../config/settings/duplication.js";
-import type { ResolvedDuplicationPolicy } from "../../config/schema.js";
+import { jscpdOptions } from "../../configuration/checks/duplication.js";
+import type { ResolvedDuplicationPolicy } from "../../configuration/schema.js";
 
 type MissingFragment = ReturnType<typeof missingCloneFragmentLocations>[number];
 
@@ -223,7 +226,7 @@ function settledValue<T>(result: PromiseSettledResult<T>): T {
 export const duplicationAdapter: ObservationCheckAdapter = {
   id: "duplication",
   output: "observations",
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
     inspectManagedCheck("duplication", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {

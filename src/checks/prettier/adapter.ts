@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { inspectManagedCheck } from "../applicability.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import * as prettier from "prettier";
@@ -9,24 +9,24 @@ import type {
   LegacyCheckResultAdapter,
   CheckApplicability,
   InspectionContext,
-} from "../adapter.js";
-import type { CheckResult, Finding } from "../../core/types.js";
+} from "../contract/adapter.js";
+import type { CheckResult, Finding } from "../../findings/types.js";
 import type { ChangedFile } from "../../git/change-set.js";
 import { formattingFingerprint } from "./fingerprint.js";
-import { managedAutomaticFixFor } from "../../attribution/fingerprint.js";
+import { managedAutomaticFixFor } from "../../findings/attribution/fingerprint.js";
 import {
   formattingTransformationRanges,
   intersectRanges,
 } from "./format-diff.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { incompleteResult } from "../incomplete-result.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { incompleteResult } from "../results/incomplete-result.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { planPrettierFixes } from "./fix-provider.js";
 import {
   capturedSourceInput,
   capturedSourcePaths,
-} from "../../inspection/source-capture.js";
-import { prettierOptions } from "../../config/settings/formatting.js";
+} from "../../project/source-capture.js";
+import { prettierOptions } from "../../configuration/checks/formatting.js";
 import {
   isGeneratedLockfile,
   isSupportedPrettierPath,

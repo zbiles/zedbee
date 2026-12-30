@@ -1,9 +1,9 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { CheckAdapter } from "../../src/checks/adapter.js";
-import type { dispatchChecks } from "../../src/checks/dispatcher.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
+import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
+import type { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildFixPlan,
   type BuildFixPlanDependencies,
@@ -20,7 +20,7 @@ import {
   type AnalyzerExecutor,
 } from "../../src/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../src/checks/runner/session.js";
-import type { ScanEvent } from "../../src/checks/events.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 
 const configuration = {
   schemaVersion: 1,

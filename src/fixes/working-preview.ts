@@ -1,18 +1,18 @@
 import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
-import { compareCodeUnits } from "../core/compare.js";
-import { readonlyMap } from "../core/immutable-map.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import { readonlyMap } from "../shared/immutable-map.js";
 import type { GitClient } from "../git/client.js";
-import { captureSnapshotRegistry } from "../inspection/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../project/snapshot-registry.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedBytes,
-} from "../inspection/read-json.js";
+} from "../project/read-json.js";
 import { workingFileDigest } from "./write-working-file.js";
-import { decodeLosslessUtf8 } from "../core/utf8.js";
+import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import type { WorkingFilePreview } from "./types.js";
-import type { CheckFixCandidate } from "../checks/fix-candidate.js";
+import type { CheckFixCandidate } from "../checks/results/fix-candidate.js";
 
 export interface WorkingPreviewDependencies {
   changedWorkingFiles?: typeof changedWorkingFiles;

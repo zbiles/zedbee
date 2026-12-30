@@ -8,10 +8,10 @@ import {
   jobFailure,
 } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
-import { AnalyzerJobError } from "../checks/diagnostics.js";
-import { CheckIncompleteError } from "../checks/incomplete-error.js";
+import { AnalyzerJobError } from "../checks/results/diagnostics.js";
+import { CheckIncompleteError } from "../checks/results/incomplete-error.js";
 import { ByteBudget, HEX, proof, verifyProof } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { ServiceConnection, serviceEndpoint } from "./transport.js";
 import { type ServiceState, type ServiceRecord } from "./state.js";
 import { ClientOwnership } from "./client-ownership.js";

@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
 import { childEnvironment } from "../../settings/child-environment.js";
-import { owningWorkspace } from "../../inspection/workspace-owner.js";
+import { owningWorkspace } from "../../project/workspace-owner.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 export { ProjectPrettierFailureError } from "./project-error.js";
 export { snapshotIdentity } from "./project-snapshot-identity.js";

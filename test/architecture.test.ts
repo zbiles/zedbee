@@ -11,28 +11,27 @@ import { describe, expect, it } from "vitest";
  */
 const LAYERS = [
   "settings",
-  "core",
-  "runtime",
-  "types",
-  "diagnostics",
+  "shared",
+  "platform",
+  "catalog",
+  "terminal",
   "git",
-  "inspection",
-  "attribution",
-  "config",
+  "project",
+  "findings",
+  "configuration",
+  "performance",
   "hooks",
   "checks",
-  "policy",
-  "service",
   "scan",
-  "fixes",
-  "init",
+  "service",
+  "setup",
   "telemetry",
-  "reporting",
-  "renderers",
+  "reports",
+  "fixes",
   "updates",
   "doctor",
-  "ui",
   "commands",
+  "cli",
 ] as const;
 
 /** Files directly in `src` are entry points. They may import every layer. */
@@ -111,7 +110,7 @@ describe("source folder layers", () => {
     ["entry point", 'import { a } from "../cli.js";'],
   ])("catches a wrong-way %s import", (_kind, text) => {
     expect(
-      wrongWayImports(join(SOURCE_ROOT, "core", "a.ts"), text),
+      wrongWayImports(join(SOURCE_ROOT, "shared", "a.ts"), text),
     ).toHaveLength(1);
   });
 
@@ -119,7 +118,7 @@ describe("source folder layers", () => {
     expect(
       wrongWayImports(
         join(SOURCE_ROOT, "checks", "a.ts"),
-        'import { a } from "../core/a.js";',
+        'import { a } from "../shared/a.js";',
       ),
     ).toEqual([]);
   });

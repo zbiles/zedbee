@@ -5,16 +5,16 @@ import { parse, type ParseError } from "jsonc-parser";
 import {
   readContainedFile,
   ContainedFileSizeError,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   IGNORED_DIRECTORY_NAMES,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 
 /** One immutable inspection owns the acquisition cache. Only requested config
  * paths and their ancestors are inventoried, including canonical symlink targets.

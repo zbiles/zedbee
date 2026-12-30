@@ -1,15 +1,15 @@
-import { WorkingTreeCaptureError } from "../git/working-tree-comparison.js";
-import { metadataSizeFailure } from "../inspection/metadata-limit.js";
-import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
-import { RepositoryInspectionError } from "../inspection/types.js";
-import { ConfigError } from "../config/load-config.js";
+import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
+import { metadataSizeFailure } from "../project/metadata-limit.js";
+import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
+import { RepositoryInspectionError } from "../project/types.js";
+import { ConfigError } from "../configuration/load-config.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,
-} from "../git/base-comparison.js";
+} from "../git/comparison/base.js";
 import { GitCommandError } from "../git/errors.js";
-import { SnapshotError } from "../git/snapshot.js";
-import type { ScanMode } from "../core/scan-mode.js";
+import { SnapshotError } from "../git/snapshot/build.js";
+import type { ScanMode } from "../catalog/scan-mode.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
 
 /** Keeps safe diagnoses together without losing the original internal cause. */

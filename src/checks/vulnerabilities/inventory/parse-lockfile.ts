@@ -3,9 +3,9 @@ import { posix } from "node:path";
 import {
   ContainedFileSizeError,
   readContainedFile,
-} from "../../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
-import type { RepositoryInspection } from "../../../inspection/types.js";
+} from "../../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../../project/snapshot-registry.js";
+import type { RepositoryInspection } from "../../../project/types.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { parseNpmLockfile } from "./parse-npm.js";
 import { parsePnpmLockfile } from "./parse-pnpm.js";

@@ -1,11 +1,11 @@
 import { LIMITS } from "../settings/limits.js";
 import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { compareCodeUnits } from "../core/compare.js";
-import { isRecord } from "../core/is-record.js";
-import { isContainedPath, readBoundedBytes } from "../inspection/read-json.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
-import { discoverWorkspaces } from "../inspection/workspaces.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import { isRecord } from "../shared/is-record.js";
+import { isContainedPath, readBoundedBytes } from "../project/read-json.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { discoverWorkspaces } from "../project/workspaces.js";
 
 import { installedHookCommand } from "./installed-command.js";
 

@@ -1,8 +1,8 @@
-import { freezeResult } from "../core/freeze-result.js";
-import { compareCodeUnits } from "../core/compare.js";
-import type { CheckExecutionResult } from "../checks/adapter.js";
-import { sanitizeAnalyzerDiagnostic } from "../checks/diagnostics.js";
-import type { PolicyDecision } from "../policy/evaluate.js";
+import { freezeResult } from "../shared/freeze-result.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import type { CheckExecutionResult } from "../checks/contract/adapter.js";
+import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
+import type { PolicyDecision } from "../scan/policy.js";
 import type {
   FixPlan,
   FixPlanCheck,
@@ -12,7 +12,7 @@ import type {
   FixPlanSummary,
   WorkingFilePreview,
 } from "./types.js";
-import type { FixableCheckId } from "../checks/fix-candidate.js";
+import type { FixableCheckId } from "../checks/results/fix-candidate.js";
 
 export function fixesFor(item: FixPlanItem): number {
   return item.fixes ?? (item.scope === "finding" ? item.findingIds.length : 1);

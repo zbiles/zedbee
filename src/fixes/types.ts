@@ -1,8 +1,8 @@
 import {
   type FixableCheckId,
   type CheckFixCandidate,
-} from "../checks/fix-candidate.js";
-import type { FormattingSettings } from "../config/settings/formatting.js";
+} from "../checks/results/fix-candidate.js";
+import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
 
 export interface FixPlanItem {
@@ -41,7 +41,7 @@ export interface FixPlanFile {
 }
 
 export interface FixPlanCheckIssue {
-  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly code: string;
   readonly message: string;
   readonly path?: string;
@@ -94,7 +94,7 @@ export interface PreparedFixPlan {
 export type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
-  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly kind: FixIssueKind;
   readonly file: string;
   readonly checkIds: readonly FixableCheckId[];

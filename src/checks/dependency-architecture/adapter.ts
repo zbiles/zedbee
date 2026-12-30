@@ -1,45 +1,45 @@
-import { packageExportTargetsForConditions } from "../package-export-targets.js";
+import { packageExportTargetsForConditions } from "../project/package-export-targets.js";
 import {
   isContainedImportSpecifier,
   WINDOWS_PATH,
   URL_SCHEME,
 } from "../project/import-specifier.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { owningWorkspace } from "../../inspection/workspace-owner.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { owningWorkspace } from "../../project/workspace-owner.js";
 import {
   prepareSnapshotAliases,
   normalizedAliasSpecifier,
   type PreparedSnapshotAliases,
 } from "../typescript/aliases.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { projectInputsMayHaveChanged } from "../project-inputs.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { projectInputsMayHaveChanged } from "../project/project-inputs.js";
 import { join, posix, relative, resolve, sep } from "node:path";
 import { cruise, type ICruiseResult } from "dependency-cruiser";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import {
   canonicalizeSnapshotRoot,
   readJsonData,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import { normalizeDependencyViolations } from "./normalize-graph.js";
 import { createManagedDependencyRules } from "./rules.js";
 import { loadSnapshotProgramInput } from "../typescript/config.js";
-import { COMPILER_SOURCE } from "../compiler-paths.js";
+import { COMPILER_SOURCE } from "../compiler/paths.js";
 
 const GENERATED = "(^|/)(?:node_modules|dist|build|coverage|vendor)(?:/|$)";
 const UNSAFE_RESOLUTION = "^(?:\\.\\.(?:/|$)|/|[A-Za-z]:[/\\\\])";
@@ -432,7 +432,7 @@ async function collectSide(
 export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
   id: "dependencyArchitecture",
   output: "observations",
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
     inspectManagedCheck("dependencyArchitecture", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {

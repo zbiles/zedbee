@@ -1,8 +1,8 @@
 import { LIMITS } from "../settings/limits.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
-import { isContainedPath } from "../inspection/read-json.js";
-import type { WorkspaceInspection } from "../inspection/types.js";
+import { isContainedPath } from "../project/read-json.js";
+import type { WorkspaceInspection } from "../project/types.js";
 
 interface InstallationGap {
   readonly workspace: string;

@@ -1,9 +1,9 @@
-import { assertRequiredInstallation } from "../comparison-context.js";
+import { assertRequiredInstallation } from "../project/comparison-context.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { SnapshotSide } from "../../config/file-policy.js";
-import type { WorkspaceInspection } from "../../inspection/types.js";
-import type { CheckRunContext } from "../adapter.js";
-import type { AnalyzerOperation } from "../../core/analyzer-diagnostic.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { WorkspaceInspection } from "../../project/types.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   configurationIncompleteError,
   loadSnapshotProjectSet,

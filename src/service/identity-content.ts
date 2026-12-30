@@ -13,7 +13,7 @@ import {
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { hashFilesInWorkers } from "./identity-parallel.js";
 import { digest } from "./identity.js";
 /** Reserve before opening/reading. Failed acquisitions never reuse a budget. */

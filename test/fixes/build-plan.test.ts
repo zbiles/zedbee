@@ -2,17 +2,17 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { CheckExecutionResult } from "../../src/checks/adapter.js";
-import type { ResolvedConfig } from "../../src/config/schema.js";
-import { resolveConfig } from "../../src/config/profiles.js";
-import type { CheckResult, Finding } from "../../src/core/types.js";
+import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
+import type { ResolvedConfig } from "../../src/configuration/schema.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
+import type { CheckResult, Finding } from "../../src/findings/types.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { GitClient } from "../../src/git/client.js";
 import {
   buildSnapshotPair,
   type SnapshotPair,
-} from "../../src/git/snapshot.js";
-import type { RepositoryInspection } from "../../src/inspection/types.js";
+} from "../../src/git/snapshot/build.js";
+import type { RepositoryInspection } from "../../src/project/types.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,
@@ -20,7 +20,7 @@ import {
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const directories: string[] = [];

@@ -48,8 +48,8 @@ for (const [source, target] of [
 
 for (const file of ["install-dependency.mjs", "install-dependency.d.mts"])
   copyFileSync(
-    join(root, "src", "init", file),
-    join(root, "dist", "init", file),
+    join(root, "src", "setup", file),
+    join(root, "dist", "setup", file),
   );
 
 copyFileSync(

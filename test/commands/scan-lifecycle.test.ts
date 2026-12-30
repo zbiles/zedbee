@@ -3,9 +3,9 @@ import { stripVTControlCharacters } from "node:util";
 import {
   executeScanCommand,
   type ScanCommandDependencies,
-} from "../../src/commands/scan.js";
+} from "../../src/commands/scan/command.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
-import { openInkSession } from "../../src/ui/render-ink.js";
+import { openInkSession } from "../../src/commands/scan/render-ink.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("../../src/service/client.js", async (original) => ({

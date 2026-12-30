@@ -1,42 +1,42 @@
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { verifyComparisonInputs } from "../comparison-context.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { collectRenamedBaselines } from "../renamed-baselines.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { verifyComparisonInputs } from "../project/comparison-context.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { collectRenamedBaselines } from "../results/renamed-baselines.js";
 import {
   compilerInputRelevance,
   hasTypeScriptInputs,
-} from "../compiler-inputs.js";
+} from "../compiler/inputs.js";
 import { relative, resolve, sep } from "node:path";
 import * as ts from "typescript";
-import { settleSnapshotSides } from "../settle-snapshot-sides.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+import { settleSnapshotSides } from "../dispatch/settle-snapshot-sides.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import type {
   CheckObservationSet,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import { createSnapshotProgram } from "./compiler-host.js";
 import { selectAffectedScope } from "./affected-scope.js";
 import {
   createSnapshotProjectCoverage,
   type SnapshotProjectCoverage,
 } from "./project-coverage.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../config/file-policy.js";
+} from "../../configuration/file-policy.js";
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
 import { captureAnalysisDependencies } from "./reuse-inputs.js";
 import {
   pairTypescriptObservations,
   type TypescriptSnapshotObservations,
 } from "./compare-diagnostics.js";
-import { TYPESCRIPT_SOURCE } from "../compiler-paths.js";
+import { TYPESCRIPT_SOURCE } from "../compiler/paths.js";
 
 export function scopedProgramDiagnostics(
   program: ts.Program,
@@ -154,7 +154,7 @@ export const typescriptAdapter: ObservationCheckAdapter = {
   id: "types",
   output: "observations",
 
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
     inspectManagedCheck("types", context),
 
   async collect(context): Promise<CheckObservationSet> {

@@ -8,12 +8,12 @@ import {
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
 } from "../checks/prettier/project-trust.js";
-import { createFilePolicyResolver } from "../config/file-policy.js";
-import { loadConfigFromIndex } from "../config/load-config.js";
+import { createFilePolicyResolver } from "../configuration/file-policy.js";
+import { loadConfigFromIndex } from "../configuration/load-config.js";
 import { readStagedChangeSet } from "../git/change-set.js";
 import { GitClient } from "../git/client.js";
-import { inspectProjectPrettierDiscovery } from "../init/prettier-discovery.js";
-import { inspectRepository } from "../inspection/inspect-repository.js";
+import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js";
+import { inspectRepository } from "../project/inspect-repository.js";
 import { repositoryRoot, withSnapshots } from "./diagnostic-repository.js";
 import type { Diagnostic, DiagnosticContext } from "./diagnostics.js";
 

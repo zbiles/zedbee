@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { runScan } from "../../src/scan/run-scan.js";
 import { GitClient } from "../../src/git/client.js";
-import { buildCommitSnapshotPair } from "../../src/git/snapshot.js";
+import { buildCommitSnapshotPair } from "../../src/git/snapshot/build.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("advanced staged Git states", () => {
@@ -36,7 +36,9 @@ describe("advanced staged Git states", () => {
       "export const value = 2;\n",
     );
     await pair.cleanup();
-    expect((await repository.git(["write-tree"])).stdout).toBe(beforeIndex.stdout);
+    expect((await repository.git(["write-tree"])).stdout).toBe(
+      beforeIndex.stdout,
+    );
   });
 
   it("returns incomplete for a staged Git LFS pointer", async () => {

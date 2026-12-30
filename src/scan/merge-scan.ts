@@ -1,20 +1,20 @@
 import { Environment } from "../settings/environment.js";
 import { bootstrapGitPolicy } from "../git/resource-policy.js";
 import type { ChangeSet } from "../git/change-set.js";
-import { joinSnapshotReaders } from "../git/snapshot-work.js";
-import { scanOutcome } from "../policy/evaluate.js";
+import { joinSnapshotReaders } from "../git/snapshot/work.js";
+import { scanOutcome } from "./policy.js";
 import type { RunScanDependencies, RunScanOptions } from "./run-scan.js";
 import type { ScanReport } from "./report.js";
-import type { CheckResult } from "../core/types.js";
-import { summarizeChecks } from "../core/summarize.js";
-import { compareCodeUnits } from "../core/compare.js";
+import type { CheckResult } from "../findings/types.js";
+import { summarizeChecks } from "../findings/summarize.js";
+import { compareCodeUnits } from "../shared/compare.js";
 import {
   resolveMergeComparison,
   MergeComparisonError,
-} from "../git/merge-comparison.js";
-import { resultForProgress } from "../checks/progress-result.js";
+} from "../git/comparison/merge.js";
+import { resultForProgress } from "../checks/results/progress-result.js";
 import { announceScanPhase } from "./progress.js";
-import type { SelectedIndexComparison } from "../git/selected-comparison.js";
+import type { SelectedIndexComparison } from "../git/comparison/selected.js";
 import { mergeChecks } from "./merge-checks.js";
 import {
   announceParent,

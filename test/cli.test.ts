@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { main, runCli, scanTimeoutOverrides } from "../src/cli.js";
-import { ZEDBEE_VERSION } from "../src/core/package-version.js";
+import { ZEDBEE_VERSION } from "../src/shared/package-version.js";
 import { resolveScanResourcePolicy } from "../src/git/resource-policy.js";
 
 it.each(["--version", "-V"])(

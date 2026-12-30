@@ -1,15 +1,15 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { secretsAdapter } from "../../../src/checks/secrets/adapter.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { renderJson } from "../../../src/reporting/json.js";
-import { renderText } from "../../../src/renderers/text.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { renderJson } from "../../../src/reports/formats/json.js";
+import { renderText } from "../../../src/reports/formats/text.js";
 import { enrichSourceExcerpts } from "../../../src/scan/source-excerpts.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
@@ -148,7 +148,8 @@ describe("Secretlint leak boundary", () => {
     };
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { FindingsList } = await import("../../../src/ui/findings-list.js");
+    const { FindingsList } =
+      await import("../../../src/commands/scan/findings-list.js");
     const ink = render(
       React.createElement(FindingsList, {
         findings: reportedCheck!.findings,

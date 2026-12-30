@@ -4,11 +4,11 @@ import {
   type EnvironmentVariables,
 } from "../settings/environment.js";
 import { UserDirectories } from "../settings/directories.js";
-import { launchBackgroundNode } from "../runtime/background-node.js";
+import { launchBackgroundNode } from "../platform/background-node.js";
 import { summarizeScanPerformance } from "./performance-summary.js";
-import type { ScanPerformanceSummary } from "../diagnostics/scan-performance.js";
+import type { ScanPerformanceSummary } from "../performance/scan-performance.js";
 import { randomUUID } from "node:crypto";
-import { ZEDBEE_VERSION } from "../core/package-version.js";
+import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import { telemetryContext, type TelemetryContext } from "./policy.js";
 import { TelemetryStore } from "./state.js";
 import {

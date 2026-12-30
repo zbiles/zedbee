@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
 import { withAnalyzerExecutionSession } from "../../../src/checks/runner/session.js";
 import { runAnalyzerJob } from "../../../src/checks/runner/run-job.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
 import { mkdtemp, writeFile, rm, realpath, readFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
@@ -13,15 +13,15 @@ import {
   exportAnalysisSourceCapture,
   importAnalysisSourceCapture,
   withAnalysisSourceCapture,
-} from "../../../src/inspection/source-capture.js";
-import { readContainedFile } from "../../../src/inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../../src/inspection/snapshot-registry.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+} from "../../../src/project/source-capture.js";
+import { readContainedFile } from "../../../src/project/read-json.js";
+import { captureSnapshotRegistry } from "../../../src/project/snapshot-registry.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { existsSync } from "node:fs";
 
 const workerEntry = fileURLToPath(

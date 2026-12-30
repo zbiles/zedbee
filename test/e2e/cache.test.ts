@@ -14,22 +14,22 @@ import {
   type ObservationCache,
   ObservationCacheStore,
 } from "../../src/checks/cache/store.js";
-import type { CheckAdapter } from "../../src/checks/adapter.js";
-import { dispatchChecks } from "../../src/checks/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/config/load-config.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
+import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import { loadConfigFromCommit } from "../../src/configuration/load-config.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../../src/git/change-set.js";
-import { resolveBaseComparison } from "../../src/git/base-comparison.js";
+import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
+} from "../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   runScan,
   type RunScanDependencies,
@@ -40,7 +40,7 @@ import {
   createGitRepository,
 } from "../helpers/git-repository.js";
 import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/descriptors.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
 
 function stableReport(report: Awaited<ReturnType<typeof runScan>>) {
   return {

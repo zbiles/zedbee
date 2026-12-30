@@ -1,26 +1,33 @@
-import { checksWhere } from "../../core/check-definitions.js";
-import { sanitizeScopeReason } from "../../core/scope-reason.js";
-import { sanitizeCoverageEvidence } from "../../core/coverage-evidence.js";
-import { FIXABLE_CHECK_IDS, type CheckFixCandidate } from "../fix-candidate.js";
-import { sanitizeComparisonContext } from "../comparison-context.js";
-import { sanitizeDiagnosticDetails } from "../diagnostic-details.js";
+import { checksWhere } from "../../catalog/check-definitions.js";
+import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
+import {
+  FIXABLE_CHECK_IDS,
+  type CheckFixCandidate,
+} from "../results/fix-candidate.js";
+import { sanitizeComparisonContext } from "../project/comparison-context.js";
+import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
 import {
   sanitizeEslintAnalysis,
   sanitizeCheckResult,
-} from "../sanitize-result.js";
-import type { CheckId } from "../../config/schema.js";
-import type { CheckResult, Finding, Observation } from "../../core/types.js";
-import type { CheckObservationSet } from "../adapter.js";
+} from "../results/sanitize-result.js";
+import type { CheckId } from "../../configuration/schema.js";
+import type {
+  CheckResult,
+  Finding,
+  Observation,
+} from "../../findings/types.js";
+import type { CheckObservationSet } from "../contract/adapter.js";
 import { sanitizeDependencyInputManifest } from "../cache/dependency-inputs.js";
-import { managedCheckMetadata } from "../metadata.js";
-import { normalizeObservation } from "../../attribution/fingerprint.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { sanitizeCheckTarget } from "../../core/check-target.js";
-import { sanitizeFixCandidates } from "../sanitize-fix-candidates.js";
+import { managedCheckMetadata } from "../contract/metadata.js";
+import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { sanitizeCheckTarget } from "../../catalog/check-target.js";
+import { sanitizeFixCandidates } from "../results/sanitize-fix-candidates.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../config/settings/formatting.js";
+} from "../../configuration/checks/formatting.js";
 import type { SerializedCheckContext } from "./context.js";
 
 export interface WorkingSourceInput {

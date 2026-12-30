@@ -3,15 +3,15 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
   sanitizeAnalyzerDiagnostic,
-} from "../diagnostics.js";
+} from "../results/diagnostics.js";
 import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerFailureCategory,
-} from "../../core/analyzer-diagnostic.js";
+} from "../../findings/analyzer-diagnostic.js";
 import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,
-} from "../incomplete-error.js";
+} from "../results/incomplete-error.js";
 import {
   validateAnalyzerResult,
   type AnalyzerRequest,

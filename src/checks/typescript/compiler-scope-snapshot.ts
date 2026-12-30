@@ -3,9 +3,9 @@ import { dirname, resolve, relative, sep } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { isContainedPath as within } from "../../inspection/read-json.js";
+} from "../../project/types.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { isContainedPath as within } from "../../project/read-json.js";
 import { ProofLimit, type ProofSession } from "./compiler-scope-session.js";
 import { proofDigest, readProofInput } from "./compiler-scope-witnesses.js";
 

@@ -1,17 +1,17 @@
 import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot-work.js";
+import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import ts from "typescript";
 import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
-import { readContainedFile } from "../../inspection/read-json.js";
+import { readContainedFile } from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   hasIgnoredDirectorySegment,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import { loadSnapshotProgramInput } from "./config.js";
 import { URL_SCHEME } from "../project/import-specifier.js";
 

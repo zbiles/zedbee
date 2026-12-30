@@ -11,9 +11,9 @@ import {
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../config/settings/formatting.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { isRecord } from "../../core/is-record.js";
+} from "../../configuration/checks/formatting.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { isRecord } from "../../shared/is-record.js";
 
 const KNOWN_FAILURE_CODES: ReadonlySet<string> = new Set(
   PROJECT_PRETTIER_ERROR_CODES,

@@ -1,14 +1,14 @@
-import { CHECK_IDS, type CheckId } from "../config/schema.js";
-import type { FilePolicyResolver } from "../config/file-policy.js";
+import { CHECK_IDS, type CheckId } from "../configuration/schema.js";
+import type { FilePolicyResolver } from "../configuration/file-policy.js";
 import {
   inputContractFor,
   type ArtifactKind,
   type CheckInputContract,
-} from "../checks/input-contract.js";
-import { compareCodeUnits } from "../core/compare.js";
-import type { UnsupportedIndexEntry } from "../git/snapshot.js";
+} from "../checks/contract/input-contract.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import type { UnsupportedIndexEntry } from "../git/snapshot/build.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
-import type { ScanMode } from "../core/scan-mode.js";
+import type { ScanMode } from "../catalog/scan-mode.js";
 
 export interface UnsupportedInputDecision {
   readonly path: string;

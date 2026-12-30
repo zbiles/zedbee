@@ -16,7 +16,7 @@ import {
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { ZEDBEE_VERSION } from "../../core/package-version.js";
+import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 
 import pins from "./pins.json" with { type: "json" };
 

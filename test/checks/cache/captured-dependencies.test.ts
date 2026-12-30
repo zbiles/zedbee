@@ -9,7 +9,7 @@ import {
   validateDependencyInputs,
 } from "../../../src/checks/cache/captured-dependencies.js";
 import { sanitizeDependencyInputManifest } from "../../../src/checks/cache/dependency-inputs.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 describe("captured dependency view", () => {
   it("strict optional reads refuse an oversized dependency without passthrough", async () => {

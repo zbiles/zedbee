@@ -16,7 +16,7 @@ import {
   isContainedPath,
   openWithoutFollowing,
   readBoundedBytes,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type {
   ProjectPrettierFailure,

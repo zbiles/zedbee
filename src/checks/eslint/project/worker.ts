@@ -1,5 +1,5 @@
 import { LIMITS } from "../../../settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";

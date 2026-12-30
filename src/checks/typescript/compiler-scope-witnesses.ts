@@ -1,8 +1,8 @@
 import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot-work.js";
+import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { createHash } from "node:crypto";
-import type { InspectionContext } from "../adapter.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+import type { InspectionContext } from "../contract/adapter.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import {
   CapturedDependencies,
   type DependencyCaptureContext,
@@ -11,9 +11,9 @@ import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import { readContainedFile } from "../../inspection/read-json.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+} from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-json.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export interface Witness {
   root: string;

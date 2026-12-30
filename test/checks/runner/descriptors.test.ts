@@ -1,21 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { realpath } from "node:fs/promises";
-import { CHECK_METADATA } from "../../../src/checks/metadata.js";
-import { createManagedAdapters } from "../../../src/checks/descriptors.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import { createFilePolicyResolver } from "../../../src/config/file-policy.js";
+import { CHECK_METADATA } from "../../../src/checks/contract/metadata.js";
+import { createManagedAdapters } from "../../../src/checks/contract/descriptors.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createFilePolicyResolver } from "../../../src/configuration/file-policy.js";
 import {
   serializeCheckContext,
   restoreCheckContext,
 } from "../../../src/checks/runner/context.js";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { runAnalyzerJob } from "../../../src/checks/runner/run-job.js";
 import { loadAnalyzerAdapter } from "../../../src/checks/runner/registry.js";
-import type { CheckId } from "../../../src/config/schema.js";
+import type { CheckId } from "../../../src/configuration/schema.js";
 import type { ChangedFile } from "../../../src/git/change-set.js";
-import type { WorkspaceInspection } from "../../../src/inspection/types.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import type { WorkspaceInspection } from "../../../src/project/types.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 function context(): CheckRunContext {
   const config = resolveConfig({

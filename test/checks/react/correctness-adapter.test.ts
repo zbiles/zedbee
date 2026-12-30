@@ -3,13 +3,13 @@ import { access } from "node:fs/promises";
 import { join, posix } from "node:path";
 import type { ESLint, Linter } from "eslint";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import {
   createManagedEslint,
   type ManagedEslintOptions,
 } from "../../../src/checks/eslint/load-engine.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
-import { CheckIncompleteError } from "../../../src/checks/incomplete-error.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
+import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import { createReactAdapter } from "../../../src/checks/react/adapter.js";
 import { managedReactCorrectnessConfig } from "../../../src/checks/react/config.js";
 import { reactCorrectnessAdapter } from "../../../src/checks/react/correctness-adapter.js";
@@ -17,14 +17,14 @@ import {
   createReactVersionResolver,
   resolveReactVersion,
 } from "../../../src/checks/react/version.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import type { RepositoryInspection } from "../../../src/inspection/types.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import type { RepositoryInspection } from "../../../src/project/types.js";
 import {
   createInspectionFixture,
   type InspectionFixture,
-} from "../../inspection/fixture.js";
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function writeReactResolutionFixture(
@@ -1066,7 +1066,7 @@ it("preserves canonical React findings against broad analysis, including unchang
     true,
   );
   const { displayResultForPolicy } =
-    await import("../../../src/checks/display-policy.js");
+    await import("../../../src/checks/results/display-policy.js");
   expect(
     displayResultForPolicy(
       selectedResult,

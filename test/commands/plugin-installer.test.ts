@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { windowsManagerInvocation } from "../../src/init/install-dependency.mjs";
+import { windowsManagerInvocation } from "../../src/setup/install-dependency.mjs";
 import { preparePlugin } from "../../scripts/prepare-plugin.mjs";
 
 describe("packed Swarm installer", () => {

@@ -3,7 +3,7 @@ import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { exactFields } from "../checks/runner/envelope.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
 import { isServiceConcurrency } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { ServiceState, type StateLease } from "./state.js";
 import {
   serviceIdentity,

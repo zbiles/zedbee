@@ -3,10 +3,10 @@ import { posix } from "node:path";
 import {
   TYPESCRIPT_SOURCE,
   COMPILER_DEPENDENCY,
-} from "../checks/compiler-paths.js";
+} from "../checks/compiler/paths.js";
 import type { GitClient } from "../git/client.js";
 import type { ChangeSet } from "../git/change-set.js";
-import type { FilePolicyResolver } from "../config/file-policy.js";
+import type { FilePolicyResolver } from "../configuration/file-policy.js";
 
 /** The index listing is bounded and advisory. Unknown or sparse input gets no reference. */
 export async function detectColdScanWorkload(

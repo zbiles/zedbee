@@ -20,7 +20,7 @@ import {
 } from "../../../src/checks/prettier/project-engine.js";
 import { requireProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createProjectPrettierFixture } from "../../helpers/project-prettier.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { GitClient } from "../../../src/git/client.js";
 import { realpath } from "node:fs/promises";
 

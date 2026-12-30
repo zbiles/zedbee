@@ -18,7 +18,7 @@ import {
   type JobIdentity,
 } from "./envelope.js";
 import { stopProcessGroup } from "./process-group.js";
-import type { AnalyzerFailureCategory } from "../../core/analyzer-diagnostic.js";
+import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
 import type { WindowsJob } from "./windows-job.js";
 import type { AnalyzerJobOptions } from "./run-job.js";
 import type { AnalyzerRequest } from "./protocol.js";

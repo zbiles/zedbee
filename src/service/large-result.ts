@@ -4,7 +4,7 @@ import {
   AnalyzerCapacityError,
 } from "../checks/runner/envelope.js";
 import { ByteBudget, decodeJson } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
 export class ResultAssembler {
   private body: Buffer | undefined;

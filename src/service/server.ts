@@ -11,7 +11,7 @@ import {
   type ServiceState,
 } from "./state.js";
 import { ByteBudget } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { listenPrivate, type ServiceConnection } from "./transport.js";
 import {
   acceptServiceConnection,

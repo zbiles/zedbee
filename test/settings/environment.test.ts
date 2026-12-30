@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { childEnvironment } from "../../src/settings/child-environment.js";
 import { UserDirectories } from "../../src/settings/directories.js";
 import { Environment } from "../../src/settings/environment.js";
-import { terminalColorEnabled } from "../../src/core/terminal-style.js";
+import { terminalColorEnabled } from "../../src/terminal/text/style.js";
 
 describe("Environment", () => {
   it.each(["", "0", "false", " No ", "OFF"])(

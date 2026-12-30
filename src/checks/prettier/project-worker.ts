@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isContainedPath } from "../../inspection/read-json.js";
+import { isContainedPath } from "../../project/read-json.js";
 import type {
   ImportableNativeConfig,
   ProjectFormatSupport,
@@ -17,7 +17,7 @@ import { isPatternList, parseProjectRequest } from "./project-protocol.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../config/settings/formatting.js";
+} from "../../configuration/checks/formatting.js";
 
 type PrettierModule = typeof import("prettier");
 

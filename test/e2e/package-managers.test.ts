@@ -8,7 +8,7 @@ import {
   packageManagerInstall,
   type PackageManager,
 } from "../../scripts/release-check.mjs";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,

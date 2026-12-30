@@ -1,31 +1,34 @@
 import { LIMITS } from "../../settings/limits.js";
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
-import type { FilePolicyResolver } from "../../config/file-policy.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation, StructuralParseFailure } from "../../core/types.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
+import type { FilePolicyResolver } from "../../configuration/file-policy.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type {
+  Observation,
+  StructuralParseFailure,
+} from "../../findings/types.js";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+} from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../../project/source-capture.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { COMPILER_SOURCE } from "../compiler-paths.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { COMPILER_SOURCE } from "../compiler/paths.js";
 import { collectStructuralSecurityObservations } from "./rules.js";
 
 import { StructuralParseError } from "./parser.js";
@@ -144,7 +147,7 @@ async function collectSide(
 export const structuralSecurityAdapter: ObservationCheckAdapter = {
   id: "structuralSecurity",
   output: "observations",
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: import("../contract/adapter.js").InspectionContext) =>
     inspectManagedCheck("structuralSecurity", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {

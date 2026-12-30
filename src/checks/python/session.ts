@@ -1,19 +1,23 @@
 import { LIMITS } from "../../settings/limits.js";
-import { coverageEvidence } from "../../core/coverage-evidence.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { createHash } from "node:crypto";
-import type { CheckResult, Finding, Observation } from "../../core/types.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import type {
+  CheckResult,
+  Finding,
+  Observation,
+} from "../../findings/types.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
 import {
   canonicalizeSnapshotRoot,
   ContainedFileSizeError,
   readContainedFile,
-} from "../../inspection/read-json.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+} from "../../project/read-json.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import {
   formattingTransformationRanges,
   intersectRanges,
 } from "../prettier/format-diff.js";
-import type { CheckRunContext } from "../adapter.js";
+import type { CheckRunContext } from "../contract/adapter.js";
 import {
   analyzePythonSnapshot,
   type PythonCheck,

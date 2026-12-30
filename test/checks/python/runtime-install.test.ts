@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ZEDBEE_VERSION } from "../../../src/core/package-version.js";
+import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
 
 vi.mock("../../../src/checks/python/pins.json", () => ({
   default: {

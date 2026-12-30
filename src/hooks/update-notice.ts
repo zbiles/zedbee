@@ -1,11 +1,11 @@
 import { Environment } from "../settings/environment.js";
-import { lefthookFilename } from "./lefthook.js";
+import { lefthookFilename } from "./managers/lefthook.js";
 import { realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { sharedHookOwner } from "./shared-owner.js";
+import { sharedHookOwner } from "./managers/shared-owner.js";
 import { parseDocument } from "yaml";
 import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../core/repository-path.js";
+import { isContainedPath } from "../shared/repository-path.js";
 import { resolveInstalledCliCommand, type ScanHookName } from "./command.js";
 import {
   managedHookInvocation,
@@ -13,14 +13,14 @@ import {
 } from "./installed-command.js";
 import { detectHookChoice } from "./detect.js";
 import { readHookData } from "./read-hook-data.js";
-import { readHuskyHook, type HuskyHook } from "./husky-state.js";
+import { readHuskyHook, type HuskyHook } from "./managers/husky-state.js";
 import type { ResolvedHookChoice } from "./types.js";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
   mergeHookCommand,
   managedUpdateReason,
-} from "./husky.js";
+} from "./managers/husky.js";
 
 import {
   managedHookUpdateNotice,

@@ -4,10 +4,10 @@ import { join } from "node:path";
 import {
   captureAnalysisSources,
   withAnalysisSourceCapture,
-} from "../../src/inspection/source-capture.js";
-import { captureSnapshotRegistry } from "../../src/inspection/snapshot-registry.js";
-import { readContainedFile } from "../../src/inspection/read-json.js";
-import { createInspectionFixture } from "../inspection/fixture.js";
+} from "../../src/project/source-capture.js";
+import { captureSnapshotRegistry } from "../../src/project/snapshot-registry.js";
+import { readContainedFile } from "../../src/project/read-json.js";
+import { createInspectionFixture } from "../project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
@@ -17,10 +17,10 @@ import { structuralSecurityAdapter } from "../../src/checks/structural-security/
 import { createSecretsAdapter } from "../../src/checks/secrets/adapter.js";
 import { prettierAdapter } from "../../src/checks/prettier/adapter.js";
 import { lintSource } from "@secretlint/core";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
-import type { CheckRunContext } from "../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { loadSnapshotProgramInput } from "../../src/checks/typescript/config.js";
 import { createSnapshotProgram } from "../../src/checks/typescript/compiler-host.js";
 import { createManagedEslint } from "../../src/checks/eslint/load-engine.js";

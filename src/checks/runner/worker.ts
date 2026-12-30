@@ -1,4 +1,4 @@
-import { captureDiagnosticDetails } from "../diagnostic-details.js";
+import { captureDiagnosticDetails } from "../results/diagnostic-details.js";
 import { restoreCheckContext, markAnalyzerWorker } from "./context.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,
@@ -9,21 +9,21 @@ import { loadAnalyzerAdapter } from "./registry.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../incomplete-error.js";
-import { AnalyzerJobError } from "../diagnostics.js";
-import { type AnalyzerDiagnostic } from "../../core/analyzer-diagnostic.js";
+} from "../results/incomplete-error.js";
+import { AnalyzerJobError } from "../results/diagnostics.js";
+import { type AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
 import { sendWorkerReply } from "./send-worker-reply.js";
 import { exactFields } from "./envelope.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
   type AnalysisReuseSession,
-} from "../../core/analysis-reuse.js";
+} from "../../findings/analysis-reuse.js";
 import {
   importAnalysisSourceCapture,
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
+} from "../../project/source-capture.js";
 import { withAnalyzerRetentionState } from "./session.js";
 import type { Serializable } from "node:child_process";
 import { createRequire } from "node:module";
@@ -147,7 +147,7 @@ async function execute(request: AnalyzerRequest, controller: AbortController) {
       const { prettierParserFor } =
         await import("../prettier/supported-path.js");
       const { prettierOptions } =
-        await import("../../config/settings/formatting.js");
+        await import("../../configuration/checks/formatting.js");
       phase = "execution";
       controller.signal.throwIfAborted();
       const parser = prettierParserFor(request.input.file);

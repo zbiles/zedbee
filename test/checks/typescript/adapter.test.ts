@@ -3,20 +3,20 @@ import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import {
   analyzeTypescriptSnapshots,
   scopedProgramDiagnostics,
   typescriptAdapter,
 } from "../../../src/checks/typescript/adapter.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import {
   createInspectionFixture,
   type InspectionFixture,
-} from "../../inspection/fixture.js";
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const target = { id: ".", kind: "workspace" as const, relativeRoot: "." };

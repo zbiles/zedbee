@@ -1,38 +1,38 @@
 import { UserDirectories } from "../settings/directories.js";
-import { captureWorkingTreeComparison } from "../git/working-tree-comparison.js";
+import { captureWorkingTreeComparison } from "../git/comparison/working-tree.js";
 import { reportForComparisonRepairs } from "./comparison-repair.js";
-import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
-import { ZEDBEE_VERSION } from "../core/package-version.js";
+import { localScanDiagnostics } from "../performance/local-scan-diagnostics.js";
+import { ZEDBEE_VERSION } from "../shared/package-version.js";
 import {
   withDiagnosticDetailSession,
   applyDiagnosticDetails,
-} from "../checks/diagnostic-details.js";
+} from "../checks/results/diagnostic-details.js";
 import {
   ScanPerformanceRecorder,
   withScanPerformance,
   type ScanPerformanceSummary,
-} from "../diagnostics/scan-performance.js";
+} from "../performance/scan-performance.js";
 import { runMergeScan } from "./merge-scan.js";
-import { freezeResult } from "../core/freeze-result.js";
-import type { SelectedIndexComparison } from "../git/selected-comparison.js";
-import type { CheckExecutionResult } from "../checks/adapter.js";
+import { freezeResult } from "../shared/freeze-result.js";
+import type { SelectedIndexComparison } from "../git/comparison/selected.js";
+import type { CheckExecutionResult } from "../checks/contract/adapter.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
-export { DEFAULT_CHECK_ADAPTERS } from "../checks/descriptors.js";
-import type { DispatchOptions } from "../checks/dispatcher.js";
-import type { ScanEvent } from "../checks/events.js";
-import type { ResolvedConfig } from "../config/schema.js";
+export { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
+import type { DispatchOptions } from "../checks/dispatch/dispatcher.js";
+import type { ScanEvent } from "../checks/dispatch/events.js";
+import type { ResolvedConfig } from "../configuration/schema.js";
 import {
   summarizeConfiguration,
   type ConfigurationSummary,
-} from "../config/summary.js";
+} from "../configuration/summary.js";
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type NetworkDisclosure,
   type ScanPresentationPolicy,
   type ScanReport,
 } from "./report.js";
-import { summarizeChecks } from "../core/summarize.js";
-import { evaluatePolicy, type PolicyDecision } from "../policy/evaluate.js";
+import { summarizeChecks } from "../findings/summarize.js";
+import { evaluatePolicy, type PolicyDecision } from "./policy.js";
 import {
   createIncompleteReport,
   withCleanupFailure,

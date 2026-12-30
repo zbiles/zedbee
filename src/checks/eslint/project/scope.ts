@@ -2,16 +2,16 @@ import { LIMITS } from "../../../settings/limits.js";
 import { isBuiltin } from "node:module";
 import { lstat, realpath } from "node:fs/promises";
 import { posix, relative, resolve, sep } from "node:path";
-import { MANAGED_SOURCE_PATH } from "../../../inspection/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../../inspection/snapshot-registry.js";
-import type { RepositoryInspection } from "../../../inspection/types.js";
-import { readContainedFile } from "../../../inspection/read-json.js";
-import type { InspectionContext } from "../../adapter.js";
-import type { CheckTarget } from "../../../core/check-target.js";
-import type { ResolvedCheckPolicy } from "../../../config/schema.js";
+} from "../../../project/snapshot-registry.js";
+import type { RepositoryInspection } from "../../../project/types.js";
+import { readContainedFile } from "../../../project/read-json.js";
+import type { InspectionContext } from "../../contract/adapter.js";
+import type { CheckTarget } from "../../../catalog/check-target.js";
+import type { ResolvedCheckPolicy } from "../../../configuration/schema.js";
 import { isChangedSourceLintScope } from "../scope.js";
 import { SUPPORTED_ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
 

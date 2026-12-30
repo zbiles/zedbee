@@ -4,11 +4,11 @@ import {
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
 } from "../../../src/checks/typescript/compiler-scope-graph.js";
-import { inspectManagedCheck } from "../../../src/checks/applicability.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import type { InspectionContext } from "../../../src/checks/adapter.js";
+import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 
 async function fixture(source = 'export {value} from "@/local";') {
   const f = await createInspectionFixture();

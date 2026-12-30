@@ -3,10 +3,10 @@ import { diffLines } from "diff";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
-} from "../../attribution/entities.js";
-import type { Observation } from "../../core/types.js";
+} from "../../findings/attribution/entities.js";
+import type { Observation } from "../../findings/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 
 const classMemberPairs = Symbol("complexity class member pairs");
 

@@ -1,7 +1,7 @@
 import { isBuiltin } from "node:module";
 import { dirname, resolve, relative, sep, isAbsolute } from "node:path";
 import type * as Typescript from "typescript";
-import { isContainedPath as within } from "../../inspection/read-json.js";
+import { isContainedPath as within } from "../../project/read-json.js";
 import type { selectedTypeScriptPathMapping } from "./aliases.js";
 import { isPackageSpecifier } from "./compiler-scope-session.js";
 import {

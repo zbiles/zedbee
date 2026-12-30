@@ -2,8 +2,8 @@ import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { GitClient } from "../git/client.js";
-import { initFileChange, type InitFileChange } from "../core/file-change.js";
-import { mergeHookCommand, ZEDBEE_COMMAND } from "./husky.js";
+import { initFileChange, type InitFileChange } from "../shared/file-change.js";
+import { mergeHookCommand, ZEDBEE_COMMAND } from "./managers/husky.js";
 import {
   guardedHookInvocation,
   legacyGuarded,
@@ -11,8 +11,8 @@ import {
   installedHookPreflight,
   previousInstalledHookCommand,
 } from "./installed-command.js";
-import { updateRawGitHook } from "./raw-git.js";
-import { resolveRawGitHookPath } from "./raw-hook-path.js";
+import { updateRawGitHook } from "./managers/raw-git.js";
+import { resolveRawGitHookPath } from "./managers/raw-hook-path.js";
 import type { ScanHookName } from "./command.js";
 
 export const TRACKED_HOOK_NAMES = Object.freeze([

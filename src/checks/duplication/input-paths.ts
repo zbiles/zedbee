@@ -1,10 +1,10 @@
-import { compareCodeUnits } from "../../core/compare.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { findWorkspace } from "../../project/workspaces.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
-import type { InspectionContext } from "../adapter.js";
+} from "../../project/types.js";
+import type { InspectionContext } from "../contract/adapter.js";
 
 const SOURCE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/iu;
 const inputs = new WeakMap<

@@ -1,5 +1,5 @@
 import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot-work.js";
+import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { configCandidates, referencedConfigPath } from "./config-candidates.js";
 import {
   configExtensions,
@@ -13,20 +13,20 @@ import { parse, type ParseError } from "jsonc-parser";
 import {
   canonicalizeSnapshotRoot,
   readContainedFile,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   IGNORED_DIRECTORY_NAMES,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourcePaths,
   capturedSourceRegistry,
-} from "../../inspection/source-capture.js";
-import type { WorkspaceInspection } from "../../inspection/types.js";
+} from "../../project/source-capture.js";
+import type { WorkspaceInspection } from "../../project/types.js";
 import type { SnapshotProgramInput } from "./compiler-host.js";
-import { analysisStore } from "../../core/analysis-reuse.js";
+import { analysisStore } from "../../findings/analysis-reuse.js";
 
 /** Internal config failures retain only repository paths and numeric TS codes. */
 export class SnapshotConfigurationError extends Error {

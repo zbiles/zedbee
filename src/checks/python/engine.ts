@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { LRParser } from "@lezer/lr";
-import { CheckIncompleteError } from "../incomplete-error.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { scorePythonReadability, type PythonMetric } from "./readability.js";
 
 export type PythonCheck =

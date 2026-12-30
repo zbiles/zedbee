@@ -6,11 +6,11 @@ import { dirname, resolve } from "node:path";
 import {
   openWithoutFollowing,
   readBoundedBytes,
-} from "../inspection/read-json.js";
+} from "../project/read-json.js";
 import {
   isContainedPath,
   normalizeRepositoryRelativePath,
-} from "../core/repository-path.js";
+} from "../shared/repository-path.js";
 
 export interface WorkingFileIdentity {
   readonly device: bigint;

@@ -2,7 +2,7 @@ import { dirname, relative, resolve, sep } from "node:path";
 import {
   isContainedPath,
   normalizeRepositoryPath,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { WorkspaceDirectoryAlias } from "./dependency-resolution-path.js";
 

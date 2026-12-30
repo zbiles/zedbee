@@ -14,12 +14,12 @@ import {
 } from "./compiler-host-state.js";
 import type { WorkspaceDirectoryAlias } from "./dependency-resolution-path.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
-import { normalizeRepositoryPath } from "../../inspection/read-json.js";
+import { normalizeRepositoryPath } from "../../project/read-json.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../project/import-specifier.js";
 import { containedRelativeRequest } from "./config-requests.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {
   captureAnalysisDependencies,
   compilerPrograms,

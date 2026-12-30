@@ -6,10 +6,10 @@ import { detectHookIntegration } from "../../src/hooks/detect.js";
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../src/init/tracked-hooks.js";
-import { createInitProposal } from "../../src/init/recommend.js";
-import { applyInitProposal } from "../../src/init/write-config.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
+} from "../../src/setup/tracked-hooks.js";
+import { createInitProposal } from "../../src/setup/recommend.js";
+import { applyInitProposal } from "../../src/setup/write-config.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("tracked hook installation", () => {

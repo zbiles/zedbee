@@ -2,7 +2,7 @@ import { Readable } from "node:stream";
 import { deadCodeAdapter } from "../../../src/checks/dead-code/adapter.js";
 import * as fs from "node:fs";
 import * as crypto from "node:crypto";
-import * as filePolicy from "../../../src/config/file-policy.js";
+import * as filePolicy from "../../../src/configuration/file-policy.js";
 import * as fsPromises from "node:fs/promises";
 import { join } from "node:path";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -21,16 +21,19 @@ import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../src/checks/adapter.js";
-import { dispatchChecks } from "../../../src/checks/dispatcher.js";
-import { createObservationCacheEngineIdentityResolver } from "../../../src/checks/engine-identity.js";
+} from "../../../src/checks/contract/adapter.js";
+import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
+import { createObservationCacheEngineIdentityResolver } from "../../../src/checks/contract/engine-identity.js";
 import { duplicationAdapter } from "../../../src/checks/duplication/adapter.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import type { CheckId, ResolvedConfig } from "../../../src/config/schema.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type {
+  CheckId,
+  ResolvedConfig,
+} from "../../../src/configuration/schema.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import type { RepositoryInspection } from "../../../src/inspection/types.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import type { RepositoryInspection } from "../../../src/project/types.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 // Count real filesystem work without replacing reads or registry validation.
@@ -53,9 +56,11 @@ vi.mock("node:crypto", async (importOriginal) => {
     }),
   };
 });
-vi.mock("../../../src/config/file-policy.js", async (importOriginal) => {
+vi.mock("../../../src/configuration/file-policy.js", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../../src/config/file-policy.js")>();
+    await importOriginal<
+      typeof import("../../../src/configuration/file-policy.js")
+    >();
   return {
     ...actual,
     createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),

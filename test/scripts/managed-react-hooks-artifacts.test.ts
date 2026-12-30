@@ -73,7 +73,7 @@ function fixture() {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     copyFileSync(path, join(root, path));
   }
-  mkdirSync(join(root, "src/runtime"), { recursive: true });
+  mkdirSync(join(root, "src/configuration/react-hooks"), { recursive: true });
   return root;
 }
 it("generates byte-identical files and checks without writing", () => {

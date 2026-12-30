@@ -11,10 +11,10 @@ import {
 } from "../typescript/aliases.js";
 import { lstat } from "node:fs/promises";
 import { isBuiltin } from "node:module";
-import { isRecord } from "../../core/is-record.js";
+import { isRecord } from "../../shared/is-record.js";
 import { dirname, join, posix } from "node:path";
-import { readContainedFile, readJsonData } from "../../inspection/read-json.js";
-import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { readContainedFile, readJsonData } from "../../project/read-json.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 
 const NODE_CONDITIONS = new Set(["require", "import", "node", "default"]);
 const BROWSER_CONDITIONS = new Set(["require", "import", "browser", "default"]);

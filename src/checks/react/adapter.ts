@@ -1,26 +1,26 @@
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { changedFilePaths } from "../changed-file-paths.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { sourceMoves, workspaceOwns } from "../source-moves.js";
-import { COMPILER_SOURCE as SOURCE } from "../compiler-paths.js";
-import { inspectManagedCheck } from "../applicability.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { changedFilePaths } from "../project/changed-file-paths.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { sourceMoves, workspaceOwns } from "../results/source-moves.js";
+import { COMPILER_SOURCE as SOURCE } from "../compiler/paths.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
 import { validatedBatchResults } from "../eslint/batch-results.js";
 import type { ESLint } from "eslint";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
 import { convertEslintMessage } from "../eslint/convert-message.js";
 import {
   createManagedEslint,
@@ -35,9 +35,9 @@ import { managedReactCorrectnessConfig } from "./config.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../config/file-policy.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { settleSnapshotSides } from "../settle-snapshot-sides.js";
+} from "../../configuration/file-policy.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { settleSnapshotSides } from "../dispatch/settle-snapshot-sides.js";
 import { isAnalyzerWorker } from "../runner/context.js";
 import { planManagedEslintFixes } from "../eslint/fix-provider.js";
 import {
@@ -256,7 +256,7 @@ export function createReactAdapter(
   return {
     id,
     output: "observations",
-    inspect: (context: import("../adapter.js").InspectionContext) =>
+    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
       inspectManagedCheck(id, context),
     ...(id === "reactCorrectness"
       ? {

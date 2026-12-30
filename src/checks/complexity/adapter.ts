@@ -1,34 +1,34 @@
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { sourceMoves, workspaceOwns } from "../source-moves.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import { sourceMoves, workspaceOwns } from "../results/source-moves.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
 import { validatedBatchResults } from "../eslint/batch-results.js";
 import { Linter, type Linter as LinterTypes } from "eslint";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
-} from "../../attribution/entities.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../../findings/attribution/entities.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../config/file-policy.js";
+} from "../../configuration/file-policy.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import type { ResolvedComplexityPolicy } from "../../config/schema.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+} from "../contract/adapter.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import type { ResolvedComplexityPolicy } from "../../configuration/schema.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 import { createManagedEslint } from "../eslint/load-engine.js";
 import { managedConfig } from "../eslint/managed-config.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import {
   parseComplexityMetric,
   type ComplexityMetricName,
@@ -37,7 +37,7 @@ import {
   pairClassMetricObservations,
   type ComplexitySnapshot,
 } from "./pair-class-metrics.js";
-import { COMPILER_SOURCE } from "../compiler-paths.js";
+import { COMPILER_SOURCE } from "../compiler/paths.js";
 
 function lineStarts(source: string): readonly number[] {
   const starts = [0];
@@ -445,7 +445,7 @@ function createComplexityAdapter(
   return {
     id,
     output: "observations",
-    inspect: (context: import("../adapter.js").InspectionContext) =>
+    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
       inspectManagedCheck(id, context),
     async collect(context: CheckRunContext): Promise<CheckObservationSet> {
       try {

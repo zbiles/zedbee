@@ -1,11 +1,11 @@
 import { relative, sep } from "node:path";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { SnapshotSide } from "../../config/file-policy.js";
-import type { WorkspaceInspection } from "../../inspection/types.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { analyzerDiagnostic } from "../diagnostics.js";
-import { type AnalyzerOperation } from "../../core/analyzer-diagnostic.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { WorkspaceInspection } from "../../project/types.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { analyzerDiagnostic } from "../results/diagnostics.js";
+import { type AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,
   type CompilerProgramPurpose,

@@ -2,8 +2,8 @@ import { LIMITS } from "../../settings/limits.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../git/snapshot-work.js";
-import { baselineRenameMap } from "../../git/baseline-renames.js";
+} from "../../git/snapshot/work.js";
+import { baselineRenameMap } from "../../git/comparison/baseline-renames.js";
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
 import { readlink, realpath } from "node:fs/promises";
@@ -15,29 +15,29 @@ import {
   type DependencyProbe,
 } from "./dependency-inputs.js";
 import pLimit from "p-limit";
-import type { CheckTarget } from "../../core/check-target.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { createFilePolicyResolver } from "../../config/file-policy.js";
+import type { CheckTarget } from "../../catalog/check-target.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { createFilePolicyResolver } from "../../configuration/file-policy.js";
 import type {
   CheckId,
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../config/schema.js";
+} from "../../configuration/schema.js";
 import {
   immutableConfigurationSnapshot,
   snapshotManagedPolicy,
-} from "../../config/settings-registry.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { ZEDBEE_VERSION } from "../../core/package-version.js";
+} from "../../configuration/settings-registry.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 import type { ChangeSet } from "../../git/change-set.js";
-import { isGitObjectId } from "../../git/base-ref.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import type { ScanMode } from "../../core/scan-mode.js";
-export { observationCacheEngineIdentity } from "../engine-identity.js";
+import { isGitObjectId } from "../../git/comparison/base-ref.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import type { ScanMode } from "../../catalog/scan-mode.js";
+export { observationCacheEngineIdentity } from "../contract/engine-identity.js";
 export {
   isCacheableObservationCheck,
   type CacheableObservationCheckId,
-} from "../metadata.js";
+} from "../contract/metadata.js";
 
 export interface ObservationCacheKeyInput {
   readonly checkId: string;

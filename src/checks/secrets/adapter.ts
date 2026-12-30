@@ -1,5 +1,5 @@
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { inspectManagedCheck } from "../applicability.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
 import { randomBytes } from "node:crypto";
 import { lintSource } from "@secretlint/core";
 import type { SecretLintCoreResult } from "@secretlint/types";
@@ -7,9 +7,9 @@ import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import type { Observation } from "../../core/types.js";
+} from "../contract/adapter.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import type { Observation } from "../../findings/types.js";
 import { SECRET_LINT_CONFIG } from "./config.js";
 import {
   collectSecretSourcePairs,
@@ -78,7 +78,7 @@ export function createSecretsAdapter(
   return Object.freeze({
     id: "secrets",
     output: "observations" as const,
-    inspect: (context: import("../adapter.js").InspectionContext) =>
+    inspect: (context: import("../contract/adapter.js").InspectionContext) =>
       inspectManagedCheck("secrets", context),
     async collect(context: CheckRunContext): Promise<CheckObservationSet> {
       try {

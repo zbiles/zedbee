@@ -2,7 +2,7 @@ import { LIMITS } from "../settings/limits.js";
 import { UserDirectories } from "../settings/directories.js";
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
-import { openKernelFileLease } from "../core/kernel-lease.js";
+import { openKernelFileLease } from "../platform/kernel-lease.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -15,7 +15,7 @@ import { fetchLatestMetadata } from "./metadata.js";
 
 async function openRefreshLease(path: string) {
   if (process.platform === "win32")
-    return (await import("../runtime/windows-pipe.js")).openWindowsStateLease(
+    return (await import("../platform/windows/pipe.js")).openWindowsStateLease(
       path,
     );
   const file = await open(

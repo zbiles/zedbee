@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 

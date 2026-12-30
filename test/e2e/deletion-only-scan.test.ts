@@ -58,9 +58,9 @@ it("retains known counts when analysis cannot finish", async () => {
 });
 it("does not claim all checks were disabled when selected targets are excluded", async () => {
   const repo = await createGitRepository();
-  const { CHECK_IDS } = await import("../../src/config/schema.js");
+  const { CHECK_IDS } = await import("../../src/configuration/schema.js");
   const { allowedScanDetail } =
-    await import("../../src/reporting/check-coverage.js");
+    await import("../../src/reports/sections/check-coverage.js");
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({

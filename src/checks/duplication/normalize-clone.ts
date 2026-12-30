@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 import { realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute, posix, relative, resolve, sep } from "node:path";
 import ts from "typescript";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { isRecord } from "../../core/is-record.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { isRecord } from "../../shared/is-record.js";
 import type {
   JscpdClone,
   JscpdFileFragment,

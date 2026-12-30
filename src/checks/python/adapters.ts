@@ -1,5 +1,8 @@
-import type { CheckResult } from "../../core/types.js";
-import type { CheckRunContext, PythonCheckAdapter } from "../adapter.js";
+import type { CheckResult } from "../../findings/types.js";
+import type {
+  CheckRunContext,
+  PythonCheckAdapter,
+} from "../contract/adapter.js";
 import { pythonChangedPaths } from "./selection.js";
 
 export const PYTHON_TARGET_ID = "Python (managed)";

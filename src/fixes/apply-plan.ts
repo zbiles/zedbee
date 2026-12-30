@@ -1,4 +1,4 @@
-import { freezeResult } from "../core/freeze-result.js";
+import { freezeResult } from "../shared/freeze-result.js";
 import { createHash } from "node:crypto";
 import {
   createLocalAnalyzerExecutor,
@@ -17,10 +17,10 @@ import {
   SnapshotConstructionCleanupError,
   type SnapshotError,
   type SnapshotPair,
-} from "../git/snapshot.js";
-import { validateReportableSnapshotPath } from "../git/snapshot-path.js";
-import { decodeLosslessUtf8 } from "../core/utf8.js";
-import { compareCodeUnits } from "../core/compare.js";
+} from "../git/snapshot/build.js";
+import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
+import { decodeLosslessUtf8 } from "../shared/utf8.js";
+import { compareCodeUnits } from "../shared/compare.js";
 import { composeExactFixes, exactFixesOverlap } from "./exact-edits.js";
 import { formatWorkingSource } from "../checks/prettier/fix-provider.js";
 import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
@@ -34,8 +34,8 @@ import { requireProjectPrettierTrust } from "../checks/prettier/project-trust.js
 import {
   AnalyzerJobError,
   sanitizeAnalyzerDiagnostic,
-} from "../checks/diagnostics.js";
-import { type AnalyzerDiagnostic } from "../core/analyzer-diagnostic.js";
+} from "../checks/results/diagnostics.js";
+import { type AnalyzerDiagnostic } from "../findings/analyzer-diagnostic.js";
 import {
   CommittedWriteError,
   writeWorkingFile,
@@ -49,7 +49,7 @@ import type {
   ExactFixEdit,
   FixableCheckId,
   FormatFileFixCandidate,
-} from "../checks/fix-candidate.js";
+} from "../checks/results/fix-candidate.js";
 
 export interface ApplyFixPlanDependencies {
   readonly executor?: AnalyzerExecutor;

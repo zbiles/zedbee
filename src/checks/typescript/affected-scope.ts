@@ -1,15 +1,15 @@
 import { relative, sep } from "node:path";
 import * as ts from "typescript";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import type { CheckRunContext } from "../adapter.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { hasTypeScriptInputs } from "../compiler-inputs.js";
+import { findWorkspace } from "../../project/workspaces.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { hasTypeScriptInputs } from "../compiler/inputs.js";
 import {
   compilerNodeIdentity,
   programResolvedDependencies,
 } from "./compiler-host.js";
 import type { SnapshotProjectCoverage } from "./project-coverage.js";
-import type { ScopeReason } from "../../core/scope-reason.js";
+import type { ScopeReason } from "../../catalog/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
   if (!ts.isExternalModule(source)) return true;

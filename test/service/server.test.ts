@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import * as sources from "../../src/inspection/source-capture.js";
+import * as sources from "../../src/project/source-capture.js";
 import { connect, createServer, type Socket } from "node:net";
 import { startServiceServer, IdleLifetime } from "../../src/service/server.js";
 import { ServiceState } from "../../src/service/state.js";
@@ -16,7 +16,7 @@ import {
   ByteBudget,
   FrameDecoder,
 } from "../../src/service/protocol.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 const cleanups: Array<() => Promise<void>> = [];
 afterEach(async () => {
   for (const cleanup of cleanups.reverse()) await cleanup();

@@ -9,7 +9,7 @@ import { parentPort, workerData } from "node:worker_threads";
 import {
   importAnalysisSourceCapture,
   withAnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
+} from "../../project/source-capture.js";
 import {
   createKnipFilesystem,
   INERT_TSCONFIG,

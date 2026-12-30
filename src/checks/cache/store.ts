@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
-import { sanitizeScopeReason } from "../../core/scope-reason.js";
-import { sanitizeComparisonContext } from "../comparison-context.js";
+import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { createHash, randomBytes } from "node:crypto";
 import {
   lstat,
@@ -13,19 +13,19 @@ import {
 } from "node:fs/promises";
 import { constants, type Stats } from "node:fs";
 import { join } from "node:path";
-import type { CheckObservationSet } from "../adapter.js";
+import type { CheckObservationSet } from "../contract/adapter.js";
 import {
   type CheckTarget,
   sanitizeCheckTarget,
-} from "../../core/check-target.js";
-import { normalizeObservation } from "../../attribution/fingerprint.js";
-import { assertSourceSafeEntityObservation } from "../../attribution/source-identity.js";
+} from "../../catalog/check-target.js";
+import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
+import { assertSourceSafeEntityObservation } from "../../findings/attribution/source-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
-} from "../metadata.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+} from "../contract/metadata.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
@@ -84,8 +84,8 @@ export interface ObservationCacheStoreOptions {
 }
 
 interface CachePayload {
-  readonly scopeReason?: import("../../core/scope-reason.js").ScopeReason;
-  readonly comparisonContext?: import("../../core/comparison-context.js").ComparisonContext;
+  readonly scopeReason?: import("../../catalog/scope-reason.js").ScopeReason;
+  readonly comparisonContext?: import("../../findings/comparison-context.js").ComparisonContext;
   readonly checkId: string;
   readonly target: CheckTarget;
   readonly baselineObservations: readonly Observation[];

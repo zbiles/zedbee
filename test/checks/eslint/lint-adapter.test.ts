@@ -8,17 +8,17 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/core/analysis-reuse.js";
+} from "../../../src/findings/analysis-reuse.js";
 import { ManagedEslintFailure } from "../../../src/checks/eslint/failure.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
-import { sanitizeCheckResult } from "../../../src/checks/sanitize-result.js";
-import { renderJson } from "../../../src/reporting/json.js";
+import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
+import { renderJson } from "../../../src/reports/formats/json.js";
 import { createReport } from "../../helpers/scan-report.js";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import type { CheckTarget } from "../../../src/core/check-target.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
-import { CheckIncompleteError } from "../../../src/checks/incomplete-error.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import type { CheckTarget } from "../../../src/catalog/check-target.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
+import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
 import {
   createLintAdapter,
   lintAdapter,
@@ -27,13 +27,13 @@ import {
   createManagedEslint,
   type ManagedEslintOptions,
 } from "../../../src/checks/eslint/load-engine.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import {
   createInspectionFixture,
   type InspectionFixture,
-} from "../../inspection/fixture.js";
+} from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };

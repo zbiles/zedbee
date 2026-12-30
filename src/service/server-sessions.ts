@@ -5,7 +5,7 @@ import {
   exactFields,
 } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import {
   exchange,
   type ServerConnectionState,

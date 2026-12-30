@@ -16,9 +16,9 @@ import {
 } from "node:fs";
 import { basename, dirname, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compareCodeUnits } from "../../core/compare.js";
-import { isContainedPath as contained } from "../../core/repository-path.js";
-import { capturedSourceInput } from "../../inspection/source-capture.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { isContainedPath as contained } from "../../shared/repository-path.js";
+import { capturedSourceInput } from "../../project/source-capture.js";
 import {
   dependencyPathParts,
   dependencyTextBytes,

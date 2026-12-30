@@ -1,7 +1,7 @@
 import { LIMITS } from "../settings/limits.js";
 import { Environment } from "../settings/environment.js";
-import { metadataSizeFailure } from "../inspection/metadata-limit.js";
-import { ConfigError, loadConfig } from "../config/load-config.js";
+import { metadataSizeFailure } from "../project/metadata-limit.js";
+import { ConfigError, loadConfig } from "../configuration/load-config.js";
 import {
   escapeLabelControls,
   inspectWorkspaceInstallations,
@@ -20,17 +20,17 @@ import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../checks/secrets/config.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../service/client.js";
 import { parseLockfileInventory } from "../checks/vulnerabilities/inventory/parse-lockfile.js";
 import { createOsvClient } from "../checks/vulnerabilities/osv/client.js";
 import type { OsvClient } from "../checks/vulnerabilities/osv/types.js";
 import { GitClient } from "../git/client.js";
-import { inspectRepository } from "../inspection/inspect-repository.js";
+import { inspectRepository } from "../project/inspect-repository.js";
 import {
   isSupportedNodeVersion,
   NODE_ENGINE_RANGE,
-} from "../runtime/node-support.js";
+} from "../platform/node-support.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [
   "git",

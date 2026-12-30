@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createSeparateCompilerWorkspaces } from "../helpers/separate-compiler-workspaces.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {

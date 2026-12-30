@@ -1972,7 +1972,7 @@ it("runs project ESLint through the installed package's supervised worker", asyn
       },
     }),
   );
-  const { CHECK_IDS } = await import("../../src/config/schema.js");
+  const { CHECK_IDS } = await import("../../src/configuration/schema.js");
   const checks = Object.fromEntries(
     CHECK_IDS.filter(
       (id) => !["reactCorrectness", "reactAccessibility"].includes(id),

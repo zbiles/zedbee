@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { renderPlanText } from "../../src/reporting/fix-presentation.js";
+import { renderPlanText } from "../../src/fixes/presentation.js";
 import { publicPlan, renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import type { FixPlanItem, WorkingFilePreview } from "../../src/fixes/types.js";
 

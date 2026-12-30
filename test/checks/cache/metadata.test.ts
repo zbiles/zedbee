@@ -2,18 +2,18 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   CheckAdapter,
   CheckObservationSet,
-} from "../../../src/checks/adapter.js";
-import { dispatchChecks } from "../../../src/checks/dispatcher.js";
+} from "../../../src/checks/contract/adapter.js";
+import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import {
   CHECK_METADATA,
   isCacheableObservationCheck,
-} from "../../../src/checks/metadata.js";
+} from "../../../src/checks/contract/metadata.js";
 import {
   createObservationCacheEngineIdentityResolver,
   observationCacheEngineIdentity,
-} from "../../../src/checks/engine-identity.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+} from "../../../src/checks/contract/engine-identity.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 describe("managed check cache metadata", () => {

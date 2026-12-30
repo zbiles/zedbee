@@ -116,7 +116,7 @@ export async function checkPlugin(root = ROOT, { write = false } = {}) {
     ".claude-plugin/plugin.json": json(claudeManifest(manifest)),
     LICENSE: await readFile(join(root, "LICENSE"), "utf8"),
     "scripts/install-dependency.mjs": await readFile(
-      join(root, "src/init/install-dependency.mjs"),
+      join(root, "src/setup/install-dependency.mjs"),
       "utf8",
     ),
   };

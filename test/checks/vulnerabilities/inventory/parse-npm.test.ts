@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { parseNpmLockfile } from "../../../../src/checks/vulnerabilities/inventory/parse-npm.js";
 import { parseLockfileInventory } from "../../../../src/checks/vulnerabilities/inventory/parse-lockfile.js";
 import { LockfileInventoryError } from "../../../../src/checks/vulnerabilities/inventory/errors.js";
-import { inspectRepository } from "../../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../../inspection/fixture.js";
+import { inspectRepository } from "../../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../../project/fixture.js";
 
 const fixtureRoot = fileURLToPath(
   new URL("../../../fixtures/lockfiles/npm/", import.meta.url),

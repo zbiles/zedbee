@@ -1,21 +1,21 @@
 import { LIMITS } from "../../settings/limits.js";
 import { posix, relative, sep } from "node:path";
 import type * as Typescript from "typescript";
-import { compareCodeUnits } from "../../core/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import {
   ContainedFileSizeError,
   readContainedFile,
-} from "../../inspection/read-json.js";
+} from "../../project/read-json.js";
 import {
   captureSnapshotRegistry,
   type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
+} from "../../project/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
-import { owningWorkspace } from "../../inspection/workspace-owner.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+} from "../../project/types.js";
+import { owningWorkspace } from "../../project/workspace-owner.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 const SOURCE = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/iu;
 const CONFIGS = ["js", "mjs", "ts", "cjs", "mts", "cts"].map(

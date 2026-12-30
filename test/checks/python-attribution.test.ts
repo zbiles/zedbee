@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { comparePythonDiagnostics } from "../../src/checks/python/attribution.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
-import type { Observation } from "../../src/core/types.js";
+import type { Observation } from "../../src/findings/types.js";
 
 const diagnostic = (line: number): Observation => ({
   check: "lint",

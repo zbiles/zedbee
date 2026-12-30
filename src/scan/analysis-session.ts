@@ -1,5 +1,5 @@
 import { LIMITS } from "../settings/limits.js";
-import { checksWhere } from "../core/check-definitions.js";
+import { checksWhere } from "../catalog/check-definitions.js";
 import { analyzerWorkerCount } from "../checks/runner/worker-count.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
 import {
@@ -10,7 +10,7 @@ import {
 import { discoverPythonInstallation } from "../checks/python/installation.js";
 import { createPythonAnalysis } from "../checks/python/session.js";
 import { pythonChangedPaths } from "../checks/python/selection.js";
-import { CheckIncompleteError } from "../checks/incomplete-error.js";
+import { CheckIncompleteError } from "../checks/results/incomplete-error.js";
 import {
   bootstrapGitPolicy,
   resolveScanResourcePolicy,
@@ -28,33 +28,36 @@ import {
   type AnalyzerExecutionSession,
 } from "../checks/runner/executor.js";
 import { withAnalyzerExecutionSession } from "../checks/runner/session.js";
-import type { CheckAdapter, CheckExecutionResult } from "../checks/adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../checks/descriptors.js";
+import type {
+  CheckAdapter,
+  CheckExecutionResult,
+} from "../checks/contract/adapter.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../checks/contract/descriptors.js";
 import {
   dispatchChecks,
   prepareCheckDispatch,
   executePreparedCheckDispatch,
   type DispatchOptions,
   type PreparedCheckDispatch,
-} from "../checks/dispatcher.js";
-import type { ScanEvent, ScanPhase } from "../checks/events.js";
+} from "../checks/dispatch/dispatcher.js";
+import type { ScanEvent, ScanPhase } from "../checks/dispatch/events.js";
 import {
   loadConfigFromCommit,
   loadConfigFromIndex,
-} from "../config/load-config.js";
+} from "../configuration/load-config.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
-} from "../config/file-policy.js";
-import { MANAGED_SOURCE_PATH } from "../inspection/source-paths.js";
-import { isCheckId } from "../core/check-ids.js";
+} from "../configuration/file-policy.js";
+import { MANAGED_SOURCE_PATH } from "../project/source-paths.js";
+import { isCheckId } from "../catalog/check-ids.js";
 import type {
   CheckId,
   ResolvedConfig,
   PathExclusion,
-} from "../config/schema.js";
-import { projectWorkspaceComparison } from "../checks/workspace-comparison.js";
-import { selectedChangedPaths } from "../checks/changed-file-paths.js";
+} from "../configuration/schema.js";
+import { projectWorkspaceComparison } from "../checks/project/workspace-comparison.js";
+import { selectedChangedPaths } from "../checks/project/changed-file-paths.js";
 import {
   addCommitLineRanges,
   addStagedLineRanges,
@@ -65,15 +68,15 @@ import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../git/change-set.js";
-import { resolveBaseComparison } from "../git/base-comparison.js";
-import { safeRequestedBase } from "../git/base-ref.js";
+import { resolveBaseComparison } from "../git/comparison/base.js";
+import { safeRequestedBase } from "../git/comparison/base-ref.js";
 import { GitClient } from "../git/client.js";
 import { readPartlyStagedPaths } from "../git/partial-staging.js";
 import {
   captureSelectedIndexComparison,
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
-} from "../git/selected-comparison.js";
+} from "../git/comparison/selected.js";
 import {
   buildCommitSnapshotPair,
   buildMergeBaselineSnapshot,
@@ -81,13 +84,13 @@ import {
   countSnapshotFileLines,
   SnapshotConstructionCleanupError,
   type SnapshotPair,
-} from "../git/snapshot.js";
+} from "../git/snapshot/build.js";
 import {
   validateReportableSnapshotPath,
   type ValidatedSnapshotPath,
-} from "../git/snapshot-path.js";
-import { inspectRepository } from "../inspection/inspect-repository.js";
-import type { RepositoryInspection } from "../inspection/types.js";
+} from "../git/snapshot/path.js";
+import { inspectRepository } from "../project/inspect-repository.js";
+import type { RepositoryInspection } from "../project/types.js";
 import {
   indexSourceIdentity,
   sanitizeScanSourceIdentity,
@@ -102,7 +105,7 @@ import pLimit from "p-limit";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../git/snapshot-work.js";
+} from "../git/snapshot/work.js";
 
 export interface AnalysisSessionDependencies {
   captureIndexComparison?: typeof captureSelectedIndexComparison;

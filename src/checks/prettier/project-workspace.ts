@@ -21,11 +21,11 @@ import {
   createImportSourceCapture,
   type ImportCaptureProvenance,
 } from "./project-import-capture.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
-import { discoverWorkspaces } from "../../inspection/workspaces.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { isContainedPath } from "../../inspection/read-json.js";
+import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import { discoverWorkspaces } from "../../project/workspaces.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { isContainedPath } from "../../project/read-json.js";
 
 export interface ProjectWorkspaceInput {
   /** Canonical live checkout root; used only to locate installed dependency roots. */

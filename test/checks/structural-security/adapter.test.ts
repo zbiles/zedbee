@@ -2,14 +2,14 @@ import { unlink, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { structuralSecurityAdapter } from "../../../src/checks/structural-security/adapter.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import * as sourceReads from "../../../src/inspection/read-json.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import * as sourceReads from "../../../src/project/read-json.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function structuralSecurityContext() {
