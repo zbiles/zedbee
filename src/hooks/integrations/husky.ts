@@ -39,12 +39,7 @@ async function assertTrackedHuskyTarget(
 ): Promise<void> {
   if (existingPath !== null && existingPath !== ".husky/_")
     throw new Error("Zedbee will not replace an existing hook integration.");
-  if (existingPath === null)
-    await validateLocalHookMigration(
-      repositoryRoot,
-      commands["pre-commit"],
-      commands["pre-merge-commit"],
-    );
+  if (existingPath === null) await validateLocalHookMigration(repositoryRoot);
 }
 
 function huskyHookChanges(

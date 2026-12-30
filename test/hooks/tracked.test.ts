@@ -253,7 +253,7 @@ it("reports partially tracked runtime and maintains fully tracked stock dispatch
   await repo.write("package.json", '{"devDependencies":{"husky":"9.1.7"}}');
   await installTrackedHooks(repo.root);
   expect((await repo.git(["add", "-f", ".husky/_/h"])).exitCode).toBe(0);
-  const partial = await detectHookIntegration(repo.root, "auto");
+  const partial = await detectHookIntegration(repo.root, "husky");
   expect(partial.activation.message).toContain("partially tracked");
   expect(partial.changes?.map((change) => change.relativePath)).toEqual([
     ".husky/pre-merge-commit",

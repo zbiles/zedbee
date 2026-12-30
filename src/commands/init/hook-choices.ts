@@ -62,12 +62,18 @@ async function offerHuskyHooks(
       "tracked",
       hookCommand,
     );
+    // Detection already prefers the tracked runtime; offer the plain one too.
+    const ordinary =
+      requested === "auto"
+        ? await detectHookIntegration(repositoryRoot, "husky", hookCommand)
+        : detected;
+    offered.integrations.set("husky", ordinary);
     offered.integrations.set("tracked", tracked);
     offered.integrations.set(
       "repository",
-      detected.activation.runtimeTracking === "ordinary" ||
-        detected.activation.runtimeTracking === "partial"
-        ? detected
+      ordinary.activation.runtimeTracking === "ordinary" ||
+        ordinary.activation.runtimeTracking === "partial"
+        ? ordinary
         : await detectHookIntegration(
             repositoryRoot,
             "repository",

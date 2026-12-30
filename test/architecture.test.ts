@@ -13,6 +13,7 @@ const LAYERS = [
   "settings",
   "shared",
   "platform",
+  "checkout",
   "catalog",
   "terminal",
   "git",
@@ -36,10 +37,13 @@ const LAYERS = [
 
 /** Files directly in `src` are entry points. They may import every layer. */
 const ENTRY_POINTS = "entry points";
+
 const RANKS = new Map<string, number>(
   [...LAYERS, ENTRY_POINTS].map((layer, rank) => [layer, rank]),
 );
+
 const SOURCE_ROOT = fileURLToPath(new URL("../src", import.meta.url));
+
 const SOURCE_FILES = readdirSync(SOURCE_ROOT, { recursive: true })
   .map((entry) => join(SOURCE_ROOT, String(entry)))
   .filter((path) => /\.(?:[cm]?ts|tsx|[cm]?js)$/u.test(path));

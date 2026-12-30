@@ -112,11 +112,7 @@ export async function newHuskyIntegration(
   if (beforePath !== null)
     throw new Error("Zedbee will not replace an existing hook integration.");
   const changes = await installerChanges(repositoryRoot);
-  await validateLocalHookMigration(
-    repositoryRoot,
-    commands["pre-commit"],
-    commands["pre-merge-commit"],
-  );
+  await validateLocalHookMigration(repositoryRoot);
   for (const name of SCAN_HOOK_NAMES) {
     changes.push(
       await changedFile(

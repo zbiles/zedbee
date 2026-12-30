@@ -5,129 +5,88 @@ export function shellQuote(value: string): string {
 }
 
 const GIT_ROOT = '(cd "$(git rev-parse --show-toplevel)" && ';
+const PACKAGE = "node_modules/zedbee";
 
-/** Self-contained: this guard must still run when the npm package is absent. */
-function installationGuard(
-  cliPath: string,
-  hookName: ScanHookName = "pre-commit",
-  legacy = false,
-): string {
-  const cli = shellQuote(cliPath);
-  const packagePath = cliPath.slice(
-    0,
-    cliPath.indexOf("/node_modules/zedbee/") + "/node_modules/zedbee".length,
-  );
-  const action = hookName === "pre-merge-commit" ? "merge" : "commit";
-  const projectPath =
-    cliPath.slice(0, cliPath.indexOf("/node_modules/zedbee/")) || ".";
+/** The folder that holds node_modules/zedbee, relative to the repository. */
+function installationFolder(cliPath: string): string {
+  const folder = cliPath
+    .slice(0, cliPath.indexOf(`/${PACKAGE}/`))
+    .replace(/^\.\/?/u, "");
+  return folder === "" ? "." : folder;
+}
+
+function startPath(folder: string): string {
+  return `${folder === "." ? "" : `${folder}/`}${PACKAGE}/dist/checkout/start.mjs`;
+}
+
+/**
+ * Finds this checkout's starter, or the main checkout's when this is a new
+ * worktree. Plain shell, because no package may be installed here yet.
+ */
+function findStarter(folder: string): string {
+  const path = shellQuote(startPath(folder));
   const messages = [
-    `Zedbee could not start: ${cliPath} is missing or unreadable.`,
-    `Restore this checkout's dependencies using the repository's package-manager instructions, including the Zedbee installation at ${packagePath}.`,
-    `No scan ran. Retry the ${action} after installation completes.`,
+    `Zedbee could not start: it is not installed in ${folder}.`,
+    "Restore this checkout's dependencies using the repository's package-manager instructions.",
+    "No scan ran.",
   ]
     .map(shellQuote)
     .join(" ");
-  if (legacy)
-    return `{ if [ ! -f ${cli} ] || [ ! -r ${cli} ]; then printf '%s\\n' ${messages} >&2; exit 2; fi; }`;
-  return `{ if [ ! -f ${cli} ] || [ ! -r ${cli} ]; then printf '%s\\n' ${messages} >&2; if [ -f ${shellQuote(`${projectPath}/package-lock.json`)} ]; then printf '%s\\n' ${shellQuote(`Run npm ci in ${projectPath}.`)} >&2; fi; exit 2; fi; }`;
-}
-
-function startupInvocation(cliPath: string, hookName: ScanHookName): string {
-  const packagePath = cliPath.slice(
-    0,
-    cliPath.indexOf("/node_modules/zedbee/") + "/node_modules/zedbee".length,
-  );
-  const startup = shellQuote(`${packagePath}/dist/hook-startup.mjs`);
-  const args = `${shellQuote(cliPath)} scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""}`;
-  return `if [ -r ${startup} ]; then node ${startup} ${args}; else node ${args}; fi`;
+  return `{ start=${path}; [ -r "$start" ] || start="$(git rev-parse --git-common-dir)/../"${path}; [ -r "$start" ] || { printf '%s\\n' ${messages} >&2; exit 2; }; }`;
 }
 
 export function installedHookCommand(
   cliPath: string,
   hookName: ScanHookName = "pre-commit",
 ): string {
-  return `${GIT_ROOT}${installationGuard(cliPath, hookName)} && ${startupInvocation(cliPath, hookName)})`;
+  const folder = installationFolder(cliPath);
+  return `${GIT_ROOT}${findStarter(folder)} && node "$start" ${shellQuote(folder)} scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""})`;
 }
 
-export function installedHookPreflight(
-  cliPath: string,
-  hookName: ScanHookName,
-): string {
-  return `${GIT_ROOT}${installationGuard(cliPath, hookName)}) || exit $?`;
+/** Installs a new worktree's packages before other hook commands need them. */
+export function installedHookPreflight(cliPath: string): string {
+  const folder = installationFolder(cliPath);
+  return `${GIT_ROOT}{ [ -r ${shellQuote(startPath(folder))} ] || { ${findStarter(folder)} && node "$start" ${shellQuote(folder)}; }; }) || exit $?`;
 }
 
-export function isInstalledHookPreflight(line: string): boolean {
-  const match = / && \{ if \[ ! -f '(.+)' \] \|\| \[ ! -r /u.exec(line);
-  if (match === null) return false;
-  const cliPath = match[1]!.replaceAll("'\\''", "'");
-  return (
-    installedHookPreflight(cliPath, "pre-commit") === line ||
-    installedHookPreflight(cliPath, "pre-merge-commit") === line ||
-    legacyHookPreflight(cliPath, "pre-commit") === line ||
-    legacyHookPreflight(cliPath, "pre-merge-commit") === line
-  );
+export interface GeneratedHookLine {
+  readonly kind: "scan" | "preflight";
+  readonly hookName: ScanHookName;
 }
 
-export function legacyHookPreflight(
-  cliPath: string,
-  hookName: ScanHookName,
-): string {
-  return `${GIT_ROOT}${installationGuard(cliPath, hookName, true)}) || exit $?`;
-}
-
-export function legacyGuarded(cliPath: string, hookName: ScanHookName): string {
-  return `${GIT_ROOT}${installationGuard(cliPath, hookName, true)} && node ${shellQuote(cliPath)} scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""})`;
-}
-
-/** Exact reconstruction recognizes only our generated guard, not custom shell. */
-export function guardedHookInvocation(
-  command: string,
-): { cliPath: string; hookName: ScanHookName } | undefined {
-  const match = / scan --hook-invocation( --merge)?(?:; fi)?\)$/u.exec(command);
-  const pathMatch =
-    / '((?:[^']|'\\'')*)' scan --hook-invocation(?: --merge)?(?:; fi)?\)$/u.exec(
-      command,
-    );
-  if (match === null || pathMatch === null) return undefined;
-  const cliPath = pathMatch[1]!.replaceAll("'\\''", "'");
-  const hookName = match[1] === undefined ? "pre-commit" : "pre-merge-commit";
+/**
+ * Recognizes a line any release of Swarm generated, so setup can replace it.
+ * Extra arguments or commands make a line the project's own.
+ */
+export function generatedHookLine(line: string): GeneratedHookLine | undefined {
+  const text = line.trim().replace(/ \|\| exit \$\?$/u, "");
+  const scan = / scan --hook-invocation( --merge)?(?:; fi)?\)?$/u.exec(text);
+  const hookName = scan?.[1] === undefined ? "pre-commit" : "pre-merge-commit";
   if (
-    installedHookCommand(cliPath, hookName) !== command &&
-    legacyGuarded(cliPath, hookName) !== command
+    /^npx --no-install zedbee scan(?: --hook-invocation)?(?: --merge)?$/u.test(
+      text,
+    )
   )
-    return undefined;
-  return { cliPath, hookName };
-}
-
-/** Previous generated command, retained solely for exact stock-hook migration. */
-export function previousInstalledHookCommand(
-  command: string,
-): string | undefined {
-  const invocation = guardedHookInvocation(command);
-  if (invocation === undefined) return undefined;
-  return `${GIT_ROOT}node ${shellQuote(invocation.cliPath)} scan --hook-invocation${invocation.hookName === "pre-merge-commit" ? " --merge" : ""})`;
-}
-
-export function unguardedInstalledHookCommand(
-  cliPath: string,
-  hookName: ScanHookName,
-): string {
-  return `${GIT_ROOT}${startupInvocation(cliPath, hookName)})`;
-}
-
-export function managedHookInvocation(command: string) {
-  const guarded = guardedHookInvocation(command);
-  if (guarded !== undefined) return guarded;
-  const match =
-    / '((?:[^']|'\\'')*)' scan --hook-invocation( --merge)?(?:; fi)?\)$/u.exec(
-      command,
-    );
-  if (match === null) return undefined;
-  const cliPath = match[1]!.replaceAll("'\\''", "'");
-  const hookName = match[2] === undefined ? "pre-commit" : "pre-merge-commit";
-  const legacy = `${GIT_ROOT}node ${shellQuote(cliPath)} scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""})`;
-  return unguardedInstalledHookCommand(cliPath, hookName) === command ||
-    legacy === command
-    ? ({ cliPath, hookName } as const)
+    return {
+      kind: "scan",
+      hookName: text.endsWith(" --merge") ? "pre-merge-commit" : "pre-commit",
+    };
+  if (!text.includes(`${PACKAGE}/`)) return undefined;
+  if (scan !== null && (text.startsWith(GIT_ROOT) || text.startsWith("node '")))
+    return { kind: "scan", hookName };
+  return text.startsWith(`${GIT_ROOT}{ `) &&
+    / exit 2; (?:\}|fi); \}/u.test(text)
+    ? { kind: "preflight", hookName }
     : undefined;
+}
+
+/** The CLI a current generated scan command starts; undefined for any other. */
+export function generatedCliPath(command: string): string | undefined {
+  const folder =
+    / && node "\$start" '((?:[^']|'\\'')*)' scan --hook-invocation(?: --merge)?\)$/u
+      .exec(command)?.[1]
+      ?.replaceAll("'\\''", "'");
+  return folder === undefined
+    ? undefined
+    : `./${folder === "." ? "" : `${folder}/`}${PACKAGE}/dist/cli.js`;
 }
