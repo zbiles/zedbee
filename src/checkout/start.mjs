@@ -1,7 +1,8 @@
 // Starts the Swarm a checkout installed: `node start.mjs <folder> [arguments]`.
 // <folder> holds node_modules/zedbee, relative to the repository root. A new
 // worktree runs the main checkout's copy of this file, which installs the
-// worktree's own packages first. With no arguments, only that install happens.
+// worktree's own packages first. With no arguments it only makes sure Swarm is
+// installed, so that a hook can stop before the project's other steps.
 // Node built-ins only: this must run when any package is missing.
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -30,8 +31,7 @@ function explainMissingPackages(project, detail) {
   console.error("No scan ran.");
 }
 
-async function runCli(project) {
-  const cli = resolve(project, "node_modules/zedbee/dist/cli.js");
+async function runCli(cli) {
   // argv still names this file, so cli.js does not start itself on import.
   const loaded = await import(pathToFileURL(cli).href);
   if (typeof loaded.main !== "function")
@@ -44,11 +44,15 @@ async function runCli(project) {
 
 const root = repositoryRoot();
 const project = join(root, folder);
+const cli = resolve(project, "node_modules/zedbee/dist/cli.js");
 try {
   await installWorktreePackages(root, {
     report: (message) => console.error(message),
   });
-  if (args.length > 0) process.exitCode = await runCli(project);
+  if (!existsSync(cli)) {
+    explainMissingPackages(project, `Missing file: ${cli}`);
+    process.exitCode = 2;
+  } else if (args.length > 0) process.exitCode = await runCli(cli);
 } catch (error) {
   if (
     error?.code === "ERR_MODULE_NOT_FOUND" ||
