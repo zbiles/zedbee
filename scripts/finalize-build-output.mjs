@@ -56,6 +56,7 @@ for (const file of ["install-dependency.mjs", "install-dependency.d.mts"])
 mkdirSync(join(root, "dist", "checkout"), { recursive: true });
 for (const file of [
   "start.mjs",
+  "install-record.mjs",
   "worktree-packages.mjs",
   "worktree-packages.d.mts",
 ])

@@ -80,6 +80,11 @@ async function commitIn(worktree: string, extra: Record<string, string> = {}) {
   });
 }
 
+async function gitDirectory(worktree: string): Promise<string> {
+  const args = ["rev-parse", "--absolute-git-dir"];
+  return (await execa("git", args, { cwd: worktree })).stdout;
+}
+
 describe("installWorktreePackages", () => {
   it("installs what the main checkout has, once", async () => {
     const repo = await installedRepository("web app's");
@@ -136,11 +141,20 @@ describe("installWorktreePackages", () => {
     const lock = join(worktree, "package-lock.json");
     const contents = await readFile(lock, "utf8");
     await writeFile(lock, "{}\n");
+    // A manager can leave a partial folder behind, which must not count as installed.
+    await mkdir(join(worktree, "node_modules"), { recursive: true });
+    await writeFile(
+      join(await gitDirectory(worktree), "zedbee-install.json"),
+      JSON.stringify({
+        folders: ["."],
+        pids: [],
+        at: Date.now(),
+        failed: true,
+      }),
+    );
     await expect(installWorktreePackages(worktree, { env })).rejects.toThrow(
       /Run "npm ci .*" in \./u,
     );
-    // npm can leave a partial folder behind, which must not count as installed.
-    await mkdir(join(worktree, "node_modules"), { recursive: true });
     await writeFile(lock, contents);
     await expect(installWorktreePackages(worktree, { env })).resolves.toEqual([
       ".",
@@ -148,7 +162,92 @@ describe("installWorktreePackages", () => {
   });
 });
 
+describe("an install that did not finish", () => {
+  it("accepts packages the user then installed another way", async () => {
+    const worktree = await addWorktree(await installedRepository());
+    await writeFile(join(worktree, "package-lock.json"), "{}\n");
+    await expect(installWorktreePackages(worktree, { env })).rejects.toThrow(
+      "ZEDBEE_WORKTREE_INSTALL=off",
+    );
+    await execa(
+      "npm",
+      ["install", "--offline", "--no-package-lock", "--no-audit"],
+      { cwd: worktree },
+    );
+    await expect(installWorktreePackages(worktree, { env })).resolves.toEqual(
+      [],
+    );
+  });
+
+  it.each([
+    ["waits for a package manager that outlived its starter", 700],
+    ["ignores a record whose process id was reused long ago", 3_600_000],
+  ])("%s", async (_name, age) => {
+    const worktree = await addWorktree(await installedRepository());
+    const manager = execa("sleep", [age === 700 ? "1" : "30"], {
+      reject: false,
+    });
+    await writeFile(
+      join(await gitDirectory(worktree), "zedbee-install.json"),
+      JSON.stringify({
+        folders: ["."],
+        pids: [manager.pid],
+        at: Date.now() - age,
+        failed: false,
+      }),
+    );
+    const reports: string[] = [];
+    await expect(
+      installWorktreePackages(worktree, {
+        env,
+        report: (message) => reports.push(message),
+      }),
+    ).resolves.toEqual(["."]);
+    expect(reports.some((line) => line.startsWith("Waiting"))).toBe(
+      age === 700,
+    );
+    manager.kill();
+  });
+
+  it("does not wait for itself when an install script runs Swarm", async () => {
+    const repo = await installedRepository();
+    const manifest = JSON.parse(
+      await readFile(join(repo.root, "package.json"), "utf8"),
+    );
+    manifest.scripts = {
+      prepare: "node node_modules/zedbee/dist/checkout/start.mjs . scan",
+    };
+    await repo.write("package.json", JSON.stringify(manifest));
+    await repo.git(["commit", "-am", "scan in prepare"]);
+    await expect(
+      installWorktreePackages(await addWorktree(repo), { env }),
+    ).resolves.toEqual(["."]);
+  });
+});
+
 describe("the first commit in a new worktree", () => {
+  it("works when the main repository is bare", async () => {
+    const repo = await installedRepository();
+    const bare = `${repo.root}-bare.git`;
+    worktrees.push(bare);
+    await execa("git", ["clone", "--bare", repo.root, bare]);
+    const paths = ["one", "two"].map((name) => `${repo.root}-${name}`);
+    for (const path of paths) {
+      await execa("git", ["worktree", "add", "--detach", path], { cwd: bare });
+      worktrees.push(path);
+    }
+    await execa("npm", ["ci", "--offline", "--no-audit"], { cwd: paths[0]! });
+    const hook = join(bare, "hooks/pre-commit");
+    await writeFile(
+      hook,
+      updateRawGitHook(null, await resolveHookCommand(paths[0]!)),
+    );
+    await chmod(hook, 0o755);
+    const committed = await commitIn(paths[1]!);
+    expect(committed.exitCode, committed.stderr).toBe(0);
+    expect(committed.stderr).toMatch(/installing[^]*scanned scan/u);
+  });
+
   it.each(["raw", "husky"] as const)(
     "installs packages before other %s hook commands, then scans",
     async (kind) => {

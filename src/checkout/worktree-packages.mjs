@@ -1,18 +1,11 @@
 // Installs a linked worktree's packages the first time Swarm runs there.
 // Node built-ins only: this runs before any package in the worktree exists.
 import { spawn, spawnSync } from "node:child_process";
-import {
-  existsSync,
-  lstatSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, lstatSync, readFileSync } from "node:fs";
 import { delimiter, dirname, join, resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
+import { InstallRecord } from "./install-record.mjs";
 
 const INSTALL_DEADLINE_MS = 10 * 60_000;
-const OTHER_INSTALL_POLL_MS = 250;
 const FAILURE_OUTPUT_CHARACTERS = 2_000;
 
 /** Lockfile name to the command that installs exactly what it records. */
@@ -58,6 +51,8 @@ function installEnvironment(source) {
   for (const name of [...COMMIT_VARIABLES, "NODE_ENV"]) delete env[name];
   const pathKey =
     Object.keys(env).find((key) => key.toLowerCase() === "path") ?? "PATH";
+  // A prepare script that commits or scans must not wait for its own install.
+  env.ZEDBEE_WORKTREE_INSTALL = "off";
   // Hook managers put node_modules/.bin first; the package manager must be real.
   env[pathKey] = (env[pathKey] ?? "")
     .split(delimiter)
@@ -141,68 +136,6 @@ function missingFolders(root, installs, env) {
   );
 }
 
-function processIsRunning(pid) {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-}
-
-/** Records an install in progress, so a second command waits for the first. */
-class InstallRecord {
-  constructor(gitDirectory) {
-    this.path = join(gitDirectory, "zedbee-install.json");
-  }
-
-  read() {
-    try {
-      return JSON.parse(readFileSync(this.path, "utf8"));
-    } catch (error) {
-      return error.code === "ENOENT" ? undefined : { pid: 0, folders: [] };
-    }
-  }
-
-  /** Resolves to the folders an interrupted or failed install left behind. */
-  async unfinished() {
-    const deadline = Date.now() + INSTALL_DEADLINE_MS;
-    for (;;) {
-      const record = this.read();
-      if (record === undefined) return [];
-      if (!(record.pid > 0 && processIsRunning(record.pid)))
-        return record.folders;
-      if (Date.now() > deadline)
-        throw new Error("Another package install in this worktree is stuck.");
-      await delay(OTHER_INSTALL_POLL_MS);
-    }
-  }
-
-  claim(folders) {
-    const contents = JSON.stringify({ pid: process.pid, folders });
-    const previous = this.read();
-    if (previous !== undefined) {
-      if (previous.pid > 0 && processIsRunning(previous.pid)) return false;
-      this.finished();
-    }
-    try {
-      writeFileSync(this.path, contents, { flag: "wx" });
-      return true;
-    } catch (error) {
-      if (error.code === "EEXIST") return false;
-      throw error;
-    }
-  }
-
-  failed(folders) {
-    writeFileSync(this.path, JSON.stringify({ pid: 0, folders }));
-  }
-
-  finished() {
-    rmSync(this.path, { force: true });
-  }
-}
-
 function installCommand(root, folder, lockfile) {
   const [manager, ...args] = INSTALLERS[lockfile];
   const modernYarn =
@@ -211,7 +144,7 @@ function installCommand(root, folder, lockfile) {
   return modernYarn ? ["yarn", "install", "--immutable"] : [manager, ...args];
 }
 
-async function install(root, folder, lockfile, env) {
+async function install(root, folder, lockfile, env, onStarted) {
   const [manager, ...args] = installCommand(root, folder, lockfile);
   const child = spawn(manager, args, {
     cwd: join(root, folder),
@@ -222,6 +155,7 @@ async function install(root, folder, lockfile, env) {
     shell: process.platform === "win32",
     timeout: INSTALL_DEADLINE_MS,
   });
+  if (child.pid !== undefined) onStarted(child.pid);
   let output = "";
   const collect = (chunk) => {
     output = (output + chunk).slice(-FAILURE_OUTPUT_CHARACTERS);
@@ -239,12 +173,36 @@ async function install(root, folder, lockfile, env) {
     if (code !== 0) throw new Error(output.trim() || `${manager} failed.`);
   } catch (error) {
     throw new Error(
-      `Swarm could not install this worktree's packages. Run "${[manager, ...args].join(" ")}" in ${folder}.\n${error.message}`,
+      `Swarm could not install this worktree's packages. Run "${[manager, ...args].join(" ")}" in ${folder}, or set ZEDBEE_WORKTREE_INSTALL=off to manage packages yourself.\n${error.message}`,
     );
   } finally {
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
   }
+}
+
+async function installFolders(root, folders, installs, env, record, report) {
+  const started = Date.now();
+  report(
+    `Swarm is installing this new worktree's packages (${folders.join(", ")}).`,
+  );
+  const remaining = [...folders];
+  try {
+    while (remaining.length > 0) {
+      const folder = remaining[0];
+      await install(root, folder, installs.get(folder), env, (pid) =>
+        record.installing(remaining, pid),
+      );
+      remaining.shift();
+    }
+  } catch (error) {
+    record.failed(remaining);
+    throw error;
+  }
+  record.finished();
+  report(
+    `Packages installed in ${Math.round((Date.now() - started) / 1000)}s.`,
+  );
 }
 
 /**
@@ -261,36 +219,26 @@ export async function installWorktreePackages(
   if (worktree === undefined) return [];
   const { root, gitDirectory } = worktree;
   const env = installEnvironment(source);
-  const record = new InstallRecord(gitDirectory);
+  const record = new InstallRecord(gitDirectory, INSTALL_DEADLINE_MS);
   for (;;) {
-    const unfinished = await record.unfinished();
+    const left = await record.settled(() =>
+      report("Waiting for this worktree's packages to finish installing."),
+    );
     const installs = trackedInstalls(root, env);
     const folders = [
       ...new Set([
-        ...unfinished.filter((folder) => installs.has(folder)),
+        ...record
+          .unfinished(root, left)
+          .filter((folder) => installs.has(folder)),
         ...missingFolders(root, installs, env),
       ]),
     ];
     if (folders.length === 0) {
-      if (unfinished.length > 0) record.finished();
+      if (left !== undefined) record.finished();
       return [];
     }
     if (!record.claim(folders)) continue;
-    const started = Date.now();
-    report(
-      `Swarm is installing this new worktree's packages (${folders.join(", ")}).`,
-    );
-    try {
-      for (const folder of folders)
-        await install(root, folder, installs.get(folder), env);
-    } catch (error) {
-      record.failed(folders);
-      throw error;
-    }
-    record.finished();
-    report(
-      `Packages installed in ${Math.round((Date.now() - started) / 1000)}s.`,
-    );
+    await installFolders(root, folders, installs, env, record, report);
     return folders;
   }
 }

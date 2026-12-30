@@ -634,3 +634,11 @@ it("keeps a delegated pre-commit failure blocking before a later exit 0", async 
   expect(result.exitCode, result.stderr).toBe(25);
   expect(await repo.read("scan-count.txt")).toBe("run\n");
 });
+
+it.each([
+  `(cd "$(git rev-parse --show-toplevel)" && npm test && node './node_modules/zedbee/dist/cli.js' scan --hook-invocation) || exit $?`,
+  `node 'scripts/x.js' && node './node_modules/zedbee/dist/cli.js' scan --hook-invocation`,
+  `node './node_modules/zedbee/dist/cli.js' --config x scan --hook-invocation`,
+])("keeps a line that also runs the project's own command: %s", (line) => {
+  expect(generatedHookLine(line)).toBeUndefined();
+});
