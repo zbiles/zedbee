@@ -1,6 +1,6 @@
-import type { ScanEvent } from "../../../checks/dispatch/events.js";
-import { applyDiagnosticDetails } from "../../../checks/results/diagnostic-session.js";
-import { withDiagnosticDetailSession } from "../../../checks/results/diagnostic-session.js";
+import type { ScanEvent } from "../../check-engine/index.js";
+import { applyDiagnosticDetails } from "../../../core/checks/results/diagnostic-session.js";
+import { withDiagnosticDetailSession } from "../../../core/checks/results/diagnostic-session.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
 import { localScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
 import {

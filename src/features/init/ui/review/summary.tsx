@@ -1,15 +1,7 @@
 import { Box, Text } from "ink";
 import type { InitProposal } from "../../domain/types.js";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
-
-function scopeText({
-  formattingScope,
-  formattingScopeRoots,
-}: InitProposal): string {
-  const projects =
-    formattingScope === "projects" ? formattingScopeRoots?.join(", ") : "";
-  return projects || "whole repository";
-}
+import { scopeText } from "../../state/review/scope-text.js";
 
 function SelectedSettings({ proposal }: { readonly proposal: InitProposal }) {
   return (

@@ -6,23 +6,9 @@ import {
 } from "../../../shared/ui/branded-command-frame.js";
 import { PanelItems } from "../../../shared/ui/panel-items.js";
 import { StatusRow } from "../../../shared/ui/status-row.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { countLabel } from "../../../shared/count-label.js";
-
-const STATUS_DISPLAY: Readonly<
-  Record<FixPlanCheck["status"], { label: string; tone: ThemeTone }>
-> = {
-  completed: { label: "READY", tone: "pass" },
-  incomplete: { label: "INCOMPLETE", tone: "failure" },
-  "not-applicable": { label: "NOT APPLICABLE", tone: "muted" },
-};
-
-function statusLabel(status: FixPlanCheck["status"], compact: boolean): string {
-  return compact && status === "not-applicable"
-    ? "N/A"
-    : STATUS_DISPLAY[status].label;
-}
+import { STATUS_DISPLAY, statusLabel } from "../state/check-status.js";
 
 function CheckIssue({
   issue,

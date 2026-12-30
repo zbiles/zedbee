@@ -15,6 +15,7 @@ const GROUPS = new Set(["shared", "core", "features"]);
 const LAYERS = [
   "shared/settings",
   "shared",
+  "shared/text",
   "shared/ui",
   "shared/command",
   "core/platform",
@@ -25,17 +26,33 @@ const LAYERS = [
   "core/findings",
   "core/configuration",
   "core/performance",
+  "core/checks",
   "features/hooks",
-  "checks",
+  "features/formatting",
+  "features/vulnerabilities",
+  "features/managed-eslint",
+  "features/lint",
+  "features/complexity",
+  "features/react",
+  "features/types",
+  "features/structural-security",
+  "features/secrets",
+  "features/duplication",
+  "features/dependency-architecture",
+  "features/dead-code",
+  "features/python",
+  "features/check-workers",
+  "features/check-engine",
   "features/reports",
   "features/telemetry",
   "features/service",
   "features/scan",
   "features/fix",
   "features/init",
-  "doctor",
-  "updates",
-  "commands",
+  "features/check-catalog",
+  "features/doctor",
+  "features/updates",
+  "features/agent",
   "app",
 ] as const;
 
@@ -148,7 +165,39 @@ function boundaryProblems(path: string, text: string): string[] {
     });
 }
 
+/** Packages that draw the terminal screens. */
+const SCREEN_PACKAGES = new Set(["ink", "react"]);
+
+/** Why a layer may not use this module, if it mixes rules with screens. */
+function mixedConcern(from: string, specifier: string): string | undefined {
+  const source = featureFile(from);
+  if (source === undefined) return undefined;
+  const drawsScreens = source.layer === "ui" || source.layer === "state";
+  if (!drawsScreens && source.layer !== "cli")
+    return SCREEN_PACKAGES.has(specifier) || specifier.includes("shared/ui/")
+      ? "uses screen code"
+      : undefined;
+  return source.layer === "ui" && specifier.startsWith("node:")
+    ? "reaches the system"
+    : undefined;
+}
+
 describe("feature boundaries", () => {
+  it("keep screens and business rules apart", () => {
+    expect(
+      SOURCE_FILES.flatMap((path) =>
+        importedSpecifiers(path, readFileSync(path, "utf8")).flatMap(
+          (specifier) => {
+            const problem = mixedConcern(path, specifier);
+            return problem === undefined
+              ? []
+              : [`${relative(SOURCE_ROOT, path)} ${problem}: ${specifier}`];
+          },
+        ),
+      ),
+    ).toEqual([]);
+  });
+
   it("are crossed only through each feature's index.ts, from the top down", () => {
     expect(
       SOURCE_FILES.flatMap((path) =>
@@ -210,7 +259,7 @@ describe("source folder layers", () => {
   it("allows an import from an earlier folder", () => {
     expect(
       wrongWayImports(
-        join(SOURCE_ROOT, "checks", "a.ts"),
+        join(SOURCE_ROOT, "app", "a.ts"),
         'import { a } from "../shared/a.js";',
       ),
     ).toEqual([]);
@@ -268,10 +317,56 @@ function importCycles(
   return [...groups].sort().map((group) => group.split("\n"));
 }
 
-/**
- * Temporary: cycles still being removed. Delete a group once it is gone, and
- * never add one.
- */
+/** Modules a file loads as it starts: not types, and not dynamic imports. */
+function startupSpecifiers(path: string): string[] {
+  const source = ts.createSourceFile(
+    path,
+    readFileSync(path, "utf8"),
+    ts.ScriptTarget.Latest,
+  );
+  return source.statements.flatMap((node) => {
+    const loads =
+      (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) ||
+      (ts.isExportDeclaration(node) && !node.isTypeOnly);
+    return loads &&
+      node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier)
+      ? [node.moduleSpecifier.text]
+      : [];
+  });
+}
+
+/** Threads and processes that start often, so each must stay small. */
+const HELPER_ENTRIES = [
+  "core/checks/processes/bootstrap.ts",
+  "features/check-workers/data/supervisor.ts",
+  "features/dead-code/domain/knip-worker.ts",
+  "features/formatting/domain/project-worker.ts",
+  "features/lint/domain/project/worker.ts",
+  "features/service/domain/identity-worker.ts",
+  "features/telemetry/worker.ts",
+  "features/updates/worker.ts",
+];
+
+describe("helper processes", () => {
+  it("start without loading another feature", () => {
+    const imports = new Map(
+      SOURCE_FILES.map((path) => [
+        path,
+        startupSpecifiers(path)
+          .map((specifier) => importedFile(path, specifier))
+          .filter((target) => target !== undefined),
+      ]),
+    );
+    const doors = HELPER_ENTRIES.flatMap((entry) =>
+      [...reachableFiles(join(SOURCE_ROOT, entry), imports)]
+        .filter((path) => featureFile(path)?.isFrontDoor)
+        .map((path) => `${entry} loads ${relative(SOURCE_ROOT, path)}`),
+    );
+    expect(doors).toEqual([]);
+  });
+});
+
 describe("source import cycles", () => {
   it("has none", () => {
     const name = (path: string) =>
@@ -326,7 +421,7 @@ const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
 
 /** Returns TypeScript's unnamed `resolveModuleNameLiterals` callback. */
 const CONTEXTUAL_CALLBACK_FILES = [
-  "checks/typescript/compiler-host-resolution.ts",
+  "core/checks/compiler/host/compiler-host-resolution.ts",
 ];
 
 /** Describes each function longer than the limit. */

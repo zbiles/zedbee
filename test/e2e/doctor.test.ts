@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { DOCTOR_DIAGNOSTIC_IDS } from "../../src/doctor/diagnostics.js";
+import { DOCTOR_DIAGNOSTIC_IDS } from "../../src/features/doctor/domain/diagnostics.js";
 import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {

@@ -6,7 +6,7 @@ import { ServiceState } from "../../../../src/features/service/domain/state.js";
 import { startServiceServer } from "../../../../src/features/service/domain/server.js";
 import { connectService } from "../../../../src/features/service/domain/connect-service.js";
 import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import * as executors from "../../../../src/checks/runner/executor.js";
+import * as executors from "../../../../src/features/check-workers/data/executor.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<unknown>> = [];

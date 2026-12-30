@@ -19,7 +19,7 @@ import {
 } from "../../reports/index.js";
 
 import { createTextScanProgress } from "./text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../../checks/runner/cleanup-failure.js";
+import { hasAnalysisCleanupFailure } from "../../check-workers/index.js";
 import { withUnreportableCleanupFailure } from "../domain/incomplete-report.js";
 import { runScan } from "../domain/run-scan.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/index.js";

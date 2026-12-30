@@ -8,7 +8,7 @@ import type { RepositoryInspection } from "../../../../src/core/project/types.js
 import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
 import { runScan as runScanProduct } from "../../../../src/features/scan/domain/run-scan.js";
 import type { RunScanDependencies } from "../../../../src/features/scan/domain/run-scan-options.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 
 // These reporting/preparation fixtures inject synthetic snapshot paths. Their
 // execution boundary deliberately skips source capture; real source epochs and

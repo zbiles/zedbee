@@ -4,7 +4,7 @@ import {
   type EditorProperties,
   type parseEditorConfig,
 } from "./editorconfig-syntax.js";
-import type { ImportedFormattingOverride } from "../../../../checks/prettier/project-types.js";
+import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,

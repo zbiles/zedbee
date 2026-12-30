@@ -14,7 +14,7 @@ import {
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { randomBytes } from "node:crypto";
-import { HEX } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 
 export interface ServiceRecord {
@@ -54,7 +54,7 @@ function validRecord(value: unknown): value is ServiceRecord {
     hasOnlyFields(value, ["version", "identity", "instance", "secret"]) &&
     value.version === 1 &&
     [value.identity, value.instance, value.secret].every(
-      (v) => typeof v === "string" && HEX.test(v),
+      (v) => typeof v === "string" && SHA256_HEX.test(v),
     )
   );
 }
@@ -186,7 +186,8 @@ export class ServiceState {
     }
   }
   async lease(id?: string, create = true): Promise<StateLease> {
-    if (id !== undefined && !HEX.test(id)) throw new ServiceUnavailableError();
+    if (id !== undefined && !SHA256_HEX.test(id))
+      throw new ServiceUnavailableError();
     return this.leaseFile(
       id === undefined ? "owner.lock" : `io-${id}.lock`,
       create,
@@ -230,7 +231,7 @@ export class ServiceState {
     return undefined;
   }
   async removeLease(id: string): Promise<void> {
-    if (!HEX.test(id)) throw new ServiceUnavailableError();
+    if (!SHA256_HEX.test(id)) throw new ServiceUnavailableError();
     const path = join(this.directory, `io-${id}.lock`);
     // All removers release their original I/O lease before taking this lock.
     // Serialize verification handles with deletion across processes; this

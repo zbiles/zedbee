@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { sanitizeCheckResult } from "../../../../src/checks/results/sanitize-result.js";
+import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import type { CheckResult } from "../../../../src/core/findings/types.js";
 import { GitClient } from "../../../../src/core/git/client.js";
 import type { GitBlobVisitor } from "../../../../src/core/git/snapshot/batch-object-stream.js";

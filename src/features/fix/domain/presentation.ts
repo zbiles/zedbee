@@ -1,20 +1,22 @@
-import { SNAPSHOT_CLEANUP_MESSAGE } from "../../../checks/runner/cleanup-failure.js";
+import {
+  SNAPSHOT_CLEANUP_MESSAGE,
+  type AnalysisSessionCleanupError,
+} from "../../check-workers/index.js";
 import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../checks/results/diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
 import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
 import {
   opaqueTemporaryReportPath,
   type ReportMaintenanceWarning,
 } from "../../reports/index.js";
-import type { AnalysisSessionCleanupError } from "../../../checks/runner/cleanup-failure.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { displayProse } from "../../../shared/display-text.js";
 import {
   type TerminalTextTone,
   terminalText,
-} from "../../../shared/ui/text/style.js";
+} from "../../../shared/text/style.js";
 import { projectPublicFixPlan } from "./public-plan.js";
 
 import { presentFixResult } from "./result-presentation.js";

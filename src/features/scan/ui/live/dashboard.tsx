@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
-import type { ScanEvent } from "../../../../checks/dispatch/events.js";
+import type { ScanEvent } from "../../../check-engine/index.js";
 import {
   BrandFrame,
   pixelBrandWidth,

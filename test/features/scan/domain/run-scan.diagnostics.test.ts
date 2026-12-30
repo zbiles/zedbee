@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { ConfigError } from "../../../../src/core/configuration/config-error.js";
 import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
-import { dispatchChecks } from "../../../../src/checks/dispatch/dispatcher.js";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
+import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import { EMPTY_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
 import { runScan, dependencies } from "./run-scan-fixture.js";
 

@@ -1,7 +1,8 @@
 import { hasOnlyFields } from "../../shared/is-record.js";
 import { serviceIdentity } from "./domain/identity.js";
 import { ServiceState } from "./domain/state.js";
-import { HEX, isServiceConcurrency } from "./domain/protocol.js";
+import { isServiceConcurrency } from "./domain/protocol.js";
+import { SHA256_HEX } from "../../shared/sha256.js";
 import { startServiceServer } from "./domain/server.js";
 
 // This installed entry accepts only a private, source-free parent IPC startup.
@@ -68,7 +69,7 @@ process.on("message", (value: unknown) => {
       !hasOnlyFields(value, ["directory", "identity", "concurrency"]) ||
       typeof value.directory !== "string" ||
       typeof value.identity !== "string" ||
-      !HEX.test(value.identity) ||
+      !SHA256_HEX.test(value.identity) ||
       !isServiceConcurrency(value.concurrency)
     )
       throw new Error();

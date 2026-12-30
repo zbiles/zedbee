@@ -17,8 +17,8 @@ import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { ObservationCacheStore } from "../../../../src/checks/cache/store.js";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
+import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 
 async function fixture() {

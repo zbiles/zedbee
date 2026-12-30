@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../../../src/core/git/client.js";
 import type { BuildFixPlanDependencies } from "../../../../src/features/fix/domain/build-plan.js";
-import type { CheckFixCandidate } from "../../../../src/checks/results/fix-candidate.js";
+import type { CheckFixCandidate } from "../../../../src/core/checks/results/fix-candidate.js";
 import {
   changedWorkingFiles,
   mapPreviewFiles,

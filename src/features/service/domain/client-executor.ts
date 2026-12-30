@@ -1,20 +1,19 @@
-import type {
-  AnalyzerExecutionSession,
-  AnalyzerExecutionSessionOptions,
-  AnalyzerExecutor,
-} from "../../../checks/runner/executor-types.js";
-import type { AnalyzerJobOptions } from "../../../checks/runner/job-options.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { analyzerRequestRetentionBytes } from "../../../checks/runner/envelope.js";
 import {
+  type AnalyzerExecutionSession,
+  type AnalyzerExecutionSessionOptions,
+  type AnalyzerExecutor,
+  type AnalyzerJobOptions,
+  analyzerRequestRetentionBytes,
   type AnalyzerRequest,
   type AnalyzerResult,
   validateAnalyzerRequest,
   validateAnalyzerResult,
-} from "../../../checks/runner/protocol.js";
+} from "../../check-workers/index.js";
+import { hasOnlyFields } from "../../../shared/is-record.js";
 import { recordPerformance } from "../../../core/performance/scan-performance.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { HEX, throwFirstRejection } from "./protocol.js";
+import { throwFirstRejection } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
 interface ServiceSessionConnection {
@@ -132,7 +131,7 @@ class ServiceExecutor implements AnalyzerExecutor {
     if (
       !hasOnlyFields(result, ["sessionId"]) ||
       typeof result.sessionId !== "string" ||
-      !HEX.test(result.sessionId)
+      !SHA256_HEX.test(result.sessionId)
     )
       throw new ServiceUnavailableError();
     const session = new ServiceSession(this.client, result.sessionId, {

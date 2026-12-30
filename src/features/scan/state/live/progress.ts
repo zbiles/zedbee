@@ -2,7 +2,7 @@ import {
   checkProgressStatus,
   type ScanEvent,
   type ScanPhase,
-} from "../../../../checks/dispatch/events.js";
+} from "../../../check-engine/index.js";
 import { recordActivity, type ActivityEntry } from "./activity.js";
 import { stateLabel, type CheckState } from "./check-status.js";
 

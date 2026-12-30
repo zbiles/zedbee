@@ -31,7 +31,7 @@ export async function loadImplementation(root) {
   );
   const { createLocalAnalyzerExecutor } = await importBuilt(
     root,
-    "checks/runner/executor.js",
+    "features/check-workers/data/executor.js",
   );
   const { ObservationCacheStore } = await importObservationCache(root);
   return {

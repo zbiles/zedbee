@@ -1,7 +1,7 @@
-import { DEFAULT_CHECK_ADAPTERS } from "../../dist/checks/contract/descriptors.js";
-import { loadAnalyzerAdapter } from "../../dist/checks/runner/registry.js";
-import { createSecretsAdapter } from "../../dist/checks/secrets/adapter.js";
-import { createVulnerabilitiesAdapter } from "../../dist/checks/vulnerabilities/adapter.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../dist/features/check-engine/domain/descriptors.js";
+import { loadAnalyzerAdapter } from "../../dist/features/check-workers/data/registry.js";
+import { createSecretsAdapter } from "../../dist/features/secrets/domain/adapter.js";
+import { createVulnerabilitiesAdapter } from "../../dist/features/vulnerabilities/domain/adapter.js";
 import type { CheckId } from "../../dist/core/catalog/check-ids.js";
 
 const benchmarkSecrets = createSecretsAdapter({

@@ -6,9 +6,9 @@ import { collectChangedEntities } from "../../../../src/core/findings/attributio
 import {
   ObservationCacheStore,
   sanitizeCacheableObservationSet,
-} from "../../../../src/checks/cache/store.js";
-import { parseKnipReport } from "../../../../src/checks/dead-code/parse-report.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/checks/runner/executor.js";
+} from "../../../../src/core/checks/cache/store.js";
+import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
+import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";

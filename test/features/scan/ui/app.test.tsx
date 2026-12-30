@@ -1,7 +1,7 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { ScanEvent } from "../../../../src/checks/dispatch/events.js";
-import { sanitizeCheckResult } from "../../../../src/checks/results/sanitize-result.js";
+import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
+import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import { ScanApp } from "../../../../src/features/scan/ui/app.js";
 import type { TerminalPresentation } from "../../../../src/features/reports/domain/presentation.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";

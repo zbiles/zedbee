@@ -8,7 +8,7 @@ import {
   type ReportMaintenanceWarning,
   type ScanReport,
 } from "../../reports/index.js";
-import { terminalColorEnabled } from "../../../shared/ui/text/style.js";
+import { terminalColorEnabled } from "../../../shared/text/style.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";

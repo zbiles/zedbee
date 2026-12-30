@@ -3,7 +3,7 @@ import { execa } from "execa";
 import { chmod, realpath, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { managedAutomaticFixFor } from "../../../../src/core/findings/attribution/fingerprint.js";
-import { sanitizeCheckResult } from "../../../../src/checks/results/sanitize-result.js";
+import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
 import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
 import { renderText } from "../../../../src/features/reports/domain/formats/text.js";

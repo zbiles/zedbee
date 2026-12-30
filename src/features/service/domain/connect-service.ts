@@ -4,7 +4,8 @@ import { type Socket, connect } from "node:net";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { ServiceClient } from "./client-connection.js";
-import { ByteBudget, HEX, proof, verifyProof } from "./protocol.js";
+import { ByteBudget, proof, verifyProof } from "./protocol.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 import type { ServiceRecord, ServiceState } from "./state.js";
 import { ServiceConnection, serviceEndpoint } from "./transport.js";
 
@@ -75,7 +76,7 @@ class ClientHandshake {
       !hasOnlyFields(value, ["type", "nonce", "proof"]) ||
       value.type !== "challenge" ||
       typeof value.nonce !== "string" ||
-      !HEX.test(value.nonce)
+      !SHA256_HEX.test(value.nonce)
     )
       throw new ServiceUnavailableError();
     const challenge = {

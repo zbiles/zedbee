@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { dispatchChecks } from "../../../../src/checks/dispatch/dispatcher.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../../src/checks/contract/descriptors.js";
+import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../../../src/features/check-engine/domain/descriptors.js";
 import type { RunScanDependencies } from "../../../../src/features/scan/domain/run-scan-options.js";
 import {
   runScan,

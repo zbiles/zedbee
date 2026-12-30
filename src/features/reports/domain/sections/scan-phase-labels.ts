@@ -1,4 +1,4 @@
-import type { ScanPhase } from "../../../../checks/dispatch/events.js";
+import type { ScanPhase } from "../../../check-engine/index.js";
 
 export const SCAN_PHASE_LABELS: Record<ScanPhase, string> = {
   configuration: "Reading scan configuration",

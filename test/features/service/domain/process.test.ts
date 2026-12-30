@@ -1,4 +1,4 @@
-import { analyzerWorkerCount } from "../../../../src/checks/runner/worker-count.js";
+import { analyzerWorkerCount } from "../../../../src/features/check-workers/data/worker-count.js";
 import { afterEach, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -114,7 +114,7 @@ async function engineProcesses(parent: number) {
   const rows = await observeTree(parent);
   const engines = rows.flatMap((row) => {
     const role =
-      /[\\/]checks[\\/]runner[\\/](supervisor|bootstrap)\.js(?:["\s]|$)/u.exec(
+      /[\\/](?:check-workers[\\/]data|core[\\/]checks[\\/]processes)[\\/](supervisor|bootstrap)\.js(?:["\s]|$)/u.exec(
         row.command,
       )?.[1];
     if (!role) return [];
