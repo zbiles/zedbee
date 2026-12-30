@@ -9,7 +9,7 @@ import { readContainedBytes } from "../../../src/core/project/read-contained-byt
 import { readContainedFile } from "../../../src/core/project/read-contained-file.js";
 import * as readJson from "../../../src/core/project/read-json.js";
 import { canonicalizeSnapshotRoot } from "../../../src/core/project/snapshot-root.js";
-import { phaseFailure } from "../../../src/scan/analysis-failure.js";
+import { phaseFailure } from "../../../src/features/scan/domain/analysis-failure.js";
 import { LIMITS } from "../../../src/shared/settings/limits.js";
 import { createInspectionFixture } from "./fixture.js";
 

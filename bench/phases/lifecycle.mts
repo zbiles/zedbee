@@ -1,13 +1,13 @@
 import { mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createLocalAnalyzerExecutor } from "../../dist/checks/runner/executor.js";
+import { createLocalAnalyzerExecutor } from "../../dist/features/check-workers/data/executor.js";
 import type { ScanReport } from "../../dist/features/reports/domain/scan-report.js";
-import { runScan } from "../../dist/scan/run-scan.js";
+import { runScan } from "../../dist/features/scan/domain/run-scan.js";
 import {
   acquireServiceExecutor,
   stopService,
-} from "../../dist/service/client.js";
+} from "../../dist/features/service/domain/client.js";
 import type * as Harness from "../support/cli-harness.mjs";
 import { loadModule } from "../support/load-module.mjs";
 

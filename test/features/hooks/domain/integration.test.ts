@@ -13,14 +13,14 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { applyInitProposal } from "../../../../src/setup/apply-proposal.js";
-import type { InitProposal } from "../../../../src/setup/types.js";
+import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
+import type { InitProposal } from "../../../../src/features/init/domain/types.js";
 import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
 import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
 import { updateLefthookConfig } from "../../../../src/features/hooks/domain/managers/lefthook.js";
 import { updateSimpleGitHooksManifest } from "../../../../src/features/hooks/domain/managers/simple-git-hooks.js";
 import { updateRawGitHook } from "../../../../src/features/hooks/domain/managers/raw-git.js";
-import { createInitProposal } from "../../../../src/setup/proposal.js";
+import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { removedAfterEach } from "../../../helpers/removed-after-each.js";

@@ -6,7 +6,7 @@ import type {
   ManagedAutomaticFix,
 } from "../../../../../core/findings/types.js";
 import type { ScanReport } from "../../scan-report.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../shared/ui/text/cells.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../shared/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import { validateTemporaryReportPath } from "../../../data/report-path.js";
 import type { ReportCalloutLine } from "../../sections/callouts.js";

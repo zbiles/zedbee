@@ -1,10 +1,10 @@
+import { signalExitCode } from "../shared/command/output-format.js";
 import type {
   TelemetryCommandContext,
   startTelemetry,
   CommandTelemetry,
 } from "../features/telemetry/index.js";
 import { processIO, type CommandIO } from "../shared/command/command-io.js";
-import { signalExitCode } from "../features/reports/index.js";
 
 type InterruptSignal = "SIGINT" | "SIGTERM";
 

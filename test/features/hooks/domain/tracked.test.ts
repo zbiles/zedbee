@@ -6,9 +6,9 @@ import { detectHookIntegration } from "../../../../src/features/hooks/domain/det
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../../../src/setup/tracked-hooks.js";
-import { createInitProposal } from "../../../../src/setup/proposal.js";
-import { applyInitProposal } from "../../../../src/setup/apply-proposal.js";
+} from "../../../../src/features/init/domain/tracked-hooks.js";
+import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
+import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 

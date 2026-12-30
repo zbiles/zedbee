@@ -17,7 +17,6 @@ export { renderJson } from "./domain/formats/json.js";
 export { renderSarif } from "./domain/formats/sarif.js";
 export { renderText } from "./domain/formats/text.js";
 export { HEADINGS, REPORT_PATH_PREFIX } from "./domain/headings.js";
-export { selectOutputFormat, signalExitCode } from "./domain/output-format.js";
 export {
   type PreparePresentationOptions,
   type TerminalPresentation,
@@ -28,8 +27,6 @@ export {
   validateTemporaryReportPath,
 } from "./data/report-path.js";
 export {
-  type ReportingSurface,
-  type RequestedOutputFormat,
   type SourceExcerptOverride,
   shouldIncludeSourceExcerpts,
   shouldPersistSourceExcerpts,

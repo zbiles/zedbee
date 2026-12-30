@@ -2,7 +2,7 @@ import { mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { GitClient } from "../../src/core/git/client.js";
 import { buildCommitSnapshotPair } from "../../src/core/git/snapshot/build.js";
 import { createGitRepository } from "../helpers/git-repository.js";

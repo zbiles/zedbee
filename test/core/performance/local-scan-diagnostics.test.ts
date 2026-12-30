@@ -3,7 +3,7 @@ import { sanitizeLocalScanDiagnostics } from "../../../src/core/performance/loca
 import { ScanPerformanceRecorder } from "../../../src/core/performance/scan-performance.js";
 import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
 import { renderJson } from "../../../src/features/reports/domain/formats/json.js";
-import { runScan } from "../../../src/scan/run-scan.js";
+import { runScan } from "../../../src/features/scan/domain/run-scan.js";
 import { createReport } from "../../helpers/scan-report.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";

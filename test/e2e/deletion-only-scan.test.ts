@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 
 it("reports only staged deletions after failed staging without touching untracked content", async () => {
   const repo = await createGitRepository();

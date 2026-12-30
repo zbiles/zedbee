@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../../../src/cli.js";
-import { executeScanCommand } from "../../../../src/commands/scan/command.js";
+import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
 import {
