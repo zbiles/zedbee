@@ -21,7 +21,7 @@ const OWNERS = [
   "checks/contract/descriptors.ts",
   "checks/runner/registry.ts",
   // Words that describe each check.
-  "commands/checks/",
+  "features/check-catalog/",
   // Settings that exist only for some checks.
   "core/configuration/",
   "features/init/domain/eslint-setup.ts",

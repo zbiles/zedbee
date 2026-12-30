@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, onTestFinished } from "vitest";
-import { executeChecksCommand } from "../../src/commands/checks/command.js";
+import { executeChecksCommand } from "../../src/features/check-catalog/cli/command.js";
 import * as installation from "../../src/checks/python/installation.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 

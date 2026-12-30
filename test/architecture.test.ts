@@ -33,9 +33,11 @@ const LAYERS = [
   "features/scan",
   "features/fix",
   "features/init",
-  "doctor",
-  "updates",
-  "commands",
+  "features/check-catalog",
+  "features/doctor",
+  "features/updates",
+  "features/agent",
+  "features/python",
   "app",
 ] as const;
 

@@ -18,7 +18,7 @@ import {
 } from "../../../../src/features/hooks/domain/managers/husky.js";
 import { inspectHookMaintenance } from "../../../../src/features/hooks/domain/update-notice.js";
 import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { defaultDiagnosticProbe } from "../../../../src/doctor/diagnostics.js";
+import { defaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
 
 const getHookUpdateNotice = async (root: string) =>
   (await inspectHookMaintenance(root)).hookUpdate;

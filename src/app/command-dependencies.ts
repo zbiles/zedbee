@@ -1,4 +1,4 @@
-import type { executeAgentCommand } from "../commands/agent/command.js";
+import type { executeAgentCommand } from "../features/agent/index.js";
 import type { executeFixCommand } from "../features/fix/index.js";
 import type { executeInitCommand } from "../features/init/index.js";
 import type { executeScanCommand } from "../features/scan/index.js";

@@ -18,7 +18,7 @@ export async function prepareUpdateNotice(
   { io, cwd }: Pick<Invocation, "io" | "cwd">,
 ): Promise<() => Promise<void>> {
   const { getUpdateNotice, renderUpdateNotice } =
-    await import("../updates/notification.js");
+    await import("../features/updates/index.js");
   const notice = getUpdateNotice({
     env: io.env,
     isTTY: io.stdoutIsTTY,
