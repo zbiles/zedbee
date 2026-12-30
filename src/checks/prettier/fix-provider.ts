@@ -1,8 +1,11 @@
-import type { FilePolicyResolver } from "../../config/file-policy.js";
+import type { FilePolicyResolver } from "../../configuration/file-policy.js";
 import { runAnalyzerJob } from "../runner/run-job.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import type { CheckRunContext, CheckExecutionResult } from "../adapter.js";
-import type { FormattingSettings } from "../../config/settings/formatting.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import type {
+  CheckRunContext,
+  CheckExecutionResult,
+} from "../contract/adapter.js";
+import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 import { prettierParserFor } from "./supported-path.js";
 import type {
   FormattingFixSelection,
@@ -13,17 +16,17 @@ import {
   resolveProjectPrettierInstallation,
   snapshotIdentity,
 } from "./project-engine.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Finding } from "../../core/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Finding } from "../../findings/types.js";
 import {
   sanitizeFixCandidates,
   sanitizeFixCandidatesOfKind,
-} from "../sanitize-fix-candidates.js";
+} from "../results/sanitize-fix-candidates.js";
 import type {
   FormatFileFixCandidate,
   CheckFixCandidate,
   FixableCheckId,
-} from "../fix-candidate.js";
+} from "../results/fix-candidate.js";
 
 function isFixableFormattingFinding(finding: Finding): finding is Finding & {
   readonly severity: "warning" | "error";

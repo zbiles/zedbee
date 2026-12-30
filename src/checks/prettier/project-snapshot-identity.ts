@@ -1,12 +1,9 @@
+import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat, open, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareCodeUnits } from "../../core/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
-
-/** Hashes all regular mirrored files (sorted path + bytes) for stale-plan checks. */
-const IDENTITY_CHUNK_BYTES = 64 * 1024;
-const MAX_IDENTITY_FILE_BYTES = 64 * 1024 * 1024;
 
 /**
  * Hashes every regular mirrored file (sorted path and bytes) with fixed
@@ -15,7 +12,7 @@ const MAX_IDENTITY_FILE_BYTES = 64 * 1024 * 1024;
  */
 export async function snapshotIdentity(snapshotRoot: string): Promise<string> {
   const hash = createHash("sha256");
-  const buffer = Buffer.alloc(IDENTITY_CHUNK_BYTES);
+  const buffer = Buffer.alloc(LIMITS.files.readChunkBytes);
   const streamFile = async (absolute: string): Promise<void> => {
     const handle = await open(absolute, "r");
     try {
@@ -44,7 +41,7 @@ export async function snapshotIdentity(snapshotRoot: string): Promise<string> {
         continue;
       }
       if (!metadata.isFile()) continue;
-      if (metadata.size > BigInt(MAX_IDENTITY_FILE_BYTES)) {
+      if (metadata.size > BigInt(LIMITS.projectPrettier.identityFileBytes)) {
         throw new ProjectPrettierFailureError({
           code: "PROJECT_PRETTIER_LAYOUT_UNSUPPORTED",
           message:

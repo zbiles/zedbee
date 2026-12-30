@@ -1,13 +1,15 @@
+import { LIMITS } from "../../settings/limits.js";
 import { parse, type ParseError } from "jsonc-parser";
-import { configFileSchema, type ResolvedConfig } from "../../config/schema.js";
+import { configFileSchema } from "../../configuration/schema.js";
+import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import {
   CONFIG_FILENAME,
   repositoryConfigPath,
-} from "../../config/selection-path.js";
-import { readContainedFile } from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+} from "../../configuration/selection-path.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { RepositoryInspection } from "../../project/types.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export function deadCodePolicyPath(
   repositoryRoot: string,
@@ -21,6 +23,7 @@ export function deadCodePolicyPath(
     );
   return path;
 }
+
 /** Entry roots are graph inputs, so each side uses its own inert policy bytes. */
 export async function snapshotEntryPoints(
   inspection: RepositoryInspection,
@@ -44,7 +47,9 @@ export async function snapshotEntryPoints(
   try {
     const errors: ParseError[] = [];
     const value: unknown = parse(
-      await readContainedFile(registry, path, { maxBytes: 1024 * 1024 }),
+      await readContainedFile(registry, path, {
+        maxBytes: LIMITS.files.configBytes,
+      }),
       errors,
       { allowTrailingComma: true, disallowComments: false },
     );

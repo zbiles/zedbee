@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { sanitizeCoverageEvidence } from "../../src/core/coverage-evidence.js";
-import { sanitizeCheckResult } from "../../src/checks/sanitize-result.js";
+import { sanitizeCoverageEvidence } from "../../src/findings/coverage-evidence.js";
+import { sanitizeCheckResult } from "../../src/checks/results/sanitize-result.js";
 import { omitSourceExcerpts } from "../../src/scan/source-excerpts.js";
 import { sanitizeCacheableObservationSet } from "../../src/checks/cache/store.js";
 import { validateAnalyzerResult } from "../../src/checks/runner/protocol.js";

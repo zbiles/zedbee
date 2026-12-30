@@ -1,11 +1,11 @@
+import { LIMITS } from "../../../../src/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MAX_DEPENDENCY_RECORDS } from "../../../../src/checks/vulnerabilities/inventory/limits.js";
 import { parseBunLockfile } from "../../../../src/checks/vulnerabilities/inventory/parse-bun.js";
 import { parseLockfileInventory } from "../../../../src/checks/vulnerabilities/inventory/parse-lockfile.js";
-import { inspectRepository } from "../../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../../inspection/fixture.js";
+import { inspectRepository } from "../../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../../project/fixture.js";
 
 const root = fileURLToPath(
   new URL("../../../fixtures/lockfiles/bun/", import.meta.url),
@@ -90,15 +90,15 @@ describe("parseBunLockfile", () => {
 
   it("bounds records before validating the remaining tuples", () => {
     const entries = Array.from(
-      { length: MAX_DEPENDENCY_RECORDS + 1 },
+      { length: LIMITS.lockfiles.dependencies + 1 },
       (_, index) => `"pkg-${index}":["actual@1.0.0"]`,
     );
     const supported =
       '{"lockfileVersion":1,"packages":{' +
-      entries.slice(0, MAX_DEPENDENCY_RECORDS).join(",") +
+      entries.slice(0, LIMITS.lockfiles.dependencies).join(",") +
       ',"local":["local@workspace:."],"linked":["linked@link:../linked"]}}';
     expect(parseBunLockfile(supported, "bun.lock")).toHaveLength(
-      MAX_DEPENDENCY_RECORDS,
+      LIMITS.lockfiles.dependencies,
     );
     const contents =
       '{"lockfileVersion":1,"packages":{' +

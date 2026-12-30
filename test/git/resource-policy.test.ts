@@ -1,15 +1,13 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { describe, expect, it } from "vitest";
-import {
-  DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
-  resolveScanResourcePolicy,
-} from "../../src/git/resource-policy.js";
+import { resolveGitResourcePolicy } from "../../src/git/resource-policy.js";
 
-describe("resolveScanResourcePolicy", () => {
+describe("resolveGitResourcePolicy", () => {
   it("uses an unbounded hard timeout and bounded Git output by default", () => {
-    expect(resolveScanResourcePolicy({}, {})).toEqual({
-      gitSoftTimeoutMs: undefined,
-      gitHardTimeoutMs: undefined,
-      gitOutputLimitBytes: DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
+    expect(resolveGitResourcePolicy({}, {})).toEqual({
+      warnAfterMs: undefined,
+      timeoutMs: undefined,
+      maxOutputBytes: LIMITS.git.outputBytes,
     });
   });
 
@@ -20,56 +18,56 @@ describe("resolveScanResourcePolicy", () => {
     ["1h", 3_600_000],
   ])("parses a configured hard timeout of %s", (hardTimeout, expected) => {
     expect(
-      resolveScanResourcePolicy({ gitHardTimeout: hardTimeout }, {}),
-    ).toMatchObject({ gitHardTimeoutMs: expected });
+      resolveGitResourcePolicy({ timeout: hardTimeout }, {}),
+    ).toMatchObject({ timeoutMs: expected });
   });
 
   it("retains configured soft limits and output bounds", () => {
     expect(
-      resolveScanResourcePolicy(
+      resolveGitResourcePolicy(
         {
-          gitSoftTimeout: "5s",
-          gitHardTimeout: "20s",
-          gitOutputLimitBytes: 1024,
+          warnAfter: "5s",
+          timeout: "20s",
+          maxOutputBytes: 1024,
         },
         {},
       ),
     ).toEqual({
-      gitSoftTimeoutMs: 5_000,
-      gitHardTimeoutMs: 20_000,
-      gitOutputLimitBytes: 1024,
+      warnAfterMs: 5_000,
+      timeoutMs: 20_000,
+      maxOutputBytes: 1024,
     });
   });
 
   it.each([
-    [{ gitHardTimeout: "0s" }],
-    [{ gitHardTimeout: "2.5s" }],
-    [{ gitHardTimeout: "25" }],
-    [{ gitHardTimeout: "600h" }],
-    [{ gitOutputLimitBytes: 0 }],
-    [{ gitOutputLimitBytes: 1.5 }],
-    [{ gitSoftTimeout: "30s", gitHardTimeout: "30s" }],
-    [{ gitSoftTimeout: "30s", gitHardTimeout: "20s" }],
+    [{ timeout: "0s" }],
+    [{ timeout: "2.5s" }],
+    [{ timeout: "25" }],
+    [{ timeout: "600h" }],
+    [{ maxOutputBytes: 0 }],
+    [{ maxOutputBytes: 1.5 }],
+    [{ warnAfter: "30s", timeout: "30s" }],
+    [{ warnAfter: "30s", timeout: "20s" }],
   ])("rejects an invalid resource policy", (configured) => {
-    expect(() => resolveScanResourcePolicy(configured, {})).toThrow();
+    expect(() => resolveGitResourcePolicy(configured, {})).toThrow();
   });
 
   it("gives no-timeout precedence over CLI and configured hard timeouts", () => {
     expect(
-      resolveScanResourcePolicy(
-        { gitSoftTimeout: "5s", gitHardTimeout: "30s" },
+      resolveGitResourcePolicy(
+        { warnAfter: "5s", timeout: "30s" },
         { timeout: "10s", noTimeout: true },
       ),
     ).toEqual({
-      gitSoftTimeoutMs: 5_000,
-      gitHardTimeoutMs: undefined,
-      gitOutputLimitBytes: DEFAULT_GIT_OUTPUT_LIMIT_BYTES,
+      warnAfterMs: 5_000,
+      timeoutMs: undefined,
+      maxOutputBytes: LIMITS.git.outputBytes,
     });
   });
 
   it("lets the CLI timeout replace the configured hard timeout", () => {
     expect(
-      resolveScanResourcePolicy({ gitHardTimeout: "30s" }, { timeout: "10s" }),
-    ).toMatchObject({ gitHardTimeoutMs: 10_000 });
+      resolveGitResourcePolicy({ timeout: "30s" }, { timeout: "10s" }),
+    ).toMatchObject({ timeoutMs: 10_000 });
   });
 });

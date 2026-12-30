@@ -1,29 +1,28 @@
-import { launchBackgroundNode } from "../runtime/background-node.js";
-import { relative, sep } from "node:path";
-import { realpath } from "node:fs/promises";
-import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../core/repository-path.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
-import { discoverWorkspaces } from "../inspection/workspaces.js";
-import { owningWorkspace } from "../inspection/workspace-owner.js";
-import { projectInstallManager } from "../init/install-project.js";
-import { terminalText } from "../core/terminal-style.js";
+import { relativeRepositoryPath } from "../shared/repository-path.js";
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
+import { LIMITS } from "../settings/limits.js";
 import {
-  isUpdateCacheFresh,
-  readUpdateCache,
-  UPDATE_MAX_AGE,
-  updateCachePath,
-} from "./cache.js";
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
+import { UserDirectories } from "../settings/directories.js";
+import { launchBackgroundNode } from "../platform/background-node.js";
+import { realpath } from "node:fs/promises";
+import { isContainedPath } from "../shared/repository-path.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { discoverWorkspaces } from "../project/workspaces.js";
+import { owningWorkspace } from "../project/workspace-owner.js";
+import { projectInstallManager } from "../setup/install-project.js";
+import { terminalText } from "../terminal/text/style.js";
+import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 
-type Environment = Readonly<Record<string, string | undefined>>;
-
-function scheduleRefresh(env: Environment): void {
+function scheduleRefresh(env: EnvironmentVariables): void {
   launchBackgroundNode(new URL("./worker.js", import.meta.url), env);
 }
 
 export function getUpdateNotice(options: {
-  env: Environment;
+  env: EnvironmentVariables;
   isTTY: boolean;
   format: string;
   currentVersion: string;
@@ -32,18 +31,20 @@ export function getUpdateNotice(options: {
   refresh?: () => void;
 }): UpdateNotice | undefined {
   const { env, isTTY, format } = options;
+  const environment = new Environment(env);
   if (
     !isTTY ||
-    env.CI !== undefined ||
-    env.ZEDBEE_NO_UPDATE_CHECK === "1" ||
-    env.NO_UPDATE_NOTIFIER !== undefined ||
+    environment.updateChecksDisabled ||
     format === "json" ||
     format === "sarif"
   )
     return undefined;
   try {
     const now = options.now ?? Date.now();
-    const cache = readUpdateCache(updateCachePath(env), now);
+    const cache = readUpdateCache(
+      new UserDirectories(environment).updateCache,
+      now,
+    );
     if (!isUpdateCacheFresh(cache, now)) {
       try {
         (options.refresh ?? (() => scheduleRefresh(env)))();
@@ -51,7 +52,7 @@ export function getUpdateNotice(options: {
         /* Optional. */
       }
     }
-    if (cache === undefined || now - cache.checkedAt > UPDATE_MAX_AGE)
+    if (cache === undefined || now - cache.checkedAt > LIMITS.updates.maxAgeMs)
       return undefined;
     return updateFromMetadata(
       cache.metadata,
@@ -86,9 +87,7 @@ function installCommand(
 /** Resolve the declared dependency's owner only when an update is displayed. */
 export async function updateCommand(cwd: string): Promise<string> {
   try {
-    const root = await realpath(
-      (await new GitClient(cwd).run(["rev-parse", "--show-toplevel"])).stdout,
-    );
+    const root = await realpath(await resolveGitRepositoryRoot(cwd));
     const registry = await captureWorkingTreeRegistry(root);
     const projects = await discoverWorkspaces(registry);
     const declared = projects.filter(({ manifest }) =>
@@ -96,7 +95,7 @@ export async function updateCommand(cwd: string): Promise<string> {
     );
     const current = await realpath(cwd);
     if (!isContainedPath(root, current)) throw new Error("outside checkout");
-    const location = relative(root, current).split(sep).join("/") || ".";
+    const location = relativeRepositoryPath(root, current) || ".";
     const project =
       owningWorkspace(declared, `${location}/`) ??
       (declared.length === 1 ? declared[0] : undefined);

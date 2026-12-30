@@ -1,4 +1,4 @@
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import type { ProjectEslintPermit } from "./trust.js";
 
 export type ProjectEslintFailureCode =

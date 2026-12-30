@@ -20,8 +20,10 @@ const runnerUrl = new URL(
   "../../.github/actions/scan/run.mjs",
   import.meta.url,
 );
+
 const runner = await import(runnerUrl.href);
 const cliPath = fileURLToPath(new URL("../../dist/cli.js", import.meta.url));
+
 const disabled = {
   lint: "off",
   cyclomaticComplexity: "off",
@@ -42,10 +44,10 @@ async function fixture(source = "export const value = 2;\n") {
   await repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: disabled,
-      reporting: { sourceExcerpts: "always" },
+      reporting: { source: "always" },
     }),
   );
   await repository.write("value.js", "export const value = 1;\n");
@@ -273,7 +275,7 @@ it("requires explicit invocation trust before executing project Prettier configu
   await f.repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         ...disabled,
@@ -496,7 +498,7 @@ it("installs the verified archive and runs it from a temporary path containing s
   );
   await writeFile(
     join(root, "dist", "cli.js"),
-    'console.log(JSON.stringify({schemaVersion:1,outcome:"pass",exitCode:0,checks:[]}))',
+    'console.log(JSON.stringify({schemaVersion:2,outcome:"pass",exitCode:0,checks:[]}))',
   );
   // npm here only produces the fixture. The Action independently locates and runs npm to install it.
   await execa(

@@ -10,36 +10,40 @@ import { describe, expect, it } from "vitest";
  * layers share belongs in the lower one.
  */
 const LAYERS = [
-  "core",
-  "runtime",
-  "types",
-  "diagnostics",
+  "settings",
+  "shared",
+  "platform",
+  "checkout",
+  "catalog",
+  "terminal",
   "git",
-  "inspection",
-  "attribution",
-  "config",
+  "project",
+  "findings",
+  "configuration",
+  "performance",
   "hooks",
   "checks",
-  "policy",
-  "service",
   "scan",
-  "fixes",
-  "init",
+  "service",
+  "setup",
   "telemetry",
-  "reporting",
-  "renderers",
+  "reports",
+  "fixes",
   "updates",
   "doctor",
-  "ui",
   "commands",
+  "cli",
 ] as const;
 
 /** Files directly in `src` are entry points. They may import every layer. */
 const ENTRY_POINTS = "entry points";
+
 const RANKS = new Map<string, number>(
   [...LAYERS, ENTRY_POINTS].map((layer, rank) => [layer, rank]),
 );
+
 const SOURCE_ROOT = fileURLToPath(new URL("../src", import.meta.url));
+
 const SOURCE_FILES = readdirSync(SOURCE_ROOT, { recursive: true })
   .map((entry) => join(SOURCE_ROOT, String(entry)))
   .filter((path) => /\.(?:[cm]?ts|tsx|[cm]?js)$/u.test(path));
@@ -110,7 +114,7 @@ describe("source folder layers", () => {
     ["entry point", 'import { a } from "../cli.js";'],
   ])("catches a wrong-way %s import", (_kind, text) => {
     expect(
-      wrongWayImports(join(SOURCE_ROOT, "core", "a.ts"), text),
+      wrongWayImports(join(SOURCE_ROOT, "shared", "a.ts"), text),
     ).toHaveLength(1);
   });
 
@@ -118,8 +122,63 @@ describe("source folder layers", () => {
     expect(
       wrongWayImports(
         join(SOURCE_ROOT, "checks", "a.ts"),
-        'import { a } from "../core/a.js";',
+        'import { a } from "../shared/a.js";',
       ),
     ).toEqual([]);
+  });
+});
+
+const MAX_FILE_LINES = 400;
+const MAX_FUNCTION_LINES = 80;
+
+/** Files that must stay whole. Everything else splits when it outgrows a limit. */
+const WHOLE_FILES: Readonly<Record<string, string>> = {
+  "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
+  "telemetry/finding-catalog.ts": "generated",
+  "telemetry/schema.ts": "also vendored whole by the private collector",
+};
+
+/** Describes each function longer than the limit. */
+function longFunctions(path: string, text: string): string[] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  const lineAt = (position: number) =>
+    source.getLineAndCharacterOfPosition(position).line;
+  const found: string[] = [];
+  const visit = (node: ts.Node): void => {
+    if (ts.isFunctionLike(node) && "body" in node && node.body !== undefined) {
+      const first = lineAt(node.getStart());
+      const lines = lineAt(node.end) - first + 1;
+      if (lines > MAX_FUNCTION_LINES)
+        found.push(`${path}:${first + 1} has a ${lines}-line function`);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return found;
+}
+
+describe("source size", () => {
+  const files = SOURCE_FILES.map((path) => ({
+    path: relative(SOURCE_ROOT, path).split(sep).join("/"),
+    text: readFileSync(path, "utf8"),
+  }));
+
+  it(`keeps files within ${MAX_FILE_LINES} lines`, () => {
+    const long = files
+      .filter(({ text }) => text.split("\n").length - 1 > MAX_FILE_LINES)
+      .map(({ path }) => path);
+    expect(long.sort()).toEqual(Object.keys(WHOLE_FILES).sort());
+  });
+
+  it(`keeps functions within ${MAX_FUNCTION_LINES} lines`, () => {
+    expect(
+      files.flatMap(({ path, text }) => longFunctions(path, text)),
+    ).toEqual([]);
+  });
+
+  it("measures a function by its own lines", () => {
+    const body = "\n".repeat(MAX_FUNCTION_LINES);
+    expect(longFunctions("a.ts", `function a() {${body}}`)).toHaveLength(1);
+    expect(longFunctions("a.ts", `function a() {}${body}`)).toEqual([]);
   });
 });

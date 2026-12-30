@@ -1,8 +1,7 @@
+import { LIMITS } from "../settings/limits.js";
 import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
 import { hasHookExecutePermission } from "./install.js";
-
-const MAX_BYTES = 64 * 1024;
 
 /** Optional, bounded, data-only reads. Never follow a hook symlink. */
 export async function readHookData(
@@ -12,7 +11,8 @@ export async function readHookData(
   try {
     if ((await realpath(path)) !== path) return undefined;
     const before = await lstat(path);
-    if (!before.isFile() || before.size > MAX_BYTES) return undefined;
+    if (!before.isFile() || before.size > LIMITS.files.hookBytes)
+      return undefined;
     const file = await open(
       path,
       constants.O_RDONLY |
@@ -23,11 +23,11 @@ export async function readHookData(
       const state = await file.stat();
       if (
         !state.isFile() ||
-        state.size > MAX_BYTES ||
+        state.size > LIMITS.files.hookBytes ||
         (requireExecutable && !hasHookExecutePermission(state.mode))
       )
         return undefined;
-      const bytes = Buffer.alloc(MAX_BYTES + 1);
+      const bytes = Buffer.alloc(LIMITS.files.hookBytes + 1);
       let length = 0;
       while (length < bytes.length) {
         const read = await file.read(

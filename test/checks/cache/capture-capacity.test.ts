@@ -1,10 +1,11 @@
+import { LIMITS } from "../../../src/settings/limits.js";
 import { expect, it } from "vitest";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
 import { CapturedDependencies } from "../../../src/checks/cache/captured-dependencies.js";
-import { DEPENDENCY_LIMITS } from "../../../src/checks/cache/dependency-inputs.js";
-import { verifyComparisonInputs } from "../../../src/checks/comparison-context.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+
+import { verifyComparisonInputs } from "../../../src/checks/project/comparison-inputs.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 it("keeps a complete validated dependency witness beyond twenty thousand probes", async () => {
   const fixture = await createInspectionFixture();
@@ -30,15 +31,15 @@ it("keeps a complete validated dependency witness beyond twenty thousand probes"
 it("reports a bounded probe-capacity failure without accepting an incomplete comparison", async () => {
   const fixture = await createInspectionFixture();
   const view = new CapturedDependencies({ repositoryRoot: fixture.root });
-  for (let index = 0; index <= DEPENDENCY_LIMITS.probes; index++) {
+  for (let index = 0; index <= LIMITS.dependencyInputs.probes; index++) {
     view.fileExists(join(fixture.root, "node_modules", `p${index}`));
   }
   expect(view.manifest()).toBeUndefined();
   expect(view.failure()).toEqual({
     reason: "capacity",
     resource: "probes",
-    observed: DEPENDENCY_LIMITS.probes + 1,
-    limit: DEPENDENCY_LIMITS.probes,
+    observed: LIMITS.dependencyInputs.probes + 1,
+    limit: LIMITS.dependencyInputs.probes,
   });
   expect(Object.isFrozen(view.failure())).toBe(true);
   expect(() => verifyComparisonInputs(view)).toThrowError(
@@ -55,7 +56,7 @@ it("distinguishes a metadata-capacity failure from missing packages", async () =
   ).join("/");
   for (
     let index = 0;
-    index < DEPENDENCY_LIMITS.probes && view.failure() === undefined;
+    index < LIMITS.dependencyInputs.probes && view.failure() === undefined;
     index++
   ) {
     view.fileExists(join(fixture.root, "node_modules", prefix, `p${index}`));
@@ -63,7 +64,7 @@ it("distinguishes a metadata-capacity failure from missing packages", async () =
   expect(view.failure()).toMatchObject({
     reason: "capacity",
     resource: "metadataBytes",
-    limit: DEPENDENCY_LIMITS.metadataBytes,
+    limit: LIMITS.dependencyInputs.metadataBytes,
   });
   expect(view.manifest()).toBeUndefined();
   expect(() => verifyComparisonInputs(view)).toThrowError(
@@ -78,14 +79,17 @@ it("reports the existing per-file byte limit separately and keeps its first fail
   const fixture = await createInspectionFixture();
   const file = join(fixture.root, "node_modules", "large", "index.d.ts");
   await fixture.write("node_modules/large/package.json", '{"name":"large"}');
-  await writeFile(file, Buffer.alloc(DEPENDENCY_LIMITS.fileBytes + 1, 32));
+  await writeFile(
+    file,
+    Buffer.alloc(LIMITS.dependencyInputs.fileBytes + 1, 32),
+  );
   const view = new CapturedDependencies({ repositoryRoot: fixture.root });
   view.fileExists(file);
   expect(view.failure()).toEqual({
     reason: "capacity",
     resource: "fileBytes",
-    observed: DEPENDENCY_LIMITS.fileBytes + 1,
-    limit: DEPENDENCY_LIMITS.fileBytes,
+    observed: LIMITS.dependencyInputs.fileBytes + 1,
+    limit: LIMITS.dependencyInputs.fileBytes,
   });
   view.fileExists("/unrelated-untrusted-root/denied");
   expect(view.failure()).toMatchObject({ resource: "fileBytes" });

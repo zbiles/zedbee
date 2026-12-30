@@ -1,29 +1,29 @@
 import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { CheckAdapter } from "../../src/checks/adapter.js";
-import type { dispatchChecks } from "../../src/checks/dispatcher.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
+import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
+import type { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildFixPlan,
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
 import { runScan } from "../../src/scan/run-scan.js";
+import { withAnalysisSession } from "../../src/scan/analysis-session.js";
 import {
-  withAnalysisSession,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults,
   type AnalysisSessionDependencies,
-} from "../../src/scan/analysis-session.js";
+} from "../../src/scan/session/dependencies.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutor,
 } from "../../src/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../src/checks/runner/session.js";
-import type { ScanEvent } from "../../src/checks/events.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 
 const configuration = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "fast",
   checks: {
     formatting: "off",
@@ -34,7 +34,7 @@ const configuration = {
     reactCorrectness: "off",
     reactAccessibility: "off",
   },
-  pathExclusions: [
+  exclusions: [
     { files: ["excluded.ts"], checks: ["lint"], reason: "Generated fixture" },
   ],
 };
@@ -70,6 +70,7 @@ function fixDependencies(
 }
 
 const consumers = ["scan", "fix"] as const;
+
 async function analyze(
   consumer: (typeof consumers)[number],
   root: string,
@@ -631,10 +632,10 @@ describe("shared analysis session", () => {
             },
           };
         },
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
-          signals.push(signal);
+        addIndexLineRanges: async (git, changes, excluded, options) => {
+          signals.push(options?.signal);
           order.push("ranges");
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async (_adapters, context) => {
           signals.push(context.signal);
@@ -677,9 +678,9 @@ describe("shared analysis session", () => {
       let exclusions: string[] = [];
       await analyze(consumer, repository.root, {
         ...defaults,
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
+        addIndexLineRanges: async (git, changes, excluded, options) => {
           exclusions = [...excluded!].sort();
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async (_adapters, context) => {
           ranges = context.changeSet.files.get("value.ts")?.addedRanges;
@@ -717,9 +718,9 @@ describe("shared analysis session", () => {
       let exclusions: string[] = [];
       await analyze(consumer, repository.root, {
         ...defaults,
-        addIndexLineRanges: async (git, changes, excluded, signal) => {
+        addIndexLineRanges: async (git, changes, excluded, options) => {
           exclusions = [...excluded!].sort();
-          return defaults.addIndexLineRanges!(git, changes, excluded, signal);
+          return defaults.addIndexLineRanges!(git, changes, excluded, options);
         },
         dispatch: async () => [],
       });

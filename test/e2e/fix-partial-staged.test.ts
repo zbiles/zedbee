@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -29,7 +29,6 @@ describe("managed fixes preserve Git's index", () => {
       repositoryRoot: repository.root,
       temporaryReportMaxAgeMs: 60_000,
       publicPlan: {
-        schemaVersion: 1,
         target: "index",
         selectedChecks: ["formatting", "lint"],
         exitCode: 0,

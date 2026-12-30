@@ -1,9 +1,10 @@
+import { LIMITS } from "../../settings/limits.js";
 import { createRequire } from "node:module";
 import type { Linter } from "eslint";
 import tseslint from "typescript-eslint";
 import type * as ts from "typescript";
 import type * as TypescriptParser from "@typescript-eslint/parser";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 
 const typescriptSyntax = Symbol("typescript-eslint untyped syntax");
 const javascriptSyntax = Symbol("ESLint espree syntax");
@@ -20,7 +21,8 @@ function copySyntax<T extends object>(value: T): T | undefined {
     if (item === null || typeof item !== "object") return item;
     const previous = seen.get(item);
     if (previous !== undefined) return previous;
-    if (seen.size >= 50_000) throw new RangeError("Syntax retention limit");
+    if (seen.size >= LIMITS.syntaxReuse.nodes)
+      throw new RangeError("Syntax retention limit");
     let result: object;
     if (item instanceof Map) result = new Map();
     else if (item instanceof RegExp)
@@ -41,7 +43,7 @@ function copySyntax<T extends object>(value: T): T | undefined {
         for (const [key, item] of source) target.set(copy(key), copy(item));
       }
       for (const key of Reflect.ownKeys(source)) {
-        if (++slots > 500_000 || typeof key === "symbol")
+        if (++slots > LIMITS.syntaxReuse.fields || typeof key === "symbol")
           throw new RangeError("Syntax retention limit");
         const descriptor = Object.getOwnPropertyDescriptor(source, key)!;
         if (!("value" in descriptor))
@@ -104,7 +106,7 @@ export const reuseTypescriptParser = {
     const sourceFile = result.services.esTreeNodeToTSNodeMap.get(result.ast);
     if (result.services.program === null && sourceFile !== undefined) {
       const copy =
-        code.length <= 1024 * 1024
+        code.length <= LIMITS.syntaxReuse.sourceLength
           ? copySyntax(sourceFile as ts.SourceFile)
           : undefined;
       if (copy !== undefined) store.set(key, copy, code.length * 32 + 4096);
@@ -135,7 +137,10 @@ export const reuseJavascriptParser = {
     // ESLint attaches parents and analyzes scope after parsing. Each rule run
     // receives its own AST and therefore its own mutable scope metadata.
     const parsed = espree.parse(code, options);
-    const copy = code.length <= 1024 * 1024 ? copySyntax(parsed) : undefined;
+    const copy =
+      code.length <= LIMITS.syntaxReuse.sourceLength
+        ? copySyntax(parsed)
+        : undefined;
     if (copy !== undefined) store!.set(key, copy, code.length * 32 + 4096);
     return parsed;
   },

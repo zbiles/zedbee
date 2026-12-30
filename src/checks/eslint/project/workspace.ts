@@ -1,19 +1,16 @@
-import { joinSnapshotReaders } from "../../../git/snapshot-work.js";
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { sha256Hex } from "../../../shared/sha256.js";
+import { LIMITS } from "../../../settings/limits.js";
+import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
 import { findProjectEslintConfig } from "./config-file.js";
-import { createHash } from "node:crypto";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import {
   createProjectWorkspace,
   type ProjectWorkspace,
 } from "../../prettier/project-workspace.js";
-import { isContainedPath } from "../../../inspection/read-json.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
 import { ProjectEslintFailureError, type ProjectEslintInput } from "./types.js";
-
-// The reused formatter mirror omits larger files. ESLint rules may inspect any
-// captured data file, so omission must instead make this check incomplete.
-const MAX_MIRROR_FILE_BYTES = 32 * 1024 * 1024;
-const DIGEST_BATCH = 8;
 
 interface PendingDigest {
   readonly name: string;
@@ -32,7 +29,7 @@ interface InventoryWalk {
 }
 
 function repositoryPathOf(root: string, path: string): string {
-  return relative(root, path).split(sep).join("/");
+  return relativeRepositoryPath(root, path);
 }
 
 async function digestFile(
@@ -40,10 +37,12 @@ async function digestFile(
   size: number,
   signal: AbortSignal,
 ): Promise<string> {
-  if (size > MAX_MIRROR_FILE_BYTES) throw new Error("Oversized input");
+  // The reused formatter mirror omits larger files. ESLint rules may inspect any
+  // captured data file, so omission must instead make this check incomplete.
+  if (size > LIMITS.mirror.fileBytes) throw new Error("Oversized input");
   const bytes = await readFile(path, { signal });
   if (bytes.length !== size) throw new Error("Input changed during capture");
-  return createHash("sha256").update(bytes).digest("hex");
+  return sha256Hex(bytes);
 }
 
 async function linkDigest(
@@ -105,13 +104,19 @@ async function inventory(
     pending: [],
   };
   await walkCaptured(walk, root);
-  for (let start = 0; start < walk.pending.length; start += DIGEST_BATCH) {
+  for (
+    let start = 0;
+    start < walk.pending.length;
+    start += LIMITS.concurrency.fileDigests
+  ) {
     signal.throwIfAborted();
     await joinSnapshotReaders(
-      walk.pending.slice(start, start + DIGEST_BATCH).map(async (file) => {
-        const digest = await digestFile(file.path, file.size, signal);
-        walk.files.set(file.name, `${file.kind}:${digest}`);
-      }),
+      walk.pending
+        .slice(start, start + LIMITS.concurrency.fileDigests)
+        .map(async (file) => {
+          const digest = await digestFile(file.path, file.size, signal);
+          walk.files.set(file.name, `${file.kind}:${digest}`);
+        }),
     );
   }
   return walk.files;

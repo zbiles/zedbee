@@ -1,3 +1,5 @@
+import { isFileNotFound } from "../shared/path-errors.js";
+import { LIMITS } from "../settings/limits.js";
 import {
   constants,
   openSync,
@@ -26,11 +28,6 @@ import {
   type TelemetryEvent,
   type TelemetryV1Event,
 } from "./schema.js";
-import {
-  TELEMETRY_MAX_QUEUE_BYTES,
-  TELEMETRY_MAX_QUEUED_EVENTS,
-  TELEMETRY_RETENTION_MS,
-} from "./retention.js";
 
 const envelopeSchema = z.strictObject({
   event_id: z.string().uuid(),
@@ -39,12 +36,15 @@ const envelopeSchema = z.strictObject({
   details: scanDetailsSchema,
   performance: performanceTelemetrySchema.optional(),
 });
+
 const filename =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:json|tmp)$/u;
+
 function owned(stat: Stats): void {
   if (stat.isSymbolicLink() || !hasPrivateOwnership(stat))
     throw Error("Unsafe telemetry details permissions");
 }
+
 export class TelemetryDetailsStore {
   readonly path: string;
   constructor(readonly directory: string) {
@@ -66,7 +66,7 @@ export class TelemetryDetailsStore {
       owned(stat);
       return stat.isDirectory();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      if (isFileNotFound(error)) return false;
       throw error;
     }
   }
@@ -87,7 +87,7 @@ export class TelemetryDetailsStore {
     });
     while (
       envelope.performance &&
-      Buffer.byteLength(JSON.stringify(envelope)) > 17_000
+      Buffer.byteLength(JSON.stringify(envelope)) > LIMITS.telemetry.detailBytes
     ) {
       envelope.performance.performance_status = "partial";
       if (envelope.performance.check_performance.length)
@@ -129,7 +129,11 @@ export class TelemetryDetailsStore {
       const stat = fstatSync(fd);
       owned(stat);
       if (before.ino !== stat.ino || before.dev !== stat.dev) return undefined;
-      if (!stat.isFile() || stat.nlink !== 1 || stat.size > 17_000)
+      if (
+        !stat.isFile() ||
+        stat.nlink !== 1 ||
+        stat.size > LIMITS.telemetry.detailBytes
+      )
         return undefined;
       const value = envelopeSchema.parse(JSON.parse(readFileSync(fd, "utf8")));
       if (
@@ -208,14 +212,14 @@ export class TelemetryDetailsStore {
         const orphan =
           pending !== undefined &&
           !pending.has(entry.name.slice(0, -5)) &&
-          age > 60_000;
+          age > LIMITS.telemetry.temporaryFileMs;
         if (
-          age > TELEMETRY_RETENTION_MS ||
-          (temporary && age > 60_000) ||
+          age > LIMITS.telemetry.retentionMs ||
+          (temporary && age > LIMITS.telemetry.temporaryFileMs) ||
           (!temporary &&
             (orphan ||
-              count >= TELEMETRY_MAX_QUEUED_EVENTS ||
-              bytes + entry.stat.size > TELEMETRY_MAX_QUEUE_BYTES))
+              count >= LIMITS.telemetry.queuedEvents ||
+              bytes + entry.stat.size > LIMITS.telemetry.queueBytes))
         ) {
           this.unlinkEntry(entry.name);
         } else if (!temporary) {
@@ -228,6 +232,7 @@ export class TelemetryDetailsStore {
     }
   }
 }
+
 export function enrichTelemetryEvent(
   event: TelemetryV1Event,
   details?: ScanDetails & { performance?: ScanPerformanceTelemetry },

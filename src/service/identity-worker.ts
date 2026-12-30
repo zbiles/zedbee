@@ -1,16 +1,17 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { isMainThread, parentPort, workerData } from "node:worker_threads";
 import {
   installedContentIdentityInWorker,
   hashIdentityFiles,
   validateIdentityObservations,
 } from "./identity-content.js";
-import { exactFields } from "../checks/runner/envelope.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
 // Fixed installed metadata entry; installation paths are data, never code.
 if (isMainThread || !parentPort) throw new Error("Metadata worker required");
+
 if (
-  exactFields(workerData, ["root", "tree"]) &&
+  hasOnlyFields(workerData, ["root", "tree"]) &&
   typeof workerData.root === "string" &&
   typeof workerData.tree === "string"
 ) {
@@ -19,7 +20,7 @@ if (
   );
   parentPort.close();
 } else if (
-  exactFields(workerData, ["files", "budget"]) &&
+  hasOnlyFields(workerData, ["files", "budget"]) &&
   Array.isArray(workerData.files) &&
   workerData.files.length <= 100000 &&
   workerData.files.every((file: unknown) => typeof file === "string") &&
@@ -32,7 +33,7 @@ if (
   );
   parentPort.postMessage({ type: "hashed", hashes });
   parentPort.once("message", (value: unknown) => {
-    if (!exactFields(value, ["type"]) || value.type !== "validate")
+    if (!hasOnlyFields(value, ["type"]) || value.type !== "validate")
       throw new ServiceUnavailableError();
     validateIdentityObservations(observed);
     parentPort!.postMessage({ type: "validated" });

@@ -1,3 +1,4 @@
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { isAbsolute, posix, relative, resolve, sep } from "node:path";
 
 export interface WorkspaceDirectoryAlias {
@@ -12,7 +13,7 @@ export function physicalWorkspaceRelativePath(
   alias?: WorkspaceDirectoryAlias,
 ): string {
   if (alias === undefined) return path;
-  const normalized = path.split(sep).join("/");
+  const normalized = normalizeRepositoryPath(path);
   if (
     normalized !== alias.relativeRoot &&
     !normalized.startsWith(`${alias.relativeRoot}/`)

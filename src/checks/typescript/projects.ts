@@ -1,19 +1,17 @@
-import { relative, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { SnapshotSide } from "../../config/file-policy.js";
-import type { WorkspaceInspection } from "../../inspection/types.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { analyzerDiagnostic } from "../diagnostics.js";
-import { type AnalyzerOperation } from "../../core/analyzer-diagnostic.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { WorkspaceInspection } from "../../project/types.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { analyzerDiagnostic } from "../results/diagnostics.js";
+import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,
   type CompilerProgramPurpose,
 } from "./compiler-host.js";
-import {
-  loadSnapshotProgramProjects,
-  SnapshotConfigurationError,
-} from "./config.js";
+import { loadSnapshotProgramProjects } from "./config.js";
+import { SnapshotConfigurationError } from "./config-validation.js";
 
 export interface SnapshotProjectSet {
   readonly canonicalRoot: string;
@@ -24,13 +22,19 @@ export interface SnapshotProjectSet {
 }
 
 /** Both type diagnostics and typed lint use the same configured source coverage. */
-export async function loadSnapshotProjectSet(
-  snapshotRoot: string,
-  repositoryRoot: string,
-  workspace: WorkspaceInspection,
-  dependencies?: CapturedDependencies,
-  reusePurpose: CompilerProgramPurpose = "standalone",
-): Promise<SnapshotProjectSet> {
+export async function loadSnapshotProjectSet({
+  snapshotRoot,
+  repositoryRoot,
+  workspace,
+  dependencies,
+  reusePurpose = "standalone",
+}: {
+  readonly snapshotRoot: string;
+  readonly repositoryRoot: string;
+  readonly workspace: WorkspaceInspection;
+  readonly dependencies?: CapturedDependencies | undefined;
+  readonly reusePurpose?: CompilerProgramPurpose;
+}): Promise<SnapshotProjectSet> {
   const projects = await loadSnapshotProgramProjects(
     snapshotRoot,
     repositoryRoot,
@@ -50,7 +54,7 @@ export async function loadSnapshotProjectSet(
       program
         .getSourceFiles()
         .map((source) =>
-          relative(canonicalRoot, source.fileName).split(sep).join("/"),
+          relativeRepositoryPath(canonicalRoot, source.fileName),
         ),
     ),
   );

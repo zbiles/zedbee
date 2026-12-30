@@ -6,13 +6,13 @@ import { ServiceState } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
 import {
   acquireServiceExecutor,
-  connectService,
-  executorForConnection,
   stopService,
 } from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import { serviceIdentity } from "../../src/service/identity.js";
 import { ServiceConnection } from "../../src/service/transport.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 
 function gate() {
   let resolve!: () => void;

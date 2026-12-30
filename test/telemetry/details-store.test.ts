@@ -131,7 +131,7 @@ it("cannot resurrect orphan details after an old client's disable/enable clears 
   expect(sends).toBe(0);
 });
 it("rejects linked sidecar files without reading or changing their targets", () => {
-  const { root, store, event, sidecars } = fixture();
+  const { root, event, sidecars } = fixture();
   mkdirSync(sidecars.path, { mode: 0o700 });
   const target = join(root, "private");
   writeFileSync(target, "PRIVATE", { mode: 0o600 });

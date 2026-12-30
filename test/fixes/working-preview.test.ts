@@ -1,3 +1,4 @@
+import { LIMITS } from "../../src/settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   copyFile,
@@ -11,18 +12,16 @@ import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import type { BuildFixPlanDependencies } from "../../src/fixes/build-plan.js";
-import type { CheckFixCandidate } from "../../src/checks/fix-candidate.js";
+import type { CheckFixCandidate } from "../../src/checks/results/fix-candidate.js";
 import {
   changedWorkingFiles,
   mapPreviewFiles,
   workingFilePreviews,
-  WORKING_PREVIEW_CONCURRENCY,
-  WORKING_PREVIEW_FILE_BYTES,
-  WORKING_PREVIEW_TOTAL_BYTES,
 } from "../../src/fixes/working-preview.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const signal = () => new AbortController().signal;
+
 const candidate = (file: string): CheckFixCandidate => ({
   kind: "exact-file",
   checkId: "lint",
@@ -30,6 +29,7 @@ const candidate = (file: string): CheckFixCandidate => ({
   baseSource: "x",
   edits: [],
 });
+
 const dependencies = {
   hasUnstagedChanges: async () => false,
 } as unknown as BuildFixPlanDependencies;
@@ -46,13 +46,11 @@ describe("working-file preview capture", () => {
     ]);
     await writeFile(join(repo.root, "a.ts"), original);
     await expect(
-      workingFilePreviews(
-        repo.root,
-        [candidate("a.ts")],
-        new GitClient(repo.root),
-        signal(),
+      workingFilePreviews(repo.root, [candidate("a.ts")], {
+        git: new GitClient(repo.root),
+        signal: signal(),
         dependencies,
-      ),
+      }),
     ).rejects.toThrow(/UTF-8/u);
     expect(await readFile(join(repo.root, "a.ts"))).toEqual(original);
     expect(await readFile(join(repo.root, ".git/index"))).toEqual(index);
@@ -62,13 +60,11 @@ describe("working-file preview capture", () => {
     const repo = await createGitRepository();
     const source = "\ufeff// 漢字😀\ufffd\n";
     await repo.write("a.ts", source);
-    const result = await workingFilePreviews(
-      repo.root,
-      [candidate("a.ts")],
-      new GitClient(repo.root),
-      signal(),
+    const result = await workingFilePreviews(repo.root, [candidate("a.ts")], {
+      git: new GitClient(repo.root),
+      signal: signal(),
       dependencies,
-    );
+    });
     expect(result.get("a.ts")).toMatchObject({
       content: source,
       sha256: createHash("sha256").update(Buffer.from(source)).digest("hex"),
@@ -83,9 +79,7 @@ describe("working-file preview capture", () => {
     const result = await workingFilePreviews(
       repo.root,
       [candidate("src/a.ts")],
-      new GitClient(repo.root),
-      signal(),
-      dependencies,
+      { git: new GitClient(repo.root), signal: signal(), dependencies },
     );
     expect([...result.keys()]).toEqual(["src/a.ts"]);
     expect(result.get("src/a.ts")?.content).toBe("x");
@@ -118,12 +112,12 @@ describe("working-file preview capture", () => {
     const assertion = expect(result).rejects.toThrow("fixture failure");
     await Promise.resolve();
     await Promise.resolve();
-    expect(maximum).toBeLessThanOrEqual(WORKING_PREVIEW_CONCURRENCY);
+    expect(maximum).toBeLessThanOrEqual(LIMITS.fixes.previewConcurrency);
     expect(returned).toBe(false);
     release();
     await assertion;
     expect(active).toBe(0);
-    expect(started).toBe(WORKING_PREVIEW_CONCURRENCY);
+    expect(started).toBe(LIMITS.fixes.previewConcurrency);
   });
 
   it("settles active reads and stops scheduling when cancelled", async () => {
@@ -149,33 +143,29 @@ describe("working-file preview capture", () => {
   it("enforces per-file and aggregate byte budgets before loading source", async () => {
     const repo = await createGitRepository();
     await repo.write("large.ts", "");
-    await truncate(join(repo.root, "large.ts"), WORKING_PREVIEW_FILE_BYTES + 1);
+    await truncate(join(repo.root, "large.ts"), LIMITS.fixes.fileBytes + 1);
     await expect(
-      workingFilePreviews(
-        repo.root,
-        [candidate("large.ts")],
-        new GitClient(repo.root),
-        signal(),
+      workingFilePreviews(repo.root, [candidate("large.ts")], {
+        git: new GitClient(repo.root),
+        signal: signal(),
         dependencies,
-      ),
+      }),
     ).rejects.toThrow("source byte budget");
-    const count = WORKING_PREVIEW_TOTAL_BYTES / WORKING_PREVIEW_FILE_BYTES + 1;
+    const count = LIMITS.fixes.previewBytes / LIMITS.fixes.fileBytes + 1;
     const files = Array.from(
       { length: count },
       (_, index) => `files/${index}.ts`,
     );
     for (const file of files) {
       await repo.write(file, "");
-      await truncate(join(repo.root, file), WORKING_PREVIEW_FILE_BYTES);
+      await truncate(join(repo.root, file), LIMITS.fixes.fileBytes);
     }
     await expect(
-      workingFilePreviews(
-        repo.root,
-        files.map(candidate),
-        new GitClient(repo.root),
-        signal(),
+      workingFilePreviews(repo.root, files.map(candidate), {
+        git: new GitClient(repo.root),
+        signal: signal(),
         dependencies,
-      ),
+      }),
     ).rejects.toThrow("source byte budget");
   });
 
@@ -261,13 +251,11 @@ describe("working-file preview capture", () => {
       "HEAD",
       "HEAD",
     );
-    const previews = await workingFilePreviews(
-      repo.root,
-      [candidate("a.ts")],
+    const previews = await workingFilePreviews(repo.root, [candidate("a.ts")], {
       git,
-      signal(),
-      { changedWorkingFiles },
-    );
+      signal: signal(),
+      dependencies: { changedWorkingFiles },
+    });
     expect(previews.get("a.ts")?.hasUnstagedChanges).toBe(true);
     await expect(lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     // Prove this fixture would execute even with the previous inert diff flags.
@@ -306,21 +294,17 @@ describe("working-file preview capture", () => {
       "HEAD",
       "HEAD",
     );
-    const captured = await workingFilePreviews(
-      repo.root,
-      [candidate("a.ts")],
+    const captured = await workingFilePreviews(repo.root, [candidate("a.ts")], {
       git,
-      signal(),
-      { changedWorkingFiles },
-    );
+      signal: signal(),
+      dependencies: { changedWorkingFiles },
+    });
     expect(captured.get("a.ts")?.hasUnstagedChanges).toBe(true);
-    const live = await workingFilePreviews(
-      repo.root,
-      [candidate("a.ts")],
-      new GitClient(repo.root),
-      signal(),
-      { changedWorkingFiles },
-    );
+    const live = await workingFilePreviews(repo.root, [candidate("a.ts")], {
+      git: new GitClient(repo.root),
+      signal: signal(),
+      dependencies: { changedWorkingFiles },
+    });
     expect(live.get("a.ts")?.hasUnstagedChanges).toBe(false);
     await expect(lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
   });

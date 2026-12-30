@@ -1,6 +1,6 @@
-import type { WorkspaceInspection } from "../../inspection/types.js";
-import type { SnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { compareCodeUnits } from "../../core/compare.js";
+import type { WorkspaceInspection } from "../../project/types.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 
 export interface FrameworkEntrypoints {
   readonly entry: readonly string[];

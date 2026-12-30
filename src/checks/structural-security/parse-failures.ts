@@ -1,8 +1,7 @@
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import type { StructuralParseFailures } from "../../core/types.js";
+import { LIMITS } from "../../settings/limits.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import type { StructuralParseFailures } from "../../findings/types.js";
 import { typescriptDiagnosticMessage } from "../typescript/diagnostic-message.js";
-
-export const MAX_STRUCTURAL_PARSE_FAILURES = 256;
 
 const EXPECTED_TOKENS = new Set([
   "(",
@@ -54,7 +53,7 @@ export function sanitizeStructuralParseFailures(
   if (
     !Array.isArray(value.files) ||
     value.files.length === 0 ||
-    value.files.length > MAX_STRUCTURAL_PARSE_FAILURES ||
+    value.files.length > LIMITS.results.parseFailures ||
     !Number.isSafeInteger(value.omitted) ||
     value.omitted < 0
   )

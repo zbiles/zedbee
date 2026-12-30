@@ -2,16 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import type { CheckTarget } from "../../../src/core/check-target.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import type { CheckTarget } from "../../../src/catalog/check-target.js";
 import { dependencyArchitectureAdapter } from "../../../src/checks/dependency-architecture/adapter.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../src/checks/dependency-architecture/rules.js";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import * as readJson from "../../../src/inspection/read-json.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import * as readJson from "../../../src/project/read-json.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
@@ -67,7 +67,7 @@ async function cycleContext(): Promise<CheckRunContext> {
     "import { d } from './d.js'; export const c = d;\n",
   );
   await live.write("src/c.ts", "export const c = 'live';\n");
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     repositoryRoot: live.root,
     changeSet: changes("src/c.ts"),
@@ -115,7 +115,7 @@ async function edgeContext(
   await baseline.write(sourcePath, "export const changed = 1;\n");
   await staged.write(sourcePath, targetSource);
   await live.write(sourcePath, "export const changed = 'live';\n");
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     repositoryRoot: live.root,
     changeSet: changes(sourcePath),
@@ -351,7 +351,7 @@ describe("dependencyArchitectureAdapter", () => {
       }
       await baseline.write("src/removed.ts", "export const removed = 1;\n");
       await live.write("src/removed.ts", "export const removed = 1;\n");
-      const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+      const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
       if (status === "renamed")
         await staged.write("src/renamed.ts", "export const removed = 1;\n");
       const deletedFiles = new Map([
@@ -422,7 +422,7 @@ describe("dependencyArchitectureAdapter", () => {
         "import leftPad from 'left-pad'; export const value = leftPad;\n",
       );
     }
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
     const context: CheckRunContext = {
       repositoryRoot: live.root,
       changeSet: changes("package.json"),
@@ -498,7 +498,7 @@ describe("dependencyArchitectureAdapter", () => {
             include: ["src"],
           });
       }
-      const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+      const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
       const context: CheckRunContext = {
         repositoryRoot: staged.root,
         changeSet: changes("config/base.json"),
@@ -556,7 +556,7 @@ describe("dependencyArchitectureAdapter", () => {
       "packages/shared/index.js",
       "export const shared = 1;\n",
     );
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
     const changes = new Map(
       ["packages/shared/package.json", "packages/shared/index.js"].map(
         (path) => [path, { path, status: "deleted" as const, addedRanges: [] }],
@@ -711,7 +711,7 @@ describe("dependencyArchitectureAdapter", () => {
       "packages/shared/src/feature.ts",
       "export const feature = 'live';\n",
     );
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
     const workspaceTarget: CheckTarget = {
       id: "packages/shared",
       kind: "workspace",
@@ -793,7 +793,7 @@ describe("dependencyArchitectureAdapter", () => {
       "import { shared } from '@repo/shared'; export const web = shared;\n",
     );
     await live.write("apps/web/src/main.ts", "export const web = 'live';\n");
-    const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
     const workspaceTarget: CheckTarget = {
       id: "apps/web",
       kind: "workspace",

@@ -1,5 +1,5 @@
+import { LIMITS } from "../settings/limits.js";
 import type { TelemetryEvent } from "./schema.js";
-export const TELEMETRY_REQUEST_BYTES = 60 * 1024;
 const EMPTY_BATCH_BYTES = Buffer.byteLength(JSON.stringify({ events: [] }));
 export function telemetryBatches(
   events: readonly TelemetryEvent[],
@@ -9,12 +9,12 @@ export function telemetryBatches(
   let currentBytes = EMPTY_BATCH_BYTES;
   for (const event of events) {
     const eventBytes = Buffer.byteLength(JSON.stringify(event));
-    if (EMPTY_BATCH_BYTES + eventBytes > TELEMETRY_REQUEST_BYTES)
+    if (EMPTY_BATCH_BYTES + eventBytes > LIMITS.telemetry.requestBytes)
       throw Error("Telemetry event exceeds request budget");
     const separatorBytes = current.length > 0 ? 1 : 0;
     if (
       current.length >= 20 ||
-      currentBytes + separatorBytes + eventBytes > TELEMETRY_REQUEST_BYTES
+      currentBytes + separatorBytes + eventBytes > LIMITS.telemetry.requestBytes
     ) {
       batches.push(current);
       current = [];

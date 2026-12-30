@@ -1,8 +1,8 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { runCli } from "../../src/cli.js";
-import { executeScanCommand } from "../../src/commands/scan.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { startTelemetry } from "../../src/telemetry/client.js";
 import {
   telemetryBatchSchema,
@@ -35,7 +35,7 @@ describe("real scan telemetry delivery", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),

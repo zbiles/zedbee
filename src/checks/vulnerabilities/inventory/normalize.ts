@@ -1,13 +1,7 @@
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
-import { compareCodeUnits } from "../../../core/compare.js";
+import { LIMITS } from "../../../settings/limits.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { compareCodeUnits } from "../../../shared/compare.js";
 import { inventoryError } from "./errors.js";
-import {
-  MAX_DEPENDENCY_PATH_LENGTH,
-  MAX_DEPENDENCY_RECORDS,
-  MAX_LOCKFILE_BYTES,
-  MAX_PACKAGE_NAME_LENGTH,
-  MAX_PACKAGE_VERSION_LENGTH,
-} from "./limits.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 
 export function normalizeLockfilePath(repositoryPath: string): string {
@@ -30,7 +24,7 @@ export function validateLockfileInput(
   repositoryPath: string,
 ): string {
   const lockfilePath = normalizeLockfilePath(repositoryPath);
-  if (Buffer.byteLength(contents, "utf8") > MAX_LOCKFILE_BYTES) {
+  if (Buffer.byteLength(contents, "utf8") > LIMITS.lockfiles.bytes) {
     throw inventoryError(
       "LOCKFILE_LIMIT_EXCEEDED",
       "The lockfile exceeds Zedbee's file-size safety limit.",
@@ -46,7 +40,7 @@ export function validatePackageName(
   if (
     typeof value !== "string" ||
     value.length === 0 ||
-    value.length > MAX_PACKAGE_NAME_LENGTH ||
+    value.length > LIMITS.lockfiles.packageNameLength ||
     /[\s\\]/u.test(value) ||
     value.startsWith(".") ||
     (value.startsWith("@")
@@ -54,7 +48,8 @@ export function validatePackageName(
       : value.includes("/"))
   ) {
     throw inventoryError(
-      typeof value === "string" && value.length > MAX_PACKAGE_NAME_LENGTH
+      typeof value === "string" &&
+        value.length > LIMITS.lockfiles.packageNameLength
         ? "LOCKFILE_LIMIT_EXCEEDED"
         : "LOCKFILE_INVALID",
       `The ${lockfileLabel(formatLabel)} contains an invalid package name.`,
@@ -73,7 +68,7 @@ export function validateExactVersion(
       `The ${lockfileLabel(formatLabel)} contains a package without an exact version.`,
     );
   }
-  if (value.length > MAX_PACKAGE_VERSION_LENGTH) {
+  if (value.length > LIMITS.lockfiles.packageVersionLength) {
     throw inventoryError(
       "LOCKFILE_LIMIT_EXCEEDED",
       `The ${lockfileLabel(formatLabel)} contains an oversized package version.`,
@@ -92,7 +87,7 @@ export function validateDependencyRecordCount(
   count: number,
   formatLabel?: string,
 ): void {
-  if (count > MAX_DEPENDENCY_RECORDS) {
+  if (count > LIMITS.lockfiles.dependencies) {
     throw inventoryError(
       "LOCKFILE_LIMIT_EXCEEDED",
       `The ${lockfileLabel(formatLabel)} contains too many dependency records.`,
@@ -111,7 +106,7 @@ export function finalizeDependencyRecords(
     const dependencyPath = candidate.dependencyPath;
     if (
       dependencyPath !== undefined &&
-      dependencyPath.length > MAX_DEPENDENCY_PATH_LENGTH
+      dependencyPath.length > LIMITS.lockfiles.dependencyPathLength
     ) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",

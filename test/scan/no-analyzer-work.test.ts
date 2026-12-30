@@ -6,14 +6,14 @@ import {
   compilerChecks,
   createSeparateCompilerWorkspaces,
 } from "../helpers/separate-compiler-workspaces.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 
 it("does not prepare or open an analyzer session when every check is disabled", async () => {
   const repo = await createGitRepository();
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
     }),
   );
@@ -190,7 +190,7 @@ it("keeps YAML formatting active for a modified OpenAPI document", async () => {
   const path = "docs/openapi.yaml";
   const repo = await createSeparateCompilerWorkspaces({
     ".zedbeerc.jsonc": JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { ...compilerChecks, formatting: "error" },
     }),
     [path]: "openapi: 3.1.0\ninfo:\n  title: Example\n",
@@ -221,7 +221,7 @@ it("skips lint in an unchanged workspace even when it imports a changed sibling"
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "lint" ? "error" : "off"]),
       ),

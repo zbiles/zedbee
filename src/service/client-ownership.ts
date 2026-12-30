@@ -1,6 +1,7 @@
-import { exactFields } from "../checks/runner/envelope.js";
+import { hasOnlyFields } from "../shared/is-record.js";
+import { LIMITS } from "../settings/limits.js";
 import { HEX, throwFirstRejection } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
 import { stopProcessGroup } from "../checks/runner/process-group.js";
 
@@ -21,7 +22,9 @@ export class ClientOwnership {
     const lease = this.leases.get(id);
     if (!lease) throw new ServiceUnavailableError();
     while (!lease.acquire())
-      await new Promise((resolve) => setTimeout(resolve, 20));
+      await new Promise((resolve) =>
+        setTimeout(resolve, LIMITS.processes.pollMs),
+      );
     await lease.close();
     this.leases.delete(id);
     await this.state.removeLease(id);
@@ -69,24 +72,24 @@ export class ClientOwnership {
     const id = value.sessionId;
     if (
       value.type === "io-acquire" &&
-      exactFields(value, ["type", "eventId", "sessionId"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId"])
     )
       await this.acquireLease(id);
     else if (
       value.type === "io-release" &&
-      exactFields(value, ["type", "eventId", "sessionId"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId"])
     ) {
       if ([...this.trees.values()].some((tree) => tree.sessionId === id))
         throw new ServiceUnavailableError();
       await this.releaseLease(id);
     } else if (
       value.type === "tree-acquire" &&
-      exactFields(value, ["type", "eventId", "sessionId", "witness"])
+      hasOnlyFields(value, ["type", "eventId", "sessionId", "witness"])
     )
       await this.acquireTree(id, value.witness);
     else if (
       value.type === "tree-release" &&
-      exactFields(value, ["type", "eventId", "sessionId", "witnessId"]) &&
+      hasOnlyFields(value, ["type", "eventId", "sessionId", "witnessId"]) &&
       typeof value.witnessId === "string"
     )
       this.releaseTree(id, value.witnessId);
@@ -103,7 +106,7 @@ export class ClientOwnership {
     if (
       !this.leases.has(id) ||
       this.trees.size >= 4 ||
-      !exactFields(witness, ["id", "kind", "pgid", "jobName"]) ||
+      !hasOnlyFields(witness, ["id", "kind", "pgid", "jobName"]) ||
       typeof witness.id !== "string" ||
       !HEX.test(witness.id) ||
       this.trees.has(witness.id)
@@ -112,17 +115,17 @@ export class ClientOwnership {
     if (
       witness.kind === "windows" &&
       process.platform === "win32" &&
-      exactFields(witness, ["id", "kind", "jobName"]) &&
+      hasOnlyFields(witness, ["id", "kind", "jobName"]) &&
       witness.jobName === `Local\\zedbee-${witness.id}`
     ) {
       const owned = (
-        await import("../runtime/windows-pipe.js")
+        await import("../platform/windows/pipe.js")
       ).openWindowsJobWitness(witness.jobName);
       this.trees.set(witness.id, { sessionId: id, ...owned });
     } else if (
       witness.kind === "posix" &&
       process.platform !== "win32" &&
-      exactFields(witness, ["id", "kind", "pgid"]) &&
+      hasOnlyFields(witness, ["id", "kind", "pgid"]) &&
       Number.isSafeInteger(witness.pgid) &&
       (witness.pgid as number) > 0
     ) {

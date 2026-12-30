@@ -1,3 +1,4 @@
+import { LIMITS } from "../../settings/limits.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
@@ -5,8 +6,8 @@ import { promisify } from "node:util";
 async function readProcessInventory(columns: string): Promise<string> {
   const { stdout } = await promisify(execFile)("/bin/ps", ["-axo", columns], {
     encoding: "utf8",
-    maxBuffer: 4 * 1024 * 1024,
-    timeout: 2_000,
+    maxBuffer: LIMITS.processes.listingBytes,
+    timeout: LIMITS.processes.terminationGraceMs,
     killSignal: "SIGKILL",
   });
   return stdout;
@@ -73,13 +74,15 @@ async function signalStoppingGroup(
 export async function stopProcessGroup(pid: number): Promise<void> {
   if (!processGroupAlive(pid)) return;
   await signalStoppingGroup(pid, "SIGTERM");
-  const forceAt = performance.now() + 2_000;
+  const forceAt = performance.now() + LIMITS.processes.terminationGraceMs;
   let forced = false;
   while (processGroupAlive(pid)) {
     if (!forced && performance.now() >= forceAt) {
       await signalStoppingGroup(pid, "SIGKILL");
       forced = true;
     }
-    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) =>
+      setTimeout(resolve, LIMITS.processes.pollMs),
+    );
   }
 }

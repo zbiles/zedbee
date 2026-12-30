@@ -1,8 +1,8 @@
-import { canonicalText as text } from "../../core/canonical-text.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { sourceEntityName } from "../../attribution/source-identity.js";
+import { canonicalText as text } from "../../shared/canonical-text.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { sourceEntityName } from "../../findings/attribution/source-identity.js";
 
 export const ISSUE_TYPES = [
   "files",
@@ -16,8 +16,6 @@ export const ISSUE_TYPES = [
   "nsTypes",
   "duplicates",
 ] as const;
-
-export const MAX_KNIP_REPORT_BYTES = 64 * 1024 * 1024;
 
 type IssueType = (typeof ISSUE_TYPES)[number];
 

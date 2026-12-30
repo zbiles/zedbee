@@ -13,12 +13,12 @@ import {
   stopService,
 } from "../../src/service/client.js";
 import { join } from "node:path";
-import { CHECK_IDS } from "../../src/config/schema.js";
-import { renderText } from "../../src/renderers/text.js";
-import { renderJson } from "../../src/reporting/json.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { renderText } from "../../src/reports/formats/text.js";
+import { renderJson } from "../../src/reports/formats/json.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
-import type { ScanEvent } from "../../src/checks/events.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 async function fixture() {
@@ -44,7 +44,7 @@ async function fixture() {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -276,7 +276,7 @@ it("reuses cached checks when supported contextual diagnostics are entirely pre-
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../src/diagnostics/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("../../src/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,
@@ -315,7 +315,7 @@ it("preserves a broad-scope reason through a warm observation cache", async () =
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../src/diagnostics/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("../../src/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,

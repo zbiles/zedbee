@@ -4,11 +4,9 @@ import {
   telemetryEventSchema,
   TELEMETRY_CHECK_IDS,
 } from "../../src/telemetry/schema.js";
-import {
-  telemetryContext,
-  telemetryDisabled,
-} from "../../src/telemetry/policy.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { telemetryContext } from "../../src/telemetry/policy.js";
+import { Environment } from "../../src/settings/environment.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 
 export function event(overrides: Record<string, unknown> = {}) {
   return {
@@ -109,14 +107,20 @@ describe("participation and context", () => {
   ])(
     "classifies flags without treating noninteractive terminals as CI",
     (env, environment, provider) => {
-      const result = telemetryContext(env as Record<string, string>);
+      const result = telemetryContext(
+        new Environment(env as Record<string, string>),
+      );
       expect(result.environment).toBe(environment);
       expect(result.ci_provider).toBe(provider);
     },
   );
   it("hard disable overrides apply even inside CI", () => {
-    expect(telemetryDisabled({ CI: "true" })).toBe(false);
-    expect(telemetryDisabled({ CI: "true", DO_NOT_TRACK: "1" })).toBe(true);
-    expect(telemetryDisabled({ ZEDBEE_TELEMETRY_DISABLED: "1" })).toBe(true);
+    expect(new Environment({ CI: "true" }).telemetryDisabled).toBe(false);
+    expect(
+      new Environment({ CI: "true", DO_NOT_TRACK: "1" }).telemetryDisabled,
+    ).toBe(true);
+    expect(
+      new Environment({ ZEDBEE_TELEMETRY_DISABLED: "1" }).telemetryDisabled,
+    ).toBe(true);
   });
 });

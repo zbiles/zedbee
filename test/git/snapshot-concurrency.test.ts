@@ -3,13 +3,14 @@ import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../src/git/client.js";
 import { GitCommandError } from "../../src/git/errors.js";
-import { buildCommitSnapshotPair } from "../../src/git/snapshot.js";
+import { buildCommitSnapshotPair } from "../../src/git/snapshot/build.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const writes = vi.hoisted(() => ({
   before: undefined as (() => Promise<void>) | undefined,
   root: "",
 }));
+
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
   return {
@@ -32,6 +33,7 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     },
   };
 });
+
 afterEach(() => {
   writes.before = undefined;
 });
@@ -91,7 +93,10 @@ describe("snapshot side overlap", () => {
         signal.removeEventListener("abort", onAbort);
       }
     };
-    const observed = buildCommitSnapshotPair(repo.root, git, oid, oid).then(
+    const observed = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    }).then(
       () => {
         returned = true;
         return undefined;
@@ -158,7 +163,10 @@ describe("snapshot side overlap", () => {
         });
       }
     };
-    const pending = buildCommitSnapshotPair(repo.root, git, oid, oid);
+    const pending = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    });
     await began;
     // After each side's first visitor, serial writes cannot reach visitor 3.
     // Release in finally so a failed assertion never strands a real Git child.
@@ -193,7 +201,10 @@ describe("snapshot side overlap", () => {
       await held;
       return original(...parameters);
     };
-    const pending = buildCommitSnapshotPair(repo.root, git, oid, oid);
+    const pending = buildCommitSnapshotPair(repo.root, git, {
+      baselineCommit: oid,
+      targetCommit: oid,
+    });
     try {
       await began;
       expect(started).toBe(2);

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { fileURLToPath } from "node:url";
-import type { ScanEvent } from "../../src/checks/events.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderText } from "../../src/renderers/text.js";
-import { pythonCoverageNotices } from "../../src/reporting/python-coverage.js";
+import type { ScanEvent } from "../../src/checks/dispatch/events.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderText } from "../../src/reports/formats/text.js";
+import { pythonCoverageNotices } from "../../src/reports/sections/python-coverage.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import type { ProfileId } from "../../src/config/schema.js";
+import type { ProfileId } from "../../src/configuration/schema.js";
 
 async function fixture(profile: ProfileId) {
   const repo = await createGitRepository("zedbee-change-aware-");
@@ -21,7 +21,7 @@ async function fixture(profile: ProfileId) {
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, profile }) + "\n",
+    JSON.stringify({ schemaVersion: 2, profile }) + "\n",
   );
   await repo.write(
     "tsconfig.json",
@@ -139,9 +139,9 @@ describe("check exclusions", () => {
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
-        pathExclusions: [
+        exclusions: [
           {
             files: ["script.py"],
             checks: ["secrets"],
@@ -187,7 +187,7 @@ describe("coverage for a scoped formatting policy", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -357,7 +357,7 @@ it("counts eligible Python files in mixed changes and ignores disabled policies"
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: "error",
@@ -386,7 +386,7 @@ it("does not report Python coverage when every Python check is disabled", async 
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: "off",

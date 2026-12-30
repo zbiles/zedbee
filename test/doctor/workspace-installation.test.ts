@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { inspectWorkspaceInstallations } from "../../src/doctor/workspace-installation.js";
 import { createDefaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
-import { executeDoctorCommand } from "../../src/commands/doctor.js";
+import { executeDoctorCommand } from "../../src/commands/doctor/command.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 async function diagnose(root: string) {
@@ -325,7 +325,7 @@ describe("doctor workspace installation readiness", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../src/ui/doctor-dashboard.js");
+      await import("../../src/commands/doctor/screens/dashboard.js");
     const dashboard = render(
       React.createElement(DoctorDashboard, {
         width: 100,
@@ -347,6 +347,7 @@ describe("doctor workspace installation readiness", () => {
           color: false,
         },
         {
+          stdinIsTTY: false,
           stdoutIsTTY: false,
           width: 80,
           env: {},

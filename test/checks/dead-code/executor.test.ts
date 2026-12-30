@@ -1,6 +1,7 @@
+import { LIMITS } from "../../../src/settings/limits.js";
 import { describe, expect, it } from "vitest";
 import { sanitizeKnipReply } from "../../../src/checks/dead-code/executor.js";
-import { DEPENDENCY_LIMITS } from "../../../src/checks/cache/dependency-inputs.js";
+import {} from "../../../src/checks/cache/dependency-inputs.js";
 
 describe("fixed Knip worker protocol", () => {
   it.each([
@@ -21,10 +22,13 @@ describe("fixed Knip worker protocol", () => {
   it("rejects an oversized or out-of-scope input manifest", () => {
     for (const probes of [
       [{ kind: "missing", path: "baseline:../../private-file" }],
-      Array.from({ length: DEPENDENCY_LIMITS.probes + 1 }, (_, index) => ({
-        kind: "missing",
-        path: `baseline:${index}`,
-      })),
+      Array.from(
+        { length: LIMITS.dependencyInputs.probes + 1 },
+        (_, index) => ({
+          kind: "missing",
+          path: `baseline:${index}`,
+        }),
+      ),
     ]) {
       expect(() =>
         sanitizeKnipReply({

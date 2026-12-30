@@ -1,3 +1,4 @@
+import { LIMITS } from "../settings/limits.js";
 import {
   closeSync,
   constants,
@@ -11,12 +12,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { homedir } from "node:os";
-import { dirname, isAbsolute, join } from "node:path";
+import { dirname } from "node:path";
 import { releaseMetadata, type ReleaseMetadata } from "./metadata.js";
-
-export const UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
-export const UPDATE_MAX_AGE = 7 * UPDATE_INTERVAL;
 
 export interface UpdateCache {
   readonly checkedAt: number;
@@ -27,18 +24,9 @@ export function isUpdateCacheFresh(
   cache: UpdateCache | undefined,
   now: number,
 ): cache is UpdateCache {
-  return cache !== undefined && now - cache.checkedAt < UPDATE_INTERVAL;
-}
-
-export function updateCachePath(
-  env: Readonly<Record<string, string | undefined>>,
-): string {
-  const configured = env.XDG_CACHE_HOME;
-  const root =
-    configured !== undefined && isAbsolute(configured)
-      ? configured
-      : join(homedir(), ".cache");
-  return join(root, "zedbee", "update.json");
+  return (
+    cache !== undefined && now - cache.checkedAt < LIMITS.updates.refreshMs
+  );
 }
 
 export function readUpdateCache(
@@ -61,7 +49,7 @@ export function readUpdateCache(
       stat.dev !== entryStat.dev ||
       stat.ino === 0 ||
       stat.ino !== entryStat.ino ||
-      stat.size > 4096 ||
+      stat.size > LIMITS.updates.cacheBytes ||
       (process.getuid !== undefined && stat.uid !== process.getuid())
     )
       return undefined;
@@ -78,7 +66,7 @@ export function readUpdateCache(
       if (bytes === 0) break;
       offset += bytes;
     }
-    if (offset > 4096) return undefined;
+    if (offset > LIMITS.updates.cacheBytes) return undefined;
     const entry = JSON.parse(buffer.toString("utf8", 0, offset)) as Record<
       string,
       unknown

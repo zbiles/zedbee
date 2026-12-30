@@ -7,11 +7,9 @@ import {
   ServiceState,
 } from "../../src/service/state.js";
 import { startServiceServer } from "../../src/service/server.js";
-import {
-  connectService,
-  executorForConnection,
-  stopService,
-} from "../../src/service/client.js";
+import { stopService } from "../../src/service/client.js";
+import { connectService } from "../../src/service/connect-service.js";
+import { executorForConnection } from "../../src/service/client-executor.js";
 import { connect, Server } from "node:net";
 import { serviceEndpoint } from "../../src/service/transport.js";
 

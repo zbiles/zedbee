@@ -1,10 +1,12 @@
+import { join } from "node:path";
 import { expect, it } from "vitest";
+import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 import * as api from "../../src/index.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
-it("reuses the experimental API executor across more than 64 real workspace jobs and fresh scans", async () => {
-  expect(api).toHaveProperty("createLocalAnalyzerExecutor");
+it("reuses an executor across more than 64 real workspace jobs and fresh scans", async () => {
   const repository = await createGitRepository("zedbee-api-workspaces-");
   await repository.write(
     "package.json",
@@ -17,7 +19,7 @@ it("reuses the experimental API executor across more than 64 real workspace jobs
   await repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -44,9 +46,9 @@ it("reuses the experimental API executor across more than 64 real workspace jobs
       "export const value = 2;\n",
     );
   await repository.git(["add", "--all"]);
-  const executor = api.createLocalAnalyzerExecutor({ concurrency: 4 });
+  const executor = createLocalAnalyzerExecutor({ concurrency: 4 });
   try {
-    const first = await api.runScan({
+    const first = await runScan({
       repositoryRoot: repository.root,
       executor,
       cache: false,
@@ -60,7 +62,7 @@ it("reuses the experimental API executor across more than 64 real workspace jobs
       'export const value = eval("2");\n',
     );
     await repository.git(["add", "--all"]);
-    const second = await api.runScan({
+    const second = await runScan({
       repositoryRoot: repository.root,
       executor,
       cache: false,
@@ -76,4 +78,32 @@ it("reuses the experimental API executor across more than 64 real workspace jobs
   } finally {
     await executor.close();
   }
+});
+
+it("scans a repository from any folder inside it", async () => {
+  const repository = await createGitRepository("zedbee-api-scan-");
+  await repository.write(
+    ".zedbeerc.jsonc",
+    JSON.stringify({
+      schemaVersion: 2,
+      checks: Object.fromEntries(
+        CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),
+      ),
+    }),
+  );
+  await repository.write("nested/value.js", "export const value = 1;\n");
+  await repository.commitAll("baseline");
+  const cwd = join(repository.root, "nested");
+  await repository.write("nested/value.js", "export const value = 2;\n");
+
+  expect(await api.scan({ cwd, cache: false })).toMatchObject({
+    changedFileCount: 0,
+  });
+  expect(
+    await api.scan({ cwd, workingTree: true, cache: false }),
+  ).toMatchObject({ outcome: "pass", exitCode: 0, changedFileCount: 1 });
+});
+
+it("exports only the scan and its vocabulary", () => {
+  expect(Object.keys(api).sort()).toEqual(["CHECK_IDS", "PROFILE_IDS", "scan"]);
 });

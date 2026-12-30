@@ -1,14 +1,8 @@
-import {
-  exactFields,
-  AnalyzerCapacityError,
-} from "../checks/runner/envelope.js";
-import { ByteBudget, decodeJson } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
-
-// Frame sizes stay unchanged. Larger replies have a separate, bounded lifetime.
-export const MAX_RESULT_BYTES = 128 * 1024 * 1024;
-export const RETAINED_RESULT_BYTES = 256 * 1024 * 1024;
-export const RESULT_CHUNK_BYTES = 256 * 1024;
+import { hasOnlyFields } from "../shared/is-record.js";
+import { LIMITS } from "../settings/limits.js";
+import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
+import { type ByteBudget, decodeJson } from "./protocol.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
 export class ResultAssembler {
   private body: Buffer | undefined;
@@ -21,19 +15,22 @@ export class ResultAssembler {
     receive: (value: unknown, release: () => void) => void,
   ): boolean {
     if (
-      !exactFields(value, ["type", "bytes", "data"]) ||
+      !hasOnlyFields(value, ["type", "bytes", "data"]) ||
       typeof value.type !== "string" ||
       !value.type.startsWith("result-")
     )
       return false;
-    if (value.type === "result-start" && exactFields(value, ["type", "bytes"]))
+    if (
+      value.type === "result-start" &&
+      hasOnlyFields(value, ["type", "bytes"])
+    )
       this.start(value.bytes);
     else if (
       value.type === "result-chunk" &&
-      exactFields(value, ["type", "data"])
+      hasOnlyFields(value, ["type", "data"])
     )
       this.append(value.data);
-    else if (value.type === "result-end" && exactFields(value, ["type"]))
+    else if (value.type === "result-end" && hasOnlyFields(value, ["type"]))
       this.finish(receive);
     else throw new ServiceUnavailableError();
     return true;
@@ -41,7 +38,7 @@ export class ResultAssembler {
   private start(bytes: unknown): void {
     if (this.body || !Number.isSafeInteger(bytes) || (bytes as number) <= 0)
       throw new ServiceUnavailableError();
-    if ((bytes as number) > MAX_RESULT_BYTES)
+    if ((bytes as number) > LIMITS.service.resultBytes)
       throw new AnalyzerCapacityError("request");
     this.release = this.budget.reserve(bytes as number);
     this.body = Buffer.allocUnsafe(bytes as number);
@@ -52,13 +49,13 @@ export class ResultAssembler {
       !this.body ||
       typeof data !== "string" ||
       !data.length ||
-      data.length > Math.ceil(RESULT_CHUNK_BYTES / 3) * 4
+      data.length > Math.ceil(LIMITS.service.resultChunkBytes / 3) * 4
     )
       throw new ServiceUnavailableError();
     const chunk = Buffer.from(data, "base64");
     if (
       !chunk.length ||
-      chunk.length > RESULT_CHUNK_BYTES ||
+      chunk.length > LIMITS.service.resultChunkBytes ||
       chunk.toString("base64") !== data ||
       this.offset + chunk.length > this.body.length
     )

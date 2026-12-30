@@ -1,28 +1,33 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { chmod, lstat, unlink } from "node:fs/promises";
+import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
-import { createServer, type Server, type Socket } from "node:net";
-import type { ServiceState } from "./state.js";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
+import { ResultAssembler } from "./large-result.js";
 import {
-  MAX_RESULT_BYTES,
-  RESULT_CHUNK_BYTES,
-  RETAINED_RESULT_BYTES,
-  ResultAssembler,
-} from "./large-result.js";
-import {
-  AUTH_FRAME,
   ByteBudget,
   FrameDecoder,
-  MAX_FRAME,
   encodeFrame,
   encodeJsonFrame,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import type { ServiceState } from "./state.js";
+
 export function serviceEndpoint(state: ServiceState, instance: string): string {
   return process.platform === "win32"
     ? `\\\\.\\pipe\\zedbee-${instance}`
     : join(state.directory, "ipc");
 }
+
+export interface ServiceConnectionOptions {
+  readonly input: ByteBudget;
+  readonly output: ByteBudget;
+  /** Large replies this peer may retain; unshared by default. */
+  readonly resultOutput?: ByteBudget;
+  receive(value: unknown, release: () => void): void;
+}
+
 export class ServiceConnection {
   readonly decoder: FrameDecoder;
   private readonly writing = new Set<() => void>();
@@ -30,18 +35,27 @@ export class ServiceConnection {
   private acceptResults = false;
   private sendingResults: Promise<void> = Promise.resolve();
   private readonly disconnected = new AbortController();
+  private readonly output: ByteBudget;
+  private readonly resultOutput: ByteBudget;
   constructor(
     readonly socket: Socket,
-    input: ByteBudget,
-    private readonly output: ByteBudget,
-    receive: (value: unknown, release: () => void) => void,
-    private readonly resultOutput = new ByteBudget(RETAINED_RESULT_BYTES),
+    { input, output, resultOutput, receive }: ServiceConnectionOptions,
   ) {
-    this.results = new ResultAssembler(new ByteBudget(MAX_RESULT_BYTES));
-    this.decoder = new FrameDecoder(input, AUTH_FRAME, (value, release) => {
-      if (this.acceptResults && this.results.accept(value, receive)) release();
-      else receive(value, release);
-    });
+    this.output = output;
+    this.resultOutput =
+      resultOutput ?? new ByteBudget(LIMITS.service.retainedResultBytes);
+    this.results = new ResultAssembler(
+      new ByteBudget(LIMITS.service.resultBytes),
+    );
+    this.decoder = new FrameDecoder(
+      input,
+      LIMITS.service.handshakeFrameBytes,
+      (value, release) => {
+        if (this.acceptResults && this.results.accept(value, receive))
+          release();
+        else receive(value, release);
+      },
+    );
     socket.on("data", (chunk) => {
       try {
         if (typeof chunk === "string") throw new ServiceUnavailableError();
@@ -87,7 +101,7 @@ export class ServiceConnection {
     const release = await this.output.acquire(
       frame.length,
       this.disconnected.signal,
-      1024 * 1024,
+      LIMITS.service.writeChunkBytes,
     );
     try {
       await this.write(frame);
@@ -100,14 +114,17 @@ export class ServiceConnection {
       const json = JSON.stringify(value);
       if (json === undefined) throw new ServiceUnavailableError();
       const length = Buffer.byteLength(json);
-      if (length > MAX_RESULT_BYTES || this.decoder.limit !== MAX_FRAME)
+      if (
+        length > LIMITS.service.resultBytes ||
+        this.decoder.limit !== LIMITS.service.frameBytes
+      )
         throw new AnalyzerCapacityError("request");
       // Reserve the entire reply before sending anything, including while queued.
       // Chunk writes are sequential: at most one small encoded chunk is in flight.
       const release = this.resultOutput.reserve(length);
       const send = this.sendingResults
         .then(async () => {
-          if (length <= MAX_FRAME) {
+          if (length <= LIMITS.service.frameBytes) {
             await this.writeResultJson(json);
             return;
           }
@@ -115,12 +132,16 @@ export class ServiceConnection {
           await this.writeResultJson(
             JSON.stringify({ type: "result-start", bytes: length }),
           );
-          for (let offset = 0; offset < length; offset += RESULT_CHUNK_BYTES) {
+          for (
+            let offset = 0;
+            offset < length;
+            offset += LIMITS.service.resultChunkBytes
+          ) {
             await this.writeResultJson(
               JSON.stringify({
                 type: "result-chunk",
                 data: body
-                  .subarray(offset, offset + RESULT_CHUNK_BYTES)
+                  .subarray(offset, offset + LIMITS.service.resultChunkBytes)
                   .toString("base64"),
               }),
             );
@@ -136,12 +157,13 @@ export class ServiceConnection {
   }
   authenticated(acceptResults = false): void {
     this.acceptResults = acceptResults;
-    this.decoder.limit = MAX_FRAME;
+    this.decoder.limit = LIMITS.service.frameBytes;
   }
   destroy(): void {
     this.socket.destroy();
   }
 }
+
 export async function listenPrivate(
   state: ServiceState,
   instance: string,
@@ -157,7 +179,7 @@ export async function listenPrivate(
       // Caller holds the permanent kernel lock. No live owner may bind this name.
       await unlink(endpoint);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
   let restricted = false;
@@ -175,7 +197,7 @@ export async function listenPrivate(
   });
   try {
     if (process.platform === "win32")
-      (await import("../runtime/windows-pipe.js")).restrictWindowsPipe(
+      (await import("../platform/windows/pipe.js")).restrictWindowsPipe(
         endpoint,
       );
     else {

@@ -1,25 +1,16 @@
-import {
-  cp,
-  mkdir,
-  readFile,
-  realpath,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { LIMITS } from "../../../src/settings/limits.js";
+import { cp, mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import type { ResolvedConfig } from "../../../src/config/schema.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
-import { PROJECT_FORMAT_SOURCE_MAX_BYTES } from "../../../src/checks/prettier/project-protocol.js";
 import { persistProjectPrettierTrust } from "../../../src/checks/prettier/project-trust.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
@@ -116,7 +107,7 @@ async function runScan(
   const changeSet: ChangeSet = await readStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repository.root, git);
   onTestFinished(snapshots.cleanup);
-  return prettierAdapter.runLegacy({
+  return prettierAdapter.check({
     repositoryRoot: repository.root,
     changeSet,
     config: options.config,
@@ -133,7 +124,7 @@ async function runScan(
 
 function projectConfig(): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { engine: "project" } },
   });
@@ -303,7 +294,7 @@ describe("project Prettier scan integration", () => {
     const repository = await scanFixture();
     await writeFile(
       join(repository.root, "asset.bin"),
-      "x".repeat(PROJECT_FORMAT_SOURCE_MAX_BYTES + 1),
+      "x".repeat(LIMITS.projectPrettier.sourceBytes + 1),
     );
     await repository.git(["add", "--", "asset.bin"]);
 
@@ -359,7 +350,7 @@ describe("project Prettier scan integration", () => {
     const repository = await scanFixture();
     await writeFile(
       join(repository.root, "large.ts"),
-      `// ${"x".repeat(PROJECT_FORMAT_SOURCE_MAX_BYTES)}`,
+      `// ${"x".repeat(LIMITS.projectPrettier.sourceBytes)}`,
     );
     await repository.git(["add", "--", "large.ts"]);
 
@@ -415,7 +406,7 @@ describe("project Prettier scan integration", () => {
     await repository.git(["add", "--", "web/value.ts", "app/value.ts"]);
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "managed" } },
       overrides: [

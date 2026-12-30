@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -11,6 +11,7 @@ const options = {
   module: "ESNext",
   moduleResolution: "bundler",
 };
+
 const project = (selected: "sync" | "async") =>
   JSON.stringify({
     compilerOptions: {
@@ -19,6 +20,7 @@ const project = (selected: "sync" | "async") =>
     },
     include: ["src/**/*.ts"],
   });
+
 const scan = (repositoryRoot: string) =>
   runScan({ repositoryRoot, cache: false, sourceExcerpts: "exclude" });
 
@@ -32,7 +34,7 @@ async function fixture(
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
           id,
@@ -256,7 +258,7 @@ describe("typed-lint project input attribution", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [
               id,

@@ -1,4 +1,4 @@
-import { sourceEntityName } from "../../../src/attribution/source-identity.js";
+import { sourceEntityName } from "../../../src/findings/attribution/source-identity.js";
 const knipName = (name: string) => sourceEntityName(JSON.stringify([name]));
 import { describe, expect, it } from "vitest";
 import { parseKnipReport } from "../../../src/checks/dead-code/parse-report.js";

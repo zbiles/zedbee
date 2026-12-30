@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { NODE_ENGINE_RANGE } from "../../src/runtime/node-support.js";
+import { NODE_ENGINE_RANGE } from "../../src/platform/node-support.js";
 
 const projectRoot = fileURLToPath(new URL("../..", import.meta.url));
 const checkScriptPath = join(

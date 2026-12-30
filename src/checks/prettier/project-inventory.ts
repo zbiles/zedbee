@@ -1,9 +1,9 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { LIMITS } from "../../settings/limits.js";
 import { readdir } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
-import { compareCodeUnits } from "../../core/compare.js";
+import { join } from "node:path";
+import { compareCodeUnits } from "../../shared/compare.js";
 import { isGeneratedLockfile } from "./supported-path.js";
-
-export const PROJECT_FORMATTING_INVENTORY_MAX_FILES = 20_000;
 
 export interface ProjectFormattingInventory {
   readonly files: readonly string[];
@@ -17,7 +17,7 @@ export interface ProjectFormattingInventory {
  */
 export async function collectProjectFormattingInventory(
   root: string,
-  maxFiles = PROJECT_FORMATTING_INVENTORY_MAX_FILES,
+  maxFiles = LIMITS.projectPrettier.inventoryFiles,
 ): Promise<ProjectFormattingInventory> {
   if (!Number.isSafeInteger(maxFiles) || maxFiles <= 0) {
     throw new TypeError("Expected a positive safe inventory limit");
@@ -35,7 +35,7 @@ export async function collectProjectFormattingInventory(
       if (entry.isDirectory()) {
         await visit(fullPath);
       } else if (entry.isFile()) {
-        const repositoryPath = relative(root, fullPath).split(sep).join("/");
+        const repositoryPath = relativeRepositoryPath(root, fullPath);
         if (!isGeneratedLockfile(repositoryPath)) {
           if (files.length === maxFiles) {
             truncated = true;

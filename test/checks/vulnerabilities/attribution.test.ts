@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../src/checks/observation-result.js";
+import { observationCheckResult } from "../../../src/checks/results/observation-result.js";
 import { normalizeOsvInventory } from "../../../src/checks/vulnerabilities/normalize.js";
 import { parseNpmLockfile } from "../../../src/checks/vulnerabilities/inventory/parse-npm.js";
 import type { DependencyRecord } from "../../../src/checks/vulnerabilities/inventory/types.js";
-import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/client.js";
+import { osvQueryKey } from "../../../src/checks/vulnerabilities/osv/package-query.js";
 import type { OsvAdvisory } from "../../../src/checks/vulnerabilities/osv/types.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../../src/policy/evaluate.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../../src/scan/policy.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 const advisory: OsvAdvisory = {
@@ -26,7 +26,7 @@ const advisory: OsvAdvisory = {
   references: [],
 };
 
-const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
 
 function record(version: string): DependencyRecord {
   return {

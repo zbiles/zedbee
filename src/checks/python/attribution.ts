@@ -1,6 +1,6 @@
-import { compareObservationSets } from "../../attribution/compare.js";
-import { pairLocationObservations } from "../../attribution/pair-locations.js";
-import type { Finding, Observation } from "../../core/types.js";
+import { compareObservationSets } from "../../findings/attribution/compare.js";
+import { pairLocationObservations } from "../../findings/attribution/pair-locations.js";
+import type { Finding, Observation } from "../../findings/types.js";
 import type { ChangeSet } from "../../git/change-set.js";
 
 /** Pair unchanged lines and renames before attributing findings to changed lines. */

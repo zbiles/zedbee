@@ -1,17 +1,12 @@
+import { LIMITS } from "../../../settings/limits.js";
 import {
   parseTree,
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
-import {
-  MAX_DEPENDENCY_PATH_LENGTH,
-  MAX_LOCKFILE_NESTING,
-  MAX_LOCKFILE_NODES,
-  MAX_LOCKFILE_STRING_LENGTH,
-} from "./limits.js";
-import { createSourcePositionIndex } from "./source-position.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import {
   finalizeDependencyRecords,
   validateDependencyRecordCount,
@@ -67,7 +62,7 @@ function validateTree(root: JsonNode): void {
   let nodes = 0;
   const visit = (node: JsonNode, depth: number): void => {
     nodes += 1;
-    if (depth > MAX_LOCKFILE_NESTING || nodes > MAX_LOCKFILE_NODES) {
+    if (depth > LIMITS.lockfiles.nesting || nodes > LIMITS.lockfiles.nodes) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",
         "The npm lockfile exceeds Zedbee's structural safety limits.",
@@ -76,7 +71,7 @@ function validateTree(root: JsonNode): void {
     if (
       node.type === "string" &&
       typeof node.value === "string" &&
-      node.value.length > MAX_LOCKFILE_STRING_LENGTH
+      node.value.length > LIMITS.lockfiles.stringLength
     ) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",
@@ -122,7 +117,7 @@ function dependencyPathFromPackageKey(packageKey: string):
     .slice(first)
     .split("/node_modules/")
     .map((component) => component.replace(/^node_modules\//u, ""));
-  if (dependencyPath.length > MAX_DEPENDENCY_PATH_LENGTH) {
+  if (dependencyPath.length > LIMITS.lockfiles.dependencyPathLength) {
     throw inventoryError(
       "LOCKFILE_LIMIT_EXCEEDED",
       "The npm lockfile contains an oversized dependency path.",
@@ -138,7 +133,7 @@ function dependencyPathFromPackageKey(packageKey: string):
 function parseV1(
   root: JsonNode,
   lockfilePath: string,
-  lineAt: (offset: number) => number,
+  starts: readonly number[],
 ): DependencyInventory {
   const dependencies = property(root, "dependencies");
   if (dependencies === undefined) return Object.freeze([]);
@@ -154,7 +149,7 @@ function parseV1(
         version,
         ecosystem: "npm",
         lockfilePath,
-        line: lineAt((versionNode ?? entry.keyNode).offset),
+        line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
         importer: ".",
         dependencyPath: path,
       });
@@ -170,7 +165,7 @@ function parseV1(
 function parseModern(
   root: JsonNode,
   lockfilePath: string,
-  lineAt: (offset: number) => number,
+  starts: readonly number[],
 ): DependencyInventory {
   const packages = property(root, "packages");
   if (packages === undefined)
@@ -202,7 +197,7 @@ function parseModern(
       version: validateExactVersion(stringValue(versionNode), "npm"),
       ecosystem: "npm",
       lockfilePath,
-      line: lineAt((versionNode ?? entry.keyNode).offset),
+      line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
       ...(context.importer === undefined ? {} : { importer: context.importer }),
       dependencyPath: context.dependencyPath,
     });
@@ -238,10 +233,10 @@ export function parseNpmLockfile(
         "The npm lockfile version is not supported by this Zedbee release.",
       );
     }
-    const positions = createSourcePositionIndex(contents);
+    const starts = lineStarts(contents);
     return version === 1
-      ? parseV1(root, lockfilePath, positions.lineAt)
-      : parseModern(root, lockfilePath, positions.lineAt);
+      ? parseV1(root, lockfilePath, starts)
+      : parseModern(root, lockfilePath, starts);
   } catch (error) {
     if (error instanceof LockfileInventoryError) throw error;
     throw inventoryError(

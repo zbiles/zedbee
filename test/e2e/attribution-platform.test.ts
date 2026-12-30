@@ -1,32 +1,34 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { CheckAdapter } from "../../src/checks/adapter.js";
-import { dispatchChecks } from "../../src/checks/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/config/load-config.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import type { CheckAdapter } from "../../src/checks/contract/adapter.js";
+import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
+import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import type {
   ResolvedComplexityPolicy,
   ResolvedDuplicationPolicy,
-} from "../../src/config/schema.js";
-import type { Observation } from "../../src/core/types.js";
+} from "../../src/configuration/resolved-config.js";
+import type { Observation } from "../../src/findings/types.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/change-set.js";
-import { resolveBaseComparison } from "../../src/git/base-comparison.js";
+} from "../../src/git/read-change-set.js";
+import { resolveBaseComparison } from "../../src/git/comparison/base.js";
 import { GitClient } from "../../src/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../src/policy/evaluate.js";
-import { runScan, type RunScanDependencies } from "../../src/scan/run-scan.js";
+} from "../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../src/scan/policy.js";
+import { runScan } from "../../src/scan/run-scan.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { collectMetricEntitySpans } from "../../src/attribution/entities.js";
+import { collectMetricEntitySpans } from "../../src/findings/attribution/entities.js";
 
 const CHECK_ID = "cyclomaticComplexity";
+
 const PARSER_ENTITY = collectMetricEntitySpans(
   "export function parseOrder(value: number) { return value; }",
   "src/parser.ts",
@@ -161,7 +163,7 @@ describe("attribution platform", () => {
       },
     } satisfies CheckAdapter;
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         cyclomaticComplexity: {
@@ -311,7 +313,7 @@ describe("attribution platform", () => {
       },
     } satisfies CheckAdapter;
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       checks: {
         duplication: { severity: "error", threshold: 10 },

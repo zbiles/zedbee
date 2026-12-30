@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { sanitizeCheckResult } from "../../../../src/checks/sanitize-result.js";
+import { sanitizeCheckResult } from "../../../../src/checks/results/sanitize-result.js";
 it("retains bounded project engine version and coverage without copying arbitrary fields", () => {
   const result = sanitizeCheckResult({
     checkId: "lint",

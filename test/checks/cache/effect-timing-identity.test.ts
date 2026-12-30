@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { createObservationCacheKey } from "../../../src/checks/cache/key.js";
-import { observationCacheEngineIdentity } from "../../../src/checks/engine-identity.js";
+import { observationCacheEngineIdentity } from "../../../src/checks/contract/engine-identity.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 it("does not reuse unpatched React observations for the corrected engine", async () => {
   const [baseline, target] = await Promise.all([

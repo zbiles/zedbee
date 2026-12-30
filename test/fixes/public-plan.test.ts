@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
-import { renderPlanText } from "../../src/reporting/fix-presentation.js";
-import { publicPlan, renderFixPlanJson } from "../../src/fixes/public-plan.js";
+import { renderPlanText } from "../../src/fixes/presentation.js";
+import {
+  createPublicPlan,
+  renderFixPlanJson,
+} from "../../src/fixes/public-plan.js";
 import type { FixPlanItem, WorkingFilePreview } from "../../src/fixes/types.js";
 
 it("groups items once when projecting hundreds of file summaries", () => {
@@ -30,7 +33,12 @@ it("groups items once when projecting hundreds of file summaries", () => {
       status: "applicable",
     });
   }
-  const plan = publicPlan(["lint"], items, files, []);
+  const plan = createPublicPlan({
+    selected: ["lint"],
+    items,
+    workingFiles: files,
+    checks: [],
+  });
   expect(plan.summary).toEqual({
     fixes: 500,
     files: 500,
@@ -57,9 +65,9 @@ it("retains legacy per-finding and whole-file fix counts in text and JSON", () =
     warnings: 0,
     status: "applicable" as const,
   };
-  const plan = publicPlan(
-    ["lint", "formatting"],
-    [
+  const plan = createPublicPlan({
+    selected: ["lint", "formatting"],
+    items: [
       { ...base, checkId: "lint", scope: "finding", findingIds: ["a", "b"] },
       {
         ...base,
@@ -68,9 +76,9 @@ it("retains legacy per-finding and whole-file fix counts in text and JSON", () =
         findingIds: ["a", "b"],
       },
     ],
-    new Map([[source.path, source]]),
-    [],
-  );
+    workingFiles: new Map([[source.path, source]]),
+    checks: [],
+  });
   expect(JSON.parse(renderFixPlanJson(plan)).summary.fixes).toBe(3);
   expect(renderPlanText(plan)).toContain("3 fixes across 1 file");
 });

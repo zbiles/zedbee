@@ -5,7 +5,7 @@ import {
   validateDependencyInputs,
 } from "../../../src/checks/cache/captured-dependencies.js";
 import { createPackageMetadataReader } from "../../../src/checks/dead-code/package-metadata.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 describe("Knip package command metadata", () => {
   it("reads nested installed JSON as data and retains missing probes for cache invalidation", async () => {

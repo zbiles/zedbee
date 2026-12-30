@@ -5,6 +5,7 @@ import {
   realpathSync,
   readFileSync,
   copyFileSync,
+  mkdirSync,
 } from "node:fs";
 import { createHash } from "node:crypto";
 import { basename, dirname, join } from "node:path";
@@ -48,11 +49,18 @@ for (const [source, target] of [
 
 for (const file of ["install-dependency.mjs", "install-dependency.d.mts"])
   copyFileSync(
-    join(root, "src", "init", file),
-    join(root, "dist", "init", file),
+    join(root, "src", "setup", file),
+    join(root, "dist", "setup", file),
   );
 
-copyFileSync(
-  join(root, "src", "hooks", "hook-startup.mjs"),
-  join(root, "dist", "hook-startup.mjs"),
-);
+mkdirSync(join(root, "dist", "checkout"), { recursive: true });
+for (const file of [
+  "start.mjs",
+  "install-record.mjs",
+  "worktree-packages.mjs",
+  "worktree-packages.d.mts",
+])
+  copyFileSync(
+    join(root, "src", "checkout", file),
+    join(root, "dist", "checkout", file),
+  );

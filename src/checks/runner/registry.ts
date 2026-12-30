@@ -1,5 +1,5 @@
-import type { CheckId } from "../../config/schema.js";
-import type { CheckAdapter } from "../adapter.js";
+import type { CheckId } from "../../configuration/schema.js";
+import type { CheckAdapter } from "../contract/adapter.js";
 
 /** Fixed trusted entries only. No request may supply an import or command. */
 export async function loadAnalyzerAdapter(

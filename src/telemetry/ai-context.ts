@@ -1,31 +1,35 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
-import { isContainedPath as contained } from "../core/repository-path.js";
-import type { TelemetryEnvironment } from "./policy.js";
+import { isContainedPath as contained } from "../shared/repository-path.js";
+import type { Environment } from "../settings/environment.js";
 import { callerAiToolFields, type ScanDetails } from "./schema.js";
 
 export type CallerContext = Pick<
   ScanDetails,
   "caller_ai_tool" | "caller_ai_tool_candidates" | "caller_ai_tool_source"
 >;
+
 export type RepositoryToolContext = Pick<
   ScanDetails,
   | "detected_ai_tools"
   | "generic_agent_instructions_detected"
   | "repo_ai_detection_status"
 >;
+
 export interface DetectionOptions {
   permitted?: () => boolean;
   budgetMs?: number;
   maxScopes?: number;
   maxProbes?: number;
 }
-export function callerContext(env: TelemetryEnvironment): CallerContext {
+
+export function callerContext(environment: Environment): CallerContext {
   const candidates: ScanDetails["caller_ai_tool_candidates"] = [];
-  if (env.CLAUDECODE === "1") candidates.push("claude_code");
+  if (environment.startedByClaudeCode) candidates.push("claude_code");
   if (
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(
-      env.CODEX_THREAD_ID ?? "",
+      environment.codexThreadId ?? "",
     )
   )
     candidates.push("codex");
@@ -34,6 +38,7 @@ export function callerContext(env: TelemetryEnvironment): CallerContext {
     caller_ai_tool_candidates: candidates,
   };
 }
+
 export function emptyRepositoryContext(): RepositoryToolContext {
   return {
     detected_ai_tools: [],
@@ -41,6 +46,7 @@ export function emptyRepositoryContext(): RepositoryToolContext {
     repo_ai_detection_status: "unavailable",
   };
 }
+
 const markers = [
   [".codex", "directory", "codex"],
   ["CLAUDE.md", "file", "claude_code"],
@@ -52,6 +58,7 @@ const markers = [
   ["AGENTS.override.md", "file", "generic"],
   [".agents", "directory", "generic"],
 ] as const;
+
 type Marker = (typeof markers)[number];
 type MarkerProbe = "present" | "absent" | "partial";
 type DetectedTool = ScanDetails["detected_ai_tools"][number];
@@ -111,9 +118,7 @@ async function probeMarker(
     const matches = kind === "file" ? stat.isFile() : stat.isDirectory();
     return matches ? "present" : "absent";
   } catch (error) {
-    return (error as NodeJS.ErrnoException).code === "ENOENT"
-      ? "absent"
-      : "partial";
+    return isFileNotFound(error) ? "absent" : "partial";
   }
 }
 

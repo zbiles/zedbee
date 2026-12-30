@@ -1,17 +1,14 @@
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/supported-eslint-version.js";
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { LIMITS } from "../../../settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { readRegularFile } from "../../../shared/read-regular-file.js";
 import semver from "semver";
-import {
-  isContainedPath,
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../../../inspection/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../../inspection/snapshot-registry.js";
-import { discoverWorkspaces } from "../../../inspection/workspaces.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
+import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { discoverWorkspaces } from "../../../project/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
@@ -19,18 +16,9 @@ import {
 
 export async function readBoundedJsonObject(
   path: string,
-  maxBytes = 1024 * 1024,
+  maxBytes = LIMITS.files.manifestBytes,
 ): Promise<Record<string, unknown>> {
-  const metadata = await lstat(path);
-  if (!metadata.isFile() || metadata.size > maxBytes)
-    throw new Error("Invalid manifest");
-  const handle = await openWithoutFollowing(path);
-  let bytes: Buffer;
-  try {
-    bytes = await readBoundedBytes(handle, path, maxBytes);
-  } finally {
-    await handle.close();
-  }
+  const bytes = await readRegularFile(path, maxBytes);
   const value: unknown = JSON.parse(bytes.toString("utf8"));
   if (typeof value !== "object" || value === null || Array.isArray(value))
     throw new Error("Invalid manifest");
@@ -74,7 +62,7 @@ async function installed(
           );
         }),
         packageRoot,
-        link: relative(root, candidate).split(sep).join("/"),
+        link: relativeRepositoryPath(root, candidate),
       };
     if (context === root) break;
     context = dirname(context);
@@ -82,18 +70,19 @@ async function installed(
   throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
 }
 
-const SHADOW_SCAN_BATCH = 32;
 type LockedPackages = Record<string, Record<string, unknown>>;
+
 type InstalledWorkspace = Awaited<
   ReturnType<typeof discoverWorkspaces>
 >[number];
+
 type InstalledDeclaration =
   InstalledWorkspace["manifest"]["dependencyDeclarations"][number];
 
 async function readLockedPackages(snapshot: string): Promise<LockedPackages> {
   const lock = await readBoundedJsonObject(
     join(snapshot, "package-lock.json"),
-    16 * 1024 * 1024,
+    LIMITS.projectEslint.entryBytes,
   );
   if (
     ![2, 3].includes(lock.lockfileVersion as number) ||
@@ -120,14 +109,20 @@ async function assertNoShadowInstallations(
         !workspaceRoots.has(entry.repositoryPath),
     )
     .map((entry) => entry.repositoryPath);
-  for (let start = 0; start < directories.length; start += SHADOW_SCAN_BATCH) {
+  for (
+    let start = 0;
+    start < directories.length;
+    start += LIMITS.concurrency.metadataReads
+  ) {
     const shadows = await Promise.all(
-      directories.slice(start, start + SHADOW_SCAN_BATCH).map((directory) =>
-        lstat(join(root, directory, "node_modules")).then(
-          () => true,
-          () => false,
+      directories
+        .slice(start, start + LIMITS.concurrency.metadataReads)
+        .map((directory) =>
+          lstat(join(root, directory, "node_modules")).then(
+            () => true,
+            () => false,
+          ),
         ),
-      ),
     );
     if (shadows.includes(true))
       throw new ProjectEslintFailureError("PROJECT_ESLINT_LAYOUT_UNSUPPORTED");

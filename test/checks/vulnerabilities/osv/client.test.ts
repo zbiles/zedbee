@@ -1,9 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  createOsvClient,
-  osvQueryKey,
-  osvRetryDelay,
-} from "../../../../src/checks/vulnerabilities/osv/client.js";
+import { createOsvClient } from "../../../../src/checks/vulnerabilities/osv/client.js";
+import { osvQueryKey } from "../../../../src/checks/vulnerabilities/osv/package-query.js";
+import { osvRetryDelay } from "../../../../src/checks/vulnerabilities/osv/transport.js";
 import {
   OsvAnalysisError,
   OsvUnavailableError,

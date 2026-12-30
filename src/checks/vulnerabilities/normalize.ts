@@ -1,11 +1,12 @@
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import type { DependencyRecord } from "./inventory/types.js";
-import { osvQueryKey } from "./osv/client.js";
+import { osvQueryKey } from "./osv/package-query.js";
 import type { OsvAdvisory } from "./osv/types.js";
 import semver from "semver";
 
 const severityByAdvisory = new WeakMap<OsvAdvisory, number | undefined>();
+
 const fixedByAdvisory = new WeakMap<
   OsvAdvisory,
   Map<string, string | undefined>
@@ -35,9 +36,7 @@ function fixedVersion(
   const candidates =
     semver.valid(dependency.version) === null
       ? fixedVersions
-      : fixedVersions.filter((fixed) =>
-          semver.gt(fixed, dependency.version),
-        );
+      : fixedVersions.filter((fixed) => semver.gt(fixed, dependency.version));
   return [...candidates].sort(semver.compare)[0];
 }
 

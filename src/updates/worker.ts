@@ -1,20 +1,21 @@
+import { LIMITS } from "../settings/limits.js";
+import { UserDirectories } from "../settings/directories.js";
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
-import { openKernelFileLease } from "../core/kernel-lease.js";
+import { openKernelFileLease } from "../platform/kernel-lease.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   isUpdateCacheFresh,
   prepareUpdateDirectory,
   readUpdateCache,
-  updateCachePath,
   writeUpdateCache,
 } from "./cache.js";
 import { fetchLatestMetadata } from "./metadata.js";
 
 async function openRefreshLease(path: string) {
   if (process.platform === "win32")
-    return (await import("../runtime/windows-pipe.js")).openWindowsStateLease(
+    return (await import("../platform/windows/pipe.js")).openWindowsStateLease(
       path,
     );
   const file = await open(
@@ -75,9 +76,9 @@ if (
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   // Parent uses a detached process; this deadline also bounds DNS/body/cache failures.
-  const deadline = setTimeout(() => process.exit(0), 5000);
+  const deadline = setTimeout(() => process.exit(0), LIMITS.updates.workerMs);
   try {
-    await refreshUpdateCache(updateCachePath(process.env));
+    await refreshUpdateCache(new UserDirectories().updateCache);
   } finally {
     clearTimeout(deadline);
   }

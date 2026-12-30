@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const jsonPath = "web/src/card-wire-fixtures.json";
 const importerPath = "web/src/card-wire-fixtures.ts";
+
 const validJson = JSON.stringify(
   { cards: [{ id: 42, label: "Activity", enabled: true }], count: 1 },
   null,
@@ -31,7 +32,7 @@ async function fixture() {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),

@@ -1,22 +1,22 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Linter, SourceCode } from "eslint";
+import { Linter, type SourceCode } from "eslint";
 import tseslint from "typescript-eslint";
 import ts from "typescript";
 import {
   analysisStore,
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../src/core/analysis-reuse.js";
+} from "../../src/findings/analysis-reuse.js";
 import { managedConfig } from "../../src/checks/eslint/managed-config.js";
+import { collectComplexityObservations } from "../../src/checks/complexity/collect-observations.js";
 import {
-  collectComplexityObservations,
   cyclomaticComplexityAdapter,
   readabilityComplexityAdapter,
 } from "../../src/checks/complexity/adapter.js";
 import { createSnapshotProgram } from "../../src/checks/typescript/compiler-host.js";
 import * as compilerHost from "../../src/checks/typescript/compiler-host.js";
 import { createManagedEslint } from "../../src/checks/eslint/load-engine.js";
-import { createInspectionFixture } from "../inspection/fixture.js";
+import { createInspectionFixture } from "../project/fixture.js";
 import { reuseTypescriptParser } from "../../src/checks/eslint/parse-store.js";
 import { validateDependencyInputs } from "../../src/checks/cache/captured-dependencies.js";
 import { captureAnalysisDependencies } from "../../src/checks/typescript/reuse-inputs.js";
@@ -26,14 +26,14 @@ import { lintAdapter } from "../../src/checks/eslint/lint-adapter.js";
 import { reactCorrectnessAdapter } from "../../src/checks/react/correctness-adapter.js";
 import { reactAccessibilityAdapter } from "../../src/checks/react/accessibility-adapter.js";
 import { typescriptAdapter } from "../../src/checks/typescript/adapter.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
 import type {
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../src/checks/adapter.js";
-import type { CheckId } from "../../src/config/schema.js";
+} from "../../src/checks/contract/adapter.js";
+import type { CheckId } from "../../src/configuration/schema.js";
 import {
   countSyntaxParses,
   countContainedSourceReads,
@@ -44,6 +44,7 @@ afterEach(restoreAnalysisProbes);
 
 const branch =
   "export function branch(value: boolean) { if (value) return 1; return 0; }";
+
 const upstreamParser =
   tseslint.parser as unknown as typeof import("@typescript-eslint/parser");
 
@@ -394,7 +395,7 @@ describe("owned analysis reuse", () => {
       "import { useState } from 'react';\nexport function App({ready}: {ready: boolean}) {\n if (ready) useState(0);\n const unused = 1;\n return <img />;\n}\n",
     );
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         lint: { typeInformation: "basic" },
@@ -543,7 +544,7 @@ describe("owned analysis reuse", () => {
       "declare const supplied: any;\nexport const result: number = supplied;\nexport const wrong: number = 'wrong';\n",
     );
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
     });
     const context: CheckRunContext = {

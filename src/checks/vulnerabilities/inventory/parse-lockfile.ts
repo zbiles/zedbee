@@ -1,16 +1,14 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { posix } from "node:path";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../../inspection/snapshot-registry.js";
-import type { RepositoryInspection } from "../../../inspection/types.js";
+import { ContainedFileSizeError } from "../../../project/open-contained-file.js";
+import { readContainedFile } from "../../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import type { RepositoryInspection } from "../../../project/types.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { parseNpmLockfile } from "./parse-npm.js";
 import { parsePnpmLockfile } from "./parse-pnpm.js";
 import { parseYarnLockfile } from "./parse-yarn.js";
 import { parseBunLockfile } from "./parse-bun.js";
-import { MAX_LOCKFILE_BYTES } from "./limits.js";
 import { normalizeLockfilePath } from "./normalize.js";
 import type { DependencyInventory } from "./types.js";
 
@@ -60,7 +58,7 @@ export async function parseLockfileInventory(
       lockfilePath,
     ]);
     const contents = await readContainedFile(registry, lockfilePath, {
-      maxBytes: MAX_LOCKFILE_BYTES,
+      maxBytes: LIMITS.lockfiles.bytes,
     });
     return parse(contents, lockfilePath);
   } catch (error) {

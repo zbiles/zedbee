@@ -1,438 +1,183 @@
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { changedFilePaths } from "../changed-file-paths.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { sourceMoves, workspaceOwns } from "../source-moves.js";
-import { COMPILER_SOURCE as SOURCE } from "../compiler-paths.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { validatedBatchResults } from "../eslint/batch-results.js";
-import type { ESLint } from "eslint";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
-import { canonicalizeSnapshotRoot } from "../../inspection/read-json.js";
-import type {
-  RepositoryInspection,
-  WorkspaceInspection,
-} from "../../inspection/types.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import type { Finding, Observation } from "../../findings/types.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import { convertEslintMessage } from "../eslint/convert-message.js";
-import {
-  createManagedEslint,
-  type ManagedEslintOptions,
-} from "../eslint/load-engine.js";
-import {
-  type ManagedEslintMode,
-  type ReactCorrectnessConfigFactory,
-  groupFilesByRules,
-} from "../eslint/managed-config.js";
-import { managedReactCorrectnessConfig } from "./config.js";
-import type {
-  FilePolicyResolver,
-  SnapshotSide,
-} from "../../config/file-policy.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { settleSnapshotSides } from "../settle-snapshot-sides.js";
-import { isAnalyzerWorker } from "../runner/context.js";
+} from "../contract/adapter.js";
+import { settleSnapshotSides } from "../dispatch/settle-snapshot-sides.js";
 import { planManagedEslintFixes } from "../eslint/fix-provider.js";
+import { createManagedEslint } from "../eslint/load-engine.js";
+import type { ManagedEslintMode } from "../eslint/managed-config.js";
+import { changedFilePaths } from "../project/changed-file-paths.js";
+import type { CheckFixCandidate } from "../results/fix-candidate.js";
+import { sourceMoves, workspaceOwns } from "../results/source-moves.js";
+import { isAnalyzerWorker } from "../runner/context.js";
+import { groupAnalysisFailure, type ReactCheckId } from "./analysis-failure.js";
 import {
-  createReactVersionResolver,
-  type ReactVersionResolver,
-} from "./version.js";
+  ReactAnalysis,
+  type PreparedReactSide,
+  type ReactEngines,
+} from "./analysis.js";
+import { managedReactCorrectnessConfig } from "./config.js";
+import { createReactVersionResolver } from "./version.js";
 
-type ReactEslintEngineFactory = (
-  options: ManagedEslintOptions,
-) => Pick<ESLint, "lintFiles">;
-
-interface PreparedSide {
-  readonly canonicalRoot: string;
-  readonly groups: ReturnType<typeof groupFilesByRules>;
-  readonly reactVersion?: string;
-}
-
-type PreparedGroup = PreparedSide["groups"][number];
-
-function groupEngineOptions(
-  prepared: PreparedSide,
-  group: PreparedGroup,
-  mode: ManagedEslintMode,
-  reactCorrectnessConfigFactory: ReactCorrectnessConfigFactory,
-): ManagedEslintOptions {
-  return {
-    cwd: prepared.canonicalRoot,
-    mode,
-    managedIgnores: [],
-    ruleOverrides: group.rules,
-    ...(group.accessibilitySettings === undefined
-      ? {}
-      : { accessibilitySettings: group.accessibilitySettings }),
-    ...(prepared.reactVersion === undefined
-      ? {}
-      : {
-          reactVersion: prepared.reactVersion,
-          reactCorrectnessConfigFactory,
-        }),
-  };
-}
-
-type ReactVersionResolverFactory = (
-  inspection: RepositoryInspection,
-) => Promise<ReactVersionResolver>;
-
-type ResolveWorkspaceReactVersion = (
-  inspection: RepositoryInspection,
-  workspace: WorkspaceInspection,
-) => Promise<string>;
-
-type ReactCheckId = "reactCorrectness" | "reactAccessibility";
-
-const REACT_CHECK_LABEL: Readonly<Record<ReactCheckId, string>> = {
-  reactCorrectness: "React correctness",
-  reactAccessibility: "React accessibility",
+const MANAGED_ENGINES: ReactEngines = {
+  correctnessConfig: managedReactCorrectnessConfig,
+  createEngine: createManagedEslint,
+  createVersionResolver: createReactVersionResolver,
 };
 
-function reactAnalysisFailure(
-  id: ReactCheckId,
-  path?: string,
-): CheckIncompleteError {
-  const correctness = id === "reactCorrectness";
-  return new CheckIncompleteError({
-    code: correctness
-      ? "REACT_CORRECTNESS_ANALYSIS_FAILED"
-      : "REACT_ACCESSIBILITY_ANALYSIS_FAILED",
-    message: `${REACT_CHECK_LABEL[id]} analysis could not analyze every requested source file.`,
-    remediation:
-      "Verify that the source file uses supported JavaScript or TypeScript syntax, then retry. If it does, report a Zedbee React analyzer compatibility issue.",
-    ...(path === undefined ? {} : { path }),
+async function planCorrectnessFixes(
+  analysis: ReactAnalysis,
+  context: CheckRunContext,
+  findings: readonly Finding[],
+): Promise<readonly CheckFixCandidate[]> {
+  const prepared = await analysis.prepare(context, {
+    target: context.target,
+    side: "target",
   });
-}
-
-function groupAnalysisFailure(
-  error: unknown,
-  signal: AbortSignal,
-  id: ReactCheckId,
-  files: readonly string[],
-): Error {
-  signal.throwIfAborted();
-  if (error instanceof CheckIncompleteError) return error;
-  return reactAnalysisFailure(id, files.length === 1 ? files[0] : undefined);
-}
-
-async function prepareSide(
-  snapshotRoot: string,
-  inspection: RepositoryInspection,
-  target: CheckTarget,
-  id: ReactCheckId,
-  mode: ManagedEslintMode,
-  resolveWorkspaceReactVersion: ResolveWorkspaceReactVersion,
-  side: SnapshotSide,
-  policyForFile: FilePolicyResolver,
-  signal: AbortSignal,
-  selectedPaths?: ReadonlySet<string>,
-): Promise<PreparedSide | undefined> {
-  const failure = `${REACT_CHECK_LABEL[id]} analysis failed.`;
-  signal.throwIfAborted();
-  try {
-    const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
-    if (canonicalRoot !== inspection.snapshotRoot) throw new Error(failure);
-    const workspace = findWorkspace(inspection, target.relativeRoot);
-    if (workspace === undefined) return undefined;
-    const files = workspace.sourceFiles
-      .filter(
-        (path) =>
-          MANAGED_SOURCE_PATH.test(path) &&
-          (selectedPaths === undefined ||
-            selectedPaths.has(path) ||
-            policyForFile(id, path, side).when === "always"),
-      )
-      .sort(compareCodeUnits);
-    if (files.length === 0) return undefined;
-    const groups = groupFilesByRules(files, side, policyForFile, id);
-    if (groups.length === 0) return undefined;
-
-    const reactVersion =
-      mode === "react-correctness"
-        ? await resolveWorkspaceReactVersion(inspection, workspace)
-        : undefined;
-    signal.throwIfAborted();
-    return {
-      canonicalRoot,
-      groups,
-      ...(reactVersion === undefined ? {} : { reactVersion }),
-    };
-  } catch (error) {
-    signal.throwIfAborted();
-    if (error instanceof CheckIncompleteError) throw error;
-    throw new Error(failure);
-  }
-}
-
-async function collectPreparedSide(
-  prepared: PreparedSide | undefined,
-  id: ReactCheckId,
-  mode: ManagedEslintMode,
-  reactCorrectnessConfigFactory: ReactCorrectnessConfigFactory,
-  engineFactory: ReactEslintEngineFactory,
-  signal: AbortSignal,
-): Promise<readonly Observation[]> {
   if (prepared === undefined) return Object.freeze([]);
-  const observations: Observation[] = [];
+  const candidates: CheckFixCandidate[] = [];
   for (const group of prepared.groups) {
-    signal.throwIfAborted();
+    context.signal.throwIfAborted();
     try {
-      const engine = engineFactory(
-        groupEngineOptions(
-          prepared,
-          group,
-          mode,
-          reactCorrectnessConfigFactory,
-        ),
+      candidates.push(
+        ...(await planManagedEslintFixes(
+          {
+            context,
+            checkId: "reactCorrectness",
+            files: group.files,
+            createEngine: () => analysis.createEngine(prepared, group),
+          },
+          findings,
+        )),
       );
-      const results = await engine.lintFiles([...group.files]);
-      signal.throwIfAborted();
-      for (const { file: path, result } of validatedBatchResults(
-        prepared.canonicalRoot,
-        group.files,
-        results,
-      )) {
-        observations.push(
-          ...result.messages.map((message) =>
-            convertEslintMessage(path, message, prepared.canonicalRoot, id),
-          ),
-        );
-      }
     } catch (error) {
-      throw groupAnalysisFailure(error, signal, id, group.files);
+      throw groupAnalysisFailure(
+        error,
+        context.signal,
+        "reactCorrectness",
+        group.files,
+      );
     }
   }
-  return Object.freeze(
-    observations.sort(
-      (left, right) =>
-        compareCodeUnits(left.identity, right.identity) ||
-        compareCodeUnits(left.message, right.message),
-    ),
+  return Object.freeze(candidates);
+}
+
+/** Changed sources cannot affect other files, so only they need linting. */
+async function changesAreLocal(context: CheckRunContext): Promise<boolean> {
+  if (context.mergeComparison || context.policy.when === "always") return false;
+  const changes = await classifyCompilerChanges(context);
+  return (
+    changes.complete &&
+    !changes.requiresBroadComparison &&
+    changes.unclassifiedPaths.size === 0
   );
+}
+
+function filesOf(side: PreparedReactSide | undefined): readonly string[] {
+  return side?.groups.flatMap((group) => group.files) ?? [];
+}
+
+/** Baseline observations for code that moved in from another workspace. */
+async function collectMovedBaselines(
+  analysis: ReactAnalysis,
+  context: CheckRunContext,
+  evidence: string[] | undefined,
+): Promise<readonly Observation[]> {
+  const observations: Observation[] = [];
+  const moves = await sourceMoves(context, analysis.id, {
+    crossFileOnly: true,
+  });
+  const paths = new Set(
+    moves.pairs
+      .filter(
+        (pair) =>
+          pair.syntaxEqual &&
+          workspaceOwns(context, "target", pair.target.entity.file) &&
+          !workspaceOwns(context, "baseline", pair.baseline.entity.file),
+      )
+      .map((pair) => pair.baseline.entity.file),
+  );
+  for (const { relativeRoot, sourceFiles } of context.baselineInspection
+    .workspaces) {
+    const selectedPaths = new Set(
+      sourceFiles.filter((file) => paths.has(file)),
+    );
+    if (selectedPaths.size === 0) continue;
+    const prepared = await analysis.prepare(context, {
+      target: { id: relativeRoot, kind: "workspace", relativeRoot },
+      side: "baseline",
+      selectedPaths,
+    });
+    if (evidence !== undefined)
+      for (const file of filesOf(prepared)) evidence.push(file);
+    observations.push(...(await analysis.observe(prepared, context.signal)));
+  }
+  return observations;
+}
+
+async function collectReact(
+  analysis: ReactAnalysis,
+  context: CheckRunContext,
+): Promise<CheckObservationSet> {
+  const local = await changesAreLocal(context);
+  const prepare = (side: "baseline" | "target") =>
+    analysis.prepare(context, {
+      target: context.target,
+      side,
+      selectedPaths: local ? changedFilePaths(context, side) : undefined,
+    });
+  const baseline = await prepare("baseline");
+  const target = await prepare("target");
+  const [baselineObservations, targetObservations] = await settleSnapshotSides(
+    () => analysis.observe(baseline, context.signal),
+    () => analysis.observe(target, context.signal),
+    context.signal,
+    isAnalyzerWorker(),
+  );
+  const evidence =
+    context.baseComparison === true
+      ? [...filesOf(baseline), ...filesOf(target)]
+      : undefined;
+  const moved =
+    analysis.id === "reactCorrectness"
+      ? await collectMovedBaselines(analysis, context, evidence)
+      : [];
+  return {
+    checkId: analysis.id,
+    ...(evidence === undefined
+      ? {}
+      : { coverageEvidence: coverageEvidence("selected", evidence) }),
+    target: context.target,
+    baselineObservations: [...baselineObservations, ...moved],
+    targetObservations,
+  };
 }
 
 export function createReactAdapter(
   id: ReactCheckId,
   mode: ManagedEslintMode,
-  reactCorrectnessConfigFactory: ReactCorrectnessConfigFactory = managedReactCorrectnessConfig,
-  engineFactory: ReactEslintEngineFactory = createManagedEslint,
-  reactVersionResolverFactory: ReactVersionResolverFactory = createReactVersionResolver,
+  engines: Partial<ReactEngines> = {},
 ): ObservationCheckAdapter {
-  const baselineVersionResolvers = new WeakMap<
-    RepositoryInspection,
-    Promise<ReactVersionResolver>
-  >();
-  const targetVersionResolvers = new WeakMap<
-    RepositoryInspection,
-    Promise<ReactVersionResolver>
-  >();
-  const cachedWorkspaceResolver = (
-    resolvers: WeakMap<RepositoryInspection, Promise<ReactVersionResolver>>,
-  ): ResolveWorkspaceReactVersion => {
-    return async (inspection, workspace) => {
-      let resolver = resolvers.get(inspection);
-      if (resolver === undefined) {
-        resolver = reactVersionResolverFactory(inspection);
-        resolvers.set(inspection, resolver);
-      }
-      const resolveVersion = await resolver;
-      return (await resolveVersion(workspace)).version;
-    };
-  };
-  const resolveBaselineReactVersion = cachedWorkspaceResolver(
-    baselineVersionResolvers,
-  );
-  const resolveTargetReactVersion = cachedWorkspaceResolver(
-    targetVersionResolvers,
-  );
+  const analysis = new ReactAnalysis(id, mode, {
+    ...MANAGED_ENGINES,
+    ...engines,
+  });
   return {
     id,
     output: "observations",
-    inspect: (context: import("../adapter.js").InspectionContext) =>
-      inspectManagedCheck(id, context),
+    inspect: (context: InspectionContext) => inspectManagedCheck(id, context),
     ...(id === "reactCorrectness"
       ? {
-          async planFixes(context: CheckRunContext, findings) {
-            const prepared = await prepareSide(
-              context.snapshots.targetDir,
-              context.targetInspection,
-              context.target,
-              id,
-              mode,
-              resolveTargetReactVersion,
-              "target",
-              context.policyForFile,
-              context.signal,
-            );
-            if (prepared === undefined) return Object.freeze([]);
-            const candidates: Awaited<
-              ReturnType<typeof planManagedEslintFixes>
-            >[number][] = [];
-            for (const group of prepared.groups) {
-              context.signal.throwIfAborted();
-              try {
-                candidates.push(
-                  ...(await planManagedEslintFixes(
-                    {
-                      context,
-                      checkId: "reactCorrectness",
-                      files: group.files,
-                      createEngine: () =>
-                        engineFactory(
-                          groupEngineOptions(
-                            prepared,
-                            group,
-                            mode,
-                            reactCorrectnessConfigFactory,
-                          ),
-                        ),
-                    },
-                    findings,
-                  )),
-                );
-              } catch (error) {
-                throw groupAnalysisFailure(
-                  error,
-                  context.signal,
-                  "reactCorrectness",
-                  group.files,
-                );
-              }
-            }
-            return Object.freeze(candidates);
-          },
+          planFixes: (context, findings) =>
+            planCorrectnessFixes(analysis, context, findings),
         }
       : {}),
-    async collect(context: CheckRunContext): Promise<CheckObservationSet> {
-      const changes =
-        !context.mergeComparison && context.policy.when !== "always"
-          ? await classifyCompilerChanges(context)
-          : undefined;
-      const local =
-        !context.mergeComparison &&
-        context.policy.when !== "always" &&
-        changes?.complete === true &&
-        !changes.requiresBroadComparison &&
-        changes.unclassifiedPaths.size === 0;
-      const collectBaseline = await prepareSide(
-        context.snapshots.baselineDir,
-        context.baselineInspection,
-        context.target,
-        id,
-        mode,
-        resolveBaselineReactVersion,
-        "baseline",
-        context.policyForFile,
-        context.signal,
-        local ? changedFilePaths(context, "baseline") : undefined,
-      );
-      const collectTarget = await prepareSide(
-        context.snapshots.targetDir,
-        context.targetInspection,
-        context.target,
-        id,
-        mode,
-        resolveTargetReactVersion,
-        "target",
-        context.policyForFile,
-        context.signal,
-        local ? changedFilePaths(context, "target") : undefined,
-      );
-      const [baselineObservations, targetObservations] =
-        await settleSnapshotSides(
-          () =>
-            collectPreparedSide(
-              collectBaseline,
-              id,
-              mode,
-              reactCorrectnessConfigFactory,
-              engineFactory,
-              context.signal,
-            ),
-          () =>
-            collectPreparedSide(
-              collectTarget,
-              id,
-              mode,
-              reactCorrectnessConfigFactory,
-              engineFactory,
-              context.signal,
-            ),
-          context.signal,
-          isAnalyzerWorker(),
-        );
-      const evidence =
-        context.baseComparison === true
-          ? [collectBaseline, collectTarget].flatMap(
-              (side) => side?.groups.flatMap((group) => group.files) ?? [],
-            )
-          : undefined;
-      const extraBaseline: Observation[] = [];
-      if (id === "reactCorrectness") {
-        const moves = await sourceMoves(context, id, { crossFileOnly: true });
-        const paths = new Set(
-          moves.pairs
-            .filter(
-              (pair) =>
-                pair.syntaxEqual &&
-                workspaceOwns(context, "target", pair.target.entity.file) &&
-                !workspaceOwns(context, "baseline", pair.baseline.entity.file),
-            )
-            .map((pair) => pair.baseline.entity.file),
-        );
-        for (const workspace of context.baselineInspection.workspaces) {
-          const selected = new Set(
-            workspace.sourceFiles.filter((file) => paths.has(file)),
-          );
-          if (selected.size === 0) continue;
-          const prepared = await prepareSide(
-            context.snapshots.baselineDir,
-            context.baselineInspection,
-            {
-              id: workspace.relativeRoot,
-              kind: "workspace",
-              relativeRoot: workspace.relativeRoot,
-            },
-            id,
-            mode,
-            resolveBaselineReactVersion,
-            "baseline",
-            context.policyForFile,
-            context.signal,
-            selected,
-          );
-          if (evidence !== undefined && prepared !== undefined)
-            for (const group of prepared.groups)
-              for (const file of group.files) evidence.push(file);
-          extraBaseline.push(
-            ...(await collectPreparedSide(
-              prepared,
-              id,
-              mode,
-              reactCorrectnessConfigFactory,
-              engineFactory,
-              context.signal,
-            )),
-          );
-        }
-      }
-      return {
-        checkId: id,
-        ...(evidence === undefined
-          ? {}
-          : { coverageEvidence: coverageEvidence("selected", evidence) }),
-        target: context.target,
-        baselineObservations: [...baselineObservations, ...extraBaseline],
-        targetObservations,
-      };
-    },
+    collect: (context) => collectReact(analysis, context),
   };
 }

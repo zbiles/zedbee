@@ -1,13 +1,11 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { realpath, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../src/inspection/source-capture.js";
-import { captureSnapshotRegistry } from "../../src/inspection/snapshot-registry.js";
-import { readContainedFile } from "../../src/inspection/read-json.js";
-import { createInspectionFixture } from "../inspection/fixture.js";
+import { captureAnalysisSources } from "../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../src/project/source-capture.js";
+import { captureSnapshotRegistry } from "../../src/project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../src/project/read-contained-file.js";
+import { createInspectionFixture } from "../project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
@@ -17,10 +15,10 @@ import { structuralSecurityAdapter } from "../../src/checks/structural-security/
 import { createSecretsAdapter } from "../../src/checks/secrets/adapter.js";
 import { prettierAdapter } from "../../src/checks/prettier/adapter.js";
 import { lintSource } from "@secretlint/core";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../src/config/profiles.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
 import { testFilePolicyResolver } from "../helpers/file-policy.js";
-import type { CheckRunContext } from "../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../src/checks/contract/adapter.js";
 import { loadSnapshotProgramInput } from "../../src/checks/typescript/config.js";
 import { createSnapshotProgram } from "../../src/checks/typescript/compiler-host.js";
 import { createManagedEslint } from "../../src/checks/eslint/load-engine.js";
@@ -181,7 +179,7 @@ describe("explicit immutable source input capture", () => {
       }
       const inspection = await inspectRepository(fixture.root);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
       });
       const context = {
@@ -236,7 +234,7 @@ describe("explicit immutable source input capture", () => {
     const unsafe = `const unused=1;export const value=eval('1');export const token='ghp_${"g".repeat(36)}';\n`;
     await baseline.write(path, safe);
     await target.write(path, unsafe);
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const changed = {
       path,
       status: "modified" as const,
@@ -280,7 +278,7 @@ describe("explicit immutable source input capture", () => {
         await secrets.collect({ ...context, policy: config.checks.secrets })
       ).targetObservations,
       formatting: (
-        await prettierAdapter.runLegacy({
+        await prettierAdapter.check({
           ...context,
           policy: config.checks.formatting,
         })
@@ -321,7 +319,7 @@ describe("explicit immutable source input capture", () => {
           structuralSecurityAdapter.collect(cancelled),
         ).rejects.toThrow();
         await expect(secrets.collect(cancelled)).rejects.toThrow();
-        await expect(prettierAdapter.runLegacy(cancelled)).rejects.toThrow();
+        await expect(prettierAdapter.check(cancelled)).rejects.toThrow();
       });
     } finally {
       await captured.close();

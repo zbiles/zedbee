@@ -1,12 +1,7 @@
-import {
-  type FixableCheckId,
-  type CheckFixCandidate,
-} from "../checks/fix-candidate.js";
-import type { FormattingSettings } from "../config/settings/formatting.js";
-import type { FormattingFixSelection } from "../checks/prettier/project-types.js";
-
-/** Number of file actions the interactive confirmation can show at once. */
-export const FIX_PLAN_FILE_SUMMARY_LIMIT = 12;
+import type {
+  CheckFixCandidate,
+  FixableCheckId,
+} from "../checks/results/fix-candidate.js";
 
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;
@@ -44,7 +39,7 @@ export interface FixPlanFile {
 }
 
 export interface FixPlanCheckIssue {
-  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly code: string;
   readonly message: string;
   readonly path?: string;
@@ -62,7 +57,6 @@ export interface FixPlanCheck {
 
 /** A source-free, JSON-safe summary of a fresh staged fix analysis. */
 export interface FixPlan {
-  readonly schemaVersion: 1;
   readonly target: "index";
   readonly selectedChecks: readonly FixableCheckId[];
   /** One or more incomplete selected checks produce partial status 1. */
@@ -97,7 +91,7 @@ export interface PreparedFixPlan {
 export type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
-  readonly diagnostic?: import("../core/analyzer-diagnostic.js").AnalyzerDiagnostic;
+  readonly diagnostic?: import("../findings/analyzer-diagnostic.js").AnalyzerDiagnostic;
   readonly kind: FixIssueKind;
   readonly file: string;
   readonly checkIds: readonly FixableCheckId[];

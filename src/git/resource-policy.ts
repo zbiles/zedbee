@@ -1,29 +1,30 @@
-export const DEFAULT_GIT_OUTPUT_LIMIT_BYTES = 64 * 1024 * 1024;
+import { HOUR, MINUTE, SECOND } from "../settings/units.js";
+import { LIMITS } from "../settings/limits.js";
 
-export interface ScanResourcePolicy {
-  readonly gitSoftTimeoutMs: number | undefined;
-  readonly gitHardTimeoutMs: number | undefined;
-  readonly gitOutputLimitBytes: number;
+export interface GitResourcePolicy {
+  readonly warnAfterMs: number | undefined;
+  readonly timeoutMs: number | undefined;
+  readonly maxOutputBytes: number;
 }
 
-export interface ScanResourceOverrides {
+export interface GitTimeoutOverrides {
   readonly timeout?: string;
   readonly noTimeout?: boolean;
 }
 
 type ResourceConfiguration = Readonly<{
-  gitSoftTimeout?: unknown;
-  gitHardTimeout?: unknown;
-  gitOutputLimitBytes?: unknown;
+  warnAfter?: unknown;
+  timeout?: unknown;
+  maxOutputBytes?: unknown;
 }>;
 
 const DURATION_PATTERN = /^([1-9][0-9]*)(ms|s|m|h)$/u;
-const MAX_TIMER_DELAY_MS = 2 ** 31 - 1;
+
 const DURATION_MULTIPLIERS: Readonly<Record<string, number>> = {
   ms: 1,
-  s: 1_000,
-  m: 60_000,
-  h: 3_600_000,
+  s: SECOND,
+  m: MINUTE,
+  h: HOUR,
 };
 
 function configuration(value: unknown): ResourceConfiguration {
@@ -46,7 +47,7 @@ export function parseScanDuration(value: unknown, field: string): number {
   if (
     !Number.isSafeInteger(milliseconds) ||
     milliseconds <= 0 ||
-    milliseconds > MAX_TIMER_DELAY_MS
+    milliseconds > LIMITS.processes.timerMs
   ) {
     throw new TypeError(
       `${field} must resolve to a positive whole millisecond.`,
@@ -60,49 +61,41 @@ function optionalDuration(value: unknown, field: string): number | undefined {
 }
 
 function outputLimit(value: unknown): number {
-  if (value === undefined) return DEFAULT_GIT_OUTPUT_LIMIT_BYTES;
+  if (value === undefined) return LIMITS.git.outputBytes;
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
-    throw new TypeError(
-      "gitOutputLimitBytes must be a positive whole byte count.",
-    );
+    throw new TypeError("maxOutputBytes must be a positive whole byte count.");
   }
   return value;
 }
 
-export function resolveScanResourcePolicy(
+export function resolveGitResourcePolicy(
   configured: unknown,
-  overrides: ScanResourceOverrides,
-): ScanResourcePolicy {
+  overrides: GitTimeoutOverrides,
+): GitResourcePolicy {
   const values = configuration(configured);
-  const gitSoftTimeoutMs = optionalDuration(
-    values.gitSoftTimeout,
-    "gitSoftTimeout",
-  );
-  const configuredHardTimeoutMs = optionalDuration(
-    values.gitHardTimeout,
-    "gitHardTimeout",
-  );
-  const gitHardTimeoutMs = overrides.noTimeout
+  const warnAfterMs = optionalDuration(values.warnAfter, "warnAfter");
+  const configuredHardTimeoutMs = optionalDuration(values.timeout, "timeout");
+  const timeoutMs = overrides.noTimeout
     ? undefined
     : overrides.timeout === undefined
       ? configuredHardTimeoutMs
       : parseScanDuration(overrides.timeout, "timeout");
   if (
-    gitSoftTimeoutMs !== undefined &&
-    gitHardTimeoutMs !== undefined &&
-    gitHardTimeoutMs <= gitSoftTimeoutMs
+    warnAfterMs !== undefined &&
+    timeoutMs !== undefined &&
+    timeoutMs <= warnAfterMs
   ) {
-    throw new TypeError("gitHardTimeout must be greater than gitSoftTimeout.");
+    throw new TypeError("timeout must be greater than warnAfter.");
   }
   return Object.freeze({
-    gitSoftTimeoutMs,
-    gitHardTimeoutMs,
-    gitOutputLimitBytes: outputLimit(values.gitOutputLimitBytes),
+    warnAfterMs,
+    timeoutMs,
+    maxOutputBytes: outputLimit(values.maxOutputBytes),
   });
 }
 
 export function bootstrapGitPolicy(
-  overrides: ScanResourceOverrides,
-): ScanResourcePolicy {
-  return resolveScanResourcePolicy({ gitHardTimeout: "30s" }, overrides);
+  overrides: GitTimeoutOverrides,
+): GitResourcePolicy {
+  return resolveGitResourcePolicy({ timeout: "30s" }, overrides);
 }

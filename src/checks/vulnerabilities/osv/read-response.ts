@@ -1,7 +1,6 @@
-import { readBoundedBody } from "../../../core/read-bounded-body.js";
+import { LIMITS } from "../../../settings/limits.js";
+import { readBoundedBody } from "../../../shared/read-bounded-body.js";
 import { OsvAnalysisError } from "./errors.js";
-
-export const MAX_OSV_RESPONSE_BYTES = 4 * 1024 * 1024;
 
 function responseTooLarge(): OsvAnalysisError {
   return new OsvAnalysisError(
@@ -20,7 +19,10 @@ export async function discardResponseBody(response: Response): Promise<void> {
 
 export async function readJsonResponse(response: Response): Promise<unknown> {
   const contentType = response.headers.get("content-type")?.toLowerCase();
-  if (contentType === undefined || !contentType.split(";", 1)[0]?.trim().endsWith("/json")) {
+  if (
+    contentType === undefined ||
+    !contentType.split(";", 1)[0]?.trim().endsWith("/json")
+  ) {
     await discardResponseBody(response);
     throw new OsvAnalysisError(
       "OSV_RESPONSE_INVALID",
@@ -30,7 +32,8 @@ export async function readJsonResponse(response: Response): Promise<unknown> {
   const declaredLength = response.headers.get("content-length");
   if (
     declaredLength !== null &&
-    (!/^\d+$/u.test(declaredLength) || Number(declaredLength) > MAX_OSV_RESPONSE_BYTES)
+    (!/^\d+$/u.test(declaredLength) ||
+      Number(declaredLength) > LIMITS.osv.responseBytes)
   ) {
     await discardResponseBody(response);
     throw responseTooLarge();
@@ -41,7 +44,7 @@ export async function readJsonResponse(response: Response): Promise<unknown> {
       "OSV returned an empty response body.",
     );
   }
-  const bytes = await readBoundedBody(response.body, MAX_OSV_RESPONSE_BYTES);
+  const bytes = await readBoundedBody(response.body, LIMITS.osv.responseBytes);
   if (bytes === undefined) throw responseTooLarge();
   try {
     return JSON.parse(

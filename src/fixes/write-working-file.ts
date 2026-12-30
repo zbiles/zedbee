@@ -1,15 +1,15 @@
-import { createHash, randomUUID } from "node:crypto";
-import { constants, type BigIntStats } from "node:fs";
-import { lstat, open, rename, unlink, type FileHandle } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { type BigIntStats, constants } from "node:fs";
+import { type FileHandle, lstat, open, rename, unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import {
-  openWithoutFollowing,
-  readBoundedBytes,
-} from "../inspection/read-json.js";
+import { openWithoutFollowing } from "../project/open-contained-file.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
+import { LIMITS } from "../settings/limits.js";
 import {
   isContainedPath,
   normalizeRepositoryRelativePath,
-} from "../core/repository-path.js";
+} from "../shared/repository-path.js";
+import { sha256Hex } from "../shared/sha256.js";
 
 export interface WorkingFileIdentity {
   readonly device: bigint;
@@ -56,7 +56,6 @@ export interface WriteWorkingFileRequest {
   readonly dependencies?: WriteWorkingFileDependencies;
 }
 
-export const MAX_WORKING_FILE_BYTES = 4 * 1024 * 1024;
 const activeTargets = new Set<string>();
 
 function unsafePath(): Error {
@@ -69,11 +68,6 @@ function changedFile(): Error {
 
 function duplicateTarget(): Error {
   return new Error("Zedbee refused a duplicate in-flight working-file target.");
-}
-
-/** The sha256 that working-file previews record and writes re-check. */
-export function workingFileDigest(source: Buffer): string {
-  return createHash("sha256").update(source).digest("hex");
 }
 
 function identity(state: { dev: bigint; ino: bigint }): WorkingFileIdentity {
@@ -204,8 +198,8 @@ async function readWorkingBytes(
     const state = await handle.stat({ bigint: true });
     if (!state.isFile() || !sameIdentity(identity(state), target.identity))
       throw changedFile();
-    if (state.size > BigInt(MAX_WORKING_FILE_BYTES)) throw changedFile();
-    const bytes = await readBoundedBytes(handle, file, MAX_WORKING_FILE_BYTES);
+    if (state.size > BigInt(LIMITS.fixes.fileBytes)) throw changedFile();
+    const bytes = await readBoundedBytes(handle, file, LIMITS.fixes.fileBytes);
     await validateAncestors(target.ancestors);
     const current = await lstat(target.path, { bigint: true });
     if (
@@ -323,7 +317,7 @@ async function verifyTargetUnchanged(
   if (current.mode !== target.mode) throw changedFile();
   if (
     request.expectedSha256 !== undefined &&
-    workingFileDigest(await readWorkingBytes(current, request.file)) !==
+    sha256Hex(await readWorkingBytes(current, request.file)) !==
       request.expectedSha256
   ) {
     throw changedFile();

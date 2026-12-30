@@ -281,28 +281,15 @@ async function execute(command, args, options) {
   });
 }
 
-export async function installDependency(
-  { manager, cwd, packageSpec, workspaceRoot = false, signal },
-  run = execute,
-) {
-  validate(manager, packageSpec);
-  signal?.throwIfAborted();
-  const projectRoot = await realpath(cwd);
+function installationEnvironment(path) {
   const inherited = Object.fromEntries(
     Object.entries(process.env).filter(
       ([key, value]) => key.toLowerCase() !== "path" && value !== undefined,
     ),
   );
-  const pathValue =
-    Object.entries(process.env).find(
-      ([key]) => key.toLowerCase() === "path",
-    )?.[1] ?? "";
-  // Resolve before either executor: the CLI injects execa, while the standalone
-  // plugin uses the dependency-free runner. Both retain one manager identity.
-  const invocation = await resolveManager(manager, projectRoot, pathValue);
-  const env = {
+  return {
     ...inherited,
-    PATH: invocation.path,
+    PATH: path,
     COREPACK_ENABLE_PROJECT_SPEC: "0",
     COREPACK_ENABLE_AUTO_PIN: "0",
     npm_config_ignore_scripts: "true",
@@ -312,41 +299,60 @@ export async function installDependency(
     YARN_ENABLE_SCRIPTS: "false",
     YARN_NODE_LINKER: "node-modules",
   };
-  let classicYarn = false;
-  if (manager === "yarn") {
-    // Repository declarations cannot identify the installed executable. Probe
-    // away from project rc/delegation before selecting Classic/modern flags.
-    const probeRoot = await mkdtemp(join(tmpdir(), "zedbee-yarn-version-"));
-    try {
-      const version = await run(
-        invocation.command,
-        [...invocation.args, "--version"],
-        {
-          cwd: probeRoot,
-          env,
-          extendEnv: false,
-          cancelSignal: signal,
-          timeout: 30_000,
-          stdin: "ignore",
-          reject: false,
-        },
+}
+
+async function isClassicYarn(invocation, env, run, signal) {
+  // Repository declarations cannot identify the installed executable. Probe
+  // away from project rc/delegation before selecting Classic/modern flags.
+  const probeRoot = await mkdtemp(join(tmpdir(), "zedbee-yarn-version-"));
+  try {
+    const version = await run(
+      invocation.command,
+      [...invocation.args, "--version"],
+      {
+        cwd: probeRoot,
+        env,
+        extendEnv: false,
+        cancelSignal: signal,
+        timeout: 30_000,
+        stdin: "ignore",
+        reject: false,
+      },
+    );
+    const major = /^(\d+)\.\d+\.\d+(?:[-+][\w.-]+)?$/u.exec(
+      version.stdout.trim(),
+    )?.[1];
+    if (version.exitCode !== 0 || major === undefined || Number(major) < 1)
+      throw new Error(
+        "Could not identify a supported Yarn version for a script-free installation.",
       );
-      const major = /^(\d+)\.\d+\.\d+(?:[-+][\w.-]+)?$/u.exec(
-        version.stdout.trim(),
-      )?.[1];
-      if (version.exitCode !== 0 || major === undefined || Number(major) < 1)
-        throw new Error(
-          "Could not identify a supported Yarn version for a script-free installation.",
-        );
-      if (major === "2")
-        throw new Error(
-          "Yarn 2 cannot safely add this dependency without workspace builds. Use Yarn 1 or Yarn 3 and newer for automatic installation.",
-        );
-      classicYarn = major === "1";
-    } finally {
-      await rm(probeRoot, { recursive: true, force: true });
-    }
+    if (major === "2")
+      throw new Error(
+        "Yarn 2 cannot safely add this dependency without workspace builds. Use Yarn 1 or Yarn 3 and newer for automatic installation.",
+      );
+    return major === "1";
+  } finally {
+    await rm(probeRoot, { recursive: true, force: true });
   }
+}
+
+export async function installDependency(
+  { manager, cwd, packageSpec, workspaceRoot = false, signal },
+  run = execute,
+) {
+  validate(manager, packageSpec);
+  signal?.throwIfAborted();
+  const projectRoot = await realpath(cwd);
+  const pathValue =
+    Object.entries(process.env).find(
+      ([key]) => key.toLowerCase() === "path",
+    )?.[1] ?? "";
+  // Resolve before either executor: the CLI injects execa, while the standalone
+  // plugin uses the dependency-free runner. Both retain one manager identity.
+  const invocation = await resolveManager(manager, projectRoot, pathValue);
+  const env = installationEnvironment(invocation.path);
+  const classicYarn =
+    manager === "yarn" && (await isClassicYarn(invocation, env, run, signal));
   const result = await run(
     invocation.command,
     [

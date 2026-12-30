@@ -1,0 +1,86 @@
+import { LIMITS } from "../settings/limits.js";
+import { isAbsolute, relative, sep } from "node:path";
+
+export function normalizeRepositoryPath(path: string): string {
+  return path.split(sep).join("/");
+}
+
+/** The path from `root` to `path`, with forward slashes on every platform. */
+export function relativeRepositoryPath(root: string, path: string): string {
+  return normalizeRepositoryPath(relative(root, path));
+}
+
+/** A path below the root, or undefined for the root itself and anything outside. */
+export function pathBelowRoot(root: string, path: string): string | undefined {
+  return relative(root, path) !== "" && isContainedPath(root, path)
+    ? relativeRepositoryPath(root, path)
+    : undefined;
+}
+
+export function hasEmptyOrDotSegment(path: string): boolean {
+  return path
+    .split("/")
+    .some((part) => part === "" || part === "." || part === "..");
+}
+
+export function isContainedPath(root: string, candidate: string): boolean {
+  const pathFromRoot = relative(root, candidate);
+  return (
+    pathFromRoot === "" ||
+    (!isAbsolute(pathFromRoot) &&
+      pathFromRoot !== ".." &&
+      !pathFromRoot.startsWith(`..${sep}`))
+  );
+}
+
+const WINDOWS_DRIVE = /^[A-Za-z]:/;
+
+export const UNSAFE_PATH_CHARACTER = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+
+function exceedsCodePoints(value: string, limit: number): boolean {
+  if (value.length <= limit) return false;
+  let count = 0;
+  for (const _character of value) {
+    count += 1;
+    if (count > limit) return true;
+  }
+  return false;
+}
+
+function invalidPath(): never {
+  throw new TypeError("Expected a normalized repository-relative path");
+}
+
+export function normalizeRepositoryRelativePath(file: string): string {
+  if (
+    typeof file !== "string" ||
+    file.length === 0 ||
+    UNSAFE_PATH_CHARACTER.test(file) ||
+    exceedsCodePoints(file, LIMITS.results.pathCodePoints)
+  ) {
+    return invalidPath();
+  }
+  const portable = file.replaceAll("\\", "/");
+  if (
+    portable.startsWith("/") ||
+    portable.startsWith("//") ||
+    WINDOWS_DRIVE.test(portable)
+  ) {
+    return invalidPath();
+  }
+
+  const normalized: string[] = [];
+  for (const segment of portable.split("/")) {
+    if (segment === "" || segment === ".") continue;
+    if (
+      segment === ".." ||
+      UNSAFE_PATH_CHARACTER.test(segment) ||
+      exceedsCodePoints(segment, LIMITS.results.pathSegmentCodePoints)
+    ) {
+      return invalidPath();
+    }
+    normalized.push(segment);
+  }
+  if (normalized.length === 0) return invalidPath();
+  return normalized.join("/");
+}

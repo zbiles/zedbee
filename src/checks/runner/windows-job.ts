@@ -1,6 +1,7 @@
+import { LIMITS } from "../../settings/limits.js";
 import koffi from "koffi";
 import { WINDOWS_JOB_TERMINATION_EXIT_CODE } from "./exit-status.js";
-import { createOwnedWindowsJobHandle } from "../../runtime/windows-pipe.js";
+import { createOwnedWindowsJobHandle } from "../../platform/windows/pipe.js";
 
 // This module is dynamically loaded only on Windows. Handles are unnamed and
 // noninheritable: neither a worker nor its native CLI descendants can keep the
@@ -116,6 +117,8 @@ export function createWindowsJob(capabilityName?: string): WindowsJob {
 export async function stopWindowsJob(job: WindowsJob): Promise<void> {
   job.terminate();
   while (job.activeProcesses() !== 0)
-    await new Promise<void>((resolve) => setTimeout(resolve, 20));
+    await new Promise<void>((resolve) =>
+      setTimeout(resolve, LIMITS.processes.pollMs),
+    );
   job.close();
 }

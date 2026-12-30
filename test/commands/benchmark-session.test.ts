@@ -1,12 +1,13 @@
 import { expect, it } from "vitest";
 import { withPhaseSession } from "../../bench/phase-session.mjs";
+
 import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutionSession,
 } from "../../dist/checks/runner/executor.js";
 import { activeAnalyzerExecutionSession } from "../../dist/checks/runner/session.js";
 import { runAnalyzerJob } from "../../dist/checks/runner/run-job.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../dist/configuration/checks/formatting.js";
 
 it.each([false, true])(
   "shares the phase session and closes it after callback failure: %s",

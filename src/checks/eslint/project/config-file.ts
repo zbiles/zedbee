@@ -1,8 +1,12 @@
 import { lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { isContainedPath } from "../../../inspection/read-json.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
 
-import { ESLINT_CONFIG_FILE_NAMES, SUPPORTED_ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
+import {
+  ESLINT_CONFIG_FILE_NAMES,
+  SUPPORTED_ESLINT_CONFIG_FILE_NAMES,
+} from "./config-files.js";
+
 const FLAT_CONFIG_NAMES: readonly string[] = SUPPORTED_ESLINT_CONFIG_FILE_NAMES;
 
 export async function findProjectEslintConfig(

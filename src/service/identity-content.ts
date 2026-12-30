@@ -1,20 +1,23 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { createHash } from "node:crypto";
 import {
-  constants,
   type BigIntStats,
+  closeSync,
+  constants,
+  fstatSync,
   lstatSync,
   openSync,
+  readSync,
   readdirSync,
   realpathSync,
-  fstatSync,
-  readSync,
-  closeSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { hashFilesInWorkers } from "./identity-parallel.js";
-import { digest } from "./identity.js";
+
 /** Reserve before opening/reading. Failed acquisitions never reuse a budget. */
 function reserveBudget(
   budget: BigInt64Array<SharedArrayBuffer>,
@@ -29,6 +32,7 @@ function reserveBudget(
     used = actual;
   }
 }
+
 function readReserved(
   file: number,
   size: bigint,
@@ -37,7 +41,7 @@ function readReserved(
   const hash = createHash("sha256"),
     parts: Buffer[] = [];
   let bytes = 0;
-  const buffer = Buffer.allocUnsafe(64 * 1024);
+  const buffer = Buffer.allocUnsafe(LIMITS.files.readChunkBytes);
   while (BigInt(bytes) < size) {
     // A concurrent growth must not read beyond the reserved size; final
     // descriptor/path observations still reject any observed mutation.
@@ -51,6 +55,7 @@ function readReserved(
   }
   return { hash: hash.digest("hex"), bytes, parts };
 }
+
 function sameFileState(before: BigIntStats, observed: BigIntStats): boolean {
   return (
     observed.dev === before.dev &&
@@ -60,6 +65,7 @@ function sameFileState(before: BigIntStats, observed: BigIntStats): boolean {
     observed.ctimeNs === before.ctimeNs
   );
 }
+
 function hashFile(
   path: string,
   collect = false,
@@ -67,7 +73,9 @@ function hashFile(
   budget?: BigInt64Array<SharedArrayBuffer>,
 ): { hash: string; text?: string; bytes: number } {
   const before = lstatSync(path, { bigint: true });
-  const limit = collect ? 1024 * 1024 : 256 * 1024 * 1024;
+  const limit = collect
+    ? LIMITS.service.installedManifestBytes
+    : LIMITS.service.installedFileBytes;
   if (
     !before.isFile() ||
     before.isSymbolicLink() ||
@@ -124,6 +132,7 @@ export function validateIdentityObservations(
       throw new ServiceUnavailableError();
   }
 }
+
 function dependencyNames(manifest: Record<string, any>): Map<string, boolean> {
   const result = new Map<string, boolean>();
   for (const kind of [
@@ -153,7 +162,9 @@ function dependencyNames(manifest: Record<string, any>): Map<string, boolean> {
   }
   return result;
 }
+
 const searchLocationCache = new Map<string, readonly string[]>();
+
 function dependencySearchLocations(root: string): readonly string[] {
   const cached = searchLocationCache.get(root);
   if (cached !== undefined) return cached;
@@ -171,6 +182,7 @@ function dependencySearchLocations(root: string): readonly string[] {
   searchLocationCache.set(root, filtered);
   return filtered;
 }
+
 /** Actual Node package search paths, with global/NODE_PATH roots excluded. */
 function resolveDependency(root: string, name: string): string | undefined {
   const locations = dependencySearchLocations(root);
@@ -182,11 +194,12 @@ function resolveDependency(root: string, name: string): string | undefined {
         throw new ServiceUnavailableError();
       return resolved;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
   return undefined;
 }
+
 function collectIdentityFiles(root: string, tree: string) {
   root = realpathSync(root);
   const packages = [root],
@@ -202,7 +215,8 @@ function collectIdentityFiles(root: string, tree: string) {
   }> = [];
   let directoryCount = 0;
   function walk(directory: string, packageRoot: string): void {
-    if (++directoryCount > 20000) throw new ServiceUnavailableError();
+    if (++directoryCount > LIMITS.service.installedDirectories)
+      throw new ServiceUnavailableError();
     const before = lstatSync(directory, { bigint: true });
     if (!before.isDirectory() || before.isSymbolicLink())
       throw new ServiceUnavailableError();
@@ -233,7 +247,8 @@ function collectIdentityFiles(root: string, tree: string) {
     const packageRoot = packages[index]!;
     if (seen.has(packageRoot)) continue;
     seen.add(packageRoot);
-    if (seen.size > 2048) throw new ServiceUnavailableError();
+    if (seen.size > LIMITS.service.installedPackages)
+      throw new ServiceUnavailableError();
     const manifestPath = join(packageRoot, "package.json");
     const captured = hashFile(manifestPath, true);
     manifests.set(manifestPath, captured.hash);
@@ -281,7 +296,7 @@ function finishIdentity(
       throw new ServiceUnavailableError();
   }
   validateIdentityObservations(observed);
-  return digest(JSON.stringify(records.sort()));
+  return sha256Hex(JSON.stringify(records.sort()));
 }
 
 function hashLocally(
@@ -304,7 +319,7 @@ export async function installedContentIdentityInWorker(
   // Four thread startups are only worthwhile once there is enough file I/O.
   // Small installations stay on this metadata worker, never on the CLI thread.
   const hashes =
-    installation.files.length < 4096
+    installation.files.length < LIMITS.service.installedFiles
       ? hashLocally(installation)
       : await hashFilesInWorkers(
           installation.files.map((file) => file.path),

@@ -1,10 +1,14 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
+import { isFileNotFound } from "../shared/path-errors.js";
+import { LIMITS } from "../settings/limits.js";
 import { open, realpath, stat } from "node:fs/promises";
-import { dirname, join, relative, resolve, sep } from "node:path";
-import { compareCodeUnits } from "../core/compare.js";
-import { isRecord } from "../core/is-record.js";
-import { isContainedPath, readBoundedBytes } from "../inspection/read-json.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
-import { discoverWorkspaces } from "../inspection/workspaces.js";
+import { dirname, join, resolve } from "node:path";
+import { compareCodeUnits } from "../shared/compare.js";
+import { isRecord } from "../shared/is-record.js";
+import { isContainedPath } from "../shared/repository-path.js";
+import { readBoundedBytes } from "../project/read-contained-bytes.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { discoverWorkspaces } from "../project/workspaces.js";
 
 import { installedHookCommand } from "./installed-command.js";
 
@@ -24,8 +28,6 @@ export class HookInstallationError extends Error {
   }
 }
 
-const MAX_MANIFEST_BYTES = 1024 * 1024;
-
 type InstalledCommand = {
   command: string;
   packageRoot: string;
@@ -37,12 +39,12 @@ async function readInstalledManifest(manifestPath: string): Promise<unknown> {
   const handle = await open(manifestPath, "r");
   try {
     const metadata = await handle.stat();
-    if (!metadata.isFile() || metadata.size > MAX_MANIFEST_BYTES)
+    if (!metadata.isFile() || metadata.size > LIMITS.files.manifestBytes)
       throw new RangeError("Unsupported Zedbee package manifest");
     const bytes = await readBoundedBytes(
       handle,
       manifestPath,
-      MAX_MANIFEST_BYTES,
+      LIMITS.files.manifestBytes,
     );
     return JSON.parse(bytes.toString("utf8"));
   } finally {
@@ -70,7 +72,7 @@ async function installationAt(
     return undefined;
   if (!isContainedPath(await realpath(packageRoot), await realpath(path)))
     return undefined;
-  const repositoryPath = `./${relative(repositoryRoot, path).split(sep).join("/")}`;
+  const repositoryPath = `./${relativeRepositoryPath(repositoryRoot, path)}`;
   if (/[\r\n\0]/u.test(repositoryPath)) return undefined;
   return {
     command: installedHookCommand(repositoryPath, hookName),
@@ -94,7 +96,7 @@ async function installedCommand(
         hookName,
       );
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") return undefined;
+      if (!isFileNotFound(error)) return undefined;
     }
     if (directory === repositoryRoot) break;
     directory = dirname(directory);
@@ -189,7 +191,7 @@ export async function resolveLocalSchemaReference(
       )
     )
       return undefined;
-    return `./${relative(root, schema).split(sep).join("/")}`;
+    return `./${relativeRepositoryPath(root, schema)}`;
   } catch {
     return undefined;
   }

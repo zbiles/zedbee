@@ -1,11 +1,16 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { typescriptDiagnosticMessage } from "./diagnostic-message.js";
+
 export { typescriptDiagnosticMessage } from "./diagnostic-message.js";
-import { recordDiagnosticDetail } from "../diagnostic-details.js";
-import { createHash } from "node:crypto";
+import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import * as ts from "typescript";
-import type { Observation, Severity, SourceLocation } from "../../core/types.js";
-import { normalizeRepositoryPath } from "../../inspection/read-json.js";
+import type {
+  Observation,
+  Severity,
+  SourceLocation,
+} from "../../findings/types.js";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 
 function repositoryPath(
   snapshotRoot: string,
@@ -41,7 +46,7 @@ function privateMessageIdentity(
     .join("<repository>")
     .replaceAll("\\", "/")
     .replace(/(^|[\s("'`])(?:[A-Za-z]:\/|\/)[^\s'"`<>]+/gu, "$1<path>");
-  return createHash("sha256").update(normalized).digest("hex");
+  return sha256Hex(normalized);
 }
 
 function diagnosticLocation(
@@ -88,7 +93,10 @@ export function convertTypescriptDiagnostic(
 ): Observation | undefined {
   const rule = `typescript/TS${diagnostic.code}`;
   const sanitized = typescriptDiagnosticMessage(diagnostic.code);
-  const flattened = ts.flattenDiagnosticMessageText(diagnostic.messageText, " ");
+  const flattened = ts.flattenDiagnosticMessageText(
+    diagnostic.messageText,
+    " ",
+  );
   const messageIdentity = privateMessageIdentity(
     flattened,
     snapshotRoot,

@@ -48,7 +48,7 @@ Teach the managed jsx-a11y engine about a design system with inert settings:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "reactAccessibility": {
       "settings": {

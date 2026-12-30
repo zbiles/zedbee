@@ -1,7 +1,7 @@
+import { LIMITS } from "../../../../src/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { MAX_DEPENDENCY_RECORDS } from "../../../../src/checks/vulnerabilities/inventory/limits.js";
 import { parseYarnLockfile } from "../../../../src/checks/vulnerabilities/inventory/parse-yarn.js";
 
 const root = fileURLToPath(
@@ -98,7 +98,7 @@ describe("parseYarnLockfile", () => {
     "bounds %s records before validating the remaining entries",
     (format) => {
       const entries = Array.from(
-        { length: MAX_DEPENDENCY_RECORDS + 1 },
+        { length: LIMITS.lockfiles.dependencies + 1 },
         (_, index) =>
           format === "classic"
             ? `"alias-${index}@npm:actual@^1":\n  version "1.0.0"\n`
@@ -116,7 +116,7 @@ describe("parseYarnLockfile", () => {
       expect(
         parseYarnLockfile(
           header +
-            entries.slice(0, MAX_DEPENDENCY_RECORDS).join("\n") +
+            entries.slice(0, LIMITS.lockfiles.dependencies).join("\n") +
             workspace,
           "yarn.lock",
         ),

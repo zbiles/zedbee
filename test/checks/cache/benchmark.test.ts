@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../src/config/schema.js";
+import { CHECK_IDS } from "../../../src/configuration/schema.js";
 import { parseBenchmarkHistory } from "../../../bench/report.mjs";
 
 describe("performance baselines", () => {

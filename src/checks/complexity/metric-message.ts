@@ -25,3 +25,27 @@ export function parseComplexityMetric(
   }
   return undefined;
 }
+
+/** The decision that contributes most to a metric. */
+export interface Hotspot {
+  readonly line: number;
+  readonly cost: number;
+}
+
+function hotspot(match: RegExpExecArray | null): Hotspot | undefined {
+  return match === null
+    ? undefined
+    : { line: Number(match[1]), cost: Number(match[2]) };
+}
+
+export function parseCyclomaticHotspot(
+  message: Linter.LintMessage,
+): Hotspot | undefined {
+  return message.ruleId === "zedbee/cyclomatic-hotspot"
+    ? hotspot(/^zedbee-cyclomatic-hotspot:(\d+):(\d+)$/u.exec(message.message))
+    : undefined;
+}
+
+export function parseReadabilityHotspot(text: string): Hotspot | undefined {
+  return hotspot(/^zedbee-readability:\d+:(\d+):(\d+)$/u.exec(text));
+}

@@ -372,7 +372,8 @@ function smokeConsumerUpgrade({
           "project",
           "--formatting-scope",
           "projects",
-          "--trust-project-prettier",
+          "--trust",
+          "prettier",
         ]
       : []),
     "--hook",
@@ -415,7 +416,7 @@ function smokeConsumerUpgrade({
     writeFileSync(
       cli,
       // Like the real entry, export main and run only when started directly:
-      // hook-startup.mjs in beta.24 and later imports this file.
+      // checkout/start.mjs imports this file.
       `import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { main } from ${JSON.stringify(pathToFileURL(join(root, "dist", "cli.js")).href)};

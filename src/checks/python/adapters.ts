@@ -1,8 +1,12 @@
-import type { CheckResult } from "../../core/types.js";
-import type { CheckRunContext, PythonCheckAdapter } from "../adapter.js";
+import type { CheckResult } from "../../findings/types.js";
+import type {
+  AttributedCheckAdapter,
+  CheckRunContext,
+} from "../contract/adapter.js";
 import { pythonChangedPaths } from "./selection.js";
 
 export const PYTHON_TARGET_ID = "Python (managed)";
+
 export const PYTHON_CHECKS = [
   "lint",
   "structuralSecurity",
@@ -10,13 +14,16 @@ export const PYTHON_CHECKS = [
   "readabilityComplexity",
   "formatting",
 ] as const;
+
 export type PythonCheckId = (typeof PYTHON_CHECKS)[number];
+
 export function createPythonAdapters(
   run: (id: PythonCheckId, context: CheckRunContext) => Promise<CheckResult>,
-): readonly PythonCheckAdapter[] {
+): readonly AttributedCheckAdapter[] {
   return PYTHON_CHECKS.map((id) => ({
     id,
-    output: "python",
+    language: "python",
+    output: "attributed-result",
     async inspect(context) {
       if (pythonChangedPaths(context.changeSet, "target").length === 0)
         return { applies: false, reason: "No changed Python files" };
@@ -29,6 +36,6 @@ export function createPythonAdapters(
         ],
       };
     },
-    runPython: (context) => run(id, context),
+    check: (context) => run(id, context),
   }));
 }

@@ -20,7 +20,7 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 
 export interface CommitBenchmarkOptions {
@@ -254,6 +254,7 @@ async function runBenchmarkSample(
     stop,
     cacheRoot,
     sourceFreeMessages,
+    currentFlags,
     comparison,
     comparisonParents,
     output,
@@ -270,6 +271,8 @@ async function runBenchmarkSample(
     stop: () => Promise<void>;
     cacheRoot: string;
     sourceFreeMessages: boolean;
+    /** False for a release before the command flags were simplified. */
+    currentFlags: boolean;
     comparison: "commit" | "merge";
     comparisonParents: readonly string[];
     output: string;
@@ -285,9 +288,15 @@ async function runBenchmarkSample(
     ...(comparison === "merge" ? ["--merge"] : []),
     "--format",
     "json",
-    "--diagnostics",
-    "--no-source",
-    ...(sourceFreeMessages ? ["--diagnostic-messages", "source-free"] : []),
+    ...(currentFlags
+      ? ["--debug", "--source", "omit", "--messages", "source-free"]
+      : [
+          "--diagnostics",
+          "--no-source",
+          ...(sourceFreeMessages
+            ? ["--diagnostic-messages", "source-free"]
+            : []),
+        ]),
     "--no-color",
     ...(options.execution === "local" ? ["--no-service"] : []),
     ...(options.cache === "uncached" ? ["--no-cache"] : []),
@@ -471,7 +480,9 @@ export async function runCommitScanBenchmark(options: CommitBenchmarkOptions) {
     const help = await invoke(["scan", "--help"]);
     if (help.exitCode !== 0)
       throw Error("The selected CLI installation could not start.");
-    const sourceFreeMessages = help.stdout.includes("--diagnostic-messages");
+    const currentFlags = help.stdout.includes("--debug");
+    const sourceFreeMessages =
+      currentFlags || help.stdout.includes("--diagnostic-messages");
     if (options.cache === "uncached" && !help.stdout.includes("--no-cache"))
       throw Error(
         "This CLI installation does not support uncached CLI measurements; use fresh/warm mode for the historical reference.",
@@ -483,6 +494,7 @@ export async function runCommitScanBenchmark(options: CommitBenchmarkOptions) {
         stop,
         cacheRoot: env.XDG_CACHE_HOME,
         sourceFreeMessages,
+        currentFlags,
         comparison,
         comparisonParents,
         output,

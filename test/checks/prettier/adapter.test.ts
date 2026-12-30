@@ -1,24 +1,23 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as formatDiff from "../../../src/checks/prettier/format-diff.js";
-import { CheckIncompleteError } from "../../../src/checks/incomplete-error.js";
-import type { ConfigFile, ResolvedConfig } from "../../../src/config/schema.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { CheckIncompleteError } from "../../../src/checks/results/incomplete-error.js";
+import type { ConfigFile } from "../../../src/configuration/schema.js";
+import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
-import { inspectManagedCheck } from "../../../src/checks/applicability.js";
+import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
-import { buildSnapshotPair } from "../../../src/git/snapshot.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import type { RepositoryInspection } from "../../../src/inspection/types.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import type { RepositoryInspection } from "../../../src/project/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 function config(when: "relevant" | "always" = "relevant"): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { when } },
   });
@@ -50,7 +49,7 @@ async function runAdapter(
   const stagedChanges = await readStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repository.root, git);
   onTestFinished(snapshots.cleanup);
-  return prettierAdapter.runLegacy({
+  return prettierAdapter.check({
     repositoryRoot: repository.root,
     baseComparison,
     changeSet: stagedChanges,
@@ -272,7 +271,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "component.tsx"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         formatting: { settings: { singleAttributePerLine: true } },
       },
@@ -300,7 +299,7 @@ describe("prettierAdapter.run", () => {
     await repository.write("src/value.ts", "export const source = 'ready'\n");
     await repository.write("test/value.ts", "export const spec = 'ready';\n");
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         formatting: { settings: { semi: false, singleQuote: true } },
@@ -335,7 +334,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "generated/value.ts"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         {

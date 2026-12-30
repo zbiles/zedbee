@@ -1,66 +1,16 @@
-import { WorkingTreeCaptureError } from "../git/working-tree-comparison.js";
-import { metadataSizeFailure } from "../inspection/metadata-limit.js";
-import { normalizeRepositoryRelativePath } from "../core/repository-path.js";
-import { RepositoryInspectionError } from "../inspection/types.js";
-import { ConfigError } from "../config/load-config.js";
+import type { ScanMode } from "../catalog/scan-mode.js";
+import { ConfigError } from "../configuration/config-error.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,
-} from "../git/base-comparison.js";
+} from "../git/comparison/base.js";
+import { WorkingTreeCaptureError } from "../git/comparison/working-tree.js";
 import { GitCommandError } from "../git/errors.js";
-import { SnapshotError } from "../git/snapshot.js";
-import type { ScanMode } from "../core/scan-mode.js";
+import { SnapshotError } from "../git/snapshot/path.js";
+import { metadataSizeFailure } from "../project/metadata-limit.js";
+import { RepositoryInspectionError } from "../project/types.js";
+import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import type { ScanFailureInput } from "./incomplete-report.js";
-
-/** Keeps safe diagnoses together without losing the original internal cause. */
-export class AnalysisSessionCleanupError extends Error {
-  readonly temporaryPath?: string;
-  readonly primaryFailure?: ScanFailureInput;
-
-  constructor(
-    temporaryPath?: string,
-    primary?: { cause: unknown; primaryFailure: ScanFailureInput },
-  ) {
-    super(
-      "Zedbee could not remove its temporary snapshot.",
-      primary === undefined ? undefined : { cause: primary.cause },
-    );
-    this.name = "AnalysisSessionCleanupError";
-    if (temporaryPath !== undefined) this.temporaryPath = temporaryPath;
-    if (primary !== undefined) this.primaryFailure = primary.primaryFailure;
-  }
-}
-
-/** Cancellation keeps its identity when possible, with a non-enumerable safe cleanup diagnosis. */
-export function retainCleanupFailure(
-  error: unknown,
-  cleanup: AnalysisSessionCleanupError,
-): unknown {
-  if (error instanceof Error && Object.isExtensible(error)) {
-    try {
-      Object.defineProperty(error, "cleanupFailure", {
-        value: cleanup,
-        configurable: true,
-      });
-      return error;
-    } catch {
-      // Frozen or custom error objects still retain their identity as the cause.
-    }
-  }
-  return cleanup;
-}
-
-/** Inspect only the explicit cleanup attachment, never exception causes or messages. */
-export function hasAnalysisCleanupFailure(error: unknown): boolean {
-  if (error instanceof AnalysisSessionCleanupError) return true;
-  if (!(error instanceof Error)) return false;
-  const descriptor = Object.getOwnPropertyDescriptor(error, "cleanupFailure");
-  return (
-    descriptor !== undefined &&
-    "value" in descriptor &&
-    descriptor.value instanceof AnalysisSessionCleanupError
-  );
-}
 
 export type ActiveScanPhase =
   | "configuration"
@@ -266,8 +216,7 @@ function gitCommandFailure(
       code: error.code,
       message:
         "Zedbee stopped a Git command after it exceeded the configured output limit.",
-      remediation:
-        "Increase resources.git.outputLimitBytes and run the scan again.",
+      remediation: "Increase git.maxOutputBytes and run the scan again.",
     };
   }
   if (error.code === "GIT_HARD_TIMEOUT") {
@@ -276,7 +225,7 @@ function gitCommandFailure(
       message:
         "Zedbee stopped a Git command after it exceeded the configured hard timeout.",
       remediation:
-        "Increase resources.git.hardTimeout or run zedbee scan with --no-timeout.",
+        "Increase git.timeout or run zedbee scan with --timeout off.",
     };
   }
   return undefined;

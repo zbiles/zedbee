@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { GitClient } from "../../src/git/client.js";
-import { readStagedChangeSet } from "../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../src/git/read-change-set.js";
 import { readPartlyStagedPaths } from "../../src/git/partial-staging.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -61,7 +61,7 @@ it("ignores mtime-only changes against a captured index without writing it", asy
   const { utimes, readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
   const { captureSelectedIndexComparison } =
-    await import("../../src/git/selected-comparison.js");
+    await import("../../src/git/comparison/selected.js");
   const repo = await createGitRepository();
   await repo.write("same.ts", "old\n");
   await repo.write("changed.ts", "old\n");

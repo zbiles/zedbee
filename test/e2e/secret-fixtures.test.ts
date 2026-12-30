@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
-import { renderJson } from "../../src/reporting/json.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { renderJson } from "../../src/reports/formats/json.js";
 
 it.each([
   ["redaction.py", "#"],
@@ -14,7 +14,7 @@ it.each([
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),
         ),
@@ -55,7 +55,7 @@ it.each([
       ),
     ).toBe(true);
     const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
-    config.pathExclusions = [
+    config.exclusions = [
       { files: [path], checks: ["secrets"], reason: "Synthetic fixture" },
     ];
     await repo.write(".zedbeerc.jsonc", JSON.stringify(config));

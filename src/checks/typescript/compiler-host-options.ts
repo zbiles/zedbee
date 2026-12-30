@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
-import { isContainedPath } from "../../inspection/read-json.js";
+import { isContainedPath } from "../../shared/repository-path.js";
 import {
   repositoryPath,
   type SnapshotProgramState,

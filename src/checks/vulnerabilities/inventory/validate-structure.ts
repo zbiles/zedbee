@@ -1,9 +1,5 @@
+import { LIMITS } from "../../../settings/limits.js";
 import { inventoryError } from "./errors.js";
-import {
-  MAX_LOCKFILE_NESTING,
-  MAX_LOCKFILE_NODES,
-  MAX_LOCKFILE_STRING_LENGTH,
-} from "./limits.js";
 
 export function validateParsedStructure(
   value: unknown,
@@ -13,7 +9,7 @@ export function validateParsedStructure(
   const seen = new Set<object>();
   const visit = (candidate: unknown, depth: number): void => {
     nodes += 1;
-    if (nodes > MAX_LOCKFILE_NODES || depth > MAX_LOCKFILE_NESTING) {
+    if (nodes > LIMITS.lockfiles.nodes || depth > LIMITS.lockfiles.nesting) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",
         `The ${formatLabel} lockfile exceeds Zedbee's structural safety limits.`,
@@ -21,7 +17,7 @@ export function validateParsedStructure(
     }
     if (
       typeof candidate === "string" &&
-      candidate.length > MAX_LOCKFILE_STRING_LENGTH
+      candidate.length > LIMITS.lockfiles.stringLength
     ) {
       throw inventoryError(
         "LOCKFILE_LIMIT_EXCEEDED",

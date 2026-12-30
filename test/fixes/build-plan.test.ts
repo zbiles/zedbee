@@ -2,25 +2,23 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { CheckExecutionResult } from "../../src/checks/adapter.js";
-import type { ResolvedConfig } from "../../src/config/schema.js";
-import { resolveConfig } from "../../src/config/profiles.js";
-import type { CheckResult, Finding } from "../../src/core/types.js";
+import type { CheckExecutionResult } from "../../src/checks/contract/adapter.js";
+import type { ResolvedConfig } from "../../src/configuration/resolved-config.js";
+import { resolveConfig } from "../../src/configuration/profiles.js";
+import type { CheckResult, Finding } from "../../src/findings/types.js";
 import type { ChangeSet } from "../../src/git/change-set.js";
 import { GitClient } from "../../src/git/client.js";
-import {
-  buildSnapshotPair,
-  type SnapshotPair,
-} from "../../src/git/snapshot.js";
-import type { RepositoryInspection } from "../../src/inspection/types.js";
+import { buildSnapshotPair } from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
+import type { RepositoryInspection } from "../../src/project/types.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,
-  renderFixPlanJson,
   type BuildFixPlanDependencies,
 } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/config/settings/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../src/configuration/checks/formatting.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const directories: string[] = [];
@@ -34,7 +32,7 @@ afterEach(async () => {
 });
 
 const config: ResolvedConfig = resolveConfig({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "recommended",
   checks: {
     formatting: "error",
@@ -329,7 +327,6 @@ describe("buildFixPlan", () => {
     });
 
     expect(plan.publicPlan).toMatchObject({
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["formatting", "lint", "reactCorrectness"],
       summary: { fixes: 2, files: 1, blocking: 1, warnings: 0, skipped: 0 },
@@ -699,7 +696,7 @@ describe("buildFixPlan", () => {
   it("uses the indexed configuration when the working copy disables a fix", async () => {
     const repository = await createGitRepository("zedbee-fix-indexed-config-");
     const strictConfig = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -761,7 +758,7 @@ describe("buildFixPlan", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: "error",
           lint: {
@@ -832,7 +829,7 @@ describe("buildFixPlan", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: "off",
           lint: {

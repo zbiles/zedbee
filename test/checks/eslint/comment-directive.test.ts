@@ -2,7 +2,7 @@ import { Linter } from "eslint";
 import tseslint from "typescript-eslint";
 import { expect, test } from "vitest";
 import { managedConfig } from "../../../src/checks/eslint/managed-config.js";
-import type { EslintRuleConfiguration } from "../../../src/config/settings-definition.js";
+import type { EslintRuleConfiguration } from "../../../src/configuration/settings-definition.js";
 
 // Catch changed directive recognition, original ranges/text, options, suggestions,
 // or accidental removal of comments from unrelated rules and source parsing.

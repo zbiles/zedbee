@@ -1,7 +1,8 @@
 import { mkdtemp, mkdir, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { createLocalAnalyzerExecutor, runScan } from "../dist/index.js";
+import { createLocalAnalyzerExecutor } from "../dist/checks/runner/executor.js";
+import { runScan } from "../dist/scan/run-scan.js";
 import { acquireServiceExecutor, stopService } from "../dist/service/client.js";
 import type { ScanReport } from "../dist/scan/report.js";
 import type * as Harness from "./cli-harness.mjs";
@@ -54,7 +55,7 @@ export async function runLifecycleBenchmark(
         "scan",
         "--format",
         "json",
-        "--diagnostics",
+        "--debug",
         ...(local ? ["--no-service"] : []),
       ],
     });
