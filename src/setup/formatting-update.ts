@@ -147,8 +147,8 @@ export function applyFormattingChoice(
 
   // Repeat setup replaces exactly the entries Zedbee generated and preserves
   // every unmarked, hand-authored override.
-  const existingExclusions = Array.isArray(root.pathExclusions)
-    ? root.pathExclusions
+  const existingExclusions = Array.isArray(root.exclusions)
+    ? root.exclusions
     : [];
   const userExclusions = existingExclusions.filter(
     (entry) => !isGeneratedOverrideEntry(entry),
@@ -160,7 +160,7 @@ export function applyFormattingChoice(
       : []),
   ];
   if (existingExclusions.length > 0 || finalExclusions.length > 0) {
-    next = setJsoncValue(next, ["pathExclusions"], finalExclusions);
+    next = setJsoncValue(next, ["exclusions"], finalExclusions);
   }
   return reconcileGeneratedOverrides(
     next,

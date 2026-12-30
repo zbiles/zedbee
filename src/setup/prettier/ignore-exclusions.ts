@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type { PathExclusion } from "../../configuration/resolved-config.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 import type { ProjectPrettierDiscovery } from "./discovery.js";

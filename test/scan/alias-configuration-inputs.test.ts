@@ -15,7 +15,7 @@ describe("graph findings caused by inherited alias configuration", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [id, id === checkId ? "error" : "off"]),
           ),

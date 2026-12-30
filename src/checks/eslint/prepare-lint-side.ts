@@ -4,12 +4,12 @@ import type { WorkspaceInspection } from "../../project/types.js";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
 } from "../../project/source-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { analyzerDiagnostic } from "../results/diagnostics.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";

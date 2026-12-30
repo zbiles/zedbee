@@ -1,14 +1,14 @@
+import { sha256Hex } from "../../../shared/sha256.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
 import { findProjectEslintConfig } from "./config-file.js";
-import { createHash } from "node:crypto";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 import {
   createProjectWorkspace,
   type ProjectWorkspace,
 } from "../../prettier/project-workspace.js";
-import { isContainedPath } from "../../../project/read-json.js";
+import { isContainedPath } from "../../../shared/repository-path.js";
 import { ProjectEslintFailureError, type ProjectEslintInput } from "./types.js";
 
 interface PendingDigest {
@@ -41,7 +41,7 @@ async function digestFile(
   if (size > LIMITS.mirror.fileBytes) throw new Error("Oversized input");
   const bytes = await readFile(path, { signal });
   if (bytes.length !== size) throw new Error("Input changed during capture");
-  return createHash("sha256").update(bytes).digest("hex");
+  return sha256Hex(bytes);
 }
 
 async function linkDigest(

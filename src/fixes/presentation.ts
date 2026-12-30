@@ -1,19 +1,17 @@
-import { LIMITS } from "../settings/limits.js";
-import { fixesFor, projectPublicFixPlan } from "./public-plan.js";
+import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
-import { AnalysisSessionCleanupError } from "../scan/analysis-failure.js";
-import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
-import { presentFixResult } from "./result-presentation.js";
-import {
-  type FixPlan,
-  type FixPlanCheckIssue,
-  type FixResult,
-} from "./types.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
-import { displayProse } from "../shared/display-text.js";
+import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
 import { opaqueTemporaryReportPath } from "../reports/report-path.js";
 import type { ReportMaintenanceWarning } from "../reports/temporary/store.js";
-import { terminalText, type TerminalTextTone } from "../terminal/text/style.js";
+import type { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
+import { LIMITS } from "../settings/limits.js";
+import { displayProse } from "../shared/display-text.js";
+import { type TerminalTextTone, terminalText } from "../terminal/text/style.js";
+import { fixesFor, projectPublicFixPlan } from "./public-plan.js";
+import { presentFixResult } from "./result-presentation.js";
+import type { FixPlan, FixPlanCheckIssue, FixResult } from "./types.js";
+
 function safeText(value: unknown, field: string): string {
   try {
     return displayProse(value, field);
@@ -49,92 +47,101 @@ function checkIssueLines(
   ];
 }
 
+function fixLabel(count: number): string {
+  return `${count} ${count === 1 ? "fix" : "fixes"}`;
+}
+
+type StyledText = readonly [text: string, tone: TerminalTextTone];
+
+function styledLine(color: boolean, ...parts: readonly StyledText[]): string {
+  return parts.map(([text, tone]) => terminalText(text, tone, color)).join("");
+}
+
+function planCheckLines(
+  check: NonNullable<FixPlan["checks"]>[number],
+  color: boolean,
+): readonly string[] {
+  if (check.status === "completed")
+    return [
+      styledLine(
+        color,
+        [check.checkId, "primary"],
+        [": ", "secondary"],
+        ["READY", "pass"],
+        [` — ${fixLabel(check.fixes)} available`, "secondary"],
+      ),
+    ];
+  if (check.status === "not-applicable")
+    return [
+      styledLine(
+        color,
+        [check.checkId, "primary"],
+        [": NOT APPLICABLE — ", "secondary"],
+        [safeText(check.reason, "check reason"), "reason"],
+      ),
+    ];
+  return [
+    styledLine(
+      color,
+      [check.checkId, "primary"],
+      [": ", "secondary"],
+      ["INCOMPLETE", "failure"],
+    ),
+    ...check.issues
+      .flatMap(checkIssueLines)
+      .map((line) => terminalText(line.text, line.tone, color)),
+  ];
+}
+
+function planItemLine(item: FixPlan["items"][number], color: boolean): string {
+  const file = JSON.stringify(safeText(item.file, "fix file"));
+  return item.status === "skipped"
+    ? terminalText(
+        `SKIP: ${file} — ${safeText(item.reason, "skip reason")}`,
+        "reason",
+        color,
+      )
+    : styledLine(
+        color,
+        [item.checkId, "primary"],
+        [`: ${file} (${item.scope}, ${fixLabel(fixesFor(item))})`, "secondary"],
+      );
+}
+
 export function renderPlanText(
   plan: FixPlan,
   reportPath?: string,
   color = false,
 ): string {
-  const fixLabel = (count: number): string =>
-    `${count} ${count === 1 ? "fix" : "fixes"}`;
-  const fileLabel = (count: number): string =>
-    `${count} ${count === 1 ? "file" : "files"}`;
+  const { summary } = plan;
+  const secondary = (text: string) => terminalText(text, "secondary", color);
   const lines = [
     terminalText("Zedbee managed fix plan.", "primary", color),
-    terminalText(
-      `Checks: ${plan.selectedChecks.join(", ")}`,
-      "secondary",
-      color,
+    secondary(`Checks: ${plan.selectedChecks.join(", ")}`),
+    secondary(
+      `${fixLabel(summary.fixes)} across ${summary.files} ${summary.files === 1 ? "file" : "files"}`,
     ),
-    terminalText(
-      `${fixLabel(plan.summary.fixes)} across ${fileLabel(plan.summary.files)}`,
-      "secondary",
-      color,
-    ),
-    terminalText(
-      `Blocking: ${plan.summary.blocking}; warnings: ${plan.summary.warnings}; skipped: ${plan.summary.skipped}`,
-      "secondary",
-      color,
+    secondary(
+      `Blocking: ${summary.blocking}; warnings: ${summary.warnings}; skipped: ${summary.skipped}`,
     ),
   ];
-  for (const check of plan.checks ?? []) {
-    lines.push("");
-    if (check.status === "completed") {
-      lines.push(
-        `${terminalText(check.checkId, "primary", color)}${terminalText(": ", "secondary", color)}${terminalText("READY", "pass", color)}${terminalText(` — ${fixLabel(check.fixes)} available`, "secondary", color)}`,
-      );
-      continue;
-    }
-    if (check.status === "not-applicable") {
-      lines.push(
-        `${terminalText(check.checkId, "primary", color)}${terminalText(": NOT APPLICABLE — ", "secondary", color)}${terminalText(safeText(check.reason, "check reason"), "reason", color)}`,
-      );
-      continue;
-    }
-    lines.push(
-      `${terminalText(check.checkId, "primary", color)}${terminalText(": ", "secondary", color)}${terminalText("INCOMPLETE", "failure", color)}`,
-    );
-    for (const issue of check.issues) {
-      lines.push(
-        ...checkIssueLines(issue).map((line) =>
-          terminalText(line.text, line.tone, color),
-        ),
-      );
-    }
-  }
+  for (const check of plan.checks ?? [])
+    lines.push("", ...planCheckLines(check, color));
   if ((plan.checks?.length ?? 0) > 0 && plan.items.length > 0) lines.push("");
   const items =
     reportPath === undefined
       ? plan.items
       : plan.items.slice(0, LIMITS.fixes.compactDetails);
-  for (const item of items) {
-    if (item.status === "skipped") {
-      lines.push(
-        terminalText(
-          `SKIP: ${JSON.stringify(safeText(item.file, "fix file"))} — ${safeText(item.reason, "skip reason")}`,
-          "reason",
-          color,
-        ),
-      );
-    } else {
-      lines.push(
-        `${terminalText(item.checkId, "primary", color)}${terminalText(`: ${JSON.stringify(safeText(item.file, "fix file"))} (${item.scope}, ${fixLabel(fixesFor(item))})`, "secondary", color)}`,
-      );
-    }
-  }
+  for (const item of items) lines.push(planItemLine(item, color));
   if (plan.items.length > items.length) {
     lines.push(
-      `Showing ${items.reduce((total, item) => total + fixesFor(item), 0)} of ${plan.summary.fixes} planned fixes.`,
+      `Showing ${items.reduce((total, item) => total + fixesFor(item), 0)} of ${summary.fixes} planned fixes.`,
     );
   }
-  if (reportPath !== undefined) {
+  if (reportPath !== undefined)
     lines.push(
-      terminalText(
-        `Complete plan: ${opaqueTemporaryReportPath(reportPath)}`,
-        "secondary",
-        color,
-      ),
+      secondary(`Complete plan: ${opaqueTemporaryReportPath(reportPath)}`),
     );
-  }
   return `${lines.join("\n")}\n`;
 }
 
@@ -166,19 +173,23 @@ export function cleanupFailureDetails(
   };
 }
 
-export function publicPlan(
+/** The JSON output of a fix run that ends with `exitCode`. */
+export function renderFixJson(
   plan: FixPlan,
-  applied: boolean,
-  result?: FixResult,
-  cleanupFailure?: CleanupFailureDetails,
-  interrupted = false,
-) {
-  const rendered = projectPublicFixPlan(plan);
-  return {
-    applied,
-    ...rendered,
-    exitCode:
-      cleanupFailure === undefined && !interrupted ? rendered.exitCode : 2,
+  exitCode: 0 | 1 | 2,
+  {
+    result,
+    cleanupFailure,
+    interrupted = false,
+  }: {
+    readonly result?: FixResult | undefined;
+    readonly cleanupFailure?: CleanupFailureDetails | undefined;
+    readonly interrupted?: boolean;
+  } = {},
+): string {
+  return jsonDocument("fix", exitCode, {
+    applied: result !== undefined,
+    plan: projectPublicFixPlan(plan),
     ...(interrupted ? { interrupted: true } : {}),
     ...(cleanupFailure === undefined ? {} : { cleanupFailure }),
     ...(result === undefined
@@ -201,7 +212,7 @@ export function publicPlan(
             })),
           },
         }),
-  };
+  });
 }
 
 function styleFixResultLine(line: string, color: boolean): string {

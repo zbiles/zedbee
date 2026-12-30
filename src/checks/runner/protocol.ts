@@ -46,7 +46,7 @@ export type AnalyzerRequest =
   | {
       readonly version: 1;
       readonly checkId: CheckId;
-      readonly operation: "collect" | "runLegacy";
+      readonly operation: "collect" | "check";
       readonly context: SerializedCheckContext;
     }
   | {
@@ -68,7 +68,7 @@ export type AnalyzerResult<R extends AnalyzerRequest> =
     ? string
     : R["operation"] extends "planFixes"
       ? readonly CheckFixCandidate[]
-      : R["operation"] extends "runLegacy"
+      : R["operation"] extends "check"
         ? CheckResult
         : CheckObservationSet;
 
@@ -84,10 +84,10 @@ export function validateAnalyzerRequest(request: AnalyzerRequest): void {
   const operation = request.operation;
   if (
     !(
-      ["collect", "runLegacy", "planFixes", "format-working-source"] as string[]
+      ["collect", "check", "planFixes", "format-working-source"] as string[]
     ).includes(operation) ||
     (operation === "collect" && request.checkId === "formatting") ||
-    ((operation === "runLegacy" || operation === "format-working-source") &&
+    ((operation === "check" || operation === "format-working-source") &&
       request.checkId !== "formatting") ||
     (operation === "planFixes" && !FIX_CHECKS.has(request.checkId))
   )
@@ -138,7 +138,7 @@ export function validateAnalyzerRequest(request: AnalyzerRequest): void {
 
 type ContextRequest = Extract<
   AnalyzerRequest,
-  { operation: "collect" | "runLegacy" }
+  { operation: "collect" | "check" }
 >;
 
 function validateCheckResult(
@@ -231,7 +231,7 @@ function validateResultValue(request: AnalyzerRequest, value: unknown) {
         checkId: request.checkId,
         findingIds: request.findings.map((finding) => finding.id),
       });
-    case "runLegacy":
+    case "check":
       return validateCheckResult(request, value);
     case "collect":
       return validateObservationSet(request, value);

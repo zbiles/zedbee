@@ -4,10 +4,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { resolveConfig } from "../../../src/configuration/profiles.js";
@@ -109,7 +107,7 @@ async function runScan(
   const changeSet: ChangeSet = await readStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repository.root, git);
   onTestFinished(snapshots.cleanup);
-  return prettierAdapter.runLegacy({
+  return prettierAdapter.check({
     repositoryRoot: repository.root,
     changeSet,
     config: options.config,
@@ -126,7 +124,7 @@ async function runScan(
 
 function projectConfig(): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { engine: "project" } },
   });
@@ -408,7 +406,7 @@ describe("project Prettier scan integration", () => {
     await repository.git(["add", "--", "web/value.ts", "app/value.ts"]);
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "managed" } },
       overrides: [

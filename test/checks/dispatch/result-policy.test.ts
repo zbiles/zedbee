@@ -11,13 +11,13 @@ import { collectMetricEntitySpans } from "../../../src/findings/attribution/enti
 import {
   createConfig,
   createContext,
-  createLegacyAdapter,
+  createAttributedAdapter,
 } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {
   it("emits policy-filtered and severity-mapped completed results", async () => {
     const events: ScanEvent[] = [];
-    const adapter = createLegacyAdapter(async () => ({
+    const adapter = createAttributedAdapter(async () => ({
       checkId: "formatting",
       status: "completed",
       durationMs: 0,
@@ -64,7 +64,7 @@ describe("dispatchChecks", () => {
   it("uses each finding path for live and final policy in one workspace", async () => {
     const events: ScanEvent[] = [];
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "error" },
       overrides: [{ files: ["test/**"], checks: { formatting: "warn" } }],
@@ -81,7 +81,7 @@ describe("dispatchChecks", () => {
           : workspace,
       ),
     };
-    const adapter = createLegacyAdapter(async () => ({
+    const adapter = createAttributedAdapter(async () => ({
       checkId: "formatting",
       status: "completed",
       durationMs: 0,
@@ -148,7 +148,7 @@ describe("dispatchChecks", () => {
       );
     }
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         cyclomaticComplexity: {
@@ -250,7 +250,7 @@ describe("dispatchChecks", () => {
 
   it("emits a live pass for a completed baseline-only result", async () => {
     const events: ScanEvent[] = [];
-    const adapter = createLegacyAdapter(async () => ({
+    const adapter = createAttributedAdapter(async () => ({
       checkId: "formatting",
       status: "completed",
       durationMs: 0,

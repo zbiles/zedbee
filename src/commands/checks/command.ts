@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
   deliverDashboard,
@@ -22,7 +23,7 @@ import {
   type ChecksDescriptionContext,
 } from "./check-description.js";
 import { renderText } from "./text.js";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import type { CommandIO } from "../shared/command-io.js";
 
 export type {
@@ -121,7 +122,7 @@ async function writeChecks(
       ),
     );
   if (options.format === "json") {
-    io.writeStdout(JSON.stringify(result, null, 2) + "\n");
+    io.writeStdout(jsonDocument("checks", 0, result));
   } else if (useStaticDashboard(options.format, io)) {
     await deliverDashboard(
       () =>

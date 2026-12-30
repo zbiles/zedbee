@@ -70,7 +70,7 @@ export async function context(
   changeSet?: ChangeSet,
 ): Promise<CheckRunContext> {
   const fixtures = await fixturePair();
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   const effectiveChangeSet =
     changeSet ??
     ({

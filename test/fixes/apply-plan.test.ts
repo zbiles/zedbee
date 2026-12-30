@@ -18,7 +18,7 @@ import {
   createLocalAnalyzerExecutor,
   type AnalyzerExecutor,
 } from "../../src/checks/runner/executor.js";
-import { AnalysisSessionCleanupError } from "../../src/scan/analysis-failure.js";
+import { AnalysisSessionCleanupError } from "../../src/scan/cleanup-failure.js";
 
 function digest(source: string): string {
   return createHash("sha256").update(source, "utf8").digest("hex");
@@ -36,7 +36,6 @@ function prepared(
     candidates,
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 0,

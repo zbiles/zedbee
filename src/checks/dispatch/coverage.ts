@@ -90,7 +90,7 @@ function pythonCoversNativeCheck(
   { adapter, inspectPolicy }: InspectedAdapter,
 ): boolean {
   return (
-    adapter.output !== "python" &&
+    adapter.language !== "python" &&
     isCheckId(adapter.id) &&
     pythonChecks.has(adapter.id) &&
     !hasChangedJs &&

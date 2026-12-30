@@ -2,7 +2,11 @@ export { CHECK_IDS, type CheckId } from "../catalog/check-ids.js";
 import { z } from "zod";
 import { checksSchema } from "./schema/checks.js";
 import { policyOverrideSchema, pathExclusionsSchema } from "./schema/paths.js";
-import { reportingSchema, resourcesSchema } from "./schema/reporting.js";
+import { gitSchema } from "./schema/git.js";
+import { reportingSchema } from "./schema/reporting.js";
+
+/** The version of the settings file this release reads and writes. */
+export const CONFIG_VERSION = 2;
 
 export const PROFILE_IDS = ["fast", "recommended", "thorough"] as const;
 
@@ -14,9 +18,9 @@ export const configFileSchema = z
       description:
         "Optional editor schema reference, usually ./node_modules/zedbee/schema/zedbee.schema.json.",
     }),
-    schemaVersion: z.literal(1).meta({
+    schemaVersion: z.literal(CONFIG_VERSION).meta({
       description: "Configuration format version.",
-      default: 1,
+      default: CONFIG_VERSION,
     }),
     profile: z.enum(PROFILE_IDS).optional().meta({
       description:
@@ -33,14 +37,14 @@ export const configFileSchema = z
         "Ordered file-scoped policy patches. Later matching overrides take precedence.",
       default: [],
     }),
-    pathExclusions: pathExclusionsSchema.optional().meta({
+    exclusions: pathExclusionsSchema.optional().meta({
       description:
         "Ordered repository/path-scoped check suppressions for matching paths.",
       default: [],
     }),
     reporting: reportingSchema.optional(),
-    resources: resourcesSchema.optional().meta({
-      description: "Optional resource limits for Git commands during scans.",
+    git: gitSchema.optional().meta({
+      description: "Optional limits for the Git commands a scan runs.",
     }),
     failOnIncomplete: z.boolean().optional().meta({
       description:

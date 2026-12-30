@@ -24,7 +24,6 @@ export interface ScanPresentationPolicy {
 }
 
 export interface ScanReport {
-  readonly schemaVersion: 1;
   /** Bounded local timings for this scan; not CPU or whole-command measurements. */
   readonly diagnostics?: LocalScanDiagnostics;
   outcome: "pass" | "blocked" | "incomplete";

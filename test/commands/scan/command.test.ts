@@ -856,7 +856,7 @@ describe("executeScanCommand", () => {
       );
 
       expect(exitCode).toBe(0);
-      expect(terminal.stderr.join("")).toContain("GIT SOFT TIMEOUT");
+      expect(terminal.stderr.join("")).toContain("GIT IS SLOW");
       if (format !== "text") {
         expect(() => JSON.parse(terminal.stdout.join(""))).not.toThrow();
       }

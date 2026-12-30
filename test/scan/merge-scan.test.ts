@@ -3,7 +3,7 @@ import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { renderJson } from "../../src/reports/formats/json.js";
@@ -24,7 +24,7 @@ async function fixture() {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -69,7 +69,7 @@ describe("staged merge comparison", () => {
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
       }),
     );
@@ -114,7 +114,7 @@ describe("staged merge comparison", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [id, id === checkId ? "error" : "off"]),
           ),
@@ -390,7 +390,7 @@ describe("staged merge comparison", () => {
     );
     await repo.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"recommended","checks":{"types":"off"}}\n',
+      '{"schemaVersion":2,"profile":"recommended","checks":{"types":"off"}}\n',
     );
     const report = await scan(repo.root);
     expect(report, JSON.stringify(report)).toMatchObject({
@@ -413,7 +413,7 @@ it("does not treat an inherited lint error as new when both branches shift its l
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -478,7 +478,7 @@ it("blocks a new typed-lint failure in an unchanged caller after combining branc
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -532,7 +532,7 @@ it("suppresses incoming complexity debt but blocks a threshold crossed by the me
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -588,7 +588,7 @@ it("suppresses inherited formatting but blocks new formatting in the staged merg
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -651,7 +651,7 @@ it.each(["dependencyArchitecture", "deadCode"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [
@@ -695,7 +695,7 @@ it("allows an inherited empty lockfile deletion when one parent has no dependenc
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import * as contained from "../../../src/project/read-json.js";
+import * as contained from "../../../src/project/read-contained-file.js";
 import { isClosedCompilerProject } from "../../../src/checks/compiler/closed-project.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";

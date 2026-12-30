@@ -1,14 +1,12 @@
 import { join } from "node:path";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { Observation } from "../../findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../project/snapshot-registry.js";
-import { exportCurrentAnalysisSourceCapture } from "../../project/source-capture.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { exportCurrentAnalysisSourceCapture } from "../../project/source-transport.js";
 import type { WorkspaceInspection } from "../../project/types.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";

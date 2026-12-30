@@ -3,7 +3,6 @@ import { presentFixResult } from "../../src/fixes/result-presentation.js";
 import type { FixPlan, FixResult } from "../../src/fixes/types.js";
 
 const plan: FixPlan = {
-  schemaVersion: 1,
   target: "index",
   selectedChecks: ["formatting"],
   exitCode: 0,

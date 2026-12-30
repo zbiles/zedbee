@@ -27,9 +27,11 @@ const inspection: RepositoryInspection = {
     dependencyDeclarations: [],
   })),
 };
+
 function config(value: unknown) {
   return resolveConfig(configFileSchema.parse(value));
 }
+
 function lint(value: unknown, relativeRoot = "packages/ui") {
   return resolveTargetPolicy(
     config(value),
@@ -52,14 +54,14 @@ describe("project ESLint configuration", () => {
       snapshotManagedPolicy("lint", resolved.checks.lint),
     ).not.toThrow();
     expect(
-      config({ schemaVersion: 1, reporting: { projectEslintMessages: "full" } })
+      config({ schemaVersion: 2, reporting: { projectEslintMessages: "full" } })
         .reporting.projectEslintMessages,
     ).toBe("full");
   });
 
   it("selects project ESLint for a whole workspace without changing check severities", () => {
     const input = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         { files: ["packages/ui/**"], checks: { lint: { engine: "project" } } },
       ],
@@ -82,7 +84,7 @@ describe("project ESLint configuration", () => {
   ])("rejects file-scoped engine selection: %j", (scope) => {
     expect(() =>
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [{ ...scope, checks: { lint: { engine: "project" } } }],
       }),
     ).toThrow(/workspace|engine/iu);
@@ -105,7 +107,7 @@ describe("project ESLint configuration", () => {
   ])(
     "rejects root conflicts instead of silently overriding user intent: %j",
     (checks) => {
-      expect(() => config({ schemaVersion: 1, checks })).toThrow(
+      expect(() => config({ schemaVersion: 2, checks })).toThrow(
         /project|managed/iu,
       );
     },
@@ -137,7 +139,7 @@ describe("project ESLint configuration", () => {
         { files: ["packages/ui/**"], checks: { lint: { engine: "project" } } },
       ],
     ])
-      expect(() => lint({ schemaVersion: 1, overrides })).toThrow(
+      expect(() => lint({ schemaVersion: 2, overrides })).toThrow(
         /project|managed/iu,
       );
   });
@@ -151,16 +153,16 @@ describe("project ESLint configuration", () => {
     const checks = { lint: { engine: "project" } };
     expect(() =>
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks,
-        pathExclusions: [entry(["reactAccessibility"])],
+        exclusions: [entry(["reactAccessibility"])],
       }),
     ).toThrow(/exclusion|project/iu);
     expect(() =>
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks,
-        pathExclusions: [entry(["formatting", "lint"])],
+        exclusions: [entry(["formatting", "lint"])],
       }),
     ).not.toThrow();
   });
@@ -168,7 +170,7 @@ describe("project ESLint configuration", () => {
   it("honors an override that excludes the entire selected project workspace", () => {
     expect(() =>
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/ui/**"],
@@ -187,7 +189,7 @@ describe("project ESLint configuration", () => {
   it("honors a later explicit lint severity when re-enabling a workspace", () => {
     expect(
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: "off" },
         overrides: [
           {
@@ -201,7 +203,7 @@ describe("project ESLint configuration", () => {
 
   it("permits managed settings confined to another workspace and ordered return to managed mode", () => {
     const resolved = config({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         { files: ["packages/ui/**"], checks: { lint: { engine: "project" } } },
         {
@@ -215,7 +217,7 @@ describe("project ESLint configuration", () => {
     ).not.toThrow();
     expect(
       lint({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/ui/**"],

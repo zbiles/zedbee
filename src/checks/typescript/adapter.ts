@@ -1,6 +1,6 @@
 import { coverageEvidence } from "../../findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../compiler/change-inputs.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { collectRenamedBaselines } from "../results/renamed-baselines.js";
@@ -88,7 +88,7 @@ async function collectTypes(
   return {
     comparisonContext: verifyComparisonInputs(
       dependencies,
-      context.config.reporting.diagnosticMessages,
+      context.config.reporting.messages,
     ),
     checkId: "types",
     ...(await scopeCoverageEvidence(context, scope, selected)),

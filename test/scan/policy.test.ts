@@ -15,7 +15,7 @@ function config(
   failOnIncomplete = true,
 ): ResolvedConfig {
   const resolved = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: severity },
   });
@@ -193,7 +193,7 @@ describe("evaluatePolicy", () => {
 
   it("applies warning, off, and blocking policy independently within one result", () => {
     const mixedConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "error" },
       overrides: [
@@ -237,9 +237,9 @@ describe("evaluatePolicy", () => {
 
   it("suppresses only matching duplication fragments through path exclusions", () => {
     const duplicationConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
-      pathExclusions: [
+      exclusions: [
         {
           files: ["generated/**"],
           checks: ["duplication"],
@@ -378,7 +378,7 @@ it.each([
   ["reactAccessibility", "jsx-a11y/no-noninteractive-element-interactions"],
 ] as const)("preserves explicit rule warnings for %s", (check, rule) => {
   const resolved = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     overrides: [
       {
@@ -423,7 +423,7 @@ it.each([
   "applies check %s and explicit rule %j as %s",
   (severity, setting, expected) => {
     const resolved = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         reactAccessibility: {
           severity,

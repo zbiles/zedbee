@@ -1,3 +1,4 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { createHash } from "node:crypto";
 import { realpath } from "node:fs/promises";
 import { tmpdir, userInfo } from "node:os";
@@ -60,10 +61,7 @@ function userNamespace(identity: TemporaryReportUserIdentity): string {
   if (typeof identity.username !== "string" || identity.username.length === 0) {
     throw new TypeError("Unable to resolve temporary-report user identity");
   }
-  return `zedbee-user-${createHash("sha256")
-    .update(identity.username, "utf8")
-    .digest("hex")
-    .slice(0, 32)}`;
+  return `zedbee-user-${sha256Hex(identity.username).slice(0, 32)}`;
 }
 
 function initialDiagnostics(

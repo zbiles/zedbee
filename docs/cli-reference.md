@@ -128,22 +128,18 @@ Doctor checks snapshot filesystem creation and cleanup separately from backgroun
 
 Zedbee's supported v1 interface is its command-line interface. The package also exports TypeScript and JavaScript functions for programmatic use, but that API is experimental: its names, types, and behavior may change between releases without the normal compatibility guarantees. Do not build a production integration around it yet. Feedback about intended API uses is welcome; see the package exports and generated declarations for the current surface.
 
-`runScan({ repositoryRoot })` owns and closes a local executor. It does not start the CLI service. An explicit executor can be reused across calls; each call selects fresh snapshots and preserves configuration, attribution and cache validation. When analyzer jobs are selected, it captures a fresh source epoch and closes its own session. The caller must close the executor, including after cancellation or errors:
+`scan()` checks a repository and returns the same report as `zedbee scan --format json`. It closes everything it opens and never starts the shared analyzer service:
 
 ```js
-import { createLocalAnalyzerExecutor, runScan } from "zedbee";
+import { scan } from "zedbee";
 
-const executor = createLocalAnalyzerExecutor({ concurrency: 2 }); // 1, 2 or 4
-try {
-  const first = await runScan({ repositoryRoot, executor, cache: false });
-  const second = await runScan({ repositoryRoot, executor, cache: false });
-  // Inspect each report's outcome/exitCode; incomplete is never a clean scan.
-} finally {
-  await executor.close();
+const report = await scan({ workingTree: true });
+if (report.outcome !== "pass") {
+  for (const finding of report.summary.findings) console.log(finding.message);
 }
 ```
 
-`cache: false` disables observation reuse, independently of engine reuse. An executor has bounded session/job admission; `AnalyzerCapacityError` reports overload. It does not grant permission to replay accepted analysis. Ordinary scans submit bounded work across large workspace sets. Concurrent embedding callers must bound their own scans and handle admission failures. Never delete temporary snapshots after an unproved cleanup failure; follow the reported cleanup guidance.
+Every option is optional: `cwd` (any folder in the repository), `base`, `workingTree`, `config`, `timeout`, `trustPrettier`, `cache`, `signal` and `onEvent`. An `incomplete` outcome is never a clean scan. If a report says temporary snapshots could not be removed, follow its guidance instead of deleting them.
 
 ## Exact selected content
 
@@ -206,7 +202,7 @@ During an in-progress merge, a bare `zedbee scan` compares one captured staged t
 
 Base mode is immutable by design. Both snapshots and `.zedbeerc.jsonc` come from commits: the target policy is read from `HEAD`, while staged, unstaged, and untracked source edits are ignored. The command does not change `HEAD`, refs, the index, or the working tree. It cleans its temporary committed-tree snapshots after success, failure, timeout, or cancellation once execution cleanup is proved; otherwise it retains them and reports incomplete. `zedbee fix --base` does not exist because managed fixes write reviewed working files from the staged-index workflow; a committed CI comparison is an inspection target, not a mutable fix target.
 
-In index mode, an intent-to-add entry (`git add --intent-to-add`) supplies no staged file content and is excluded as unstaged. Git LFS pointers and submodule pointers in either the selected index or committed target cannot be inspected, so Zedbee reports every affected path as incomplete. Binary assets remain allowed, but a binary file whose path is selected by an enabled source, formatting, or vulnerability check is incomplete rather than silently skipped. Intentional per-path suppressions are configured with `pathExclusions`.
+In index mode, an intent-to-add entry (`git add --intent-to-add`) supplies no staged file content and is excluded as unstaged. Git LFS pointers and submodule pointers in either the selected index or committed target cannot be inspected, so Zedbee reports every affected path as incomplete. Binary assets remain allowed, but a binary file whose path is selected by an enabled source, formatting, or vulnerability check is incomplete rather than silently skipped. Intentional per-path suppressions are configured with `exclusions`.
 
 An analyzer may inspect a whole file or project when correctness requires it. Zedbee separately attributes the result and reports only issues introduced or worsened by the selected target changes.
 
@@ -225,7 +221,7 @@ The optional root configuration is `.zedbeerc.jsonc`. It is data, not executable
 ```jsonc
 {
   "$schema": "./node_modules/zedbee/schema/zedbee.schema.json",
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "profile": "recommended",
   "checks": {
     "formatting": {
@@ -258,7 +254,7 @@ The optional root configuration is `.zedbeerc.jsonc`. It is data, not executable
       },
     },
   ],
-  "pathExclusions": [
+  "exclusions": [
     {
       "files": ["**/*.snap", "coverage/**"],
       "checks": ["formatting", "lint", "types"],
@@ -266,7 +262,7 @@ The optional root configuration is `.zedbeerc.jsonc`. It is data, not executable
     },
   ],
   "reporting": {
-    "sourceExcerpts": "interactive",
+    "source": "interactive",
     "terminalFindingLimit": 25,
     "temporaryReportMaxAge": "24h",
     "agentGuidance": {
@@ -274,9 +270,12 @@ The optional root configuration is `.zedbeerc.jsonc`. It is data, not executable
       "nextStep": "Fix every blocking finding, then run Zedbee again.",
     },
   },
+  "git": { "warnAfter": "10s", "timeout": "2m" },
   "failOnIncomplete": true,
 }
 ```
+
+Settings written for an earlier release (`"schemaVersion": 1`) are upgraded by `zedbee init`, which keeps your choices and comments. Until then, scans stop and say so.
 
 Profiles are `fast`, `recommended`, and `thorough`. A check can use severity `off`, `warn`, or `error`, and timing `relevant` or `always`. Exactly seven configurable checks expose additional managed settings: `formatting`, `lint`, `cyclomaticComplexity`, `readabilityComplexity`, `duplication`, `reactCorrectness`, and `reactAccessibility`. The complete option tables, defaults, rule boundaries, and override examples are in the [check guide](checks.md).
 
@@ -300,7 +299,7 @@ its inputs.
 
 Overrides are evaluated in array order for each repository-relative file. Every matching patch is applied, and a later matching override takes precedence for the fields it supplies. This is true per-file behavior: two selected target files in the same workspace can receive different formatting, rule, complexity, severity, and timing policy. Duplication is the exception because jscpd compares a workspace as a whole; its `threshold`, `minLines`, `minTokens`, and `mode` settings are workspace-wide and are rejected in file overrides.
 
-`pathExclusions` suppresses named checks for exact files or directory globs. Each entry must include at least one repository-relative path, at least one check ID, and a short reason. Exclusions are applied after file overrides, so a matching exclusion always wins for the named checks. Patterns use forward slashes and support ordinary `*`, `**`, and `?` matching; absolute paths, parent traversal, negation, braces, and extended globs are rejected. Other checks still inspect the path. JSON reports include the configured exclusions and identify the ones that matched the selected changes.
+`exclusions` suppresses named checks for exact files or directory globs. Each entry must include at least one repository-relative path, at least one check ID, and a short reason. Exclusions are applied after file overrides, so a matching exclusion always wins for the named checks. Patterns use forward slashes and support ordinary `*`, `**`, and `?` matching; absolute paths, parent traversal, negation, braces, and extended globs are rejected. Other checks still inspect the path. JSON reports include the configured exclusions and identify the ones that matched the selected changes.
 
 An entry can instead use `"syntax": "gitignore"` with a repository-relative `basePath` (`"."` for the root). Its `files` array then contains ordered ignore-file lines, including comments, directory rules, escapes, and `!` re-inclusions. Each entry is evaluated independently; a re-inclusion cannot undo another entry's exclusion. This syntax uses Prettier's case-insensitive gitignore matching. `init --formatting copy` uses it to preserve project-root `.prettierignore` and `.gitignore` files for formatting only. Repeat copy updates generated entries and preserves handwritten exclusions; switching away from copy removes its generated exclusions. These are saved rules, not live references to the original files.
 
@@ -308,7 +307,7 @@ An entry can instead use `"syntax": "gitignore"` with a repository-relative `bas
 
 Run `zedbee checks` to inspect effective settings, their profile or repository source, and configured file overrides without running analysis. Use `zedbee checks --format json` for the complete machine-readable view. `zedbee init` deliberately writes only the selected profile/checks and existing guidance; the shipped editor schema, this documentation, and `zedbee checks` are the settings discovery surface.
 
-`reporting.sourceExcerpts` accepts `never`, `interactive`, or `always` and defaults to `interactive`. `never` omits ordinary source from every format, `interactive` includes it only in Ink, and `always` includes it in Ink, text, JSON, and SARIF. An explicit `--source include` or `--source omit` overrides repository policy for that scan.
+`reporting.source` accepts `never`, `interactive`, or `always` and defaults to `interactive`. `never` omits ordinary source from every format, `interactive` includes it only in Ink, and `always` includes it in Ink, text, JSON, and SARIF. An explicit `--source include` or `--source omit` overrides repository policy for that scan.
 
 The configuration example is illustrative. `zedbee init` writes editable recommended guidance. `opening` and `nextStep` can be blanked independently with `""` to hide only that message. The fixed complete-report lines remain when a configured message is blank.
 
@@ -422,6 +421,14 @@ Automatic output and explicit `--format ink` show at most `reporting.terminalFin
 Long text-mode scans print an update to stderr every 30 seconds. The update shows the scan phase or active checks, with the current parent number during a staged merge. The final report goes to stdout.
 
 Explicit `--format text`, `--format json`, and `--format sarif` output remains complete, has no finding cap, and writes no sidecar. Redirect an explicit format when you need a durable saved location. SARIF is the complete, deterministically ordered enterprise export and retains Zedbee's normal exit status. See the [reporting guide](reporting.md) for the full contract, including incomplete-scan notifications, retention, and source-excerpt behavior.
+
+Every command that supports `--format json` prints one document that opens with the same three fields, followed by that command's own:
+
+```json
+{ "schemaVersion": 2, "command": "scan", "exitCode": 0 }
+```
+
+`exitCode` always matches the process exit status.
 
 For coding tools and CI, prefer `zedbee scan --format json` or `zedbee scan --format sarif` when the receiving system ingests SARIF. Both are versioned, deterministically ordered, ANSI-free, repository-relative, and include stable finding IDs, attribution evidence, incomplete states, and network disclosures. When automatic output provides a complete report path, coding tools must process that file rather than only the preview. They must respect exit code 2 as unknown/incomplete—not as a clean scan—and should never bypass the hook merely because a finding is not automatically fixable.
 
@@ -547,7 +554,7 @@ See [the complete check matrix](checks.md), [support matrix](support.md), [priva
 - For a snapshot cleanup failure, resolve the reported execution/cleanup problem before removing retained snapshots. Inspect the exact listed Zedbee temporary directory when one is safely validated. If no path is listed, inspect the OS temporary directory for stale `zedbee-snapshot-*` directories. Correct temporary-directory permissions, locks, or filesystem problems before retrying; persistent problems can leave additional snapshots on later scans.
 - Typed lint executes on changed source endpoints for ordinary source edits while reading each snapshot's contained TypeScript projects for context. Configuration changes, merge comparisons and `when: "always"` can widen execution; the report states the reason. In each snapshot, every TypeScript file selected for typed lint must belong to at least one loaded project. Updating only the selected target configuration may leave the baseline snapshot uncovered.
 - For files intentionally outside every TypeScript project, a file override can set `checks.lint.typeInformation` to `"when-available"`. Zedbee then runs basic TypeScript lint without rules that require type information. The default is `"required"`; Zedbee never reduces coverage silently.
-- Intent-to-add entries are excluded from index mode as unstaged. Git LFS pointers, submodule pointers, and binary inputs selected by enabled text/source checks remain incomplete in either source mode with every affected path reported; use `pathExclusions` to intentionally suppress paths for specific checks.
+- Intent-to-add entries are excluded from index mode as unstaged. Git LFS pointers, submodule pointers, and binary inputs selected by enabled text/source checks remain incomplete in either source mode with every affected path reported; use `exclusions` to intentionally suppress paths for specific checks.
 - OSV connectivity failures follow `checks.vulnerabilities.onUnavailable`: `block` fails closed, while `warn` reports the incomplete check and permits the commit if nothing else blocks.
 - If a hook cannot find Zedbee, restore this checkout's dependencies using the repository's package-manager instructions. Fresh worktrees need their own available installation. Current generated hooks check their selected local CLI before starting Node and explain when no scan ran; they do not download a replacement or use another checkout's copy. Missing dependencies required by a running check are reported separately as incomplete analysis.
 - Upgrading the installed package alone does not rewrite existing hooks. The next scan detects recognized outdated generated commands and displays **HOOK UPDATE NEEDED** after the scan result, inside the branded frame when using Ink. Plain-text output carries the same notice, JSON has separate `hookUpdate` metadata, and `zedbee doctor` reports a hook-state warning. This setup advice does not add findings or change the scan outcome, and repeats until the commands are refreshed. Run `zedbee init` to preview and apply the generated hook refresh. Custom hook commands are preserved and need a manual update. Lefthook and simple-git-hooks still require their normal activation step when setup reports activation as pending. Inspection is local and read-only; it never runs project hooks or downloads an update. The reminder appears when Swarm next runs, rather than in the package manager's installation output.
@@ -576,7 +583,7 @@ and stored trust as data, without executing the configuration.
 
 ### Managed diagnostic messages
 
-`zedbee scan --messages contextual` preserves reviewed module, member and function descriptions in local output. This is the default. `--messages source-free` requests trusted source-free explanations. Combine it with `--source omit` for a report without diagnostic names or source excerpts. The repository setting is `reporting.diagnosticMessages`; the CLI choice overrides it.
+`zedbee scan --messages contextual` preserves reviewed module, member and function descriptions in local output. This is the default. `--messages source-free` requests trusted source-free explanations. Combine it with `--source omit` for a report without diagnostic names or source excerpts. The repository setting is `reporting.messages`; the CLI choice overrides it.
 
 Contextual output is local reporting, including temporary JSON reports, and can contain source-derived names. Sensitive or unsupported details are withheld with redaction metadata. Telemetry, ordinary progress events and persistent observation-cache prose remain source-free. Native project ESLint full messages still require their separate local permission.
 

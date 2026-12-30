@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../shared/sha256.js";
 import { extname } from "node:path";
 import type { ChangedFile } from "../git/change-set.js";
 
@@ -38,7 +38,5 @@ export function scanTimingScope(input: {
     }))
     .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
   const checks = [...input.checks].map((item) => JSON.stringify(item)).sort();
-  return createHash("sha256")
-    .update(JSON.stringify({ ...input, files, checks }))
-    .digest("hex");
+  return sha256Hex(JSON.stringify({ ...input, files, checks }));
 }

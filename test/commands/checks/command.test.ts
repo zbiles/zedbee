@@ -15,13 +15,11 @@ import { createFilePolicyResolver } from "../../../src/configuration/file-policy
 import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { GitClient } from "../../../src/git/client.js";
-import { readStagedChangeSet } from "../../../src/git/change-set.js";
-import * as changeSetModule from "../../../src/git/change-set.js";
-import {
-  buildSnapshotPair,
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../../src/git/snapshot/build.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import * as changeSetModule from "../../../src/git/read-change-set.js";
+import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
+import { SnapshotError } from "../../../src/git/snapshot/path.js";
+import { SnapshotConstructionCleanupError } from "../../../src/git/snapshot/construction-error.js";
 import * as snapshotModule from "../../../src/git/snapshot/build.js";
 import {
   SNAPSHOT_PREFIX,
@@ -56,7 +54,7 @@ const dependencies: ChecksCommandDependencies = {
   resolveRepositoryRoot: async () => "/repo",
   loadConfig: async () =>
     resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       checks: {
         formatting: { settings: { printWidth: 100 } },
@@ -126,7 +124,7 @@ function configuredDependencies(
 function configWithOverrides(
   overrides: ResolvedConfig["overrides"],
 ): ResolvedConfig {
-  const base = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const base = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     ...base,
     overrides,
@@ -137,7 +135,7 @@ function configWithMutableLintRule(
   repositoryRule: unknown[],
   overrideRule: unknown[],
 ): ResolvedConfig {
-  const base = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const base = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   return {
     ...base,
     checks: {
@@ -240,7 +238,7 @@ describe("executeChecksCommand", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.write("src/value.js", "export const value = 1;\n");
     await repository.commitAll("baseline");
@@ -286,7 +284,7 @@ describe("executeChecksCommand", () => {
   it("describes the indexed policy when the working configuration differs", async () => {
     const repository = await createGitRepository();
     const indexedConfig = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: { formatting: "error" },
     } as const;
@@ -354,7 +352,7 @@ describe("executeChecksCommand", () => {
       await repository.write(
         ".zedbeerc.jsonc",
         `${JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: { lint: "off" },
           overrides: [
@@ -706,7 +704,11 @@ describe("executeChecksCommand", () => {
       },
       overrides: [],
     });
-    expect(JSON.parse(io.stdout.join(""))).toEqual(result);
+    expect(JSON.parse(io.stdout.join(""))).toEqual({
+      schemaVersion: 2,
+      command: "checks",
+      ...result,
+    });
     expect(io.stderr).toEqual([]);
   });
 
@@ -725,7 +727,7 @@ describe("executeChecksCommand", () => {
         files: hostilePatterns,
         checks: { formatting: { settings: { tabWidth: 4 } } },
         configurationOrigins: resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "thorough",
         }).configurationOrigins,
       },
@@ -769,7 +771,7 @@ describe("executeChecksCommand", () => {
 
   it("keeps non-formatting configuration values alphabetized in JSON and text", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       checks: {
         duplication: { threshold: 6, settings: { minLines: 8 } },
@@ -826,7 +828,7 @@ describe("executeChecksCommand", () => {
 
   it("describes a nested project engine under a managed root", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "managed" } },
       overrides: [
@@ -884,7 +886,7 @@ describe("executeChecksCommand", () => {
 
   it("reports every effective formatting engine in a mixed-project repository", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "managed" } },
       overrides: [
@@ -1180,7 +1182,7 @@ it("lists default check metadata when optional accessibility mappings are unset"
 it("describes project lint ownership instead of claiming project config is never loaded", async () => {
   const io = terminal();
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { lint: { engine: "project" } },
   });
   const result = await executeChecksCommand(
@@ -1202,7 +1204,7 @@ it("describes lint type information in profile, repository and file scopes", asy
     const config = resolveConfig(
       explicit
         ? {
-            schemaVersion: 1,
+            schemaVersion: 2,
             checks: { lint: { typeInformation: "when-available" } },
             overrides: [
               {
@@ -1258,7 +1260,7 @@ it.each(["empty", "failed"] as const)(
   async (kind) => {
     const deps = configuredDependencies(
       resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { engine: "project" } },
       }),
     );
@@ -1299,7 +1301,7 @@ it("reports selected formatting owners rather than untracked or managed-only sib
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["packages/app/**"],

@@ -123,7 +123,7 @@ beforeAll(async () => {
     ),
     writeFile(
       join(installedRepositoryTemplate, ".zedbeerc.jsonc"),
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     ),
   ]);
   await execa("git", ["add", "--all"], {
@@ -279,7 +279,7 @@ describe("packaged Zedbee CLI", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: Object.fromEntries(
           [
@@ -524,7 +524,7 @@ describe("packaged Zedbee CLI", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: {
           formatting: "error",
@@ -564,7 +564,7 @@ describe("packaged Zedbee CLI", () => {
     expect(preview.exitCode, preview.stderr).toBe(0);
     expect(previewJson).toMatchObject({
       applied: false,
-      schemaVersion: 1,
+      schemaVersion: 2,
       target: "index",
       selectedChecks: ["formatting", "lint", "reactCorrectness"],
     });
@@ -600,7 +600,7 @@ describe("packaged Zedbee CLI", () => {
     expect(applied.exitCode, applied.stderr).toBe(0);
     expect(appliedJson).toMatchObject({
       applied: true,
-      schemaVersion: 1,
+      schemaVersion: 2,
       result: {
         exitCode: 0,
         appliedFixes: 2,
@@ -635,7 +635,7 @@ describe("packaged Zedbee CLI", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: {
           formatting: "off",
@@ -858,7 +858,7 @@ describe("packaged Zedbee CLI", () => {
     const repository = await createInstalledRepository();
     const config = {
       $schema: "./node_modules/zedbee/schema/zedbee.schema.json",
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: {
@@ -1332,7 +1332,7 @@ describe("packaged Zedbee CLI", () => {
 
     expect(result.exitCode).toBe(0);
     expect(JSON.parse(result.stdout)).toMatchObject({
-      schemaVersion: 1,
+      schemaVersion: 2,
       outcome: "pass",
       exitCode: 0,
       target: "index",
@@ -1838,7 +1838,7 @@ describe("project Prettier integration", () => {
     ]);
     await repository.write(
       ".zedbeerc.jsonc",
-      '{\n  "schemaVersion": 1,\n  "profile": "recommended",\n  "checks": {\n    "formatting": {\n      "engine": "project"\n    }\n  }\n}\n',
+      '{\n  "schemaVersion": 2,\n  "profile": "recommended",\n  "checks": {\n    "formatting": {\n      "engine": "project"\n    }\n  }\n}\n',
     );
     await repository.git(["add", "--", ".zedbeerc.jsonc"]);
 
@@ -1999,7 +1999,7 @@ it("runs project ESLint through the installed package's supervised worker", asyn
   );
   await repository.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, profile: "recommended", checks }),
+    JSON.stringify({ schemaVersion: 2, profile: "recommended", checks }),
   );
   await repository.write(
     "eslint.config.mjs",

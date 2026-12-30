@@ -3,12 +3,12 @@ import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { runScan } from "../../src/scan/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../src/scan/session/dependencies.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
-} from "../../src/git/snapshot/build.js";
+} from "../../src/git/snapshot/serial-build.js";
 import type { ScanReport } from "../../src/scan/report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -48,7 +48,7 @@ describe("snapshot preparation attribution oracle", () => {
       await repo.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),

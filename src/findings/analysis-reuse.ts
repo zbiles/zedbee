@@ -1,6 +1,6 @@
+import { sha256Hex } from "../shared/sha256.js";
 import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { createHash } from "node:crypto";
 
 export interface AnalysisReuseSession {
   close(): Promise<void>;
@@ -148,7 +148,7 @@ export function analysisKey(value: unknown): string | undefined {
     }
   }
   try {
-    return createHash("sha256").update(encode(value)).digest("hex");
+    return sha256Hex(encode(value));
   } catch {
     return undefined;
   }

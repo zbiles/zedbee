@@ -1,18 +1,16 @@
-import { LIMITS } from "../settings/limits.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
-import { compareCodeUnits } from "../shared/compare.js";
 import { GitClient } from "../git/client.js";
-import { unsafePath } from "./paths.js";
+import { LIMITS } from "../settings/limits.js";
+import { compareCodeUnits } from "../shared/compare.js";
 import {
   isContainedPath,
   normalizeRepositoryPath,
 } from "../shared/repository-path.js";
-import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "./snapshot-registry.js";
+import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "./ignored-directories.js";
+import { unsafePath } from "./paths.js";
+import type { SnapshotRegistry } from "./snapshot-registry.js";
 
 function missingPath(error: unknown): boolean {
   return ["ENOENT", "ENOTDIR"].includes(

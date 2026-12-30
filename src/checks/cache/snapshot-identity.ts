@@ -1,5 +1,5 @@
 import { readlink, realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import pLimit from "p-limit";
 import { createHash } from "node:crypto";

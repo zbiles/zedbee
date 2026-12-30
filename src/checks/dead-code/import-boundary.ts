@@ -1,6 +1,7 @@
 import { isBuiltin } from "node:module";
 import { join, posix } from "node:path";
-import { readContainedFile, readJsonData } from "../../project/read-json.js";
+import { readJsonData } from "../../project/read-json.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 import { isRecord } from "../../shared/is-record.js";

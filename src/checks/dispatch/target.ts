@@ -147,10 +147,8 @@ class TargetExecution {
         this.observedScope = observations.scopeReason;
         return this.attributeObservations(observations);
       }
-      case "python":
-        return Reflect.apply(adapter.runPython, undefined, [runContext]);
-      case "legacy-check-result":
-        return Reflect.apply(adapter.runLegacy, undefined, [runContext]);
+      case "attributed-result":
+        return Reflect.apply(adapter.check, undefined, [runContext]);
     }
   }
 
@@ -197,7 +195,7 @@ class TargetExecution {
         : {
             diagnostic: analyzerDiagnostic(
               metadata.id,
-              adapter.output === "observations" ? "collect" : "runLegacy",
+              adapter.output === "observations" ? "collect" : "check",
               "invalid-response",
             ),
           }),

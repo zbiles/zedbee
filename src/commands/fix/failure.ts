@@ -1,10 +1,11 @@
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
-import { cleanupFailureDetails, publicPlan } from "../../fixes/presentation.js";
 import {
-  FixApplyCleanupError,
-  FixApplyInterruptedError,
-} from "../../fixes/apply-plan.js";
-import { AnalysisSessionCleanupError } from "../../scan/analysis-failure.js";
+  cleanupFailureDetails,
+  renderFixJson,
+} from "../../fixes/presentation.js";
+import { FixApplyCleanupError } from "../../fixes/apply-errors.js";
+import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
 import { SNAPSHOT_CLEANUP_WARNING } from "../shared/diagnostics.js";
@@ -51,7 +52,11 @@ export function reportFixFailure(run: FixRun, error: unknown): void {
       diagnosticEntries.push(...retainedResult.issues);
     if (formatFor(options) === "json") {
       io.writeStdout(
-        `${JSON.stringify(publicPlan(applying.publicPlan, true, retainedResult, details, options.signal?.aborted === true), null, 2)}\n`,
+        renderFixJson(applying.publicPlan, 2, {
+          result: retainedResult,
+          cleanupFailure: details,
+          interrupted: options.signal?.aborted === true,
+        }),
       );
     } else {
       io.writeStdout(resultText(run, applying.publicPlan, retainedResult));

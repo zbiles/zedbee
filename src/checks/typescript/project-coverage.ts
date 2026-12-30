@@ -68,7 +68,7 @@ export function createSnapshotProjectCoverage(
               workspace,
               dependencies,
               side,
-              diagnosticMessages: context.config.reporting.diagnosticMessages,
+              diagnosticMessages: context.config.reporting.messages,
             });
           return project;
         })

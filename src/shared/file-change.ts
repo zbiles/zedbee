@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../shared/sha256.js";
 
 export interface InitFileChange {
   readonly relativePath: string;
@@ -13,7 +13,7 @@ export interface InitFileChange {
 }
 
 export function initContentHash(contents: string): string {
-  return createHash("sha256").update(contents, "utf8").digest("hex");
+  return sha256Hex(contents);
 }
 
 function terminalSafeLine(line: string): string {

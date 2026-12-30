@@ -42,7 +42,7 @@ async function fixture(
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, profile: "recommended", checks }),
+    JSON.stringify({ schemaVersion: 2, profile: "recommended", checks }),
   );
   await repo.write("eslint.config.mjs", config);
   await repo.write("app.js", "export const value=1;\n");
@@ -55,8 +55,10 @@ async function fixture(
   if (trust) await persistProjectEslintTrust(repo.root, ".", "execute");
   return repo;
 }
+
 const scan = async (repo: { root: string }) =>
   runScan({ repositoryRoot: repo.root, cache: false, timeout: "30s" });
+
 it("uses native rule warnings and staged source despite unstaged edits", async () => {
   const repo = await fixture();
   await repo.write("app.js", "missing();\n");
@@ -74,6 +76,7 @@ it("uses native rule warnings and staged source despite unstaged edits", async (
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
   ).toMatchObject({ version: "9.39.5", checkedFiles: 1 });
 });
+
 it("fails visibly without project trust", async () => {
   const repo = await fixture(undefined, false);
   await repo.write("app.js", "missing();\n");
@@ -84,6 +87,7 @@ it("fails visibly without project trust", async () => {
     "PROJECT_ESLINT_TRUST_REQUIRED",
   );
 });
+
 it("runs for Markdown changes that affect a local plugin", async () => {
   const repo = await fixture(
     "import {readFileSync} from 'node:fs'; const blocked=readFileSync(new URL('./policy.md',import.meta.url),'utf8').trim()==='blocked'; export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(blocked)c.report({node:n,message:'Policy violation'});}};}}}}},rules:{'local/policy':'error'}}];",
@@ -96,6 +100,7 @@ it("runs for Markdown changes that affect a local plugin", async () => {
   expect(report.outcome, JSON.stringify(report.checks)).toBe("blocked");
   expect(report.summary.findings[0]?.rule).toBe("local/policy");
 });
+
 it("reports ignored-all coverage as skipped", async () => {
   const repo = await fixture("export default [{ignores:['**/*.{js,mjs}']}];");
   await repo.write("app.js", "missing();\n");
@@ -107,6 +112,7 @@ it("reports ignored-all coverage as skipped", async () => {
     eslintAnalysis: { checkedFiles: 0, ignoredFiles: 1 },
   });
 });
+
 it("marks a fatal parser result incomplete", async () => {
   const repo = await fixture();
   await repo.write("app.js", "export const = ;\n");
@@ -114,6 +120,7 @@ it("marks a fatal parser result incomplete", async () => {
   const report = await scan(repo);
   expect(report.outcome).toBe("incomplete");
 });
+
 it("introduces a new flat configuration without requiring it in HEAD", async () => {
   const repo = await fixture();
   await repo.git(["rm", "eslint.config.mjs"]);
@@ -130,6 +137,7 @@ it("introduces a new flat configuration without requiring it in HEAD", async () 
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis?.baseline,
   ).toBe("new-coverage");
 });
+
 it("reports newly enabled project coverage when a flat config already exists", async () => {
   const repo = await fixture("export default [{rules:{'no-undef':'error'}}];");
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
@@ -146,6 +154,7 @@ it("reports newly enabled project coverage when a flat config already exists", a
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis?.baseline,
   ).toBe("new-coverage");
 });
+
 it("explains full-message redaction when separate permission is absent", async () => {
   const repo = await fixture();
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
@@ -165,10 +174,11 @@ it("explains full-message redaction when separate permission is absent", async (
     "Full project ESLint messages were requested",
   );
 });
+
 it("reports files excluded by Swarm separately from ESLint ignores", async () => {
   const repo = await fixture();
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
-  config.pathExclusions = [
+  config.exclusions = [
     { files: ["app.js"], checks: ["lint"], reason: "Generated fixture" },
   ];
   await repo.write(".zedbeerc.jsonc", JSON.stringify(config));
@@ -180,6 +190,7 @@ it("reports files excluded by Swarm separately from ESLint ignores", async () =>
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
   ).toMatchObject({ excludedFiles: 1, checkedFiles: 1 });
 });
+
 it("runs project rules for deletion-only data changes", async () => {
   const repo = await fixture(
     "import {existsSync} from 'node:fs';const missing=!existsSync(new URL('./policy.md',import.meta.url));export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(missing)c.report({node:n,message:'Missing policy'});}};}}}}},rules:{'local/policy':'error'}}];",
@@ -193,6 +204,7 @@ it("runs project rules for deletion-only data changes", async () => {
     true,
   );
 });
+
 it("bypasses persistent result caches for project engines", async () => {
   const repo = await fixture();
   await repo.write("app.js", "missing();\n");
@@ -228,7 +240,7 @@ it("pairs existing project lint debt when a file moves between trusted workspace
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: { engine: "project", severity: "error" },

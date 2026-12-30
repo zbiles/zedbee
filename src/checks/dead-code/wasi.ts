@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import { readFileSync } from "node:fs";
 import { createRequire, registerHooks } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -60,7 +60,7 @@ function readPinnedResolver(): Buffer {
   const bytes = readFileSync(new URL("./resolver.wasm", import.meta.url));
   if (
     bytes.length !== 1432002 ||
-    createHash("sha256").update(bytes).digest("hex") !==
+    sha256Hex(bytes) !==
       "07f08138508b5b5832874cd5218ee1b7ac4ee987e01fbdc1a825512d380658b9"
   )
     throw new TypeError("Invalid pinned Knip resolver artifact");

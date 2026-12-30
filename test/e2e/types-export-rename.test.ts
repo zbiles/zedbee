@@ -59,7 +59,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
     await writeFile(
       join(scratch, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [

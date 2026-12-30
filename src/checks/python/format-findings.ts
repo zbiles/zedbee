@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 import type { Finding } from "../../findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
@@ -12,9 +12,7 @@ function formatFinding(
   range: { readonly start: number; readonly end: number },
 ): Finding {
   return {
-    id: createHash("sha256")
-      .update(`python-format\0${file}\0${range.start}\0${range.end}`)
-      .digest("hex"),
+    id: sha256Hex(`python-format\0${file}\0${range.start}\0${range.end}`),
     check: "formatting",
     rule: "ruff-format",
     severity: "error",

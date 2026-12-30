@@ -32,7 +32,7 @@ async function context(file: ChangedFile): Promise<CheckRunContext> {
         (range) => line >= range.start && line <= range.end,
       ),
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: live.root,
     changeSet,

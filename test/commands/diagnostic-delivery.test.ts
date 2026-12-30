@@ -7,14 +7,12 @@ import { executeFixCommand } from "../../src/commands/fix/command.js";
 import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
 import { renderJson } from "../../src/reports/formats/json.js";
 import { renderSarif } from "../../src/reports/formats/sarif.js";
-import {
-  renderFixPlanJson,
-  FixPlanCleanupError,
-} from "../../src/fixes/build-plan.js";
+import { FixPlanCleanupError } from "../../src/fixes/build-plan.js";
+import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../src/scan/analysis-failure.js";
+} from "../../src/scan/cleanup-failure.js";
 import type { AnalyzerDiagnostic } from "../../src/findings/analyzer-diagnostic.js";
 import type { PreparedFixPlan } from "../../src/fixes/types.js";
 import { createReport } from "../helpers/scan-report.js";
@@ -97,7 +95,6 @@ function prepared(): PreparedFixPlan {
     workingFiles: new Map(),
     temporaryReportMaxAgeMs: 1000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 2,
@@ -288,7 +285,7 @@ describe("safe diagnostic delivery", () => {
         ),
       ).toBe(2);
       expect(
-        JSON.parse(io.stdout.join("")).checks[0].issues[0].diagnostic,
+        JSON.parse(io.stdout.join("")).plan.checks[0].issues[0].diagnostic,
       ).toEqual(diagnostic);
       if (diagnostics)
         expect(io.stderr.join("")).toContain('"operation":"collect"');

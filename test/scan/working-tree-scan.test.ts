@@ -9,7 +9,7 @@ import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const CONFIG = JSON.stringify({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "fast",
   // Typed lint needs an installed TypeScript project.
   checks: { lint: "off" },

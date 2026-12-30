@@ -7,7 +7,7 @@ import {
 
 export const reportingSchema = z
   .object({
-    diagnosticMessages: z.enum(["contextual", "source-free"]).optional().meta({
+    messages: z.enum(["contextual", "source-free"]).optional().meta({
       default: "contextual",
       description:
         "Managed diagnostic messages include reviewed source names locally, or source-free explanations for sharing. Source excerpts and project ESLint permissions are separate.",
@@ -17,7 +17,7 @@ export const reportingSchema = z
       description:
         "Project ESLint diagnostic messages are redacted unless full messages are selected and separately permitted locally.",
     }),
-    sourceExcerpts: z.enum(["never", "interactive", "always"]).optional().meta({
+    source: z.enum(["never", "interactive", "always"]).optional().meta({
       description:
         "Include exact staged source excerpts never, only in Ink, or in every report format.",
       default: "interactive",
@@ -46,25 +46,5 @@ export const reportingSchema = z
         description:
           "Optional terminal-safe guidance for agents reviewing automatic scan results.",
       }),
-  })
-  .strict();
-
-const resourceDurationSchema = z
-  .string()
-  .regex(/^[1-9][0-9]*(ms|s|m|h)$/u)
-  .meta({
-    description: "Positive whole-number duration ending in ms, s, m, or h.",
-  });
-
-export const resourcesSchema = z
-  .object({
-    git: z
-      .object({
-        softTimeout: resourceDurationSchema.optional(),
-        hardTimeout: resourceDurationSchema.optional(),
-        outputLimitBytes: positiveSafeIntegerSchema.optional(),
-      })
-      .strict()
-      .optional(),
   })
   .strict();

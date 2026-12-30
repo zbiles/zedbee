@@ -87,7 +87,7 @@ describe("observation cache dependency inputs", () => {
       await writeAmbient("number");
 
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
       });
       const changeSet: ChangeSet = {

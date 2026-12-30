@@ -86,7 +86,7 @@ describe("observation cache keys", () => {
     };
 
     const reactBase = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         reactCorrectness: {
           severity: "error",
@@ -95,7 +95,7 @@ describe("observation cache keys", () => {
       },
     });
     const reactOverride = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         reactCorrectness: {
           severity: "error",
@@ -112,11 +112,11 @@ describe("observation cache keys", () => {
       ],
     });
     const complexityBase = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { cyclomaticComplexity: { severity: "error", max: 10 } },
     });
     const complexityOverride = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { cyclomaticComplexity: { severity: "error", max: 10 } },
       overrides: [
         {
@@ -148,11 +148,11 @@ describe("observation cache keys", () => {
       name: "formatting singleQuote",
       checkId: "formatting" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { singleQuote: false } } },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { singleQuote: true } } },
       }),
     },
@@ -160,11 +160,11 @@ describe("observation cache keys", () => {
       name: "lint no-console rule",
       checkId: "lint" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { rules: { "no-console": "warn" } } },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { rules: { "no-console": "error" } } },
       }),
     },
@@ -172,7 +172,7 @@ describe("observation cache keys", () => {
       name: "React rule options",
       checkId: "reactCorrectness" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           reactCorrectness: {
             rules: {
@@ -182,7 +182,7 @@ describe("observation cache keys", () => {
         },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           reactCorrectness: {
             rules: {
@@ -196,11 +196,11 @@ describe("observation cache keys", () => {
       name: "complexity maximum",
       checkId: "cyclomaticComplexity" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { cyclomaticComplexity: { max: 10 } },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { cyclomaticComplexity: { max: 11 } },
       }),
     },
@@ -208,11 +208,11 @@ describe("observation cache keys", () => {
       name: "complexity worsening policy",
       checkId: "readabilityComplexity" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { readabilityComplexity: { blockWorsening: true } },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { readabilityComplexity: { blockWorsening: false } },
       }),
     },
@@ -220,11 +220,11 @@ describe("observation cache keys", () => {
       name: "duplication minTokens",
       checkId: "duplication" as const,
       left: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { duplication: { settings: { minTokens: 50 } } },
       }),
       right: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { duplication: { settings: { minTokens: 75 } } },
       }),
     },
@@ -234,11 +234,11 @@ describe("observation cache keys", () => {
 
   it("separates a matching override but ignores an unrelated override", () => {
     const root = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { lint: { rules: { "no-console": "warn" } } },
     });
     const overridden = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { lint: { rules: { "no-console": "warn" } } },
       overrides: [
         {
@@ -258,7 +258,7 @@ describe("observation cache keys", () => {
 
   it("normalizes target rename policy paths before fingerprinting", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { lint: { rules: { "no-console": "warn" } } },
       overrides: [
         {
@@ -286,7 +286,7 @@ describe("observation cache keys", () => {
 
   it("retains option-array order while ignoring object and rule insertion order", () => {
     const left = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         lint: {
           rules: {
@@ -297,7 +297,7 @@ describe("observation cache keys", () => {
       },
     });
     const equivalent = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         lint: {
           rules: {
@@ -308,7 +308,7 @@ describe("observation cache keys", () => {
       },
     });
     const reorderedOptions = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         lint: {
           rules: {
@@ -328,9 +328,9 @@ describe("observation cache keys", () => {
   });
 
   it("includes the selected behavior profile", () => {
-    const fast = resolveConfig({ schemaVersion: 1, profile: "fast" });
+    const fast = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const recommended = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
     });
 
@@ -340,7 +340,7 @@ describe("observation cache keys", () => {
   it("excludes configuration paths and presentation-only origins", () => {
     const config = resolveConfig(
       {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { rules: { "no-console": "warn" } } },
       },
       "/repo/.zedbeerc.jsonc",

@@ -1,4 +1,5 @@
 import type { CheckId } from "../catalog/check-ids.js";
+
 export const ERROR_TYPES = [
   "Error",
   "TypeError",
@@ -15,7 +16,7 @@ export interface EslintFailureDetails {
 
 export const ANALYZER_OPERATIONS = [
   "collect",
-  "runLegacy",
+  "check",
   "planFixes",
   "format-working-source",
 ] as const;

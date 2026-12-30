@@ -14,7 +14,7 @@ describe.each(["index", "base"] as const)("%s secrets scans", (mode) => {
       await repository.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "fast",
           checks: Object.fromEntries(
             CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),
@@ -70,7 +70,7 @@ describe.each(["index", "base"] as const)("%s secrets scans", (mode) => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),

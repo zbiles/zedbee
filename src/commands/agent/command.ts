@@ -1,5 +1,5 @@
 import { readFile, realpath } from "node:fs/promises";
-import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import { resolveGitRepositoryRoot } from "../../git/repository-root.js";
 import { SkillInstallation, type SkillAgent } from "./skill-installation.js";
 import type { CommandOutput } from "../shared/command-io.js";
 

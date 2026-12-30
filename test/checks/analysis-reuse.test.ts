@@ -395,7 +395,7 @@ describe("owned analysis reuse", () => {
       "import { useState } from 'react';\nexport function App({ready}: {ready: boolean}) {\n if (ready) useState(0);\n const unused = 1;\n return <img />;\n}\n",
     );
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         lint: { typeInformation: "basic" },
@@ -544,7 +544,7 @@ describe("owned analysis reuse", () => {
       "declare const supplied: any;\nexport const result: number = supplied;\nexport const wrong: number = 'wrong';\n",
     );
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
     });
     const context: CheckRunContext = {

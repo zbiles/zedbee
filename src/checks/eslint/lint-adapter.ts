@@ -11,7 +11,7 @@ import type { CheckTarget } from "../../catalog/check-target.js";
 import { collectLintSide } from "./collect-lint-side.js";
 import { prepareLintSide } from "./prepare-lint-side.js";
 import { selectedChangedPaths } from "../project/changed-file-paths.js";
-import { findWorkspace } from "../../project/workspaces.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
 import { verifyComparisonInputs } from "../project/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
 import { inspectManagedCheck } from "../contract/applicability.js";
@@ -183,7 +183,7 @@ async function collectManagedLint(
   return {
     comparisonContext: verifyComparisonInputs(
       dependencies,
-      context.config.reporting.diagnosticMessages,
+      context.config.reporting.messages,
     ),
     checkId: "lint",
     ...lintCoverageEvidence(context, narrow, selected, changes),

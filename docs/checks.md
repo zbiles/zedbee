@@ -76,7 +76,7 @@ Python analysis uses selected snapshot files and their corresponding baselines, 
 
 The secrets check skips files classified as binary in each selected Git snapshot, including images larger than 1 MiB. Its 1 MiB safety limit applies to text files, regardless of their extension. Binary-to-text changes still scan the new text for secrets.
 
-Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `pathExclusions`; an exclusion suppresses those checks and does not validate the object.
+Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `exclusions`; an exclusion suppresses those checks and does not validate the object.
 
 Complete JSON, text, and SARIF exports report every attributed finding. Automatic terminal output and explicit Ink show 25 findings by default, with blockers first, while keeping counts, disclosures, incomplete checks, warnings, guidance, and report paths complete. Automatic scans always write a complete versioned temporary JSON report, including a pass with zero findings; explicit Ink writes one only when its finding preview overflows. Explicit text, JSON, and SARIF write no sidecar. Use explicit JSON or SARIF output/redirection for a durable export.
 
@@ -298,7 +298,7 @@ Duplication attribution compares individual source occurrences across the select
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "lint": {
       "rules": {
@@ -327,11 +327,11 @@ Duplication attribution compares individual source occurrences across the select
 There are two ways to exclude files:
 
 - Use `excludeFiles` inside an override to leave matching files on their normal settings. This works for every check supported in file overrides.
-- Use `pathExclusions` to skip named checks entirely for matching files. Other checks still run.
+- Use `exclusions` to skip named checks entirely for matching files. Other checks still run.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "overrides": [
     {
       "files": ["src/**"],
@@ -339,7 +339,7 @@ There are two ways to exclude files:
       "checks": { "formatting": { "settings": { "tabWidth": 4 } } }
     }
   ],
-  "pathExclusions": [
+  "exclusions": [
     {
       "files": ["vendor/**"],
       "checks": ["formatting"],
@@ -355,7 +355,7 @@ File overrides are evaluated in array order independently for every repository-r
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "formatting": {
       "settings": { "printWidth": 100, "singleAttributePerLine": true },
@@ -503,7 +503,7 @@ const databaseUrl =
 
 Stage the annotation together with the fixture. It suppresses the named rule on that one line; other rules and adjacent lines remain protected. This is an intentional suppression, not verification that a credential is fake. Remove and rotate real credentials. Test directories and localhost URLs are not automatically exempt.
 
-For dedicated fixture files, an exact-file `pathExclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
+For dedicated fixture files, an exact-file `exclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
 
 ### Experimental project ESLint
 
@@ -622,26 +622,26 @@ TypeScript, React correctness, and React accessibility presets on the working
 tree. Install `zedbee` and ESLint, then create `eslint.config.mjs`:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
-export default createSwarmEslintConfig({
-  tsconfigRootDir: import.meta.dirname,
-  reactVersion: React.version, // Omit for lint only.
+export default swarmConfig({
+  root: import.meta.dirname,
+  react: React.version, // Omit for lint only.
 });
 ```
 
 TypeScript uses type-aware rules and the TypeScript project service, so files
-must belong to a `tsconfig.json`. The absolute `tsconfigRootDir` anchors project
+must belong to a `tsconfig.json`. The absolute `root` anchors project
 resolution even when ESLint starts in another directory; it defaults to the
-current working directory. Use `typeInformation: "basic"` for syntax-only
+current working directory. Use `typeAware: false` for syntax-only
 TypeScript linting. JavaScript rules do not require a TypeScript project. The
 factory ignores the standard generated, dependency, and build directory names at
 any depth. ESLint's own file selection and ignores still apply; Swarm also uses
 repository discovery and policy when selecting files.
 
-Providing `reactVersion` enables both React correctness and DOM accessibility.
-For non-DOM React projects such as Ink, set `reactAccessibility: false` to use
+Providing `react` enables both React correctness and DOM accessibility.
+For non-DOM React projects such as Ink, set `accessibility: false` to use
 React correctness without the DOM rules. Swarm detects supported React DOM, Next.js,
 and Remix workspaces from repository dependencies; the ESLint factory does not
 auto-detect a renderer, so select the presets explicitly in your config.
@@ -652,13 +652,13 @@ config overlays. Other installed ESLint plugins can be added through the
 `plugins` property of an overlay:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
 export default [
-  ...createSwarmEslintConfig({
-    tsconfigRootDir: import.meta.dirname,
-    reactVersion: React.version,
+  ...swarmConfig({
+    root: import.meta.dirname,
+    react: React.version,
   }),
   { ignores: ["**/fixtures/**"] },
   {

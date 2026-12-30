@@ -11,7 +11,7 @@ import type {
   ReportingSurface,
   RequestedOutputFormat,
 } from "../../scan/reporting-options.js";
-import type { RunScanOptions } from "../../scan/run-scan.js";
+import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import type {
   CommandTelemetry,
   TelemetrySummary,

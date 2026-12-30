@@ -42,7 +42,7 @@ it("runs every real analyzer through reused supervised sessions", async () => {
   );
   const inspection = await inspectRepository(fixture.root);
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: {
       lint: { typeInformation: "basic" },

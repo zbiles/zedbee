@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
 import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import { sha256Hex } from "./stable-digest.js";
+import { sha256Hex } from "../../shared/sha256.js";
 import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { randomBytes } from "node:crypto";
 import {

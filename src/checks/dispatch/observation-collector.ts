@@ -64,7 +64,7 @@ function lacksRequestedDetails(
 ): boolean {
   return (
     hasDiagnosticDetailSession() &&
-    runContext.config.reporting.diagnosticMessages === "contextual" &&
+    runContext.config.reporting.messages === "contextual" &&
     needsContextualDiagnosticDetails(
       cached,
       runContext.mergeComparison !== true,

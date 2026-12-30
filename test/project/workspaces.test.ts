@@ -3,10 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { inspectRepository } from "../../src/project/inspect-repository.js";
-import {
-  matchesWorkspacePattern,
-  parsePackageManifest,
-} from "../../src/project/workspaces.js";
+import { matchesWorkspacePattern } from "../../src/project/workspace-patterns.js";
+import { parsePackageManifest } from "../../src/project/package-manifest.js";
 import { createInspectionFixture } from "./fixture.js";
 
 it("does not reuse a compiled pattern after the caller mutates its array", () => {

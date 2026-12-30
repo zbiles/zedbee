@@ -45,7 +45,7 @@ async function fixture(source = 'export {value} from "@/local";') {
     baselineInspection: inspection,
     targetInspection: inspection,
     signal,
-    config: resolveConfig({ schemaVersion: 1 }),
+    config: resolveConfig({ schemaVersion: 2 }),
     changeSet: {
       isEmpty: false,
       files: new Map(
@@ -250,7 +250,7 @@ it("rejects changed source/declarations/renames, forced and merge comparisons", 
     {
       ...context,
       config: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { types: { when: "always" } },
       }),
     },
@@ -351,7 +351,7 @@ it("actual index scans skip independent targets, preserve new errors and match b
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, checks }),
+    JSON.stringify({ schemaVersion: 2, checks }),
   );
   for (const name of ["web", "extension"]) {
     await repo.write(`${name}/package.json`, JSON.stringify({ name }));
@@ -392,7 +392,7 @@ it("actual index scans skip independent targets, preserve new errors and match b
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         ...checks,
         lint: { severity: "error", when: "always" },
@@ -623,7 +623,7 @@ it.each([
       baselineInspection: inspection,
       targetInspection: inspection,
       mergeComparison: true,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([[path, { path, status: "modified", addedRanges: [] }]]),
@@ -668,7 +668,7 @@ it.each(["script.sh", "style.css", "icon.svg", "settings.ini"])(
       baselineInspection: inspection,
       targetInspection: inspection,
       baseComparison: true,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([
@@ -745,7 +745,7 @@ it.each(["relative", "alias", "baseUrl", "json"])(
       repositoryRoot: f.root,
       baselineInspection: inspection,
       targetInspection: inspection,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([[path, { path, status: "modified", addedRanges: [] }]]),

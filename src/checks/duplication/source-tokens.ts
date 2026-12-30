@@ -1,9 +1,7 @@
 import { LIMITS } from "../../settings/limits.js";
 import ts from "typescript";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../project/read-json.js";
+import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { forEachConcurrently } from "./concurrency.js";
 
@@ -14,12 +12,14 @@ export interface SourceToken {
   readonly end: number;
   readonly line: number;
 }
+
 export interface TokenizedSource {
   readonly file: string;
   readonly tokens: readonly SourceToken[];
   readonly text: string;
   readonly valid: boolean;
 }
+
 export type DuplicationSourceIndex = ReadonlyMap<string, TokenizedSource>;
 
 export async function loadDuplicationSources(

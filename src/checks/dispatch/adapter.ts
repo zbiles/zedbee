@@ -1,39 +1,19 @@
 import { displayLabel } from "../../shared/display-text.js";
-import type {
-  CheckAdapter,
-  ObservationCheckAdapter,
-  LegacyCheckResultAdapter,
-  PythonCheckAdapter,
-  CheckFixProvider,
-} from "../contract/adapter.js";
+import type { CheckAdapter } from "../contract/adapter.js";
 import { isCanonicalText } from "../../shared/canonical-text.js";
 
-export type AdapterSnapshot =
-  | Readonly<{
-      id: string;
-      output: "python";
-      inspect: PythonCheckAdapter["inspect"];
-      runPython: PythonCheckAdapter["runPython"];
-      planFixes?: CheckFixProvider;
-    }>
-  | Readonly<{
-      id: string;
-      output: "observations";
-      inspect: ObservationCheckAdapter["inspect"];
-      collect: ObservationCheckAdapter["collect"];
-      planFixes?: CheckFixProvider;
-    }>
-  | Readonly<{
-      id: "formatting";
-      output: "legacy-check-result";
-      inspect: LegacyCheckResultAdapter["inspect"];
-      runLegacy: LegacyCheckResultAdapter["runLegacy"];
-      planFixes?: CheckFixProvider;
-    }>;
+/** An adapter whose members can no longer change between two reads. */
+export type AdapterSnapshot = Readonly<CheckAdapter>;
 
 type AdapterSnapshotResult =
   | Readonly<{ valid: true; adapter: AdapterSnapshot }>
   | Readonly<{ valid: false; id: string }>;
+
+/** The method each output contract runs. */
+const RUN_METHODS = {
+  observations: "collect",
+  "attributed-result": "check",
+} as const satisfies Record<CheckAdapter["output"], string>;
 
 function adapterId(value: unknown): string {
   if (!isCanonicalText(value)) {
@@ -42,69 +22,36 @@ function adapterId(value: unknown): string {
   return displayLabel(value, "adapter check id");
 }
 
+function requireFunction(value: unknown, name: string): void {
+  if (typeof value !== "function")
+    throw new TypeError(`Adapter returned an invalid ${name} function`);
+}
+
+/** Reads each member once, and rejects an adapter that breaks its contract. */
+function readAdapter(id: string, raw: CheckAdapter): AdapterSnapshot {
+  const { output, inspect, planFixes, language } = raw;
+  if (!Object.hasOwn(RUN_METHODS, output))
+    throw new TypeError("Adapter returned an invalid output contract");
+  const method = RUN_METHODS[output];
+  const run = (raw as unknown as Record<string, unknown>)[method];
+  requireFunction(inspect, "inspect");
+  requireFunction(run, method);
+  if (planFixes !== undefined) requireFunction(planFixes, "planFixes");
+  return Object.freeze({
+    id,
+    output,
+    inspect,
+    [method]: run,
+    ...(planFixes === undefined ? {} : { planFixes }),
+    ...(language === "python" ? { language } : {}),
+  }) as AdapterSnapshot;
+}
+
 export function snapshotAdapter(raw: CheckAdapter): AdapterSnapshotResult {
-  const candidate = raw as unknown as Record<string, unknown>;
   let id = "unknown";
   try {
-    id = adapterId(candidate.id);
-    const output = candidate.output;
-    const inspect = candidate.inspect;
-    const planFixes = candidate.planFixes;
-    if (typeof inspect !== "function") {
-      throw new TypeError("Adapter returned an invalid inspect function");
-    }
-    if (planFixes !== undefined && typeof planFixes !== "function") {
-      throw new TypeError("Adapter returned an invalid fix provider");
-    }
-    const inspectFunction = inspect as ObservationCheckAdapter["inspect"];
-    if (output === "python" && typeof candidate.runPython === "function") {
-      return Object.freeze({
-        valid: true,
-        adapter: Object.freeze({
-          id,
-          output,
-          inspect: inspectFunction,
-          runPython: candidate.runPython as PythonCheckAdapter["runPython"],
-        }),
-      });
-    }
-    if (output === "observations") {
-      const collect = candidate.collect;
-      if (typeof collect !== "function") {
-        throw new TypeError("Adapter returned an invalid collect function");
-      }
-      return Object.freeze({
-        valid: true,
-        adapter: Object.freeze({
-          id,
-          output,
-          inspect: inspectFunction,
-          collect: collect as ObservationCheckAdapter["collect"],
-          ...(planFixes === undefined
-            ? {}
-            : { planFixes: planFixes as CheckFixProvider }),
-        }),
-      });
-    }
-    if (output === "legacy-check-result" && id === "formatting") {
-      const runLegacy = candidate.runLegacy;
-      if (typeof runLegacy !== "function") {
-        throw new TypeError("Adapter returned an invalid legacy function");
-      }
-      return Object.freeze({
-        valid: true,
-        adapter: Object.freeze({
-          id,
-          output,
-          inspect: inspectFunction,
-          runLegacy: runLegacy as LegacyCheckResultAdapter["runLegacy"],
-          ...(planFixes === undefined
-            ? {}
-            : { planFixes: planFixes as CheckFixProvider }),
-        }),
-      });
-    }
-    throw new TypeError("Adapter returned an invalid output contract");
+    id = adapterId(raw.id);
+    return Object.freeze({ valid: true, adapter: readAdapter(id, raw) });
   } catch {
     return Object.freeze({ valid: false, id });
   }

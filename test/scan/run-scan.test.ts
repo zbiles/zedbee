@@ -25,20 +25,17 @@ import {
   type BaseComparison,
   type BaseComparisonErrorCode,
 } from "../../src/git/comparison/base.js";
-import {
-  type SnapshotPair,
-  SnapshotConstructionCleanupError,
-  SnapshotError,
-} from "../../src/git/snapshot/build.js";
+import type { SnapshotPair } from "../../src/git/snapshot/pair.js";
+import { SnapshotConstructionCleanupError } from "../../src/git/snapshot/construction-error.js";
+import type { CommitRange } from "../../src/git/diff-options.js";
+import { SnapshotError } from "../../src/git/snapshot/path.js";
 import { validateSnapshotPath } from "../../src/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../src/project/types.js";
 import { evaluatePolicy } from "../../src/scan/policy.js";
 import { dispatchChecks } from "../../src/checks/dispatch/dispatcher.js";
-import {
-  DEFAULT_CHECK_ADAPTERS,
-  runScan as runScanProduct,
-  type RunScanDependencies,
-} from "../../src/scan/run-scan.js";
+import { runScan as runScanProduct } from "../../src/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../src/checks/contract/descriptors.js";
+import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
 
 // These reporting/preparation fixtures inject synthetic snapshot paths. Their
@@ -68,7 +65,7 @@ import type {
 } from "../../src/reports/temporary/store.js";
 
 const config: ResolvedConfig = resolveConfig({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "recommended",
   checks: { formatting: "error" },
 });
@@ -115,7 +112,7 @@ function configWithLintEnabledOnlyFor(
   files: readonly string[],
 ): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "fast",
     checks: {
       formatting: "off",
@@ -149,7 +146,7 @@ function snapshotsWithUnsupported(path: string, kind: "binary"): SnapshotPair {
 
 function configWithRootLintDisabledForSource(): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "fast",
     checks: {
       formatting: "off",
@@ -447,14 +444,12 @@ describe("runScan", () => {
       buildCommitSnapshots: async (
         root: string,
         git: GitClient,
-        baseline: string,
-        target: string,
+        range: CommitRange,
       ) => {
-        expect([root, git, baseline, target]).toEqual([
+        expect([root, git, range]).toEqual([
           "/repo",
           configuredGit,
-          baselineCommit,
-          targetCommit,
+          { baselineCommit, targetCommit },
         ]);
         calls.push("build commit snapshots");
         return commitSnapshots;
@@ -761,8 +756,8 @@ describe("runScan", () => {
       });
 
       expect(bootstrapPolicy?.resourcePolicy).toMatchObject({
-        gitHardTimeoutMs: expectedHardTimeoutMs,
-        gitOutputLimitBytes: 64 * 1024 * 1024,
+        timeoutMs: expectedHardTimeoutMs,
+        maxOutputBytes: 64 * 1024 * 1024,
       });
     },
   );
@@ -846,15 +841,15 @@ describe("runScan", () => {
 
   it("continues after a configured Git soft timeout", async () => {
     const events: unknown[] = [];
-    const softTimeoutConfig = resolveConfig({
-      schemaVersion: 1,
-      resources: { git: { softTimeout: "5ms" } },
+    const warnAfterConfig = resolveConfig({
+      schemaVersion: 2,
+      git: { warnAfter: "5ms" },
     });
     const report = await runScan({
       repositoryRoot: "/repo",
       onEvent: (event) => events.push(event),
       dependencies: dependencies([], {
-        loadIndexConfig: async () => softTimeoutConfig,
+        loadIndexConfig: async () => warnAfterConfig,
         createGitClient: (root, options) =>
           new GitClient(root, {
             ...options,
@@ -875,8 +870,8 @@ describe("runScan", () => {
 
   it("returns incomplete after an explicitly configured Git hard timeout", async () => {
     const hardTimeoutConfig = resolveConfig({
-      schemaVersion: 1,
-      resources: { git: { hardTimeout: "5ms" } },
+      schemaVersion: 2,
+      git: { timeout: "5ms" },
     });
     const report = await runScan({
       repositoryRoot: "/repo",
@@ -902,8 +897,8 @@ describe("runScan", () => {
 
   it("bypasses a configured Git hard timeout when noTimeout is set", async () => {
     const hardTimeoutConfig = resolveConfig({
-      schemaVersion: 1,
-      resources: { git: { hardTimeout: "5ms" } },
+      schemaVersion: 2,
+      git: { timeout: "5ms" },
     });
     const report = await runScan({
       repositoryRoot: "/repo",
@@ -1058,15 +1053,18 @@ describe("runScan", () => {
     ] as const;
 
     expect(
-      unsupportedEntryFailures(
-        [entries[0]],
+      unsupportedEntryFailures([entries[0]], {
         changedPaths,
         policyForFile,
-        "index",
-      ),
+        mode: "index",
+      }),
     ).toEqual([]);
     expect(
-      unsupportedEntryFailures(entries, changedPaths, policyForFile, "index"),
+      unsupportedEntryFailures(entries, {
+        changedPaths,
+        policyForFile,
+        mode: "index",
+      }),
     ).toMatchObject([
       { code: "UNSUPPORTED_BINARY_INPUT", path: "src/other.ts" },
     ]);
@@ -1081,14 +1079,20 @@ describe("runScan", () => {
     ] as const;
     const selected = new Set(changeSet.files.keys());
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "formatting",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["formatting"],
+      }),
     ).toMatchObject([{ path: "README.md" }]);
     expect(
-      unsupportedEntryFailures(entries, selected, policyForFile, "index", [
-        "lint",
-      ]),
+      unsupportedEntryFailures(entries, {
+        changedPaths: selected,
+        policyForFile,
+        mode: "index",
+        checkIds: ["lint"],
+      }),
     ).toMatchObject([{ path: "src/binary.mjs" }]);
   });
 
@@ -1098,18 +1102,16 @@ describe("runScan", () => {
     const policyForFile = createFilePolicyResolver(config, changeSet);
     const entries = [{ path: "src/binary.ts", kind: "binary" }] as const;
 
-    const [indexFailure] = unsupportedEntryFailures(
-      entries,
+    const [indexFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "index",
-    );
-    const [baseFailure] = unsupportedEntryFailures(
-      entries,
+      mode: "index",
+    });
+    const [baseFailure] = unsupportedEntryFailures(entries, {
       changedPaths,
       policyForFile,
-      "base",
-    );
+      mode: "base",
+    });
 
     expect(indexFailure).toMatchObject({
       message:
@@ -1323,7 +1325,7 @@ describe("runScan", () => {
 
   it("allows an explicitly excluded unsupported path to proceed", async () => {
     const configured = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -1340,7 +1342,7 @@ describe("runScan", () => {
         reactAccessibility: "off",
         vulnerabilities: "off",
       },
-      pathExclusions: [
+      exclusions: [
         {
           files: ["generated/**"],
           checks: ["formatting"],
@@ -1377,13 +1379,13 @@ describe("runScan", () => {
     });
 
     expect(report).toMatchObject({ outcome: "pass", exitCode: 0 });
-    expect(report.appliedPathExclusions).toEqual(configured.pathExclusions);
+    expect(report.appliedPathExclusions).toEqual(configured.exclusions);
     expect(dispatchCalls).toBe(1);
   });
 
   it("records configured and applied path exclusions in scan reports", async () => {
     const configured = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "error",
@@ -1400,7 +1402,7 @@ describe("runScan", () => {
         reactAccessibility: "off",
         vulnerabilities: "off",
       },
-      pathExclusions: [
+      exclusions: [
         {
           files: ["src/legacy/**", "./docs/**"],
           checks: ["formatting"],
@@ -1456,7 +1458,7 @@ describe("runScan", () => {
 
   it("treats a file-scoped enabled check as relevant to binary input", async () => {
     const overrideConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "off",
@@ -1685,7 +1687,7 @@ describe("runScan", () => {
     const canonicalSnapshotRoot = await realpath(created);
     onTestFinished(() => rm(canonicalSnapshotRoot, { recursive: true }));
     const cleanupConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       failOnIncomplete: false,
       checks: { formatting: "error", lint: "error" },
@@ -1770,7 +1772,7 @@ describe("runScan", () => {
         await rm(movedSnapshotRoot, { recursive: true, force: true });
       });
       const cleanupConfig = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         failOnIncomplete: false,
         checks: { formatting: "error", lint: "error" },
@@ -2266,7 +2268,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2284,7 +2286,7 @@ describe("runScan", () => {
               } as unknown as import("../../src/catalog/check-target.js").CheckTarget,
             ],
           }),
-          runLegacy: async () => ({
+          check: async () => ({
             checkId: "adapter-controlled",
             status: "completed",
             durationMs: 999,
@@ -2416,7 +2418,7 @@ describe("runScan", () => {
   it("blocks with a target error override even when the root check only warns", async () => {
     const calls: string[] = [];
     const targetConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "warn" },
       overrides: [{ files: ["apps/web/**"], checks: { formatting: "error" } }],
@@ -2451,7 +2453,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2460,7 +2462,7 @@ describe("runScan", () => {
               { id: "web-output", kind: "workspace", relativeRoot: "apps/web" },
             ],
           }),
-          runLegacy: async () => ({
+          check: async () => ({
             checkId: "formatting",
             status: "completed",
             durationMs: 0,
@@ -2506,7 +2508,7 @@ describe("runScan", () => {
   it("retains a target incomplete result when the root check is off", async () => {
     const calls: string[] = [];
     const targetConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "off" },
       overrides: [{ files: ["apps/web/**"], checks: { formatting: "error" } }],
@@ -2533,7 +2535,7 @@ describe("runScan", () => {
       adapters: [
         {
           id: "formatting",
-          output: "legacy-check-result",
+          output: "attributed-result",
           inspect: async () => ({
             applies: true,
             executionClass: "lightweight",
@@ -2542,7 +2544,7 @@ describe("runScan", () => {
               { id: "web-output", kind: "workspace", relativeRoot: "apps/web" },
             ],
           }),
-          runLegacy: async () => {
+          check: async () => {
             throw new Error("sensitive engine error");
           },
         },
@@ -2570,7 +2572,7 @@ describe("runScan", () => {
     const privateConfigurationMarker = "private-config-marker-9283";
     const reportConfig = resolveConfig(
       {
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: {
           lint: {
@@ -2606,7 +2608,6 @@ describe("runScan", () => {
       "return report",
     ]);
     expect(report).toMatchObject({
-      schemaVersion: 1,
       outcome: "pass",
       exitCode: 0,
       repositoryRoot: "/repo",
@@ -2652,7 +2653,6 @@ describe("runScan", () => {
       expect(rawKeys).not.toContain(privateKey);
     }
     expect(Object.keys(JSON.parse(JSON.stringify(report)))).toEqual([
-      "schemaVersion",
       "outcome",
       "exitCode",
       "repositoryRoot",
@@ -2695,7 +2695,7 @@ describe("runScan", () => {
     {
       name: "always policy",
       reporting: {
-        sourceExcerpts: "always" as const,
+        source: "always" as const,
         terminalFindingLimit: "all" as const,
         temporaryReportMaxAge: "7d",
       },
@@ -2711,7 +2711,7 @@ describe("runScan", () => {
     {
       name: "--source include over interactive",
       reporting: {
-        sourceExcerpts: "interactive" as const,
+        source: "interactive" as const,
         terminalFindingLimit: 11,
         temporaryReportMaxAge: "3d",
       },
@@ -2727,7 +2727,7 @@ describe("runScan", () => {
     {
       name: "--source omit over always",
       reporting: {
-        sourceExcerpts: "always" as const,
+        source: "always" as const,
         terminalFindingLimit: 7,
         temporaryReportMaxAge: "2d",
       },
@@ -2744,7 +2744,7 @@ describe("runScan", () => {
     "retains the resolved presentation policy for $name",
     async ({ reporting, reportingSurface, sourceExcerpts, expected }) => {
       const resolved = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         ...(reporting === undefined ? {} : { reporting }),
       });
@@ -2764,10 +2764,10 @@ describe("runScan", () => {
 
   it("retains resolved presentation policy on a fail-closed report", async () => {
     const resolved = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       reporting: {
-        sourceExcerpts: "always",
+        source: "always",
         terminalFindingLimit: "all",
         temporaryReportMaxAge: "8d",
       },
@@ -2808,10 +2808,10 @@ describe("runScan", () => {
     onTestFinished(() => rm(snapshotRoot, { recursive: true, force: true }));
 
     const excerptConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error" },
-      reporting: { sourceExcerpts: "interactive" },
+      reporting: { source: "interactive" },
     });
     const deps = dependencies(calls, {
       loadIndexConfig: async () => {
@@ -2890,10 +2890,10 @@ describe("runScan", () => {
     onTestFinished(() => rm(snapshotRoot, { recursive: true, force: true }));
 
     const interactiveConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "error" },
-      reporting: { sourceExcerpts: "interactive" },
+      reporting: { source: "interactive" },
     });
     const baseFinding = blocking.findings[0]!;
     const deps = dependencies([], {

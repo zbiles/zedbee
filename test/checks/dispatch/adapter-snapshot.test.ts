@@ -1,8 +1,7 @@
-import { describe, expect, expectTypeOf, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type {
   CheckAdapter,
   CheckRunContext,
-  LegacyCheckResultAdapter,
   ObservationCheckAdapter,
 } from "../../../src/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../src/catalog/check-target.js";
@@ -13,28 +12,22 @@ import {
   createContext,
   completed,
   createAdapter,
-  createLegacyAdapter,
+  createAttributedAdapter,
 } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {
-  it("reserves the legacy adapter type for formatting", () => {
-    expectTypeOf<
-      LegacyCheckResultAdapter["id"]
-    >().toEqualTypeOf<"formatting">();
-  });
-
-  it("fails closed before running a non-formatting legacy adapter", async () => {
+  it("fails closed before running an adapter without its run function", async () => {
     let runs = 0;
     const adapter = {
       id: "lint",
-      output: "legacy-check-result",
+      output: "attributed-result",
       inspect: async () => ({
         applies: true as const,
         executionClass: "lightweight" as const,
         requiresBaseline: false,
         targets: [{ id: ".", kind: "repository" as const, relativeRoot: "." }],
       }),
-      runLegacy: async () => {
+      collect: async () => {
         runs += 1;
         return completed("lint");
       },
@@ -64,16 +57,16 @@ describe("dispatchChecks", () => {
     ]);
   });
 
-  it("snapshots a stateful adapter before inspection and never enters lint legacy execution", async () => {
+  it("snapshots a stateful adapter before inspection and never runs the contract it switched to", async () => {
     let outputReads = 0;
     let observationRuns = 0;
-    let legacyRuns = 0;
+    let attributedRuns = 0;
     let unexpectedReads = 0;
     const adapter = {
       id: "lint",
       get output() {
         outputReads += 1;
-        return outputReads === 1 ? "observations" : "legacy-check-result";
+        return outputReads === 1 ? "observations" : "attributed-result";
       },
       inspect: async () => ({
         applies: true as const,
@@ -90,8 +83,8 @@ describe("dispatchChecks", () => {
           targetObservations: [],
         };
       },
-      runLegacy: async () => {
-        legacyRuns += 1;
+      check: async () => {
+        attributedRuns += 1;
         return completed("lint");
       },
       get unexpected() {
@@ -107,19 +100,19 @@ describe("dispatchChecks", () => {
 
     expect(outputReads).toBe(1);
     expect(observationRuns).toBe(1);
-    expect(legacyRuns).toBe(0);
+    expect(attributedRuns).toBe(0);
     expect(unexpectedReads).toBe(0);
     expect(results[0]?.result.status).toBe("completed");
   });
 
   it("uses the snapshotted observation function when inspect mutates the raw adapter", async () => {
     let observationRuns = 0;
-    let legacyRuns = 0;
+    let attributedRuns = 0;
     const adapter = {
       id: "lint",
       output: "observations",
       inspect: async () => {
-        adapter.output = "legacy-check-result";
+        adapter.output = "attributed-result";
         adapter.collect = async () => {
           throw new Error("mutated collect must not run");
         };
@@ -141,8 +134,8 @@ describe("dispatchChecks", () => {
           targetObservations: [],
         };
       },
-      runLegacy: async () => {
-        legacyRuns += 1;
+      check: async () => {
+        attributedRuns += 1;
         return completed("lint");
       },
     };
@@ -153,7 +146,7 @@ describe("dispatchChecks", () => {
     );
 
     expect(observationRuns).toBe(1);
-    expect(legacyRuns).toBe(0);
+    expect(attributedRuns).toBe(0);
     expect(results[0]?.result.status).toBe("completed");
   });
 
@@ -306,7 +299,7 @@ describe("dispatchChecks", () => {
   });
 
   it("detaches completed event results from the policy execution envelope", async () => {
-    const adapter = createLegacyAdapter(async () => ({
+    const adapter = createAttributedAdapter(async () => ({
       checkId: "formatting",
       status: "completed",
       durationMs: 0,

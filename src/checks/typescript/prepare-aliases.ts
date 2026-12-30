@@ -1,10 +1,8 @@
 import { posix } from "node:path";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { readContainedFile } from "../../project/read-json.js";
-import {
-  type SnapshotRegistry,
-  captureSnapshotRegistry,
-} from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import type {
   WorkspaceInspection,
   RepositoryInspection,

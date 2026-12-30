@@ -7,13 +7,13 @@ import type { CheckFixCandidate } from "../../../src/checks/results/fix-candidat
 import {
   createConfig,
   createContext,
-  createLegacyAdapter,
+  createAttributedAdapter,
 } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {
   it("collects immutable fix plans only when explicitly requested", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "warn" },
       overrides: [{ files: ["test/**"], checks: { formatting: "off" } }],
@@ -38,7 +38,7 @@ describe("dispatchChecks", () => {
       ];
     };
     const adapter = Object.assign(
-      createLegacyAdapter(async () => ({
+      createAttributedAdapter(async () => ({
         checkId: "formatting",
         status: "completed",
         durationMs: 0,
@@ -112,7 +112,7 @@ describe("dispatchChecks", () => {
       throw new Error("const privateToken = 'not for reports'");
     };
     const adapter = Object.assign(
-      createLegacyAdapter(async () => ({
+      createAttributedAdapter(async () => ({
         checkId: "formatting",
         status: "completed",
         durationMs: 0,
@@ -174,7 +174,7 @@ describe("dispatchChecks", () => {
       },
     ];
     const adapter = Object.assign(
-      createLegacyAdapter(async () => ({
+      createAttributedAdapter(async () => ({
         checkId: "formatting",
         status: "completed",
         durationMs: 0,

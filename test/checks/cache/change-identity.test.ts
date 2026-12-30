@@ -179,7 +179,7 @@ describe("observation cache keys", () => {
           ? eligibility
           : "cyclomaticComplexity";
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { [checkId]: { severity: "error", when: "always" } },
       });
       const context = contextFor(fixture.root, "^19.0.0", config);
@@ -257,7 +257,7 @@ describe("observation cache keys", () => {
     const collect = vi.fn(adapter.collect);
     // Always schedule so mode-only and empty changesets exercise the cache key.
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { cyclomaticComplexity: { when: "always" } },
     });
     for (const changeSet of [...variants, ...variants]) {
@@ -337,7 +337,7 @@ describe("observation cache keys", () => {
     const collect = vi.fn(adapter.collect);
     const run = async (files: string[], max: number) => {
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         overrides: [{ files, checks: { cyclomaticComplexity: { max } } }],
       });

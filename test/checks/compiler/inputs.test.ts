@@ -59,7 +59,7 @@ describe("compiler input scheduling", () => {
   it("retains forced compiler comparisons for unrelated edits", async () => {
     const context = await fixtureContext("script.py");
     context.config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { types: { when: "always" }, lint: { when: "always" } },
     });
@@ -276,7 +276,7 @@ it("shares complete change classification only for identical captured inputs", a
 it("recognizes an explicitly selected Swarm policy even with an ordinary documentation extension", async () => {
   const context = await fixtureContext("policy.md");
   context.config = resolveConfig(
-    { schemaVersion: 1 },
+    { schemaVersion: 2 },
     context.repositoryRoot + "/policy.md",
   );
   const { classifyCompilerChanges } =

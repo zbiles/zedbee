@@ -11,7 +11,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 export function contextFor(
   snapshotRoot: string,
   specifier: string,
-  config = resolveConfig({ schemaVersion: 1, profile: "fast" }),
+  config = resolveConfig({ schemaVersion: 2, profile: "fast" }),
   sourceFiles: readonly string[] = ["src/value.ts"],
 ): CheckRunContext {
   const inspection: RepositoryInspection = {

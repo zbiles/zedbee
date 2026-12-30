@@ -7,7 +7,7 @@ import { createObservationCacheKey } from "../dist/checks/cache/key.js";
 import { createSecretsAdapter } from "../dist/checks/secrets/adapter.js";
 import { structuralSecurityAdapter } from "../dist/checks/structural-security/adapter.js";
 import { createVulnerabilitiesAdapter } from "../dist/checks/vulnerabilities/adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../dist/scan/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../dist/checks/contract/descriptors.js";
 import { observationCheckResult } from "../dist/checks/results/observation-result.js";
 import { createFilePolicyResolver } from "../dist/configuration/file-policy.js";
 import { resolveConfig } from "../dist/configuration/profiles.js";
@@ -165,7 +165,7 @@ async function phases(fixture: FixtureName, scratch: string) {
       );
     },
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
   const policyForFile = createFilePolicyResolver(config, changeSet);
   const inspectionContext = {
     repositoryRoot: resolve(here, ".."),
@@ -196,7 +196,6 @@ async function phases(fixture: FixtureName, scratch: string) {
   };
   const observations = await structuralSecurityAdapter.collect(runContext);
   const report = {
-    schemaVersion: 1 as const,
     outcome: "pass" as const,
     exitCode: 0 as const,
     repositoryRoot: "<repository>",
@@ -285,10 +284,8 @@ async function phases(fixture: FixtureName, scratch: string) {
           };
           if (adapter.output === "observations") {
             await adapter.collect(adapterContext);
-          } else if (adapter.output === "python") {
-            await adapter.runPython(adapterContext);
           } else {
-            await adapter.runLegacy(adapterContext);
+            await adapter.check(adapterContext);
           }
         }
       };

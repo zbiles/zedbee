@@ -7,10 +7,8 @@ import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { prettierAdapter } from "../../../src/checks/prettier/adapter.js";
 import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
 import { GitClient } from "../../../src/git/client.js";
-import {
-  readStagedChangeSet,
-  type ChangeSet,
-} from "../../../src/git/change-set.js";
+import { readStagedChangeSet } from "../../../src/git/read-change-set.js";
+import type { ChangeSet } from "../../../src/git/change-set.js";
 import { buildSnapshotPair } from "../../../src/git/snapshot/build.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import type { RepositoryInspection } from "../../../src/project/types.js";
@@ -19,7 +17,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 function config(when: "relevant" | "always" = "relevant"): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { when } },
   });
@@ -51,7 +49,7 @@ async function runAdapter(
   const stagedChanges = await readStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repository.root, git);
   onTestFinished(snapshots.cleanup);
-  return prettierAdapter.runLegacy({
+  return prettierAdapter.check({
     repositoryRoot: repository.root,
     baseComparison,
     changeSet: stagedChanges,
@@ -273,7 +271,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "component.tsx"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         formatting: { settings: { singleAttributePerLine: true } },
       },
@@ -301,7 +299,7 @@ describe("prettierAdapter.run", () => {
     await repository.write("src/value.ts", "export const source = 'ready'\n");
     await repository.write("test/value.ts", "export const spec = 'ready';\n");
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         formatting: { settings: { semi: false, singleQuote: true } },
@@ -336,7 +334,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "generated/value.ts"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         {

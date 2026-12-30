@@ -13,6 +13,7 @@ import {
 import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 
 const debt = "export function debt(a) { if (a) return a; return 0; }";
+
 async function context(): Promise<CheckRunContext> {
   const root = await mkdtemp(join(tmpdir(), "zedbee-move-capture-"));
   onTestFinished(() => rm(root, { recursive: true, force: true }));
@@ -48,7 +49,7 @@ async function context(): Promise<CheckRunContext> {
     isEmpty: false,
     containsAddedLine: () => true,
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: targetDir,
     config,
@@ -68,6 +69,7 @@ async function context(): Promise<CheckRunContext> {
     signal: new AbortController().signal,
   };
 }
+
 it("captures only selected sources and reuses the same syntax map for equivalent check policy", async () => {
   const run = await context();
   const session = createAnalysisReuseSession();
@@ -80,6 +82,7 @@ it("captures only selected sources and reuses the same syntax map for equivalent
     expect(first.diagnostics).toEqual([]);
   });
 });
+
 it("missing donor capture cannot supply a baseline exemption", async () => {
   const run = await context();
   await rm(join(run.snapshots.baselineDir, "old.js"));
@@ -87,6 +90,7 @@ it("missing donor capture cannot supply a baseline exemption", async () => {
   expect(result.pairs).toEqual([]);
   expect(result.diagnostics).toEqual(["SOURCE_MOVE_CAPTURE_UNAVAILABLE"]);
 });
+
 it("a symlinked donor cannot supply a baseline exemption", async () => {
   const run = await context();
   await rm(join(run.snapshots.baselineDir, "old.js"));
@@ -95,6 +99,7 @@ it("a symlinked donor cannot supply a baseline exemption", async () => {
   const result = await sourceMoves(run, "cyclomaticComplexity");
   expect(result.pairs).toEqual([]);
 });
+
 it("cancellation is never converted into a matching fallback", async () => {
   const run = await context();
   const controller = new AbortController();

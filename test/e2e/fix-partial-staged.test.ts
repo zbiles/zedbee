@@ -29,7 +29,6 @@ describe("managed fixes preserve Git's index", () => {
       repositoryRoot: repository.root,
       temporaryReportMaxAgeMs: 60_000,
       publicPlan: {
-        schemaVersion: 1,
         target: "index",
         selectedChecks: ["formatting", "lint"],
         exitCode: 0,

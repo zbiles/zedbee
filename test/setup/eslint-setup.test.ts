@@ -81,7 +81,7 @@ describe("ESLint setup proposal", () => {
   });
   it("preserves disabled lint and managed overrides for conflict review", () => {
     const before = JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         lint: "off",
         reactAccessibility: { settings: { components: { Photo: "img" } } },
@@ -166,7 +166,7 @@ it.each([false, true])(
       ],
     };
     const before = JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       ...(conflict
         ? { checks: { lint: { typeInformation: "required" } } }
         : {}),

@@ -24,8 +24,7 @@ describe("advanced staged Git states", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 
@@ -124,7 +123,7 @@ describe("advanced staged Git states", () => {
     await repository.write("package.json", '{"name":"fixture"}\n');
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("base");
     await repository.write("staged.txt", "staged\n");

@@ -52,7 +52,7 @@ function policy(
   overrides?: ConfigFile["overrides"],
 ): ConfigFile {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: {
       ...Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
       formatting,

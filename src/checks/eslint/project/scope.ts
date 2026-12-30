@@ -1,10 +1,8 @@
 import { changedCompilerPaths } from "../../compiler/paths.js";
 import { posix } from "node:path";
 import { MANAGED_SOURCE_PATH } from "../../../project/source-paths.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../../project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
 import type { InspectionContext } from "../../contract/adapter.js";
 import type { CheckTarget } from "../../../catalog/check-target.js";
 import type { ResolvedCheckPolicy } from "../../../configuration/resolved-config.js";

@@ -99,7 +99,7 @@ describe("observation cache keys", () => {
         fixture.root,
         "^19.0.0",
         resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: { [checkId]: { severity: "error", when: "always" } },
         }),
       );
@@ -170,7 +170,7 @@ describe("observation cache keys", () => {
     await fixture.write("index.ts", "export const unrelated = true;\n");
     const inspection = await inspectRepository(fixture.root);
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { duplication: { severity: "error", threshold: 0 } },
     });
     const context = {
@@ -273,7 +273,7 @@ it("does not reuse a completed dead-code observation from before snapshot-specif
     fixture.root,
     "1",
     resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { deadCode: { severity: "error", when: "always" } },
     }),
   );

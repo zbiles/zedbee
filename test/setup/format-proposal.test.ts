@@ -42,7 +42,7 @@ describe("setup formatting", () => {
       formattingScopeRoots: ["."],
     };
     const before = `{
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "overrides": [{
         // Keep this existing override explanation.
         "files": ["docs/**"], "checks": {"secrets": "warn"}
@@ -82,7 +82,7 @@ describe("setup formatting", () => {
     "preserves comments inside user overrides while replacing %s scope entries",
     async (formattingScope) => {
       const before = `{
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "overrides": [
     {
       // Keep the docs policy rationale.
@@ -149,7 +149,7 @@ describe("setup formatting", () => {
   );
   it("keeps a standalone comment above a handwritten override when generated scope is removed", async () => {
     const before = `{
-      "schemaVersion": 1,
+      "schemaVersion": 2,
       "overrides": [
         {"files":["**"],"excludeFiles":["web/**"],"checks":{"formatting":"off"},"generated":"prettier-scope"},
         // Explanation for the handwritten override.
@@ -184,7 +184,7 @@ describe("setup formatting", () => {
       ...options,
       formatting: "copy" as const,
       configBefore:
-        '{"schemaVersion":1,"overrides":[{"files":["docs/**"],"checks":{"lint":"warn"}}]}',
+        '{"schemaVersion":2,"overrides":[{"files":["docs/**"],"checks":{"lint":"warn"}}]}',
       formattingImport: {
         settings: {},
         overrides: [specific, general],
@@ -231,7 +231,7 @@ describe("setup formatting", () => {
   });
   it("preserves JSONC comments and user policy when formatting updated setup", async () => {
     const before =
-      '{\n // Keep this explanation\n "schemaVersion":1, "checks":{"secrets":"warn"}\n}\n';
+      '{\n // Keep this explanation\n "schemaVersion":2, "checks":{"secrets":"warn"}\n}\n';
     const proposal = await formatInitProposal(
       createInitProposal(inspection, { ...options, configBefore: before }),
     );
@@ -261,7 +261,7 @@ describe("setup formatting", () => {
       formattingScope: "projects",
       formattingScopeRoots: ["web"],
       configBefore:
-        '{"schemaVersion":1,"overrides":[{"files":["docs/**"],"checks":{"secrets":"warn"}}]}',
+        '{"schemaVersion":2,"overrides":[{"files":["docs/**"],"checks":{"secrets":"warn"}}]}',
     }).files[0]!.after;
     const proposal = createInitProposal(inspection, {
       ...options,

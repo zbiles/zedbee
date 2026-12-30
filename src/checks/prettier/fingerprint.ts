@@ -1,15 +1,13 @@
-import { createHash } from "node:crypto";
+import { sha256Hex } from "../../shared/sha256.js";
 
 export function formattingFingerprint(
   file: string,
   startLine: number,
   endLine: number,
 ): string {
-  return createHash("sha256")
-    .update(
-      ["formatting", "prettier", file, String(startLine), String(endLine)].join(
-        "\0",
-      ),
-    )
-    .digest("hex");
+  return sha256Hex(
+    ["formatting", "prettier", file, String(startLine), String(endLine)].join(
+      "\0",
+    ),
+  );
 }

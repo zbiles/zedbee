@@ -1,13 +1,13 @@
 import { defined } from "../../shared/defined.js";
-import { createHash } from "node:crypto";
 import { parseTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
 import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.js";
 import { coldScanReference } from "../../reports/sections/cold-scan-reference.js";
-import type { RunScanOptions } from "../../scan/run-scan.js";
+import type { RunScanOptions } from "../../scan/run-scan-options.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
 import type { PreparedScanRun } from "./run.js";
 import type { CommandIO } from "../shared/command-io.js";
+import { sha256Hex } from "../../shared/sha256.js";
 
 type ScanObserver<
   Name extends "onPerformanceSummary" | "onConfigurationSummary" | "onEvent",
@@ -15,7 +15,7 @@ type ScanObserver<
 
 function writeGitSoftTimeoutWarning(io: CommandIO): void {
   io.writeStderr(
-    "GIT SOFT TIMEOUT\nA Git command is still running after resources.git.softTimeout. Zedbee is waiting for it to finish.\n",
+    "GIT IS SLOW\nA Git command is still running after git.warnAfter. Zedbee is waiting for it to finish.\n",
   );
 }
 
@@ -29,16 +29,14 @@ async function recordTimingScope(
     run.timingRequest = {
       repositoryRoot: run.repositoryRoot,
       maxAgeMs: parseTemporaryReportMaxAge(maxAge),
-      scope: createHash("sha256")
-        .update(
-          JSON.stringify({
-            scope,
-            version: ZEDBEE_VERSION,
-            service: run.options.service ?? true,
-            trust: run.options.projectPrettierTrust === true,
-          }),
-        )
-        .digest("hex"),
+      scope: sha256Hex(
+        JSON.stringify({
+          scope,
+          version: ZEDBEE_VERSION,
+          service: run.options.service ?? true,
+          trust: run.options.projectPrettierTrust === true,
+        }),
+      ),
     };
     const previous = await run.dependencies.readScanTiming?.(run.timingRequest);
     if (previous !== undefined && previous >= 3000) {

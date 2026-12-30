@@ -28,7 +28,8 @@ import {
 import type { CheckId } from "../../configuration/schema.js";
 import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { readStagedChangeSet, type ChangeSet } from "../../git/change-set.js";
+import { readStagedChangeSet } from "../../git/read-change-set.js";
+import type { ChangeSet } from "../../git/change-set.js";
 import type { GitClient } from "../../git/client.js";
 import { buildSnapshotPair } from "../../git/snapshot/build.js";
 import {
@@ -36,11 +37,9 @@ import {
   settleSnapshotWork,
 } from "../../git/snapshot/work.js";
 import { inspectRepository } from "../../project/inspect-repository.js";
-import {
-  AnalysisSessionCleanupError,
-  phaseFailure,
-} from "../../scan/analysis-failure.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../scan/run-scan.js";
+import { AnalysisSessionCleanupError } from "../../scan/cleanup-failure.js";
+import { phaseFailure } from "../../scan/analysis-failure.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../checks/contract/descriptors.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,

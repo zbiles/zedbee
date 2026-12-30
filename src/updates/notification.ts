@@ -1,3 +1,4 @@
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
 import { LIMITS } from "../settings/limits.js";
 import {
   Environment,
@@ -7,7 +8,6 @@ import { UserDirectories } from "../settings/directories.js";
 import { launchBackgroundNode } from "../platform/background-node.js";
 import { relative, sep } from "node:path";
 import { realpath } from "node:fs/promises";
-import { GitClient } from "../git/client.js";
 import { isContainedPath } from "../shared/repository-path.js";
 import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
 import { discoverWorkspaces } from "../project/workspaces.js";
@@ -87,9 +87,7 @@ function installCommand(
 /** Resolve the declared dependency's owner only when an update is displayed. */
 export async function updateCommand(cwd: string): Promise<string> {
   try {
-    const root = await realpath(
-      (await new GitClient(cwd).run(["rev-parse", "--show-toplevel"])).stdout,
-    );
+    const root = await realpath(await resolveGitRepositoryRoot(cwd));
     const registry = await captureWorkingTreeRegistry(root);
     const projects = await discoverWorkspaces(registry);
     const declared = projects.filter(({ manifest }) =>

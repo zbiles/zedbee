@@ -83,7 +83,7 @@ async function reactContext(
     await fixture.write(filePath, cleanSource);
   }
   await staged.write(filePath, stagedSource);
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   const changedFiles = new Map<string, ChangedFile>([
     [
       filePath,
@@ -170,7 +170,7 @@ async function groupedReactContext(): Promise<CheckRunContext> {
     containsAddedLine: () => true,
   };
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: {
       reactCorrectness: { rules: { "react/jsx-key": "error" } },
@@ -258,7 +258,7 @@ describe("reactCorrectnessAdapter", () => {
       addedRanges: [{ start: 1, end: 1 }],
     });
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         reactCorrectness: { rules: { "react/jsx-key": "error" } },
@@ -502,7 +502,7 @@ describe("reactCorrectnessAdapter", () => {
   it("skips effective-off files before React version resolution or engine creation", async () => {
     const { run } = await reactContext("react");
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         {
@@ -621,7 +621,7 @@ describe("reactCorrectnessAdapter", () => {
         createVersionResolver: resolverFactory,
       },
     );
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const changedFiles = new Map<string, ChangedFile>();
     for (let index = 0; index < workspaceCount; index += 1) {
       const path = `packages/app-${index}/src/app.tsx`;
@@ -992,7 +992,7 @@ it.each([
   const config =
     reason === "always"
       ? resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: { reactCorrectness: { when: "always" } },
         })
       : run.config;
@@ -1044,7 +1044,7 @@ it("preserves canonical React findings against broad analysis, including unchang
   expect(base.coverageEvidence?.paths).not.toContain("src/old-debt.tsx");
   expect(selected.coverageEvidence).toBeUndefined();
   const broadPolicy = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { reactCorrectness: { when: "always" } },
   }).checks.reactCorrectness;
   const broadContext = { ...context, policy: broadPolicy };

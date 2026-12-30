@@ -14,7 +14,7 @@ it.each([
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),
         ),
@@ -55,7 +55,7 @@ it.each([
       ),
     ).toBe(true);
     const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
-    config.pathExclusions = [
+    config.exclusions = [
       { files: [path], checks: ["secrets"], reason: "Synthetic fixture" },
     ];
     await repo.write(".zedbeerc.jsonc", JSON.stringify(config));

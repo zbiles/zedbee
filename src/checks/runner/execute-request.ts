@@ -78,11 +78,8 @@ async function runAdapter(
   }
   if (request.operation === "collect" && adapter.output === "observations")
     return captureDiagnosticDetails(context, () => adapter.collect(context));
-  if (
-    request.operation === "runLegacy" &&
-    adapter.output === "legacy-check-result"
-  )
-    return adapter.runLegacy(context);
+  if (request.operation === "check" && adapter.output === "attributed-result")
+    return adapter.check(context);
   throw new TypeError("Unsupported analyzer operation");
 }
 

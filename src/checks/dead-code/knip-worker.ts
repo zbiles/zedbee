@@ -2,10 +2,8 @@ import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
-import {
-  importAnalysisSourceCapture,
-  withAnalysisSourceCapture,
-} from "../../project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../project/source-capture.js";
+import { importAnalysisSourceCapture } from "../../project/source-transport.js";
 import { LIMITS } from "../../settings/limits.js";
 import { createKnipFilesystem, INERT_TSCONFIG } from "./captured-filesystem.js";
 import type { KnipJob } from "./executor.js";

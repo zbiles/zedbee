@@ -1,4 +1,4 @@
-import { digestContainedLineRange } from "../../project/read-json.js";
+import { digestContainedLineRange } from "../../project/contained-lines.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 import { forEachConcurrently } from "./concurrency.js";

@@ -1,0 +1,152 @@
+import {
+  type FilePolicyResolver,
+  createFilePolicyResolver,
+} from "../../configuration/file-policy.js";
+import type { ChangeSet } from "../../git/change-set.js";
+import { readPartlyStagedPaths } from "../../git/partial-staging.js";
+import { LIMITS } from "../../settings/limits.js";
+import { summarizeChanges } from "../change-summary.js";
+import { detectColdScanWorkload } from "../cold-scan-workload.js";
+import { indexSourceIdentity } from "../source-mode.js";
+import { unsupportedEntryFailures } from "../unsupported-inputs.js";
+import { analyzeSession } from "./analyze.js";
+import {
+  appliedPathExclusionsForConfig,
+  readSessionChangeSet,
+  usesSplitChangeDiscovery,
+} from "./changes.js";
+import {
+  bootstrapGitClient,
+  createSessionGit,
+  loadSessionConfig,
+} from "./configuration.js";
+import type { BaseComparison, SessionRun } from "./session-run.js";
+import { buildSessionSnapshots } from "./snapshots.js";
+import { addSplitLineRanges } from "./split-line-ranges.js";
+import type {
+  AnalysisSession,
+  AnalysisSessionState,
+  PreparedSource,
+} from "./types.js";
+
+async function emptySession(
+  run: SessionRun,
+  source: PreparedSource,
+  baseComparison: BaseComparison | undefined,
+): Promise<AnalysisSession> {
+  const { options, dependencies, state } = run;
+  if (baseComparison === undefined && options.resolveEmptyBaseline !== false) {
+    run.enterPhase("baseline-resolution");
+    state.source = indexSourceIdentity(
+      options.workingTree,
+      await dependencies.baselineForEmptyChange(source.git, options.signal),
+    );
+  }
+  return { kind: "empty", ...source };
+}
+
+function recordChanges(
+  state: AnalysisSessionState,
+  changeSet: ChangeSet,
+  policyForFile: FilePolicyResolver,
+): void {
+  state.appliedPathExclusions = appliedPathExclusionsForConfig(
+    changeSet,
+    policyForFile,
+  );
+  state.changedFileCount = changeSet.files.size;
+  state.changeSummary = summarizeChanges(changeSet);
+  if (state.source.mode === "base")
+    state.changedPaths = [...changeSet.files.values()]
+      .map(({ path }) => path)
+      .sort()
+      .slice(0, 10);
+}
+
+async function recordPartlyStagedPaths(
+  { state, signal }: SessionRun,
+  { git, changeSet }: PreparedSource,
+): Promise<void> {
+  if (state.source.mode !== "index" || changeSet.isEmpty) return;
+  try {
+    const paths = await readPartlyStagedPaths(git, changeSet, signal);
+    if (paths.length > 0) state.partlyStagedPaths = paths;
+  } catch {
+    // An optional working-tree notice must not change the scan outcome.
+  }
+}
+
+async function announceColdScanReference(
+  { options, dependencies, signal }: SessionRun,
+  { git, config, changeSet }: PreparedSource,
+  policyForFile: FilePolicyResolver,
+): Promise<void> {
+  if (
+    options.showColdScanReference !== true ||
+    options.mergeComparison ||
+    options.baseRef !== undefined
+  )
+    return;
+  try {
+    const workload = await detectColdScanWorkload(
+      git,
+      changeSet,
+      policyForFile,
+      {
+        signal,
+        maxOutputBytes: config.git.maxOutputBytes ?? LIMITS.git.workloadBytes,
+      },
+    );
+    if (workload !== undefined)
+      options.onEvent?.({
+        type: "scan-cold-reference",
+        workload,
+        checkId: "zedbee",
+        target: ".",
+        timestamp: dependencies.clock(),
+      });
+  } catch {
+    // Advisory progress cannot change analysis.
+  }
+}
+
+export async function prepareSession(
+  run: SessionRun,
+): Promise<AnalysisSession> {
+  const { options, dependencies, signal, state } = run;
+  signal.throwIfAborted();
+  run.enterPhase("configuration");
+  const bootstrapGit = await bootstrapGitClient(run);
+  const { config, baseComparison } = await loadSessionConfig(run, bootstrapGit);
+  state.configuredPathExclusions = config.exclusions;
+  const git = createSessionGit(run, config);
+  const split = usesSplitChangeDiscovery(dependencies, baseComparison);
+  const changeSet = await readSessionChangeSet(run, git, baseComparison, split);
+  const source: PreparedSource = { config, git, signal, changeSet };
+  const policyForFile = createFilePolicyResolver(config, changeSet);
+  recordChanges(state, changeSet, policyForFile);
+  await recordPartlyStagedPaths(run, source);
+  signal.throwIfAborted();
+  if (changeSet.isEmpty) return emptySession(run, source, baseComparison);
+  await announceColdScanReference(run, source, policyForFile);
+  const snapshots = await buildSessionSnapshots(run, git, baseComparison);
+  signal.throwIfAborted();
+  const failures = unsupportedEntryFailures(snapshots.unsupportedEntries, {
+    changedPaths: new Set(changeSet.files.keys()),
+    policyForFile,
+    mode: state.source.mode,
+    ...(options.preflightCheckIds === undefined
+      ? {}
+      : { checkIds: options.preflightCheckIds }),
+  });
+  if (failures.length > 0) return { kind: "unsupported", ...source, failures };
+  return analyzeSession(run, {
+    git,
+    config,
+    policyForFile,
+    snapshots,
+    changeSet: split
+      ? await addSplitLineRanges(run, source, snapshots, baseComparison)
+      : changeSet,
+  });
+}

@@ -34,7 +34,7 @@ ObservationCacheStore.prototype.set = async function (...args) {
   counters.sets++;
   return set.apply(this, args);
 };
-const { ServiceClient } = await load("service/client.js");
+const { ServiceClient } = await load("service/client-connection.js");
 const request = ServiceClient.prototype.request;
 ServiceClient.prototype.request = function (operation, ...args) {
   if (operation === "open") counters.serviceSessions++;

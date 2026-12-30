@@ -1,6 +1,6 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import type { Linter } from "eslint";
-import { createHash } from "node:crypto";
 import type {
   Observation,
   Severity,
@@ -133,13 +133,11 @@ export function convertEslintMessage(
     ...(check === "lint" ||
     (check === "reactCorrectness" && rule === "react/no-unescaped-entities")
       ? {
-          comparisonIdentity: createHash("sha256")
-            .update(
-              check === "lint"
-                ? sanitizeMessage(message.message, snapshotRoot)
-                : message.message,
-            )
-            .digest("hex"),
+          comparisonIdentity: sha256Hex(
+            check === "lint"
+              ? sanitizeMessage(message.message, snapshotRoot)
+              : message.message,
+          ),
         }
       : {}),
     severity,

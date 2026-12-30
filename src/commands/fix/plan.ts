@@ -1,6 +1,6 @@
 import { FIXABLE_CHECK_IDS } from "../../checks/results/fix-candidate.js";
 import { validConfigPath } from "../../configuration/selection-path.js";
-import { FixApplyInterruptedError } from "../../fixes/apply-plan.js";
+import { FixApplyInterruptedError } from "../../fixes/apply-errors.js";
 import { maintainPlan } from "../../fixes/plan-store.js";
 import type { PreparedFixPlan, FixResult } from "../../fixes/types.js";
 import { Environment } from "../../settings/environment.js";

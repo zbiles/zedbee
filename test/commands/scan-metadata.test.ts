@@ -77,7 +77,7 @@ describe("scan configuration metadata", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { vulnerabilities: { onUnavailable: "warn" } },
       }),
@@ -93,12 +93,12 @@ describe("scan configuration metadata", () => {
     const repository = await createGitRepository();
     await repository.write(
       ".zedbeerc.jsonc",
-      JSON.stringify({ schemaVersion: 1, profile: "fast" }),
+      JSON.stringify({ schemaVersion: 2, profile: "fast" }),
     );
     await repository.commitAll("fast policy");
     await repository.write(
       ".zedbeerc.jsonc",
-      JSON.stringify({ schemaVersion: 1, profile: "thorough" }),
+      JSON.stringify({ schemaVersion: 2, profile: "thorough" }),
     );
     const result = await scan(repository.root);
     expect(result.exitCode).toBe(0);
@@ -116,12 +116,12 @@ describe("scan configuration metadata", () => {
     const repository = await createGitRepository();
     await repository.write(
       ".zedbeerc.jsonc",
-      JSON.stringify({ schemaVersion: 1, profile: "fast" }),
+      JSON.stringify({ schemaVersion: 2, profile: "fast" }),
     );
     await repository.commitAll("fast policy");
     await repository.write(
       ".zedbeerc.jsonc",
-      JSON.stringify({ schemaVersion: 1, profile: "thorough" }),
+      JSON.stringify({ schemaVersion: 2, profile: "thorough" }),
     );
     await repository.git(["add", ".zedbeerc.jsonc"]);
     const result = await scan(repository.root, "HEAD");
@@ -140,7 +140,7 @@ describe("scan configuration metadata", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: {
           formatting: "off",
@@ -187,7 +187,7 @@ describe("scan configuration metadata", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
         checks: { formatting: "off" },
         overrides: [{ files: ["private-path/**"], checks: { types: "warn" } }],

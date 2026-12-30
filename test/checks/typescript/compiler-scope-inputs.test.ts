@@ -2,7 +2,7 @@ import { expect, it, vi } from "vitest";
 import { loadCompilerScopeInputs } from "../../../src/checks/typescript/compiler-scope-inputs.js";
 import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createInspectionFixture } from "../../project/fixture.js";
-import * as contained from "../../../src/project/read-json.js";
+import * as contained from "../../../src/project/read-contained-file.js";
 
 async function fixture() {
   const f = await createInspectionFixture();
@@ -40,6 +40,7 @@ async function fixture() {
     )!,
   };
 }
+
 it("loads relative configs, local aliases, references and union of lint/type sources without programs", async () => {
   const { inspection, workspace } = await fixture();
   const result = await loadCompilerScopeInputs(inspection, workspace);
@@ -67,6 +68,7 @@ it("loads relative configs, local aliases, references and union of lint/type sou
   expect(main.rootPaths).not.toContain("extension/lint-only.ts");
   expect(main.sourcePaths).toContain("extension/lint-only.ts");
 });
+
 it.each(["cycle", "outside", "package", "broken", "missing"] as const)(
   "falls back for %s configuration",
   async (kind) => {
@@ -87,6 +89,7 @@ it.each(["cycle", "outside", "package", "broken", "missing"] as const)(
     ).toBe(false);
   },
 );
+
 it("checks cancellation before start and after each bounded read", async () => {
   const { inspection, workspace } = await fixture();
   const before = new AbortController();
@@ -111,6 +114,7 @@ it("checks cancellation before start and after each bounded read", async () => {
     spy.mockRestore();
   }
 });
+
 it.each([
   "source",
   "config",
@@ -173,6 +177,7 @@ it.each([
     read.mockRestore();
   }
 });
+
 it("keeps e2e include/exclude and source deletions honest", async () => {
   const { f, inspection, workspace } = await fixture();
   await f.writeJson("extension/tsconfig.json", {
@@ -192,6 +197,7 @@ it("keeps e2e include/exclude and source deletions honest", async () => {
     false,
   );
 });
+
 it.each(["alias", "outside"] as const)(
   "does not optimize %s config links",
   async (kind) => {
@@ -207,6 +213,7 @@ it.each(["alias", "outside"] as const)(
     ).toBe(false);
   },
 );
+
 it("does not reuse cancelled change classifications or another owner", async () => {
   const { classifyCompilerChanges } =
     await import("../../../src/checks/compiler/change-inputs.js");
@@ -221,7 +228,7 @@ it("does not reuse cancelled change classifications or another owner", async () 
     config: (
       await import("../../../src/configuration/profiles.js")
     ).resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
     }),
     changeSet: {
       files: new Map(),
@@ -239,6 +246,7 @@ it("does not reuse cancelled change classifications or another owner", async () 
     name: "AbortError",
   });
 });
+
 it("does not declare external referenced roots covered by a workspace-only source inventory", async () => {
   const { f, workspace } = await fixture();
   await f.writeJson("package.json", { workspaces: ["extension", "web"] });

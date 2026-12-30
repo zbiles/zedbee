@@ -11,8 +11,8 @@ import type {
 } from "../contract/adapter.js";
 import type { DiagnosticDetail } from "./diagnostic-details.js";
 import { capturedSourceRegistry } from "../../project/source-capture.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { readContainedFile } from "../../project/read-json.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
 import {
   type PendingDetail,
   reviewDiagnosticDetail,
@@ -157,8 +157,7 @@ export async function captureDiagnosticDetails(
   collect: () => Promise<CheckObservationSet>,
 ): Promise<CheckObservationSet> {
   // Remote adapters already return reviewed details from their worker scope.
-  if (context.config?.reporting?.diagnosticMessages === "source-free")
-    return collect();
+  if (context.config?.reporting?.messages === "source-free") return collect();
   const scope: DetailScope = {
     items: [],
     targetRoot: canonicalRoot(context.snapshots.targetDir),

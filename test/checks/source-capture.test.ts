@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { realpath, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../src/project/source-capture.js";
-import { captureSnapshotRegistry } from "../../src/project/snapshot-registry.js";
-import { readContainedFile } from "../../src/project/read-json.js";
+import { captureAnalysisSources } from "../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../src/project/source-capture.js";
+import { captureSnapshotRegistry } from "../../src/project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../src/project/read-contained-file.js";
 import { createInspectionFixture } from "../project/fixture.js";
 import {
   countContainedSourceReads,
@@ -181,7 +179,7 @@ describe("explicit immutable source input capture", () => {
       }
       const inspection = await inspectRepository(fixture.root);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
       });
       const context = {
@@ -236,7 +234,7 @@ describe("explicit immutable source input capture", () => {
     const unsafe = `const unused=1;export const value=eval('1');export const token='ghp_${"g".repeat(36)}';\n`;
     await baseline.write(path, safe);
     await target.write(path, unsafe);
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const changed = {
       path,
       status: "modified" as const,
@@ -280,7 +278,7 @@ describe("explicit immutable source input capture", () => {
         await secrets.collect({ ...context, policy: config.checks.secrets })
       ).targetObservations,
       formatting: (
-        await prettierAdapter.runLegacy({
+        await prettierAdapter.check({
           ...context,
           policy: config.checks.formatting,
         })
@@ -321,7 +319,7 @@ describe("explicit immutable source input capture", () => {
           structuralSecurityAdapter.collect(cancelled),
         ).rejects.toThrow();
         await expect(secrets.collect(cancelled)).rejects.toThrow();
-        await expect(prettierAdapter.runLegacy(cancelled)).rejects.toThrow();
+        await expect(prettierAdapter.check(cancelled)).rejects.toThrow();
       });
     } finally {
       await captured.close();
