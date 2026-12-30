@@ -3,7 +3,7 @@ import {
   type EnvironmentVariables,
 } from "../../../shared/settings/environment.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { installProjectDependency } from "../data/install-project.js";
 import { TelemetryStore } from "../../telemetry/index.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";

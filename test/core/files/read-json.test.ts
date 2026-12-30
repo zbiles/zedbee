@@ -1,17 +1,17 @@
 import { rename } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { captureSnapshotRegistry } from "../../../src/core/project/capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../src/core/files/capture-snapshot-registry.js";
 import {
   digestContainedLineRange,
   readContainedLines,
-} from "../../../src/core/project/contained-lines.js";
-import { readContainedBytes } from "../../../src/core/project/read-contained-bytes.js";
-import { readContainedFile } from "../../../src/core/project/read-contained-file.js";
-import * as readJson from "../../../src/core/project/read-json.js";
-import { canonicalizeSnapshotRoot } from "../../../src/core/project/snapshot-root.js";
+} from "../../../src/core/files/contained-lines.js";
+import { readContainedBytes } from "../../../src/core/files/read-contained-bytes.js";
+import { readContainedFile } from "../../../src/core/files/read-contained-file.js";
+import * as readJson from "../../../src/core/files/read-json.js";
+import { canonicalizeSnapshotRoot } from "../../../src/core/files/snapshot-root.js";
 import { phaseFailure } from "../../../src/features/analysis/domain/analysis-failure.js";
 import { LIMITS } from "../../../src/shared/settings/limits.js";
-import { createInspectionFixture } from "./fixture.js";
+import { createInspectionFixture } from "../project/fixture.js";
 
 describe("readContainedFile", () => {
   it("applies descriptor identity validation to bounded raw source acquisitions", async () => {

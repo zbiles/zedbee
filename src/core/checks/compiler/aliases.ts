@@ -5,9 +5,9 @@ import {
 import type { SnapshotProgramInput } from "./host/compiler-host.js";
 import ts from "typescript";
 import { dirname, relative, resolve } from "node:path";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../project/ignored-directories.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { loadSnapshotProgramInput } from "./config/config.js";
 import { URL_SCHEME } from "../project/import-specifier.js";

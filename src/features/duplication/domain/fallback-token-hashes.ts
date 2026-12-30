@@ -1,5 +1,5 @@
-import { digestContainedLineRange } from "../../../core/project/contained-lines.js";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import { digestContainedLineRange } from "../../../core/files/contained-lines.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { forEachConcurrently } from "./concurrency.js";
 import type { missingCloneFragmentLocations } from "./normalize-clone.js";

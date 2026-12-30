@@ -1,9 +1,9 @@
 import { parse, type ParseError } from "jsonc-parser";
-import { readContainedFile } from "../../../project/read-contained-file.js";
-import { ContainedFileSizeError } from "../../../project/open-contained-file.js";
-import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../../project/ignored-directories.js";
+import { readContainedFile } from "../../../files/read-contained-file.js";
+import { ContainedFileSizeError } from "../../../files/open-contained-file.js";
+import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../files/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 
 /** Reads requested config paths once each. A bounded reader stops acquiring

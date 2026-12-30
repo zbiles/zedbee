@@ -18,7 +18,7 @@ import {
   resolveWorkspaceLintPolicy,
 } from "../../../core/configuration/target-policy.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 
 interface ProjectEslintWorkspaceReport {
   readonly description: string;

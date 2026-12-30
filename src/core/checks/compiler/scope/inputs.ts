@@ -1,6 +1,6 @@
 import type * as ts from "typescript";
 import { relative, resolve } from "node:path";
-import { ContainedFileSizeError } from "../../../project/open-contained-file.js";
+import { ContainedFileSizeError } from "../../../files/open-contained-file.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

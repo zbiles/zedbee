@@ -1,6 +1,6 @@
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

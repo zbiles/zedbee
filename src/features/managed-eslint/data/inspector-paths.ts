@@ -7,7 +7,7 @@ import {
   hasEmptyOrDotSegment,
   isContainedPath,
 } from "../../../shared/repository-path.js";
-import { capturedSourceInput } from "../../../core/project/source-capture.js";
+import { capturedSourceInput } from "../../../core/files/source-capture.js";
 
 const windowsDrivePath = /^[A-Za-z]:/u;
 

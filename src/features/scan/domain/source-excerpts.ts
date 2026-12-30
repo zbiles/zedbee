@@ -5,9 +5,9 @@ import type {
   Finding,
   SourceExcerpt,
 } from "../../../core/findings/types.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
-import { readContainedLines } from "../../../core/project/contained-lines.js";
-import { hasIgnoredDirectorySegment } from "../../../core/project/ignored-directories.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { readContainedLines } from "../../../core/files/contained-lines.js";
+import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
 import type { RepositoryInspection } from "../../../core/project/types.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { sanitizeSourceLine } from "../../../shared/source-line.js";

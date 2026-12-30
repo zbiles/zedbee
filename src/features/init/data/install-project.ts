@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { installArguments, installDependency } from "./install-dependency.mjs";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import { resolveHookCommand } from "../../hooks/index.js";
 import { isContainedPath } from "../../../shared/repository-path.js";

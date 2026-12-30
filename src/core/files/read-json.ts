@@ -3,7 +3,7 @@ import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import type { ContainedFileReadHooks } from "./open-contained-file.js";
 import { readContainedFile } from "./read-contained-file.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
-import { RepositoryInspectionError } from "./types.js";
+import { RepositoryInspectionError } from "./inspection-error.js";
 
 export async function readBoundedRepositoryData(
   registry: SnapshotRegistry,

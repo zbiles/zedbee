@@ -5,7 +5,7 @@ import { inspectRepository } from "../../../../src/core/project/inspect-reposito
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { snapshotEntryPoints } from "../../../../src/core/checks/project/entry-configuration.js";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
 
 it("reads arbitrary selected policy paths from immutable captured bytes", async () => {
   const f = await createInspectionFixture();

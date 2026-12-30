@@ -9,7 +9,7 @@ import { UserDirectories } from "../../../shared/settings/directories.js";
 import { launchBackgroundNode } from "../../../core/platform/background-node.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import { owningWorkspace } from "../../../core/project/workspace-owner.js";
 import { projectInstallManager } from "../../../core/project/install-manager.js";

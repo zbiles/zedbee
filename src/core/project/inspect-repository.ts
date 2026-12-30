@@ -2,16 +2,16 @@ import { defined } from "../../shared/defined.js";
 import { posix, relative } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
-import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../files/capture-snapshot-registry.js";
 import { inferEnvironments } from "./environments.js";
-import type { ContainedFileReadHooks } from "./open-contained-file.js";
+import type { ContainedFileReadHooks } from "../files/open-contained-file.js";
 import {
   detectPackageManager,
   lockfileManager,
   PNPM_WORKSPACE_FILE,
 } from "./package-manager.js";
-import type { SnapshotRegistry } from "./snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "./snapshot-root.js";
+import type { SnapshotRegistry } from "../files/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../files/snapshot-root.js";
 import { MANAGED_SOURCE_PATH } from "./source-paths.js";
 import type { RepositoryInspection, WorkspaceInspection } from "./types.js";
 import {

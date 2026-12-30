@@ -11,8 +11,11 @@ import {
   type ReadHooksResolver,
   readPnpmWorkspacePatterns,
 } from "./pnpm-workspace.js";
-import { readJsonData } from "./read-json.js";
-import { type SnapshotRegistry, pathExists } from "./snapshot-registry.js";
+import { readJsonData } from "../files/read-json.js";
+import {
+  type SnapshotRegistry,
+  pathExists,
+} from "../files/snapshot-registry.js";
 import {
   ROOT_MANIFEST_PATH,
   allPackageManifests,

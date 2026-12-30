@@ -6,7 +6,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
 import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import * as sourceReads from "../../../../src/core/project/read-contained-file.js";
+import * as sourceReads from "../../../../src/core/files/read-contained-file.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { createManagedKnipConfig } from "../../../../src/features/dead-code/domain/managed-config.js";

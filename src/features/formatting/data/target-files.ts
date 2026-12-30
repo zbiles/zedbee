@@ -12,7 +12,7 @@ import type { CheckResult } from "../../../core/findings/types.js";
 import {
   capturedSourcePaths,
   capturedSourceInput,
-} from "../../../core/project/source-capture.js";
+} from "../../../core/files/source-capture.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
 import { collectProjectFormattingInventory } from "./project-inventory.js";

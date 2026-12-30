@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it } from "vitest";
 import { realpath, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
-import { captureSnapshotRegistry } from "../../../../src/core/project/capture-snapshot-registry.js";
-import { readContainedFile } from "../../../../src/core/project/read-contained-file.js";
+import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
+import { captureSnapshotRegistry } from "../../../../src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "../../../../src/core/files/read-contained-file.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import {
   countContainedSourceReads,

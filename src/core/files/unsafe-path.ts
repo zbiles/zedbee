@@ -1,4 +1,4 @@
-import { RepositoryInspectionError } from "./types.js";
+import { RepositoryInspectionError } from "./inspection-error.js";
 
 export function unsafePath(): RepositoryInspectionError {
   return new RepositoryInspectionError(

@@ -7,7 +7,7 @@ import {
 } from "./session.js";
 import { lstat } from "node:fs/promises";
 import { resolve } from "node:path";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../files/capture-snapshot-registry.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import type { InspectionContext } from "../../contract/adapter.js";

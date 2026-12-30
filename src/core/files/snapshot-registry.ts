@@ -1,5 +1,5 @@
 import type { BigIntStats } from "node:fs";
-import type { RepositoryInspectionError } from "./types.js";
+import type { RepositoryInspectionError } from "./inspection-error.js";
 
 export interface SnapshotIdentity {
   readonly device: bigint;
