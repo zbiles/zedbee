@@ -128,6 +128,121 @@ describe("source folder layers", () => {
   });
 });
 
+/** The source file a relative specifier names, if it is inside `src`. */
+function importedFile(path: string, specifier: string): string | undefined {
+  if (!specifier.startsWith(".") || specifier.endsWith(".json"))
+    return undefined;
+  const target = resolve(dirname(path), specifier);
+  if (relative(SOURCE_ROOT, target).startsWith("..")) return undefined;
+  const found = [
+    target,
+    target.replace(/\.([cm]?)js$/u, ".$1ts"),
+    target.replace(/\.js$/u, ".tsx"),
+  ].find((candidate) => SOURCE_FILES.includes(candidate));
+  if (found === undefined)
+    throw new Error(`${path} imports ${specifier}, which is not in src`);
+  return found;
+}
+
+/** Every file reached by following imports, the start only through a cycle. */
+function reachableFiles(
+  start: string,
+  imports: ReadonlyMap<string, readonly string[]>,
+): ReadonlySet<string> {
+  const reached = new Set<string>();
+  const pending = [...(imports.get(start) ?? [])];
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (reached.has(file)) continue;
+    reached.add(file);
+    pending.push(...(imports.get(file) ?? []));
+  }
+  return reached;
+}
+
+/** Groups of files that all import each other, directly or through others. */
+function importCycles(
+  imports: ReadonlyMap<string, readonly string[]>,
+): string[][] {
+  const reached = new Map(
+    [...imports.keys()].map((file) => [file, reachableFiles(file, imports)]),
+  );
+  const groups = new Set(
+    [...reached]
+      .filter(([file, files]) => files.has(file))
+      .map(([file, files]) =>
+        [...files]
+          .filter((other) => reached.get(other)?.has(file))
+          .sort()
+          .join("\n"),
+      ),
+  );
+  return [...groups].sort().map((group) => group.split("\n"));
+}
+
+/**
+ * Temporary: cycles still being removed. Delete a group once it is gone, and
+ * never add one.
+ */
+const KNOWN_CYCLES: readonly (readonly string[])[] = [
+  [
+    "checks/dispatch/coverage.ts",
+    "checks/dispatch/dispatcher.ts",
+    "checks/dispatch/inspection.ts",
+    "checks/dispatch/observation-collector.ts",
+    "checks/dispatch/schedule.ts",
+    "checks/dispatch/target-scheduling.ts",
+    "checks/dispatch/target.ts",
+  ],
+  [
+    "checks/eslint/convert-message.ts",
+    "checks/results/diagnostic-capture.ts",
+    "checks/results/diagnostic-messages.ts",
+    "checks/typescript/convert-diagnostic.ts",
+  ],
+  [
+    "commands/checks/check-description.ts",
+    "commands/checks/command.ts",
+    "commands/checks/configuration-description.ts",
+    "commands/checks/engines.ts",
+    "commands/checks/text.ts",
+  ],
+];
+
+describe("source import cycles", () => {
+  it("has none beyond the known ones", () => {
+    const name = (path: string) =>
+      relative(SOURCE_ROOT, path).split(sep).join("/");
+    const imports = new Map(
+      SOURCE_FILES.map((path) => [
+        name(path),
+        importedSpecifiers(path, readFileSync(path, "utf8"))
+          .map((specifier) => importedFile(path, specifier))
+          .filter((target) => target !== undefined)
+          .map(name),
+      ]),
+    );
+    expect(importCycles(imports)).toEqual(KNOWN_CYCLES);
+  });
+
+  it("groups the files of each cycle", () => {
+    const imports = new Map([
+      ["entry", ["a", "d"]],
+      ["a", ["b"]],
+      ["b", ["c"]],
+      ["c", ["a", "leaf"]],
+      ["d", ["e", "a"]],
+      ["e", ["d"]],
+      ["self", ["self"]],
+      ["leaf", []],
+    ]);
+    expect(importCycles(imports)).toEqual([
+      ["a", "b", "c"],
+      ["d", "e"],
+      ["self"],
+    ]);
+  });
+});
+
 const MAX_FILE_LINES = 400;
 const MAX_FUNCTION_LINES = 80;
 
