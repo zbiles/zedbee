@@ -363,7 +363,6 @@ it.each(["pre-commit", "pre-merge-commit"] as const)(
     await installed(repo, "web");
     const { validateLocalHookMigration } =
       await import("../../src/hooks/install.js");
-    const command = await resolveHookCommand(repo.root);
     const legacy = `(cd "$(git rev-parse --show-toplevel)" && node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""})`;
     const path = `.git/hooks/${hookName}`;
     await repo.write(path, `#!/bin/sh\n${legacy} || exit $?\n`);
@@ -477,7 +476,6 @@ it("accepts a stock beta.23 split-preflight hook for tracked migration", async (
   await installed(repo, "web");
   const { validateLocalHookMigration } =
     await import("../../src/hooks/install.js");
-  const command = await resolveHookCommand(repo.root);
   const path = "./web/node_modules/zedbee/dist/cli.js";
   const guard = `(cd "$(git rev-parse --show-toplevel)" && { if [ ! -f '${path}' ] || [ ! -r '${path}' ]; then printf '%s\\n' 'Zedbee could not start: ${path} is missing or unreadable.' 'Restore this checkout'\\''s dependencies using the repository'\\''s package-manager instructions, including the Zedbee installation at ./web/node_modules/zedbee.' 'No scan ran. Retry the commit after installation completes.' >&2; exit 2; fi; }) || exit $?`;
   const old = `(cd "$(git rev-parse --show-toplevel)" && node '${path}' scan --hook-invocation)`;

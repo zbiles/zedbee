@@ -12,6 +12,7 @@ import type { ScanReport } from "../../../../scan/report.js";
 import { BrandedCommandPanel } from "../../../../terminal/branded-command-frame.js";
 import { TonedText } from "../../../../terminal/toned-text.js";
 import { OutcomeSummary } from "../../../shared/outcome-summary.js";
+import { countNoun, countLabel } from "../../../../shared/count-label.js";
 
 const OUTCOME_SYMBOLS: Readonly<Record<ScanReport["outcome"], string>> = {
   pass: "✓",
@@ -21,12 +22,11 @@ const OUTCOME_SYMBOLS: Readonly<Record<ScanReport["outcome"], string>> = {
 
 function countLine(report: ScanReport): string {
   const { passed, failed, warnings } = report.summary;
-  const findingLabel = (count: number) =>
-    count === 1 ? "finding" : "findings";
+  const findingLabel = (count: number) => countNoun(count, "finding");
   const passedText =
     passed === 0 && report.checks.every((check) => check.status !== "completed")
       ? noCompletedChecksText(report)
-      : `${passed} ${passed === 1 ? "check" : "checks"} passed`;
+      : `${countLabel(passed, "check")} passed`;
   return `${passedText} · ${failed} blocking ${findingLabel(failed)} · ${warnings} warning ${findingLabel(warnings)}`;
 }
 

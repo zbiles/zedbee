@@ -1,12 +1,14 @@
 import { LIMITS } from "../../settings/limits.js";
+import { countNoun } from "../../shared/count-label.js";
 import type {
   CheckConfigurationDescription,
   EffectiveSettingDescription,
 } from "./description.js";
+
 const UNSAFE_TERMINAL_CHARACTER = /[\p{Cc}\p{Cf}\u2028\u2029]/gu;
 
 function pluralizeValue(count: number): string {
-  return count === 1 ? "value" : "values";
+  return countNoun(count, "value");
 }
 
 export function configurationSummary(

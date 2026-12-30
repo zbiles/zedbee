@@ -1,3 +1,4 @@
+import { pathBelowRoot } from "../../shared/repository-path.js";
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
@@ -8,7 +9,6 @@ import { compareCodeUnits } from "../../shared/compare.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import { isImportPackageName } from "./project-import-dependencies.js";
 import type { ProjectWorkspaceInput } from "./project-workspace.js";
-import { repositoryRelative } from "./snapshot-mirror.js";
 import { ProjectWorkspaceLayoutError } from "./workspace-layout-error.js";
 
 export interface DependencyLink {
@@ -91,7 +91,7 @@ class DependencyLinkPlanner {
       const isLink = metadata.isSymbolicLink();
       if (!metadata.isDirectory() && !isLink) return false;
       const real = await realpath(candidate);
-      const linkPath = repositoryRelative(this.repositoryRoot, candidate);
+      const linkPath = pathBelowRoot(this.repositoryRoot, candidate);
       if (linkPath === undefined) return false;
       this.links.set(
         linkPath,
@@ -107,7 +107,7 @@ class DependencyLinkPlanner {
   }
 
   private isLiveSource(real: string): boolean {
-    const path = repositoryRelative(this.repositoryRoot, real);
+    const path = pathBelowRoot(this.repositoryRoot, real);
     return path !== undefined && !path.split("/").includes("node_modules");
   }
 

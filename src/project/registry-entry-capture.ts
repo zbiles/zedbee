@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import { lstat, readdir, realpath } from "node:fs/promises";
 import { isAbsolute, posix, resolve } from "node:path";
@@ -49,10 +50,7 @@ async function lexicalMetadataFor(
   try {
     return await lstat(absolutePath, { bigint: true });
   } catch (error) {
-    if (
-      state.requestedPaths !== undefined &&
-      (error as NodeJS.ErrnoException).code === "ENOENT"
-    )
+    if (state.requestedPaths !== undefined && isFileNotFound(error))
       return undefined;
     throw invalidSnapshot();
   }

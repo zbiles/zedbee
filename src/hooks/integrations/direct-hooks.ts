@@ -1,4 +1,5 @@
-import { relative, resolve, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { resolve } from "node:path";
 import {
   initFileChange,
   type InitFileChange,
@@ -41,7 +42,7 @@ async function customHookLocation(
   const absolutePath = await customGitHookPath(root, name);
   if (absolutePath === undefined)
     throw new Error("No tracked Git hooks path is configured.");
-  const relativePath = relative(root, absolutePath).split(sep).join("/");
+  const relativePath = relativeRepositoryPath(root, absolutePath);
   return {
     absolutePath,
     relativePath,

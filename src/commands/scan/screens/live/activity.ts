@@ -4,6 +4,7 @@ import {
 } from "../../../../checks/dispatch/events.js";
 import { coldScanReference } from "../../../../reports/sections/cold-scan-reference.js";
 import { SCAN_PHASE_LABELS } from "../../../../reports/sections/scan-phase-labels.js";
+import { countLabel, countNoun } from "../../../../shared/count-label.js";
 import type { ThemeTone } from "../../../../terminal/theme.js";
 import { stateLabel, statusTone } from "./check-status.js";
 
@@ -24,10 +25,10 @@ function findingCountText({ result }: CompletedEvent): string {
   ).length;
   const warnings = result.findings.length - blocking;
   if (blocking > 0 && warnings > 0) {
-    return `${blocking} blocking · ${warnings} warning${warnings === 1 ? "" : "s"}`;
+    return `${blocking} blocking · ${countLabel(warnings, "warning")}`;
   }
   const count = blocking || warnings;
-  const noun = count === 1 ? "finding" : "findings";
+  const noun = countNoun(count, "finding");
   return `${count} ${blocking > 0 ? "blocking " : ""}${noun}`;
 }
 

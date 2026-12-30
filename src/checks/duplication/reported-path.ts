@@ -1,9 +1,10 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { realpathSync, statSync } from "node:fs";
-import { basename, isAbsolute, posix, relative, resolve, sep } from "node:path";
+import { basename, isAbsolute, posix, resolve } from "node:path";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 
 function portableRelative(from: string, to: string): string {
-  return relative(from, to).split(sep).join("/");
+  return relativeRepositoryPath(from, to);
 }
 
 /** The source file that is the same inode as `name`, if any. */

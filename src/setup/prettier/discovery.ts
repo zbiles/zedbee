@@ -1,17 +1,16 @@
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
 } from "../../checks/prettier/project-version.js";
-import { lstat, realpath } from "node:fs/promises";
-import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
+import { realpath } from "node:fs/promises";
+import { dirname, posix, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
 import { readJsonData } from "../../project/read-json.js";
 import { isContainedPath } from "../../shared/repository-path.js";
-import { openWithoutFollowing } from "../../project/open-contained-file.js";
-import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 import { readContainedFile } from "../../project/read-contained-file.js";
 import { captureWorkingTreeRegistry } from "../../project/working-tree-registry.js";
 import { discoverWorkspaces } from "../../project/workspaces.js";
@@ -69,31 +68,6 @@ function executableConfigPath(path: string): boolean {
   return EXECUTABLE_CONFIG_EXTENSIONS.has(extension);
 }
 
-async function readBoundedFile(
-  path: string,
-  maxBytes: number,
-): Promise<string> {
-  const entry = await lstat(path, { bigint: true });
-  if (!entry.isFile() || entry.size > BigInt(maxBytes)) {
-    throw new Error("File is not a bounded regular file");
-  }
-  const handle = await openWithoutFollowing(path);
-  try {
-    const metadata = await handle.stat({ bigint: true });
-    if (
-      !metadata.isFile() ||
-      metadata.dev !== entry.dev ||
-      metadata.ino !== entry.ino ||
-      metadata.size > BigInt(maxBytes)
-    ) {
-      throw new Error("File is not a bounded regular file");
-    }
-    return (await readBoundedBytes(handle, path, maxBytes)).toString("utf8");
-  } finally {
-    await handle.close();
-  }
-}
-
 interface InstalledPrettier {
   readonly packageRoot: string;
   readonly version: string;
@@ -101,7 +75,6 @@ interface InstalledPrettier {
 
 async function installedPrettierAt(
   directory: string,
-  canonicalRoot: string,
 ): Promise<InstalledPrettier | undefined> {
   const manifestPath = resolve(
     directory,
@@ -118,7 +91,9 @@ async function installedPrettierAt(
   let parsed: unknown;
   try {
     parsed = JSON.parse(
-      await readBoundedFile(canonicalManifest, LIMITS.files.manifestBytes),
+      (
+        await readRegularFile(canonicalManifest, LIMITS.files.manifestBytes)
+      ).toString("utf8"),
     ) as unknown;
   } catch {
     return undefined;
@@ -142,7 +117,7 @@ async function findInstalledPrettier(
 ): Promise<InstalledPrettier | undefined> {
   let current = projectRootAbsolute;
   while (isContainedPath(canonicalRoot, current)) {
-    const found = await installedPrettierAt(current, canonicalRoot);
+    const found = await installedPrettierAt(current);
     if (found !== undefined) return found;
     if (current === canonicalRoot) break;
     const parent = dirname(current);
@@ -322,23 +297,6 @@ export async function discoverProjectPrettier(
       compareCodeUnits(left.projectRoot, right.projectRoot),
     ),
   );
-}
-
-/** Internal helper for tests and Task 4; never exported through the CLI surface. */
-export function repositoryRelativePath(
-  canonicalRoot: string,
-  path: string,
-): string | undefined {
-  const fromRoot = relative(canonicalRoot, path).split(sep).join("/");
-  if (
-    fromRoot === "" ||
-    isAbsolute(fromRoot) ||
-    fromRoot === ".." ||
-    fromRoot.startsWith("../")
-  ) {
-    return undefined;
-  }
-  return fromRoot;
 }
 
 export async function inspectProjectPrettierDiscovery(

@@ -1,10 +1,10 @@
+import { hasOnlyFields } from "../../shared/is-record.js";
 import { randomUUID } from "node:crypto";
 import type { AnalysisSourceSelection } from "../../project/capture-sources.js";
 import { executionClassFor } from "../contract/applicability.js";
 import { CaptureReservations } from "./capture-reservations.js";
 import {
   AnalyzerCapacityError,
-  exactFields,
   jobFailure,
   reportJobTiming,
 } from "./envelope.js";
@@ -67,7 +67,7 @@ export interface AnalyzerOwnershipHooks {
 function validateSessionOptions(
   options: AnalyzerExecutionSessionOptions,
 ): void {
-  if (!exactFields(options, ["sourceSelections"]))
+  if (!hasOnlyFields(options, ["sourceSelections"]))
     throw new TypeError("Invalid analyzer session options.");
   const selections: unknown = options.sourceSelections;
   if (
@@ -75,7 +75,7 @@ function validateSessionOptions(
     (!Array.isArray(selections) ||
       selections.some(
         (selection) =>
-          !exactFields(selection, ["snapshotRoot", "paths"]) ||
+          !hasOnlyFields(selection, ["snapshotRoot", "paths"]) ||
           typeof selection.snapshotRoot !== "string" ||
           !Array.isArray(selection.paths) ||
           selection.paths.some((path: unknown) => typeof path !== "string"),
@@ -301,7 +301,7 @@ export function createLocalAnalyzerExecutor(
   options: { concurrency?: 1 | 2 | 4; ownership?: AnalyzerOwnershipHooks } = {},
 ): AnalyzerExecutor {
   if (
-    !exactFields(options, ["concurrency", "ownership"]) ||
+    !hasOnlyFields(options, ["concurrency", "ownership"]) ||
     ![1, 2, 4].includes(options.concurrency ?? 2)
   )
     throw new TypeError("Invalid analyzer executor options.");

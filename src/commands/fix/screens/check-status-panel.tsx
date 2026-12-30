@@ -8,7 +8,7 @@ import { PanelItems } from "../../../terminal/panel-items.js";
 import { StatusRow } from "../../../terminal/status-row.js";
 import type { ThemeTone } from "../../../terminal/theme.js";
 import { TonedText } from "../../../terminal/toned-text.js";
-import { countLabel } from "./count-label.js";
+import { countLabel } from "../../../shared/count-label.js";
 
 const STATUS_DISPLAY: Readonly<
   Record<FixPlanCheck["status"], { label: string; tone: ThemeTone }>
@@ -69,7 +69,7 @@ function CheckDetails({
   return (
     <TonedText tone="secondary" color={color}>
       {check.status === "completed"
-        ? `${countLabel(check.fixes, "fix")} available`
+        ? `${countLabel(check.fixes, "fix", "fixes")} available`
         : check.status === "not-applicable"
           ? (check.reason ?? "No applicable target was found.")
           : "The check could not finish."}

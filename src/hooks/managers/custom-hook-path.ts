@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { GitClient } from "../../git/client.js";
@@ -19,7 +20,7 @@ async function assertRegularDirectories(
       if (state.isSymbolicLink() || !state.isDirectory())
         throw unsafeHookTarget();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
 }

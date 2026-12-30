@@ -1,3 +1,4 @@
+import { pathBelowRoot } from "../../shared/repository-path.js";
 import {
   lstat,
   mkdir,
@@ -7,28 +8,11 @@ import {
   symlink,
   writeFile,
 } from "node:fs/promises";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isContainedPath } from "../../shared/repository-path.js";
 import { ProjectWorkspaceLayoutError } from "./workspace-layout-error.js";
-
-/** A path below the root, or undefined for the root itself and anything outside. */
-export function repositoryRelative(
-  root: string,
-  absolute: string,
-): string | undefined {
-  const value = relative(root, absolute).split(sep).join("/");
-  if (
-    value === "" ||
-    isAbsolute(value) ||
-    value === ".." ||
-    value.startsWith("../")
-  ) {
-    return undefined;
-  }
-  return value;
-}
 
 /** Copies a snapshot's own files and contained links into a new tree. */
 class SnapshotMirror {
@@ -68,7 +52,7 @@ class SnapshotMirror {
   }
 
   private async copyFile(absolute: string): Promise<void> {
-    const path = repositoryRelative(this.snapshotRoot, absolute);
+    const path = pathBelowRoot(this.snapshotRoot, absolute);
     if (path === undefined) return;
     const destination = join(this.treeRoot, ...path.split("/"));
     await mkdir(dirname(destination), { recursive: true });

@@ -35,7 +35,6 @@ export type HuskyRuntimeMode = "refresh" | "tracked" | "repository";
 async function assertTrackedHuskyTarget(
   repositoryRoot: string,
   existingPath: string | null,
-  commands: HookCommands,
 ): Promise<void> {
   if (existingPath !== null && existingPath !== ".husky/_")
     throw new Error("Zedbee will not replace an existing hook integration.");
@@ -115,7 +114,7 @@ export async function existingHuskyIntegration(
   const existingPath = await hooksPathValue(repositoryRoot);
   const policy = await trackedRuntimePolicy(repositoryRoot);
   if (explicitTracked)
-    await assertTrackedHuskyTarget(repositoryRoot, existingPath, commands);
+    await assertTrackedHuskyTarget(repositoryRoot, existingPath);
   const runtime = await runtimeChangesFor(repositoryRoot, mode, policy);
   const cli = await displayedCliCommand(repositoryRoot);
   const activation = await huskyActivation(repositoryRoot);

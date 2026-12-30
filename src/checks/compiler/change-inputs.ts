@@ -1,3 +1,4 @@
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   COMPILER_SOURCE,
@@ -28,7 +29,7 @@ export function compilerPolicyInputPaths(
       path !== ".." &&
       !path.startsWith(`..${sep}`)
     )
-      paths.add(path.split(sep).join("/"));
+      paths.add(normalizeRepositoryPath(path));
   }
   return paths;
 }

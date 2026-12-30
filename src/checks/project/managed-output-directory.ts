@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import {
   type FileIdentity,
   MANAGED_CONFIG_NAME,
@@ -117,7 +118,7 @@ class PrivateOutputDirectory implements ManagedOutputDirectory {
     try {
       await this.validateIdentity();
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      if (isFileNotFound(error)) {
         this.cleaned = true;
         return;
       }

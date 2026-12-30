@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
 import { isContainedPath } from "../shared/repository-path.js";
@@ -16,10 +17,6 @@ function supportedInstalledPath(
     isContainedPath(checkout, path) &&
     relative(checkout, path).split(sep).includes("node_modules")
   );
-}
-
-function isMissing(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException).code === "ENOENT";
 }
 
 /**
@@ -90,7 +87,7 @@ export class InstallationProbe {
         ? "present"
         : "unverified";
     } catch (error) {
-      return isMissing(error) ? this.#explainAbsence(path) : "unverified";
+      return isFileNotFound(error) ? this.#explainAbsence(path) : "unverified";
     }
   }
 
@@ -117,7 +114,7 @@ export class InstallationProbe {
         )
           return "unverified";
       } catch (error) {
-        return isMissing(error) ? lexicalResult(ancestor) : "unverified";
+        return isFileNotFound(error) ? lexicalResult(ancestor) : "unverified";
       }
     }
     return "unverified";
@@ -137,6 +134,6 @@ async function lexicalResult(path: string): Promise<ProbeResult> {
     await lstat(path);
     return "unverified";
   } catch (error) {
-    return isMissing(error) ? "missing" : "unverified";
+    return isFileNotFound(error) ? "missing" : "unverified";
   }
 }

@@ -1,4 +1,5 @@
-import { join, posix, relative, resolve, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { join, posix, resolve } from "node:path";
 import type { cruise } from "dependency-cruiser";
 import { normalizedAliasSpecifier } from "../typescript/aliases.js";
 import type { PreparedSnapshotAliases } from "../typescript/prepare-aliases.js";
@@ -17,9 +18,7 @@ function createAliasLookup(
 ): (directory: string, request: string) => string | undefined {
   const scopes = [...prepared.workspaces.keys()].sort(compareScopeRoots);
   return (directory, request) => {
-    const path = relative(snapshotRoot, resolve(directory))
-      .split(sep)
-      .join("/");
+    const path = relativeRepositoryPath(snapshotRoot, resolve(directory));
     const scope = scopes.find(
       (root) => root === "." || path === root || path.startsWith(`${root}/`),
     );

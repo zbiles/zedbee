@@ -7,7 +7,7 @@ import type {
 import { LIMITS } from "../../../settings/limits.js";
 import { PanelItems } from "../../../terminal/panel-items.js";
 import { TonedText } from "../../../terminal/toned-text.js";
-import { countLabel } from "./count-label.js";
+import { countLabel } from "../../../shared/count-label.js";
 
 function groupItemsByFile(
   items: readonly FixPlanItem[],
@@ -38,8 +38,8 @@ function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {
   const blocking = items.reduce((count, item) => count + item.blocking, 0);
   const warnings = items.reduce((count, item) => count + item.warnings, 0);
   return [
-    countLabel(fixes, "fix"),
-    ...(blocking > 0 ? [countLabel(blocking, "blocking")] : []),
+    countLabel(fixes, "fix", "fixes"),
+    ...(blocking > 0 ? [countLabel(blocking, "blocking", "blocking")] : []),
     ...(warnings > 0 ? [countLabel(warnings, "warning")] : []),
   ].join(" · ");
 }

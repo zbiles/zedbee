@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import type { FixPlan } from "../../../fixes/types.js";
 import { TonedText } from "../../../terminal/toned-text.js";
-import { countLabel } from "./count-label.js";
+import { countLabel, countNoun } from "../../../shared/count-label.js";
 
 function SeverityCounts({
   summary,
@@ -13,7 +13,7 @@ function SeverityCounts({
   return (
     <TonedText tone="secondary" color={color}>
       <TonedText tone={summary.blocking > 0 ? "failure" : "pass"} color={color}>
-        {countLabel(summary.blocking, "blocking")}
+        {countLabel(summary.blocking, "blocking", "blocking")}
       </TonedText>
       {" · "}
       <TonedText tone={summary.warnings > 0 ? "warning" : "pass"} color={color}>
@@ -21,7 +21,7 @@ function SeverityCounts({
       </TonedText>
       {" · "}
       <TonedText tone="secondary" color={color}>
-        {countLabel(summary.skipped, "skipped")}
+        {countLabel(summary.skipped, "skipped", "skipped")}
       </TonedText>
     </TonedText>
   );
@@ -48,13 +48,13 @@ export function PlanSummary({
         Checks: {plan.selectedChecks.join(", ") || "none"}
       </TonedText>
       <TonedText bold tone="primary" color={color}>
-        {countLabel(plan.summary.fixes, "fix")} across{" "}
+        {countLabel(plan.summary.fixes, "fix", "fixes")} across{" "}
         {countLabel(plan.summary.files, "file")}
       </TonedText>
       <SeverityCounts summary={plan.summary} color={color} />
       {unstaged > 0 ? (
         <TonedText tone="warning" color={color}>
-          {countLabel(unstaged, "file")} {unstaged === 1 ? "has" : "have"}{" "}
+          {countLabel(unstaged, "file")} {countNoun(unstaged, "has", "have")}{" "}
           unstaged work.
         </TonedText>
       ) : null}

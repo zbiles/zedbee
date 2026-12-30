@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { lstat, readFile, readdir } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,7 +130,7 @@ export async function readRegularHookFile(
       throw new Error(unsafeMessage);
     return { contents: await readFile(path, "utf8"), mode: state.mode & 0o777 };
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
 }
@@ -150,7 +151,7 @@ export async function hookFile(
         throw new Error("Unsafe hook directory.");
     }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
   return readRegularHookFile(path, "Unsafe hook file.");

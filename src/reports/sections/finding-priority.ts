@@ -1,6 +1,7 @@
 import type { Finding } from "../../findings/types.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { compareFindings } from "../../findings/summarize.js";
+import { countNoun } from "../../shared/count-label.js";
 
 // Deliberate code allowlists: arbitrary analyzer prose never establishes causality.
 const ACTIONABLE_COMPILER_CODES = new Set([
@@ -22,19 +23,23 @@ const ACTIONABLE_COMPILER_CODES = new Set([
   "TS5109",
   "TS5110", // configuration
 ]);
+
 const UNRESOLVED_MODULE_RULES = new Set([
   "typescript/TS2307",
   "typescript/TS2792",
 ]);
+
 const IMPLICIT_ANY_RULES = new Set([
   "typescript/TS7005",
   "typescript/TS7006",
   "typescript/TS7019",
   "typescript/TS7031",
 ]);
+
 export function isUnresolvedModule(finding: Finding): boolean {
   return finding.check === "types" && UNRESOLVED_MODULE_RULES.has(finding.rule);
 }
+
 function priority(finding: Finding): number {
   if (finding.severity !== "error") return 4;
   if (
@@ -52,6 +57,7 @@ function priority(finding: Finding): number {
     return 3;
   return 2;
 }
+
 /** Human presentation only; never use this order for canonical JSON or SARIF. */
 export function comparePreviewFindings(left: Finding, right: Finding): number {
   return priority(left) - priority(right) || compareFindings(left, right);
@@ -79,7 +85,7 @@ export function omittedFindingLines(
       )
       .map(
         ({ finding, count }) =>
-          `${count} more ${finding.severity === "error" ? "blocking" : "warning"} finding${count === 1 ? "" : "s"}: ${finding.check} / ${finding.rule}.`,
+          `${count} more ${finding.severity === "error" ? "blocking" : "warning"} ${countNoun(count, "finding")}: ${finding.check} / ${finding.rule}.`,
       )
       .concat(
         groups.size === 0 ? [] : ["Complete details are in the full report."],
