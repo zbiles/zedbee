@@ -13,7 +13,7 @@ import { createContext, completed, createAdapter } from "./dispatch-fixture.js";
 describe("dispatchChecks", () => {
   it("runs a file-scoped check when one relevant workspace path remains enabled", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "off" },
       overrides: [
@@ -73,7 +73,7 @@ describe("dispatchChecks", () => {
 
   it("does not schedule file-scoped lint when only the changed relevant path is off", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "off" },
       overrides: [{ files: ["src/enabled.js"], checks: { lint: "error" } }],
@@ -120,7 +120,7 @@ describe("dispatchChecks", () => {
 
   it("schedules an enabled matching always override without staged files", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: "off" },
       overrides: [
@@ -166,7 +166,7 @@ describe("dispatchChecks", () => {
 
   it("keeps duplication scheduling workspace-wide for mixed file overrides", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { duplication: "off" },
       overrides: [
@@ -228,7 +228,7 @@ describe("dispatchChecks", () => {
 
   it("runs formatting when a supported staged Markdown path is enabled by override", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "off" },
       overrides: [{ files: ["docs/**"], checks: { formatting: "error" } }],
@@ -261,7 +261,7 @@ describe("dispatchChecks", () => {
 
   it("does not schedule formatting for an enabled unsupported staged path", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "off" },
       overrides: [{ files: ["images/**"], checks: { formatting: "error" } }],

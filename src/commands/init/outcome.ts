@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
   publicProposal,
@@ -42,16 +43,12 @@ export function writeInitOutput(run: InitRun, outcome: InitOutcome): void {
   const { proposal, confirmed, result } = outcome;
   if (options.format === "json") {
     io.writeStdout(
-      `${JSON.stringify(
-        {
-          applied: result.applied,
-          files: result.files,
-          rolledBack: result.rolledBack,
-          proposal: publicProposal(proposal),
-        },
-        null,
-        2,
-      )}\n`,
+      jsonDocument("init", 0, {
+        applied: result.applied,
+        files: result.files,
+        rolledBack: result.rolledBack,
+        proposal: publicProposal(proposal),
+      }),
     );
   } else if (canPrompt) {
     io.writeStdout(renderInteractiveResult(confirmed, proposal));

@@ -67,7 +67,7 @@ describe("planManagedEslintFixes", () => {
           },
         ]);
         const config = resolveConfig({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: {
             lint: {

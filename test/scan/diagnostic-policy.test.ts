@@ -7,9 +7,9 @@ import { createGitRepository } from "../helpers/git-repository.js";
 it("applies an invocation diagnostic policy before analysis without changing tracked config", async () => {
   const repo = await createGitRepository("zedbee-diagnostic-policy-");
   const configText = JSON.stringify({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
-    reporting: { diagnosticMessages: "source-free", sourceExcerpts: "never" },
+    reporting: { messages: "source-free", source: "never" },
   });
   await repo.write(".zedbeerc.jsonc", configText);
   await repo.write("file.ts", "export const value = 1;\n");
@@ -31,13 +31,13 @@ it("applies an invocation diagnostic policy before analysis without changing tra
   );
   expect(result.completed).toBe(true);
   expect(observed).toMatchObject({
-    diagnosticMessages: "contextual",
-    sourceExcerpts: "never",
+    messages: "contextual",
+    source: "never",
   });
   if (result.completed)
     expect(result.value).toMatchObject({
-      diagnosticMessages: "contextual",
-      sourceExcerpts: "never",
+      messages: "contextual",
+      source: "never",
     });
   expect(await repo.read(".zedbeerc.jsonc")).toBe(configText);
 });

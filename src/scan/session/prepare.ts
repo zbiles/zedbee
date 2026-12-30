@@ -94,8 +94,7 @@ async function announceColdScanReference(
       policyForFile,
       {
         signal,
-        outputLimitBytes:
-          config.resources.gitOutputLimitBytes ?? LIMITS.git.workloadBytes,
+        maxOutputBytes: config.git.maxOutputBytes ?? LIMITS.git.workloadBytes,
       },
     );
     if (workload !== undefined)
@@ -119,7 +118,7 @@ export async function prepareSession(
   run.enterPhase("configuration");
   const bootstrapGit = await bootstrapGitClient(run);
   const { config, baseComparison } = await loadSessionConfig(run, bootstrapGit);
-  state.configuredPathExclusions = config.pathExclusions;
+  state.configuredPathExclusions = config.exclusions;
   const git = createSessionGit(run, config);
   const split = usesSplitChangeDiscovery(dependencies, baseComparison);
   const changeSet = await readSessionChangeSet(run, git, baseComparison, split);

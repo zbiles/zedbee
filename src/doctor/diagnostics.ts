@@ -170,9 +170,10 @@ async function probeConfig(context: DiagnosticContext): Promise<Diagnostic> {
         id: "config",
         status: "fail",
         message: error.message,
-        remediation: `Correct ${basename(
-          error.configPath,
-        )} and run zedbee doctor again.`,
+        remediation:
+          error.code === "CONFIG_OUTDATED"
+            ? "Run zedbee init, then stage the upgraded settings."
+            : `Correct ${basename(error.configPath)} and run zedbee doctor again.`,
       };
     }
     throw error;

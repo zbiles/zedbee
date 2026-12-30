@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
+
 vi.mock("../../src/checks/python/installation.js", () => ({
   discoverPythonInstallation: async () => ({
     status: "available",
@@ -10,11 +11,13 @@ vi.mock("../../src/checks/python/installation.js", () => ({
     cleanup: async () => {},
   }),
 }));
+
 vi.mock("../../src/checks/python/engine.js", () => ({
   analyzePythonSnapshot: async (input: { files: { path: string }[] }) => ({
     files: input.files.map((file) => ({ path: file.path, diagnostics: [] })),
   }),
 }));
+
 it("captures only changed Python text for secrets when Python checks run", async () => {
   const repo = await createGitRepository();
   await repo.write("package.json", '{"name":"python-capture","private":true}');
@@ -51,7 +54,7 @@ it("does not open JavaScript workers for Python-only analysis", async () => {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: { secrets: "off", formatting: "off", lint: "error" },
     }),

@@ -30,7 +30,6 @@ function plan(
     workingFiles: new Map(),
     temporaryReportMaxAgeMs: 86_400_000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: FIXABLE_CHECK_IDS,
       exitCode: 0,
@@ -206,23 +205,27 @@ function expectPublicPlan(
   result?: unknown,
 ): void {
   expect(output).toEqual({
-    applied,
-    schemaVersion: 1,
-    target: "index",
-    selectedChecks: [...FIXABLE_CHECK_IDS],
+    schemaVersion: 2,
+    command: "fix",
     exitCode: 0,
-    summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-    files: [{ path: "src/value.ts", fixes: 1, hasUnstagedChanges: false }],
-    items: [
-      {
-        checkId: "lint",
-        file: "src/value.ts",
-        findingIds: ["lint-1"],
-        scope: "finding",
-        blocking: 1,
-        warnings: 0,
-      },
-    ],
+    applied,
+    plan: {
+      target: "index",
+      selectedChecks: [...FIXABLE_CHECK_IDS],
+      exitCode: 0,
+      summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
+      files: [{ path: "src/value.ts", fixes: 1, hasUnstagedChanges: false }],
+      items: [
+        {
+          checkId: "lint",
+          file: "src/value.ts",
+          findingIds: ["lint-1"],
+          scope: "finding",
+          blocking: 1,
+          warnings: 0,
+        },
+      ],
+    },
     ...(result === undefined ? {} : { result }),
   });
 }
@@ -710,25 +713,28 @@ describe("executeFixCommand", () => {
     expect(deps.applyFixPlan).not.toHaveBeenCalled();
     expect(JSON.parse(terminal.stdout.join(""))).toMatchObject({
       applied: false,
-      exitCode: 1,
-      checks: [
-        { checkId: "formatting", status: "completed", fixes: 1 },
-        {
-          checkId: "lint",
-          status: "incomplete",
-          issues: [
-            {
-              code: "TYPED_LINT_ANALYSIS_FAILED",
-              path: "src/value.ts",
-            },
-          ],
-        },
-        {
-          checkId: "reactCorrectness",
-          status: "not-applicable",
-          reason: "No React renderer detected",
-        },
-      ],
+      exitCode: 0,
+      plan: {
+        exitCode: 1,
+        checks: [
+          { checkId: "formatting", status: "completed", fixes: 1 },
+          {
+            checkId: "lint",
+            status: "incomplete",
+            issues: [
+              {
+                code: "TYPED_LINT_ANALYSIS_FAILED",
+                path: "src/value.ts",
+              },
+            ],
+          },
+          {
+            checkId: "reactCorrectness",
+            status: "not-applicable",
+            reason: "No React renderer detected",
+          },
+        ],
+      },
     });
     expect(terminal.stdout.join("")).not.toContain("replacement");
     expect(terminal.stdout.join("")).not.toContain("baseSource");
@@ -1021,10 +1027,12 @@ describe("executeFixCommand", () => {
       jsonTerminal,
       dependencies(prepared),
     );
-    const output = JSON.parse(jsonTerminal.stdout.join("")) as {
-      summary: { fixes: number; blocking: number; warnings: number };
-      files: Array<{ fixes: number }>;
-      items: Array<{ checkId: string; fixes: number }>;
+    const { plan: output } = JSON.parse(jsonTerminal.stdout.join("")) as {
+      plan: {
+        summary: { fixes: number; blocking: number; warnings: number };
+        files: Array<{ fixes: number }>;
+        items: Array<{ checkId: string; fixes: number }>;
+      };
     };
     expect(output.summary).toMatchObject({
       fixes: 3,
@@ -1061,7 +1069,7 @@ describe("executeFixCommand", () => {
     ).resolves.toBe(0);
     expect(JSON.parse(terminal.stdout.join(""))).toMatchObject({
       applied: false,
-      items: [{ file: "src/value.ts", findingIds: ["lint-1"] }],
+      plan: { items: [{ file: "src/value.ts", findingIds: ["lint-1"] }] },
     });
     expect(terminal.stdout.join("")).not.toContain("baseSource");
     expect(deps.applyFixPlan).not.toHaveBeenCalled();
@@ -1260,9 +1268,11 @@ describe("executeFixCommand", () => {
       });
       expect(JSON.parse(terminal.stdout.join(""))).toMatchObject({
         applied: yes,
-        items: expect.arrayContaining([
-          expect.objectContaining({ file: "src/25.ts" }),
-        ]),
+        plan: {
+          items: expect.arrayContaining([
+            expect.objectContaining({ file: "src/25.ts" }),
+          ]),
+        },
       });
     },
   );

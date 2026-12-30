@@ -88,7 +88,7 @@ async function collectTypes(
   return {
     comparisonContext: verifyComparisonInputs(
       dependencies,
-      context.config.reporting.diagnosticMessages,
+      context.config.reporting.messages,
     ),
     checkId: "types",
     ...(await scopeCoverageEvidence(context, scope, selected)),

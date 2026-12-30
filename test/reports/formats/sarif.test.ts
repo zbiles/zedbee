@@ -24,7 +24,7 @@ function reportFromIncompletePolicy(
   }[],
 ) {
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     failOnIncomplete,
   });
@@ -696,7 +696,7 @@ describe("renderSarif", () => {
     expect(invocation.executionSuccessful).toBe(false);
     expect(invocation.startTimeUtc).toBe("2026-08-15T00:00:00.000Z");
     expect(invocation.properties).toEqual({
-      schemaVersion: 1,
+      schemaVersion: 2,
       outcome: "incomplete",
       exitCode: 2,
       mode: "index",

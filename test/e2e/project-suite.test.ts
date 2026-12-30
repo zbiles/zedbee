@@ -175,7 +175,7 @@ describe("managed project suite", { concurrent: false }, () => {
         "deadCode",
       ]);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         checks: { duplication: { threshold: 0 } },
       });

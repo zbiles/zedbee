@@ -21,13 +21,9 @@ function applyDiagnosticMessages(
   messages: DiagnosticMessages | undefined,
 ): string {
   if (messages === undefined) return source;
-  const after = setJsoncValue(
-    source,
-    ["reporting", "diagnosticMessages"],
-    messages,
-  );
+  const after = setJsoncValue(source, ["reporting", "messages"], messages);
   return messages === "source-free"
-    ? setJsoncValue(after, ["reporting", "sourceExcerpts"], "never")
+    ? setJsoncValue(after, ["reporting", "source"], "never")
     : after;
 }
 
@@ -48,11 +44,11 @@ export function proposeConfig(
     options.diagnosticMessages,
   );
   const { reporting } = parse(after) as {
-    reporting?: { diagnosticMessages?: DiagnosticMessages };
+    reporting?: { messages?: DiagnosticMessages };
   };
   return {
     change: initFileChange(CONFIG_FILENAME, before, after, 0o644),
     eslint,
-    diagnosticMessages: reporting?.diagnosticMessages ?? "contextual",
+    diagnosticMessages: reporting?.messages ?? "contextual",
   };
 }

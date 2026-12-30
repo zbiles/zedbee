@@ -8,7 +8,7 @@ import { createConfig, createContext, completed } from "./dispatch-fixture.js";
 describe("dispatchChecks", () => {
   it("uses the most permissive configured timing for inspection and the exact target timing for execution", async () => {
     const matchingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { severity: "error", when: "relevant" } },
       overrides: [
@@ -47,7 +47,7 @@ describe("dispatchChecks", () => {
 
   it("does not let an unmatched timing override change the exact target policy", async () => {
     const unmatchedConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { severity: "error", when: "relevant" } },
       overrides: [

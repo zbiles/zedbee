@@ -125,7 +125,7 @@ async function comparison(kind: string) {
     repositoryRoot: live.root,
     baselineInspection,
     targetInspection,
-    config: resolveConfig({ schemaVersion: 1 }),
+    config: resolveConfig({ schemaVersion: 2 }),
     signal: new AbortController().signal,
     changeSet: {
       isEmpty: false,

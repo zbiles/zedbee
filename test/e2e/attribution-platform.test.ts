@@ -163,7 +163,7 @@ describe("attribution platform", () => {
       },
     } satisfies CheckAdapter;
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         cyclomaticComplexity: {
@@ -313,7 +313,7 @@ describe("attribution platform", () => {
       },
     } satisfies CheckAdapter;
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       checks: {
         duplication: { severity: "error", threshold: 10 },

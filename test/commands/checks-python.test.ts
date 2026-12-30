@@ -8,7 +8,7 @@ async function fixture(mixed = false) {
   await repo.write("package.json", '{"name":"fixture","private":true}\n');
   await repo.write(
     ".zedbeerc.jsonc",
-    '{"schemaVersion":1,"profile":"thorough"}\n',
+    '{"schemaVersion":2,"profile":"thorough"}\n',
   );
   await repo.write("src/example.py", "value = 1\n");
   if (mixed) await repo.write("src/example.js", "export const value = 1;\n");
@@ -61,7 +61,7 @@ describe("checks JSON Python applicability", () => {
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "thorough",
         overrides: [{ files: ["**/*.py"], checks: { lint: "off" } }],
       }),

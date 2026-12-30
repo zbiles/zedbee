@@ -15,7 +15,7 @@ function changeSet(files: ChangeSet["files"] = new Map()): ChangeSet {
 describe("createFilePolicyResolver", () => {
   it("allows basic lint only for explicitly selected TypeScript files", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["tools/*.ts"],
@@ -40,14 +40,14 @@ describe("createFilePolicyResolver", () => {
     ]) {
       expect(
         configFileSchema.safeParse({
-          schemaVersion: 1,
+          schemaVersion: 2,
           overrides: [{ files: ["src/**"], checks: { duplication } }],
         }).success,
       ).toBe(false);
     }
     expect(
       configFileSchema.safeParse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           { files: ["src/**"], checks: { duplication: { severity: "warn" } } },
         ],
@@ -57,7 +57,7 @@ describe("createFilePolicyResolver", () => {
 
   it("matches each actual repository file instead of the containing workspace", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         lint: {
@@ -91,7 +91,7 @@ describe("createFilePolicyResolver", () => {
 
   it("uses a renamed target path for policy on both snapshot sides", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { severity: "error", rules: { "no-console": "error" } } },
       overrides: [
@@ -121,7 +121,7 @@ describe("createFilePolicyResolver", () => {
 
   it("rejects a renamed change without its baseline path", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
     });
     const renamed = {
@@ -140,7 +140,7 @@ describe("createFilePolicyResolver", () => {
 
   it("applies every matching patch in declaration order", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { lint: { severity: "error", rules: { "no-console": "error" } } },
       overrides: [
@@ -169,7 +169,7 @@ describe("createFilePolicyResolver", () => {
 
   it("suppresses matching paths when pathExclusions are configured", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         formatting: "off",
@@ -186,7 +186,7 @@ describe("createFilePolicyResolver", () => {
         reactAccessibility: "off",
         vulnerabilities: "off",
       },
-      pathExclusions: [
+      exclusions: [
         {
           files: ["generated/**", "src/legacy/**"],
           checks: ["formatting", "lint"],
@@ -239,7 +239,7 @@ describe("createFilePolicyResolver", () => {
 it("excludes only the matching override while explicit path exclusions skip the named check", () => {
   const config = resolveConfig(
     configFileSchema.parse({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: { formatting: { settings: { tabWidth: 2 } } },
       overrides: [
         {
@@ -255,7 +255,7 @@ it("excludes only the matching override while explicit path exclusions skip the 
           checks: { formatting: { settings: { tabWidth: 8 } } },
         },
       ],
-      pathExclusions: [
+      exclusions: [
         {
           files: ["src/vendor/**"],
           checks: ["formatting"],
@@ -308,8 +308,8 @@ it("excludes only the matching override while explicit path exclusions skip the 
 it("preserves ordered gitignore rules, scoped roots, directory exclusion and case", () => {
   const config = resolveConfig(
     configFileSchema.parse({
-      schemaVersion: 1,
-      pathExclusions: [
+      schemaVersion: 2,
+      exclusions: [
         {
           syntax: "gitignore",
           basePath: "packages/web",
@@ -364,8 +364,8 @@ it.each([
   ({ pattern, excluded, included }) => {
     const config = resolveConfig(
       configFileSchema.parse({
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             syntax: "gitignore",
             basePath: "packages/web",

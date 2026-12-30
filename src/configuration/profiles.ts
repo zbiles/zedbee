@@ -1,8 +1,10 @@
+import { defined } from "../shared/defined.js";
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
 import {
   CHECK_IDS,
+  CONFIG_VERSION,
   type CheckId,
   type ConfigFile,
   type ProfileId,
@@ -170,7 +172,7 @@ function resolveOverrides(
 function resolvePathExclusions(
   file: ConfigFile | undefined,
 ): readonly PathExclusion[] {
-  return (file?.pathExclusions ?? []).map((entry) => {
+  return (file?.exclusions ?? []).map((entry) => {
     const checks = Object.freeze([...entry.checks]);
     if ("syntax" in entry && entry.syntax === "gitignore") {
       return {
@@ -216,29 +218,12 @@ function resolveReporting(
 ): ResolvedConfig["reporting"] {
   const reporting = file?.reporting;
   return Object.freeze({
-    diagnosticMessages: reporting?.diagnosticMessages ?? "contextual",
+    messages: reporting?.messages ?? "contextual",
     projectEslintMessages: reporting?.projectEslintMessages ?? "redacted",
-    sourceExcerpts: reporting?.sourceExcerpts ?? "interactive",
+    source: reporting?.source ?? "interactive",
     terminalFindingLimit: reporting?.terminalFindingLimit ?? 25,
     temporaryReportMaxAge: reporting?.temporaryReportMaxAge ?? "24h",
     agentGuidance: normalizeAgentGuidance(reporting?.agentGuidance),
-  });
-}
-
-function resolveResources(
-  file: ConfigFile | undefined,
-): ResolvedConfig["resources"] {
-  const git = file?.resources?.git;
-  return Object.freeze({
-    ...(git?.softTimeout === undefined
-      ? {}
-      : { gitSoftTimeout: git.softTimeout }),
-    ...(git?.hardTimeout === undefined
-      ? {}
-      : { gitHardTimeout: git.hardTimeout }),
-    ...(git?.outputLimitBytes === undefined
-      ? {}
-      : { gitOutputLimitBytes: git.outputLimitBytes }),
   });
 }
 
@@ -264,13 +249,13 @@ export function resolveConfig(
   );
 
   const resolved: ResolvedConfig = {
-    schemaVersion: 1,
+    schemaVersion: CONFIG_VERSION,
     profile,
     checks: Object.freeze(checks),
     overrides: resolveOverrides(file),
-    pathExclusions: resolvePathExclusions(file),
+    exclusions: resolvePathExclusions(file),
     reporting: resolveReporting(file),
-    resources: resolveResources(file),
+    git: Object.freeze(defined(file?.git ?? {})),
     configurationOrigins: freezeOrigins(configurationOrigins),
     failOnIncomplete: file?.failOnIncomplete ?? true,
   };

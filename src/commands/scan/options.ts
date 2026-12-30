@@ -15,7 +15,7 @@ type ScanObserver<
 
 function writeGitSoftTimeoutWarning(io: CommandIO): void {
   io.writeStderr(
-    "GIT SOFT TIMEOUT\nA Git command is still running after resources.git.softTimeout. Zedbee is waiting for it to finish.\n",
+    "GIT IS SLOW\nA Git command is still running after git.warnAfter. Zedbee is waiting for it to finish.\n",
   );
 }
 

@@ -13,7 +13,7 @@ import {
 describe("dispatchChecks", () => {
   it("collects immutable fix plans only when explicitly requested", async () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "warn" },
       overrides: [{ files: ["test/**"], checks: { formatting: "off" } }],

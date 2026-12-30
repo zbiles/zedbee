@@ -117,7 +117,7 @@ describe("packaged init command", () => {
       proposal: { profile: "thorough", hook: "raw" },
     });
     expect(first.stdout).not.toContain(repository.root);
-    expect(config).toContain('"schemaVersion": 1');
+    expect(config).toContain('"schemaVersion": 2');
     expect(config).toContain('"profile": "thorough"');
     expect(config).toContain('"lint": "error"');
     expect(config).toContain('"types": "error"');

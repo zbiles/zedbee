@@ -1,3 +1,4 @@
+import { JSON_VERSION } from "../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../../scan/comparison-repair.js";
 import { validateReportDisplayStrings } from "../../checks/results/sanitize-result.js";
 import { fixCommandArguments } from "../fix-command.js";
@@ -221,7 +222,7 @@ function createInvocation(
     startTimeUtc: report.startedAt,
     toolExecutionNotifications: notifications,
     properties: {
-      schemaVersion: report.schemaVersion,
+      schemaVersion: JSON_VERSION,
       ...(hookUpdate === undefined ? {} : { hookUpdate }),
       outcome: report.outcome,
       exitCode: report.exitCode,

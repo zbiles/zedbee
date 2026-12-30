@@ -91,7 +91,7 @@ async function context(
     containsAddedLine: () => true,
   };
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: {
       vulnerabilities: {

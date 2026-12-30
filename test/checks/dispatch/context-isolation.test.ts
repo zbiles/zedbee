@@ -149,10 +149,10 @@ describe("dispatchChecks", () => {
       checks: ["lint"] as const,
       reason: "Generated files are intentionally excluded.",
     };
-    const resolved = resolveConfig({ schemaVersion: 1, profile: "fast" });
+    const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const config = {
       ...resolved,
-      pathExclusions: [sourceExclusion],
+      exclusions: [sourceExclusion],
       checks: {
         ...resolved.checks,
         lint: {
@@ -166,7 +166,7 @@ describe("dispatchChecks", () => {
       },
     } satisfies ResolvedConfig;
     let adapterOption: { readonly allow: readonly string[] } | undefined;
-    let adapterExclusion: ResolvedConfig["pathExclusions"][number] | undefined;
+    let adapterExclusion: ResolvedConfig["exclusions"][number] | undefined;
     const assertSnapshot = (adapterContext: CheckRunContext) => {
       const configuration = adapterContext.config.checks.lint.rules[
         "no-console"
@@ -178,11 +178,11 @@ describe("dispatchChecks", () => {
       expect(Object.isFrozen(configuration)).toBe(true);
       expect(Object.isFrozen(adapterOption)).toBe(true);
       expect(Object.isFrozen(adapterOption.allow)).toBe(true);
-      adapterExclusion = adapterContext.config.pathExclusions[0];
+      adapterExclusion = adapterContext.config.exclusions[0];
       expect(adapterExclusion).not.toBe(sourceExclusion);
       expect(adapterExclusion?.files).not.toBe(sourceExclusion.files);
       expect(adapterExclusion?.checks).not.toBe(sourceExclusion.checks);
-      expect(Object.isFrozen(adapterContext.config.pathExclusions)).toBe(true);
+      expect(Object.isFrozen(adapterContext.config.exclusions)).toBe(true);
       expect(Object.isFrozen(adapterExclusion)).toBe(true);
       expect(Object.isFrozen(adapterExclusion?.files)).toBe(true);
       expect(Object.isFrozen(adapterExclusion?.checks)).toBe(true);
@@ -220,7 +220,7 @@ describe("dispatchChecks", () => {
 
   it("passes adapters a detached frozen run policy and keeps the authoritative envelope", async () => {
     const targetConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "warn" },
       overrides: [{ files: ["apps/web/**"], checks: { formatting: "error" } }],

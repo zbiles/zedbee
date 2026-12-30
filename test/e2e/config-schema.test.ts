@@ -57,7 +57,7 @@ describe("published configuration schema", () => {
     }).compile(schema);
     expect(
       validate({
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: {
           terminalFindingLimit: "all",
           temporaryReportMaxAge: "7d",
@@ -67,18 +67,18 @@ describe("published configuration schema", () => {
     ).toBe(true);
     expect(
       validate({
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { terminalFindingLimit: 0 },
       }),
     ).toBe(false);
 
     for (const checkId of ["cyclomaticComplexity", "readabilityComplexity"]) {
       const safe = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { [checkId]: { max: Number.MAX_SAFE_INTEGER } },
       };
       const unsafe = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { [checkId]: { max: Number.MAX_SAFE_INTEGER + 1 } },
       };
 
@@ -97,7 +97,7 @@ describe("published configuration schema", () => {
       ["duplication", "minTokens"],
     ] as const) {
       const safe = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           [checkId]: {
             settings: { [field]: Number.MAX_SAFE_INTEGER },
@@ -105,7 +105,7 @@ describe("published configuration schema", () => {
         },
       };
       const unsafe = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           [checkId]: {
             settings: { [field]: Number.MAX_SAFE_INTEGER + 1 },

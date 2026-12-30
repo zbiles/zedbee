@@ -30,7 +30,7 @@ const inspection: RepositoryInspection = {
 describe("resolveTargetPolicy", () => {
   it("keeps formatting behavior per file when a target spans disjoint engines", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       overrides: [
         {
           files: ["src/**"],
@@ -56,7 +56,7 @@ describe("resolveTargetPolicy", () => {
 
   it("inherits root policy and applies matching patches in declaration order", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "thorough",
       checks: {
         cyclomaticComplexity: { severity: "warn", when: "always", max: 20 },
@@ -94,7 +94,7 @@ describe("resolveTargetPolicy", () => {
 
   it("matches only normalized paths supplied by inspection", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         { files: ["private/**"], checks: { lint: "off" } },
@@ -113,7 +113,7 @@ describe("resolveTargetPolicy", () => {
   });
 
   it("rejects targets that were not produced by inspection", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     expect(() =>
       resolveTargetPolicy(
         config,
@@ -125,7 +125,7 @@ describe("resolveTargetPolicy", () => {
   });
 
   it("resolves the repository target even when the snapshot has no package manifest", () => {
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     expect(
       resolveTargetPolicy(
         config,
@@ -137,7 +137,7 @@ describe("resolveTargetPolicy", () => {
   });
 
   it("rejects a programmatically injected file-scoped availability policy", () => {
-    const base = resolveConfig({ schemaVersion: 1, profile: "thorough" });
+    const base = resolveConfig({ schemaVersion: 2, profile: "thorough" });
     const config = {
       ...base,
       overrides: [
@@ -160,7 +160,7 @@ describe("resolveTargetPolicy", () => {
 
   it("matches repository targets against every inspector-produced workspace path", () => {
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "warn" },
       overrides: [
@@ -181,7 +181,7 @@ describe("resolveTargetPolicy", () => {
 
 it("requires the same target candidate to match inclusion and escape exclusion", () => {
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     overrides: [
       {
         files: ["apps/web/src/**"],

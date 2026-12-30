@@ -61,7 +61,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
   const review = await reviewFixPlan(run, prepared);
   const { exitCode } = prepared.publicPlan;
   if (exitCode === 2) {
-    await finishWithoutApplying(run, review);
+    await finishWithoutApplying(run, review, 2);
     return 2;
   }
 
@@ -74,6 +74,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
         await finishWithoutApplying(
           run,
           review,
+          unappliedExitCode,
           applicableFixesAvailable
             ? "Zedbee fix cancelled.\n"
             : "Zedbee fix closed.\n",
@@ -84,6 +85,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
       await finishWithoutApplying(
         run,
         review,
+        unappliedExitCode,
         applicableFixesAvailable
           ? "Run zedbee fix --yes to apply this plan.\n"
           : "No trustworthy managed fixes are available to apply.\n",
@@ -95,14 +97,16 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
     await finishWithoutApplying(
       run,
       review,
+      exitCode,
       "No trustworthy managed fixes are available to apply.\n",
     );
     return exitCode;
   }
 
   const result = await applyConfirmedPlan(run, prepared);
-  await writeFixResult(run, review, result);
-  return Math.max(result.exitCode, exitCode) as 0 | 1;
+  const finalExitCode = Math.max(result.exitCode, exitCode) as 0 | 1;
+  await writeFixResult(run, review, result, finalExitCode);
+  return finalExitCode;
 }
 
 export async function executeFixCommand(

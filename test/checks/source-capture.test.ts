@@ -179,7 +179,7 @@ describe("explicit immutable source input capture", () => {
       }
       const inspection = await inspectRepository(fixture.root);
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
       });
       const context = {
@@ -234,7 +234,7 @@ describe("explicit immutable source input capture", () => {
     const unsafe = `const unused=1;export const value=eval('1');export const token='ghp_${"g".repeat(36)}';\n`;
     await baseline.write(path, safe);
     await target.write(path, unsafe);
-    const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
     const changed = {
       path,
       status: "modified" as const,

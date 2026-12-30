@@ -36,7 +36,6 @@ function prepared(
     candidates,
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 0,

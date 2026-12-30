@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import type { OutputFormat } from "../shared/flags.js";
 import { TelemetryStore } from "../../telemetry/state.js";
 import { TelemetryDetailsStore } from "../../telemetry/details-store.js";
@@ -37,7 +38,7 @@ export function executeTelemetryCommand(
     };
     io.writeStdout(
       format === "json"
-        ? `${JSON.stringify(result)}\n`
+        ? jsonDocument("telemetry", 0, result)
         : `Usage telemetry: ${result.enabled ? "enabled" : "disabled"} (${reason}).\n${result.installationId ? `Local telemetry ID: ${result.installationId}\n` : ""}Disable in any environment: ZEDBEE_TELEMETRY_DISABLED=1\nDisabling clears queued local events; it does not delete data already received.\n`,
     );
     return 0;

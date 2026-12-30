@@ -1,3 +1,4 @@
+import { upgradeConfigSource } from "./upgrade-config.js";
 import { LIMITS } from "../settings/limits.js";
 import { CONFIG_FILENAME } from "./selection-path.js";
 import { constants } from "node:fs";
@@ -102,4 +103,14 @@ export async function loadConfig(
 
   const source = await readWorkingTreeConfig(configPath);
   return parseConfigSource(source, configPath);
+}
+
+/** Reads the settings of an earlier commit, which may predate this release. */
+export async function loadEarlierConfig(
+  configPath: string,
+): Promise<ResolvedConfig> {
+  return parseConfigSource(
+    upgradeConfigSource(await readWorkingTreeConfig(configPath)),
+    configPath,
+  );
 }

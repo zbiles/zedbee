@@ -383,7 +383,7 @@ export function assertProjectEslintConfiguration(
       ),
     );
     if (
-      config.pathExclusions.some(
+      config.exclusions.some(
         (exclusion) =>
           exclusion.checks.some(
             (id) => id === "reactCorrectness" || id === "reactAccessibility",

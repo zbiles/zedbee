@@ -1,6 +1,11 @@
 import { isDeepStrictEqual } from "node:util";
 import { resolveConfig } from "./profiles.js";
-import { CHECK_IDS, type CheckId, type ProfileId } from "./schema.js";
+import {
+  CHECK_IDS,
+  CONFIG_VERSION,
+  type CheckId,
+  type ProfileId,
+} from "./schema.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 
 /** Bounded policy metadata; never includes configuration paths or settings. */
@@ -13,10 +18,13 @@ export interface ConfigurationSummary {
 export function summarizeConfiguration(
   config: ResolvedConfig,
 ): ConfigurationSummary {
-  const builtIn = resolveConfig({ schemaVersion: 1, profile: config.profile });
+  const builtIn = resolveConfig({
+    schemaVersion: CONFIG_VERSION,
+    profile: config.profile,
+  });
   const customized =
     config.overrides.length > 0 ||
-    config.pathExclusions.length > 0 ||
+    config.exclusions.length > 0 ||
     !isDeepStrictEqual(config.checks, builtIn.checks);
   return Object.freeze({
     profile: customized ? "custom" : config.profile,

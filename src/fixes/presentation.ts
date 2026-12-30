@@ -1,3 +1,4 @@
+import { jsonDocument } from "../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../checks/results/diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../checks/results/fix-candidate.js";
 import { validateReportableSnapshotPath } from "../git/snapshot/path.js";
@@ -172,9 +173,10 @@ export function cleanupFailureDetails(
   };
 }
 
-export function publicPlan(
+/** The JSON output of a fix run that ends with `exitCode`. */
+export function renderFixJson(
   plan: FixPlan,
-  applied: boolean,
+  exitCode: 0 | 1 | 2,
   {
     result,
     cleanupFailure,
@@ -184,13 +186,10 @@ export function publicPlan(
     readonly cleanupFailure?: CleanupFailureDetails | undefined;
     readonly interrupted?: boolean;
   } = {},
-) {
-  const rendered = projectPublicFixPlan(plan);
-  return {
-    applied,
-    ...rendered,
-    exitCode:
-      cleanupFailure === undefined && !interrupted ? rendered.exitCode : 2,
+): string {
+  return jsonDocument("fix", exitCode, {
+    applied: result !== undefined,
+    plan: projectPublicFixPlan(plan),
     ...(interrupted ? { interrupted: true } : {}),
     ...(cleanupFailure === undefined ? {} : { cleanupFailure }),
     ...(result === undefined
@@ -213,7 +212,7 @@ export function publicPlan(
             })),
           },
         }),
-  };
+  });
 }
 
 function styleFixResultLine(line: string, color: boolean): string {

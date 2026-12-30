@@ -103,7 +103,6 @@ export function createPublicPlan({
     skipped: totalFixes(items.filter((item) => item.status === "skipped")),
   });
   return freezeResult({
-    schemaVersion: 1 as const,
     target: "index" as const,
     selectedChecks: selected,
     exitCode:
@@ -197,7 +196,6 @@ export function planChecks(
 /** Serializes only the public, source-free plan projection. */
 export function projectPublicFixPlan(plan: FixPlan): FixPlan {
   return {
-    schemaVersion: plan.schemaVersion,
     target: plan.target,
     selectedChecks: [...plan.selectedChecks],
     exitCode: plan.exitCode,

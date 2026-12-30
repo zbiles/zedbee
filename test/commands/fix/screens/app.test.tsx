@@ -10,7 +10,6 @@ import { alternateScreenRenderOptions as fixRenderOptions } from "../../../../sr
 import { isCancellationInput as isFixCancellationInput } from "../../../../src/terminal/prompt-input.js";
 
 const plan: FixPlan = {
-  schemaVersion: 1,
   target: "index",
   selectedChecks: ["formatting", "lint", "reactCorrectness"],
   exitCode: 0,

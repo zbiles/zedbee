@@ -17,7 +17,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 export function createConfig(
   policies: Readonly<Record<string, "off" | "warn" | "error">>,
 ): ResolvedConfig {
-  const resolved = resolveConfig({ schemaVersion: 1, profile: "fast" });
+  const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
   return {
     ...resolved,
     checks: {

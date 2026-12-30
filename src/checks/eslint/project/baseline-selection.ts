@@ -10,7 +10,7 @@ import {
 } from "../../../shared/repository-path.js";
 import { ESLINT_CONFIG_FILE_NAMES } from "./config-files.js";
 import { readBoundedJsonObject } from "./installation.js";
-import { loadConfig } from "../../../configuration/load-config.js";
+import { loadEarlierConfig } from "../../../configuration/load-config.js";
 import { resolveConfig } from "../../../configuration/profiles.js";
 import { CONFIG_FILENAME } from "../../../configuration/selection-path.js";
 import type { CheckRunContext } from "../../contract/adapter.js";
@@ -62,7 +62,7 @@ export async function loadBaselineConfig(
     relativeConfig,
   );
   return access(baselineConfigPath).then(
-    () => loadConfig(context.snapshots.baselineDir, baselineConfigPath),
+    () => loadEarlierConfig(baselineConfigPath),
     () => resolveConfig(undefined),
   );
 }

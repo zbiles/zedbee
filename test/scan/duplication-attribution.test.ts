@@ -18,10 +18,12 @@ const code = `export function calculate(values) {
   return result;
 }
 `;
+
 const commented = code.replace(
   "      const tax",
   "      // explanatory comment\n      const tax",
 );
+
 async function fixture() {
   const repo = await createGitRepository("zedbee-duplication-scan-");
   await repo.write(
@@ -31,7 +33,7 @@ async function fixture() {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -46,6 +48,7 @@ async function fixture() {
   await repo.commitAll("baseline");
   return repo;
 }
+
 async function scan(root: string, extra: string[] = []) {
   const result = await execa(
     process.execPath,
@@ -65,6 +68,7 @@ async function scan(root: string, extra: string[] = []) {
   );
   return { exitCode: result.exitCode, report: JSON.parse(result.stdout) };
 }
+
 describe("duplication scan attribution", () => {
   it("pairs a selected rename with a comment-only edit", async () => {
     const repo = await fixture();

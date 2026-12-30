@@ -11,12 +11,12 @@ import { CHECK_IDS, configFileSchema } from "../../src/configuration/schema.js";
 
 const validExamples = [
   {
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
   },
   {
     $schema: "./node_modules/zedbee/schema/zedbee.schema.json",
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "thorough",
     checks: {
       formatting: {
@@ -80,7 +80,7 @@ const validExamples = [
         },
       },
     ],
-    pathExclusions: [
+    exclusions: [
       {
         files: ["generated/**", "fixtures/**"],
         checks: ["formatting", "lint"],
@@ -94,6 +94,7 @@ const validExamples = [
 const validSourceExcerptPolicies = ["never", "interactive", "always"] as const;
 const validTerminalFindingLimits = [1, 25, "all"] as const;
 const validTemporaryReportMaxAges = ["30m", "24h", "7d"] as const;
+
 const validAgentGuidances = [
   {
     opening: "Read the complete report and follow TEAM.md.",
@@ -147,8 +148,8 @@ describe("Zedbee configuration JSON Schema", () => {
 
   it.each(validSourceExcerptPolicies)(
     "accepts the %s source excerpt policy in both validators",
-    (sourceExcerpts) => {
-      const input = { schemaVersion: 1, reporting: { sourceExcerpts } };
+    (source) => {
+      const input = { schemaVersion: 2, reporting: { source } };
       expect(configFileSchema.safeParse(input).success).toBe(true);
       expect(
         validateConfig(input),
@@ -160,7 +161,7 @@ describe("Zedbee configuration JSON Schema", () => {
   it.each(validTerminalFindingLimits)(
     "accepts the %s terminal finding limit in both validators",
     (terminalFindingLimit) => {
-      const input = { schemaVersion: 1, reporting: { terminalFindingLimit } };
+      const input = { schemaVersion: 2, reporting: { terminalFindingLimit } };
       expect(configFileSchema.safeParse(input).success).toBe(true);
       expect(
         validateConfig(input),
@@ -173,7 +174,7 @@ describe("Zedbee configuration JSON Schema", () => {
     "accepts the %s temporary report maximum age in both validators",
     (temporaryReportMaxAge) => {
       const input = {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge },
       };
       expect(configFileSchema.safeParse(input).success).toBe(true);
@@ -187,7 +188,7 @@ describe("Zedbee configuration JSON Schema", () => {
   it.each(validAgentGuidances)(
     "accepts safe agent guidance in both validators",
     (agentGuidance) => {
-      const input = { schemaVersion: 1, reporting: { agentGuidance } };
+      const input = { schemaVersion: 2, reporting: { agentGuidance } };
       expect(configFileSchema.safeParse(input).success).toBe(true);
       expect(
         validateConfig(input),
@@ -199,23 +200,23 @@ describe("Zedbee configuration JSON Schema", () => {
   it.each([
     {
       name: "unknown root key",
-      input: { schemaVersion: 1, surprise: true },
+      input: { schemaVersion: 2, surprise: true },
     },
     {
       name: "unknown check",
-      input: { schemaVersion: 1, checks: { mystery: "error" } },
+      input: { schemaVersion: 2, checks: { mystery: "error" } },
     },
     {
       name: "unknown formatting setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { parser: "typescript" } } },
       },
     },
     {
       name: "unreleased mistaken formatting setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           formatting: {
             settings: { embeddedLanguageFormatting: "off" },
@@ -226,53 +227,53 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "invalid formatting numeric setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { printWidth: 0 } } },
       },
     },
     {
       name: "invalid formatting enum setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { formatting: { settings: { trailingComma: "sometimes" } } },
       },
     },
     {
       name: "unknown duplication setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { duplication: { settings: { minimumLines: 5 } } },
       },
     },
     {
       name: "invalid duplication numeric setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { duplication: { settings: { minTokens: 0 } } },
       },
     },
     {
       name: "invalid duplication enum setting",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { duplication: { settings: { mode: "medium" } } },
       },
     },
     {
       name: "unknown reporting key",
-      input: { schemaVersion: 1, reporting: { surprise: true } },
+      input: { schemaVersion: 2, reporting: { surprise: true } },
     },
     {
       name: "unsafe agent guidance",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { agentGuidance: { opening: "unsafe\u001b[2J" } },
       },
     },
     {
       name: "oversized agent guidance",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: {
           agentGuidance: {
             nextStep: "a".repeat(DISPLAY_TEXT_LIMITS.prose + 1),
@@ -282,74 +283,74 @@ describe("Zedbee configuration JSON Schema", () => {
     },
     {
       name: "zero terminal finding limit",
-      input: { schemaVersion: 1, reporting: { terminalFindingLimit: 0 } },
+      input: { schemaVersion: 2, reporting: { terminalFindingLimit: 0 } },
     },
     {
       name: "negative terminal finding limit",
-      input: { schemaVersion: 1, reporting: { terminalFindingLimit: -1 } },
+      input: { schemaVersion: 2, reporting: { terminalFindingLimit: -1 } },
     },
     {
       name: "fractional terminal finding limit",
-      input: { schemaVersion: 1, reporting: { terminalFindingLimit: 1.5 } },
+      input: { schemaVersion: 2, reporting: { terminalFindingLimit: 1.5 } },
     },
     {
       name: "unsafe terminal finding limit",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { terminalFindingLimit: 9_007_199_254_740_992 },
       },
     },
     {
       name: "numeric string terminal finding limit",
-      input: { schemaVersion: 1, reporting: { terminalFindingLimit: "25" } },
+      input: { schemaVersion: 2, reporting: { terminalFindingLimit: "25" } },
     },
     {
       name: "numeric temporary report maximum age",
-      input: { schemaVersion: 1, reporting: { temporaryReportMaxAge: 0 } },
+      input: { schemaVersion: 2, reporting: { temporaryReportMaxAge: 0 } },
     },
     {
       name: "negative numeric temporary report maximum age",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge: -1 },
       },
     },
     {
       name: "fractional numeric temporary report maximum age",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge: 1.5 },
       },
     },
     {
       name: "unsafe numeric temporary report maximum age",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge: 9_007_199_254_740_992 },
       },
     },
     {
       name: "duration without a unit",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge: "5" },
       },
     },
     {
       name: "zero temporary report maximum age",
-      input: { schemaVersion: 1, reporting: { temporaryReportMaxAge: "0h" } },
+      input: { schemaVersion: 2, reporting: { temporaryReportMaxAge: "0h" } },
     },
     {
       name: "fractional temporary report maximum age",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         reporting: { temporaryReportMaxAge: "1.5h" },
       },
     },
     {
       name: "file-scoped OSV availability policy",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/web/**"],
@@ -361,7 +362,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "file-scoped duplication threshold",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/web/**"],
@@ -373,7 +374,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "file-scoped duplication settings",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [
           {
             files: ["packages/web/**"],
@@ -385,8 +386,8 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "invalid empty path exclusion checks",
       input: {
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             files: ["src/**"],
             checks: [],
@@ -398,8 +399,8 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "unsafe path exclusion reason",
       input: {
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             files: ["src/**"],
             checks: ["lint"],
@@ -411,8 +412,8 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "negated path exclusion glob",
       input: {
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             files: ["!src/**"],
             checks: ["lint"],
@@ -424,8 +425,8 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "brace path exclusion glob",
       input: {
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             files: ["{src,test}/**"],
             checks: ["lint"],
@@ -437,8 +438,8 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "extended path exclusion glob",
       input: {
-        schemaVersion: 1,
-        pathExclusions: [
+        schemaVersion: 2,
+        exclusions: [
           {
             files: ["+(src)/**"],
             checks: ["lint"],
@@ -450,21 +451,21 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "absolute override glob",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [{ files: ["/packages/web/**"], checks: {} }],
       },
     },
     {
       name: "parent-traversing override glob",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [{ files: ["packages/../outside/**"], checks: {} }],
       },
     },
     {
       name: "empty normalized override glob",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         overrides: [{ files: ["./"], checks: {} }],
       },
     },
@@ -489,7 +490,7 @@ describe("Zedbee configuration JSON Schema", () => {
           };
         };
         overrides: { default: unknown[]; description: string };
-        pathExclusions: { default: unknown[]; description: string };
+        exclusions: { default: unknown[]; description: string };
         reporting: {
           properties: {
             sourceExcerpts: { default: string };
@@ -510,14 +511,14 @@ describe("Zedbee configuration JSON Schema", () => {
     expect(schema).toMatchObject({
       title: "Zedbee configuration",
       properties: {
-        schemaVersion: { default: 1 },
+        schemaVersion: { default: 2 },
         profile: { default: "recommended" },
         checks: { default: {} },
         overrides: { default: [] },
-        pathExclusions: { default: [] },
+        exclusions: { default: [] },
         reporting: {
           properties: {
-            sourceExcerpts: { default: "interactive" },
+            source: { default: "interactive" },
             terminalFindingLimit: { default: 25 },
             temporaryReportMaxAge: { default: "24h" },
             agentGuidance: {
@@ -552,8 +553,8 @@ describe("Zedbee configuration JSON Schema", () => {
     ).toContain("rules");
     expect(schema.properties.overrides.description).not.toBe("");
     expect(schema.properties.failOnIncomplete.description).not.toBe("");
-    expect(configFileSchema.parse({ schemaVersion: 1 })).toEqual({
-      schemaVersion: 1,
+    expect(configFileSchema.parse({ schemaVersion: 2 })).toEqual({
+      schemaVersion: 2,
     });
   });
 
@@ -591,7 +592,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "lint owned rule",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { rules: { "no-console": "warn" } } },
       },
       valid: true,
@@ -599,7 +600,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "lint wrong-check rule",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { lint: { rules: { "jsx-a11y/no-autofocus": "warn" } } },
       },
       valid: false,
@@ -607,7 +608,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "react accessibility owned rule",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           reactAccessibility: { rules: { "jsx-a11y/no-autofocus": "off" } },
         },
@@ -617,7 +618,7 @@ describe("Zedbee configuration JSON Schema", () => {
     {
       name: "react accessibility unknown rule",
       input: {
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           reactAccessibility: { rules: { "company/private-rule": "error" } },
         },

@@ -64,7 +64,7 @@ describe("dispatchChecks", () => {
   it("uses each finding path for live and final policy in one workspace", async () => {
     const events: ScanEvent[] = [];
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: "error" },
       overrides: [{ files: ["test/**"], checks: { formatting: "warn" } }],
@@ -148,7 +148,7 @@ describe("dispatchChecks", () => {
       );
     }
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         cyclomaticComplexity: {

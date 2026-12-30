@@ -166,7 +166,7 @@ it.each([
     const sourceFree = await captureDiagnosticDetails(
       {
         ...context,
-        config: { reporting: { diagnosticMessages: "source-free" } },
+        config: { reporting: { messages: "source-free" } },
       },
       collect,
     );

@@ -10,6 +10,7 @@ import type { ScanEvent } from "../../src/checks/dispatch/events.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const token = `ghp_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}`;
+
 async function fixture(existing: boolean, secrets = true) {
   const repo = await createGitRepository("zedbee-diagnostic-privacy-");
   await repo.write("package.json", '{"name":"privacy","type":"module"}\n');
@@ -23,7 +24,7 @@ async function fixture(existing: boolean, secrets = true) {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [

@@ -1,6 +1,6 @@
 import {
   renderPlanText,
-  publicPlan,
+  renderFixJson,
   renderResultText,
   renderWarnings,
 } from "../../fixes/presentation.js";
@@ -47,11 +47,10 @@ export function resultText(
 function writePlan(
   { options, io }: FixRun,
   { prepared, format, maintenance }: FixReview,
+  exitCode: 0 | 1 | 2,
 ): void {
   if (format === "json") {
-    io.writeStdout(
-      `${JSON.stringify(publicPlan(prepared.publicPlan, false), null, 2)}\n`,
-    );
+    io.writeStdout(renderFixJson(prepared.publicPlan, exitCode));
   } else {
     io.writeStdout(
       renderPlanText(
@@ -67,11 +66,12 @@ function writePlan(
 export async function finishWithoutApplying(
   run: FixRun,
   review: FixReview,
+  exitCode: 0 | 1 | 2,
   note?: string,
 ): Promise<void> {
   const { io } = run;
   await closeExecutor(run);
-  writePlan(run, review);
+  writePlan(run, review, exitCode);
   if (note !== undefined && review.format === "text") io.writeStdout(note);
   io.writeStderr(renderWarnings(review.maintenance.warnings));
 }
@@ -80,14 +80,13 @@ export async function writeFixResult(
   run: FixRun,
   { prepared, format, maintenance }: FixReview,
   result: FixResult,
+  exitCode: 0 | 1,
 ): Promise<void> {
   const { options, io, dependencies } = run;
   const writeResult = () =>
     io.writeStdout(resultText(run, prepared.publicPlan, result));
   if (format === "json") {
-    io.writeStdout(
-      `${JSON.stringify(publicPlan(prepared.publicPlan, true, { result }), null, 2)}\n`,
-    );
+    io.writeStdout(renderFixJson(prepared.publicPlan, exitCode, { result }));
   } else if (useStaticDashboard(options.format, io)) {
     await deliverDashboard(
       () =>

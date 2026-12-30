@@ -1,3 +1,4 @@
+import { jsonDocument } from "../../shared/json-document.js";
 import { Environment } from "../../settings/environment.js";
 import {
   deliverDashboard,
@@ -126,7 +127,7 @@ export async function executeDoctorCommand(
         ),
       );
     if (options.format === "json") {
-      io.writeStdout(JSON.stringify(result, null, 2) + "\n");
+      io.writeStdout(jsonDocument("doctor", exitCode, { diagnostics }));
     } else if (useStaticDashboard(options.format, io)) {
       await deliverDashboard(
         () =>

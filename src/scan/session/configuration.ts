@@ -2,7 +2,7 @@ import type { ResolvedConfig } from "../../configuration/resolved-config.js";
 import type { GitClient } from "../../git/client.js";
 import {
   bootstrapGitPolicy,
-  resolveScanResourcePolicy,
+  resolveGitResourcePolicy,
 } from "../../git/resource-policy.js";
 import { sanitizeScanSourceIdentity } from "../source-mode.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
@@ -40,7 +40,7 @@ function withDiagnosticPolicy(
     ...config,
     reporting: Object.freeze({
       ...config.reporting,
-      diagnosticMessages: options.diagnosticMessages,
+      messages: options.diagnosticMessages,
     }),
   });
 }
@@ -93,7 +93,7 @@ export function createSessionGit(
   config: ResolvedConfig,
 ): GitClient {
   const { options, dependencies, resources } = run;
-  const resourcePolicy = resolveScanResourcePolicy(config.resources, {
+  const resourcePolicy = resolveGitResourcePolicy(config.git, {
     ...(options.timeout === undefined ? {} : { timeout: options.timeout }),
     ...(options.noTimeout ? { noTimeout: true } : {}),
   });

@@ -11,7 +11,7 @@ import {
 
 function parse(settings: unknown) {
   return configFileSchema.parse({
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: { reactAccessibility: { settings } },
   });
 }
@@ -63,7 +63,7 @@ describe("accessibility settings", () => {
   it("isolates settings per file and includes settings in stable group identities", () => {
     const config = resolveConfig(
       configFileSchema.parse({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           reactAccessibility: {
             settings: {

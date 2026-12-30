@@ -98,7 +98,7 @@ class FilePolicies {
       matches: toMatchers(override.files),
       excludes: toMatchers(override.excludeFiles ?? []),
     }));
-    this.exclusions = config.pathExclusions.map(exclusionMatcher);
+    this.exclusions = config.exclusions.map(exclusionMatcher);
   }
 
   resolve<K extends CheckId>(

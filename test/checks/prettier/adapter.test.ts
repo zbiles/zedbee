@@ -17,7 +17,7 @@ import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 function config(when: "relevant" | "always" = "relevant"): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { when } },
   });
@@ -271,7 +271,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "component.tsx"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         formatting: { settings: { singleAttributePerLine: true } },
       },
@@ -299,7 +299,7 @@ describe("prettierAdapter.run", () => {
     await repository.write("src/value.ts", "export const source = 'ready'\n");
     await repository.write("test/value.ts", "export const spec = 'ready';\n");
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: {
         formatting: { settings: { semi: false, singleQuote: true } },
@@ -334,7 +334,7 @@ describe("prettierAdapter.run", () => {
     );
     await repository.git(["add", "--", "generated/value.ts"]);
     const formattingConfig = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       overrides: [
         {

@@ -54,9 +54,9 @@ describe("raw pre-commit hook", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
-        resources: { git: { softTimeout: "1ms" } },
+        git: { warnAfter: "1ms" },
       }),
     );
     await repository.write(
@@ -118,7 +118,7 @@ describe("raw pre-commit hook", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("fixture setup");
 

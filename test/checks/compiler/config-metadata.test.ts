@@ -139,7 +139,7 @@ describe("compiler metadata completeness", () => {
   it("allows project formatters to decide support for a custom changed format", async () => {
     const context = await fixtureContext("value.fixturetxt");
     context.config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "project" } },
     });

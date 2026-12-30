@@ -1,3 +1,4 @@
+import { upgradeConfigSource } from "../configuration/upgrade-config.js";
 import { parse } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -81,7 +82,8 @@ function configChangeMessage(
   );
   if (config === undefined || config.before === config.after) return undefined;
   function generated(source: string | null): unknown {
-    const parsed = source === null ? undefined : parse(source);
+    const parsed =
+      source === null ? undefined : parse(upgradeConfigSource(source));
     const isManagedFormatting = (entry: { generated?: string } | null) =>
       ["prettier-copy", "prettier-engine", "prettier-scope"].includes(
         entry?.generated ?? "",
@@ -90,8 +92,8 @@ function configChangeMessage(
       overrides: Array.isArray(parsed?.overrides)
         ? parsed.overrides.filter(isManagedFormatting)
         : [],
-      exclusions: Array.isArray(parsed?.pathExclusions)
-        ? parsed.pathExclusions.filter(isManagedFormatting)
+      exclusions: Array.isArray(parsed?.exclusions)
+        ? parsed.exclusions.filter(isManagedFormatting)
         : [],
       settings: isManagedFormatting(parsed?.checks?.formatting)
         ? parsed.checks.formatting

@@ -228,7 +228,7 @@ it("does not reuse cancelled change classifications or another owner", async () 
     config: (
       await import("../../../src/configuration/profiles.js")
     ).resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
     }),
     changeSet: {
       files: new Map(),

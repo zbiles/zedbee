@@ -59,7 +59,7 @@ it("ignores malformed and symlinked timing records without following them", asyn
     await writeFile(
       join(root, "outside"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         scope: request.scope,
         createdAtMs: Date.now(),
         durationMs: 4000,

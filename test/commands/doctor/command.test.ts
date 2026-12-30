@@ -180,7 +180,7 @@ describe("doctor diagnostics", () => {
     const repository = await createGitRepository("zedbee-doctor-config-");
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}',
+      '{"schemaVersion":2,"checks":{"formatting":{"settings":{"parser":"secret-parser-name"}}}}',
     );
     await repository.commitAll("fixture");
 
@@ -344,7 +344,7 @@ describe("doctor diagnostics", () => {
       await repository.write(
         ".zedbeerc.jsonc",
         `${JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           checks: {
             vulnerabilities: { severity: "error", onUnavailable },
           },
@@ -385,7 +385,7 @@ describe("doctor diagnostics", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { vulnerabilities: "error" },
       })}\n`,
     );
@@ -420,7 +420,7 @@ describe("doctor diagnostics", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           vulnerabilities: { severity: "error", onUnavailable: "warn" },
         },
@@ -670,7 +670,11 @@ describe("executeDoctorCommand", () => {
       },
     );
     expect(result.exitCode).toBe(0);
-    expect(JSON.parse(io.stdout.join(""))).toEqual(result);
+    expect(JSON.parse(io.stdout.join(""))).toEqual({
+      schemaVersion: 2,
+      command: "doctor",
+      ...result,
+    });
     expect(io.stderr).toEqual([]);
   });
 

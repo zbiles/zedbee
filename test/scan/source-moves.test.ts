@@ -9,11 +9,13 @@ const debt = `export function debt(a) {
   return null;
 }
 `;
+
 const other = `export function other(a) {
   if (a) { if (a > 2) return <p>It's other debt</p>; }
   return null;
 }
 `;
+
 async function fixture() {
   const repo = await createGitRepository("zedbee-source-moves-");
   await repo.write(
@@ -28,7 +30,7 @@ async function fixture() {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
@@ -46,6 +48,7 @@ async function fixture() {
   await repo.commitAll("baseline");
   return repo;
 }
+
 async function scan(root: string, args: string[] = []) {
   const result = await execa(
     process.execPath,
@@ -78,6 +81,7 @@ async function scan(root: string, args: string[] = []) {
     ),
   };
 }
+
 describe("real Git source move attribution", () => {
   it("preserves unchanged complexity and JSX debt when deleting and splitting a donor", async () => {
     const repo = await fixture();

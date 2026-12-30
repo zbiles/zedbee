@@ -14,7 +14,7 @@ describe("reusable analyzer executor", () => {
     const root = await mkdtemp(join(tmpdir(), "zedbee-network-lane-"));
     const executor = createLocalAnalyzerExecutor({ concurrency: 2 });
     const session = await executor.openSession();
-    const config = resolveConfig({ schemaVersion: 1, profile: "fast" });
+    const config = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const paths = [0, 1, 2].map((index) => join(root, `${index}.pid`));
     const release = join(root, "release");
     const requests = (

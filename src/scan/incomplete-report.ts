@@ -107,7 +107,6 @@ export function createIncompleteReport(
     incompleteCheck(item, context.durationMs),
   );
   return {
-    schemaVersion: 1,
     outcome: "incomplete",
     exitCode: 2,
     repositoryRoot: context.repositoryRoot,

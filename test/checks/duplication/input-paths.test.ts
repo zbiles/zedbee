@@ -108,7 +108,7 @@ describe("duplication effective inputs", () => {
       repositoryRoot: target.root,
       baselineInspection: await inspectRepository(baseline.root),
       targetInspection: await inspectRepository(target.root),
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
       changeSet: {
         files: new Map([
           [path, { path, status: "deleted" as const, addedRanges: [] }],

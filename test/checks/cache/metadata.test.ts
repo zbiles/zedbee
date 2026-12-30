@@ -154,7 +154,7 @@ describe("managed check cache metadata", () => {
       });
       await fixture.write("src/value.ts", "export const value = 1;\n");
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: {
           lint: { severity: "error" },
@@ -251,6 +251,7 @@ describe("managed check cache metadata", () => {
     },
   );
 });
+
 it("invalidates accessibility observations created before splitter corrections", () => {
   expect(
     createObservationCacheEngineIdentityResolver(() => "1.0.0")(

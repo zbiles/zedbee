@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
+
 async function fixture(reactDeclared: boolean, jsxImportSource = "react") {
   const repo = await createGitRepository("zedbee-comparison-install-");
   await repo.write(
@@ -27,7 +28,7 @@ async function fixture(reactDeclared: boolean, jsxImportSource = "react") {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
       ),
@@ -39,6 +40,7 @@ async function fixture(reactDeclared: boolean, jsxImportSource = "react") {
   await repo.git(["add", "src/value.tsx"]);
   return repo;
 }
+
 describe("comparison installation evidence", () => {
   it("explains a partially installed upgrade-only commit and completes after its required typings are installed", async () => {
     const repo = await createGitRepository("zedbee-partial-install-");
@@ -60,7 +62,7 @@ describe("comparison installation evidence", () => {
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
         ),
@@ -239,7 +241,7 @@ it.each([
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
         ),
@@ -317,7 +319,7 @@ it("accounts for installation declarations inherited from an intermediate worksp
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
       ),

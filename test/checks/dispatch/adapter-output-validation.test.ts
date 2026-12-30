@@ -312,7 +312,7 @@ describe("dispatchChecks", () => {
   });
 
   it("rejects executable rule option values before invoking adapters", async () => {
-    const resolved = resolveConfig({ schemaVersion: 1, profile: "fast" });
+    const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const config = {
       ...resolved,
       checks: {

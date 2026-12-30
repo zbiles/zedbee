@@ -1045,7 +1045,7 @@ describe("executeInitCommand", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{\n  "schemaVersion": 1,\n  "projectPrettierTrust": true\n}\n',
+      '{\n  "schemaVersion": 2,\n  "projectPrettierTrust": true\n}\n',
     );
     const io = terminal(false);
 
@@ -1202,7 +1202,7 @@ describe("executeInitCommand", () => {
     await repository.write(".prettierrc.json", '{"singleQuote":true}');
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"checks":{"formatting":{"severity":"warn","when":"always"}}}',
+      '{"schemaVersion":2,"checks":{"formatting":{"severity":"warn","when":"always"}}}',
     );
     const io = terminal(false);
 
@@ -2022,7 +2022,7 @@ describe("executeInitCommand", () => {
     );
     const sha256 = (value: string): string =>
       createHash("sha256").update(value, "utf8").digest("hex");
-    const after = '{"schemaVersion":1,"profile":"fast"}\n';
+    const after = '{"schemaVersion":2,"profile":"fast"}\n';
     const proposal: InitProposal = {
       repositoryRoot: repository.root,
       profile: "fast",
@@ -2101,7 +2101,7 @@ describe("executeInitCommand", () => {
         initFileChange(
           ".zedbeerc.jsonc",
           null,
-          '{"schemaVersion":1,"profile":"fast"}\n',
+          '{"schemaVersion":2,"profile":"fast"}\n',
           0o644,
         ),
       ],
@@ -2131,7 +2131,7 @@ describe("executeInitCommand", () => {
       ".zedbeerc.jsonc",
       JSON.stringify(
         {
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -2183,7 +2183,7 @@ describe("executeInitCommand", () => {
       ".zedbeerc.jsonc",
       JSON.stringify(
         {
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           overrides: [
             {
@@ -2494,8 +2494,8 @@ it("refreshes copied exclusions on repeat init and preserves user exclusions", a
   await repository.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
-      pathExclusions: [
+      schemaVersion: 2,
+      exclusions: [
         { files: ["vendor/**"], checks: ["lint"], reason: "Vendor code" },
       ],
     }),
@@ -2974,7 +2974,7 @@ it.each(["raw", "none"] as const)(
     );
     await repo.write(
       ".zedbeerc.jsonc",
-      '{\n// Keep this comment.\n"$schema":"./node_modules/zedbee/schema/zedbee.schema.json","schemaVersion":1,"profile":"fast"\n}\n',
+      '{\n// Keep this comment.\n"$schema":"./node_modules/zedbee/schema/zedbee.schema.json","schemaVersion":2,"profile":"fast"\n}\n',
     );
     expect(
       await executeInitCommand(options, io, deps),
@@ -3124,7 +3124,7 @@ it.each(["fast", "thorough"] as const)(
   async (profile) => {
     const repository = await createGitRepository();
     await repository.write("package.json", '{"name":"fixture"}');
-    const config = `{\n  // retain this comment\n  "schemaVersion": 1,\n  "profile": "${profile}"\n}\n`;
+    const config = `{\n  // retain this comment\n  "schemaVersion": 2,\n  "profile": "${profile}"\n}\n`;
     await repository.write(".zedbeerc.jsonc", config);
     const options = {
       cwd: repository.root,

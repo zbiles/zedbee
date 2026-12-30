@@ -33,8 +33,7 @@ records and exit status.
 
 ## Managed fix plans
 
-A managed fix JSON preview remains schema version 1, is source-free, and
-contains no replayable patch. It reports only repository-relative paths,
+A managed fix JSON preview is source-free and contains no replayable patch. It reports only repository-relative paths,
 selected checks, counts, finding IDs, scopes, unstaged-change flags, approval
 state, and source-free apply issues. Source text, replacements, hashes, and
 private execution material are excluded. `zedbee fix --format json` previews
@@ -61,9 +60,9 @@ Configure the limit and maximum report age without making any lockfile changes:
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "reporting": {
-    "sourceExcerpts": "interactive",
+    "source": "interactive",
     "terminalFindingLimit": 25,
     "temporaryReportMaxAge": "24h",
     "agentGuidance": {
@@ -95,7 +94,7 @@ has no inferred cause. These observations contain no report content, filenames,
 repository paths, or report paths, and are not telemetry. They describe this
 maintenance request only and are absent without the opt-in flag.
 
-The temporary JSON report follows the disk source-excerpt policy, not the interactive preview policy. The default `"interactive"` policy can show source excerpts live in Ink but omits ordinary excerpts from disk. Set `sourceExcerpts` to `"always"` or pass `--source include` to persist them; `"never"` or `--source omit` omits them. Secret content is always redacted.
+The temporary JSON report follows the disk source-excerpt policy, not the interactive preview policy. The default `"interactive"` policy can show source excerpts live in Ink but omits ordinary excerpts from disk. Set `source` to `"always"` or pass `--source include` to persist them; `"never"` or `--source omit` omits them. Secret content is always redacted.
 
 Cleanup and write warnings are non-blocking report-maintenance diagnostics and do not replace the scan's normal outcome. A cleanup warning identifies a safely validated path when possible. A report failure prints no path or configured guidance, restores every finding, preserves the canonical scan outcome, and shows the fixed `REPORT UNAVAILABLE` alert twice—above and below the result. `REPORT DELIVERY WARNING` is a detail panel for report-maintenance information, not the fixed failure alert.
 
@@ -155,7 +154,7 @@ For incomplete scans, the SARIF invocation has `executionSuccessful: false`, and
 
 Explicit output is complete even when automatic terminal presentation is constrained: terminal finding limits never abbreviate explicitly requested text, JSON, or SARIF. Future terminal presentation changes do not alter this export contract.
 
-SARIF follows the configured source-excerpt policy. Redirected SARIF omits ordinary source excerpts by default; use `--source include` to opt in, `--source omit` to suppress them, or configure `reporting.sourceExcerpts`. Secret findings remain redacted in every format. Index-mode SARIF uses the exact staged Git-index snapshot; base-mode SARIF uses committed `HEAD`. Neither observes later working-tree edits.
+SARIF follows the configured source-excerpt policy. Redirected SARIF omits ordinary source excerpts by default; use `--source include` to opt in, `--source omit` to suppress them, or configure `reporting.source`. Secret findings remain redacted in every format. Index-mode SARIF uses the exact staged Git-index snapshot; base-mode SARIF uses committed `HEAD`. Neither observes later working-tree edits.
 
 SARIF columns use UTF-16 code units, declared by `run.columnKind: "utf16CodeUnits"`. Diagnostic locations retain their original ranges. Permitted source excerpts appear in `result.properties["zedbee/sourceExcerpt"]` with `line`, `text`, `redacted: false`, and `truncated`; the existing `sourceExcerptTruncated` property also records truncation. Excerpt text is a sanitized display line: tabs expand to spaces, unsafe characters are replaced, and long lines may be truncated. It is therefore not emitted as a SARIF `region.snippet` or `contextRegion`. Redacted and omitted excerpts expose no source text.
 
@@ -168,7 +167,7 @@ local permission remains `redacted` in the actual result.
 
 ### Diagnostic message detail
 
-Managed diagnostics default to contextual messages so module, member and function descriptions can explain the finding. Use `zedbee scan --messages source-free` to request source-free explanations. Set `reporting.diagnosticMessages` in repository configuration for the default. The command-line choice overrides that default.
+Managed diagnostics default to contextual messages so module, member and function descriptions can explain the finding. Use `zedbee scan --messages source-free` to request source-free explanations. Set `reporting.messages` in repository configuration for the default. The command-line choice overrides that default.
 
 Contextual mode supports the pinned TS2591 missing-name template (including `process` and the standard Node type-install hint) and reviewed built-in React entity escape alternatives. Custom React `forbid` characters and alternatives are not a raw-message bypass. Source-free mode deliberately retains placeholder redaction for contextual substitutions. Validated complexity findings include their numeric score, effective limit, and baseline score when worsening, without adding entity names to the prose.
 

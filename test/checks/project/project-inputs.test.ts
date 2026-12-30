@@ -61,7 +61,7 @@ describe("graph analyzer configuration applicability", () => {
       repositoryRoot: fixture.root,
       baselineInspection: countedInspection,
       targetInspection: countedInspection,
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
       changeSet: { files, isEmpty: false, containsAddedLine: () => false },
     };
     for (const mode of ["all", "deletions"] as const)
@@ -123,7 +123,7 @@ describe("graph analyzer configuration applicability", () => {
       baselineInspection: countedInspection,
       targetInspection: countedInspection,
       mergeComparison: true,
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
       changeSet: {
         files: new Map([
           [
@@ -178,7 +178,7 @@ describe("graph analyzer configuration applicability", () => {
         isEmpty: false,
         containsAddedLine: () => false,
       },
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
     };
     vi.mocked(fsPromises.readdir).mockClear();
     vi.mocked(fsPromises.lstat).mockClear();
@@ -241,7 +241,7 @@ describe("graph analyzer configuration applicability", () => {
       baselineInspection: await inspectRepository(baseline.root),
       targetInspection: await inspectRepository(target.root),
       changeSet,
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
     });
 
     expect(result).toMatchObject(
@@ -272,7 +272,7 @@ it.each(["added", "modified", "deleted", "renamed"] as const)(
       repositoryRoot: f.root,
       baselineInspection: inspection,
       targetInspection: inspection,
-      config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+      config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
       changeSet: {
         files: new Map([
           [
@@ -318,7 +318,7 @@ it("schedules dead-code when only a canonical HTML symlink target changes", asyn
     repositoryRoot: f.root,
     baselineInspection: inspection,
     targetInspection: inspection,
-    config: resolveConfig({ schemaVersion: 1, profile: "thorough" }),
+    config: resolveConfig({ schemaVersion: 2, profile: "thorough" }),
     changeSet: {
       files: new Map([
         [

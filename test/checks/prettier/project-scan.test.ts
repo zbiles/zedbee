@@ -124,7 +124,7 @@ async function runScan(
 
 function projectConfig(): ResolvedConfig {
   return resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: { formatting: { engine: "project" } },
   });
@@ -406,7 +406,7 @@ describe("project Prettier scan integration", () => {
     await repository.git(["add", "--", "web/value.ts", "app/value.ts"]);
 
     const config = resolveConfig({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: { formatting: { engine: "managed" } },
       overrides: [

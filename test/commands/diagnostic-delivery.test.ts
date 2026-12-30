@@ -95,7 +95,6 @@ function prepared(): PreparedFixPlan {
     workingFiles: new Map(),
     temporaryReportMaxAgeMs: 1000,
     publicPlan: {
-      schemaVersion: 1,
       target: "index",
       selectedChecks: ["lint"],
       exitCode: 2,
@@ -286,7 +285,7 @@ describe("safe diagnostic delivery", () => {
         ),
       ).toBe(2);
       expect(
-        JSON.parse(io.stdout.join("")).checks[0].issues[0].diagnostic,
+        JSON.parse(io.stdout.join("")).plan.checks[0].issues[0].diagnostic,
       ).toEqual(diagnostic);
       if (diagnostics)
         expect(io.stderr.join("")).toContain('"operation":"collect"');

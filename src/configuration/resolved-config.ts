@@ -5,7 +5,7 @@ import type {
   FormattingEngine,
   FormattingSettings,
 } from "./checks/formatting.js";
-import type { CheckId, ProfileId } from "./schema.js";
+import type { CheckId, CONFIG_VERSION, ProfileId } from "./schema.js";
 import type {
   EslintRuleConfiguration,
   ResolvedConfigurationOrigins,
@@ -18,18 +18,18 @@ export type SourceExcerptPolicy = "never" | "interactive" | "always";
 export type TerminalFindingLimit = number | "all";
 
 export interface ResolvedReportingPolicy {
-  readonly diagnosticMessages: DiagnosticMessagePolicy;
+  readonly messages: DiagnosticMessagePolicy;
   readonly projectEslintMessages: "redacted" | "full";
-  readonly sourceExcerpts: SourceExcerptPolicy;
+  readonly source: SourceExcerptPolicy;
   readonly terminalFindingLimit: TerminalFindingLimit;
   readonly temporaryReportMaxAge: string;
   readonly agentGuidance: AgentGuidance;
 }
 
-export interface ResolvedResourcePolicy {
-  readonly gitSoftTimeout?: string;
-  readonly gitHardTimeout?: string;
-  readonly gitOutputLimitBytes?: number;
+export interface ResolvedGitPolicy {
+  readonly warnAfter?: string;
+  readonly timeout?: string;
+  readonly maxOutputBytes?: number;
 }
 
 export interface ResolvedCheckPolicyBase {
@@ -123,13 +123,13 @@ export interface PathExclusion {
 }
 
 export interface ResolvedConfig {
-  readonly schemaVersion: 1;
+  readonly schemaVersion: typeof CONFIG_VERSION;
   readonly profile: ProfileId;
   readonly checks: Readonly<ResolvedCheckPolicies>;
   readonly overrides: readonly ResolvedPolicyOverride[];
-  readonly pathExclusions: readonly PathExclusion[];
+  readonly exclusions: readonly PathExclusion[];
   readonly reporting: Readonly<ResolvedReportingPolicy>;
-  readonly resources: Readonly<ResolvedResourcePolicy>;
+  readonly git: Readonly<ResolvedGitPolicy>;
   readonly configurationOrigins: ResolvedConfigurationOrigins;
   readonly failOnIncomplete: boolean;
   readonly configPath?: string;

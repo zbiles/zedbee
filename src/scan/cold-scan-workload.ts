@@ -15,8 +15,8 @@ export async function detectColdScanWorkload(
   policyForFile: FilePolicyResolver,
   {
     signal,
-    outputLimitBytes = LIMITS.git.workloadBytes,
-  }: { readonly signal: AbortSignal; readonly outputLimitBytes?: number },
+    maxOutputBytes = LIMITS.git.workloadBytes,
+  }: { readonly signal: AbortSignal; readonly maxOutputBytes?: number },
 ): Promise<"simple" | "multi" | undefined> {
   if (changeSet.files.size > 100) return undefined;
   const candidates = [...changeSet.files.values()].filter(
@@ -28,7 +28,7 @@ export async function detectColdScanWorkload(
   );
   if (!candidates.length) return undefined;
   const entries = await git.run(["ls-files", "--stage", "-z"], {
-    maxOutputBytes: Math.min(LIMITS.git.workloadBytes, outputLimitBytes),
+    maxOutputBytes: Math.min(LIMITS.git.workloadBytes, maxOutputBytes),
     signal,
   });
   if (!entries.stdout.endsWith("\0")) return undefined;
