@@ -13,6 +13,7 @@ const LAYERS = [
   "settings",
   "shared",
   "platform",
+  "checkout",
   "catalog",
   "terminal",
   "git",

@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { GitClient } from "../client.js";
@@ -48,7 +49,7 @@ async function readIncomingMergeHeads(
       .trim()
       .split(/\r?\n/u);
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!isFileNotFound(error)) throw error;
     return githeadParents(environment);
   }
 }

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { LIMITS } from "../../settings/limits.js";
 import pins from "./pins.json" with { type: "json" };
-import { readRegularFile } from "./regular-file.js";
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import {
   ruffBinaryName,
   verifyRuntimeAsset,

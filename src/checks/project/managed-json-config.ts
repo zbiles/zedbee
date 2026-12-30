@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import {
   type FileIdentity,
@@ -82,7 +83,7 @@ class PrivateConfigFile implements ManagedConfigFile {
     try {
       directoryMetadata = await lstat(this.directory, { bigint: true });
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+      if (isFileNotFound(error)) {
         this.cleaned = true;
         return;
       }

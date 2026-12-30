@@ -118,6 +118,19 @@ async function integrateTrackedHusky(
   return existingHuskyIntegration(repositoryRoot, commands, "tracked");
 }
 
+/** Prefers a committed Husky runtime, because Git skips one a worktree lacks. */
+async function integrateDetectedHusky(
+  repositoryRoot: string,
+  commands: HookCommands,
+): Promise<DetectedHookIntegration> {
+  try {
+    return await existingHuskyIntegration(repositoryRoot, commands, "tracked");
+  } catch {
+    // A customized or partly configured Husky keeps the setup it has.
+    return existingHuskyIntegration(repositoryRoot, commands, "refresh");
+  }
+}
+
 export async function detectHookIntegration(
   repositoryRoot: string,
   requested: InitHookChoice,
@@ -135,5 +148,12 @@ export async function detectHookIntegration(
     return integrateTrackedHusky(repositoryRoot, commands);
   const hook =
     requested === "auto" ? await detectHookChoice(repositoryRoot) : requested;
+  if (
+    requested === "auto" &&
+    hook === "husky" &&
+    (await sharedHuskyOwner(repositoryRoot).catch(() => undefined)) ===
+      undefined
+  )
+    return integrateDetectedHusky(repositoryRoot, commands);
   return INTEGRATIONS[hook].integrate(repositoryRoot, commands);
 }

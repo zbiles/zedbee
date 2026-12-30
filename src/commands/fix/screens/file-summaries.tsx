@@ -1,3 +1,4 @@
+import { groupItemsByFile } from "../../../fixes/public-plan.js";
 import { Box, Text } from "ink";
 import type {
   FixPlan,
@@ -7,19 +8,7 @@ import type {
 import { LIMITS } from "../../../settings/limits.js";
 import { PanelItems } from "../../../terminal/panel-items.js";
 import { TonedText } from "../../../terminal/toned-text.js";
-import { countLabel } from "./count-label.js";
-
-function groupItemsByFile(
-  items: readonly FixPlanItem[],
-): Map<string, FixPlanItem[]> {
-  const itemsByFile = new Map<string, FixPlanItem[]>();
-  for (const item of items) {
-    const group = itemsByFile.get(item.file);
-    if (group === undefined) itemsByFile.set(item.file, [item]);
-    else group.push(item);
-  }
-  return itemsByFile;
-}
+import { countLabel } from "../../../shared/count-label.js";
 
 function applicableFixCount(
   file: FixPlanFile,
@@ -38,8 +27,8 @@ function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {
   const blocking = items.reduce((count, item) => count + item.blocking, 0);
   const warnings = items.reduce((count, item) => count + item.warnings, 0);
   return [
-    countLabel(fixes, "fix"),
-    ...(blocking > 0 ? [countLabel(blocking, "blocking")] : []),
+    countLabel(fixes, "fix", "fixes"),
+    ...(blocking > 0 ? [countLabel(blocking, "blocking", "blocking")] : []),
     ...(warnings > 0 ? [countLabel(warnings, "warning")] : []),
   ].join(" · ");
 }

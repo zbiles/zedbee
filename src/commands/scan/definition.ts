@@ -106,6 +106,7 @@ export const scanCommand = defineCommand<ScanOptions>({
   description: "scan staged changes, the working tree, or a committed target",
   options: [...TARGET_OPTIONS, ...REPORT_OPTIONS, ...EXECUTION_OPTIONS],
   updateNotice: true,
+  needsPackages: true,
   skip: (options) =>
     isAutomaticPullMerge(options)
       ? "Swarm skipped the automatic pull merge."

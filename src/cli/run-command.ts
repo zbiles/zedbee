@@ -30,6 +30,23 @@ async function startTelemetry(
   });
 }
 
+/** Resolves to false, after explaining why, when a new worktree has no packages. */
+async function packagesReady(invocation: Invocation): Promise<boolean> {
+  const { installWorktreePackages } =
+    await import("../checkout/worktree-packages.mjs");
+  const report = (message: string) => invocation.io.writeStderr(`${message}\n`);
+  try {
+    await installWorktreePackages(invocation.cwd, {
+      env: invocation.io.env,
+      report,
+    });
+    return true;
+  } catch (error) {
+    report(error instanceof Error ? error.message : String(error));
+    return false;
+  }
+}
+
 /** Runs one command with telemetry before it and an update notice after it. */
 export async function runCommand(
   definition: CommandDefinition,
@@ -41,6 +58,10 @@ export async function runCommand(
   const skipped = definition.skip?.(options);
   if (skipped !== undefined) {
     invocation.io.writeStderr(`${skipped}\n`);
+    return;
+  }
+  if (definition.needsPackages && !(await packagesReady(invocation))) {
+    invocation.exitCode = 2;
     return;
   }
   if (isTopLevel) await startTelemetry(definition.name, options, invocation);

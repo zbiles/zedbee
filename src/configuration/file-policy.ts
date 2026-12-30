@@ -1,6 +1,6 @@
+import { pathMatcher } from "../shared/path-matcher.js";
 import { baselineRenameMap } from "../git/comparison/baseline-renames.js";
 import ignore from "ignore";
-import picomatch from "picomatch";
 import { normalizeRepositoryRelativePath } from "../shared/repository-path.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type { CheckId } from "./schema.js";
@@ -35,12 +35,6 @@ export interface FilePolicyResolver {
   ) => readonly PathExclusion[];
 }
 
-function toMatchers(
-  patterns: readonly string[],
-): readonly ((path: string) => boolean)[] {
-  return patterns.map((pattern) => picomatch(pattern, { dot: true }));
-}
-
 function normalizeTargetPath(
   renames: ReadonlyMap<string, string>,
   repositoryPath: string,
@@ -69,11 +63,7 @@ function exclusionMatcher(exclusion: PathExclusion): PathExclusionMatcher {
         rules.ignores(path.slice(prefix.length)),
     };
   }
-  const patterns = toMatchers(exclusion.files);
-  return {
-    exclusion,
-    matches: (path) => patterns.some((match) => match(path)),
-  };
+  return { exclusion, matches: pathMatcher(exclusion.files) };
 }
 
 /** Applies overrides and exclusions to one file at a time. */
@@ -81,8 +71,8 @@ class FilePolicies {
   private readonly renames: ReadonlyMap<string, string>;
   private readonly overrides: readonly {
     readonly checks: ResolvedPolicyOverride["checks"];
-    readonly matches: ReturnType<typeof toMatchers>;
-    readonly excludes: ReturnType<typeof toMatchers>;
+    readonly includes: (path: string) => boolean;
+    readonly excludes: (path: string) => boolean;
   }[];
   private readonly exclusions: readonly PathExclusionMatcher[];
 
@@ -95,8 +85,8 @@ class FilePolicies {
     this.renames = baselineRenameMap(changeSet);
     this.overrides = config.overrides.map((override) => ({
       checks: override.checks,
-      matches: toMatchers(override.files),
-      excludes: toMatchers(override.excludeFiles ?? []),
+      includes: pathMatcher(override.files),
+      excludes: pathMatcher(override.excludeFiles ?? []),
     }));
     this.exclusions = config.exclusions.map(exclusionMatcher);
   }
@@ -137,11 +127,11 @@ class FilePolicies {
     checkId: CheckId,
     paths: readonly string[],
   ): readonly ResolvedCheckPolicyPatch[] {
-    return this.overrides.flatMap(({ checks, matches, excludes }) => {
+    return this.overrides.flatMap(({ checks, includes, excludes }) => {
       const patch = checks[checkId];
       return patch !== undefined &&
-        matches.some((match) => paths.some(match)) &&
-        !excludes.some((match) => paths.some(match))
+        paths.some(includes) &&
+        !paths.some(excludes)
         ? [patch]
         : [];
     });

@@ -1,10 +1,10 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
 import {
   escapeLabelControls,
   workspaceLabel,
 } from "./workspace-installation.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../catalog/supported-eslint-version.js";
 import { findProjectEslintConfig } from "../checks/eslint/project/config-file.js";
-import { relative, sep } from "node:path";
 import { loadConfig } from "../configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
@@ -59,7 +59,7 @@ async function describeProjectEslintWorkspace(
   return {
     failed: installation.failed || !selected.supported,
     trusted,
-    description: `${workspaceLabel(project)}: project engine (experimental); config ${selected.path === undefined ? "missing" : escapeLabelControls(relative(root, selected.path).split(sep).join("/"))}${selected.supported ? "" : " (unsupported or absent)"}; ${installation.text}; execution trust ${trusted ? "granted" : "not granted"}; source-bearing messages ${messagesTrusted ? "permitted" : "not granted"}`,
+    description: `${workspaceLabel(project)}: project engine (experimental); config ${selected.path === undefined ? "missing" : escapeLabelControls(relativeRepositoryPath(root, selected.path))}${selected.supported ? "" : " (unsupported or absent)"}; ${installation.text}; execution trust ${trusted ? "granted" : "not granted"}; source-bearing messages ${messagesTrusted ? "permitted" : "not granted"}`,
   };
 }
 

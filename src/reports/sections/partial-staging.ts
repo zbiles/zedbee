@@ -1,4 +1,5 @@
 import type { ScanReport } from "../../scan/report.js";
+import { countNoun } from "../../shared/count-label.js";
 
 /** Render bounded, escaped path names without exposing working-tree contents. */
 export function partialStagingLines(report: ScanReport): readonly string[] {
@@ -18,7 +19,7 @@ export function partialStagingLines(report: ScanReport): readonly string[] {
     "These working copies differ from the staged versions used by this scan:",
     ...escaped,
     ...(remaining > 0
-      ? [`${remaining} more ${remaining === 1 ? "path" : "paths"}.`]
+      ? [`${remaining} more ${countNoun(remaining, "path")}.`]
       : []),
   ];
 }

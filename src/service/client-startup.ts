@@ -1,6 +1,6 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { type ChildProcess, spawn } from "node:child_process";
 import { dirname } from "node:path";
-import { exactFields } from "../checks/runner/envelope.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { LIMITS } from "../settings/limits.js";
 import type { ServiceIdentity } from "./identity.js";
@@ -90,7 +90,7 @@ class ServiceCandidate {
 
   private receive(value: unknown): void {
     if (this.settling) return;
-    if (!this.startupSent || this.detaching || !exactFields(value, ["type"]))
+    if (!this.startupSent || this.detaching || !hasOnlyFields(value, ["type"]))
       void this.fail();
     else if (value.type === "ready") this.detach();
     else if (value.type === "busy") this.yieldToOwner();

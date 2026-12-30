@@ -1,9 +1,10 @@
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { LIMITS } from "../../../settings/limits.js";
 import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
 import { findProjectEslintConfig } from "./config-file.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import {
   createProjectWorkspace,
   type ProjectWorkspace,
@@ -28,7 +29,7 @@ interface InventoryWalk {
 }
 
 function repositoryPathOf(root: string, path: string): string {
-  return relative(root, path).split(sep).join("/");
+  return relativeRepositoryPath(root, path);
 }
 
 async function digestFile(

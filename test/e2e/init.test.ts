@@ -202,7 +202,7 @@ describe("packaged init command", () => {
     expect(initialized.exitCode, initialized.stderr).toBe(0);
     expect(
       await readFile(join(repository.root, ".git/hooks/pre-commit"), "utf8"),
-    ).toContain("./node_modules/zedbee/dist/hook-startup.mjs");
+    ).toContain("'node_modules/zedbee/dist/checkout/start.mjs'");
 
     const diagnosed = await invoke(["doctor", "--format", "json"]);
     expect(diagnosed.exitCode, `${diagnosed.stderr}\n${diagnosed.stdout}`).toBe(

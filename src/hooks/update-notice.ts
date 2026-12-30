@@ -13,7 +13,7 @@ import {
   type ScanHookName,
 } from "./command.js";
 import {
-  managedHookInvocation,
+  generatedHookLine,
   installedHookCommand,
 } from "./installed-command.js";
 import { detectHookChoice } from "./detect.js";
@@ -71,14 +71,10 @@ interface HookMaintenance {
   readonly huskyPreCommit?: Readonly<{ active: boolean; shared: boolean }>;
 }
 
-function managedHuskyInvocation(source: string) {
-  for (const line of source.split("\n")) {
-    const guarded = managedHookInvocation(
-      line.trim().replace(/ \|\| exit \$\?$/u, ""),
-    );
-    if (guarded !== undefined) return guarded;
-  }
-  return undefined;
+function hasGeneratedScan(source: string): boolean {
+  return source
+    .split("\n")
+    .some((line) => generatedHookLine(line)?.kind === "scan");
 }
 
 type HuskyAdvice = Pick<HookMaintenance, "hookUpdate" | "huskyPreCommit">;
@@ -131,7 +127,7 @@ function huskyHookUpdate(
       continue;
     if (!hook.reachable) return unreachableHuskyNotice(hook, shared);
     if (command === undefined)
-      missingInstallation ||= managedHuskyInvocation(hook.source) !== undefined;
+      missingInstallation ||= hasGeneratedScan(hook.source);
     else stale ??= staleHook(hook.source, command, name);
   }
   if (missingInstallation) return HUSKY_INSTALLATION_NOTICE;

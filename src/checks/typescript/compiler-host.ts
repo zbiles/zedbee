@@ -175,7 +175,7 @@ function createHost(
       }
       return undefined;
     },
-    getSourceFile(path, languageVersion, onError, shouldCreateNewSourceFile) {
+    getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
       return ts.createSourceFile(

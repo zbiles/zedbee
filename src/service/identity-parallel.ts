@@ -1,5 +1,5 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { Worker } from "node:worker_threads";
-import { exactFields } from "../checks/runner/envelope.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { HEX } from "./protocol.js";
 
@@ -56,7 +56,7 @@ class FileHashWorker {
   private receive(value: unknown): void {
     if (
       this.phase === "hashing" &&
-      exactFields(value, ["type", "hashes"]) &&
+      hasOnlyFields(value, ["type", "hashes"]) &&
       value.type === "hashed" &&
       Array.isArray(value.hashes) &&
       value.hashes.length === this.files.length &&
@@ -68,7 +68,7 @@ class FileHashWorker {
       this.receiveHashes(value.hashes);
     } else if (
       this.phase === "validating" &&
-      exactFields(value, ["type"]) &&
+      hasOnlyFields(value, ["type"]) &&
       value.type === "validated"
     ) {
       this.phase = "validated";

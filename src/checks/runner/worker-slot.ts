@@ -1,10 +1,10 @@
+import { hasOnlyFields } from "../../shared/is-record.js";
 import type { ChildProcess, Serializable } from "node:child_process";
 import { existsSync } from "node:fs";
 import type { AnalyzerFailureCategory } from "../../findings/analyzer-diagnostic.js";
 import {
   decodeWorkerResponse,
   deliverJobTiming,
-  exactFields,
   isJobTimingMs,
   jobFailure,
   matchingIdentity,
@@ -164,17 +164,17 @@ export class SupervisedWorkerSlot {
 
   private message(value: unknown): void {
     if (this.stopping) {
-      if (exactFields(value, ["type", "response"]) && value.type === "result")
+      if (hasOnlyFields(value, ["type", "response"]) && value.type === "result")
         this.response = value.response;
       return;
     }
     if (this.acceptWorkerOwned(value)) return;
-    if (exactFields(value, ["type", "response"]) && value.type === "result") {
+    if (hasOnlyFields(value, ["type", "response"]) && value.type === "result") {
       this.response = value.response;
       return;
     }
     if (
-      !exactFields(value, ["type", "message"]) ||
+      !hasOnlyFields(value, ["type", "message"]) ||
       value.type !== "worker-message"
     ) {
       this.invalidResponse();
@@ -192,7 +192,7 @@ export class SupervisedWorkerSlot {
 
   private acceptWorkerOwned(value: unknown): boolean {
     if (
-      !exactFields(value, ["type", "pid"]) ||
+      !hasOnlyFields(value, ["type", "pid"]) ||
       value.type !== "worker-owned" ||
       !Number.isSafeInteger(value.pid) ||
       (value.pid as number) <= 0 ||
@@ -215,7 +215,7 @@ export class SupervisedWorkerSlot {
   ): void {
     if (
       this.acknowledgingRelease ||
-      !exactFields(event, ["version", "type", "sessionId", "retire"]) ||
+      !hasOnlyFields(event, ["version", "type", "sessionId", "retire"]) ||
       event.version !== 1 ||
       event.type !== "released" ||
       event.sessionId !== releasing.sessionId ||

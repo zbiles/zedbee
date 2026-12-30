@@ -1,3 +1,4 @@
+import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../src/hooks/install.js";
 import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { format } from "prettier";
 import { resolveHookCommand } from "../../../src/hooks/command.js";
@@ -412,12 +413,11 @@ describe("executeInitCommand", () => {
         ),
       ).toBe(0);
       const output = io.stdout.join("");
-      if (mode === "tracked") {
+      if (mode !== "ordinary") {
         expect(output).toContain("git add --chmod=+x");
         expect(output).toMatch(/stage the hook scripts/i);
-        const commands = selected?.hookActivation.stagingDetails?.commands;
-        expect(commands).toHaveLength(2);
-        for (const command of commands!) expect(output).toContain(command);
+        for (const command of TRACKED_HUSKY_STAGING_COMMANDS)
+          expect(output).toContain(command);
       } else {
         expect(output).toMatch(/commits?.*without.*Swarm/i);
         expect(output).toMatch(/normal Husky setup/i);
@@ -2927,7 +2927,7 @@ it.each(["install", "cancel"] as const)(
         "./web/node_modules/zedbee/schema/zedbee.schema.json",
       );
       expect(await repo.read(".git/hooks/pre-commit")).toContain(
-        "./web/node_modules/zedbee/dist/cli.js",
+        "web/node_modules/zedbee/dist/checkout/start.mjs",
       );
     } else {
       expect(io.stdout.join("")).toContain("initialization cancelled");
@@ -3166,12 +3166,7 @@ it("auto-detects root Husky with the installation in web for a headless preview"
     JSON.stringify({ name: "zedbee", bin: "dist/cli.js" }),
   );
   await repo.write("web/node_modules/zedbee/dist/cli.js", "// fixture\n");
-  const { legacyGuarded } =
-    await import("../../../src/hooks/installed-command.js");
-  const legacy = legacyGuarded(
-    "./web/node_modules/zedbee/dist/cli.js",
-    "pre-commit",
-  );
+  const legacy = `(cd "$(git rev-parse --show-toplevel)" && node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation)`;
   await repo.write(
     ".husky/pre-commit",
     `#!/bin/sh\nprintf existing\\n\n${legacy} || exit $?\n`,

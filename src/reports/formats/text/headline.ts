@@ -1,6 +1,7 @@
 import { gatesCommit } from "../../../catalog/scan-mode.js";
 import type { Finding } from "../../../findings/types.js";
 import type { ScanReport } from "../../../scan/report.js";
+import { countNoun } from "../../../shared/count-label.js";
 import { wrapPrefixedTerminalWords as wrapWords } from "../../../terminal/text/cells.js";
 import type { TerminalPresentation } from "../../presentation.js";
 import {
@@ -20,9 +21,9 @@ import {
 
 function automaticCountLine(report: ScanReport): string {
   const { passed, warnings, failed } = report.summary;
-  const checkLabel = passed === 1 ? "check" : "checks";
-  const blockingLabel = failed === 1 ? "finding" : "findings";
-  const warningLabel = warnings === 1 ? "finding" : "findings";
+  const checkLabel = countNoun(passed, "check");
+  const blockingLabel = countNoun(failed, "finding");
+  const warningLabel = countNoun(warnings, "finding");
   const passedText =
     report.summary.passed === 0 &&
     report.checks.every((check) => check.status !== "completed")

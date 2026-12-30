@@ -1,3 +1,4 @@
+import { installSwarm } from "../helpers/installed-swarm.js";
 import {
   chmod,
   mkdir,
@@ -202,7 +203,7 @@ it("doctor reports an outdated hook as a warning rather than healthy", async () 
   expect(await defaultDiagnosticProbe("hook-state", context)).toMatchObject({
     status: "warning",
     message:
-      "Swarm’s hooks need updating. Update pre-commit to refresh the installed CLI command.",
+      "Swarm’s hooks need updating. Update pre-commit to start Swarm the current way.",
     remediation: "Run zedbee init to refresh them.",
   });
   await repo.write(
@@ -280,9 +281,10 @@ it("diagnoses an unreachable Husky body and its installation independently", asy
   });
   await unlink(join(repo.root, ".husky/_/h"));
   await repo.write(".husky/_/h", "");
-  await repo.write(
-    "web/node_modules/zedbee/dist/cli.js",
+  await installSwarm(
+    repo,
     'require("node:fs").writeFileSync("hook-invoked", "yes");',
+    "web",
   );
   expect((await repo.git(["hook", "run", "pre-commit"])).exitCode).toBe(0);
   await expect(repo.read("hook-invoked")).rejects.toThrow();
@@ -348,53 +350,38 @@ it("explains the duplicate guard and accepts the refreshed scan-only merge hook"
   const { installedHookPreflight } =
     await import("../../src/hooks/installed-command.js");
   const command = mergeHookCommand(await resolveHookCommand(repo.root));
-  const source = `#!/bin/sh\n${installedHookPreflight("./web/node_modules/zedbee/dist/cli.js", "pre-merge-commit")}\n${command} || exit $?\n`;
+  const source = `#!/bin/sh\n${installedHookPreflight("./web/node_modules/zedbee/dist/cli.js")}\n${command} || exit $?\n`;
   await repo.write(".git/hooks/pre-merge-commit", source);
   expect(await getHookUpdateNotice(repo.root)).toMatchObject({
     code: "HOOK_UPDATE_NEEDED",
     hook: "pre-merge-commit",
-    reason: "duplicate-installation-check",
-    message: expect.stringContaining("remove the repeated installation check"),
+    reason: "early-installation",
+    message: expect.stringContaining("install packages before"),
   });
   const canonical = updateHuskyHook(source, command, "pre-merge-commit");
   await repo.write(".git/hooks/pre-merge-commit", canonical);
   expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
 });
 
-it("keeps beta.23 guarded hooks without a refresh", async () => {
-  const { legacyGuarded } =
-    await import("../../src/hooks/installed-command.js");
+it.each([
+  `(cd "$(git rev-parse --show-toplevel)" && node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation)`,
+  `(cd "$(git rev-parse --show-toplevel)" && { if [ ! -f './web/node_modules/zedbee/dist/cli.js' ]; then printf '%s\\n' 'missing' >&2; exit 2; fi; } && if [ -r './web/node_modules/zedbee/dist/hook-startup.mjs' ]; then node './web/node_modules/zedbee/dist/hook-startup.mjs' './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation; else node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation; fi)`,
+])("replaces a hook an earlier release generated: %s", async (previous) => {
   const repo = await fixture();
-  const previous = legacyGuarded(
-    "./web/node_modules/zedbee/dist/cli.js",
-    "pre-commit",
-  );
   await repo.write(
     ".git/hooks/pre-commit",
     `#!/bin/sh\n${previous} || exit $?\n`,
   );
   await chmod(join(repo.root, ".git/hooks/pre-commit"), 0o755);
-  expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
+  expect(await getHookUpdateNotice(repo.root)).toMatchObject({
+    reason: "outdated-command",
+  });
+  const command = await resolveHookCommand(repo.root);
   const updated = updateHuskyHook(
     await repo.read(".git/hooks/pre-commit"),
-    await resolveHookCommand(repo.root),
+    command,
   );
+  expect(updated).toBe(`#!/bin/sh\n${command} || exit $?\n`);
   await repo.write(".git/hooks/pre-commit", updated);
   expect(await getHookUpdateNotice(repo.root)).toBeUndefined();
-});
-
-it("accepts prior guarded hook layouts with the same installed CLI", async () => {
-  const { legacyGuarded, legacyHookPreflight, previousInstalledHookCommand } =
-    await import("../../src/hooks/installed-command.js");
-  const { managedUpdateReason } =
-    await import("../../src/hooks/managers/husky.js");
-  const repo = await fixture();
-  const current = await resolveHookCommand(repo.root);
-  const cli = "./web/node_modules/zedbee/dist/cli.js";
-  const pre = `#!/bin/sh\n${legacyHookPreflight(cli, "pre-commit")}\nnpm test\n${previousInstalledHookCommand(current)} || exit $?\n`;
-  const merge = `#!/bin/sh\n${legacyGuarded(cli, "pre-merge-commit")} || exit $?\n`;
-  expect(managedUpdateReason(pre, current, "pre-commit")).toBeUndefined();
-  expect(
-    managedUpdateReason(merge, current, "pre-merge-commit"),
-  ).toBeUndefined();
 });

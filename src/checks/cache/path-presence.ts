@@ -1,3 +1,4 @@
+import { isMissingPathError } from "../../shared/path-errors.js";
 import { lstatSync, realpathSync } from "node:fs";
 
 export function hasDependencyEntry(path: string): boolean {
@@ -16,11 +17,6 @@ export function canonical(path: string): string | undefined {
   } catch {
     return undefined;
   }
-}
-
-export function isMissingPathError(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException).code;
-  return code === "ENOENT" || code === "ENOTDIR";
 }
 
 /** True only when lstat itself reports the path as missing. */

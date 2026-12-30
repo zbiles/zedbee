@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
 
@@ -8,7 +9,7 @@ export async function lefthookFilename(
     await lstat(join(root, "lefthook.yaml"));
     return "lefthook.yaml";
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    if (!isFileNotFound(error)) throw error;
     return "lefthook.yml";
   }
 }

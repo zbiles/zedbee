@@ -1,5 +1,7 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { isMissingPathError } from "../../shared/path-errors.js";
 import { realpathSync, statSync } from "node:fs";
-import { basename, dirname, relative, resolve, sep } from "node:path";
+import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isContainedPath as contained } from "../../shared/repository-path.js";
 import {
@@ -11,7 +13,6 @@ import {
   canonical,
   hasDependencyEntry,
   isLstatMissing,
-  isMissingPathError,
 } from "./path-presence.js";
 
 export interface DependencyCaptureContext {
@@ -126,7 +127,7 @@ export class DependencyRoots {
     if (
       installedRead &&
       contained(repository, real) &&
-      isInstalledDependencyPath(relative(repository, real).split(sep).join("/"))
+      isInstalledDependencyPath(relativeRepositoryPath(repository, real))
     )
       return ["repository", repository];
     return undefined;
@@ -184,11 +185,11 @@ export class DependencyRoots {
     const absolute = resolve(path);
     for (const [name, root] of this.aliasesByLength) {
       if (contained(root, absolute))
-        return `${name}:${relative(root, absolute).split(sep).join("/") || "."}`;
+        return `${name}:${relativeRepositoryPath(root, absolute) || "."}`;
     }
     for (const [name, root] of Object.entries(this.roots)) {
       if (contained(root, absolute))
-        return `${name}:${relative(root, absolute).split(sep).join("/") || "."}`;
+        return `${name}:${relativeRepositoryPath(root, absolute) || "."}`;
     }
     for (const [name, root] of Object.entries(this.roots)) {
       // Normalize only ancestry shared with the trusted root. Resolving the
@@ -200,7 +201,7 @@ export class DependencyRoots {
         canonical(shared) ?? shared,
         relative(shared, absolute),
       );
-      const candidate = `${name}:${relative(root, canonicalAbsolute).split(sep).join("/")}`;
+      const candidate = `${name}:${relativeRepositoryPath(root, canonicalAbsolute)}`;
       try {
         dependencyPathParts(candidate);
         return candidate;

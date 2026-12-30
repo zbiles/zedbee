@@ -12,6 +12,8 @@ export interface CommandDefinition<Options = object> {
   readonly options: readonly Option[];
   /** Whether this command may mention a newer release after its result. */
   readonly updateNotice: boolean;
+  /** Whether it analyzes with the project's own packages, so a new worktree needs them. */
+  readonly needsPackages?: boolean;
   /** Why this invocation has nothing to do, if it does not. */
   skip?(options: Options): string | undefined;
   /** Resolves to the process exit code. */

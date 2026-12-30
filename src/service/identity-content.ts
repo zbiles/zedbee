@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { createHash } from "node:crypto";
 import {
   type BigIntStats,
@@ -193,7 +194,7 @@ function resolveDependency(root: string, name: string): string | undefined {
         throw new ServiceUnavailableError();
       return resolved;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
   return undefined;

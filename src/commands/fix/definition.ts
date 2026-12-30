@@ -54,6 +54,7 @@ export const fixCommand = defineCommand<FixOptions>({
     animationsFlag(),
   ],
   updateNotice: true,
+  needsPackages: true,
   async run({ config, trust, debug, ...options }, context, check) {
     const execute =
       context.dependencies.executeFixCommand ??

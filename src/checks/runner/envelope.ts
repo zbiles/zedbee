@@ -1,3 +1,4 @@
+import { hasOnlyFields } from "../../shared/is-record.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   AnalyzerJobError,
@@ -103,25 +104,15 @@ export function analyzerRequestRetentionBytes(value: unknown): number {
   return bytes;
 }
 
-export function exactFields(
-  value: unknown,
-  fields: readonly string[],
-): value is Record<string, unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value) &&
-    Object.keys(value).every((key) => fields.includes(key))
-  );
-}
-
 export function matchingIdentity(
   value: unknown,
   identity: JobIdentity,
   type: string,
   extra: readonly string[] = [],
 ): value is Record<string, unknown> {
-  if (!exactFields(value, ["version", "type", "sessionId", "jobId", ...extra]))
+  if (
+    !hasOnlyFields(value, ["version", "type", "sessionId", "jobId", ...extra])
+  )
     return false;
   return (
     value.version === 1 &&
@@ -154,7 +145,7 @@ function incompleteDetails(
 ): CheckIncompleteErrorOptions | undefined {
   if (
     value !== undefined &&
-    !exactFields(value, [
+    !hasOnlyFields(value, [
       "code",
       "message",
       "remediation",
@@ -227,7 +218,7 @@ export function decodeWorkerResponse<R extends AnalyzerRequest>(
   value: unknown,
 ): { result: AnalyzerResult<R> } | { error: Error } {
   if (
-    !exactFields(value, [
+    !hasOnlyFields(value, [
       "version",
       "ok",
       "result",
@@ -241,7 +232,7 @@ export function decodeWorkerResponse<R extends AnalyzerRequest>(
   )
     throw jobFailure(request, "invalid-response");
   if (!value.ok) return { error: decodeFailure(request, value) };
-  if (!exactFields(value, ["version", "ok", "result"]))
+  if (!hasOnlyFields(value, ["version", "ok", "result"]))
     throw jobFailure(request, "invalid-response");
   return { result: validateAnalyzerResult(request, value.result) };
 }

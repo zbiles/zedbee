@@ -1,3 +1,4 @@
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { sep } from "node:path";
 import { incompletePythonAnalysis } from "./analysis-error.js";
 import {
@@ -65,7 +66,7 @@ function repositoryPath(filename: string, root: string): string {
   const relative = filename.startsWith(root + sep)
     ? filename.slice(root.length + 1)
     : filename;
-  return relative.split(sep).join("/");
+  return normalizeRepositoryPath(relative);
 }
 
 /** Attach Ruff's cyclomatic value to the innermost function defined there. */

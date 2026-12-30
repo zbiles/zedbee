@@ -236,6 +236,14 @@ and notices. CI, redirected output, JSON, SARIF, and help/version-only invocatio
 do not start an update check. Update information is informational terminal output
 and is not included in scan findings, temporary reports, or structured exports.
 
+## New worktree installs
+
+The first commit, scan or fix in a new Git worktree runs the project's own
+package manager to install the packages its lockfile records. That can contact
+the registries the project uses and run its install scripts, as an install in
+the main checkout does. It never runs in CI or when
+`ZEDBEE_WORKTREE_INSTALL=off`. See [new worktrees](cli-reference.md#new-worktrees).
+
 ## Scan cache
 
 Syntax entity names, including quoted member keys and lexical owners, and Knip issue names become deterministic opaque digests before attribution or cache persistence. Structural ownership markers remain available for comparison, without retaining the original names. Prior cache payload versions are rejected; upgrades do not retroactively erase old cache files or exported reports.
@@ -247,6 +255,8 @@ Missing-installation diagnostics follow the same message policy. Contextual fina
 Diagnostic details are bounded to the current scan and reviewed before crossing analyzer IPC. Persistent analysis caches and ordinary progress events retain source-free diagnostic prose; private comparison digests preserve semantic matching without storing original messages. A contextual scan may rerun the affected analyzer on a cache hit to recover details from immutable inputs. Telemetry never receives diagnostic prose or source names. Native project ESLint retains its separate full-message consent requirement. Existing cache files and previously exported reports are not retroactively erased by an upgrade.
 
 When enabled, the content-addressed cache stores only schema-validated normalized observations and integrity metadata from audited analyzers. TypeScript, lint, and Knip entries include private input fingerprints: content digests, scoped path identifiers, directory listings, and missing-file observations. Knip's scope remains the selected snapshot, including guards against installed packages entering resolution; its captured filesystem does not grant access to outside source bytes. Captured bytes remain in memory for analysis and are not saved in this cache. Zedbee rechecks fingerprints before reusing results; incomplete metadata disables caching for that result. Each internal Knip worker exits before its snapshot is released. New or unknown checks remain uncached until their inputs are audited. Installed engine identities come from the package metadata shipped with the active installation; missing identity metadata disables caching for that check. The cache must never store source, detected secret values, raw analyzer output, absolute snapshot paths, or online response bodies. Corrupt, ineligible, or incompatible entries are treated as misses.
+
+To start faster, Node.js also keeps compiled copies of Zedbee's own code in `zedbee/compiled` in your cache folder. They contain nothing from your project. You can delete them at any time, or set `NODE_DISABLE_COMPILE_CACHE=1` to turn them off.
 
 ## Report source visibility
 

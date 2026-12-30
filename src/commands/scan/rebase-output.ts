@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { GitClient } from "../../git/client.js";
@@ -5,6 +6,7 @@ import { checkCoverage } from "../../reports/sections/check-coverage.js";
 import { pythonCoverageNotices } from "../../reports/sections/python-coverage.js";
 import type { TerminalPresentation } from "../../reports/presentation.js";
 import type { ScanReport } from "../../scan/report.js";
+import { countLabel } from "../../shared/count-label.js";
 
 export async function isRebase(root: string): Promise<boolean> {
   try {
@@ -22,9 +24,7 @@ export async function isRebase(root: string): Promise<boolean> {
             ? "directory"
             : "unknown";
       } catch (error) {
-        return (error as NodeJS.ErrnoException).code === "ENOENT"
-          ? "missing"
-          : "unknown";
+        return isFileNotFound(error) ? "missing" : "unknown";
       }
     };
     const merge = await kind(join(gitDir, "rebase-merge"));
@@ -72,6 +72,6 @@ export function compactRebaseLine(
   const result =
     report.changedFileCount === 0
       ? "Swarm: no staged changes; committed content was not checked."
-      : `Swarm: rebase hook passed (${completed} ${completed === 1 ? "check" : "checks"} ran, ${skipped} skipped).`;
+      : `Swarm: rebase hook passed (${countLabel(completed, "check")} ran, ${skipped} skipped).`;
   return [result, ...pythonCoverageNotices(report)].join(" ");
 }

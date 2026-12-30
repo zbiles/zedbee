@@ -1,3 +1,4 @@
+import { lstatIfPresent } from "../../shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import {
   link,
@@ -8,7 +9,6 @@ import {
   realpath,
   unlink,
 } from "node:fs/promises";
-import type { Stats } from "node:fs";
 import { join } from "node:path";
 
 export type SkillAgent = "codex" | "claude";
@@ -19,15 +19,6 @@ const AGENT_DIRECTORIES: Readonly<Record<SkillAgent, string>> = {
 };
 
 export type SkillState = "missing" | "current" | "different";
-
-async function statIfPresent(path: string): Promise<Stats | undefined> {
-  try {
-    return await lstat(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-    throw error;
-  }
-}
 
 /** One repository's copy of the skill. Symbolic links are never followed. */
 export class SkillInstallation {
@@ -51,14 +42,14 @@ export class SkillInstallation {
     let parent = this.repositoryRoot;
     for (const segment of this.segments) {
       parent = join(parent, segment);
-      const metadata = await statIfPresent(parent);
+      const metadata = await lstatIfPresent(parent);
       if (
         metadata !== undefined &&
         (metadata.isSymbolicLink() || !metadata.isDirectory())
       )
         throw new Error("Unsafe skill directory");
     }
-    const existing = await statIfPresent(this.destination);
+    const existing = await lstatIfPresent(this.destination);
     if (existing === undefined) return "missing";
     if (existing.isSymbolicLink() || !existing.isFile())
       throw new Error("Unsafe skill file");

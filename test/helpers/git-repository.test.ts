@@ -1,10 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  copyGitRepository,
-  createGitRepository,
-} from "./git-repository.js";
+import { copyGitRepository, createGitRepository } from "./git-repository.js";
 
 describe("createGitRepository", () => {
   it("copies the prepared repository without running Git setup commands", async () => {
@@ -44,8 +41,8 @@ describe("createGitRepository", () => {
     expect((await template.git(["rev-list", "--count", "HEAD"])).stdout).toBe(
       "1",
     );
-    expect(
-      (await repository.git(["rev-list", "--count", "HEAD"])).stdout,
-    ).toBe("2");
+    expect((await repository.git(["rev-list", "--count", "HEAD"])).stdout).toBe(
+      "2",
+    );
   });
 });

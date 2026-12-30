@@ -1,3 +1,4 @@
+import { isFileNotFound } from "../shared/path-errors.js";
 import { chmod, lstat, unlink } from "node:fs/promises";
 import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
@@ -178,7 +179,7 @@ export async function listenPrivate(
       // Caller holds the permanent kernel lock. No live owner may bind this name.
       await unlink(endpoint);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+      if (!isFileNotFound(error)) throw error;
     }
   }
   let restricted = false;

@@ -1,4 +1,5 @@
-import { exactFields } from "../checks/runner/envelope.js";
+import { hasOnlyFields } from "../shared/is-record.js";
+import { isFileNotFound } from "../shared/path-errors.js";
 import type { AnalyzerExecutor } from "../checks/runner/executor.js";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import { acquireServiceClient } from "./acquire-client.js";
@@ -20,7 +21,7 @@ export interface ServiceOptions {
 function validateOptions(options: ServiceOptions): void {
   const concurrency = options.concurrency;
   if (
-    !exactFields(options, ["directory", "concurrency"]) ||
+    !hasOnlyFields(options, ["directory", "concurrency"]) ||
     !isServiceConcurrency(concurrency ?? 2) ||
     (options.directory !== undefined && typeof options.directory !== "string")
   )
@@ -67,7 +68,7 @@ async function manage(
           lease = await state.lease(undefined, false);
           if (!lease.acquire()) return { state: "unavailable" };
         } catch (error) {
-          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+          if (!isFileNotFound(error)) throw error;
         } finally {
           await lease?.close();
         }

@@ -1,3 +1,4 @@
+import { hasOnlyFields } from "../../shared/is-record.js";
 import {
   executeAnalyzerRequest,
   type LoadedEngine,
@@ -8,7 +9,6 @@ import {
   type AnalyzerRequest,
 } from "./protocol.js";
 import { sendWorkerReply } from "./send-worker-reply.js";
-import { exactFields } from "./envelope.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
@@ -37,12 +37,12 @@ process.on("message", (message: unknown) => {
 });
 
 async function receive(message: unknown): Promise<void> {
-  if (exactFields(message, ["type"]) && message.type === "cancel") {
+  if (hasOnlyFields(message, ["type"]) && message.type === "cancel") {
     controller?.abort();
     return;
   }
   if (
-    exactFields(message, ["version", "type", "sessionId"]) &&
+    hasOnlyFields(message, ["version", "type", "sessionId"]) &&
     message.version === 1 &&
     message.type === "release"
   ) {
@@ -90,7 +90,7 @@ function bindSession(
   message: unknown,
 ): asserts message is Record<string, unknown> {
   if (
-    !exactFields(message, [
+    !hasOnlyFields(message, [
       "version",
       "type",
       "sessionId",

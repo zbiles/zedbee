@@ -1,6 +1,7 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { compareObservations } from "../../findings/observation-order.js";
 import type { CheckRunContext } from "../contract/adapter.js";
-import { relative, sep, resolve } from "node:path";
+import { resolve } from "node:path";
 import * as ts from "typescript";
 import type { CheckTarget } from "../../catalog/check-target.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -26,7 +27,7 @@ export function scopedProgramDiagnostics(
     ...program.getGlobalDiagnostics(),
   ];
   for (const source of program.getSourceFiles()) {
-    const path = relative(root, source.fileName).split(sep).join("/");
+    const path = relativeRepositoryPath(root, source.fileName);
     if (!paths.has(path)) continue;
     selected?.add(path);
     diagnostics.push(

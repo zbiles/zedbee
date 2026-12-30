@@ -1,4 +1,6 @@
-import { lstat, readFile, realpath } from "node:fs/promises";
+import { lstatIfPresent } from "../shared/path-errors.js";
+import { normalizeRepositoryPath } from "../shared/repository-path.js";
+import { readFile, realpath } from "node:fs/promises";
 import {
   basename,
   dirname,
@@ -35,7 +37,7 @@ const EXACT_TARGETS = new Set([
 ]);
 
 function normalizedPath(path: string): string {
-  return path.split(sep).join("/");
+  return normalizeRepositoryPath(path);
 }
 
 export function unsafeTarget(): Error {
@@ -46,15 +48,6 @@ function contained(root: string, candidate: string): boolean {
   return relative(root, candidate) !== "" && isContainedPath(root, candidate);
 }
 
-async function metadata(path: string) {
-  try {
-    return await lstat(path);
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
-    throw error;
-  }
-}
-
 async function validateAncestors(root: string, target: string): Promise<void> {
   const parent = dirname(target);
   const fromRoot = relative(root, parent);
@@ -62,14 +55,14 @@ async function validateAncestors(root: string, target: string): Promise<void> {
   let current = root;
   for (const segment of segments) {
     current = resolve(current, segment);
-    const state = await metadata(current);
+    const state = await lstatIfPresent(current);
     if (state === undefined) continue;
     if (state.isSymbolicLink() || !state.isDirectory()) throw unsafeTarget();
   }
 }
 
 async function currentContents(path: string): Promise<string | null> {
-  const state = await metadata(path);
+  const state = await lstatIfPresent(path);
   if (state === undefined) return null;
   if (state.isSymbolicLink() || !state.isFile()) throw unsafeTarget();
   return decodeLosslessUtf8(await readFile(path));
@@ -82,7 +75,7 @@ export async function validateGitConfig(root: string): Promise<void> {
     "config",
   ]);
   const path = resolve(root, output.stdout);
-  const state = await metadata(path);
+  const state = await lstatIfPresent(path);
   if (
     state === undefined ||
     state.isSymbolicLink() ||
@@ -161,7 +154,7 @@ export async function validateChange(
   ) {
     throw new Error("Zedbee initialization proposal is stale.");
   }
-  const state = await metadata(path);
+  const state = await lstatIfPresent(path);
   return {
     path,
     before,

@@ -79,7 +79,7 @@ describe("packed Swarm installer", () => {
         await rm(root, { recursive: true, force: true });
       });
       let started = false;
-      for (let attempt = 0; attempt < 500; attempt++) {
+      for (let attempt = 0; attempt < 3000; attempt++) {
         if (
           await readFile(ready).then(
             () => true,
