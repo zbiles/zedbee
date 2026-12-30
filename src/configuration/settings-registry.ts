@@ -3,7 +3,7 @@ import {
   type AccessibilitySettings,
 } from "./checks/accessibility.js";
 import { compareCodeUnits } from "../shared/compare.js";
-import type { CheckId } from "./schema.js";
+import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,

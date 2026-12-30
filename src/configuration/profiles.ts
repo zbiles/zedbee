@@ -1,14 +1,10 @@
 import { defined } from "../shared/defined.js";
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
+import { CONFIG_VERSION } from "./config-version.js";
+import type { ProfileId } from "./profile-ids.js";
 import { assertProjectEslintConfiguration } from "./target-policy.js";
 import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
-import {
-  CHECK_IDS,
-  CONFIG_VERSION,
-  type CheckId,
-  type ConfigFile,
-  type ProfileId,
-} from "./schema.js";
+import { CHECK_IDS, type CheckId, type ConfigFile } from "./schema.js";
 import type { CheckPolicyInput } from "./schema/checks.js";
 import type {
   PathExclusion,

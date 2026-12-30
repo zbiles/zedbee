@@ -1,16 +1,11 @@
 export { CHECK_IDS, type CheckId } from "../catalog/check-ids.js";
 import { z } from "zod";
+import { CONFIG_VERSION } from "./config-version.js";
+import { PROFILE_IDS } from "./profile-ids.js";
 import { checksSchema } from "./schema/checks.js";
 import { policyOverrideSchema, pathExclusionsSchema } from "./schema/paths.js";
 import { gitSchema } from "./schema/git.js";
 import { reportingSchema } from "./schema/reporting.js";
-
-/** The version of the settings file this release reads and writes. */
-export const CONFIG_VERSION = 2;
-
-export const PROFILE_IDS = ["fast", "recommended", "thorough"] as const;
-
-export type ProfileId = (typeof PROFILE_IDS)[number];
 
 export const configFileSchema = z
   .object({

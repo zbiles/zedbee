@@ -1,10 +1,11 @@
+import type { ProfileId } from "../configuration/profile-ids.js";
 import type {
   ResolvedHookChoice,
   InitHookChoice,
   InitHookActivation,
 } from "../hooks/types.js";
 import type { InitFileChange } from "../shared/file-change.js";
-import type { CheckId, ProfileId } from "../configuration/schema.js";
+import type { CheckId } from "../configuration/schema.js";
 import type { PathExclusion } from "../configuration/resolved-config.js";
 import type { FormattingSettings } from "../configuration/checks/formatting.js";
 import type { ImportedFormattingOverride } from "../checks/prettier/project-types.js";

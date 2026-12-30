@@ -1,5 +1,5 @@
 import type { CheckId } from "../../catalog/check-ids.js";
-import type { ProfileId } from "../../configuration/schema.js";
+import type { ProfileId } from "../../configuration/profile-ids.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { EnvironmentVariables } from "../../settings/environment.js";

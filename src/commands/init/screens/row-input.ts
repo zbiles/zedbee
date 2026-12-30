@@ -1,9 +1,6 @@
 import type { Key } from "ink";
-import {
-  CHECK_IDS,
-  PROFILE_IDS,
-  type CheckId,
-} from "../../../configuration/schema.js";
+import { PROFILE_IDS } from "../../../configuration/profile-ids.js";
+import { CHECK_IDS, type CheckId } from "../../../configuration/schema.js";
 import type { InitInputContext } from "./input.js";
 import {
   firstCheckFocusIndex,
