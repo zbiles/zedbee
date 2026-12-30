@@ -97,13 +97,15 @@ describe("captured WASI resolver path namespace", () => {
 
   it("rejects an unreviewed helper version before executing it", async () => {
     const fixture = await createInspectionFixture();
-    await fixture.write(
-      "wasi.mjs",
-      await readFile(
-        new URL("../../../dist/checks/dead-code/wasi.js", import.meta.url),
-        "utf8",
-      ),
-    );
+    await fixture.writeJson("package.json", { type: "module" });
+    for (const file of ["checks/dead-code/wasi.js", "shared/sha256.js"])
+      await fixture.write(
+        file,
+        await readFile(
+          new URL(`../../../dist/${file}`, import.meta.url),
+          "utf8",
+        ),
+      );
     await fixture.writeJson("node_modules/@napi-rs/wasm-runtime/package.json", {
       name: "@napi-rs/wasm-runtime",
       main: "runtime.cjs",
@@ -132,7 +134,9 @@ describe("captured WASI resolver path namespace", () => {
         eval: true,
         execArgv: [],
         workerData: {
-          resolver: pathToFileURL(join(fixture.root, "wasi.mjs")).href,
+          resolver: pathToFileURL(
+            join(fixture.root, "checks/dead-code/wasi.js"),
+          ).href,
         },
       },
     );
