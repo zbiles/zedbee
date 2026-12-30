@@ -1,7 +1,7 @@
 import { isUtf8 } from "node:buffer";
-import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { LIMITS } from "../settings/limits.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
 import { ContainedFileSizeError } from "./open-contained-file.js";
 import { readContainedBytes } from "./read-contained-bytes.js";
@@ -98,7 +98,7 @@ async function captureInput(
     entry,
     text: bytes.toString("utf8"),
     byteLength: bytes.length,
-    digest: createHash("sha256").update(bytes).digest("hex"),
+    digest: sha256Hex(bytes),
     validUtf8: isUtf8(bytes),
   });
 }

@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import type { FormatFileFixCandidate } from "../checks/results/fix-candidate.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import type { ApplyContext } from "./apply-context.js";
 import { FixPlanIgnoredError, FixPlanStaleError } from "./apply-errors.js";
@@ -24,10 +24,6 @@ interface ComposedSource {
   readonly editCount: number;
 }
 
-function digest(source: Buffer): string {
-  return createHash("sha256").update(source).digest("hex");
-}
-
 async function observeFile(
   context: ApplyContext,
   group: FileCandidates,
@@ -42,7 +38,7 @@ async function observeFile(
     });
   try {
     const observed = await context.observe(plan.repositoryRoot, group.file);
-    const workingDigest = digest(observed.bytes);
+    const workingDigest = sha256Hex(observed.bytes);
     // Check the raw identity before attempting to decode new bytes.
     if (workingDigest !== preview.sha256)
       return fixIssue(group, {

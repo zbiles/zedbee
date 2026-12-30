@@ -1,21 +1,22 @@
-import { LIMITS } from "../settings/limits.js";
 import { createHash } from "node:crypto";
 import {
-  constants,
   type BigIntStats,
+  closeSync,
+  constants,
+  fstatSync,
   lstatSync,
   openSync,
+  readSync,
   readdirSync,
   realpathSync,
-  fstatSync,
-  readSync,
-  closeSync,
 } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join, relative } from "node:path";
 import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { hashFilesInWorkers } from "./identity-parallel.js";
-import { digest } from "./identity.js";
+
 /** Reserve before opening/reading. Failed acquisitions never reuse a budget. */
 function reserveBudget(
   budget: BigInt64Array<SharedArrayBuffer>,
@@ -286,7 +287,7 @@ function finishIdentity(
       throw new ServiceUnavailableError();
   }
   validateIdentityObservations(observed);
-  return digest(JSON.stringify(records.sort()));
+  return sha256Hex(JSON.stringify(records.sort()));
 }
 
 function hashLocally(

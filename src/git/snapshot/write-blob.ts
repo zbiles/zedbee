@@ -19,8 +19,6 @@ import {
 import type { SnapshotEntry } from "./entries.js";
 import { SnapshotError } from "./path.js";
 
-const BLOB_PREFIX_BYTES = 8192;
-
 async function createParentDirectories(
   destinationRoot: string,
   repositoryPath: string,
@@ -45,8 +43,11 @@ class BlobPrefix {
   private length = 0;
 
   add(chunk: Buffer): void {
-    if (this.length >= BLOB_PREFIX_BYTES) return;
-    const prefix = chunk.subarray(0, BLOB_PREFIX_BYTES - this.length);
+    if (this.length >= LIMITS.git.lfsPointerPrefixBytes) return;
+    const prefix = chunk.subarray(
+      0,
+      LIMITS.git.lfsPointerPrefixBytes - this.length,
+    );
     this.chunks.push(Buffer.from(prefix));
     this.length += prefix.length;
   }

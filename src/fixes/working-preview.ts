@@ -9,9 +9,9 @@ import { canonicalizeSnapshotRoot } from "../project/snapshot-root.js";
 import { LIMITS } from "../settings/limits.js";
 import { compareCodeUnits } from "../shared/compare.js";
 import { readonlyMap } from "../shared/immutable-map.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { decodeLosslessUtf8 } from "../shared/utf8.js";
 import type { WorkingFilePreview } from "./types.js";
-import { workingFileDigest } from "./write-working-file.js";
 
 export interface WorkingPreviewDependencies {
   changedWorkingFiles?: typeof changedWorkingFiles;
@@ -202,7 +202,7 @@ export async function workingFilePreviews(
     signal.throwIfAborted();
     const preview: WorkingFilePreview = Object.freeze({
       path: file,
-      sha256: workingFileDigest(bytes),
+      sha256: sha256Hex(bytes),
       content,
       mode: metadata.mode & 0o777,
       hasUnstagedChanges:
