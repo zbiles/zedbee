@@ -5,7 +5,7 @@ import { inspectRepository } from "../../../../src/core/project/inspect-reposito
 import {
   createInspectionFixtures,
   type InspectionFixture,
-} from "../../project/fixture.js";
+} from "../../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 import { changeSetOf } from "../../../helpers/change-set.js";
 

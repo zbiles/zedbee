@@ -7,7 +7,7 @@ import {
   restoreCheckContext,
 } from "../../../../src/core/checks/contract/serialized-context.js";
 import { runAnalyzerJob } from "../../../../src/features/check-workers/data/run-job.js";
-import { context } from "./descriptor-context-fixture.js";
+import { context } from "../../check-workers/data/descriptor-context-fixture.js";
 
 describe("default managed execution descriptors", () => {
   it.each(Object.keys(CHECK_METADATA))(
@@ -65,7 +65,10 @@ describe("default managed execution descriptors", () => {
     "runs %s behind a real child boundary",
     async (id) => {
       const workerEntry = fileURLToPath(
-        new URL("./fixtures/worker.mjs", import.meta.url),
+        new URL(
+          "../../check-workers/data/fixtures/worker.mjs",
+          import.meta.url,
+        ),
       );
       const adapters = createManagedAdapters((request, options) =>
         runAnalyzerJob(request, { ...options, workerEntry }),

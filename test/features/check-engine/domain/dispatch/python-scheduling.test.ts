@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { shouldScheduleTarget } from "../../../../src/features/check-engine/domain/dispatch/policy-scheduling.js";
-import type { InspectionContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import type { FilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
+import { shouldScheduleTarget } from "../../../../../src/features/check-engine/domain/dispatch/policy-scheduling.js";
+import type { InspectionContext } from "../../../../../src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "../../../../../src/core/catalog/check-target.js";
+import type { FilePolicyResolver } from "../../../../../src/core/configuration/file-policy.js";
 
 const target: CheckTarget = {
   id: "Python (managed)",
