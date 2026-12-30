@@ -1,4 +1,4 @@
-import { cleanupFailureDetails } from "../../fix/index.js";
+import { cleanupFailureDetails } from "../../analysis/index.js";
 import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";
 import {
   validateReportableSnapshotPath,

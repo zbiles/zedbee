@@ -5,7 +5,7 @@ import type { GitClient } from "../../../../src/core/git/client.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
 import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
 import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import { runScan as runScanProduct } from "../../../../src/features/scan/domain/run-scan.js";
 import type { RunScanDependencies } from "../../../../src/features/scan/domain/run-scan-options.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";

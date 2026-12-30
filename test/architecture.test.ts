@@ -58,6 +58,7 @@ const LAYERS = [
   "features/reports",
   "features/telemetry",
   "features/service",
+  "features/analysis",
   "features/scan",
   "features/fix",
   "features/init",
@@ -477,8 +478,8 @@ describe("system access", () => {
     );
     // These two only choose the default client that tests can replace.
     expect(users.map((path) => relative(SOURCE_ROOT, path)).sort()).toEqual([
+      "features/analysis/domain/dependencies.ts",
       "features/fix/domain/build-plan.ts",
-      "features/scan/domain/session/dependencies.ts",
     ]);
   });
 });

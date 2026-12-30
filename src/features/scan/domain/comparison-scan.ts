@@ -9,8 +9,8 @@ import {
 } from "../../check-engine/index.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { phaseFailure } from "./analysis-failure.js";
-import { withAnalysisSession } from "./analysis-session.js";
+import { phaseFailure } from "../../analysis/index.js";
+import { withAnalysisSession } from "../../analysis/index.js";
 import {
   type ScanReportContext,
   createIncompleteReport,
@@ -28,7 +28,7 @@ import type {
   AnalysisSession,
   AnalysisSessionOutcome,
   AnalysisSessionState,
-} from "./session/types.js";
+} from "../../analysis/index.js";
 import { enrichSourceExcerpts, omitSourceExcerpts } from "./source-excerpts.js";
 
 interface ComparisonScanInput {

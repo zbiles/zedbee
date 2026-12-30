@@ -6,7 +6,7 @@ import {
   BaseComparisonError,
   type BaseComparison,
   type BaseComparisonErrorCode,
-} from "../../../../src/features/scan/data/comparison/base.js";
+} from "../../../../src/features/analysis/data/base.js";
 import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
 import type { CommitRange } from "../../../../src/core/git/diff-options.js";
 import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";

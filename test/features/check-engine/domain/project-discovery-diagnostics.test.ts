@@ -16,7 +16,7 @@ import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 
 const sourceChecks: readonly CheckId[] = [

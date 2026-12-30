@@ -3,7 +3,7 @@ import { createFilePolicyResolver } from "../../../../src/core/configuration/fil
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { unsupportedEntryFailures } from "../../../../src/features/scan/domain/unsupported-inputs.js";
+import { unsupportedEntryFailures } from "../../../../src/features/analysis/domain/unsupported-inputs.js";
 import {
   runScan,
   config,

@@ -4,8 +4,8 @@ import { createLocalAnalyzerExecutor } from "../../../../src/features/check-work
 import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { main } from "../../../../src/cli.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/scan/domain/session/dependencies.js";
-import { withAnalysisSession } from "../../../../src/features/scan/domain/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
+import { withAnalysisSession } from "../../../../src/features/analysis/domain/analysis-session.js";
 import { deferred } from "../../../helpers/deferred.js";
 
 const acquire = vi.hoisted(() => vi.fn());

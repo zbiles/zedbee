@@ -8,7 +8,7 @@ import type {
   ObservationCheckAdapter,
 } from "../../../../../src/core/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { evaluatePolicy } from "../../../../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../../../../src/features/analysis/domain/policy.js";
 import {
   createConfig,
   createContext,

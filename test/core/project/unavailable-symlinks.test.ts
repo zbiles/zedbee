@@ -5,7 +5,7 @@ import { inspectRepository } from "../../../src/core/project/inspect-repository.
 import { captureSnapshotRegistry } from "../../../src/core/project/capture-snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../../../src/core/project/snapshot-root.js";
 import { readContainedFile } from "../../../src/core/project/read-contained-file.js";
-import { phaseFailure } from "../../../src/features/scan/domain/analysis-failure.js";
+import { phaseFailure } from "../../../src/features/analysis/domain/analysis-failure.js";
 import { RepositoryInspectionError } from "../../../src/core/project/types.js";
 import { createInspectionFixture } from "./fixture.js";
 
