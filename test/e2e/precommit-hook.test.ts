@@ -88,7 +88,7 @@ describe("raw pre-commit hook", () => {
 
     const hookReport = await readFile(reportPath, "utf8");
     expect(committed.exitCode, committed.stderr).toBe(0);
-    expect(committed.stderr).toContain("GIT SOFT TIMEOUT");
+    expect(committed.stderr).toContain("GIT IS SLOW");
     expect(JSON.parse(hookReport)).toMatchObject({
       outcome: "pass",
       exitCode: 0,

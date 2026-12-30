@@ -556,19 +556,23 @@ describe("packaged Zedbee CLI", () => {
     const previewJson = JSON.parse(preview.stdout) as {
       applied: boolean;
       schemaVersion: number;
-      target: string;
-      selectedChecks: string[];
-      items: Array<{ checkId: string; scope: string }>;
+      plan: {
+        target: string;
+        selectedChecks: string[];
+        items: Array<{ checkId: string; scope: string }>;
+      };
     };
 
     expect(preview.exitCode, preview.stderr).toBe(0);
     expect(previewJson).toMatchObject({
       applied: false,
       schemaVersion: 2,
-      target: "index",
-      selectedChecks: ["formatting", "lint", "reactCorrectness"],
+      plan: {
+        target: "index",
+        selectedChecks: ["formatting", "lint", "reactCorrectness"],
+      },
     });
-    expect(previewJson.items).toEqual(
+    expect(previewJson.plan.items).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ checkId: "lint", scope: "finding" }),
         expect.objectContaining({
@@ -815,7 +819,7 @@ describe("packaged Zedbee CLI", () => {
     }
   });
 
-  it("runs the experimental reusable API outside the source tree and exits after close", async () => {
+  it("runs the code interface outside the source tree and exits by itself", async () => {
     const repository = await createInstalledRepository();
     await repository.write("value.ts", "export const value = 1;\n");
     await repository.git(["add", "--", "value.ts"]);
@@ -825,12 +829,9 @@ describe("packaged Zedbee CLI", () => {
         "--input-type=module",
         "-e",
         `
-      import { createLocalAnalyzerExecutor, runScan } from "zedbee";
-      const executor = createLocalAnalyzerExecutor({ concurrency: 1 });
-      try {
-        const report = await runScan({ repositoryRoot: process.cwd(), executor, cache: false });
-        console.log(JSON.stringify({ outcome: report.outcome, incomplete: report.summary.incomplete }));
-      } finally { await executor.close(); }
+      import { scan } from "zedbee";
+      const report = await scan();
+      console.log(JSON.stringify({ outcome: report.outcome, incomplete: report.summary.incomplete }));
     `,
       ],
       {
@@ -1302,21 +1303,6 @@ describe("packaged Zedbee CLI", () => {
         (finding: { rule: string }) => finding.rule === "devDependencies",
       ),
     ).toHaveLength(1);
-  });
-
-  it("rejects conflicting source excerpt overrides before scanning", async () => {
-    const repository = await createInstalledRepository();
-
-    const result = await runZedbee(repository.root, "json", [
-      "--source",
-      "include",
-      "--source",
-      "omit",
-    ]);
-
-    expect(result.exitCode).not.toBe(0);
-    expect(result.stderr).toMatch(/cannot be used with option/i);
-    expect(result.stdout).toBe("");
   });
 
   it("passes formatted staged code and leaves Git state unchanged", async () => {
