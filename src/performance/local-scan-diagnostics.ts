@@ -97,6 +97,69 @@ function timings(
   );
 }
 
+function isOneOf<T extends string | number>(
+  value: unknown,
+  allowed: readonly T[],
+): value is T {
+  return (allowed as readonly unknown[]).includes(value);
+}
+
+function checkPerformance(value: unknown): CheckPerformance {
+  const row = record(value);
+  keys(
+    row,
+    CHECK_PERFORMANCE_REQUIRED_FIELDS,
+    CHECK_PERFORMANCE_OPTIONAL_FIELDS,
+  );
+  if (!isOneOf(row.check_id, CHECK_IDS))
+    throw new TypeError("Invalid diagnostic check identity");
+  const result: CheckPerformance = {
+    check_id: row.check_id,
+    task_count: count(row.task_count),
+    elapsed_sum_ms: duration(row.elapsed_sum_ms),
+    elapsed_max_ms: duration(row.elapsed_max_ms),
+    cache_hits: count(row.cache_hits),
+    cache_misses: count(row.cache_misses),
+    cache_bypasses: count(row.cache_bypasses),
+  };
+  for (const key of CHECK_PERFORMANCE_OPTIONAL_FIELDS)
+    if (Object.hasOwn(row, key))
+      Object.assign(result, { [key]: duration(row[key]) });
+  return Object.freeze(result);
+}
+
+function scanPerformance(value: unknown): ScanPerformanceSummary {
+  const input = record(value);
+  keys(
+    input,
+    ["checks", "partial", "executionMode", "phases", "overhead"],
+    ["changeCategory", "workerCount"],
+  );
+  const { partial, executionMode, changeCategory, workerCount } = input;
+  if (
+    typeof partial !== "boolean" ||
+    !isOneOf(executionMode, SCAN_EXECUTION_MODES) ||
+    !Array.isArray(input.checks) ||
+    input.checks.length > CHECK_IDS.length ||
+    (workerCount !== undefined && !isOneOf(workerCount, SCAN_WORKER_COUNTS)) ||
+    (changeCategory !== undefined &&
+      !isOneOf(changeCategory, SCAN_CHANGE_CATEGORIES))
+  )
+    throw new TypeError("Invalid scan diagnostic performance");
+  const checks = input.checks.map(checkPerformance);
+  if (new Set(checks.map((check) => check.check_id)).size !== checks.length)
+    throw new TypeError("Invalid diagnostic check identity");
+  return Object.freeze({
+    checks: Object.freeze(checks) as unknown as CheckPerformance[],
+    partial,
+    executionMode,
+    ...(changeCategory === undefined ? {} : { changeCategory }),
+    ...(workerCount === undefined ? {} : { workerCount }),
+    phases: timings(input.phases, SCAN_PERFORMANCE_PHASES),
+    overhead: timings(input.overhead, SCAN_PERFORMANCE_OVERHEADS),
+  });
+}
+
 /** A source-free local observer boundary. Never copy arbitrary report fields. */
 export function sanitizeLocalScanDiagnostics(
   value: unknown,
@@ -113,83 +176,11 @@ export function sanitizeLocalScanDiagnostics(
     )
   )
     throw new TypeError("Invalid scan diagnostic identity");
-  const p = record(input.performance);
-  keys(
-    p,
-    ["checks", "partial", "executionMode", "phases", "overhead"],
-    ["changeCategory", "workerCount"],
-  );
-  if (
-    typeof p.partial !== "boolean" ||
-    !(SCAN_EXECUTION_MODES as readonly string[]).includes(
-      p.executionMode as string,
-    ) ||
-    !Array.isArray(p.checks) ||
-    p.checks.length > CHECK_IDS.length ||
-    (p.workerCount !== undefined &&
-      !(SCAN_WORKER_COUNTS as readonly number[]).includes(
-        p.workerCount as number,
-      )) ||
-    (p.changeCategory !== undefined &&
-      !(SCAN_CHANGE_CATEGORIES as readonly string[]).includes(
-        p.changeCategory as string,
-      ))
-  )
-    throw new TypeError("Invalid scan diagnostic performance");
-  const seen = new Set<string>();
-  const checks = p.checks.map((raw) => {
-    const row = record(raw);
-    keys(
-      row,
-      CHECK_PERFORMANCE_REQUIRED_FIELDS,
-      CHECK_PERFORMANCE_OPTIONAL_FIELDS,
-    );
-    if (
-      typeof row.check_id !== "string" ||
-      !(CHECK_IDS as readonly string[]).includes(row.check_id) ||
-      seen.has(row.check_id)
-    )
-      throw new TypeError("Invalid diagnostic check identity");
-    seen.add(row.check_id);
-    const result: CheckPerformance = {
-      check_id: row.check_id as CheckPerformance["check_id"],
-      task_count: count(row.task_count),
-      elapsed_sum_ms: duration(row.elapsed_sum_ms),
-      elapsed_max_ms: duration(row.elapsed_max_ms),
-      cache_hits: count(row.cache_hits),
-      cache_misses: count(row.cache_misses),
-      cache_bypasses: count(row.cache_bypasses),
-    };
-    for (const key of CHECK_PERFORMANCE_OPTIONAL_FIELDS)
-      if (Object.hasOwn(row, key))
-        Object.assign(result, { [key]: duration(row[key]) });
-    return Object.freeze(result);
-  });
   return Object.freeze({
     schemaVersion: 1,
     scope: "scan-run",
     swarmVersion: input.swarmVersion,
-    performance: Object.freeze({
-      checks: Object.freeze(checks) as unknown as CheckPerformance[],
-      partial: p.partial,
-      executionMode: p.executionMode as ScanPerformanceSummary["executionMode"],
-      ...(p.changeCategory === undefined
-        ? {}
-        : {
-            changeCategory: p.changeCategory as NonNullable<
-              ScanPerformanceSummary["changeCategory"]
-            >,
-          }),
-      ...(p.workerCount === undefined
-        ? {}
-        : {
-            workerCount: p.workerCount as NonNullable<
-              ScanPerformanceSummary["workerCount"]
-            >,
-          }),
-      phases: timings(p.phases, SCAN_PERFORMANCE_PHASES),
-      overhead: timings(p.overhead, SCAN_PERFORMANCE_OVERHEADS),
-    }),
+    performance: scanPerformance(input.performance),
   });
 }
 
