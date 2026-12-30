@@ -1,6 +1,6 @@
 import type { FixPlan, FixResult } from "./types.js";
 
-export type FixResultOutcome =
+type FixResultOutcome =
   "applied" | "partially-applied" | "already-present" | "failed";
 
 export interface FixResultPresentation {

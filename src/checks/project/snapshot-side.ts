@@ -2,7 +2,7 @@ import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 
-export interface ContextSnapshot {
+interface ContextSnapshot {
   readonly directory: string;
   readonly inspection: RepositoryInspection;
   /** The resolved Git identity, when the side is a commit. */

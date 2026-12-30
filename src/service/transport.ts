@@ -20,7 +20,7 @@ export function serviceEndpoint(state: ServiceState, instance: string): string {
     : join(state.directory, "ipc");
 }
 
-export interface ServiceConnectionOptions {
+interface ServiceConnectionOptions {
   readonly input: ByteBudget;
   readonly output: ByteBudget;
   /** Large replies this peer may retain; unshared by default. */

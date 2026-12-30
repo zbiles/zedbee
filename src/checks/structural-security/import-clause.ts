@@ -1,4 +1,4 @@
-export interface ImportClause {
+interface ImportClause {
   readonly namespace: string | undefined;
   readonly defaultImport: string | undefined;
   readonly specifiers: readonly {

@@ -13,7 +13,7 @@ export interface SourceToken {
   readonly line: number;
 }
 
-export interface TokenizedSource {
+interface TokenizedSource {
   readonly file: string;
   readonly tokens: readonly SourceToken[];
   readonly text: string;

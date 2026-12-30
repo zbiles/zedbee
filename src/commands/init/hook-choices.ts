@@ -2,7 +2,7 @@ import { detectHookIntegration } from "../../hooks/detect.js";
 import type { DetectedHookIntegration } from "../../hooks/integrations/integration.js";
 import type { InitHookChoice } from "../../hooks/types.js";
 
-export interface HookChoiceRequest {
+interface HookChoiceRequest {
   readonly repositoryRoot: string;
   /** The hook the invocation asked for. */
   readonly requested: InitHookChoice;

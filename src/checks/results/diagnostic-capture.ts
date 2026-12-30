@@ -77,7 +77,7 @@ export function recordDiagnosticDetail(
   });
 }
 
-export /** Reads files an analyzer did not supply, once each and within the budget. */
+/** Reads files an analyzer did not supply, once each and within the budget. */
 class FallbackSources {
   private readonly reads = new Map<string, Promise<string | undefined>>();
   private bytes = 0;

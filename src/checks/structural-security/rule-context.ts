@@ -1,6 +1,6 @@
 import type { SgNode } from "@ast-grep/napi";
 
-export interface BindingSource {
+interface BindingSource {
   readonly kind: "import" | "declaration";
   readonly text: string;
 }

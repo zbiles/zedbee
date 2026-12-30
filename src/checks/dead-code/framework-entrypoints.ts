@@ -2,7 +2,7 @@ import type { WorkspaceInspection } from "../../project/types.js";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 
-export interface FrameworkEntrypoints {
+interface FrameworkEntrypoints {
   readonly entry: readonly string[];
   readonly ignoreDependencies: readonly string[];
 }

@@ -14,7 +14,7 @@ import type { InitProposal } from "./types.js";
 export * from "../hooks/install.js";
 
 /** A refusal whose fixed message is safe to show the user. */
-export class TrackedHookActivationError extends Error {}
+class TrackedHookActivationError extends Error {}
 
 /** Installs only trusted bundled dispatcher data; never runs project scripts. */
 export async function installTrackedHooks(root = process.cwd()): Promise<void> {

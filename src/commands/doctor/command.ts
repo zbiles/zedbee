@@ -20,19 +20,19 @@ import {
 } from "../../terminal/text/style.js";
 import type { CommandIO } from "../shared/command-io.js";
 
-export type DoctorOutputFormat = "auto" | "text" | "json";
+type DoctorOutputFormat = "auto" | "text" | "json";
 
 export interface DoctorCommandOptions extends DiagnosticContext {
   readonly format: DoctorOutputFormat;
   readonly color: boolean;
 }
 
-export interface DoctorCommandResult {
+interface DoctorCommandResult {
   readonly exitCode: 0 | 2;
   readonly diagnostics: readonly Diagnostic[];
 }
 
-export interface DoctorCommandDependencies {
+interface DoctorCommandDependencies {
   diagnose(context: DiagnosticContext): Promise<readonly Diagnostic[]>;
   renderDashboard?(
     diagnostics: readonly Diagnostic[],

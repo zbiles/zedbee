@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { CONFIG_FILENAME } from "./selection-path.js";
 
-export type ConfigErrorCode =
+type ConfigErrorCode =
   | "CONFIG_INVALID"
   /** Valid for an earlier release; `zedbee init` upgrades it. */
   | "CONFIG_OUTDATED"

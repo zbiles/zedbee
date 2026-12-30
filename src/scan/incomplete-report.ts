@@ -59,7 +59,7 @@ function incompleteCheck(
   });
 }
 
-export type ScanReportContextTail = Pick<
+type ScanReportContextTail = Pick<
   ScanReport,
   | "changedFileCount"
   | "changeSummary"

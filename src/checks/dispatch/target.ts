@@ -39,7 +39,7 @@ import type { CollectObservations } from "./observation-collector.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 /** One check of one target, with everything needed to run and report it. */
-export interface DispatchTargetJob {
+interface DispatchTargetJob {
   readonly adapter: AdapterSnapshot;
   readonly context: DispatchContext;
   readonly target: CheckTarget;

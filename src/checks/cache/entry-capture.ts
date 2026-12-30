@@ -13,7 +13,7 @@ import type { CapturedEntry, ProbeStore } from "./probe-store.js";
 import { sha256Hex } from "../../shared/sha256.js";
 
 /** State one capture's readers all share. */
-export interface CaptureParts {
+interface CaptureParts {
   readonly roots: DependencyRoots;
   readonly failures: CaptureFailures;
   readonly store: ProbeStore;

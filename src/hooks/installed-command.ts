@@ -58,7 +58,7 @@ export function installedHookPreflight(cliPath: string): string {
   return `${preflightCommand(installationFolder(cliPath))} || exit $?`;
 }
 
-export interface GeneratedHookLine {
+interface GeneratedHookLine {
   readonly kind: "scan" | "preflight";
   readonly hookName: ScanHookName;
 }

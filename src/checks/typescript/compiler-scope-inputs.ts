@@ -22,7 +22,7 @@ export interface ScopeProject {
   readonly sourcePaths: readonly string[];
 }
 
-export type CompilerScopeInputs =
+type CompilerScopeInputs =
   | Readonly<{
       complete: true;
       projects: readonly ScopeProject[];

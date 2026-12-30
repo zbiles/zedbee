@@ -149,7 +149,7 @@ export function renderPlanText(
   return `${lines.join("\n")}\n`;
 }
 
-export interface CleanupFailureDetails {
+interface CleanupFailureDetails {
   readonly code: "SNAPSHOT_CLEANUP_FAILED";
   readonly message: string;
   readonly remediation: string;

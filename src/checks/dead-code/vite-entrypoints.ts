@@ -23,7 +23,7 @@ import {
 
 const HTML = /\.html$/iu;
 
-export interface ViteEntrypointOptions {
+interface ViteEntrypointOptions {
   readonly inspection: RepositoryInspection;
   readonly workspace: WorkspaceInspection;
   readonly registry: SnapshotRegistry;

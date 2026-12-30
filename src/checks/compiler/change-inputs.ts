@@ -34,7 +34,7 @@ export function compilerPolicyInputPaths(
   return paths;
 }
 
-export interface CompilerChangeClassification {
+interface CompilerChangeClassification {
   readonly sourcePaths: ReadonlySet<string>;
   readonly broadPaths: ReadonlySet<string>;
   readonly unclassifiedPaths: ReadonlySet<string>;

@@ -33,7 +33,7 @@ import {
 } from "./text/notices.js";
 import { styleTextLines } from "./text/style.js";
 
-export interface TextRendererOptions {
+interface TextRendererOptions {
   width: number;
   color: boolean;
   verbose?: boolean;

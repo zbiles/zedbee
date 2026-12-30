@@ -52,7 +52,7 @@ export interface SnapshotProgramInput {
   readonly dependencies?: CapturedDependencies;
 }
 
-export interface SnapshotProgram {
+interface SnapshotProgram {
   readonly program: ts.Program;
   readonly programs: readonly ts.Program[];
   readonly localReads: readonly string[];

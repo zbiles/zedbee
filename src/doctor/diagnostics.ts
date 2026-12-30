@@ -53,7 +53,7 @@ export const DOCTOR_DIAGNOSTIC_IDS = [
   "online-service-disclosure",
 ] as const;
 
-export type DiagnosticId = (typeof DOCTOR_DIAGNOSTIC_IDS)[number];
+type DiagnosticId = (typeof DOCTOR_DIAGNOSTIC_IDS)[number];
 
 export type DiagnosticProbe = (
   id: DiagnosticId,
@@ -119,7 +119,7 @@ export async function runDiagnostics(
   return Object.freeze(diagnostics);
 }
 
-export interface DefaultDiagnosticDependencies extends VulnerabilityProbeDependencies {
+interface DefaultDiagnosticDependencies extends VulnerabilityProbeDependencies {
   readonly acquireServiceExecutor: typeof acquireServiceExecutor;
   readonly lintSource: typeof lintSource;
   readonly nodeVersion: string;

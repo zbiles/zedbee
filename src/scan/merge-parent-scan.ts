@@ -13,7 +13,7 @@ import type {
 } from "./run-scan-options.js";
 
 /** One parent's side of the merge, compared against the shared target tree. */
-export interface ParentComparison {
+interface ParentComparison {
   readonly parent: string;
   readonly tree: string;
   readonly changeSet: ChangeSet;

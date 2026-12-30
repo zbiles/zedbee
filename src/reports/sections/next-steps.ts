@@ -5,7 +5,7 @@ import { formatTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { opaqueTemporaryReportPath } from "../report-path.js";
 import { fixCommandText } from "../fix-command.js";
 
-export interface NextStepsInput {
+interface NextStepsInput {
   readonly outcome: ScanReport["outcome"];
   readonly mode?: ScanReport["mode"];
   readonly shown: number;

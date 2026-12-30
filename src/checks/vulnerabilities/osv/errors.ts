@@ -1,11 +1,11 @@
-export type OsvUnavailableErrorCode =
+type OsvUnavailableErrorCode =
   | "OSV_REQUEST_ABORTED"
   | "OSV_REQUEST_TIMEOUT"
   | "OSV_NETWORK_UNAVAILABLE"
   | "OSV_RATE_LIMITED"
   | "OSV_SERVICE_UNAVAILABLE";
 
-export type OsvAnalysisErrorCode =
+type OsvAnalysisErrorCode =
   | "OSV_HTTP_REJECTED"
   | "OSV_REDIRECT_REJECTED"
   | "OSV_RESPONSE_INVALID"

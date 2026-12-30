@@ -9,7 +9,7 @@ export type ReportCalloutLine =
   | Readonly<{ kind: "text"; value: string }>
   | Readonly<{ kind: "report-path"; path: string }>;
 
-export interface ReportCallouts {
+interface ReportCallouts {
   readonly opening: readonly ReportCalloutLine[];
   readonly closing: readonly ReportCalloutLine[];
 }

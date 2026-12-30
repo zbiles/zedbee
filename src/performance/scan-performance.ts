@@ -3,7 +3,7 @@ import { LIMITS } from "../settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CHECK_IDS } from "../catalog/check-ids.js";
 import { compareCodeUnits } from "../shared/compare.js";
-export type PerformanceKind =
+type PerformanceKind =
   | "dispatcher"
   | "result"
   | "elapsed"
@@ -15,7 +15,7 @@ export type PerformanceKind =
   | "cache_lookup"
   | "cache_prepare"
   | "service";
-export interface PerformanceSample {
+interface PerformanceSample {
   checkId: string;
   kind: PerformanceKind;
   durationMs: number;

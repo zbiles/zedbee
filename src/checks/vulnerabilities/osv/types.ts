@@ -11,7 +11,7 @@ export interface OsvRangeEvent {
   readonly limit?: string;
 }
 
-export interface OsvAffectedPackage {
+interface OsvAffectedPackage {
   readonly package: {
     readonly name: string;
     readonly ecosystem: string;
@@ -27,8 +27,14 @@ export interface OsvAdvisory {
   readonly id: string;
   readonly aliases: readonly string[];
   readonly affected: readonly OsvAffectedPackage[];
-  readonly severity: readonly { readonly type: string; readonly score: string }[];
-  readonly references: readonly { readonly type: string; readonly url: string }[];
+  readonly severity: readonly {
+    readonly type: string;
+    readonly score: string;
+  }[];
+  readonly references: readonly {
+    readonly type: string;
+    readonly url: string;
+  }[];
 }
 
 export interface OsvClient {

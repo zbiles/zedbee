@@ -23,7 +23,7 @@ import { CheckStatusPanel } from "./check-status-panel.js";
 import { FixActions } from "./fix-actions.js";
 import { FixPlanPanel } from "./fix-plan-panel.js";
 
-export interface FixAppProps extends FixPromptOptions {
+interface FixAppProps extends FixPromptOptions {
   readonly plan: FixPlan;
   readonly terminalSize?: TerminalSize;
   readonly reportPath?: string;

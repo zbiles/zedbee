@@ -86,7 +86,7 @@ export interface PreparedFixPlan {
   readonly temporaryReportMaxAgeMs: number;
 }
 
-export type FixIssueKind = "conflict" | "stale" | "write" | "format";
+type FixIssueKind = "conflict" | "stale" | "write" | "format";
 
 export interface FixIssue {
   readonly diagnostic?: AnalyzerDiagnostic;
