@@ -17,7 +17,7 @@ import {
   discoverProjectPrettier,
   EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS,
   type ProjectPrettierDiscovery,
-} from "../../data/prettier/discovery.js";
+} from "../../../formatting/index.js";
 import { collectIgnoreExclusions } from "./ignore-exclusions.js";
 import { loadScope } from "./project-config.js";
 

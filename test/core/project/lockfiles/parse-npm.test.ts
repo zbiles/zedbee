@@ -1,15 +1,15 @@
-import { LIMITS } from "../../../../../src/shared/settings/limits.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseNpmLockfile } from "../../../../../src/features/vulnerabilities/domain/inventory/parse-npm.js";
-import { parseLockfileInventory } from "../../../../../src/features/vulnerabilities/domain/inventory/parse-lockfile.js";
-import { LockfileInventoryError } from "../../../../../src/features/vulnerabilities/domain/inventory/errors.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+import { parseNpmLockfile } from "../../../../src/core/project/lockfiles/parse-npm.js";
+import { parseLockfileInventory } from "../../../../src/core/project/lockfiles/parse-lockfile.js";
+import { LockfileInventoryError } from "../../../../src/core/project/lockfiles/errors.js";
+import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../fixture.js";
 
 const fixtureRoot = fileURLToPath(
-  new URL("../../../../fixtures/lockfiles/npm/", import.meta.url),
+  new URL("../../../fixtures/lockfiles/npm/", import.meta.url),
 );
 
 async function fixture(name: string): Promise<string> {

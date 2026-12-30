@@ -1,7 +1,7 @@
 import { defined } from "../../../shared/defined.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Observation } from "../../../core/findings/types.js";
-import type { DependencyRecord } from "../contract/inventory/types.js";
+import type { DependencyRecord } from "../../../core/project/lockfiles/types.js";
 import { osvQueryKey } from "./osv/package-query.js";
 import type { OsvAdvisory } from "../contract/osv/types.js";
 import semver from "semver";

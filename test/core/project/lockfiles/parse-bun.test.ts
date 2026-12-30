@@ -1,14 +1,14 @@
-import { LIMITS } from "../../../../../src/shared/settings/limits.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseBunLockfile } from "../../../../../src/features/vulnerabilities/domain/inventory/parse-bun.js";
-import { parseLockfileInventory } from "../../../../../src/features/vulnerabilities/domain/inventory/parse-lockfile.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+import { parseBunLockfile } from "../../../../src/core/project/lockfiles/parse-bun.js";
+import { parseLockfileInventory } from "../../../../src/core/project/lockfiles/parse-lockfile.js";
+import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "../fixture.js";
 
 const root = fileURLToPath(
-  new URL("../../../../fixtures/lockfiles/bun/", import.meta.url),
+  new URL("../../../fixtures/lockfiles/bun/", import.meta.url),
 );
 const fixture = (name: string) => readFile(`${root}${name}`, "utf8");
 

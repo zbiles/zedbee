@@ -16,12 +16,12 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../../core/project/types.js";
-import {
-  LockfileInventoryError,
-  parseLockfileInventory,
-  type DependencyInventory,
-  type DependencyRecord,
-} from "../../vulnerabilities/index.js";
+import { LockfileInventoryError } from "../../../core/project/lockfiles/errors.js";
+import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
+import type {
+  DependencyInventory,
+  DependencyRecord,
+} from "../../../core/project/lockfiles/types.js";
 
 export const MANAGED_REACT_VERSION = "19.2.0";
 

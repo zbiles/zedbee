@@ -31,10 +31,8 @@ import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../../service/index.js";
-import {
-  parseLockfileInventory,
-  createOsvClient,
-} from "../../vulnerabilities/index.js";
+import { createOsvClient } from "../../vulnerabilities/index.js";
+import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { isSupportedNodeVersion, NODE_ENGINE_RANGE } from "./node-support.js";
 import { countLabel } from "../../../shared/count-label.js";

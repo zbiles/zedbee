@@ -15,7 +15,7 @@ import {
   SUPPORTED_OPTION_KEYS,
   supportedSettings,
 } from "./copyable-settings.js";
-import { EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS } from "../../data/prettier/discovery.js";
+import { EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS } from "../../../formatting/index.js";
 import { editorConfigImport } from "./editorconfig.js";
 
 interface ParsedConfigData {

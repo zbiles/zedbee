@@ -2,7 +2,7 @@ import type { CheckDescription } from "../contract/description.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import type { GitClient } from "../../../core/git/client.js";
 import type { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import type { discoverProjectPrettier } from "../../init/index.js";
+import type { discoverProjectPrettier } from "../../formatting/index.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
 
 type ChecksOutputFormat = "auto" | "text" | "json";

@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../../../src/shared/settings/limits.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseYarnLockfile } from "../../../../../src/features/vulnerabilities/domain/inventory/parse-yarn.js";
+import { parseYarnLockfile } from "../../../../src/core/project/lockfiles/parse-yarn.js";
 
 const root = fileURLToPath(
-  new URL("../../../../fixtures/lockfiles/yarn/", import.meta.url),
+  new URL("../../../fixtures/lockfiles/yarn/", import.meta.url),
 );
 const fixture = (name: string) => readFile(`${root}${name}`, "utf8");
 

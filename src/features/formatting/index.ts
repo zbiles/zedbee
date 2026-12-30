@@ -28,11 +28,13 @@ export { resolveProjectPrettierInstallation } from "./data/project-installation.
 export type { ProjectFormatterSession } from "./data/project-session.js";
 export { snapshotIdentity } from "./data/project-snapshot-identity.js";
 export {
-  isProjectPrettierVersionAccepted,
-  manifestPrettierDeclaration,
-} from "./data/project-version.js";
-export {
   type ProjectWorkspace,
   createProjectWorkspace,
 } from "./data/project-workspace.js";
 export { ProjectWorkspaceLayoutError } from "./contract/workspace-layout-error.js";
+export {
+  discoverProjectPrettier,
+  EXECUTABLE_CONFIG_EXTENSIONS,
+  inspectProjectPrettierDiscovery,
+  type ProjectPrettierDiscovery,
+} from "./data/project-discovery.js";

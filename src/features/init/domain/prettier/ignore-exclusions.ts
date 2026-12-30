@@ -3,7 +3,7 @@ import type { PathExclusion } from "../../../../core/configuration/resolved-conf
 import { readContainedFile } from "../../../../core/project/read-contained-file.js";
 import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
-import type { ProjectPrettierDiscovery } from "../../data/prettier/discovery.js";
+import type { ProjectPrettierDiscovery } from "../../../formatting/index.js";
 
 async function importIgnoreFiles(
   registry: SnapshotRegistry,

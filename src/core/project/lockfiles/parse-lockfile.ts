@@ -1,16 +1,16 @@
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { posix } from "node:path";
-import { ContainedFileSizeError } from "../../../../core/project/open-contained-file.js";
-import { readContainedFile } from "../../../../core/project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../../core/project/capture-snapshot-registry.js";
-import type { RepositoryInspection } from "../../../../core/project/types.js";
+import { ContainedFileSizeError } from "../open-contained-file.js";
+import { readContainedFile } from "../read-contained-file.js";
+import { captureSnapshotRegistry } from "../capture-snapshot-registry.js";
+import type { RepositoryInspection } from "../types.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { parseNpmLockfile } from "./parse-npm.js";
 import { parsePnpmLockfile } from "./parse-pnpm.js";
 import { parseYarnLockfile } from "./parse-yarn.js";
 import { parseBunLockfile } from "./parse-bun.js";
 import { normalizeLockfilePath } from "./normalize.js";
-import type { DependencyInventory } from "../../contract/inventory/types.js";
+import type { DependencyInventory } from "./types.js";
 
 const LOCKFILE_PARSERS: Readonly<
   Record<

@@ -1,13 +1,13 @@
-import { defined } from "../../../../shared/defined.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { defined } from "../../../shared/defined.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import {
   parseTree,
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
-import { lineAt, lineStarts } from "../../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import {
   finalizeDependencyRecords,
   validateDependencyRecordCount,
@@ -15,10 +15,7 @@ import {
   validatePackageName,
   validateLockfileInput,
 } from "./normalize.js";
-import type {
-  DependencyInventory,
-  DependencyRecord,
-} from "../../contract/inventory/types.js";
+import type { DependencyInventory, DependencyRecord } from "./types.js";
 
 interface JsonProperty {
   readonly key: string;

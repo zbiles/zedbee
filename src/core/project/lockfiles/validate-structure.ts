@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { inventoryError } from "./errors.js";
 
 export function validateParsedStructure(

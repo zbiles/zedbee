@@ -1,7 +1,7 @@
 import {
   validateExactVersion,
   validatePackageName,
-} from "../inventory/normalize.js";
+} from "../../../../core/project/lockfiles/normalize.js";
 import { OsvAnalysisError } from "./errors.js";
 import type { OsvPackageQuery } from "../../contract/osv/types.js";
 

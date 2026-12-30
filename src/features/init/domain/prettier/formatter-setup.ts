@@ -5,7 +5,7 @@ import type {
   InitFormattingDetection,
   InitFormattingImport,
 } from "../../contract/types.js";
-import { discoverProjectPrettier } from "../../data/prettier/discovery.js";
+import { discoverProjectPrettier } from "../../../formatting/index.js";
 import type { ExecutableConfigTarget } from "./executable-imports.js";
 import { previewPrettierSettingsImport } from "./import.js";
 
