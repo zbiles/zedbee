@@ -1,4 +1,4 @@
-import type { CommentImports } from "../typescript/aliases.js";
+import type { CommentImports } from "../typescript/module-specifiers.js";
 import { pinnedKnipModuleUrl } from "./managed-knip.js";
 
 export interface KnipHelpers {

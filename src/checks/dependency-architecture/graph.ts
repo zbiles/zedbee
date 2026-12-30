@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { cruise, type ICruiseResult } from "dependency-cruiser";
 import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
-import type { PreparedSnapshotAliases } from "../typescript/aliases.js";
+import type { PreparedSnapshotAliases } from "../typescript/prepare-aliases.js";
 import type { loadSnapshotProgramInput } from "../typescript/config.js";
 import { capturedAliasPlugin } from "./alias-plugin.js";
 import { validateContainedGraph } from "./containment.js";

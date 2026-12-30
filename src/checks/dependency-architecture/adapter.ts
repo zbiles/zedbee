@@ -14,7 +14,7 @@ import type {
 import { inspectManagedCheck } from "../contract/applicability.js";
 import { projectInputsMayHaveChanged } from "../project/project-inputs.js";
 import { CheckIncompleteError } from "../results/incomplete-error.js";
-import { prepareSnapshotAliases } from "../typescript/aliases.js";
+import { prepareSnapshotAliases } from "../typescript/prepare-aliases.js";
 import { loadSnapshotProgramInput } from "../typescript/config.js";
 import { validateContainedRegistry, validateSpecifier } from "./containment.js";
 import {

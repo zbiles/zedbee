@@ -3,9 +3,9 @@ import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import {
   openProjectFormatter,
-  type ProjectFormatterSession,
   resolveProjectPrettierInstallation,
 } from "../../checks/prettier/project-engine.js";
+import type { ProjectFormatterSession } from "../../checks/prettier/project-session.js";
 import { readBoundedImportFile } from "../../checks/prettier/project-import-capture.js";
 import {
   requireProjectPrettierTrust,

@@ -46,15 +46,16 @@ export function createSnapshotProjectCoverage(
     const key = `${side}:${workspace.relativeRoot}`;
     let pending = projects.get(key);
     if (pending === undefined) {
-      pending = loadSnapshotProjectSet(
-        side === "baseline"
-          ? context.snapshots.baselineDir
-          : context.snapshots.targetDir,
-        context.repositoryRoot,
+      pending = loadSnapshotProjectSet({
+        snapshotRoot:
+          side === "baseline"
+            ? context.snapshots.baselineDir
+            : context.snapshots.targetDir,
+        repositoryRoot: context.repositoryRoot,
         workspace,
         dependencies,
-        checkId,
-      )
+        reusePurpose: checkId,
+      })
         .then(async (project) => {
           if (dependencies !== undefined)
             await assertRequiredInstallation({

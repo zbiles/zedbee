@@ -5,10 +5,8 @@ import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
 import { LIMITS } from "../../settings/limits.js";
 import { isRecord } from "../../shared/is-record.js";
 import { URL_SCHEME, WINDOWS_PATH } from "../project/import-specifier.js";
-import {
-  sourceModuleSpecifiers,
-  type CommentImports,
-} from "../typescript/aliases.js";
+import { sourceModuleSpecifiers } from "../typescript/module-specifiers.js";
+import type { CommentImports } from "../typescript/module-specifiers.js";
 import {
   conditionValues,
   selectMapping,

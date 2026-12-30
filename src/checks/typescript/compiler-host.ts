@@ -25,12 +25,14 @@ import {
   compilerPrograms,
   isRetainedCompilerCapture,
 } from "./reuse-inputs.js";
+
 export { compilerNodeIdentity } from "./compiler-host-state.js";
 
 const resolvedDependencies = new WeakMap<
   ts.Program,
   ReadonlyMap<string, ReadonlySet<string>>
 >();
+
 export function programResolvedDependencies(
   program: ts.Program,
 ): ReadonlyMap<string, ReadonlySet<string>> | undefined {
@@ -187,14 +189,12 @@ function createHost(
     getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
     realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(
-        files.keys(),
-        absolutePath(rootDir),
+      return filterCapturedCompilerFiles(files.keys(), absolutePath(rootDir), {
         extensions,
         excludes,
         includes,
         depth,
-      );
+      });
     },
     writeFile(path) {
       state.writes.push(path);

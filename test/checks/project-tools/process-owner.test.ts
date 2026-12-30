@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { ProjectProcessOwner } from "../../../src/checks/prettier/project-process.js";
+import { ProjectProcessOwner } from "../../../src/checks/project-tools/process-owner.js";
 import type { WindowsJob } from "../../../src/checks/runner/windows-job.js";
 
 it("retains the Windows job until every descendant exits", async () => {

@@ -1,4 +1,14 @@
 import { posix } from "node:path";
+import type { WorkspaceInspection } from "../../project/types.js";
+
+/** The config a workspace is expected to declare, whether or not it exists. */
+export function canonicalWorkspaceConfig(
+  workspace: Pick<WorkspaceInspection, "relativeRoot">,
+): string {
+  return workspace.relativeRoot === "."
+    ? "tsconfig.json"
+    : `${workspace.relativeRoot}/tsconfig.json`;
+}
 
 export function referencedConfigPath(base: string): string {
   return base.endsWith(".json") ? base : posix.join(base, "tsconfig.json");

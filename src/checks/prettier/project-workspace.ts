@@ -1,31 +1,17 @@
-import { LIMITS } from "../../settings/limits.js";
-import {
-  lstat,
-  mkdir,
-  mkdtemp,
-  readdir,
-  readFile,
-  readlink,
-  realpath,
-  rm,
-  symlink,
-  writeFile,
-} from "node:fs/promises";
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { join } from "node:path";
+import { isContainedPath } from "../../shared/repository-path.js";
 import {
-  captureImportDependencies,
-  isImportPackageName,
-} from "./project-import-dependencies.js";
-import {
-  createImportSourceCapture,
+  ImportSourceCapture,
   type ImportCaptureProvenance,
 } from "./project-import-capture.js";
-import { captureSnapshotRegistry } from "../../project/snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../project/read-json.js";
-import { discoverWorkspaces } from "../../project/workspaces.js";
-import { compareCodeUnits } from "../../shared/compare.js";
-import { isContainedPath } from "../../project/read-json.js";
+import { ImportDependencyCapture } from "./project-import-dependencies.js";
+import { mirrorSnapshot } from "./snapshot-mirror.js";
+import {
+  attachDependencyLink,
+  planDependencyLinks,
+} from "./workspace-dependency-links.js";
 
 export interface ProjectWorkspaceInput {
   /** Canonical live checkout root; used only to locate installed dependency roots. */
@@ -50,218 +36,80 @@ export interface ProjectWorkspace {
   dispose(): Promise<void>;
 }
 
-/** Layouts the mirror cannot reproduce faithfully fail instead of guessing. */
-export class ProjectWorkspaceLayoutError extends Error {
-  constructor(message: string) {
-    super(message);
-    this.name = "ProjectWorkspaceLayoutError";
+/** Freezes the bytes an import can read, dependencies included. */
+async function captureSources(
+  input: ProjectWorkspaceInput,
+  treeRoot: string,
+  capture: ImportSourceCapture,
+  signal: AbortSignal,
+): Promise<void> {
+  await capture.copy(input.snapshotRoot, treeRoot, "repository");
+  const links = await planDependencyLinks(input, treeRoot);
+  const dependencies = new ImportDependencyCapture(capture, signal);
+  for (const link of links) {
+    signal.throwIfAborted();
+    const { linkPath, target } = link;
+    if (isContainedPath(treeRoot, target)) {
+      await attachDependencyLink(treeRoot, link);
+      continue;
+    }
+    const key = `dependency:${linkPath}`;
+    const source = join(input.repositoryRoot, linkPath);
+    await capture.recordLink(key, source, await realpath(source));
+    await dependencies.copy(target, join(treeRoot, linkPath), key);
   }
+  await capture.verify();
 }
 
-function repositoryRelative(
-  root: string,
-  absolute: string,
-): string | undefined {
-  const value = relative(root, absolute).split(sep).join("/");
-  if (
-    value === "" ||
-    isAbsolute(value) ||
-    value === ".." ||
-    value.startsWith("../")
-  ) {
-    return undefined;
-  }
-  return value;
-}
-
-async function copyRegularFiles(
-  snapshotRoot: string,
+async function linkSources(
+  input: ProjectWorkspaceInput,
   treeRoot: string,
   signal: AbortSignal,
 ): Promise<void> {
-  const copiedFiles = new Set<string>();
-  const links = new Map<string, string>();
-  const walk = async (directory: string): Promise<void> => {
-    if (signal.aborted) throw new Error("Workspace build aborted");
-    const entries = await readdir(directory, { withFileTypes: true });
-    for (const entry of entries.sort((left, right) =>
-      compareCodeUnits(left.name, right.name),
-    )) {
-      const absolute = join(directory, entry.name);
-      const metadata = await lstat(absolute);
-      if (metadata.isSymbolicLink()) {
-        links.set(absolute, await readlink(absolute));
-        continue;
-      }
-      if (metadata.isDirectory()) {
-        if (entry.name === "node_modules") continue;
-        await walk(absolute);
-        continue;
-      }
-      if (!metadata.isFile()) continue;
-      if (metadata.size > LIMITS.mirror.fileBytes) continue;
-      const path = repositoryRelative(snapshotRoot, absolute);
-      if (path === undefined) continue;
-      const destination = join(treeRoot, ...path.split("/"));
-      await mkdir(dirname(destination), { recursive: true });
-      await writeFile(destination, await readFile(absolute), { mode: 0o600 });
-      copiedFiles.add(absolute);
-    }
-  };
-  await walk(snapshotRoot);
-  // Resolve only names from the snapshot inventory. Never follow a link into
-  // the live checkout, installed dependencies, or another filesystem tree.
-  for (const path of links.keys()) {
-    let target = path;
-    const seen = new Set<string>();
-    while (links.has(target) && !seen.has(target)) {
-      seen.add(target);
-      const linkTarget = links.get(target)!;
-      if (isAbsolute(linkTarget)) break;
-      target = resolve(dirname(target), linkTarget);
-      if (!isContainedPath(snapshotRoot, target)) break;
-    }
-    if (!copiedFiles.has(target)) {
-      throw new ProjectWorkspaceLayoutError(
-        "A snapshot symlink cannot be reproduced as a contained file link; project formatting is incomplete.",
+  await mirrorSnapshot(input.snapshotRoot, treeRoot, signal);
+  for (const link of await planDependencyLinks(input, treeRoot))
+    await attachDependencyLink(treeRoot, link);
+}
+
+async function writeBoundaryConfigs(root: string): Promise<void> {
+  // Bound EditorConfig lookup above the mirror without touching the repository.
+  await writeFile(join(root, ".editorconfig"), "root = true\n", {
+    mode: 0o600,
+  });
+  // An explicit empty config lets native Prettier read only EditorConfig
+  // when the snapshot has no Prettier config, without inventing provenance.
+  await writeFile(join(root, "empty-prettier-config.json"), "{}\n", {
+    mode: 0o600,
+  });
+}
+
+/** Deletes a workspace once, and never while a session still uses it. */
+class WorkspaceLifetime {
+  private disposed = false;
+  private activeUses = 0;
+
+  constructor(private readonly root: string) {}
+
+  acquireUse(): () => void {
+    if (this.disposed)
+      throw new Error("The formatting workspace has already been disposed.");
+    this.activeUses++;
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      this.activeUses--;
+    };
+  }
+
+  async dispose(): Promise<void> {
+    if (this.disposed) return;
+    if (this.activeUses > 0)
+      throw new Error(
+        "Project formatter cleanup could not be verified; its workspace was retained.",
       );
-    }
-    const destination = join(treeRoot, relative(snapshotRoot, path));
-    const mirroredTarget = join(treeRoot, relative(snapshotRoot, target));
-    await mkdir(dirname(destination), { recursive: true });
-    await symlink(
-      relative(dirname(destination), mirroredTarget),
-      destination,
-      "file",
-    );
-  }
-}
-
-/**
- * Plans the installed dependency links for the mirror. Only dependency roots
- * that the selected snapshot's own manifests declare are linked — never a
- * whole live `node_modules` tree. A link that resolves into a tracked
- * workspace package is remapped to that package's snapshot copy; anything
- * else that would reintroduce live repository code fails as an unsupported
- * layout.
- */
-async function planDependencyLinks(
-  input: ProjectWorkspaceInput,
-  treeRoot: string,
-): Promise<readonly { readonly linkPath: string; readonly target: string }[]> {
-  const repositoryRoot = await canonicalizeSnapshotRoot(input.repositoryRoot);
-  const registry = await captureSnapshotRegistry(
-    await canonicalizeSnapshotRoot(input.snapshotRoot),
-  );
-  const workspaces = await discoverWorkspaces(registry);
-  const links = new Map<string, string>();
-  const workspaceRealRoots = await Promise.all(
-    workspaces.map(async (workspace) => ({
-      relativeRoot: workspace.relativeRoot,
-      realRoot: await realpath(
-        resolve(repositoryRoot, workspace.relativeRoot),
-      ).catch(() => undefined),
-    })),
-  );
-
-  for (const workspace of workspaces) {
-    const names = new Set(
-      workspace.manifest.dependencyDeclarations.map(({ name }) => name),
-    );
-    const contexts = new Set([resolve(repositoryRoot, workspace.relativeRoot)]);
-    for (const config of input.importConfigPaths ?? []) {
-      const origin = resolve(repositoryRoot, config);
-      if (!isContainedPath(repositoryRoot, origin))
-        throw new ProjectWorkspaceLayoutError(
-          "The configuration origin is outside the repository.",
-        );
-      if (
-        isContainedPath(resolve(repositoryRoot, workspace.relativeRoot), origin)
-      )
-        contexts.add(dirname(origin));
-    }
-    for (const context of contexts) {
-      for (const name of names) {
-        if (input.captureImportSources && !isImportPackageName(name))
-          throw new ProjectWorkspaceLayoutError(
-            "The project declares an unsupported dependency name; one-time import is unavailable.",
-          );
-        let directory: string | undefined = resolve(context);
-        while (
-          directory !== undefined &&
-          isContainedPath(repositoryRoot, directory)
-        ) {
-          const candidate = join(directory, "node_modules", name);
-          try {
-            const metadata = await lstat(candidate);
-            if (!metadata.isDirectory() && !metadata.isSymbolicLink()) {
-              throw new Error("skip");
-            }
-            const real = await realpath(candidate);
-            const linkPath = repositoryRelative(repositoryRoot, candidate);
-            if (linkPath === undefined) throw new Error("skip");
-            const fromRepositoryRoot = repositoryRelative(repositoryRoot, real);
-            const insideRepository = fromRepositoryRoot !== undefined;
-            const underNodeModules =
-              insideRepository &&
-              fromRepositoryRoot!.split("/").includes("node_modules");
-            if (
-              metadata.isSymbolicLink() &&
-              insideRepository &&
-              !underNodeModules
-            ) {
-              // A workspace package linked into node_modules must use the
-              // snapshot copy, never live source or untracked build output.
-              const owner = workspaceRealRoots.find(
-                (entry) => entry.realRoot === real,
-              );
-              if (owner === undefined) {
-                throw new ProjectWorkspaceLayoutError(
-                  `The ${name} installation resolves to live repository code outside the selected snapshot; this layout is unsupported.`,
-                );
-              }
-              links.set(
-                linkPath,
-                join(treeRoot, ...owner.relativeRoot.split("/")),
-              );
-            } else {
-              links.set(linkPath, real);
-            }
-            break;
-          } catch (error) {
-            if (error instanceof ProjectWorkspaceLayoutError) throw error;
-            /* Try the next hoisted level. */
-          }
-          if (directory === repositoryRoot) break;
-          const parent = dirname(directory);
-          directory = parent === directory ? undefined : parent;
-        }
-      }
-    }
-  }
-
-  if (links.size > LIMITS.mirror.dependencyLinks) {
-    throw new ProjectWorkspaceLayoutError(
-      "The project declares more dependencies than the formatting workspace supports.",
-    );
-  }
-  return [...links.entries()]
-    .map(([linkPath, target]) => ({ linkPath, target }))
-    .sort((left, right) => compareCodeUnits(left.linkPath, right.linkPath));
-}
-
-async function attachDependencyLinks(
-  treeRoot: string,
-  links: readonly { readonly linkPath: string; readonly target: string }[],
-): Promise<void> {
-  for (const { linkPath, target } of links) {
-    const destination = join(treeRoot, ...linkPath.split("/"));
-    await mkdir(dirname(destination), { recursive: true });
-    await symlink(
-      target,
-      destination,
-      process.platform === "win32" ? "junction" : "dir",
-    ).catch(() => undefined);
+    this.disposed = true;
+    await rm(this.root, { recursive: true, force: true, maxRetries: 3 });
   }
 }
 
@@ -273,85 +121,32 @@ export async function createProjectWorkspace(
     await mkdtemp(join(tmpdir(), "zedbee-project-workspace-")),
   );
   const treeRoot = join(root, "tree");
-  let disposed = false;
-  let activeUses = 0;
   const capture = input.captureImportSources
-    ? createImportSourceCapture(signal, input.importConfigPaths)
+    ? new ImportSourceCapture(signal, input.importConfigPaths)
     : undefined;
   try {
     await mkdir(treeRoot, { recursive: true });
-    // Bound EditorConfig lookup above the mirror without touching the repository.
-    await writeFile(join(root, ".editorconfig"), "root = true\n", {
-      mode: 0o600,
-    });
-    // An explicit empty config lets native Prettier read only EditorConfig
-    // when the snapshot has no Prettier config, without inventing provenance.
-    await writeFile(join(root, "empty-prettier-config.json"), "{}\n", {
-      mode: 0o600,
-    });
-    if (capture === undefined)
-      await copyRegularFiles(input.snapshotRoot, treeRoot, signal);
-    else await capture.copy(input.snapshotRoot, treeRoot, "repository");
-    const links = await planDependencyLinks(input, treeRoot);
-    if (capture === undefined) await attachDependencyLinks(treeRoot, links);
-    else {
-      const captureDependency = captureImportDependencies(capture, signal);
-      for (const { linkPath, target } of links) {
-        signal.throwIfAborted();
-        if (isContainedPath(treeRoot, target)) {
-          await attachDependencyLinks(treeRoot, [{ linkPath, target }]);
-        } else {
-          const source = join(input.repositoryRoot, linkPath);
-          await capture.recordLink(
-            `dependency:${linkPath}`,
-            source,
-            await realpath(source),
-          );
-          await captureDependency(
-            target,
-            join(treeRoot, linkPath),
-            `dependency:${linkPath}`,
-          );
-        }
-      }
-      await capture.verify();
-    }
+    await writeBoundaryConfigs(root);
+    if (capture === undefined) await linkSources(input, treeRoot, signal);
+    else await captureSources(input, treeRoot, capture, signal);
   } catch (error) {
     await rm(root, { recursive: true, force: true }).catch(() => undefined);
     throw error;
   }
   const workerCwd = join(treeRoot, ...input.projectRoot.split("/"));
   await mkdir(workerCwd, { recursive: true });
+  const lifetime = new WorkspaceLifetime(root);
   return Object.freeze({
     root,
     treeRoot,
     workerCwd,
-    acquireUse() {
-      if (disposed)
-        throw new Error("The formatting workspace has already been disposed.");
-      activeUses++;
-      let released = false;
-      return () => {
-        if (!released) {
-          released = true;
-          activeUses--;
-        }
-      };
-    },
+    acquireUse: () => lifetime.acquireUse(),
     ...(capture === undefined
       ? {}
       : {
           importProvenance: capture.provenance(),
           verifyImportSources: () => capture.verify(),
         }),
-    async dispose() {
-      if (disposed) return;
-      if (activeUses > 0)
-        throw new Error(
-          "Project formatter cleanup could not be verified; its workspace was retained.",
-        );
-      disposed = true;
-      await rm(root, { recursive: true, force: true, maxRetries: 3 });
-    },
+    dispose: () => lifetime.dispose(),
   });
 }

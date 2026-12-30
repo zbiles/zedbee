@@ -17,8 +17,8 @@ import {
 import {
   openProjectFormatter,
   resolveProjectPrettierInstallation,
-  type ProjectFormatterSession,
 } from "../../src/checks/prettier/project-engine.js";
+import type { ProjectFormatterSession } from "../../src/checks/prettier/project-session.js";
 import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
 import {
   createGitRepository,

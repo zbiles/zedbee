@@ -9,10 +9,8 @@ import type {
 } from "../../project/types.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import {
-  prepareSnapshotAliases,
-  type SnapshotAliases,
-} from "../typescript/aliases.js";
+import type { SnapshotAliases } from "../typescript/aliases.js";
+import { prepareSnapshotAliases } from "../typescript/prepare-aliases.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
 import {
   KnipImportValidator,

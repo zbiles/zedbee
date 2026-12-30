@@ -1,9 +1,7 @@
 import { join, posix, relative, resolve, sep } from "node:path";
 import type { cruise } from "dependency-cruiser";
-import {
-  normalizedAliasSpecifier,
-  type PreparedSnapshotAliases,
-} from "../typescript/aliases.js";
+import { normalizedAliasSpecifier } from "../typescript/aliases.js";
+import type { PreparedSnapshotAliases } from "../typescript/prepare-aliases.js";
 
 /** Most specific workspace root first; the repository root "." last. */
 function compareScopeRoots(left: string, right: string): number {

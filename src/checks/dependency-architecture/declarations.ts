@@ -4,7 +4,7 @@ import type {
 } from "../../project/types.js";
 import { owningWorkspace } from "../../project/workspace-owner.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import type { PreparedSnapshotAliases } from "../typescript/aliases.js";
+import type { PreparedSnapshotAliases } from "../typescript/prepare-aliases.js";
 import type { ProgramInput } from "./graph.js";
 import type { DependencyDeclarations } from "./normalize-graph.js";
 
