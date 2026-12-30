@@ -1,3 +1,4 @@
+import { fixPlanFile, fixPlanItem } from "../../helpers/fix-plan.js";
 import { describe, expect, it, vi } from "vitest";
 import { executeFixCommand } from "../../../src/commands/fix/command.js";
 import {
@@ -14,19 +15,17 @@ describe("executeFixCommand", () => {
     const deps = dependencies(
       plan({
         summary: { fixes: 13, files: 13, blocking: 0, warnings: 0, skipped: 0 },
-        files: Array.from({ length: 13 }, (_, index) => ({
-          path: `src/${index}.ts`,
-          fixes: 1,
-          hasUnstagedChanges: false,
-        })),
-        items: Array.from({ length: 13 }, (_, index) => ({
-          checkId: "lint" as const,
-          file: `src/${index}.ts`,
-          findingIds: [`lint-${index}`],
-          scope: "finding" as const,
-          blocking: 0,
-          warnings: 0,
-        })),
+        files: Array.from({ length: 13 }, (_, index) =>
+          fixPlanFile({ path: `src/${index}.ts`, fixes: 1 }),
+        ),
+        items: Array.from({ length: 13 }, (_, index) =>
+          fixPlanItem({
+            checkId: "lint" as const,
+            file: `src/${index}.ts`,
+            findingIds: [`lint-${index}`],
+            scope: "finding" as const,
+          }),
+        ),
       }),
     );
     deps.store = {
@@ -56,19 +55,17 @@ describe("executeFixCommand", () => {
     const deps = dependencies(
       plan({
         summary: { fixes: 13, files: 13, blocking: 0, warnings: 0, skipped: 0 },
-        files: Array.from({ length: 13 }, (_, index) => ({
-          path: `src/${index}.ts`,
-          fixes: 1,
-          hasUnstagedChanges: false,
-        })),
-        items: Array.from({ length: 13 }, (_, index) => ({
-          checkId: "lint" as const,
-          file: `src/${index}.ts`,
-          findingIds: [`lint-${index}`],
-          scope: "finding" as const,
-          blocking: 0,
-          warnings: 0,
-        })),
+        files: Array.from({ length: 13 }, (_, index) =>
+          fixPlanFile({ path: `src/${index}.ts`, fixes: 1 }),
+        ),
+        items: Array.from({ length: 13 }, (_, index) =>
+          fixPlanItem({
+            checkId: "lint" as const,
+            file: `src/${index}.ts`,
+            findingIds: [`lint-${index}`],
+            scope: "finding" as const,
+          }),
+        ),
       }),
     );
     deps.store = {
@@ -92,14 +89,15 @@ describe("executeFixCommand", () => {
     const terminal = io(false);
     const deps = dependencies(
       plan({
-        items: Array.from({ length: 26 }, (_, index) => ({
-          checkId: "lint" as const,
-          file: `src/${index}.ts`,
-          findingIds: [`lint-${index}`],
-          scope: "finding" as const,
-          blocking: 1,
-          warnings: 0,
-        })),
+        items: Array.from({ length: 26 }, (_, index) =>
+          fixPlanItem({
+            checkId: "lint" as const,
+            file: `src/${index}.ts`,
+            findingIds: [`lint-${index}`],
+            scope: "finding" as const,
+            blocking: 1,
+          }),
+        ),
       }),
     );
     deps.store = {
@@ -133,15 +131,16 @@ describe("executeFixCommand", () => {
       const terminal = io(false);
       const deps = dependencies(
         plan({
-          items: Array.from({ length: 26 }, (_, index) => ({
-            checkId: "lint" as const,
-            file: `src/${index}.ts`,
-            findingIds: [`lint-${index}`],
-            scope: "finding" as const,
-            blocking: 1,
-            warnings: 0,
-            status: "applicable" as const,
-          })),
+          items: Array.from({ length: 26 }, (_, index) =>
+            fixPlanItem({
+              checkId: "lint" as const,
+              file: `src/${index}.ts`,
+              findingIds: [`lint-${index}`],
+              scope: "finding" as const,
+              blocking: 1,
+              status: "applicable" as const,
+            }),
+          ),
         }),
       );
 

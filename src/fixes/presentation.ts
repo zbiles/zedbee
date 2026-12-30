@@ -10,7 +10,8 @@ import type { AnalysisSessionCleanupError } from "../scan/cleanup-failure.js";
 import { LIMITS } from "../settings/limits.js";
 import { displayProse } from "../shared/display-text.js";
 import { type TerminalTextTone, terminalText } from "../terminal/text/style.js";
-import { fixesFor, projectPublicFixPlan } from "./public-plan.js";
+import { projectPublicFixPlan } from "./public-plan.js";
+
 import { presentFixResult } from "./result-presentation.js";
 import type { FixPlan, FixPlanCheckIssue, FixResult } from "./types.js";
 import { countLabel } from "../shared/count-label.js";
@@ -107,7 +108,7 @@ function planItemLine(item: FixPlan["items"][number], color: boolean): string {
     : styledLine(
         color,
         [item.checkId, "primary"],
-        [`: ${file} (${item.scope}, ${fixLabel(fixesFor(item))})`, "secondary"],
+        [`: ${file} (${item.scope}, ${fixLabel(item.fixes)})`, "secondary"],
       );
 }
 
@@ -128,9 +129,9 @@ export function renderPlanText(
       `Blocking: ${summary.blocking}; warnings: ${summary.warnings}; skipped: ${summary.skipped}`,
     ),
   ];
-  for (const check of plan.checks ?? [])
+  for (const check of plan.checks)
     lines.push("", ...planCheckLines(check, color));
-  if ((plan.checks?.length ?? 0) > 0 && plan.items.length > 0) lines.push("");
+  if (plan.checks.length > 0 && plan.items.length > 0) lines.push("");
   const items =
     reportPath === undefined
       ? plan.items
@@ -138,7 +139,7 @@ export function renderPlanText(
   for (const item of items) lines.push(planItemLine(item, color));
   if (plan.items.length > items.length) {
     lines.push(
-      `Showing ${items.reduce((total, item) => total + fixesFor(item), 0)} of ${summary.fixes} planned fixes.`,
+      `Showing ${items.reduce((total, item) => total + item.fixes, 0)} of ${summary.fixes} planned fixes.`,
     );
   }
   if (reportPath !== undefined)
@@ -275,7 +276,7 @@ export function renderResultText(
       "Stage the files you want to keep before running zedbee scan.",
     );
   }
-  for (const check of plan.checks ?? []) {
+  for (const check of plan.checks) {
     if (lines.at(-1) !== "") lines.push("");
     if (check.status === "completed") {
       lines.push(

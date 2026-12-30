@@ -63,7 +63,7 @@ export class ApplyFixProgress {
       );
     }
     for (const file of publicPlan.files) {
-      if ((file.skippedFixes ?? 0) > 0 && (file.applicableFixes ?? 0) === 0) {
+      if (file.status === "skipped") {
         this.unchangedFiles.push(file.path);
       }
     }

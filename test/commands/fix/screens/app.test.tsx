@@ -1,3 +1,4 @@
+import { fixPlanFile, fixPlanItem } from "../../../helpers/fix-plan.js";
 import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
 import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
@@ -25,35 +26,33 @@ const plan: FixPlan = {
   ],
   summary: { fixes: 4, files: 3, blocking: 1, warnings: 2, skipped: 1 },
   files: [
-    { path: "src/app.ts", fixes: 2, hasUnstagedChanges: false },
-    { path: "src/components/Badge.tsx", fixes: 1, hasUnstagedChanges: true },
-    { path: "src/hooks/useBee.ts", fixes: 1, hasUnstagedChanges: false },
+    fixPlanFile({ path: "src/app.ts", fixes: 2 }),
+    fixPlanFile({
+      path: "src/components/Badge.tsx",
+      fixes: 1,
+      hasUnstagedChanges: true,
+    }),
+    fixPlanFile({ path: "src/hooks/useBee.ts", fixes: 1 }),
   ],
   items: [
-    {
-      checkId: "lint",
+    fixPlanItem({
       file: "src/app.ts",
       findingIds: ["lint-1", "lint-2"],
-      scope: "finding",
       blocking: 1,
-      warnings: 0,
-    },
-    {
+    }),
+    fixPlanItem({
       checkId: "formatting",
       file: "src/components/Badge.tsx",
       findingIds: ["format-1"],
       scope: "working-file",
-      blocking: 0,
       warnings: 1,
-    },
-    {
+    }),
+    fixPlanItem({
       checkId: "reactCorrectness",
       file: "src/hooks/useBee.ts",
       findingIds: ["react-1"],
-      scope: "finding",
-      blocking: 0,
       warnings: 1,
-    },
+    }),
   ],
 };
 
@@ -376,7 +375,9 @@ describe("FixApp", () => {
   it("explains that exact fixes preserve unrelated unstaged work", () => {
     const exactPlan: FixPlan = {
       ...plan,
-      files: [{ path: "src/app.ts", fixes: 2, hasUnstagedChanges: true }],
+      files: [
+        fixPlanFile({ path: "src/app.ts", fixes: 2, hasUnstagedChanges: true }),
+      ],
       items: [plan.items[0]!],
     };
     const { view } = setup(exactPlan);
@@ -392,41 +393,25 @@ describe("FixApp", () => {
       ...plan,
       summary: { fixes: 2, files: 2, blocking: 1, warnings: 1, skipped: 1 },
       files: [
-        {
+        fixPlanFile({
           path: "src/overlap.ts",
           fixes: 1,
           applicableFixes: 0,
           skippedFixes: 1,
           hasUnstagedChanges: true,
-        },
-        {
-          path: "src/safe.ts",
-          fixes: 1,
-          applicableFixes: 1,
-          skippedFixes: 0,
-          hasUnstagedChanges: false,
-        },
+          status: "skipped",
+        }),
+        fixPlanFile({ path: "src/safe.ts", fixes: 1 }),
       ],
       items: [
-        {
-          checkId: "lint",
+        fixPlanItem({
           file: "src/overlap.ts",
           findingIds: ["overlap"],
-          scope: "finding",
           blocking: 1,
-          warnings: 0,
           status: "skipped",
           reason: "Working changes overlap a managed exact fix.",
-        },
-        {
-          checkId: "lint",
-          file: "src/safe.ts",
-          findingIds: ["safe"],
-          scope: "finding",
-          blocking: 0,
-          warnings: 1,
-          status: "applicable",
-        },
+        }),
+        fixPlanItem({ file: "src/safe.ts", findingIds: ["safe"], warnings: 1 }),
       ],
     };
     const { view } = setup(conflictPlan, 120, 80, false, null);
@@ -444,19 +429,17 @@ describe("FixApp", () => {
     const reportlessPlan: FixPlan = {
       ...plan,
       summary: { fixes: 13, files: 13, blocking: 0, warnings: 0, skipped: 0 },
-      files: Array.from({ length: 13 }, (_, index) => ({
-        path: `src/${index}.ts`,
-        fixes: 1,
-        hasUnstagedChanges: false,
-      })),
-      items: Array.from({ length: 13 }, (_, index) => ({
-        checkId: "lint" as const,
-        file: `src/${index}.ts`,
-        findingIds: [`lint-${index}`],
-        scope: "finding" as const,
-        blocking: 0,
-        warnings: 0,
-      })),
+      files: Array.from({ length: 13 }, (_, index) =>
+        fixPlanFile({ path: `src/${index}.ts`, fixes: 1 }),
+      ),
+      items: Array.from({ length: 13 }, (_, index) =>
+        fixPlanItem({
+          checkId: "lint" as const,
+          file: `src/${index}.ts`,
+          findingIds: [`lint-${index}`],
+          scope: "finding" as const,
+        }),
+      ),
     };
     const { view } = setup(reportlessPlan, 100, 200, false, null);
 
@@ -483,11 +466,9 @@ describe("FixApp", () => {
   it("scrolls the whole frame by keyboard and SGR wheel only when it overflows", async () => {
     const tallPlan: FixPlan = {
       ...plan,
-      files: Array.from({ length: 12 }, (_, index) => ({
-        path: `src/generated-${index}.ts`,
-        fixes: 1,
-        hasUnstagedChanges: false,
-      })),
+      files: Array.from({ length: 12 }, (_, index) =>
+        fixPlanFile({ path: `src/generated-${index}.ts`, fixes: 1 }),
+      ),
     };
     const { view } = setup(tallPlan, 80, 20);
     await waitForAssertion(() =>
@@ -546,11 +527,9 @@ describe("FixApp", () => {
   it("preserves the focused control when a short terminal is resized", async () => {
     const tallPlan: FixPlan = {
       ...plan,
-      files: Array.from({ length: 12 }, (_, index) => ({
-        path: `src/generated-${index}.ts`,
-        fixes: 1,
-        hasUnstagedChanges: false,
-      })),
+      files: Array.from({ length: 12 }, (_, index) =>
+        fixPlanFile({ path: `src/generated-${index}.ts`, fixes: 1 }),
+      ),
     };
     const onDecision = vi.fn();
     const elementFor = (rows: number) => (

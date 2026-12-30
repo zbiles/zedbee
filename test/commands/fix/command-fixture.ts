@@ -1,3 +1,4 @@
+import { fixPlanFile, fixPlanItem } from "../../helpers/fix-plan.js";
 import { expect, vi } from "vitest";
 import type { FixCommandDependencies } from "../../../src/commands/fix/run.js";
 import type { PreparedFixPlan } from "../../../src/fixes/types.js";
@@ -19,6 +20,7 @@ export function plan(
       target: "index",
       selectedChecks: FIXABLE_CHECK_IDS,
       exitCode: 0,
+      checks: [],
       summary: { fixes: 0, files: 0, blocking: 0, warnings: 0, skipped: 0 },
       files: [],
       items: [],
@@ -34,23 +36,13 @@ export function io(tty = false): CapturedCommandIO {
 export function applicablePlan(): PreparedFixPlan {
   return plan({
     summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-    files: [
-      {
-        path: "src/value.ts",
-        fixes: 1,
-        hasUnstagedChanges: false,
-      },
-    ],
+    files: [fixPlanFile({ path: "src/value.ts", fixes: 1 })],
     items: [
-      {
-        checkId: "lint",
+      fixPlanItem({
         file: "src/value.ts",
         findingIds: ["lint-1"],
-        scope: "finding",
-        fixes: 1,
         blocking: 1,
-        warnings: 0,
-      },
+      }),
     ],
   });
 }
@@ -76,22 +68,13 @@ export function dependencies(
 export function hostilePlan(): PreparedFixPlan {
   const prepared = plan({
     summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-    files: [
-      {
-        path: "src/value.ts",
-        fixes: 1,
-        hasUnstagedChanges: false,
-      },
-    ],
+    files: [fixPlanFile({ path: "src/value.ts", fixes: 1 })],
     items: [
-      {
-        checkId: "lint",
+      fixPlanItem({
         file: "src/value.ts",
         findingIds: ["lint-1"],
-        scope: "finding",
         blocking: 1,
-        warnings: 0,
-      },
+      }),
     ],
   });
   Object.assign(prepared.publicPlan, { repositoryRoot: "/private/repo" });
@@ -140,20 +123,16 @@ export function partialPlan(withFix = true): PreparedFixPlan {
       warnings: 0,
       skipped: 0,
     },
-    files: withFix
-      ? [{ path: "src/value.ts", fixes: 1, hasUnstagedChanges: false }]
-      : [],
+    files: withFix ? [fixPlanFile({ path: "src/value.ts", fixes: 1 })] : [],
     items: withFix
       ? [
-          {
+          fixPlanItem({
             checkId: "formatting",
             file: "src/value.ts",
             findingIds: ["format-1"],
             scope: "working-file",
-            fixes: 1,
             blocking: 1,
-            warnings: 0,
-          },
+          }),
         ]
       : [],
   });
@@ -173,17 +152,15 @@ export function expectPublicPlan(
       target: "index",
       selectedChecks: [...FIXABLE_CHECK_IDS],
       exitCode: 0,
+      checks: [],
       summary: { fixes: 1, files: 1, blocking: 1, warnings: 0, skipped: 0 },
-      files: [{ path: "src/value.ts", fixes: 1, hasUnstagedChanges: false }],
+      files: [fixPlanFile({ path: "src/value.ts", fixes: 1 })],
       items: [
-        {
-          checkId: "lint",
+        fixPlanItem({
           file: "src/value.ts",
           findingIds: ["lint-1"],
-          scope: "finding",
           blocking: 1,
-          warnings: 0,
-        },
+        }),
       ],
     },
     ...(result === undefined ? {} : { result }),

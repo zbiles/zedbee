@@ -1,3 +1,4 @@
+import { fixPlanItem } from "../../helpers/fix-plan.js";
 import { describe, expect, it, vi } from "vitest";
 import { execa } from "execa";
 import {
@@ -207,14 +208,11 @@ describe("executeFixCommand", () => {
     const deps = dependencies(
       plan({
         items: [
-          {
-            checkId: "lint",
+          fixPlanItem({
             file: "src/value.ts",
             findingIds: ["lint-1"],
-            scope: "finding",
             blocking: 1,
-            warnings: 0,
-          },
+          }),
         ],
       }),
     );
