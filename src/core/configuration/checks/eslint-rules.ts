@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { copyStrictJson, isUnsafeJsonKey } from "../strict-json.js";
 import {
   CONFIGURABLE_RULE_CHECK_IDS,
@@ -201,7 +202,7 @@ function jsonCompatibilityError(
 function cloneJsonCompatibleRules(
   input: Readonly<Record<string, EslintRuleConfiguration>>,
 ): Record<string, EslintRuleConfiguration> {
-  if (typeof input !== "object" || input === null || Array.isArray(input)) {
+  if (!isRecord(input)) {
     throw jsonCompatibilityError();
   }
   const prototype = Object.getPrototypeOf(input);

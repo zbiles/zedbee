@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { validatedBatchResults } from "./batch-results.js";
 import type { ESLint, Linter } from "eslint";
 import { fingerprintObservation } from "../../../core/findings/attribution/fingerprint.js";
@@ -49,7 +50,7 @@ function exactFix(
 ): ExactFix | undefined {
   const value = ownData(message, "fix");
   if (value === undefined) return undefined;
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return undefined;
   }
   const range = ownData(value, "range");

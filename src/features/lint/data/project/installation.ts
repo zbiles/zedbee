@@ -1,3 +1,4 @@
+import { isRecord } from "../../../../shared/is-record.js";
 import { isInFolder } from "../../../../shared/repository-path.js";
 import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
@@ -21,8 +22,7 @@ export async function readBoundedJsonObject(
 ): Promise<Record<string, unknown>> {
   const bytes = await readRegularFile(path, maxBytes);
   const value: unknown = JSON.parse(bytes.toString("utf8"));
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new Error("Invalid manifest");
+  if (!isRecord(value)) throw new Error("Invalid manifest");
   return value as Record<string, unknown>;
 }
 

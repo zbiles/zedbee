@@ -1,3 +1,4 @@
+import { isRecord } from "../../../../shared/is-record.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
@@ -156,8 +157,8 @@ export function plainRecord(
   value: unknown,
   message = "The lockfile has invalid structure.",
 ): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw inventoryError("LOCKFILE_INVALID", message);
   }
-  return value as Record<string, unknown>;
+  return value;
 }

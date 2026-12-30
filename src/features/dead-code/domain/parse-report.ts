@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { defined } from "../../../shared/defined.js";
 import { canonicalText as text } from "../../../shared/canonical-text.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
@@ -22,10 +23,10 @@ const MESSAGES: Readonly<Record<IssueType, string>> = {
 };
 
 function record(value: unknown, field: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError(`Expected ${field}`);
   }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 function coordinate(value: unknown): number | undefined {

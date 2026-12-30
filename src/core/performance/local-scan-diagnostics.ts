@@ -1,3 +1,4 @@
+import { isRecord } from "../../shared/is-record.js";
 import { defined } from "../../shared/defined.js";
 import { LIMITS } from "../../shared/settings/limits.js";
 import { CHECK_IDS } from "../catalog/check-ids.js";
@@ -37,9 +38,7 @@ const CHECK_PERFORMANCE_OPTIONAL_FIELDS = [
 
 function record(value: unknown): Record<string, unknown> {
   if (
-    typeof value !== "object" ||
-    value === null ||
-    Array.isArray(value) ||
+    !isRecord(value) ||
     ![Object.prototype, null].includes(Object.getPrototypeOf(value))
   )
     throw new TypeError("Invalid local scan diagnostics");

@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { posix } from "node:path";
 import { readJsonData } from "../../../core/project/read-json.js";
 import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
@@ -7,10 +8,10 @@ import { URL_SCHEME } from "../../../core/checks/project/import-specifier.js";
 import { packageExportTargets } from "../../../core/checks/project/package-export-targets.js";
 
 function manifestRecord(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError("Invalid package manifest");
   }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 function strings(value: unknown, depth = 0): readonly string[] {

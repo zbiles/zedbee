@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { createRequire } from "node:module";
 import type { ComparisonContext } from "../../findings/comparison-context.js";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
@@ -7,8 +8,7 @@ const typescriptVersion: string = createRequire(import.meta.url)(
 ).version;
 
 export function sanitizeComparisonContext(value: unknown): ComparisonContext {
-  if (typeof value !== "object" || value === null || Array.isArray(value))
-    throw new TypeError("Invalid comparison context");
+  if (!isRecord(value)) throw new TypeError("Invalid comparison context");
   const v = value as Record<string, unknown>;
   if (
     Object.keys(v).sort().join() !==
