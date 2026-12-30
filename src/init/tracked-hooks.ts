@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import {
   hooksPathValue,
   trackedRuntimeChanges,
@@ -15,7 +16,7 @@ export class TrackedHookActivationError extends Error {}
 
 /** Installs only trusted bundled dispatcher data; never runs project scripts. */
 export async function installTrackedHooks(root = process.cwd()): Promise<void> {
-  if (process.env.CI || process.env.HUSKY === "0") return;
+  if (Environment.current.inCi || Environment.current.huskyDisabled) return;
   try {
     await lstat(join(root, ".git"));
   } catch (error) {

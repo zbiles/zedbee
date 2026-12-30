@@ -1,3 +1,4 @@
+import { Environment } from "./settings/environment.js";
 import { Option, type Command } from "commander";
 import type { startTelemetry } from "./telemetry/client.js";
 import { parseCheckSelection } from "./init/check-selection.js";
@@ -145,7 +146,7 @@ function initCommandOptions(
       if (value.outcome !== "completed") return;
       context.telemetry = beginTelemetry({
         command: "init",
-        env: process.env,
+        env: Environment.current.variables,
         ...(context.initStartedAt === undefined
           ? {}
           : { startedAt: context.initStartedAt }),

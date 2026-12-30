@@ -1,31 +1,35 @@
-import { TelemetryStore, telemetryDirectory } from "../telemetry/state.js";
+import { TelemetryStore } from "../telemetry/state.js";
 import { TelemetryDetailsStore } from "../telemetry/details-store.js";
+import { telemetryContext } from "../telemetry/policy.js";
+import { UserDirectories } from "../settings/directories.js";
 import {
-  telemetryContext,
-  telemetryDisabled,
-  type TelemetryEnvironment,
-} from "../telemetry/policy.js";
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
 export function executeTelemetryCommand(
   operation: "status" | "enable" | "disable",
-  env: TelemetryEnvironment,
+  env: EnvironmentVariables,
   io: { writeStdout(value: string): void; writeStderr(value: string): void },
   format: "text" | "json" = "text",
 ): 0 | 2 {
+  const environment = new Environment(env);
   try {
-    const store = new TelemetryStore(telemetryDirectory(env));
+    const store = new TelemetryStore(
+      new UserDirectories(environment).telemetry,
+    );
     if (operation !== "status") store.setEnabled(operation === "enable");
     if (operation === "disable")
       new TelemetryDetailsStore(store.directory).clear();
     const state = store.read();
-    const reason = telemetryDisabled(env)
+    const reason = environment.telemetryDisabled
       ? "environment_override"
       : state?.enabled === false
         ? "saved_opt_out"
         : "enabled_by_default_or_preference";
     const result = {
-      enabled: !telemetryDisabled(env) && state?.enabled !== false,
+      enabled: !environment.telemetryDisabled && state?.enabled !== false,
       reason,
-      ...telemetryContext(env),
+      ...telemetryContext(environment),
       installationId: state?.installation_id ?? null,
     };
     io.writeStdout(

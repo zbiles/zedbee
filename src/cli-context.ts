@@ -1,3 +1,4 @@
+import { Environment } from "./settings/environment.js";
 import type { CommandTelemetry, startTelemetry } from "./telemetry/client.js";
 import type { UpdateNotice } from "./updates/metadata.js";
 import type { executeAgentCommand } from "./commands/agent.js";
@@ -60,7 +61,7 @@ export function commandTerminalIO() {
     stdinIsTTY: process.stdin.isTTY === true,
     stdoutIsTTY: process.stdout.isTTY === true,
     width: normalizeTerminalWidth(process.stdout.columns),
-    env: process.env,
+    env: Environment.current.variables,
     ...commandOutputIO(),
   };
 }

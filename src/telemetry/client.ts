@@ -1,14 +1,15 @@
+import {
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
+import { UserDirectories } from "../settings/directories.js";
 import { launchBackgroundNode } from "../runtime/background-node.js";
 import { summarizeScanPerformance } from "./performance-summary.js";
 import type { ScanPerformanceSummary } from "../diagnostics/scan-performance.js";
 import { randomUUID } from "node:crypto";
 import { ZEDBEE_VERSION } from "../core/package-version.js";
-import {
-  telemetryContext,
-  telemetryDisabled,
-  type TelemetryEnvironment,
-} from "./policy.js";
-import { TelemetryStore, telemetryDirectory } from "./state.js";
+import { telemetryContext, type TelemetryContext } from "./policy.js";
+import { TelemetryStore } from "./state.js";
 import {
   telemetryV1EventSchema as telemetryEventSchema,
   type TelemetryEvent,
@@ -60,14 +61,14 @@ export interface CommandTelemetry {
   flush(cancelled: boolean, signal?: AbortSignal): Promise<void>;
 }
 const NOOP: CommandTelemetry = { summary() {}, finish() {}, async flush() {} };
-export function launchTelemetrySender(env: TelemetryEnvironment): void {
+export function launchTelemetrySender(env: EnvironmentVariables): void {
   launchBackgroundNode(new URL("./worker.js", import.meta.url), env);
 }
 export interface StartTelemetryOptions {
   /** Monotonic command start when collection is deferred until setup applies. */
   startedAt?: number;
   command: TelemetryCommand;
-  env: TelemetryEnvironment;
+  env: EnvironmentVariables;
   scanMode?: "staged" | "base";
   outputFormat?: TelemetryEvent["output_format"];
   hookInvocation?: boolean;
@@ -113,7 +114,7 @@ function scanDetailsFor(
 }
 function baseEvent(
   options: StartTelemetryOptions,
-  context: ReturnType<typeof telemetryContext>,
+  context: TelemetryContext,
   installationId: string | undefined,
 ) {
   const { command } = options;
@@ -151,9 +152,12 @@ export function startTelemetry(
 }
 function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
   const { env, command } = options;
-  if (telemetryDisabled(env)) return NOOP;
-  const store = options.store ?? new TelemetryStore(telemetryDirectory(env));
-  const context = telemetryContext(env);
+  const environment = new Environment(env);
+  if (environment.telemetryDisabled) return NOOP;
+  const store =
+    options.store ??
+    new TelemetryStore(new UserDirectories(environment).telemetry);
+  const context = telemetryContext(environment);
   let state = store.read();
   if (state?.enabled === false) return NOOP;
   const ci = context.environment === "ci";
@@ -166,7 +170,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
   let summary: TelemetrySummary = {};
   let findingBreakdown: FindingBreakdown | undefined;
   let repository = emptyRepositoryContext();
-  const caller = callerContext(env);
+  const caller = callerContext(environment);
   const detailsStore = ci
     ? undefined
     : new TelemetryDetailsStore(store.directory);
@@ -177,7 +181,7 @@ function createTelemetry(options: StartTelemetryOptions): CommandTelemetry {
   let pending = Promise.resolve();
   const allowed = () => {
     try {
-      return !telemetryDisabled(env) && store.read()?.enabled !== false;
+      return !environment.telemetryDisabled && store.read()?.enabled !== false;
     } catch {
       return false;
     }

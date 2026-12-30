@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import {
   deliverDashboard,
   useStaticDashboard,
@@ -140,7 +141,7 @@ export async function executeDoctorCommand(
             result.diagnostics,
             {
               width: io.width,
-              color: options.color && io.env.NO_COLOR === undefined,
+              color: options.color && !new Environment(io.env).noColor,
             },
           ),
         writeText,

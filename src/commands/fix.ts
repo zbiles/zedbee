@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { type FixPromptOptions } from "../ui/options.js";
 import {
   renderPlanText,
@@ -286,8 +287,8 @@ function promptForFixPlan(
 ): Promise<boolean> {
   return dependencies.confirm(prepared.publicPlan, {
     width: io.width,
-    color: options.color && io.env.NO_COLOR === undefined,
-    animations: options.animations && io.env.NO_COLOR === undefined,
+    color: options.color && !new Environment(io.env).noColor,
+    animations: options.animations && !new Environment(io.env).noColor,
     ...(options.signal === undefined ? {} : { signal: options.signal }),
     ...(maintenance.reportPath === undefined
       ? {}
@@ -342,7 +343,7 @@ async function writeFixResult(
           result,
           {
             width: io.width,
-            color: options.color && io.env.NO_COLOR === undefined,
+            color: options.color && !new Environment(io.env).noColor,
           },
         ),
       writeResult,

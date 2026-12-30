@@ -1,3 +1,4 @@
+import { childEnvironment } from "../../settings/child-environment.js";
 import { owningWorkspace } from "../../inspection/workspace-owner.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 export { ProjectPrettierFailureError } from "./project-error.js";
@@ -70,21 +71,6 @@ function sourceExecArgv(): readonly string[] {
   return RUNNING_FROM_SOURCE ? ["--import", import.meta.resolve("tsx")] : [];
 }
 
-function minimalEnvironment(workspaceRoot: string): NodeJS.ProcessEnv {
-  const environment: NodeJS.ProcessEnv = {
-    PATH: process.env.PATH ?? "",
-    LANG: process.env.LANG ?? "C",
-    LC_ALL: process.env.LC_ALL ?? "C",
-    HOME: workspaceRoot,
-    TMPDIR: workspaceRoot,
-  };
-  if (process.platform === "win32") {
-    environment.SystemRoot = process.env.SystemRoot;
-    environment.WINDIR = process.env.WINDIR;
-  }
-  return environment;
-}
-
 export function owningProjectRoot(
   workspaces: readonly { readonly relativeRoot: string }[],
   file: string,
@@ -147,7 +133,7 @@ function forkBootstrap(
       input.importWorkspace === undefined
         ? workspace.workerCwd
         : resolve(workspace.treeRoot, input.projectRoot),
-    env: minimalEnvironment(workspace.root),
+    env: childEnvironment({ home: workspace.root, inheritLocale: true }),
     execArgv: [...sourceExecArgv()],
     stdio: ["ignore", "ignore", "ignore", "ipc"],
     detached: process.platform !== "win32",

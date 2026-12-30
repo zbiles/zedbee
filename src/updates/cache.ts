@@ -11,8 +11,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { randomUUID } from "node:crypto";
-import { homedir } from "node:os";
-import { dirname, isAbsolute, join } from "node:path";
+import { dirname } from "node:path";
 import { releaseMetadata, type ReleaseMetadata } from "./metadata.js";
 
 export const UPDATE_INTERVAL = 24 * 60 * 60 * 1000;
@@ -28,17 +27,6 @@ export function isUpdateCacheFresh(
   now: number,
 ): cache is UpdateCache {
   return cache !== undefined && now - cache.checkedAt < UPDATE_INTERVAL;
-}
-
-export function updateCachePath(
-  env: Readonly<Record<string, string | undefined>>,
-): string {
-  const configured = env.XDG_CACHE_HOME;
-  const root =
-    configured !== undefined && isAbsolute(configured)
-      ? configured
-      : join(homedir(), ".cache");
-  return join(root, "zedbee", "update.json");
 }
 
 export function readUpdateCache(

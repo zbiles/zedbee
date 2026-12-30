@@ -10,6 +10,7 @@ import { describe, expect, it } from "vitest";
  * layers share belongs in the lower one.
  */
 const LAYERS = [
+  "settings",
   "core",
   "runtime",
   "types",

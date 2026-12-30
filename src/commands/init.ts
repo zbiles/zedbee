@@ -1,3 +1,8 @@
+import {
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
+import { UserDirectories } from "../settings/directories.js";
 import { type InitPromptOptions } from "../ui/options.js";
 import { hasProjectEslintTrust } from "../checks/eslint/project/trust.js";
 import {
@@ -36,11 +41,7 @@ import {
   projectInstallTargets,
   type ProjectInstallTarget,
 } from "../init/install-project.js";
-import { TelemetryStore, telemetryDirectory } from "../telemetry/state.js";
-import {
-  telemetryDisabled,
-  type TelemetryEnvironment,
-} from "../telemetry/policy.js";
+import { TelemetryStore } from "../telemetry/state.js";
 import type { TelemetrySummary } from "../telemetry/client.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
@@ -104,8 +105,8 @@ export interface InitCommandDependencies {
     options: InitPromptOptions & { readonly signal?: AbortSignal },
   ): Promise<boolean>;
   resolveHookCommand?(repositoryRoot: string): Promise<string>;
-  readTelemetryPreference?(env: TelemetryEnvironment): boolean;
-  saveTelemetryPreference?(env: TelemetryEnvironment, enabled: boolean): void;
+  readTelemetryPreference?(env: EnvironmentVariables): boolean;
+  saveTelemetryPreference?(env: EnvironmentVariables, enabled: boolean): void;
   resolveRepositoryRoot(cwd: string): Promise<string>;
   inspect(repositoryRoot: string): Promise<RepositoryInspection>;
   confirm(
@@ -119,6 +120,12 @@ export interface InitCommandDependencies {
   ): Promise<false | InitProposal>;
 }
 
+function telemetryStore(env: EnvironmentVariables): TelemetryStore {
+  return new TelemetryStore(
+    new UserDirectories(new Environment(env)).telemetry,
+  );
+}
+
 const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
   async installProject(repositoryRoot, targets, options) {
     const { runProjectInstallPrompt } =
@@ -128,12 +135,10 @@ const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
     );
   },
   readTelemetryPreference(env) {
-    return (
-      new TelemetryStore(telemetryDirectory(env)).read()?.enabled !== false
-    );
+    return telemetryStore(env).read()?.enabled !== false;
   },
   saveTelemetryPreference(env, enabled) {
-    new TelemetryStore(telemetryDirectory(env)).setEnabled(enabled);
+    telemetryStore(env).setEnabled(enabled);
   },
   resolveRepositoryRoot: resolveGitRepositoryRoot,
   inspect: async (root) =>
@@ -232,7 +237,7 @@ async function resolveInitHookCommand(
       dependencies.installProject ?? DEFAULT_DEPENDENCIES.installProject!
     )(repositoryRoot, targets, {
       width: io.width,
-      color: options.color && io.env.NO_COLOR === undefined,
+      color: options.color && !new Environment(io.env).noColor,
       animations: options.animations,
       ...(options.signal === undefined ? {} : { signal: options.signal }),
     });
@@ -507,7 +512,8 @@ async function promptForInitProposal(
   const { options, io, dependencies, repositoryRoot } = run;
   const { repository, formatting, initialSelection, selectionContext } =
     preparation;
-  const telemetryDisabledByEnvironment = telemetryDisabled(io.env);
+  const telemetryDisabledByEnvironment = new Environment(io.env)
+    .telemetryDisabled;
   const telemetryEnabled =
     !telemetryDisabledByEnvironment &&
     (dependencies.readTelemetryPreference?.(io.env) ?? true);
@@ -548,8 +554,8 @@ async function promptForInitProposal(
       ...(formatting.allProjectsTrusted
         ? { projectPrettierTrustStored: true }
         : {}),
-      color: options.color && io.env.NO_COLOR === undefined,
-      animations: options.animations && io.env.NO_COLOR === undefined,
+      color: options.color && !new Environment(io.env).noColor,
+      animations: options.animations && !new Environment(io.env).noColor,
     },
     proposalForSelection,
     formatting.evaluateForPrompt,
@@ -563,7 +569,10 @@ async function promptForInitProposal(
 /** Saves the prompted telemetry choice. Returns false only if saving failed. */
 function saveTelemetryChoice(run: InitRun, proposal: InitProposal): boolean {
   const { io, dependencies } = run;
-  if (proposal.telemetryEnabled === undefined || telemetryDisabled(io.env))
+  if (
+    proposal.telemetryEnabled === undefined ||
+    new Environment(io.env).telemetryDisabled
+  )
     return true;
   try {
     dependencies.saveTelemetryPreference?.(io.env, proposal.telemetryEnabled);

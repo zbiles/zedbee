@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import type {
   RequestedOutputFormat,
   ReportingSurface as OutputFormat,
@@ -29,24 +30,19 @@ export function normalizeTerminalWidth(value: unknown): number {
   return positiveTerminalWidth(value) ?? 80;
 }
 
-function isTruthyEnvironmentValue(value: string | undefined): boolean {
-  if (value === undefined) return false;
-  const normalized = value.trim().toLowerCase();
-  return !["", "0", "false", "no", "off"].includes(normalized);
-}
-
 function usesLinearAutomaticOutput(
   stdoutIsTTY: boolean,
   width: number | undefined,
   env: Readonly<Record<string, string | undefined>>,
 ): boolean {
   const knownWidth = positiveTerminalWidth(width);
+  const { inCi, dumbTerminal, screenReader } = new Environment(env);
   return (
     !stdoutIsTTY ||
     (knownWidth !== undefined && knownWidth < 80) ||
-    isTruthyEnvironmentValue(env.CI) ||
-    env.TERM === "dumb" ||
-    env.INK_SCREEN_READER === "true"
+    inCi ||
+    dumbTerminal ||
+    screenReader
   );
 }
 

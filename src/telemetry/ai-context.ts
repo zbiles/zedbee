@@ -1,7 +1,7 @@
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
 import { isContainedPath as contained } from "../core/repository-path.js";
-import type { TelemetryEnvironment } from "./policy.js";
+import type { Environment } from "../settings/environment.js";
 import { callerAiToolFields, type ScanDetails } from "./schema.js";
 
 export type CallerContext = Pick<
@@ -20,12 +20,12 @@ export interface DetectionOptions {
   maxScopes?: number;
   maxProbes?: number;
 }
-export function callerContext(env: TelemetryEnvironment): CallerContext {
+export function callerContext(environment: Environment): CallerContext {
   const candidates: ScanDetails["caller_ai_tool_candidates"] = [];
-  if (env.CLAUDECODE === "1") candidates.push("claude_code");
+  if (environment.startedByClaudeCode) candidates.push("claude_code");
   if (
     /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu.test(
-      env.CODEX_THREAD_ID ?? "",
+      environment.codexThreadId ?? "",
     )
   )
     candidates.push("codex");

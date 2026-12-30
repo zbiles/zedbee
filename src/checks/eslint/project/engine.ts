@@ -1,3 +1,4 @@
+import { childEnvironment } from "../../../settings/child-environment.js";
 import { fork } from "node:child_process";
 import { realpath } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -84,17 +85,7 @@ export async function runProjectEslint(
     throw new ProjectEslintFailureError("PROJECT_ESLINT_WORKER_FAILED");
   });
   const extension = import.meta.url.endsWith(".ts") ? "ts" : "js";
-  const environment: NodeJS.ProcessEnv = {
-    PATH: process.env.PATH ?? "",
-    LANG: "C",
-    LC_ALL: "C",
-    HOME: workspace.root,
-    TMPDIR: workspace.root,
-  };
-  if (process.platform === "win32") {
-    environment.SystemRoot = process.env.SystemRoot;
-    environment.WINDIR = process.env.WINDIR;
-  }
+  const environment = childEnvironment({ home: workspace.root });
   let cleanupFailure = false;
   try {
     const child = fork(

@@ -1,3 +1,8 @@
+import {
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
+
 export type TerminalTextTone =
   "primary" | "secondary" | "reason" | "pass" | "warning" | "failure";
 
@@ -22,13 +27,8 @@ export function terminalText(
 export function terminalColorEnabled(
   requested: boolean,
   stdoutIsTTY: boolean,
-  environment: Readonly<Record<string, string | undefined>>,
+  variables: EnvironmentVariables,
 ): boolean {
-  return (
-    requested &&
-    stdoutIsTTY &&
-    environment.NO_COLOR === undefined &&
-    environment.TERM !== "dumb" &&
-    environment.CI === undefined
-  );
+  const { noColor, dumbTerminal, inCi } = new Environment(variables);
+  return requested && stdoutIsTTY && !noColor && !dumbTerminal && !inCi;
 }

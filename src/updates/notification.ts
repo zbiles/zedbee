@@ -1,3 +1,8 @@
+import {
+  Environment,
+  type EnvironmentVariables,
+} from "../settings/environment.js";
+import { UserDirectories } from "../settings/directories.js";
 import { launchBackgroundNode } from "../runtime/background-node.js";
 import { relative, sep } from "node:path";
 import { realpath } from "node:fs/promises";
@@ -12,18 +17,15 @@ import {
   isUpdateCacheFresh,
   readUpdateCache,
   UPDATE_MAX_AGE,
-  updateCachePath,
 } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 
-type Environment = Readonly<Record<string, string | undefined>>;
-
-function scheduleRefresh(env: Environment): void {
+function scheduleRefresh(env: EnvironmentVariables): void {
   launchBackgroundNode(new URL("./worker.js", import.meta.url), env);
 }
 
 export function getUpdateNotice(options: {
-  env: Environment;
+  env: EnvironmentVariables;
   isTTY: boolean;
   format: string;
   currentVersion: string;
@@ -32,18 +34,20 @@ export function getUpdateNotice(options: {
   refresh?: () => void;
 }): UpdateNotice | undefined {
   const { env, isTTY, format } = options;
+  const environment = new Environment(env);
   if (
     !isTTY ||
-    env.CI !== undefined ||
-    env.ZEDBEE_NO_UPDATE_CHECK === "1" ||
-    env.NO_UPDATE_NOTIFIER !== undefined ||
+    environment.updateChecksDisabled ||
     format === "json" ||
     format === "sarif"
   )
     return undefined;
   try {
     const now = options.now ?? Date.now();
-    const cache = readUpdateCache(updateCachePath(env), now);
+    const cache = readUpdateCache(
+      new UserDirectories(environment).updateCache,
+      now,
+    );
     if (!isUpdateCacheFresh(cache, now)) {
       try {
         (options.refresh ?? (() => scheduleRefresh(env)))();

@@ -6,6 +6,7 @@ import {
   callerContext,
   detectRepositoryTools,
 } from "../../src/telemetry/ai-context.js";
+import { Environment } from "../../src/settings/environment.js";
 const roots: string[] = [];
 afterEach(async () => {
   await Promise.all(
@@ -19,10 +20,12 @@ async function fixture() {
 }
 describe("caller context", () => {
   it("retains conflicting runtime candidates without returning their raw identifiers", () => {
-    const value = callerContext({
-      CODEX_THREAD_ID: "c5c78fe1-7c36-46fe-8c71-f5118081c84b",
-      CLAUDECODE: "1",
-    });
+    const value = callerContext(
+      new Environment({
+        CODEX_THREAD_ID: "c5c78fe1-7c36-46fe-8c71-f5118081c84b",
+        CLAUDECODE: "1",
+      }),
+    );
     expect(value).toEqual({
       caller_ai_tool: "ambiguous",
       caller_ai_tool_candidates: ["claude_code", "codex"],
@@ -32,12 +35,14 @@ describe("caller context", () => {
   });
   it("ignores unrelated credentials, unverified Cursor flags, and false/malformed values", () => {
     expect(
-      callerContext({
-        CLAUDECODE: "0",
-        CODEX_THREAD_ID: "private-value",
-        CURSOR_AGENT: "1",
-        OPENAI_API_KEY: "private-secret",
-      }),
+      callerContext(
+        new Environment({
+          CLAUDECODE: "0",
+          CODEX_THREAD_ID: "private-value",
+          CURSOR_AGENT: "1",
+          OPENAI_API_KEY: "private-secret",
+        }),
+      ),
     ).toEqual({
       caller_ai_tool: "unknown",
       caller_ai_tool_candidates: [],

@@ -8,8 +8,7 @@ import {
   openSync,
   readFileSync,
 } from "node:fs";
-import { homedir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import { createHash, randomUUID } from "node:crypto";
 import { openSynchronousKernelFileLease } from "../core/kernel-lease.js";
 import { openWindowsStateLease } from "../runtime/windows-pipe.js";
@@ -22,7 +21,6 @@ import {
   telemetryV1EventSchema as telemetryEventSchema,
   type TelemetryV1Event as TelemetryEvent,
 } from "./schema.js";
-import type { TelemetryEnvironment } from "./policy.js";
 import {
   TELEMETRY_MAX_QUEUE_BYTES,
   TELEMETRY_MAX_QUEUED_EVENTS,
@@ -52,13 +50,6 @@ function unavailable(): Error {
     ),
     { code: "EBUSY" },
   );
-}
-export function telemetryDirectory(env: TelemetryEnvironment): string {
-  const root =
-    env.XDG_STATE_HOME && isAbsolute(env.XDG_STATE_HOME)
-      ? env.XDG_STATE_HOME
-      : join(homedir(), ".local", "state");
-  return join(root, "zedbee", "telemetry");
 }
 function owned(stat: Stats): void {
   if (!hasPrivateOwnership(stat))

@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { metadataSizeFailure } from "../inspection/metadata-limit.js";
 import { ConfigError, loadConfig } from "../config/load-config.js";
 import {
@@ -349,7 +350,10 @@ async function probeLicenseNotices(): Promise<Diagnostic> {
 
 async function probeHookState(context: DiagnosticContext): Promise<Diagnostic> {
   const root = await repositoryRoot(context.cwd);
-  return hookStateDiagnostic(root, context.environment.HUSKY === "0");
+  return hookStateDiagnostic(
+    root,
+    new Environment(context.environment).huskyDisabled,
+  );
 }
 
 const DEFAULT_PROBES: Readonly<

@@ -1,7 +1,8 @@
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { telemetryContext, telemetryDisabled } from "./policy.js";
-import { TelemetryStore, telemetryDirectory } from "./state.js";
+import { Environment } from "../settings/environment.js";
+import { UserDirectories } from "../settings/directories.js";
+import { TelemetryStore } from "./state.js";
 import { sendTelemetry, type TelemetrySend } from "./transport.js";
 import {
   TelemetryDetailsStore,
@@ -16,14 +17,14 @@ export async function drainTelemetry(
   let release: (() => void) | undefined;
   try {
     if (
-      telemetryDisabled(process.env) ||
-      telemetryContext(process.env).environment === "ci"
+      Environment.current.telemetryDisabled ||
+      Environment.current.ciProvider !== undefined
     )
       return;
     release = store.lock("sender.lock");
     const details = new TelemetryDetailsStore(store.directory);
     for (let attempt = 0; attempt < 5 && !signal.aborted; attempt++) {
-      if (telemetryDisabled(process.env)) return;
+      if (Environment.current.telemetryDisabled) return;
       const pending = store.pending();
       details.prune(pending.map((event) => event.event_id));
       const events =
@@ -54,7 +55,7 @@ if (
   }, 5000);
   try {
     await drainTelemetry(
-      new TelemetryStore(telemetryDirectory(process.env)),
+      new TelemetryStore(new UserDirectories().telemetry),
       controller.signal,
     );
   } finally {

@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { lefthookFilename } from "./lefthook.js";
 import { realpath } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -301,7 +302,7 @@ async function inspectHooks(
 /** Share installation selection and bounded hook inspection across scan and doctor. */
 export async function inspectHookMaintenance(
   repositoryRoot: string,
-  huskyOptedOut = process.env.HUSKY === "0",
+  huskyOptedOut = Environment.current.huskyDisabled,
 ): Promise<HookMaintenance> {
   const installedCliCommand = await resolveInstalledCliCommand(
     repositoryRoot,

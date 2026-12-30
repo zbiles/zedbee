@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import type { CheckId } from "../config/schema.js";
 import { validConfigPath } from "../config/selection-path.js";
 import { inspectHookMaintenance } from "../hooks/update-notice.js";
@@ -121,7 +122,7 @@ async function prepareScanRun(
 }
 
 async function startInkSession(run: PreparedScanRun): Promise<void> {
-  const color = run.options.color && run.io.env.NO_COLOR === undefined;
+  const color = run.options.color && !new Environment(run.io.env).noColor;
   const requestedInkFormat: InkRenderOptions["requestedFormat"] =
     run.options.format === "auto" ? "auto" : "ink";
   const inkOptions = {
@@ -208,7 +209,7 @@ async function withHookMaintenance(
 ): Promise<ScanReport> {
   const { installedCliCommand, hookUpdate } = await inspectHookMaintenance(
     run.repositoryRoot,
-    run.io.env.HUSKY === "0",
+    new Environment(run.io.env).huskyDisabled,
   );
   if (installedCliCommand !== undefined)
     report = { ...report, installedCliCommand };

@@ -1,3 +1,4 @@
+import { UserDirectories } from "../settings/directories.js";
 import { constants } from "node:fs";
 import { open } from "node:fs/promises";
 import { openKernelFileLease } from "../core/kernel-lease.js";
@@ -7,7 +8,6 @@ import {
   isUpdateCacheFresh,
   prepareUpdateDirectory,
   readUpdateCache,
-  updateCachePath,
   writeUpdateCache,
 } from "./cache.js";
 import { fetchLatestMetadata } from "./metadata.js";
@@ -77,7 +77,7 @@ if (
   // Parent uses a detached process; this deadline also bounds DNS/body/cache failures.
   const deadline = setTimeout(() => process.exit(0), 5000);
   try {
-    await refreshUpdateCache(updateCachePath(process.env));
+    await refreshUpdateCache(new UserDirectories().updateCache);
   } finally {
     clearTimeout(deadline);
   }

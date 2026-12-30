@@ -1,3 +1,4 @@
+import { Environment } from "./settings/environment.js";
 import { Argument, Option, type Command } from "commander";
 import {
   FIXABLE_CHECK_IDS,
@@ -53,7 +54,7 @@ export function registerTelemetryCommand(
           await import("./commands/telemetry.js")
         ).executeTelemetryCommand(
           operation,
-          process.env,
+          Environment.current.variables,
           commandOutputIO(),
           options.format,
         );
@@ -293,7 +294,7 @@ export function registerDoctorCommand(
           cwd: process.cwd(),
           format: options.format,
           color: options.color,
-          environment: process.env,
+          environment: Environment.current.variables,
           ...(options.config === undefined
             ? {}
             : { configPath: options.config }),

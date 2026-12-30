@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { displayRepositoryPath } from "../core/display-text.js";
 import { PYTHON_CHECKS, PYTHON_TARGET_ID } from "../checks/python/adapters.js";
 import pythonPins from "../checks/python/pins.json" with { type: "json" };
@@ -615,7 +616,7 @@ async function writeChecks(
       () =>
         (dependencies.renderDashboard ?? renderDashboard)(result.checks, {
           width: io.width,
-          color: options.color && io.env.NO_COLOR === undefined,
+          color: options.color && !new Environment(io.env).noColor,
         }),
       writeText,
     );

@@ -1,3 +1,4 @@
+import { childEnvironment } from "../../settings/child-environment.js";
 import { spawn } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
 import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
@@ -100,7 +101,7 @@ function run(
     const child = spawn(executable, args, {
       cwd,
       stdio: ["pipe", "pipe", "pipe"],
-      env: { PATH: process.env.PATH ?? "", HOME: cwd },
+      env: childEnvironment({ home: cwd }),
     });
     let output = "",
       size = 0,

@@ -11,8 +11,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { constants, type Stats } from "node:fs";
-import { homedir } from "node:os";
-import { isAbsolute, join } from "node:path";
+import { join } from "node:path";
 import type { CheckObservationSet } from "../adapter.js";
 import {
   type CheckTarget,
@@ -153,28 +152,6 @@ export function sanitizeCacheableObservationSet(
       ? {}
       : { projectDelta: input.projectDelta }),
   });
-}
-
-export function defaultObservationCacheRoot(
-  environment: NodeJS.ProcessEnv = process.env,
-  platform: NodeJS.Platform = process.platform,
-  home: string = homedir(),
-): string {
-  const xdg = environment.XDG_CACHE_HOME;
-  if (xdg !== undefined && isAbsolute(xdg)) {
-    return join(xdg, "zedbee", "observations");
-  }
-  const localAppData = environment.LOCALAPPDATA;
-  if (
-    platform === "win32" &&
-    localAppData !== undefined &&
-    isAbsolute(localAppData)
-  ) {
-    return join(localAppData, "zedbee", "observations");
-  }
-  return platform === "darwin"
-    ? join(home, "Library", "Caches", "zedbee", "observations")
-    : join(home, ".cache", "zedbee", "observations");
 }
 
 export class ObservationCacheStore implements ObservationCache {

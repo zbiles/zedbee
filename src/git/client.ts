@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { spawn } from "node:child_process";
 import { constants } from "node:fs";
 import { access, lstat, realpath, stat } from "node:fs/promises";
@@ -119,7 +120,7 @@ async function trustedPathDirectories(
   canonicalRoot: string,
 ): Promise<string[]> {
   const candidates = await Promise.all(
-    pathValue(process.env)
+    pathValue(Environment.current.variables)
       .split(delimiter)
       .map((entry) => canonicalDirectory(entry)),
   );
@@ -142,7 +143,7 @@ async function resolveGitCommand(
 ): Promise<ResolvedGitCommand> {
   const canonicalRoot = await repositoryTrustRoot(repositoryRoot);
   const safeDirectories = await trustedPathDirectories(canonicalRoot);
-  const names = executableNames(process.env);
+  const names = executableNames(Environment.current.variables);
 
   for (const directory of safeDirectories) {
     for (const name of names) {
@@ -175,7 +176,7 @@ function commandEnvironment(
   overrides: Readonly<Record<string, string>> | undefined,
 ): NodeJS.ProcessEnv {
   const environment: NodeJS.ProcessEnv = {
-    ...process.env,
+    ...Environment.current.variables,
     ...(overrides ?? {}),
   };
   for (const key of Object.keys(environment)) {

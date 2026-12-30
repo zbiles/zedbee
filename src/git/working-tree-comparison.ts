@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import type { GitClient } from "./client.js";
@@ -17,11 +18,11 @@ export class WorkingTreeCaptureError extends Error {
 
 /** Git reads this list like PATH; quoting keeps separators inside a path. */
 function alternateObjectDirectories(objects: string): string {
-  const inherited = process.env.GIT_ALTERNATE_OBJECT_DIRECTORIES;
+  const inherited = Environment.current.gitAlternateObjectDirectories;
   const separator = process.platform === "win32" ? ";" : ":";
   return [
     JSON.stringify(objects),
-    ...(inherited === undefined || inherited === "" ? [] : [inherited]),
+    ...(inherited === undefined ? [] : [inherited]),
   ].join(separator);
 }
 

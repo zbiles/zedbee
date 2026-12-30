@@ -1,3 +1,4 @@
+import { Environment } from "../settings/environment.js";
 import { bootstrapGitPolicy } from "../git/resource-policy.js";
 import type { ChangeSet } from "../git/change-set.js";
 import { joinSnapshotReaders } from "../git/snapshot-work.js";
@@ -55,7 +56,7 @@ async function readMergeInputs(
   announceScanPhase(options.onEvent, "baseline-resolution", dependencies.clock);
   const comparison = await resolveMergeComparison(
     git,
-    options.mergeEnvironment ?? process.env,
+    options.mergeEnvironment ?? Environment.current.variables,
     options.merge === "required",
     options.signal,
   );

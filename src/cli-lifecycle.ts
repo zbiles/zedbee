@@ -1,3 +1,4 @@
+import { Environment } from "./settings/environment.js";
 import type { Command } from "commander";
 import { isGitObjectId } from "./git/base-ref.js";
 import type { TelemetryCommand, TelemetryEvent } from "./telemetry/schema.js";
@@ -25,12 +26,8 @@ function isAutomaticPullMerge(
     options.base === undefined &&
     options.format !== "json" &&
     options.format !== "sarif" &&
-    /^pull(?: |$)/u.test(process.env.GIT_REFLOG_ACTION ?? "") &&
-    Object.keys(process.env).some(
-      (key) =>
-        key.startsWith("GITHEAD_") &&
-        isGitObjectId(key.slice("GITHEAD_".length)),
-    )
+    /^pull(?: |$)/u.test(Environment.current.gitReflogAction) &&
+    Environment.current.gitMergeHeads.some(isGitObjectId)
   );
 }
 
@@ -55,7 +52,7 @@ async function startCommandTelemetry(
       (await import("./telemetry/client.js")).startTelemetry
     )({
       command: action.name() as TelemetryCommand,
-      env: process.env,
+      env: Environment.current.variables,
       scanMode: options.base === undefined ? "staged" : "base",
       outputFormat: options.format as TelemetryEvent["output_format"],
       hookInvocation: options.hookInvocation === true,
@@ -75,11 +72,11 @@ async function prepareUpdateNotice(
       process.stdin.isTTY === true,
       process.stdout.isTTY === true,
       normalizeTerminalWidth(process.stdout.columns),
-      process.env,
+      Environment.current.variables,
     ) === "ink";
   const { getUpdateNotice } = await import("./updates/notification.js");
   context.updateNotice = getUpdateNotice({
-    env: process.env,
+    env: Environment.current.variables,
     isTTY: process.stdout.isTTY === true,
     format: String(options.format ?? "auto"),
     currentVersion: ZEDBEE_VERSION,
@@ -88,7 +85,7 @@ async function prepareUpdateNotice(
   context.updateColor = terminalColorEnabled(
     options.color !== false,
     process.stdout.isTTY === true,
-    process.env,
+    Environment.current.variables,
   );
 }
 

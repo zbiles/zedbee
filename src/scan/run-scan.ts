@@ -1,3 +1,4 @@
+import { UserDirectories } from "../settings/directories.js";
 import { captureWorkingTreeComparison } from "../git/working-tree-comparison.js";
 import { reportForComparisonRepairs } from "./comparison-repair.js";
 import { localScanDiagnostics } from "../diagnostics/local-scan-diagnostics.js";
@@ -47,7 +48,6 @@ import {
 } from "./reporting-options.js";
 import { enrichSourceExcerpts, omitSourceExcerpts } from "./source-excerpts.js";
 import {
-  defaultObservationCacheRoot,
   ObservationCacheStore,
   type ObservationCache,
 } from "../checks/cache/store.js";
@@ -106,7 +106,7 @@ const DEFAULT_DEPENDENCIES: RunScanDependencies = {
   evaluate: evaluatePolicy,
   now: () => new Date(),
   createObservationCache: () =>
-    new ObservationCacheStore({ root: defaultObservationCacheRoot() }),
+    new ObservationCacheStore({ root: new UserDirectories().observationCache }),
 };
 function dispatchOptions(
   onEvent: RunScanOptions["onEvent"],
