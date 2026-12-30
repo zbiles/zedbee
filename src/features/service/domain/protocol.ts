@@ -2,8 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../../check-engine/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
+import { SHA256_HEX } from "../../../shared/sha256.js";
 
-export const HEX = /^[a-f0-9]{64}$/u;
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 type ServiceConcurrency = 1 | 2 | 4;
 
@@ -203,7 +203,7 @@ export function verifyProof(
 ): boolean {
   return (
     typeof value === "string" &&
-    HEX.test(value) &&
+    SHA256_HEX.test(value) &&
     timingSafeEqual(
       Buffer.from(value, "hex"),
       Buffer.from(proof(secret, challenge), "hex"),

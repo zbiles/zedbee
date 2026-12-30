@@ -316,10 +316,56 @@ function importCycles(
   return [...groups].sort().map((group) => group.split("\n"));
 }
 
-/**
- * Temporary: cycles still being removed. Delete a group once it is gone, and
- * never add one.
- */
+/** Modules a file loads as it starts: not types, and not dynamic imports. */
+function startupSpecifiers(path: string): string[] {
+  const source = ts.createSourceFile(
+    path,
+    readFileSync(path, "utf8"),
+    ts.ScriptTarget.Latest,
+  );
+  return source.statements.flatMap((node) => {
+    const loads =
+      (ts.isImportDeclaration(node) && !node.importClause?.isTypeOnly) ||
+      (ts.isExportDeclaration(node) && !node.isTypeOnly);
+    return loads &&
+      node.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(node.moduleSpecifier)
+      ? [node.moduleSpecifier.text]
+      : [];
+  });
+}
+
+/** Threads and processes that start often, so each must stay small. */
+const HELPER_ENTRIES = [
+  "core/checks/processes/bootstrap.ts",
+  "features/check-engine/data/runner/supervisor.ts",
+  "features/dead-code/domain/knip-worker.ts",
+  "features/formatting/domain/project-worker.ts",
+  "features/lint/domain/project/worker.ts",
+  "features/service/domain/identity-worker.ts",
+  "features/telemetry/worker.ts",
+  "features/updates/worker.ts",
+];
+
+describe("helper processes", () => {
+  it("start without loading another feature", () => {
+    const imports = new Map(
+      SOURCE_FILES.map((path) => [
+        path,
+        startupSpecifiers(path)
+          .map((specifier) => importedFile(path, specifier))
+          .filter((target) => target !== undefined),
+      ]),
+    );
+    const doors = HELPER_ENTRIES.flatMap((entry) =>
+      [...reachableFiles(join(SOURCE_ROOT, entry), imports)]
+        .filter((path) => featureFile(path)?.isFrontDoor)
+        .map((path) => `${entry} loads ${relative(SOURCE_ROOT, path)}`),
+    );
+    expect(doors).toEqual([]);
+  });
+});
+
 describe("source import cycles", () => {
   it("has none", () => {
     const name = (path: string) =>
