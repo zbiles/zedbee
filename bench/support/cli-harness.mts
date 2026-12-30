@@ -16,7 +16,7 @@ export async function runCompleteCli(options: {
     [
       ...(options.nodeArguments ?? []),
       options.cliPath ??
-        fileURLToPath(new URL("../dist/cli.js", import.meta.url)),
+        fileURLToPath(new URL("../../dist/cli.js", import.meta.url)),
       ...options.args,
     ],
     {
