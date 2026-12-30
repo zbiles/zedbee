@@ -7,13 +7,13 @@ import {
   valid,
   validRange,
 } from "semver";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import type {
   DependencyDeclaration,
   DependencySection,
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
+} from "../../project/types.js";
 import { LockfileInventoryError } from "../vulnerabilities/inventory/errors.js";
 import { parseLockfileInventory } from "../vulnerabilities/inventory/parse-lockfile.js";
 import type {

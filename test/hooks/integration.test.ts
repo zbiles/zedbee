@@ -13,18 +13,19 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { applyInitProposal } from "../../src/init/write-config.js";
-import type { InitProposal } from "../../src/init/types.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
+import type { InitProposal } from "../../src/setup/types.js";
 import { detectHookIntegration } from "../../src/hooks/detect.js";
-import { updateHuskyHook } from "../../src/hooks/husky.js";
-import { updateLefthookConfig } from "../../src/hooks/lefthook.js";
-import { updateSimpleGitHooksManifest } from "../../src/hooks/simple-git-hooks.js";
-import { updateRawGitHook } from "../../src/hooks/raw-git.js";
-import { createInitProposal } from "../../src/init/recommend.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
+import { updateHuskyHook } from "../../src/hooks/managers/husky.js";
+import { updateLefthookConfig } from "../../src/hooks/managers/lefthook.js";
+import { updateSimpleGitHooksManifest } from "../../src/hooks/managers/simple-git-hooks.js";
+import { updateRawGitHook } from "../../src/hooks/managers/raw-git.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const roots: string[] = [];
+
 afterEach(async () => {
   await Promise.all(
     roots.splice(0).map((root) =>
@@ -149,7 +150,7 @@ describe("detectHookIntegration", () => {
   it("recognizes existing tracked hooks without a pre-commit hook or dependency", async () => {
     const repository = await createGitRepository("zedbee-husky-other-hook-");
     await repository.write(".husky/commit-msg", "exit 0\n");
-    const integration = await detectHookIntegration(repository.root, "auto");
+    const integration = await detectHookIntegration(repository.root, "husky");
     expect(integration.hook).toBe("husky");
     expect(integration.change?.relativePath).toBe(".husky/pre-commit");
     expect(integration.activation.status).toBe("pending");
@@ -157,9 +158,35 @@ describe("detectHookIntegration", () => {
   it("does not claim a Husky file activates Git without an installed dispatcher", async () => {
     const repository = await createGitRepository("zedbee-inactive-husky-");
     await repository.write(".husky/pre-commit", "#!/bin/sh\nnpm test\n");
-    const integration = await detectHookIntegration(repository.root, "auto");
+    const integration = await detectHookIntegration(repository.root, "husky");
     expect(integration.hook).toBe("husky");
     expect(integration.activation.status).toBe("pending");
+  });
+
+  it.each([null, ".husky/_"])(
+    "commits a stock Husky runtime by default so new worktrees scan (hooks path %s)",
+    async (hooksPath) => {
+      const repository = await createGitRepository("zedbee-auto-husky-");
+      await repository.write(".husky/pre-commit", "#!/bin/sh\nnpm test\n");
+      if (hooksPath !== null)
+        await repository.git(["config", "core.hooksPath", hooksPath]);
+      const integration = await detectHookIntegration(repository.root, "auto");
+      expect(integration.activation).toMatchObject({
+        status: "active",
+        runtimeTracking: "tracked",
+        worktreeSupport: true,
+      });
+    },
+  );
+
+  it("keeps a customized Husky dispatcher when hooks are detected", async () => {
+    const repository = await createGitRepository("zedbee-custom-husky-");
+    await repository.write(".husky/pre-commit", "#!/bin/sh\nnpm test\n");
+    await repository.write(".husky/_/pre-commit", "#!/bin/sh\necho custom\n");
+    const integration = await detectHookIntegration(repository.root, "auto");
+    expect(integration.changes?.map((change) => change.relativePath)).toEqual([
+      ".husky/pre-merge-commit",
+    ]);
   });
 
   it("reuses an in-repository core.hooksPath and preserves its hook", async () => {

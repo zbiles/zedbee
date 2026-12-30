@@ -54,9 +54,9 @@ describe("raw pre-commit hook", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
-        resources: { git: { softTimeout: "1ms" } },
+        git: { warnAfter: "1ms" },
       }),
     );
     await repository.write(
@@ -88,7 +88,7 @@ describe("raw pre-commit hook", () => {
 
     const hookReport = await readFile(reportPath, "utf8");
     expect(committed.exitCode, committed.stderr).toBe(0);
-    expect(committed.stderr).toContain("GIT SOFT TIMEOUT");
+    expect(committed.stderr).toContain("GIT IS SLOW");
     expect(JSON.parse(hookReport)).toMatchObject({
       outcome: "pass",
       exitCode: 0,
@@ -118,7 +118,7 @@ describe("raw pre-commit hook", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("fixture setup");
 

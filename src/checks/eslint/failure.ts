@@ -1,9 +1,9 @@
 import {
   type EslintFailureDetails,
   ERROR_TYPES,
-} from "../../core/analyzer-diagnostic.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { managedRuleInventory } from "../../config/settings/eslint-rules.js";
+} from "../../findings/analyzer-diagnostic.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
 
 /** No exception prose, source, paths or stack frames belong in this contract. */
 export function sanitizeEslintFailure(

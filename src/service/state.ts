@@ -1,5 +1,7 @@
+import { hasOnlyFields } from "../shared/is-record.js";
+import { isFileNotFound } from "../shared/path-errors.js";
 import { LIMITS } from "../settings/limits.js";
-import { openKernelFileLease } from "../core/kernel-lease.js";
+import { openKernelFileLease } from "../platform/kernel-lease.js";
 import { constants, type BigIntStats } from "node:fs";
 import {
   lstat,
@@ -12,9 +14,8 @@ import {
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { randomBytes } from "node:crypto";
-import { exactFields } from "../checks/runner/envelope.js";
 import { HEX } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 
 export interface ServiceRecord {
   readonly version: 1;
@@ -22,10 +23,12 @@ export interface ServiceRecord {
   readonly instance: string;
   readonly secret: string;
 }
+
 export interface StateLease {
   acquire(): boolean;
   close(): Promise<void>;
 }
+
 /** Only a verified Windows I/O lease's unlink may be deferred to its client. */
 export class LeaseRemovalDeferredError extends ServiceUnavailableError {
   constructor() {
@@ -33,6 +36,7 @@ export class LeaseRemovalDeferredError extends ServiceUnavailableError {
     this.name = "LeaseRemovalDeferredError";
   }
 }
+
 /** Remove an I/O lease; a surviving Windows client may own its removal instead. */
 export async function removeLeaseUnlessDeferred(
   state: Pick<ServiceState, "removeLease">,
@@ -44,18 +48,21 @@ export async function removeLeaseUnlessDeferred(
     if (!(error instanceof LeaseRemovalDeferredError)) throw error;
   }
 }
+
 function validRecord(value: unknown): value is ServiceRecord {
   return (
-    exactFields(value, ["version", "identity", "instance", "secret"]) &&
+    hasOnlyFields(value, ["version", "identity", "instance", "secret"]) &&
     value.version === 1 &&
     [value.identity, value.instance, value.secret].every(
       (v) => typeof v === "string" && HEX.test(v),
     )
   );
 }
+
 function same(a: BigIntStats, b: BigIntStats): boolean {
   return a.dev === b.dev && a.ino === b.ino;
 }
+
 function owned(stat: BigIntStats, directory: boolean): void {
   if (
     !(directory ? stat.isDirectory() : stat.isFile()) ||
@@ -84,7 +91,7 @@ export class ServiceState {
       if (!stat.isDirectory() || stat.isSymbolicLink())
         throw new ServiceUnavailableError();
       if (process.platform === "win32")
-        (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
+        (await import("../platform/windows/pipe.js")).verifyWindowsPath(
           path,
           false,
         );
@@ -98,7 +105,7 @@ export class ServiceState {
     if ((await realpath(this.directory)) !== this.directory)
       throw new ServiceUnavailableError();
     if (process.platform === "win32")
-      (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
+      (await import("../platform/windows/pipe.js")).verifyWindowsPath(
         this.directory,
         true,
       );
@@ -106,7 +113,7 @@ export class ServiceState {
   async prepare(): Promise<void> {
     await this.ancestry();
     if (process.platform === "win32")
-      (await import("../runtime/windows-pipe.js")).createWindowsDirectory(
+      (await import("../platform/windows/pipe.js")).createWindowsDirectory(
         this.directory,
       );
     else
@@ -118,7 +125,7 @@ export class ServiceState {
   private async checkedFile(path: string, create = false): Promise<FileHandle> {
     await this.checkDirectory();
     if (process.platform === "win32")
-      (await import("../runtime/windows-pipe.js")).verifyWindowsPath(
+      (await import("../platform/windows/pipe.js")).verifyWindowsPath(
         path,
         true,
       );
@@ -146,7 +153,7 @@ export class ServiceState {
     try {
       file = await this.checkedFile(path);
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+      if (isFileNotFound(error)) return undefined;
       throw new ServiceUnavailableError();
     }
     try {
@@ -161,8 +168,7 @@ export class ServiceState {
       } catch (error) {
         // A competing drain can remove discovery after this handle was opened.
         // Absence grants no authority; startup still requires owner.lock.
-        if ((error as NodeJS.ErrnoException).code === "ENOENT")
-          return undefined;
+        if (isFileNotFound(error)) return undefined;
         throw error;
       }
       if (
@@ -194,7 +200,7 @@ export class ServiceState {
     if (process.platform === "win32") {
       await this.checkDirectory();
       const lease = (
-        await import("../runtime/windows-pipe.js")
+        await import("../platform/windows/pipe.js")
       ).openWindowsStateLease(path, create);
       return {
         acquire: lease.acquire,
@@ -260,7 +266,7 @@ export class ServiceState {
           throw error;
         }
       } catch (error) {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        if (!isFileNotFound(error)) throw error;
       }
     } finally {
       await removal.close();
@@ -285,7 +291,7 @@ export class ServiceState {
       try {
         if (process.platform === "win32")
           (
-            await import("../runtime/windows-pipe.js")
+            await import("../platform/windows/pipe.js")
           ).restrictCreatedWindowsPath(temporary);
         await file.writeFile(JSON.stringify(value));
         await file.sync();
@@ -296,7 +302,7 @@ export class ServiceState {
       await rename(temporary, join(this.directory, "endpoint.json"));
     } finally {
       await unlink(temporary).catch((error) => {
-        if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        if (!isFileNotFound(error)) throw error;
       });
     }
   }

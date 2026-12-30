@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
 import { summarizeChanges } from "../../src/scan/change-summary.js";
-import { selectedChangesLine } from "../../src/reporting/source-identity.js";
+import { selectedChangesLine } from "../../src/reports/sections/source-identity.js";
 import type { ChangedFile } from "../../src/git/change-set.js";
 import { createReport } from "../helpers/scan-report.js";
-import { renderJson } from "../../src/reporting/json.js";
+import { renderJson } from "../../src/reports/formats/json.js";
 it("counts renames once and uses the selected comparison's labels", () => {
   const counts = summarizeChanges({
     files: new Map(

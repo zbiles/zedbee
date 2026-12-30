@@ -1,19 +1,19 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
+import { resolveGitRepositoryRoot } from "../git/repository-root.js";
 import { LIMITS } from "../settings/limits.js";
 import {
   Environment,
   type EnvironmentVariables,
 } from "../settings/environment.js";
 import { UserDirectories } from "../settings/directories.js";
-import { launchBackgroundNode } from "../runtime/background-node.js";
-import { relative, sep } from "node:path";
+import { launchBackgroundNode } from "../platform/background-node.js";
 import { realpath } from "node:fs/promises";
-import { GitClient } from "../git/client.js";
-import { isContainedPath } from "../core/repository-path.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
-import { discoverWorkspaces } from "../inspection/workspaces.js";
-import { owningWorkspace } from "../inspection/workspace-owner.js";
-import { projectInstallManager } from "../init/install-project.js";
-import { terminalText } from "../core/terminal-style.js";
+import { isContainedPath } from "../shared/repository-path.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
+import { discoverWorkspaces } from "../project/workspaces.js";
+import { owningWorkspace } from "../project/workspace-owner.js";
+import { projectInstallManager } from "../setup/install-project.js";
+import { terminalText } from "../terminal/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";
 
@@ -87,9 +87,7 @@ function installCommand(
 /** Resolve the declared dependency's owner only when an update is displayed. */
 export async function updateCommand(cwd: string): Promise<string> {
   try {
-    const root = await realpath(
-      (await new GitClient(cwd).run(["rev-parse", "--show-toplevel"])).stdout,
-    );
+    const root = await realpath(await resolveGitRepositoryRoot(cwd));
     const registry = await captureWorkingTreeRegistry(root);
     const projects = await discoverWorkspaces(registry);
     const declared = projects.filter(({ manifest }) =>
@@ -97,7 +95,7 @@ export async function updateCommand(cwd: string): Promise<string> {
     );
     const current = await realpath(cwd);
     if (!isContainedPath(root, current)) throw new Error("outside checkout");
-    const location = relative(root, current).split(sep).join("/") || ".";
+    const location = relativeRepositoryPath(root, current) || ".";
     const project =
       owningWorkspace(declared, `${location}/`) ??
       (declared.length === 1 ? declared[0] : undefined);

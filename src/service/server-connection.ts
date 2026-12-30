@@ -1,21 +1,21 @@
-import { LIMITS } from "../settings/limits.js";
+import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import type {
-  AnalyzerExecutor,
-  AnalyzerExecutionSession,
-} from "../checks/runner/executor.js";
-import type { ServiceState } from "./state.js";
-import {
-  AnalyzerCapacityError,
-  analyzerRequestRetentionBytes,
-  exactFields,
-} from "../checks/runner/envelope.js";
-import { AnalyzerJobError } from "../checks/diagnostics.js";
+import { AnalyzerJobError } from "../checks/results/diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../checks/incomplete-error.js";
+} from "../checks/results/incomplete-error.js";
+import {
+  AnalyzerCapacityError,
+  analyzerRequestRetentionBytes,
+} from "../checks/runner/envelope.js";
+import type {
+  AnalyzerExecutionSession,
+  AnalyzerExecutor,
+} from "../checks/runner/executor.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
 import {
   type ByteBudget,
   HEX,
@@ -23,23 +23,24 @@ import {
   throwFirstRejection,
   verifyProof,
 } from "./protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import {
-  exchange,
   type ServerConnectionState,
+  exchange,
 } from "./server-connection-state.js";
 import {
   closeSession,
   openSession,
   operateSession,
 } from "./server-sessions.js";
-import { ServiceConnection } from "./transport.js";
 import type { ServiceStatus } from "./server.js";
+import type { ServiceState } from "./state.js";
+import { ServiceConnection } from "./transport.js";
 
 export interface SessionOwner {
   readonly sessionId: string;
   exchange(type: string, fields: object): Promise<void>;
 }
+
 export interface ServiceStopRequest {
   readonly peer: ServiceConnection;
   readonly id: number;
@@ -48,6 +49,7 @@ export interface ServiceStopRequest {
   /** Exclude only the stop that owns shutdown from its connection's cleanup. */
   accepted(): void;
 }
+
 /** Whole-service authority stays with the host; all session/job maps stay local. */
 export interface ServiceConnectionHost {
   readonly state: Pick<ServiceState, "lease" | "removeLease">;
@@ -82,11 +84,12 @@ function wireError(error: unknown): object {
     return { code: "analyzer", diagnostic: error.diagnostic };
   return { code: "unavailable" };
 }
+
 function authenticate(connection: ServerConnectionState, value: unknown): void {
   const { host, peer } = connection;
   if (
     connection.phase === 0 &&
-    exactFields(value, ["type", "identity", "nonce"]) &&
+    hasOnlyFields(value, ["type", "identity", "nonce"]) &&
     value.type === "hello" &&
     value.identity === host.identity &&
     typeof value.nonce === "string" &&
@@ -99,27 +102,24 @@ function authenticate(connection: ServerConnectionState, value: unknown): void {
       .send({
         type: "challenge",
         nonce: connection.serverNonce,
-        proof: proof(
-          host.secret,
-          "server",
-          host.identity,
-          connection.clientNonce,
-          connection.serverNonce,
-        ),
+        proof: proof(host.secret, {
+          role: "server",
+          identity: host.identity,
+          clientNonce: connection.clientNonce,
+          serverNonce: connection.serverNonce,
+        }),
       })
       .catch(() => peer.destroy());
   } else if (
     connection.phase === 1 &&
-    exactFields(value, ["type", "proof"]) &&
+    hasOnlyFields(value, ["type", "proof"]) &&
     value.type === "authenticate" &&
-    verifyProof(
-      value.proof,
-      host.secret,
-      "client",
-      host.identity,
-      connection.clientNonce,
-      connection.serverNonce,
-    )
+    verifyProof(value.proof, host.secret, {
+      role: "client",
+      identity: host.identity,
+      clientNonce: connection.clientNonce,
+      serverNonce: connection.serverNonce,
+    })
   ) {
     connection.phase = 2;
     clearTimeout(connection.handshake);
@@ -135,7 +135,7 @@ function acknowledge(
 ): boolean {
   const { peer, exchanges } = connection;
   if (!(
-    exactFields(value, ["id", "op", "eventId"]) &&
+    hasOnlyFields(value, ["id", "op", "eventId"]) &&
     value.op === "ack" &&
     typeof value.eventId === "string" &&
     HEX.test(value.eventId) &&
@@ -198,7 +198,7 @@ function dispatch(
   let admittedId: number | undefined;
   try {
     if (
-      !exactFields(value, [
+      !hasOnlyFields(value, [
         "id",
         "op",
         "sessionId",
@@ -254,11 +254,11 @@ async function operate(
 ): Promise<unknown> {
   const { host, peer } = connection;
   if (host.stopping) throw new ServiceUnavailableError();
-  if (value.op === "status" && exactFields(value, ["id", "op"]))
+  if (value.op === "status" && hasOnlyFields(value, ["id", "op"]))
     return host.status();
   if (
     (value.op === "stop" || value.op === "drain") &&
-    exactFields(value, ["id", "op"])
+    hasOnlyFields(value, ["id", "op"])
   ) {
     await host.stop({
       peer,
@@ -271,11 +271,11 @@ async function operate(
     });
     return { state: "stopped" };
   }
-  if (value.op === "open" && exactFields(value, ["id", "op", "options"]))
+  if (value.op === "open" && hasOnlyFields(value, ["id", "op", "options"]))
     return await openSession(connection, value.options);
   if (
     value.op === "cancel" &&
-    exactFields(value, ["id", "op", "jobId"]) &&
+    hasOnlyFields(value, ["id", "op", "jobId"]) &&
     Number.isSafeInteger(value.jobId)
   ) {
     connection.jobs.get(value.jobId as number)?.abort();
@@ -335,13 +335,12 @@ export function acceptServiceConnection(
     () => socket.destroy(),
     LIMITS.service.handshakeMs,
   );
-  const peer = new ServiceConnection(
-    socket,
-    host.input,
-    host.output,
-    (value, release) => receive(connection, value, release),
-    host.resultOutput,
-  );
+  const peer = new ServiceConnection(socket, {
+    input: host.input,
+    output: host.output,
+    resultOutput: host.resultOutput,
+    receive: (value, release) => receive(connection, value, release),
+  });
   const connection: ServerConnectionState = {
     socket,
     host,

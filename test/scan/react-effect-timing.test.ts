@@ -7,11 +7,12 @@ import {
 } from "../../src/service/client.js";
 import { ObservationCacheStore } from "../../src/checks/cache/store.js";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const rule = "react-hooks/set-state-in-effect";
+
 function source(timing: "before" | "after", wrapper: boolean) {
   return `import { useCallback, useEffect, useState } from "react";
 export function useExample() {
@@ -28,6 +29,7 @@ export function useExample() {
 }
 `;
 }
+
 async function fixture(
   severity: "off" | "warn" | "error" = "error",
   baseline?: string,
@@ -44,7 +46,7 @@ async function fixture(
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [

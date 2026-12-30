@@ -1,14 +1,14 @@
 import type { ChangeSummary } from "./change-summary.js";
-import { sanitizeCheckResult } from "../checks/sanitize-result.js";
-import { summarizeChecks } from "../core/summarize.js";
-import type { CheckResult } from "../core/types.js";
-import type { ValidatedSnapshotPath } from "../git/snapshot-path.js";
+import { sanitizeCheckResult } from "../checks/results/sanitize-result.js";
+import { summarizeChecks } from "../findings/summarize.js";
+import type { CheckResult } from "../findings/types.js";
+import type { ValidatedSnapshotPath } from "../git/snapshot/path.js";
 import type {
   NetworkDisclosure,
   ScanPresentationPolicy,
   ScanReport,
 } from "./report.js";
-import type { PathExclusion } from "../config/schema.js";
+import type { PathExclusion } from "../configuration/resolved-config.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
@@ -107,7 +107,6 @@ export function createIncompleteReport(
     incompleteCheck(item, context.durationMs),
   );
   return {
-    schemaVersion: 1,
     outcome: "incomplete",
     exitCode: 2,
     repositoryRoot: context.repositoryRoot,

@@ -49,6 +49,8 @@ export const LIMITS = limits({
     argumentBytes: 24_000,
     symlinkTargetBytes: MIB,
     batchHeaderBytes: 160,
+    /** How much of a blob is kept to recognize a Git LFS pointer. */
+    lfsPointerPrefixBytes: 8 * KIB,
   },
   /** What a finding or report may contain. */
   results: {
@@ -111,6 +113,11 @@ export const LIMITS = limits({
     inventoryFiles: 20_000,
     inventoryBytes: 4 * MIB,
     edges: 4_096,
+    configFiles: 64,
+    /** Includes candidate paths that turn out not to exist. */
+    configLookups: 192,
+    sourceFiles: 500,
+    projects: 32,
   },
   duplication: { sourceBytes: 8 * MIB },
   observationCache: { entries: 256, bytes: 64 * MIB, lookupBytes: 4 * MIB },

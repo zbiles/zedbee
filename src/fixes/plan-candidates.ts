@@ -1,4 +1,4 @@
-import { compareCodeUnits } from "../core/compare.js";
+import { compareCodeUnits } from "../shared/compare.js";
 import {
   createExactEditMapping,
   overlappingExactEdits,
@@ -10,7 +10,7 @@ import type {
   ExactFixEdit,
   FormatFileFixCandidate,
   FixableCheckId,
-} from "../checks/fix-candidate.js";
+} from "../checks/results/fix-candidate.js";
 
 interface FixPlanItemDraft {
   readonly checkId: FixableCheckId;

@@ -1,77 +1,49 @@
-import { LIMITS } from "../../settings/limits.js";
-import { coverageEvidence } from "../../core/coverage-evidence.js";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import { inspectManagedCheck } from "../applicability.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
-import type { FilePolicyResolver } from "../../config/file-policy.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation, StructuralParseFailure } from "../../core/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { coverageEvidence } from "../../findings/coverage-evidence.js";
+import type {
+  Observation,
+  StructuralParseFailure,
+} from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../../project/source-capture.js";
+import { LIMITS } from "../../settings/limits.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import type { CheckTarget } from "../../core/check-target.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import { COMPILER_SOURCE } from "../compiler-paths.js";
-import { collectStructuralSecurityObservations } from "./rules.js";
-
-import { StructuralParseError } from "./parser.js";
+} from "../contract/adapter.js";
+import { inspectManagedCheck } from "../contract/applicability.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
+import { selectManagedSources } from "../project/managed-source-selection.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import { collectStructuralSecurityObservations } from "./collect-observations.js";
 import { structuralParseReason } from "./parse-failures.js";
+import { StructuralParseError } from "./parser.js";
 
 interface FailureCollection {
   files: StructuralParseFailure[];
   omitted: number;
 }
 
-function structuralSecurityFiles(
-  inspection: RepositoryInspection,
-  target: CheckTarget,
-  side: StructuralParseFailure["snapshot"],
-  selectedPaths: ReadonlySet<string>,
-  policyForFile: FilePolicyResolver,
-): string[] {
-  const workspace = findWorkspace(inspection, target.relativeRoot);
-  const candidates = new Set(workspace?.sourceFiles ?? []);
-  if (side === "baseline") {
-    for (const owner of inspection.workspaces) {
-      for (const file of owner.sourceFiles) {
-        if (selectedPaths.has(file)) candidates.add(file);
-      }
-    }
-  }
-  return [...candidates]
-    .filter((file) => MANAGED_SOURCE_PATH.test(file))
-    .filter((file) => {
-      const policy = policyForFile(
-        "structuralSecurity",
-        file,
-        side === "baseline" ? "baseline" : "target",
-      );
-      return (
-        policy.severity !== "off" &&
-        (selectedPaths.has(file) || policy.when === "always")
-      );
-    })
-    .sort(compareCodeUnits);
+/** One check run, gathering failures and evidence across both sides. */
+interface AnalysisRun {
+  readonly context: CheckRunContext;
+  readonly failures: FailureCollection;
+  readonly evidence: string[] | undefined;
 }
 
 function recordParseFailure(
-  failures: FailureCollection,
+  { context, failures }: AnalysisRun,
   file: string,
-  side: StructuralParseFailure["snapshot"],
+  side: SnapshotSide,
   error: unknown,
 ): void {
   if (!(error instanceof StructuralParseError)) throw error;
@@ -81,7 +53,10 @@ function recordParseFailure(
   }
   failures.files.push({
     path: file,
-    snapshot: side,
+    snapshot:
+      side === "target" && context.snapshots.targetRef === "index"
+        ? "staged"
+        : side,
     ...error.position,
     reason: structuralParseReason(
       error.position.typescriptCode,
@@ -90,27 +65,40 @@ function recordParseFailure(
   });
 }
 
+function selectedFiles(
+  context: CheckRunContext,
+  side: SnapshotSide,
+): readonly string[] {
+  return [
+    ...selectManagedSources({
+      checkId: "structuralSecurity",
+      inspection:
+        side === "baseline"
+          ? context.baselineInspection
+          : context.targetInspection,
+      target: context.target,
+      side,
+      selectedPaths: selectedChangedPaths(context, "structuralSecurity", side),
+      policyForFile: context.policyForFile,
+    }).keys(),
+  ];
+}
+
 async function collectSide(
-  snapshotRoot: string,
-  inspection: RepositoryInspection,
-  target: CheckTarget,
-  signal: AbortSignal,
-  side: StructuralParseFailure["snapshot"],
-  selectedPaths: ReadonlySet<string>,
-  policyForFile: FilePolicyResolver,
-  failures: FailureCollection,
-  evidence?: string[],
+  run: AnalysisRun,
+  side: SnapshotSide,
 ): Promise<readonly Observation[]> {
-  const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
-  if (canonicalRoot !== inspection.snapshotRoot)
-    throw new Error("Structural security analysis failed.");
-  const files = structuralSecurityFiles(
-    inspection,
-    target,
-    side,
-    selectedPaths,
-    policyForFile,
+  const { context, evidence } = run;
+  const baseline = side === "baseline";
+  const { snapshotRoot } = baseline
+    ? context.baselineInspection
+    : context.targetInspection;
+  const canonicalRoot = await canonicalizeSnapshotRoot(
+    baseline ? context.snapshots.baselineDir : context.snapshots.targetDir,
   );
+  if (canonicalRoot !== snapshotRoot)
+    throw new Error("Structural security analysis failed.");
+  const files = selectedFiles(context, side);
   if (evidence !== undefined) for (const file of files) evidence.push(file);
   const liveRegistry = await captureSnapshotRegistry(
     canonicalRoot,
@@ -122,16 +110,16 @@ async function collectSide(
   );
   const observations: Observation[] = [];
   for (const file of files) {
-    signal.throwIfAborted();
+    context.signal.throwIfAborted();
     const source = await readContainedFile(
       capturedSourceRegistry(canonicalRoot, [file]) ?? liveRegistry,
       file,
     );
-    signal.throwIfAborted();
+    context.signal.throwIfAborted();
     try {
       observations.push(...collectStructuralSecurityObservations(file, source));
     } catch (error) {
-      recordParseFailure(failures, file, side, error);
+      recordParseFailure(run, file, side, error);
     }
   }
   return Object.freeze(
@@ -141,66 +129,56 @@ async function collectSide(
   );
 }
 
+function requireParsed(failures: FailureCollection): void {
+  const first = failures.files[0];
+  if (first === undefined) return;
+  const count = failures.files.length + failures.omitted;
+  throw new CheckIncompleteError({
+    code: "STRUCTURAL_SECURITY_PARSE_FAILED",
+    message:
+      count === 1
+        ? `Structural security could not parse a ${first.snapshot} source file.`
+        : `Structural security could not parse ${count} source file versions.`,
+    path: first.path,
+    paths: failures.files.map(({ path }) => path),
+    parseFailures: failures,
+    remediation:
+      "Verify that this file uses valid JavaScript or TypeScript syntax, then retry. If the project accepts this syntax, report a Zedbee parser compatibility issue.",
+  });
+}
+
+async function collectStructuralSecurity(
+  context: CheckRunContext,
+): Promise<CheckObservationSet> {
+  const run: AnalysisRun = {
+    context,
+    failures: { files: [], omitted: 0 },
+    evidence: context.baseComparison === true ? [] : undefined,
+  };
+  const baselineObservations = await collectSide(run, "baseline");
+  const targetObservations = await collectSide(run, "target");
+  if (context.signal.aborted)
+    throw new Error("Structural security analysis failed.");
+  requireParsed(run.failures);
+  return {
+    checkId: "structuralSecurity",
+    ...(run.evidence === undefined
+      ? {}
+      : { coverageEvidence: coverageEvidence("selected", run.evidence) }),
+    target: context.target,
+    baselineObservations,
+    targetObservations,
+  };
+}
+
 export const structuralSecurityAdapter: ObservationCheckAdapter = {
   id: "structuralSecurity",
   output: "observations",
-  inspect: (context: import("../adapter.js").InspectionContext) =>
+  inspect: (context: InspectionContext) =>
     inspectManagedCheck("structuralSecurity", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
-      const failures: FailureCollection = { files: [], omitted: 0 };
-      const evidence =
-        context.baseComparison === true ? ([] as string[]) : undefined;
-      const baselineObservations = await collectSide(
-        context.snapshots.baselineDir,
-        context.baselineInspection,
-        context.target,
-        context.signal,
-        "baseline",
-        selectedChangedPaths(context, "structuralSecurity", "baseline"),
-        context.policyForFile,
-        failures,
-        evidence,
-      );
-      const targetObservations = await collectSide(
-        context.snapshots.targetDir,
-        context.targetInspection,
-        context.target,
-        context.signal,
-        context.snapshots.targetRef === "index" ? "staged" : "target",
-        selectedChangedPaths(context, "structuralSecurity", "target"),
-        context.policyForFile,
-        failures,
-        evidence,
-      );
-      if (context.signal.aborted)
-        throw new Error("Structural security analysis failed.");
-      const first = failures.files[0];
-      if (first !== undefined) {
-        const count = failures.files.length + failures.omitted;
-        const side = first.snapshot;
-        throw new CheckIncompleteError({
-          code: "STRUCTURAL_SECURITY_PARSE_FAILED",
-          message:
-            count === 1
-              ? `Structural security could not parse a ${side} source file.`
-              : `Structural security could not parse ${count} source file versions.`,
-          path: first.path,
-          paths: failures.files.map(({ path }) => path),
-          parseFailures: failures,
-          remediation:
-            "Verify that this file uses valid JavaScript or TypeScript syntax, then retry. If the project accepts this syntax, report a Zedbee parser compatibility issue.",
-        });
-      }
-      return {
-        checkId: "structuralSecurity",
-        ...(evidence === undefined
-          ? {}
-          : { coverageEvidence: coverageEvidence("selected", evidence) }),
-        target: context.target,
-        baselineObservations,
-        targetObservations,
-      };
+      return await collectStructuralSecurity(context);
     } catch (error) {
       if (error instanceof CheckIncompleteError) throw error;
       throw new Error("Structural security analysis failed.", { cause: error });

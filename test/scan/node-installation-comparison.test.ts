@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -30,7 +30,7 @@ async function fixture(
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
       ),
@@ -47,6 +47,7 @@ async function fixture(
   await repo.git(["add", "src/value.ts"]);
   return repo;
 }
+
 it.each([
   "fs",
   "node:fs",
@@ -69,6 +70,7 @@ it.each([
     [],
   );
 });
+
 it("retains source/configuration findings when Node types are explicitly excluded", async () => {
   const repo = await fixture("node:fs", []);
   const report = await runScan({ repositoryRoot: repo.root, cache: false });
@@ -140,7 +142,7 @@ it("compares nested projects with Node builtin probes and a TypeScript alias bas
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [
           id,
@@ -199,7 +201,7 @@ it.each([
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [
             id,
@@ -321,7 +323,7 @@ it("keeps a sibling whose installed declaration resolves through the compiler fa
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
       ),

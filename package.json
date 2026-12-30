@@ -8,8 +8,8 @@
   },
   "exports": {
     "./hooks": {
-      "types": "./dist/init/tracked-hooks.d.ts",
-      "import": "./dist/init/tracked-hooks.js"
+      "types": "./dist/setup/tracked-hooks.d.ts",
+      "import": "./dist/setup/tracked-hooks.js"
     },
     ".": {
       "types": "./dist/index.d.ts",
@@ -81,14 +81,14 @@
     "artifact:prepare": "npm run build && npm run telemetry:catalog:check && node scripts/run-with-deadline.mjs scripts/prepare-release-artifact.mjs",
     "package:check": "npm run build && npm run telemetry:catalog:check && node scripts/check-package-contents.mjs",
     "prepack": "npm run build && npm run licenses:check",
-    "schema:generate": "npm run build && node dist/config/json-schema.js --write",
-    "schema:check": "npm run build && node dist/config/json-schema.js --check",
+    "schema:generate": "npm run build && node dist/configuration/json-schema.js --write",
+    "schema:check": "npm run build && node dist/configuration/json-schema.js --check",
     "verify": "node scripts/run-with-deadline.mjs scripts/release-check.mjs --verify",
     "release:check": "node scripts/run-with-deadline.mjs scripts/release-check.mjs --release",
     "release:tag": "node scripts/tag-tested-release.mjs",
     "test": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs run",
     "test:watch": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs",
-    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "typecheck": "npm run build && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
     "bundles:generate": "node scripts/generate-bundled-dependencies.mjs",
     "vendors:generate": "node scripts/generate-vendored-dependencies.mjs",
     "audit:production": "node scripts/audit-production-dependencies.mjs",

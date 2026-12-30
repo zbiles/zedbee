@@ -1,6 +1,6 @@
 import { LIMITS } from "../../../settings/limits.js";
-import { normalizeRepositoryRelativePath } from "../../../core/repository-path.js";
-import { compareCodeUnits } from "../../../core/compare.js";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { compareCodeUnits } from "../../../shared/compare.js";
 import { inventoryError } from "./errors.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 

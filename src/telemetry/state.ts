@@ -1,3 +1,5 @@
+import { isFileNotFound } from "../shared/path-errors.js";
+import { sha256Hex } from "../shared/sha256.js";
 import { LIMITS } from "../settings/limits.js";
 import {
   type Stats,
@@ -10,9 +12,9 @@ import {
   readFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { createHash, randomUUID } from "node:crypto";
-import { openSynchronousKernelFileLease } from "../core/kernel-lease.js";
-import { openWindowsStateLease } from "../runtime/windows-pipe.js";
+import { randomUUID } from "node:crypto";
+import { openSynchronousKernelFileLease } from "../platform/kernel-lease.js";
+import { openWindowsStateLease } from "../platform/windows/pipe.js";
 import {
   hasPrivateOwnership,
   writePrivateFileAtomically,
@@ -23,6 +25,7 @@ import {
   type TelemetryV1Event as TelemetryEvent,
 } from "./schema.js";
 import { withinTelemetryRetention } from "./retention.js";
+
 const stateSchema = z.strictObject({
   version: z.literal(1),
   enabled: z.boolean(),
@@ -30,7 +33,9 @@ const stateSchema = z.strictObject({
   notice_version: z.number().int().min(0).max(1),
   events: z.array(telemetryEventSchema).max(LIMITS.telemetry.queuedEvents),
 });
+
 export type TelemetryState = z.infer<typeof stateSchema>;
+
 const persistedSchema = z.strictObject({
   version: z.literal(2),
   state: stateSchema,
@@ -39,7 +44,9 @@ const persistedSchema = z.strictObject({
     .regex(/^[a-f0-9]{64}$/u)
     .optional(),
 });
+
 type PersistedState = z.infer<typeof persistedSchema>;
+
 function unavailable(): Error {
   return Object.assign(
     new Error(
@@ -48,10 +55,12 @@ function unavailable(): Error {
     { code: "EBUSY" },
   );
 }
+
 function owned(stat: Stats): void {
   if (!hasPrivateOwnership(stat))
     throw new Error("Unsafe telemetry permissions");
 }
+
 function readPrivate(
   path: string,
   maximum: number,
@@ -63,7 +72,7 @@ function readPrivate(
       constants.O_RDONLY | constants.O_NONBLOCK | (constants.O_NOFOLLOW ?? 0),
     );
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") return undefined;
+    if (isFileNotFound(error)) return undefined;
     throw error;
   }
   try {
@@ -86,23 +95,22 @@ function readPrivate(
       throw unavailable();
     return {
       raw,
-      fingerprint: createHash("sha256")
-        .update(
-          JSON.stringify([
-            stat.dev,
-            stat.ino,
-            stat.size,
-            stat.mtimeMs,
-            stat.ctimeMs,
-            raw,
-          ]),
-        )
-        .digest("hex"),
+      fingerprint: sha256Hex(
+        JSON.stringify([
+          stat.dev,
+          stat.ino,
+          stat.size,
+          stat.mtimeMs,
+          stat.ctimeMs,
+          raw,
+        ]),
+      ),
     };
   } finally {
     closeSync(fd);
   }
 }
+
 export class TelemetryStore {
   constructor(readonly directory: string) {}
   private checkDirectory(create = false): boolean {
@@ -114,7 +122,7 @@ export class TelemetryStore {
         throw new Error("Unsafe telemetry directory");
       return true;
     } catch (error) {
-      if ((error as NodeJS.ErrnoException).code === "ENOENT") return false;
+      if (isFileNotFound(error)) return false;
       throw error;
     }
   }

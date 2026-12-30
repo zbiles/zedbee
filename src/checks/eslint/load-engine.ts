@@ -1,25 +1,24 @@
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { LIMITS } from "../../settings/limits.js";
 import { ESLint } from "eslint";
 import { realpath, stat } from "node:fs/promises";
-import { MANAGED_SOURCE_PATH } from "../../inspection/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
 import { isAbsolute, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../core/repository-path.js";
+} from "../../shared/repository-path.js";
 import { managedConfig, type ManagedConfigOptions } from "./managed-config.js";
 import { ManagedEslintFailure } from "./failure.js";
-import { analysisKey, analysisStore } from "../../core/analysis-reuse.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
+import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../inspection/source-capture.js";
+} from "../../project/source-capture.js";
 
 export interface ManagedEslintOptions extends ManagedConfigOptions {
   readonly cwd: string;
@@ -70,7 +69,7 @@ async function assertInspectorPath(
       throw invalidInspectorPath(path);
     }
   } catch (error) {
-    if ((error as NodeJS.ErrnoException)?.code !== "ENOENT") throw error;
+    if (!isFileNotFound(error)) throw error;
   }
 }
 

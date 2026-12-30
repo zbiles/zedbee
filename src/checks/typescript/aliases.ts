@@ -1,174 +1,16 @@
-import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot-work.js";
-import ts from "typescript";
-import { dirname, isAbsolute, posix, relative, resolve, sep } from "node:path";
-import { readContainedFile } from "../../inspection/read-json.js";
 import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import type {
-  RepositoryInspection,
-  WorkspaceInspection,
-} from "../../inspection/types.js";
+  isContainedPath,
+  normalizeRepositoryPath,
+} from "../../shared/repository-path.js";
+import type { SnapshotProgramInput } from "./compiler-host.js";
+import ts from "typescript";
+import { dirname, relative, resolve } from "node:path";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../project/ignored-directories.js";
+import type { WorkspaceInspection } from "../../project/types.js";
 import { loadSnapshotProgramInput } from "./config.js";
 import { URL_SCHEME } from "../project/import-specifier.js";
-
-export interface ImportComment {
-  readonly type: "Block" | "Line";
-  readonly start: number;
-  readonly end: number;
-  readonly value: string;
-}
-
-export type CommentImports = (
-  comments: readonly ImportComment[],
-  firstStatementStart: number,
-  addImport: (specifier: string) => void,
-) => void;
-
-function declarationSpecifier(node: ts.Node): string | undefined {
-  if (
-    (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) &&
-    node.moduleSpecifier !== undefined &&
-    ts.isStringLiteralLike(node.moduleSpecifier)
-  ) {
-    return node.moduleSpecifier.text;
-  }
-  if (
-    ts.isImportEqualsDeclaration(node) &&
-    ts.isExternalModuleReference(node.moduleReference) &&
-    node.moduleReference.expression !== undefined &&
-    ts.isStringLiteralLike(node.moduleReference.expression)
-  ) {
-    return node.moduleReference.expression.text;
-  }
-  if (
-    ts.isImportTypeNode(node) &&
-    ts.isLiteralTypeNode(node.argument) &&
-    ts.isStringLiteralLike(node.argument.literal)
-  ) {
-    return node.argument.literal.text;
-  }
-  return undefined;
-}
-
-/** `require.resolve(...)` or `import.meta.resolve(...)`. */
-function isResolveCall(expression: ts.Expression): boolean {
-  return (
-    ts.isPropertyAccessExpression(expression) &&
-    ((ts.isIdentifier(expression.expression) &&
-      expression.expression.text === "require") ||
-      (ts.isMetaProperty(expression.expression) &&
-        expression.expression.keywordToken === ts.SyntaxKind.ImportKeyword)) &&
-    expression.name.text === "resolve"
-  );
-}
-
-function loaderCallSpecifier(node: ts.Node): string | undefined {
-  if (!ts.isCallExpression(node)) return undefined;
-  const first = node.arguments[0];
-  if (first === undefined || !ts.isStringLiteralLike(first)) return undefined;
-  if (
-    node.expression.kind === ts.SyntaxKind.ImportKeyword ||
-    (ts.isIdentifier(node.expression) &&
-      node.expression.text === "require" &&
-      node.arguments.length === 1) ||
-    isResolveCall(node.expression)
-  ) {
-    return first.text;
-  }
-  return undefined;
-}
-
-function registerCallSpecifier(
-  node: ts.Node,
-  hasNodeModuleImport: boolean,
-): string | undefined {
-  if (!hasNodeModuleImport || !ts.isCallExpression(node)) return undefined;
-  const first = node.arguments[0];
-  const base = node.arguments[1];
-  if (first === undefined || !ts.isStringLiteralLike(first)) return undefined;
-  const callee = node.expression;
-  const isRegister =
-    (ts.isIdentifier(callee) && callee.text === "register") ||
-    (ts.isPropertyAccessExpression(callee) &&
-      ts.isIdentifier(callee.expression) &&
-      callee.expression.text === "module" &&
-      callee.name.text === "register");
-  if (!isRegister) return undefined;
-  if (
-    !first.text.startsWith(".") ||
-    (base !== undefined &&
-      ts.isPropertyAccessExpression(base) &&
-      ts.isMetaProperty(base.expression) &&
-      base.name.text === "url")
-  ) {
-    return first.text;
-  }
-  return undefined;
-}
-
-function staticModuleSpecifier(
-  node: ts.Node,
-  hasNodeModuleImport: boolean,
-): string | undefined {
-  return (
-    declarationSpecifier(node) ??
-    loaderCallSpecifier(node) ??
-    registerCallSpecifier(node, hasNodeModuleImport)
-  );
-}
-
-/** Static spellings shared by prevalidation and managed resolver configuration. */
-export function sourceModuleSpecifiers(
-  sourcePath: string,
-  source: string,
-  collectCommentImports?: CommentImports,
-): readonly string[] {
-  const file = ts.createSourceFile(
-    sourcePath,
-    source,
-    ts.ScriptTarget.Latest,
-    false,
-    sourcePath.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
-  );
-  const hasNodeModuleImport = file.statements.some(
-    (statement) =>
-      ts.isImportDeclaration(statement) &&
-      ts.isStringLiteralLike(statement.moduleSpecifier) &&
-      ["node:module", "module"].includes(statement.moduleSpecifier.text),
-  );
-  const specifiers = new Set<string>();
-  const comments = new Map<number, ImportComment>();
-  const visit = (node: ts.Node): void => {
-    if (collectCommentImports !== undefined) {
-      for (const comment of [
-        ...(ts.getLeadingCommentRanges(source, node.pos) ?? []),
-        ...(ts.getTrailingCommentRanges(source, node.end) ?? []),
-      ]) {
-        const block = comment.kind === ts.SyntaxKind.MultiLineCommentTrivia;
-        comments.set(comment.pos, {
-          type: block ? "Block" : "Line",
-          start: comment.pos,
-          end: comment.end,
-          value: source.slice(comment.pos + 2, comment.end - (block ? 2 : 0)),
-        });
-      }
-    }
-    const specifier = staticModuleSpecifier(node, hasNodeModuleImport);
-    if (specifier !== undefined) specifiers.add(specifier);
-    ts.forEachChild(node, visit);
-  };
-  visit(file);
-  collectCommentImports?.(
-    [...comments.values()],
-    file.statements[0]?.getStart(file) ?? source.length,
-    (specifier) => specifiers.add(specifier),
-  );
-  return [...specifiers];
-}
 
 /** Engines strip asset queries/fragments before local resolution. */
 export function normalizedAliasSpecifier(specifier: string): string {
@@ -217,6 +59,116 @@ export function selectedTypeScriptPathMapping(
   return selected;
 }
 
+/** Resolves aliases over a captured inventory; no engine reads host paths. */
+class CapturedAliasResolver {
+  private readonly paths: ts.MapLike<string[]>;
+  private readonly base: string;
+  private readonly host: ts.ModuleResolutionHost;
+  private readonly cache: ts.ModuleResolutionCache;
+
+  constructor(
+    private readonly snapshotRoot: string,
+    private readonly input: SnapshotProgramInput,
+    private readonly registry: SnapshotRegistry,
+  ) {
+    this.paths = input.options.paths ?? {};
+    this.base = aliasBase(snapshotRoot, input.options);
+    this.host = this.createHost();
+    this.cache = ts.createModuleResolutionCache(
+      snapshotRoot,
+      (path) => path,
+      input.options,
+    );
+  }
+
+  repositoryPath(path: string): string {
+    const candidate = resolve(path);
+    if (!isContainedPath(this.snapshotRoot, candidate))
+      throw new TypeError("TypeScript alias escaped the snapshot");
+    return normalizeRepositoryPath(relative(this.snapshotRoot, candidate));
+  }
+
+  resolve(sourcePath: string, rawSpecifier: string): string | undefined {
+    const specifier = normalizedAliasSpecifier(rawSpecifier);
+    // `paths` applies only to bare module names. In particular, never feed a
+    // captured absolute redirection back into a catch-all mapping.
+    if (
+      ts.isExternalModuleNameRelative(specifier) ||
+      URL_SCHEME.test(specifier)
+    )
+      return undefined;
+    const mapping = selectedTypeScriptPathMapping(this.paths, specifier);
+    if (mapping === undefined) return undefined;
+    const candidates = mapping.targets.map((target) =>
+      this.targetPath(target, mapping.capture),
+    );
+    const resolution = ts.resolveModuleName(
+      specifier,
+      resolve(this.snapshotRoot, sourcePath),
+      this.input.options,
+      this.host,
+      this.cache,
+    ).resolvedModule;
+    if (resolution !== undefined) {
+      const entry = this.entryFor(resolution.resolvedFileName);
+      if (entry?.targetKind === "file")
+        return this.repositoryPath(entry.canonicalPath);
+    }
+    // Stylesheets and other explicit asset imports have no TS module result.
+    // Follow the selected mapping's ordered targets through the same inventory.
+    return candidates.find(
+      (path) =>
+        /\.[^/]+$/u.test(path) &&
+        this.registry.resolve(path)?.targetKind === "file",
+    );
+  }
+
+  private targetPath(target: string, capture: string | undefined): string {
+    const expanded =
+      capture === undefined ? target : target.replaceAll("*", () => capture);
+    if (expanded.includes("\\") || /%(?:2e|2f|5c)/iu.test(expanded))
+      throw new TypeError("Unsafe TypeScript alias target");
+    const path = this.repositoryPath(resolve(this.base, expanded));
+    if (hasIgnoredDirectorySegment(path))
+      throw new TypeError("TypeScript alias targets an excluded path");
+    return path;
+  }
+
+  private entryFor(path: string) {
+    try {
+      return this.registry.resolve(this.repositoryPath(path));
+    } catch {
+      return undefined;
+    }
+  }
+
+  private createHost(): ts.ModuleResolutionHost {
+    return {
+      fileExists: (path) => this.entryFor(path)?.targetKind === "file",
+      directoryExists: (path) =>
+        this.entryFor(path)?.targetKind === "directory",
+      readFile: (path) => {
+        const entry = this.entryFor(path);
+        return entry?.targetKind === "file"
+          ? this.input.files[this.repositoryPath(entry.canonicalPath)]
+          : undefined;
+      },
+      realpath: (path) => this.entryFor(path)?.canonicalPath ?? path,
+      getCurrentDirectory: () => this.snapshotRoot,
+      useCaseSensitiveFileNames: true,
+    };
+  }
+}
+
+/** The directory that `paths` targets are relative to. */
+function aliasBase(snapshotRoot: string, options: ts.CompilerOptions): string {
+  if (options.baseUrl !== undefined) return options.baseUrl;
+  if (typeof options.pathsBasePath === "string") return options.pathsBasePath;
+  return typeof options.configFilePath === "string"
+    ? dirname(options.configFilePath)
+    : snapshotRoot;
+}
+
 /** Resolve using captured TS options and inventory; no engine reads host paths. */
 export async function loadSnapshotAliases(
   snapshotRoot: string,
@@ -230,265 +182,17 @@ export async function loadSnapshotAliases(
     snapshotRoot,
     workspace,
   );
-  const snapshotRegistry =
-    registry ?? (await captureSnapshotRegistry(snapshotRoot));
-  const paths = input.options.paths ?? {};
-  const configFilePath = input.options.configFilePath;
-  const pathsBasePath = input.options.pathsBasePath;
-  const base =
-    input.options.baseUrl ??
-    (typeof pathsBasePath === "string"
-      ? pathsBasePath
-      : typeof configFilePath === "string"
-        ? dirname(configFilePath)
-        : snapshotRoot);
-  const repositoryPath = (path: string): string => {
-    const candidate = relative(snapshotRoot, resolve(path));
-    if (
-      isAbsolute(candidate) ||
-      candidate === ".." ||
-      candidate.startsWith(`..${sep}`)
-    )
-      throw new TypeError("TypeScript alias escaped the snapshot");
-    return candidate.split(sep).join("/");
-  };
-  const entryFor = (path: string) => {
-    try {
-      return snapshotRegistry.resolve(repositoryPath(path));
-    } catch {
-      return undefined;
-    }
-  };
-  const host: ts.ModuleResolutionHost = {
-    fileExists: (path) => entryFor(path)?.targetKind === "file",
-    directoryExists: (path) => entryFor(path)?.targetKind === "directory",
-    readFile: (path) => {
-      const entry = entryFor(path);
-      return entry?.targetKind === "file"
-        ? input.files[repositoryPath(entry.canonicalPath)]
-        : undefined;
-    },
-    realpath: (path) => entryFor(path)?.canonicalPath ?? path,
-    getCurrentDirectory: () => snapshotRoot,
-    useCaseSensitiveFileNames: true,
-  };
-  const cache = ts.createModuleResolutionCache(
+  const resolver = new CapturedAliasResolver(
     snapshotRoot,
-    (path) => path,
-    input.options,
+    input,
+    registry ?? (await captureSnapshotRegistry(snapshotRoot)),
   );
+  const { configFilePath } = input.options;
   return {
-    patterns: Object.keys(paths),
+    patterns: Object.keys(input.options.paths ?? {}),
     ...(typeof configFilePath === "string"
-      ? { configPath: repositoryPath(configFilePath) }
+      ? { configPath: resolver.repositoryPath(configFilePath) }
       : {}),
-    resolve(sourcePath, rawSpecifier) {
-      const specifier = normalizedAliasSpecifier(rawSpecifier);
-      // `paths` applies only to bare module names. In particular, never feed a
-      // captured absolute redirection back into a catch-all mapping.
-      if (
-        ts.isExternalModuleNameRelative(specifier) ||
-        URL_SCHEME.test(specifier)
-      )
-        return undefined;
-      const mapping = selectedTypeScriptPathMapping(paths, specifier);
-      if (mapping === undefined) return undefined;
-      const candidates = mapping.targets.map((target) => {
-        const expanded =
-          mapping.capture === undefined
-            ? target
-            : target.replaceAll("*", () => mapping.capture!);
-        if (expanded.includes("\\") || /%(?:2e|2f|5c)/iu.test(expanded))
-          throw new TypeError("Unsafe TypeScript alias target");
-        const path = repositoryPath(resolve(base, expanded));
-        if (hasIgnoredDirectorySegment(path))
-          throw new TypeError("TypeScript alias targets an excluded path");
-        return path;
-      });
-      const resolution = ts.resolveModuleName(
-        specifier,
-        resolve(snapshotRoot, sourcePath),
-        input.options,
-        host,
-        cache,
-      ).resolvedModule;
-      if (resolution !== undefined) {
-        const entry = entryFor(resolution.resolvedFileName);
-        if (entry?.targetKind === "file")
-          return repositoryPath(entry.canonicalPath);
-      }
-      // Stylesheets and other explicit asset imports have no TS module result.
-      // Follow the selected mapping's ordered targets through the same inventory.
-      return candidates.find(
-        (path) =>
-          /\.[^/]+$/u.test(path) &&
-          snapshotRegistry.resolve(path)?.targetKind === "file",
-      );
-    },
+    resolve: (sourcePath, specifier) => resolver.resolve(sourcePath, specifier),
   };
-}
-
-const SOURCE_EXTENSION = /\.[cm]?[jt]sx?$/iu;
-
-interface ScopeModuleIndex {
-  readonly stems: ReadonlySet<string>;
-  readonly directories: ReadonlySet<string>;
-}
-
-const scopeModuleIndexes = new WeakMap<WorkspaceInspection, ScopeModuleIndex>();
-
-/** Source paths without their extension, plus every directory prefix. */
-function scopeModuleIndex(scope: WorkspaceInspection): ScopeModuleIndex {
-  let index = scopeModuleIndexes.get(scope);
-  if (index === undefined) {
-    const stems = new Set<string>();
-    const directories = new Set<string>();
-    for (const path of scope.sourceFiles) {
-      stems.add(path.replace(SOURCE_EXTENSION, ""));
-      for (
-        let slash = path.indexOf("/");
-        slash !== -1;
-        slash = path.indexOf("/", slash + 1)
-      )
-        directories.add(path.slice(0, slash));
-    }
-    index = { stems, directories };
-    scopeModuleIndexes.set(scope, index);
-  }
-  return index;
-}
-
-function enqueueSpecifierScope(
-  sourcePath: string,
-  specifier: string,
-  aliases: SnapshotAliases,
-  mappings: Record<string, readonly string[]>,
-  scopes: readonly WorkspaceInspection[],
-  scopeFor: (path: string) => WorkspaceInspection | undefined,
-  enqueue: (scope: WorkspaceInspection | undefined) => void,
-): void {
-  const target = aliases.resolve(sourcePath, specifier);
-  if (target !== undefined) {
-    mappings[normalizedAliasSpecifier(specifier)] = [target];
-    enqueue(scopeFor(target));
-  } else if (specifier.startsWith(".")) {
-    const candidate = posix.normalize(
-      posix.join(posix.dirname(sourcePath), specifier),
-    );
-    const scope = scopeFor(candidate);
-    if (scope === undefined) return;
-    const index = scopeModuleIndex(scope);
-    if (
-      index.stems.has(candidate.replace(SOURCE_EXTENSION, "")) ||
-      index.directories.has(candidate)
-    )
-      enqueue(scope);
-  } else {
-    enqueue(
-      scopes.find(
-        (scope) =>
-          scope.name !== undefined &&
-          (specifier === scope.name || specifier.startsWith(`${scope.name}/`)),
-      ),
-    );
-  }
-}
-
-export interface PreparedSnapshotAliases {
-  readonly workspaces: ReadonlyMap<string, SnapshotAliases>;
-  readonly paths: ReadonlyMap<
-    string,
-    Readonly<Record<string, readonly string[]>>
-  >;
-  readonly sourceFiles: readonly string[];
-}
-
-/** Reads sources ahead in bounded batches, yielding them in input order. */
-async function* readSourcesInOrder(
-  registry: SnapshotRegistry,
-  sourcePaths: readonly string[],
-): AsyncGenerator<readonly [string, string]> {
-  for (
-    let start = 0;
-    start < sourcePaths.length;
-    start += LIMITS.concurrency.fileReads
-  ) {
-    const batch = sourcePaths.slice(
-      start,
-      start + LIMITS.concurrency.fileReads,
-    );
-    const sources = await joinSnapshotReaders(
-      batch.map((sourcePath) => readContainedFile(registry, sourcePath)),
-    );
-    for (const [index, sourcePath] of batch.entries())
-      yield [sourcePath, sources[index]!] as const;
-  }
-}
-
-/** Prepare the selected workspace and only statically reachable sibling scopes. */
-export async function prepareSnapshotAliases(
-  snapshotRoot: string,
-  inspection: RepositoryInspection,
-  selected: WorkspaceInspection,
-  collectCommentImports?: CommentImports,
-  options?: {
-    readonly registry?: SnapshotRegistry;
-    readonly onSpecifier?: (sourcePath: string, specifier: string) => void;
-  },
-): Promise<PreparedSnapshotAliases> {
-  const registry =
-    options?.registry ?? (await captureSnapshotRegistry(snapshotRoot));
-  const workspaces = new Map<string, SnapshotAliases>();
-  const paths = new Map<string, Readonly<Record<string, readonly string[]>>>();
-  const sourceFiles = new Set<string>();
-  const pending = [selected];
-  const queued = new Set([selected.relativeRoot]);
-  const scopes = [...inspection.workspaces].sort(
-    (a, b) =>
-      Number(a.relativeRoot === ".") - Number(b.relativeRoot === ".") ||
-      b.relativeRoot.length - a.relativeRoot.length,
-  );
-  const scopeFor = (path: string) =>
-    scopes.find(
-      (scope) =>
-        scope.relativeRoot === "." || path.startsWith(`${scope.relativeRoot}/`),
-    );
-  const enqueue = (scope: WorkspaceInspection | undefined) => {
-    if (scope === undefined || queued.has(scope.relativeRoot)) return;
-    queued.add(scope.relativeRoot);
-    pending.push(scope);
-  };
-  for (const workspace of pending) {
-    const aliases = await loadSnapshotAliases(
-      snapshotRoot,
-      workspace,
-      registry,
-    );
-    workspaces.set(workspace.relativeRoot, aliases);
-    const mappings: Record<string, readonly string[]> = Object.create(null);
-    for await (const [sourcePath, source] of readSourcesInOrder(
-      registry,
-      workspace.sourceFiles,
-    )) {
-      sourceFiles.add(sourcePath);
-      for (const specifier of sourceModuleSpecifiers(
-        sourcePath,
-        source,
-        collectCommentImports,
-      )) {
-        options?.onSpecifier?.(sourcePath, specifier);
-        enqueueSpecifierScope(
-          sourcePath,
-          specifier,
-          aliases,
-          mappings,
-          scopes,
-          scopeFor,
-          enqueue,
-        );
-      }
-    }
-    paths.set(workspace.relativeRoot, mappings);
-  }
-  return { workspaces, paths, sourceFiles: [...sourceFiles] };
 }

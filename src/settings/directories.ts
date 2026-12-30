@@ -42,6 +42,10 @@ export class UserDirectories {
     return join(this.cache, "observations");
   }
 
+  get compiledCode(): string {
+    return join(this.cache, "compiled");
+  }
+
   get updateCache(): string {
     return join(this.cache, "update.json");
   }

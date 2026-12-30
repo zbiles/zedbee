@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 
 import {
   createSnapshotProgram,

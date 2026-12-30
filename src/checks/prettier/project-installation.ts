@@ -1,3 +1,4 @@
+import { readRegularFile } from "../../shared/read-regular-file.js";
 import { LIMITS } from "../../settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
@@ -13,35 +14,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import semver from "semver";
 import {
   ContainedFileSizeError,
-  isContainedPath,
   openWithoutFollowing,
-  readBoundedBytes,
-} from "../../inspection/read-json.js";
+} from "../../project/open-contained-file.js";
+import { isContainedPath } from "../../shared/repository-path.js";
+import { readBoundedBytes } from "../../project/read-contained-bytes.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 import type {
   ProjectPrettierFailure,
   ProjectPrettierInstallation,
 } from "./project-types.js";
-
-async function readBoundedFile(
-  path: string,
-  maxBytes: number,
-): Promise<Buffer> {
-  const handle = await openWithoutFollowing(path);
-  try {
-    return await readBoundedBytes(handle, path, maxBytes);
-  } finally {
-    await handle.close();
-  }
-}
-
-async function readBounded(path: string, maxBytes: number): Promise<string> {
-  const metadata = await lstat(path);
-  if (!metadata.isFile()) {
-    throw new Error("unbounded read");
-  }
-  return (await readBoundedFile(path, maxBytes)).toString("utf8");
-}
 
 function reportedProjectRoot(projectRoot: string): string {
   return projectRoot === "" ? "." : projectRoot;
@@ -72,10 +53,12 @@ async function snapshotPrettierDeclaration(
   while (isContainedPath(snapshotRoot, directory)) {
     try {
       const manifest = JSON.parse(
-        await readBounded(
-          join(directory, "package.json"),
-          LIMITS.files.manifestBytes,
-        ),
+        (
+          await readRegularFile(
+            join(directory, "package.json"),
+            LIMITS.files.manifestBytes,
+          )
+        ).toString("utf8"),
       );
       const declaration = manifestPrettierDeclaration(manifest);
       if (declaration !== undefined) return declaration;
@@ -110,7 +93,9 @@ async function resolveEntryUrl(packageRoot: string): Promise<string> {
     /* Fall through to declared entry points. */
   }
   const manifest = JSON.parse(
-    await readBounded(manifestPath, LIMITS.files.manifestBytes),
+    (await readRegularFile(manifestPath, LIMITS.files.manifestBytes)).toString(
+      "utf8",
+    ),
   ) as {
     main?: string;
     module?: string;
@@ -161,7 +146,7 @@ async function installedManifestAt(
   }
   let bytes: Buffer;
   try {
-    bytes = await readBoundedFile(manifestPath, LIMITS.files.manifestBytes);
+    bytes = await readRegularFile(manifestPath, LIMITS.files.manifestBytes);
   } catch {
     return undefined;
   }

@@ -11,12 +11,12 @@ test("default policy validation defers engine loading while explicit rule option
       `
     import {createRequire} from 'node:module';
     const require = createRequire(import.meta.url);
-    const {configFileSchema} = await import('./dist/config/schema.js');
-    const {resolveConfig} = await import('./dist/config/profiles.js');
-    const parsed = configFileSchema.parse({schemaVersion:1});
+    const {configFileSchema} = await import('./dist/configuration/schema.js');
+    const {resolveConfig} = await import('./dist/configuration/profiles.js');
+    const parsed = configFileSchema.parse({schemaVersion:2});
     resolveConfig(parsed);
     const eager = Object.keys(require.cache).filter(path => /node_modules[\\\\/]eslint[\\\\/]/u.test(path));
-    const invalid = configFileSchema.safeParse({schemaVersion:1,checks:{lint:{rules:{eqeqeq:['error','invalid-mode']}}}});
+    const invalid = configFileSchema.safeParse({schemaVersion:2,checks:{lint:{rules:{eqeqeq:['error','invalid-mode']}}}});
     console.log(JSON.stringify({eager, valid:invalid.success, issue:invalid.success ? null : invalid.error.issues[0]}));
   `,
     ],

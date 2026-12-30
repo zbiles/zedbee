@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseBunLockfile } from "../../../../src/checks/vulnerabilities/inventory/parse-bun.js";
 import { parseLockfileInventory } from "../../../../src/checks/vulnerabilities/inventory/parse-lockfile.js";
-import { inspectRepository } from "../../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../../inspection/fixture.js";
+import { inspectRepository } from "../../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../../project/fixture.js";
 
 const root = fileURLToPath(
   new URL("../../../fixtures/lockfiles/bun/", import.meta.url),

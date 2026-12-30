@@ -1,5 +1,5 @@
 import type { ChangeSet } from "../../git/change-set.js";
-import type { SnapshotSide } from "../../config/file-policy.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
 
 /** Only explicit changed endpoints can reach the Python analyzer. */
 export function pythonChangedPaths(

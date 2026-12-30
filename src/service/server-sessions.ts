@@ -1,11 +1,9 @@
+import { hasOnlyFields } from "../shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import type { AnalyzerExecutionSession } from "../checks/runner/executor.js";
-import {
-  AnalyzerCapacityError,
-  exactFields,
-} from "../checks/runner/envelope.js";
+import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../checks/runner/protocol.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
 import {
   exchange,
   type ServerConnectionState,
@@ -63,7 +61,7 @@ export async function openSession(
   if (host.draining) throw new ServiceUnavailableError();
   if (sessions.size + connection.opening >= 4 || host.activeSessions >= 32)
     throw new AnalyzerCapacityError("session");
-  if (!exactFields(options, ["sourceSelections"]))
+  if (!hasOnlyFields(options, ["sourceSelections"]))
     throw new ServiceUnavailableError();
   connection.opening++;
   host.reserveSession();
@@ -103,13 +101,13 @@ export async function operateSession(
   if (typeof value.sessionId !== "string") throw new ServiceUnavailableError();
   const session = connection.sessions.get(value.sessionId);
   if (!session) throw new ServiceUnavailableError();
-  if (value.op === "close" && exactFields(value, ["id", "op", "sessionId"])) {
+  if (value.op === "close" && hasOnlyFields(value, ["id", "op", "sessionId"])) {
     await closeSession(connection, value.sessionId);
     return null;
   }
   if (
     (value.op === "run" || value.op === "run-measured") &&
-    exactFields(value, ["id", "op", "sessionId", "request"])
+    hasOnlyFields(value, ["id", "op", "sessionId", "request"])
   )
     return await runJob(connection, value, session);
   throw new ServiceUnavailableError();

@@ -2,7 +2,7 @@ import { LIMITS } from "../../settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat, open, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareCodeUnits } from "../../core/compare.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import { ProjectPrettierFailureError } from "./project-error.js";
 
 /**

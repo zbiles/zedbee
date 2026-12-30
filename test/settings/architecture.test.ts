@@ -8,7 +8,8 @@ const SOURCE_ROOT = fileURLToPath(new URL("../../src", import.meta.url));
 /** The only files that may mention the variable object, and why. */
 const ALLOWED = {
   "settings/environment.ts": "the one place variables are read",
-  "init/install-dependency.mjs": "also ships alone inside the agent plugin",
+  "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
+  "checkout/worktree-packages.mjs": "runs before any package is installed",
   "hooks/install.ts": "text of a script written into the user's project",
   "telemetry/finding-catalog.ts": "text of an ESLint rule description",
 };
@@ -25,6 +26,7 @@ it("reads environment variables in one place", () => {
 /** Numbers that describe a format or a drawing rather than a limit. */
 const LIMIT_DECLARATION =
   /const [A-Z0-9_]*(?:BYTES|LIMIT|TIMEOUT|_MS|MAX_|BATCH|CONCURRENCY)[A-Z0-9_]* = [\d_]+/u;
+
 const INLINE_LIMIT =
   /\d \* 1024\b|\b1024 \* \d|(?:timeout|timeoutMs|maxBuffer): [\d_]+|AbortSignal\.timeout\([\d_]+\)/u;
 

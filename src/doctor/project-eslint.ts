@@ -1,17 +1,17 @@
+import { relativeRepositoryPath } from "../shared/repository-path.js";
 import {
   escapeLabelControls,
   workspaceLabel,
 } from "./workspace-installation.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../core/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../catalog/supported-eslint-version.js";
 import { findProjectEslintConfig } from "../checks/eslint/project/config-file.js";
-import { relative, sep } from "node:path";
-import { loadConfig } from "../config/load-config.js";
+import { loadConfig } from "../configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../config/target-policy.js";
-import { inspectRepository } from "../inspection/inspect-repository.js";
-import { captureWorkingTreeRegistry } from "../inspection/working-tree-registry.js";
+} from "../configuration/target-policy.js";
+import { inspectRepository } from "../project/inspect-repository.js";
+import { captureWorkingTreeRegistry } from "../project/working-tree-registry.js";
 import { hasProjectEslintTrust } from "../checks/eslint/project/trust.js";
 import { createProjectEslintInstallationResolver } from "../checks/eslint/project/installation.js";
 import {
@@ -59,7 +59,7 @@ async function describeProjectEslintWorkspace(
   return {
     failed: installation.failed || !selected.supported,
     trusted,
-    description: `${workspaceLabel(project)}: project engine (experimental); config ${selected.path === undefined ? "missing" : escapeLabelControls(relative(root, selected.path).split(sep).join("/"))}${selected.supported ? "" : " (unsupported or absent)"}; ${installation.text}; execution trust ${trusted ? "granted" : "not granted"}; source-bearing messages ${messagesTrusted ? "permitted" : "not granted"}`,
+    description: `${workspaceLabel(project)}: project engine (experimental); config ${selected.path === undefined ? "missing" : escapeLabelControls(relativeRepositoryPath(root, selected.path))}${selected.supported ? "" : " (unsupported or absent)"}; ${installation.text}; execution trust ${trusted ? "granted" : "not granted"}; source-bearing messages ${messagesTrusted ? "permitted" : "not granted"}`,
   };
 }
 
@@ -110,7 +110,7 @@ export async function diagnoseProjectEslint(
     ...(failed || untrusted
       ? {
           remediation:
-            "Verify the selected workspace's supported flat configuration and matching local npm installation. Review execution trust with zedbee init --eslint-engine project --trust-project-eslint; full local messages require separate --allow-project-eslint-messages consent.",
+            "Verify the selected workspace's supported flat configuration and matching local npm installation. Review execution trust with zedbee init --lint project --trust eslint; full local messages require separate --trust eslint-messages consent.",
         }
       : {}),
   };

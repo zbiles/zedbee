@@ -1,6 +1,6 @@
 import { dirname, resolve } from "node:path";
 import type * as Typescript from "typescript";
-import { isContainedPath as within } from "../../inspection/read-json.js";
+import { isContainedPath as within } from "../../shared/repository-path.js";
 import type { ScopeProject } from "./compiler-scope-inputs.js";
 import type { ProjectGraph } from "./compiler-scope-resolution.js";
 import {

@@ -1,5 +1,5 @@
-export { sourceEntityName } from "../../src/attribution/source-identity.js";
-import { sourceEntityName } from "../../src/attribution/source-identity.js";
+export { sourceEntityName } from "../../src/findings/attribution/source-identity.js";
+import { sourceEntityName } from "../../src/findings/attribution/source-identity.js";
 
 /** Express fixture ownership independently of the opaque digest bytes. */
 export function syntaxIdentity(identity: string): string {

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { settleSnapshotSides } from "../../../src/checks/settle-snapshot-sides.js";
+import { settleSnapshotSides } from "../../../src/checks/dispatch/settle-snapshot-sides.js";
 
 it("finishes a heavy baseline before constructing the target analysis", async () => {
   const order: string[] = [];

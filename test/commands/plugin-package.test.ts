@@ -41,8 +41,8 @@ async function fixture() {
   await cp(resolve("LICENSE"), join(root, "LICENSE"));
   await mkdir(join(root, "src/init"), { recursive: true });
   await cp(
-    resolve("src/init/install-dependency.mjs"),
-    join(root, "src/init/install-dependency.mjs"),
+    resolve("src/setup/install-dependency.mjs"),
+    join(root, "src/setup/install-dependency.mjs"),
   );
   return root;
 }

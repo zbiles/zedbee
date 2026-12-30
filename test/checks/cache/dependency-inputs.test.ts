@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { dispatchChecks } from "../../../src/checks/dispatcher.js";
+import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { typescriptAdapter } from "../../../src/checks/typescript/adapter.js";
 import { lintAdapter } from "../../../src/checks/eslint/lint-adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../src/checks/descriptors.js";
+import { DEFAULT_CHECK_ADAPTERS } from "../../../src/checks/contract/descriptors.js";
 import { ObservationCacheStore } from "../../../src/checks/cache/store.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet } from "../../../src/git/change-set.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { evaluatePolicy } from "../../../src/policy/evaluate.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { evaluatePolicy } from "../../../src/scan/policy.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { readdir, readFile, rm, stat, unlink, utimes } from "node:fs/promises";
 import { join } from "node:path";
@@ -87,7 +87,7 @@ describe("observation cache dependency inputs", () => {
       await writeAmbient("number");
 
       const config = resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
       });
       const changeSet: ChangeSet = {

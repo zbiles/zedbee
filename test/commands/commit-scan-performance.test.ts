@@ -14,6 +14,7 @@ import {
   parseBenchmarkArguments,
   runCommitScanBenchmark,
 } from "../../bench/commit-scan-performance.mjs";
+
 import { createGitRepository } from "../helpers/git-repository.js";
 
 it("rejects incomplete, unknown and unbounded benchmark options", () => {
@@ -144,7 +145,7 @@ it("runs the explicit CLI with isolated state and saves individual canonical rep
   const cli = join(cliRoot, "dist/cli.js");
   await writeFile(
     cli,
-    `if(process.argv.includes('--help')) console.log('--no-cache'); else if(process.argv.includes('--diagnostic-messages')) process.exit(99); else console.log(JSON.stringify({schemaVersion:1,outcome:'pass',exitCode:0,durationMs:1,checks:[],summary:{passed:0,failed:0,warnings:0,incomplete:0},diagnostics:{scope:'scan-run'}}));`,
+    `if(process.argv.includes('--help')) console.log('--no-cache'); else if(process.argv.includes("--messages")) process.exit(99); else console.log(JSON.stringify({schemaVersion:2,outcome:'pass',exitCode:0,durationMs:1,checks:[],summary:{passed:0,failed:0,warnings:0,incomplete:0},diagnostics:{scope:'scan-run'}}));`,
   );
   const scratch = await mkdtemp(join(tmpdir(), "zcb-test-"));
   onTestFinished(() => rm(scratch, { recursive: true, force: true }));

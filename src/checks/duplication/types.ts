@@ -1,4 +1,4 @@
-import type { Observation, SourceLocation } from "../../core/types.js";
+import type { Observation, SourceLocation } from "../../findings/types.js";
 
 export interface JscpdFileFragment {
   readonly name: string;

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import {
   installPackedFixture,
   sharedPackedTarball,
@@ -59,7 +59,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
     await writeFile(
       join(scratch, ".zedbeerc.jsonc"),
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [
@@ -152,7 +152,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
     ) => {
       const result = await execa(
         process.execPath,
-        [cli, "scan", ...args, "--format", "json", "--no-source"],
+        [cli, "scan", ...args, "--format", "json", "--source", "omit"],
         {
           cwd: scratch,
           stdin: "ignore",

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ZEDBEE_VERSION } from "../../../src/core/package-version.js";
+import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
 
 vi.mock("../../../src/checks/python/pins.json", () => ({
   default: {
@@ -68,6 +68,22 @@ describe("runtime installation", () => {
     await installPythonRuntime(root, async () => {
       throw new Error("offline");
     });
+  });
+  it("enables a clone's other worktrees at the same time", async () => {
+    const root = await project();
+    const git = (...args: string[]) =>
+      spawnSync(
+        "git",
+        ["-c", "user.name=t", "-c", "user.email=t@example.com", ...args],
+        { cwd: root },
+      ).status;
+    expect(git("commit", "-q", "--allow-empty", "-m", "start")).toBe(0);
+    const worktree = join(root, "new-worktree");
+    expect(git("worktree", "add", "-q", "--detach", worktree)).toBe(0);
+    await installPythonRuntime(root, transport);
+    const result = await discoverPythonInstallation(worktree);
+    expect(result.status).toBe("available");
+    if (result.status === "available") await result.cleanup();
   });
   it("detects tampering and repairs it on retry", async () => {
     const root = await project();

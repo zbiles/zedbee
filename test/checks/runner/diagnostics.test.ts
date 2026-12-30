@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import {
   analyzerDiagnostic,
   sanitizeAnalyzerDiagnostic,
-} from "../../../src/checks/diagnostics.js";
-import { sanitizeCheckResult } from "../../../src/checks/sanitize-result.js";
+} from "../../../src/checks/results/diagnostics.js";
+import { sanitizeCheckResult } from "../../../src/checks/results/sanitize-result.js";
 import { decodeWorkerResponse } from "../../../src/checks/runner/envelope.js";
 import type { AnalyzerRequest } from "../../../src/checks/runner/protocol.js";
 

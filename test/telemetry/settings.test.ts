@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vitest";
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { executeTelemetryCommand } from "../../src/commands/telemetry.js";
+import { executeTelemetryCommand } from "../../src/commands/telemetry/command.js";
 const roots: string[] = [];
 afterEach(() =>
   roots.splice(0).forEach((p) => rmSync(p, { recursive: true, force: true })),

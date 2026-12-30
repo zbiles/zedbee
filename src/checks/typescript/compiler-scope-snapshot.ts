@@ -1,11 +1,12 @@
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
 import { LIMITS } from "../../settings/limits.js";
-import { dirname, resolve, relative, sep } from "node:path";
+import { dirname, resolve } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../inspection/types.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { isContainedPath as within } from "../../inspection/read-json.js";
+} from "../../project/types.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { isContainedPath as within } from "../../shared/repository-path.js";
 import { ProofLimit, type ProofSession } from "./compiler-scope-session.js";
 import { proofDigest, readProofInput } from "./compiler-scope-witnesses.js";
 
@@ -52,7 +53,7 @@ export function createSnapshotScope(
 }
 
 export function snapshotRelative(scope: SnapshotScope, path: string): string {
-  return relative(scope.inspection.snapshotRoot, path).split(sep).join("/");
+  return relativeRepositoryPath(scope.inspection.snapshotRoot, path);
 }
 
 /** Reads one input into the bounded text budget, signature and witnesses. */

@@ -1,0 +1,127 @@
+import { checksWhere } from "../../catalog/check-definitions.js";
+import { isCheckId } from "../../catalog/check-ids.js";
+import {
+  deadCodePolicyPath,
+  snapshotEntryPoints,
+} from "../../checks/dead-code/entry-configuration.js";
+import { viteInputPathsForInspection } from "../../checks/dead-code/vite-inputs.js";
+import type { PreparedCheckDispatch } from "../../checks/dispatch/dispatcher.js";
+import { selectedChangedPaths } from "../../checks/project/changed-file-paths.js";
+import { projectWorkspaceComparison } from "../../checks/project/workspace-comparison.js";
+import type { CheckId } from "../../configuration/schema.js";
+import { joinSnapshotReaders } from "../../git/snapshot/work.js";
+import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
+import type { RepositoryInspection } from "../../project/types.js";
+import type { SessionDispatchContext } from "./dispatch-context.js";
+import { isPythonTarget } from "./python.js";
+import type { SessionRun } from "./session-run.js";
+
+const FILE_LOCAL_CHECKS: ReadonlySet<string> = checksWhere(
+  ({ unit }) => unit === "file",
+);
+
+/** The scheduled checks when each reads only its own files, else undefined. */
+export function fileLocalChecks(
+  prepared: PreparedCheckDispatch | undefined,
+): readonly CheckId[] | undefined {
+  if (prepared === undefined) return undefined;
+  const checkIds = prepared.scheduledTargets
+    .filter((scheduled) => !isPythonTarget(scheduled))
+    .map(({ checkId }) => checkId);
+  return checkIds.every((checkId) => FILE_LOCAL_CHECKS.has(checkId))
+    ? [...new Set(checkIds.filter(isCheckId))]
+    : undefined;
+}
+
+export async function entryCaptureInputs(
+  run: SessionRun,
+  dispatchContext: SessionDispatchContext,
+  prepared: PreparedCheckDispatch | undefined,
+): Promise<readonly (readonly string[])[]> {
+  if (!prepared?.scheduledTargets.some(({ checkId }) => checkId === "deadCode"))
+    return [[], []];
+  const { repositoryRoot } = run.options;
+  const { config } = dispatchContext;
+  return joinSnapshotReaders(
+    [dispatchContext.baselineInspection, dispatchContext.targetInspection].map(
+      async (inspection, side) => {
+        const entries = await snapshotEntryPoints(
+          inspection,
+          config,
+          repositoryRoot,
+          side === 0,
+        ).catch(() => []); // The adapter reports unsupported policy per check.
+
+        return [
+          deadCodePolicyPath(repositoryRoot, config),
+          ...(
+            await joinSnapshotReaders(
+              inspection.workspaces.map((workspace) =>
+                viteInputPathsForInspection(inspection, workspace, entries),
+              ),
+            )
+          ).flat(),
+        ];
+      },
+    ),
+  );
+}
+
+export function allSourcePaths(
+  inspection: RepositoryInspection,
+  entryInputs: readonly string[],
+): string[] {
+  return [
+    ...new Set([
+      ...inspection.workspaces.flatMap((workspace) => workspace.sourceFiles),
+      ...entryInputs,
+    ]),
+  ];
+}
+
+export function localSourcePaths(
+  dispatchContext: SessionDispatchContext,
+  inspection: RepositoryInspection,
+  localChecks: readonly CheckId[],
+  snapshotSide: "baseline" | "target",
+): string[] {
+  const sources = inspection.workspaces.flatMap(
+    (workspace) => workspace.sourceFiles,
+  );
+  const sourceSet = new Set(sources);
+  return [
+    ...new Set(
+      localChecks.flatMap((checkId) => {
+        const comparison = projectWorkspaceComparison(dispatchContext, checkId);
+        const changed = [
+          ...selectedChangedPaths(
+            {
+              ...comparison,
+              target: {
+                id: ".",
+                kind: "repository",
+                relativeRoot: ".",
+              },
+            },
+            checkId,
+            snapshotSide,
+          ),
+        ];
+        if (checkId === "secrets") return changed;
+        return [
+          ...changed.filter(
+            (path) => MANAGED_SOURCE_PATH.test(path) && sourceSet.has(path),
+          ),
+          ...sources.filter((path) => {
+            const policy = comparison.policyForFile(
+              checkId,
+              path,
+              snapshotSide,
+            );
+            return policy.severity !== "off" && policy.when === "always";
+          }),
+        ];
+      }),
+    ),
+  ];
+}

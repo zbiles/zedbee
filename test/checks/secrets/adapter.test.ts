@@ -2,19 +2,17 @@ import { LIMITS } from "../../../src/settings/limits.js";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import type { SecretLintCoreResult } from "@secretlint/types";
-import { compareObservationSets } from "../../../src/attribution/compare.js";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import { compareObservationSets } from "../../../src/findings/attribution/compare.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 import { createSecretsAdapter } from "../../../src/checks/secrets/adapter.js";
 import { SECRET_LINT_CONFIG } from "../../../src/checks/secrets/config.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import type { ChangeSet, ChangedFile } from "../../../src/git/change-set.js";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../../src/inspection/source-capture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import * as readJson from "../../../src/inspection/read-json.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import * as readJson from "../../../src/project/read-contained-file.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 
 async function context(
@@ -39,7 +37,7 @@ async function context(
           (range) => line >= range.start && line <= range.end,
         ) ?? false,
   };
-  const config = resolveConfig({ schemaVersion: 1, profile: "recommended" });
+  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
   return {
     repositoryRoot: live.root,
     changeSet,
@@ -304,7 +302,7 @@ describe("secretsAdapter", () => {
     ]);
     const config = {
       ...run.config,
-      pathExclusions: [
+      exclusions: [
         {
           files: ["generated.txt"],
           checks: ["secrets"] as const,

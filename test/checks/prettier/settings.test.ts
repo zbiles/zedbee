@@ -4,7 +4,7 @@ import {
   FORMATTING_SETTINGS_DEFINITION,
   formattingSettingsSchema,
   prettierOptions,
-} from "../../../src/config/settings/formatting.js";
+} from "../../../src/configuration/checks/formatting.js";
 
 const configuredSettings = {
   printWidth: 100,

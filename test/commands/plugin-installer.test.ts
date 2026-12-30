@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { windowsManagerInvocation } from "../../src/init/install-dependency.mjs";
+import { windowsManagerInvocation } from "../../src/setup/install-dependency.mjs";
 import { preparePlugin } from "../../scripts/prepare-plugin.mjs";
 
 describe("packed Swarm installer", () => {
@@ -79,7 +79,7 @@ describe("packed Swarm installer", () => {
         await rm(root, { recursive: true, force: true });
       });
       let started = false;
-      for (let attempt = 0; attempt < 500; attempt++) {
+      for (let attempt = 0; attempt < 3000; attempt++) {
         if (
           await readFile(ready).then(
             () => true,

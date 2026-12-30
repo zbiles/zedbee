@@ -1,15 +1,16 @@
-import { relative, sep } from "node:path";
+import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { relative } from "node:path";
 import * as ts from "typescript";
-import { findWorkspace } from "../../inspection/workspaces.js";
-import type { CheckRunContext } from "../adapter.js";
-import { classifyCompilerChanges } from "../compiler-change-inputs.js";
-import { hasTypeScriptInputs } from "../compiler-inputs.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import { classifyCompilerChanges } from "../compiler/change-inputs.js";
+import { hasTypeScriptInputs } from "../compiler/inputs.js";
 import {
   compilerNodeIdentity,
   programResolvedDependencies,
 } from "./compiler-host.js";
 import type { SnapshotProjectCoverage } from "./project-coverage.js";
-import type { ScopeReason } from "../../core/scope-reason.js";
+import type { ScopeReason } from "../../catalog/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
   if (!ts.isExternalModule(source)) return true;
@@ -29,84 +30,80 @@ function changesGlobalScope(source: ts.SourceFile): boolean {
   return visit(source);
 }
 
-export async function selectAffectedScope(
-  context: CheckRunContext,
-  coverage: SnapshotProjectCoverage,
-): Promise<
+type AffectedScope =
   | { kind: "affected"; paths: ReadonlySet<string> }
-  | { kind: "broad"; reason: ScopeReason }
-> {
-  if (context.policy.when === "always")
-    return { kind: "broad", reason: "policy" };
-  if (context.mergeComparison) return { kind: "broad", reason: "merge" };
+  | { kind: "broad"; reason: ScopeReason };
+
+type SnapshotProject = Awaited<ReturnType<SnapshotProjectCoverage["load"]>>;
+
+function broad(reason: ScopeReason): AffectedScope {
+  return { kind: "broad", reason };
+}
+
+/** Changes that settle the scope before any program has to be loaded. */
+async function scopeWithoutPrograms(
+  context: CheckRunContext,
+): Promise<AffectedScope | undefined> {
+  if (context.policy.when === "always") return broad("policy");
+  if (context.mergeComparison) return broad("merge");
   const classification = await classifyCompilerChanges(context);
+  const inputsChanged =
+    classification.requiresBroadComparison ||
+    classification.localNpmInputs.size > 0 ||
+    classification.unclassifiedPaths.size > 0;
+  const sourcesChanged = classification.sourcePaths.size > 0;
   if (
     !classification.complete ||
     context.changeSet.isEmpty ||
-    (classification.sourcePaths.size === 0 &&
-      !classification.requiresBroadComparison &&
-      classification.localNpmInputs.size === 0 &&
-      classification.unclassifiedPaths.size === 0)
+    (!sourcesChanged && !inputsChanged)
   )
-    return { kind: "broad", reason: "unavailable" };
-  if (
-    classification.sourcePaths.size === 0 ||
-    classification.requiresBroadComparison ||
-    classification.localNpmInputs.size > 0 ||
-    classification.unclassifiedPaths.size > 0
-  )
-    return { kind: "broad", reason: "inputs" };
-  const beforeWorkspace = findWorkspace(
-    context.baselineInspection,
-    context.target.relativeRoot,
-  );
-  const afterWorkspace = findWorkspace(
-    context.targetInspection,
-    context.target.relativeRoot,
-  );
-  if (
-    beforeWorkspace === undefined ||
-    afterWorkspace === undefined ||
-    !hasTypeScriptInputs(beforeWorkspace) ||
-    !hasTypeScriptInputs(afterWorkspace)
-  )
-    return { kind: "broad", reason: "unavailable" };
-  const beforeProject = await coverage.load(beforeWorkspace, "baseline");
-  const afterProject = await coverage.load(afterWorkspace, "target");
-  const changed = new Set(
-    [...context.changeSet.files.values()].flatMap(({ path, previousPath }) =>
-      previousPath ? [path, previousPath] : [path],
-    ),
-  );
-  const projects = [beforeProject, afterProject];
-  const missingGraph = projects.some(({ programs }) =>
-    programs.some(
-      (program) => programResolvedDependencies(program) === undefined,
-    ),
-  );
-  const unsafe = projects.some(({ canonicalRoot, programs }) =>
+    return broad("unavailable");
+  return inputsChanged || !sourcesChanged ? broad("inputs") : undefined;
+}
+
+function anySourceFile(
+  projects: readonly SnapshotProject[],
+  matches: (source: ts.SourceFile, canonicalRoot: string) => boolean,
+): boolean {
+  return projects.some(({ canonicalRoot, programs }) =>
     programs.some((program) =>
-      program.getSourceFiles().some((source) => {
-        const path = relative(canonicalRoot, source.fileName)
-          .split(sep)
-          .join("/");
-        return !path.startsWith("../") && source.referencedFiles.length > 0;
-      }),
+      program.getSourceFiles().some((source) => matches(source, canonicalRoot)),
     ),
   );
-  if (missingGraph) return { kind: "broad", reason: "unavailable" };
-  if (unsafe) return { kind: "broad", reason: "global" };
-  const paths = new Set(changed);
+}
+
+function referencesFilesByPath(
+  source: ts.SourceFile,
+  canonicalRoot: string,
+): boolean {
+  const path = normalizeRepositoryPath(
+    relative(canonicalRoot, source.fileName),
+  );
+  return !path.startsWith("../") && source.referencedFiles.length > 0;
+}
+
+/** Every file that imports each file, on either snapshot side. */
+function reverseDependencies(
+  projects: readonly SnapshotProject[],
+): ReadonlyMap<string, ReadonlySet<string>> {
   const reverse = new Map<string, Set<string>>();
   for (const { programs } of projects)
-    for (const program of programs) {
+    for (const program of programs)
       for (const [from, targets] of programResolvedDependencies(program)!)
         for (const to of targets) {
           const callers = reverse.get(to) ?? new Set<string>();
           callers.add(from);
           reverse.set(to, callers);
         }
-    }
+  return reverse;
+}
+
+/** The changed files plus everything that reaches them through imports. */
+function withDependents(
+  changed: ReadonlySet<string>,
+  reverse: ReadonlyMap<string, ReadonlySet<string>>,
+): ReadonlySet<string> {
+  const paths = new Set(changed);
   const queue = [...paths];
   for (let i = 0; i < queue.length; i++)
     for (const caller of reverse.get(queue[i]!) ?? []) {
@@ -115,20 +112,56 @@ export async function selectAffectedScope(
         queue.push(caller);
       }
     }
-  const globalEffect = projects.some(({ canonicalRoot, programs }) =>
-    programs.some((program) =>
-      program.getSourceFiles().some((source) => {
-        const identity = compilerNodeIdentity(canonicalRoot, source.fileName);
-        return (
-          paths.has(identity) &&
-          (changesGlobalScope(source) ||
-            source.referencedFiles.length > 0 ||
-            source.typeReferenceDirectives.length > 0)
-        );
-      }),
+  return paths;
+}
+
+function affectedPaths(
+  context: CheckRunContext,
+  projects: readonly SnapshotProject[],
+): AffectedScope {
+  if (
+    projects.some(({ programs }) =>
+      programs.some(
+        (program) => programResolvedDependencies(program) === undefined,
+      ),
+    )
+  )
+    return broad("unavailable");
+  if (anySourceFile(projects, referencesFilesByPath)) return broad("global");
+  const changed = new Set(
+    [...context.changeSet.files.values()].flatMap(({ path, previousPath }) =>
+      previousPath ? [path, previousPath] : [path],
     ),
   );
-  return globalEffect
-    ? { kind: "broad", reason: "global" }
-    : { kind: "affected", paths };
+  const paths = withDependents(changed, reverseDependencies(projects));
+  const globalEffect = anySourceFile(
+    projects,
+    (source, canonicalRoot) =>
+      paths.has(compilerNodeIdentity(canonicalRoot, source.fileName)) &&
+      (changesGlobalScope(source) ||
+        source.referencedFiles.length > 0 ||
+        source.typeReferenceDirectives.length > 0),
+  );
+  return globalEffect ? broad("global") : { kind: "affected", paths };
+}
+
+export async function selectAffectedScope(
+  context: CheckRunContext,
+  coverage: SnapshotProjectCoverage,
+): Promise<AffectedScope> {
+  const decided = await scopeWithoutPrograms(context);
+  if (decided !== undefined) return decided;
+  const { relativeRoot } = context.target;
+  const before = findWorkspace(context.baselineInspection, relativeRoot);
+  const after = findWorkspace(context.targetInspection, relativeRoot);
+  if (
+    before === undefined ||
+    after === undefined ||
+    !hasTypeScriptInputs(before) ||
+    !hasTypeScriptInputs(after)
+  )
+    return broad("unavailable");
+  const baseline = await coverage.load(before, "baseline");
+  const target = await coverage.load(after, "target");
+  return affectedPaths(context, [baseline, target]);
 }

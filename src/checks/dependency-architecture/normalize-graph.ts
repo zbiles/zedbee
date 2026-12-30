@@ -1,10 +1,11 @@
-import { canonicalText } from "../../core/canonical-text.js";
-import { createHash } from "node:crypto";
-import { isAbsolute, relative, sep } from "node:path";
+import { relativeRepositoryPath } from "../../shared/repository-path.js";
+import { sha256Hex } from "../../shared/sha256.js";
+import { canonicalText } from "../../shared/canonical-text.js";
+import { isAbsolute } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import {
   DEPENDENCY_RULE_NAMES,
   HOOK_INSTALLER_PATH,
@@ -28,7 +29,7 @@ function repositoryPath(path: string, snapshotRoot: string): string {
   const candidate = canonicalText(path, "dependency path");
   return normalizeRepositoryRelativePath(
     isAbsolute(candidate)
-      ? relative(snapshotRoot, candidate).split(sep).join("/")
+      ? relativeRepositoryPath(snapshotRoot, candidate)
       : candidate.replaceAll("\\", "/"),
   );
 }
@@ -79,7 +80,7 @@ function violationTarget(violation: IViolation, snapshotRoot: string): string {
     try {
       return repositoryPath(to, snapshotRoot);
     } catch {
-      return createHash("sha256").update(to, "utf8").digest("hex");
+      return sha256Hex(to);
     }
   }
   return to;

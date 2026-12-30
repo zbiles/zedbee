@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
 import { createManagedKnipConfig } from "../../../src/checks/dead-code/managed-config.js";
 
 it.each(["main.ts", "start.tsx", "boot.js", "custom.mjs"])(
@@ -41,9 +41,7 @@ it("partitions explicit HTML and source entries by their owning workspace", asyn
   const config = await createManagedKnipConfig(
     inspection.snapshotRoot,
     inspection,
-    undefined,
-    undefined,
-    ["web/pages/other.html", "web/src/library.ts"],
+    { entryPoints: ["web/pages/other.html", "web/src/library.ts"] },
   );
   expect(config.workspaces.web?.entry).toEqual([
     "src/boot.ts",
@@ -112,13 +110,9 @@ it("supports explicit sources for custom roots and inline modules without guessi
   const inspection = await inspectRepository(f.root);
   expect(
     (
-      await createManagedKnipConfig(
-        inspection.snapshotRoot,
-        inspection,
-        undefined,
-        undefined,
-        ["src/custom.ts"],
-      )
+      await createManagedKnipConfig(inspection.snapshotRoot, inspection, {
+        entryPoints: ["src/custom.ts"],
+      })
     ).workspaces["."]?.entry,
   ).toEqual(["src/custom.ts", "vite.config.ts"]);
 });
@@ -184,13 +178,9 @@ it.each(["missing.ts", "outside.md", "../outside.ts"])(
     await f.write("outside.md", "hello");
     const inspection = await inspectRepository(f.root);
     await expect(
-      createManagedKnipConfig(
-        inspection.snapshotRoot,
-        inspection,
-        undefined,
-        undefined,
-        [path],
-      ),
+      createManagedKnipConfig(inspection.snapshotRoot, inspection, {
+        entryPoints: [path],
+      }),
     ).rejects.toThrow();
   },
 );
@@ -266,13 +256,9 @@ it.each([
     });
     expect(
       (
-        await createManagedKnipConfig(
-          inspection.snapshotRoot,
-          inspection,
-          undefined,
-          undefined,
-          ["src/start.ts"],
-        )
+        await createManagedKnipConfig(inspection.snapshotRoot, inspection, {
+          entryPoints: ["src/start.ts"],
+        })
       ).workspaces["."]?.entry,
     ).toEqual(["src/start.ts", "vite.config.ts"]);
   },
@@ -301,13 +287,9 @@ it.each(["raw", "url", "worker", "sharedworker", "inline"])(
     });
     expect(
       (
-        await createManagedKnipConfig(
-          inspection.snapshotRoot,
-          inspection,
-          undefined,
-          undefined,
-          ["src/start.ts"],
-        )
+        await createManagedKnipConfig(inspection.snapshotRoot, inspection, {
+          entryPoints: ["src/start.ts"],
+        })
       ).workspaces["."]?.entry,
     ).toEqual(["src/other.ts", "src/start.ts"]);
   },

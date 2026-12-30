@@ -1,7 +1,7 @@
 import type * as Typescript from "typescript";
-import type { InspectionContext } from "../adapter.js";
+import type { InspectionContext } from "../contract/adapter.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { classifyCompilerChanges } from "../compiler-change-inputs.js";
+import type { classifyCompilerChanges } from "../compiler/change-inputs.js";
 import type { Witness } from "./compiler-scope-witnesses.js";
 
 export interface WorkspaceIndependenceProof {
@@ -17,10 +17,14 @@ export const unknown: WorkspaceIndependenceProof = {
   reason: "unknown",
 };
 
+export type CompilerChangeInputs = Awaited<
+  ReturnType<typeof classifyCompilerChanges>
+>;
+
 /** One proof attempt. Both snapshot sides share its budget and witnesses. */
 export interface ProofSession {
   readonly context: InspectionContext;
-  readonly changes: Awaited<ReturnType<typeof classifyCompilerChanges>>;
+  readonly changes: CompilerChangeInputs;
   readonly separateInstall: boolean;
   readonly changedPaths: readonly string[];
   readonly dependencies: CapturedDependencies;

@@ -8,16 +8,16 @@ import { createReport } from "../helpers/scan-report.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { HOOK_UPDATE_NOTICE } from "../../src/hooks/update-notice.js";
 import { HUSKY_ACTIVATION_NOTICE } from "../../src/hooks/notice-messages.js";
-import { renderText } from "../../src/renderers/text.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderSarif } from "../../src/renderers/sarif.js";
-import { terminalCellWidth } from "../../src/core/terminal-cells.js";
-import { ScanResultDashboard } from "../../src/ui/scan-result-dashboard.js";
+import { renderText } from "../../src/reports/formats/text.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderSarif } from "../../src/reports/formats/sarif.js";
+import { terminalCellWidth } from "../../src/terminal/text/cells.js";
+import { ScanResultDashboard } from "../../src/commands/scan/screens/result/dashboard.js";
 import { defaultDiagnosticProbe } from "../../src/doctor/diagnostics.js";
 import { GitClient } from "../../src/git/client.js";
 import { resolveHookCommand } from "../../src/hooks/command.js";
-import { executeScanCommand } from "../../src/commands/scan.js";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../../src/config/agent-guidance.js";
+import { executeScanCommand } from "../../src/commands/scan/command.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "../../src/configuration/agent-guidance.js";
 
 const presentation = {
   automatic: true,

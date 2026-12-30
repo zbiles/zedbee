@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
+import { proveCompilerWorkspaceIndependence } from "../../../src/checks/typescript/compiler-scope-graph.js";
 import {
-  proveCompilerWorkspaceIndependence,
   validateCompilerScopeProofs,
   releaseCompilerScopeProofs,
-} from "../../../src/checks/typescript/compiler-scope-graph.js";
-import { inspectManagedCheck } from "../../../src/checks/applicability.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import type { InspectionContext } from "../../../src/checks/adapter.js";
+} from "../../../src/checks/typescript/compiler-scope-witnesses.js";
+import { inspectManagedCheck } from "../../../src/checks/contract/applicability.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import type { InspectionContext } from "../../../src/checks/contract/adapter.js";
 
 async function fixture(source = 'export {value} from "@/local";') {
   const f = await createInspectionFixture();
@@ -45,7 +45,7 @@ async function fixture(source = 'export {value} from "@/local";') {
     baselineInspection: inspection,
     targetInspection: inspection,
     signal,
-    config: resolveConfig({ schemaVersion: 1 }),
+    config: resolveConfig({ schemaVersion: 2 }),
     changeSet: {
       isEmpty: false,
       files: new Map(
@@ -65,6 +65,7 @@ async function fixture(source = 'export {value} from "@/local";') {
     )!,
   };
 }
+
 it("proves unchanged local aliases/imports/references independent and actually omits lint/type targets", async () => {
   const { context, workspace } = await fixture();
   expect(await proveCompilerWorkspaceIndependence(context, workspace)).toEqual({
@@ -79,6 +80,7 @@ it("proves unchanged local aliases/imports/references independent and actually o
   await validateCompilerScopeProofs(context);
   releaseCompilerScopeProofs(context);
 });
+
 it.each([
   'import "../../web/src/local"; export {};',
   'export {value} from "../../web/src/local";',
@@ -98,6 +100,7 @@ it.each([
   if (!result.applies) throw Error("Missing analysis");
   expect(result.targets.map((t) => t.relativeRoot)).toContain("extension");
 });
+
 it("follows installed declarations and revalidates their bytes even with restored timestamps", async () => {
   const { f, context, workspace } = await fixture(
     'export {value} from "fixture-package";',
@@ -132,6 +135,7 @@ it("follows installed declarations and revalidates their bytes even with restore
   });
   releaseCompilerScopeProofs(context);
 });
+
 it("invalidates a proof when a previously absent baseUrl candidate appears", async () => {
   const { f, context, workspace } = await fixture(
     'export {value} from "fixture-package";',
@@ -154,6 +158,7 @@ it("invalidates a proof when a previously absent baseUrl candidate appears", asy
     code: "COMPARISON_INPUTS_CHANGED",
   });
 });
+
 it.each([
   "automatic",
   "explicit",
@@ -161,7 +166,7 @@ it.each([
   "alias-reconnect",
   "missing",
 ] as const)("keeps %s installed/type boundaries conservative", async (kind) => {
-  const { f, context, workspace } = await fixture(
+  const { f, context } = await fixture(
     kind === "alias-reconnect"
       ? 'export {value} from "fixture-package";'
       : "export const local=1;",
@@ -237,6 +242,7 @@ it.each([
     ).independent,
   ).toBe(false);
 });
+
 it("rejects changed source/declarations/renames, forced and merge comparisons", async () => {
   const { context, workspace } = await fixture();
   for (const next of [
@@ -244,7 +250,7 @@ it("rejects changed source/declarations/renames, forced and merge comparisons", 
     {
       ...context,
       config: resolveConfig({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: { types: { when: "always" } },
       }),
     },
@@ -286,6 +292,7 @@ it("rejects changed source/declarations/renames, forced and merge comparisons", 
       (await proveCompilerWorkspaceIndependence(next, workspace)).independent,
     ).toBe(false);
 });
+
 it("checks cancellation while waiting for bounded proof acquisition", async () => {
   const { context, workspace } = await fixture();
   const controller = new AbortController();
@@ -297,6 +304,7 @@ it("checks cancellation while waiting for bounded proof acquisition", async () =
     ),
   ).rejects.toMatchObject({ name: "AbortError" });
 });
+
 it("bounds graph edges before resolution and validates differing snapshot inputs", async () => {
   const { f, context, workspace } = await fixture(
     'import "./local";\n'.repeat(4097) + "export {};",
@@ -316,6 +324,7 @@ it("bounds graph edges before resolution and validates differing snapshot inputs
     ).independent,
   ).toBe(false);
 });
+
 it("actual index scans skip independent targets, preserve new errors and match broad results", async () => {
   const { createGitRepository } =
     await import("../../helpers/git-repository.js");
@@ -342,7 +351,7 @@ it("actual index scans skip independent targets, preserve new errors and match b
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, checks }),
+    JSON.stringify({ schemaVersion: 2, checks }),
   );
   for (const name of ["web", "extension"]) {
     await repo.write(`${name}/package.json`, JSON.stringify({ name }));
@@ -383,7 +392,7 @@ it("actual index scans skip independent targets, preserve new errors and match b
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: {
         ...checks,
         lint: { severity: "error", when: "always" },
@@ -410,6 +419,7 @@ it("actual index scans skip independent targets, preserve new errors and match b
   expect(canonical(selected)).toEqual(canonical(broad));
   expect(broad.outcome).toBe(selected.outcome);
 });
+
 it("retains conditional require exports that reconnect to repository source", async () => {
   const { f, context, workspace } = await fixture(
     'export const load=()=>require("fixture-package");',
@@ -445,6 +455,7 @@ it("retains conditional require exports that reconnect to repository source", as
     (await proveCompilerWorkspaceIndependence(context, workspace)).independent,
   ).toBe(false);
 });
+
 it("does not omit a module augmentation edge", async () => {
   const { context, workspace } = await fixture(
     'declare module "../../web/src/local" { export const extra: number; } export {};',
@@ -453,6 +464,7 @@ it("does not omit a module augmentation edge", async () => {
     (await proveCompilerWorkspaceIndependence(context, workspace)).independent,
   ).toBe(false);
 });
+
 it("keeps proof owners separate when callers reuse one AbortSignal", async () => {
   const first = await fixture();
   const second = await fixture();
@@ -471,6 +483,7 @@ it("keeps proof owners separate when callers reuse one AbortSignal", async () =>
     validateCompilerScopeProofs(secondContext),
   ).rejects.toMatchObject({ code: "COMPARISON_INPUTS_CHANGED" });
 });
+
 it("follows builtin ambient types and standard library references without assuming an inert package", async () => {
   const { f, context, workspace } = await fixture(
     'import type {PathLike} from "node:fs"; export type Path=PathLike;',
@@ -501,6 +514,7 @@ it("follows builtin ambient types and standard library references without assumi
     (await proveCompilerWorkspaceIndependence(context, workspace)).independent,
   ).toBe(false);
 });
+
 it("retains cross-workspace project references even when no direct import names the changed source", async () => {
   const { f, context, workspace } = await fixture();
   await f.writeJson("extension/tsconfig.json", {
@@ -516,6 +530,7 @@ it("retains cross-workspace project references even when no direct import names 
     (await proveCompilerWorkspaceIndependence(context, workspace)).independent,
   ).toBe(false);
 });
+
 it("keeps per-file JSX runtime pragmas outside the optimization proof", async () => {
   const { f, context, workspace } = await fixture(
     "/** @jsxImportSource custom */\nexport const Popup=()=> <div/>;",
@@ -543,6 +558,7 @@ it("keeps per-file JSX runtime pragmas outside the optimization proof", async ()
     (await proveCompilerWorkspaceIndependence(context, workspace)).independent,
   ).toBe(false);
 });
+
 it("keeps default library replacements in the proof for import-free NodeNext projects", async () => {
   const { f, context, workspace } = await fixture("export const value=1;");
   await f.writeJson("extension/tsconfig.json", {
@@ -607,7 +623,7 @@ it.each([
       baselineInspection: inspection,
       targetInspection: inspection,
       mergeComparison: true,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([[path, { path, status: "modified", addedRanges: [] }]]),
@@ -652,7 +668,7 @@ it.each(["script.sh", "style.css", "icon.svg", "settings.ini"])(
       baselineInspection: inspection,
       targetInspection: inspection,
       baseComparison: true,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([
@@ -729,7 +745,7 @@ it.each(["relative", "alias", "baseUrl", "json"])(
       repositoryRoot: f.root,
       baselineInspection: inspection,
       targetInspection: inspection,
-      config: resolveConfig({ schemaVersion: 1 }),
+      config: resolveConfig({ schemaVersion: 2 }),
       changeSet: {
         isEmpty: false,
         files: new Map([[path, { path, status: "modified", addedRanges: [] }]]),

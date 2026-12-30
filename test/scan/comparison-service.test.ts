@@ -3,7 +3,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execa } from "execa";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import {
   acquireServiceExecutor,
@@ -28,7 +28,7 @@ it("compares identical worktrees using their own installation through one servic
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
       ),
@@ -113,7 +113,7 @@ it.each(["local", "service"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [
             id,

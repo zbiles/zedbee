@@ -23,8 +23,8 @@ zedbee checks --format json
 Read the complete output and each process status. Identify whether policy is being
 read from the intended staged or committed snapshot. `checks` describes configured
 checks; it does not run them. If a scan is needed, follow
-[the scan workflow](../../references/scan.md), using `scan --diagnostics --format json
---no-source` to keep diagnostic stderr separate from complete JSON stdout.
+[the scan workflow](../../references/scan.md), using `scan --debug --format json
+--source omit` to keep diagnostic stderr separate from complete JSON stdout.
 
 Distinguish missing dependencies, project coverage, invalid configuration, missing
 Git history, unavailable network checks, formatter trust and analyzer failures.

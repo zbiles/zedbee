@@ -1,18 +1,19 @@
 import { validatedBatchResults } from "./batch-results.js";
 import type { ESLint, Linter } from "eslint";
-import { fingerprintObservation } from "../../attribution/fingerprint.js";
-import type { CheckRunContext } from "../adapter.js";
+import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import type { CheckRunContext } from "../contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Finding } from "../../core/types.js";
-import {
-  canonicalizeSnapshotRoot,
-  readContainedFile,
-} from "../../inspection/read-json.js";
-import { captureSnapshotRegistry } from "../../inspection/snapshot-registry.js";
-import { capturedSourceRegistry } from "../../inspection/source-capture.js";
-import { sanitizeFixCandidatesOfKind } from "../sanitize-fix-candidates.js";
-import type { ExactFileFixCandidate, ExactFixEdit } from "../fix-candidate.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Finding } from "../../findings/types.js";
+import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { capturedSourceRegistry } from "../../project/source-capture.js";
+import { sanitizeFixCandidatesOfKind } from "../results/sanitize-fix-candidates.js";
+import type {
+  ExactFileFixCandidate,
+  ExactFixEdit,
+} from "../results/fix-candidate.js";
 
 export interface ManagedEslintFixInput {
   readonly context: CheckRunContext;
@@ -87,13 +88,18 @@ function selectedFindings(
   return selected;
 }
 
+interface LintedFile {
+  readonly file: string;
+  readonly source: string;
+  readonly canonicalRoot: string;
+  readonly checkId: ManagedEslintFixInput["checkId"];
+  /** Selected findings by ID; only their fixes are planned. */
+  readonly reported: ReadonlyMap<string, Finding>;
+}
+
 function plannedEdit(
   message: Linter.LintMessage,
-  file: string,
-  source: string,
-  canonicalRoot: string,
-  checkId: ManagedEslintFixInput["checkId"],
-  reported: ReadonlyMap<string, Finding>,
+  { file, source, canonicalRoot, checkId, reported }: LintedFile,
 ): ExactFixEdit | undefined {
   const observation = convertEslintMessage(
     file,
@@ -163,15 +169,9 @@ export async function planManagedEslintFixes(
       throw new TypeError("ESLint returned invalid message metadata");
     }
     const source = await sourceFor(file);
+    const linted = { file, source, canonicalRoot, checkId, reported };
     for (const message of result.messages) {
-      const edit = plannedEdit(
-        message,
-        file,
-        source,
-        canonicalRoot,
-        checkId,
-        reported,
-      );
+      const edit = plannedEdit(message, linted);
       if (edit === undefined) continue;
       const candidate = edits.get(file);
       if (candidate === undefined) edits.set(file, { source, edits: [edit] });

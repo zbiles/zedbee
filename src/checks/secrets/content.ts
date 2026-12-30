@@ -1,239 +1,177 @@
-import { LIMITS } from "../../settings/limits.js";
-import { InvalidUtf8Error } from "../../core/utf8.js";
-import { RepositoryInspectionError } from "../../inspection/types.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import { selectedChangedPaths } from "../changed-file-paths.js";
-import type { CheckRunContext } from "../adapter.js";
-import type { UnsupportedIndexEntry } from "../../git/snapshot.js";
-import {
-  ContainedFileSizeError,
-  readContainedFile,
-} from "../../inspection/read-json.js";
-import {
-  captureSnapshotRegistry,
-  hasIgnoredDirectorySegment,
-  type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import { capturedSourceRegistry } from "../../inspection/source-capture.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { ChangedFile } from "../../git/change-set.js";
-
-export type SecretContentErrorCode =
-  "SECRET_FILE_INVALID_UTF8" | "SECRET_FILE_TOO_LARGE" | "SECRET_FILE_UNSAFE";
-
-export class SecretContentError extends Error {
-  readonly code: SecretContentErrorCode;
-  readonly path: string;
-  readonly remediation: string;
-
-  constructor(options: {
-    readonly code: SecretContentErrorCode;
-    readonly message: string;
-    readonly path: string;
-    readonly remediation: string;
-  }) {
-    super(options.message);
-    this.name = "SecretContentError";
-    this.code = options.code;
-    this.path = normalizeRepositoryRelativePath(options.path);
-    this.remediation = options.remediation;
-    Object.freeze(this);
-  }
-}
-
-export interface SecretTextSource {
-  readonly content: string;
-  readonly reportPath: string;
-  readonly identityPath: string;
-}
+import type { UnsupportedIndexEntry } from "../../git/snapshot/pair.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import { capturedSourceRegistry } from "../../project/source-capture.js";
+import { RepositoryInspectionError } from "../../project/types.js";
+import { LIMITS } from "../../settings/limits.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import { selectedChangedPaths } from "../project/changed-file-paths.js";
+import { unsafeSecretFile } from "./content-error.js";
+import { readTextSource, type SecretTextSource } from "./read-text-source.js";
 
 export interface SecretSourcePair {
   readonly baseline?: SecretTextSource;
   readonly target?: SecretTextSource;
 }
 
-function unsafeSecretFile(path: string): SecretContentError {
-  return new SecretContentError({
-    code: "SECRET_FILE_UNSAFE",
-    message: "Secret analysis only scans regular files in the selected target.",
-    path,
-    remediation:
-      "Provide a regular file at this path or remove it from the selected target, then retry.",
-  });
+function binaryPaths(
+  entries: readonly UnsupportedIndexEntry[] = [],
+): ReadonlySet<string> {
+  return new Set(
+    entries.filter((entry) => entry.kind === "binary").map(({ path }) => path),
+  );
 }
 
-async function readTextSource(
-  registry: SnapshotRegistry,
-  repositoryPath: string,
-  identityPath: string,
-  binary: boolean,
-): Promise<SecretTextSource | undefined> {
-  // A selected input is not permission to widen this consumer's inventory.
-  const excluded = hasIgnoredDirectorySegment(repositoryPath);
-  let entry;
-  try {
-    entry = excluded ? undefined : registry.resolve(repositoryPath);
-  } catch {
-    throw unsafeSecretFile(repositoryPath);
+/** Reads one side's selected files, inventorying the live snapshot only once. */
+class SideReader {
+  readonly #root: string;
+  readonly #binary: ReadonlySet<string>;
+  /** Shared so equal snapshot roots reuse one inventory of both sides' paths. */
+  readonly #inventories: LiveInventories;
+
+  constructor(
+    root: string,
+    binary: ReadonlySet<string>,
+    inventories: LiveInventories,
+  ) {
+    this.#root = root;
+    this.#binary = binary;
+    this.#inventories = inventories;
   }
-  if (entry === undefined) {
-    throw new SecretContentError({
-      code: "SECRET_FILE_UNSAFE",
-      message: "A changed file could not be read from the required snapshot.",
-      path: repositoryPath,
-      remediation:
-        "Refresh the selected target snapshot and retry the scan. If it persists, run zedbee doctor.",
-    });
+
+  async read(
+    path: string,
+    identityPath: string,
+  ): Promise<SecretTextSource | undefined> {
+    const registry =
+      capturedSourceRegistry(this.#root, [path]) ??
+      (await this.#inventories.get(this.#root, path));
+    return readTextSource(registry, path, identityPath, this.#binary.has(path));
   }
-  if (entry.kind === "symlink" || entry.targetKind !== "file") {
-    throw unsafeSecretFile(repositoryPath);
-  }
-  // Git classifies the complete blob while materializing each snapshot. Use
-  // that result before the text size limit, including binary baselines and
-  // files too large for the optional immutable source capture.
-  if (binary) return undefined;
-  let content: string;
-  try {
-    content = await readContainedFile(registry, repositoryPath, {
-      maxBytes: LIMITS.secrets.fileBytes,
-      requireValidUtf8: true,
-    });
-  } catch (error) {
-    if (error instanceof InvalidUtf8Error) {
-      throw new SecretContentError({
-        code: "SECRET_FILE_INVALID_UTF8",
-        message:
-          "A changed file is not valid UTF-8 and cannot be scanned safely.",
-        path: repositoryPath,
-        remediation:
-          "Convert the selected target file to valid UTF-8 text and retry.",
-      });
+}
+
+/** Snapshot registries by root, each captured on first use. */
+class LiveInventories {
+  readonly #required = new Map<string, Set<string>>();
+  readonly #registries = new Map<string, Promise<SnapshotRegistry>>();
+
+  require(root: string, path: string): void {
+    let paths = this.#required.get(root);
+    if (paths === undefined) {
+      paths = new Set();
+      this.#required.set(root, paths);
     }
-    if (!(error instanceof ContainedFileSizeError)) throw error;
-    throw new SecretContentError({
-      code: "SECRET_FILE_TOO_LARGE",
-      message: "A changed text file exceeds the 1 MiB secrets-scanning limit.",
-      path: repositoryPath,
-      remediation:
-        "Reduce this text file to at most 1 MiB, or intentionally exclude its path from the secrets check with pathExclusions, then retry.",
-    });
+    paths.add(path);
   }
-  if (content.includes("\u0000")) return undefined;
-  return Object.freeze({ content, reportPath: repositoryPath, identityPath });
+
+  get(root: string, requestedPath: string): Promise<SnapshotRegistry> {
+    let pending = this.#registries.get(root);
+    if (pending === undefined) {
+      const paths = [...(this.#required.get(root) ?? [])];
+      pending = captureSnapshotRegistry(root, paths).catch((error: unknown) => {
+        const failed =
+          error instanceof RepositoryInspectionError &&
+          error.path !== undefined &&
+          paths.includes(error.path)
+            ? error.path
+            : requestedPath;
+        throw unsafeSecretFile(failed);
+      });
+      this.#registries.set(root, pending);
+    }
+    return pending;
+  }
 }
 
-function baselinePathFor(
-  file: ChangedFile,
-  baselinePaths: ReadonlySet<string>,
-): string | undefined {
-  const path = file.previousPath ?? file.path;
-  return file.status === "added" || !baselinePaths.has(path) ? undefined : path;
+interface ChangedPair {
+  readonly targetPath: string;
+  readonly baselinePath: string | undefined;
+}
+
+function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
+  const targetPaths = selectedChangedPaths(context, "secrets", "target");
+  const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
+  const baselinePathFor = (file: ChangedFile): string | undefined => {
+    const path = file.previousPath ?? file.path;
+    return file.status === "added" || !baselinePaths.has(path)
+      ? undefined
+      : path;
+  };
+  return [...context.changeSet.files.values()]
+    .filter(({ path, status }) => status !== "deleted" && targetPaths.has(path))
+    .sort((left, right) => compareCodeUnits(left.path, right.path))
+    .map((file) => ({
+      targetPath: file.path,
+      baselinePath: baselinePathFor(file),
+    }));
+}
+
+function createSideReaders(
+  context: CheckRunContext,
+  changed: readonly ChangedPair[],
+): Readonly<Record<SnapshotSide, SideReader>> {
+  const baselineRoot = context.baselineInspection.snapshotRoot;
+  const targetRoot = context.targetInspection.snapshotRoot;
+  const inventories = new LiveInventories();
+  for (const { targetPath, baselinePath } of changed) {
+    inventories.require(targetRoot, targetPath);
+    if (baselinePath !== undefined)
+      inventories.require(baselineRoot, baselinePath);
+  }
+  return {
+    baseline: new SideReader(
+      baselineRoot,
+      binaryPaths(context.snapshots?.baselineUnsupportedEntries),
+      inventories,
+    ),
+    target: new SideReader(
+      targetRoot,
+      binaryPaths(context.snapshots?.unsupportedEntries),
+      inventories,
+    ),
+  };
+}
+
+async function readPair(
+  readers: Readonly<Record<SnapshotSide, SideReader>>,
+  changed: ChangedPair,
+): Promise<SecretSourcePair | undefined> {
+  const targetPath = normalizeRepositoryRelativePath(changed.targetPath);
+  const baselinePath =
+    changed.baselinePath === undefined
+      ? undefined
+      : normalizeRepositoryRelativePath(changed.baselinePath);
+  const reads = [
+    baselinePath === undefined
+      ? undefined
+      : readers.baseline.read(baselinePath, targetPath),
+    readers.target.read(targetPath, targetPath),
+  ] as const;
+  const [baseline, target] = await Promise.all(reads).catch(
+    async (error: unknown) => {
+      // Keep the first read failure, but do not release the pair while its
+      // other read is still active.
+      await Promise.allSettled(reads);
+      throw error;
+    },
+  );
+  if (baseline === undefined && target === undefined) return undefined;
+  return Object.freeze({
+    ...(baseline === undefined ? {} : { baseline }),
+    ...(target === undefined ? {} : { target }),
+  });
 }
 
 export async function collectSecretSourcePairs(
   context: CheckRunContext,
 ): Promise<readonly SecretSourcePair[]> {
-  const targetPaths = selectedChangedPaths(context, "secrets", "target");
-  const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
-  const changed = [...context.changeSet.files.values()]
-    .filter(({ path, status }) => status !== "deleted" && targetPaths.has(path))
-    .sort((left, right) => compareCodeUnits(left.path, right.path));
+  const changed = changedPairs(context);
+  const readers = createSideReaders(context, changed);
   const pairs: SecretSourcePair[] = [];
-  const binaryPaths = (entries: readonly UnsupportedIndexEntry[]) =>
-    new Set(
-      entries
-        .filter((entry) => entry.kind === "binary")
-        .map(({ path }) => path),
-    );
-  const baselineBinaryPaths = binaryPaths(
-    context.snapshots?.baselineUnsupportedEntries ?? [],
-  );
-  const targetBinaryPaths = binaryPaths(
-    context.snapshots?.unsupportedEntries ?? [],
-  );
-  const liveRegistries = new Map<string, Promise<SnapshotRegistry>>();
-  const requiredPaths = new Map<string, Set<string>>();
-  for (const file of changed) {
-    const add = (root: string, path: string) => {
-      let paths = requiredPaths.get(root);
-      if (paths === undefined) {
-        paths = new Set();
-        requiredPaths.set(root, paths);
-      }
-      paths.add(path);
-    };
-    add(context.targetInspection.snapshotRoot, file.path);
-    const baselinePath = baselinePathFor(file, baselinePaths);
-    if (baselinePath !== undefined)
-      add(context.baselineInspection.snapshotRoot, baselinePath);
-  }
-  const readSelected = async (
-    root: string,
-    path: string,
-    identity: string,
-    binary: boolean,
-  ) => {
-    let registry = capturedSourceRegistry(root, [path]);
-    if (registry === undefined) {
-      let pending = liveRegistries.get(root);
-      if (pending === undefined) {
-        const paths = [...(requiredPaths.get(root) ?? [])];
-        pending = captureSnapshotRegistry(root, paths).catch(
-          (error: unknown) => {
-            const failed =
-              error instanceof RepositoryInspectionError &&
-              error.path !== undefined &&
-              paths.includes(error.path)
-                ? error.path
-                : path;
-            throw unsafeSecretFile(failed);
-          },
-        );
-        liveRegistries.set(root, pending);
-      }
-      registry = await pending;
-    }
-    return readTextSource(registry, path, identity, binary);
-  };
-  const readPair = async (
-    file: ChangedFile,
-  ): Promise<SecretSourcePair | undefined> => {
-    const targetPath = normalizeRepositoryRelativePath(file.path);
-    const rawBaseline = baselinePathFor(file, baselinePaths);
-    const baselinePath =
-      rawBaseline === undefined
-        ? undefined
-        : normalizeRepositoryRelativePath(rawBaseline);
-    const reads = [
-      baselinePath === undefined
-        ? undefined
-        : readSelected(
-            context.baselineInspection.snapshotRoot,
-            baselinePath,
-            targetPath,
-            baselineBinaryPaths.has(baselinePath),
-          ),
-      readSelected(
-        context.targetInspection.snapshotRoot,
-        targetPath,
-        targetPath,
-        targetBinaryPaths.has(targetPath),
-      ),
-    ] as const;
-    const [baseline, target] = await Promise.all(reads).catch(
-      async (error: unknown) => {
-        // Keep the first read failure, but do not release the pair while its
-        // other read is still active.
-        await Promise.allSettled(reads);
-        throw error;
-      },
-    );
-    if (baseline === undefined && target === undefined) return undefined;
-    return Object.freeze({
-      ...(baseline === undefined ? {} : { baseline }),
-      ...(target === undefined ? {} : { target }),
-    });
-  };
   for (
     let start = 0;
     start < changed.length;
@@ -242,7 +180,7 @@ export async function collectSecretSourcePairs(
     const settled = await Promise.allSettled(
       changed
         .slice(start, start + LIMITS.concurrency.sourcePairs)
-        .map(readPair),
+        .map((pair) => readPair(readers, pair)),
     );
     for (const result of settled) {
       if (result.status === "rejected") throw result.reason;

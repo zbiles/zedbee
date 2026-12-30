@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
 
 vi.mock("../../../src/checks/python/engine.js", () => ({
   analyzePythonSnapshot: async ({

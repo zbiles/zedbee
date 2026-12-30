@@ -1,7 +1,10 @@
+import { lstatIfPresent } from "../../shared/path-errors.js";
+import { isFileNotFound } from "../../shared/path-errors.js";
 import { LIMITS } from "../../settings/limits.js";
-import { sanitizeScopeReason } from "../../core/scope-reason.js";
-import { sanitizeComparisonContext } from "../comparison-context.js";
-import { createHash, randomBytes } from "node:crypto";
+import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { sha256Hex } from "../../shared/sha256.js";
+import { sanitizeComparisonContext } from "../project/comparison-context.js";
+import { randomBytes } from "node:crypto";
 import {
   lstat,
   mkdir,
@@ -13,19 +16,19 @@ import {
 } from "node:fs/promises";
 import { constants, type Stats } from "node:fs";
 import { join } from "node:path";
-import type { CheckObservationSet } from "../adapter.js";
+import type { CheckObservationSet } from "../contract/adapter.js";
 import {
   type CheckTarget,
   sanitizeCheckTarget,
-} from "../../core/check-target.js";
-import { normalizeObservation } from "../../attribution/fingerprint.js";
-import { assertSourceSafeEntityObservation } from "../../attribution/source-identity.js";
+} from "../../catalog/check-target.js";
+import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
+import { assertSourceSafeEntityObservation } from "../../findings/attribution/source-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
-} from "../metadata.js";
-import { compareCodeUnits } from "../../core/compare.js";
-import type { Observation } from "../../core/types.js";
+} from "../contract/metadata.js";
+import { compareCodeUnits } from "../../shared/compare.js";
+import type { Observation } from "../../findings/types.js";
 import {
   sanitizeDependencyInputManifest,
   type DependencyInputManifest,
@@ -51,24 +54,11 @@ function isRegularFile(metadata: Stats): boolean {
   return metadata.isFile() && !metadata.isSymbolicLink();
 }
 
-function isMissing(error: unknown): boolean {
-  return (error as NodeJS.ErrnoException).code === "ENOENT";
-}
-
-async function lstatIfPresent(path: string): Promise<Stats | undefined> {
-  try {
-    return await lstat(path);
-  } catch (error) {
-    if (isMissing(error)) return undefined;
-    throw error;
-  }
-}
-
 async function unlinkIfPresent(path: string): Promise<void> {
   try {
     await unlink(path);
   } catch (error) {
-    if (!isMissing(error)) throw error;
+    if (!isFileNotFound(error)) throw error;
   }
 }
 
@@ -84,18 +74,14 @@ export interface ObservationCacheStoreOptions {
 }
 
 interface CachePayload {
-  readonly scopeReason?: import("../../core/scope-reason.js").ScopeReason;
-  readonly comparisonContext?: import("../../core/comparison-context.js").ComparisonContext;
+  readonly scopeReason?: import("../../catalog/scope-reason.js").ScopeReason;
+  readonly comparisonContext?: import("../../findings/comparison-context.js").ComparisonContext;
   readonly checkId: string;
   readonly target: CheckTarget;
   readonly baselineObservations: readonly Observation[];
   readonly targetObservations: readonly Observation[];
   readonly projectDelta?: boolean;
   readonly dependencyInputs?: DependencyInputManifest;
-}
-
-function digest(value: string): string {
-  return createHash("sha256").update(value, "utf8").digest("hex");
 }
 
 export function sanitizeCacheableObservationSet(
@@ -231,7 +217,7 @@ export class ObservationCacheStore implements ObservationCache {
       if (
         envelope.schemaVersion !== SCHEMA_VERSION ||
         typeof envelope.integrity !== "string" ||
-        envelope.integrity !== digest(payloadText)
+        envelope.integrity !== sha256Hex(payloadText)
       ) {
         return undefined;
       }
@@ -261,7 +247,7 @@ export class ObservationCacheStore implements ObservationCache {
     try {
       const payload = sanitizeCacheableObservationSet(value);
       const payloadText = JSON.stringify(payload);
-      const serialized = `{"schemaVersion":${JSON.stringify(SCHEMA_VERSION)},"integrity":${JSON.stringify(digest(payloadText))},"payload":${payloadText}}\n`;
+      const serialized = `{"schemaVersion":${JSON.stringify(SCHEMA_VERSION)},"integrity":${JSON.stringify(sha256Hex(payloadText))},"payload":${payloadText}}\n`;
       if (Buffer.byteLength(serialized) > this.maxBytes) return;
       await this.ensureRoot();
       const destination = this.path(key);

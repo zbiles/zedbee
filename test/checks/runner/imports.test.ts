@@ -41,7 +41,7 @@ it("default descriptors and worker infrastructure have no eager engine imports",
   }
   await visit(
     fileURLToPath(
-      new URL("../../../src/checks/descriptors.ts", import.meta.url),
+      new URL("../../../src/checks/contract/descriptors.ts", import.meta.url),
     ),
   );
   await visit(

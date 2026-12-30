@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -10,6 +10,7 @@ const compilerOptions = {
   moduleResolution: "bundler",
   types: [],
 };
+
 const scan = (repositoryRoot: string) =>
   runScan({ repositoryRoot, cache: false, sourceExcerpts: "exclude" });
 
@@ -19,7 +20,7 @@ async function fixture(files: Readonly<Record<string, string>>) {
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "recommended",
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
@@ -233,7 +234,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
   await repo.git(["add", "tsconfig.json"]);
   const entries = new Map<
     string,
-    import("../../src/checks/adapter.js").CheckObservationSet
+    import("../../src/checks/contract/adapter.js").CheckObservationSet
   >();
   let hits = 0;
   const cache = {
@@ -244,7 +245,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
     },
     set: async (
       key: string,
-      entry: import("../../src/checks/adapter.js").CheckObservationSet,
+      entry: import("../../src/checks/contract/adapter.js").CheckObservationSet,
     ) => {
       entries.set(key, entry);
     },

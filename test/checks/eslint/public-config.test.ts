@@ -7,7 +7,7 @@ import { managedConfig } from "../../../src/checks/eslint/managed-config.js";
 
 describe("public ESLint config", () => {
   it("exports shared lint and React rules with typed project service", async () => {
-    const { createSwarmEslintConfig } = await import("zedbee/eslint");
+    const { swarmConfig } = await import("zedbee/eslint");
     const root = await mkdtemp(join(tmpdir(), "swarm-eslint-"));
     try {
       await writeFile(
@@ -21,9 +21,9 @@ describe("public ESLint config", () => {
         join(root, "file.tsx"),
         "const value: any = 1; export const x: string = value; Promise.resolve(1);\n",
       );
-      const config = createSwarmEslintConfig({
-        tsconfigRootDir: root,
-        reactVersion: "19.0.0",
+      const config = swarmConfig({
+        root,
+        react: "19.0.0",
       });
       const engine = new ESLint({
         cwd: root,
@@ -63,18 +63,16 @@ describe("public ESLint config", () => {
         (await expected.calculateConfigForFile("file.tsx"))?.rules,
       );
       expect(await engine.isPathIgnored("nested/generated/file.ts")).toBe(true);
-      expect(
-        createSwarmEslintConfig({ typeInformation: "basic" }).length,
-      ).toBeGreaterThan(0);
+      expect(swarmConfig({ typeAware: false }).length).toBeGreaterThan(0);
     } finally {
       await rm(root, { recursive: true, force: true });
     }
   });
   it("supports basic JS and TS, patched accessibility, and repeat composition", async () => {
-    const { createSwarmEslintConfig } = await import("zedbee/eslint");
-    const config = createSwarmEslintConfig({
-      typeInformation: "basic",
-      reactVersion: "19.0.0",
+    const { swarmConfig } = await import("zedbee/eslint");
+    const config = swarmConfig({
+      typeAware: false,
+      react: "19.0.0",
     });
     const engine = new ESLint({
       overrideConfigFile: true,
@@ -114,28 +112,26 @@ describe("public ESLint config", () => {
       overrideConfigFile: true,
       overrideConfig: [
         ...config,
-        ...createSwarmEslintConfig({
-          typeInformation: "basic",
-          reactVersion: "19.0.0",
+        ...swarmConfig({
+          typeAware: false,
+          react: "19.0.0",
         }),
       ],
     });
     expect((await repeat.calculateConfigForFile("example.jsx"))?.rules).toEqual(
       (await engine.calculateConfigForFile("example.jsx"))?.rules,
     );
-    expect(() =>
-      createSwarmEslintConfig({ tsconfigRootDir: "relative" }),
-    ).toThrow(/absolute/);
+    expect(() => swarmConfig({ root: "relative" })).toThrow(/absolute/);
   });
   it("can select React correctness without DOM accessibility", async () => {
-    const { createSwarmEslintConfig } = await import("zedbee/eslint");
-    const makeEngine = (reactAccessibility: boolean) =>
+    const { swarmConfig } = await import("zedbee/eslint");
+    const makeEngine = (accessibility: boolean) =>
       new ESLint({
         overrideConfigFile: true,
-        overrideConfig: createSwarmEslintConfig({
-          typeInformation: "basic",
-          reactVersion: "19.0.0",
-          reactAccessibility,
+        overrideConfig: swarmConfig({
+          typeAware: false,
+          react: "19.0.0",
+          accessibility,
         }),
       });
     const withDom =

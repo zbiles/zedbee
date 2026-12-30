@@ -1,15 +1,18 @@
-import { LIMITS } from "../settings/limits.js";
-import { ServiceUnavailableError } from "../runtime/service-unavailable.js";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { AnalyzerCapacityError } from "../checks/runner/envelope.js";
+import { ServiceUnavailableError } from "../platform/service-unavailable.js";
+import { LIMITS } from "../settings/limits.js";
+
 export const HEX = /^[a-f0-9]{64}$/u;
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 export type ServiceConcurrency = 1 | 2 | 4;
+
 export function isServiceConcurrency(
   value: unknown,
 ): value is ServiceConcurrency {
   return value === 1 || value === 2 || value === 4;
 }
+
 export class ByteBudget {
   used = 0;
   private readonly waiters = new Set<() => void>();
@@ -66,6 +69,7 @@ export class ByteBudget {
     });
   }
 }
+
 export class FrameDecoder {
   private header = Buffer.alloc(4);
   private headerBytes = 0;
@@ -130,6 +134,7 @@ export class FrameDecoder {
     this.headerBytes = 0;
   }
 }
+
 export function decodeJson(bytes: Buffer): unknown {
   // Bound parser nesting before JSON allocation; strings and escapes are lexical.
   let depth = 0,
@@ -147,6 +152,7 @@ export function decodeJson(bytes: Buffer): unknown {
   }
   return JSON.parse(UTF8.decode(bytes));
 }
+
 export function encodeJsonFrame(
   json: string,
   limit = LIMITS.service.frameBytes,
@@ -158,6 +164,7 @@ export function encodeJsonFrame(
   frame.write(json, 4);
   return frame;
 }
+
 export function encodeFrame(
   value: unknown,
   limit = LIMITS.service.frameBytes,
@@ -166,45 +173,44 @@ export function encodeFrame(
   if (json === undefined) throw new ServiceUnavailableError();
   return encodeJsonFrame(json, limit);
 }
-export function proof(
-  secret: string,
-  role: string,
-  identity: string,
-  clientNonce: string,
-  serverNonce: string,
-): string {
+
+/** What one side proves: its role, for this service and both fresh nonces. */
+export interface ServiceChallenge {
+  readonly role: "client" | "server";
+  readonly identity: string;
+  readonly clientNonce: string;
+  readonly serverNonce: string;
+}
+
+export function proof(secret: string, challenge: ServiceChallenge): string {
   return createHmac("sha256", Buffer.from(secret, "hex"))
     .update(
       JSON.stringify([
         "zedbee-service-v1",
-        role,
-        identity,
-        clientNonce,
-        serverNonce,
+        challenge.role,
+        challenge.identity,
+        challenge.clientNonce,
+        challenge.serverNonce,
       ]),
     )
     .digest("hex");
 }
+
 export function verifyProof(
   value: unknown,
   secret: string,
-  role: string,
-  identity: string,
-  clientNonce: string,
-  serverNonce: string,
+  challenge: ServiceChallenge,
 ): boolean {
   return (
     typeof value === "string" &&
     HEX.test(value) &&
     timingSafeEqual(
       Buffer.from(value, "hex"),
-      Buffer.from(
-        proof(secret, role, identity, clientNonce, serverNonce),
-        "hex",
-      ),
+      Buffer.from(proof(secret, challenge), "hex"),
     )
   );
 }
+
 export function throwFirstRejection(
   results: readonly PromiseSettledResult<unknown>[],
 ): void {

@@ -3,8 +3,11 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { runScan } from "../../../src/scan/run-scan.js";
-import { executeChecksCommand } from "../../../src/commands/checks.js";
-import { CHECK_IDS, type ConfigFile } from "../../../src/config/schema.js";
+import { executeChecksCommand } from "../../../src/commands/checks/command.js";
+import {
+  CHECK_IDS,
+  type ConfigFile,
+} from "../../../src/configuration/schema.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 
 const packageRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -49,7 +52,7 @@ function policy(
   overrides?: ConfigFile["overrides"],
 ): ConfigFile {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     checks: {
       ...Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
       formatting,
@@ -62,6 +65,7 @@ async function describeFormatting(root: string) {
   const result = await executeChecksCommand(
     { cwd: root, format: "json", color: false },
     {
+      stdinIsTTY: false,
       stdoutIsTTY: false,
       width: 80,
       env: {},

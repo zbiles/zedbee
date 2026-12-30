@@ -3,15 +3,17 @@ import { stripVTControlCharacters } from "node:util";
 import {
   executeScanCommand,
   type ScanCommandDependencies,
-} from "../../src/commands/scan.js";
+} from "../../src/commands/scan/command.js";
 import { createFinding, createReport } from "../helpers/scan-report.js";
-import { openInkSession } from "../../src/ui/render-ink.js";
+import { openInkSession } from "../../src/commands/scan/screens/ink-session.js";
 
 const acquire = vi.hoisted(() => vi.fn());
+
 vi.mock("../../src/service/client.js", async (original) => ({
   ...(await original<typeof import("../../src/service/client.js")>()),
   acquireServiceExecutor: acquire,
 }));
+
 afterEach(() => acquire.mockReset());
 
 describe("controller-owned scan rendering", () => {
@@ -251,7 +253,7 @@ describe("controller-owned scan rendering", () => {
           format,
           color: false,
           animations: false,
-          diagnostics: true,
+          debug: true,
         },
         {
           stdinIsTTY: false,

@@ -13,11 +13,11 @@ const probe = [
   "const [entry, arg] = process.argv.slice(1);",
   "process.argv = [process.execPath, entry, arg];",
   "await import(pathToFileURL(entry));",
-  "process.stderr.write(JSON.stringify([...loaded].filter(url => /\\/node_modules\\/(?:prettier|@secretlint\\/core|@yarnpkg\\/lockfile)\\//u.test(url))));",
+  "process.stderr.write(JSON.stringify([...loaded].filter(url => /\\/dist\\/telemetry\\/|\\/node_modules\\/(?!commander\\/)/u.test(url))));",
 ].join("\n");
 
 it.each(["--version", "--help"])(
-  "loads no analyzer packages for cold %s",
+  "loads only the command line itself for cold %s",
   async (flag) => {
     const { stdout, stderr } = await execute(process.execPath, [
       "--input-type=module",

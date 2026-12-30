@@ -1,12 +1,12 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../inspection/fixture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { resolveConfig } from "../../../src/config/profiles.js";
+import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { resolveConfig } from "../../../src/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../helpers/file-policy.js";
 import { serializeCheckContext } from "../../../src/checks/runner/context.js";
 import { createLocalAnalyzerExecutor } from "../../../src/checks/runner/executor.js";
-import type { CheckRunContext } from "../../../src/checks/adapter.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/config/settings/formatting.js";
+import type { CheckRunContext } from "../../../src/checks/contract/adapter.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/configuration/checks/formatting.js";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -42,7 +42,7 @@ it("runs every real analyzer through reused supervised sessions", async () => {
   );
   const inspection = await inspectRepository(fixture.root);
   const config = resolveConfig({
-    schemaVersion: 1,
+    schemaVersion: 2,
     profile: "recommended",
     checks: {
       lint: { typeInformation: "basic" },

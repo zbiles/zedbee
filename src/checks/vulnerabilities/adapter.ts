@@ -2,18 +2,19 @@ import { analyzableLockfiles } from "./inventory/select-lockfiles.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../git/snapshot-work.js";
+} from "../../git/snapshot/work.js";
 import {
   inspectManagedCheck,
   hasDependencyStateDelta,
-} from "../applicability.js";
+} from "../contract/applicability.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
+  InspectionContext,
   ObservationCheckAdapter,
-} from "../adapter.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
+} from "../contract/adapter.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
+import type { RepositoryInspection } from "../../project/types.js";
 import { parseLockfileInventory } from "./inventory/parse-lockfile.js";
 import {
   LockfileInventoryError,
@@ -21,10 +22,11 @@ import {
 } from "./inventory/errors.js";
 import type { DependencyInventory } from "./inventory/types.js";
 import { normalizeOsvInventory } from "./normalize.js";
-import { createOsvClient, osvQueryKey } from "./osv/client.js";
+import { createOsvClient } from "./osv/client.js";
+import { osvQueryKey } from "./osv/package-query.js";
 import { OsvAnalysisError, OsvUnavailableError } from "./osv/errors.js";
 import type { OsvClient, OsvPackageQuery } from "./osv/types.js";
-import type { ResolvedCheckPolicies } from "../../config/schema.js";
+import type { ResolvedCheckPolicies } from "../../configuration/resolved-config.js";
 
 export interface VulnerabilitiesAdapterDependencies {
   readonly parseInventory: typeof parseLockfileInventory;
@@ -118,7 +120,7 @@ export function createVulnerabilitiesAdapter(
   return Object.freeze({
     id: "vulnerabilities",
     output: "observations" as const,
-    inspect: (context: import("../adapter.js").InspectionContext) =>
+    inspect: (context: InspectionContext) =>
       inspectManagedCheck("vulnerabilities", context),
     async collect(context: CheckRunContext): Promise<CheckObservationSet> {
       try {

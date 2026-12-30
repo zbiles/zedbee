@@ -1,20 +1,22 @@
-import { LIMITS } from "../settings/limits.js";
 import { posix } from "node:path";
 import {
-  TYPESCRIPT_SOURCE,
   COMPILER_DEPENDENCY,
-} from "../checks/compiler-paths.js";
-import type { GitClient } from "../git/client.js";
+  TYPESCRIPT_SOURCE,
+} from "../checks/compiler/paths.js";
+import type { FilePolicyResolver } from "../configuration/file-policy.js";
 import type { ChangeSet } from "../git/change-set.js";
-import type { FilePolicyResolver } from "../config/file-policy.js";
+import type { GitClient } from "../git/client.js";
+import { LIMITS } from "../settings/limits.js";
 
 /** The index listing is bounded and advisory. Unknown or sparse input gets no reference. */
 export async function detectColdScanWorkload(
   git: GitClient,
   changeSet: ChangeSet,
   policyForFile: FilePolicyResolver,
-  signal: AbortSignal,
-  outputLimitBytes = LIMITS.git.workloadBytes,
+  {
+    signal,
+    maxOutputBytes = LIMITS.git.workloadBytes,
+  }: { readonly signal: AbortSignal; readonly maxOutputBytes?: number },
 ): Promise<"simple" | "multi" | undefined> {
   if (changeSet.files.size > 100) return undefined;
   const candidates = [...changeSet.files.values()].filter(
@@ -26,7 +28,7 @@ export async function detectColdScanWorkload(
   );
   if (!candidates.length) return undefined;
   const entries = await git.run(["ls-files", "--stage", "-z"], {
-    maxOutputBytes: Math.min(LIMITS.git.workloadBytes, outputLimitBytes),
+    maxOutputBytes: Math.min(LIMITS.git.workloadBytes, maxOutputBytes),
     signal,
   });
   if (!entries.stdout.endsWith("\0")) return undefined;

@@ -5,20 +5,18 @@ import { syncBuiltinESMExports } from "node:module";
 import { stat, unlink, utimes } from "node:fs/promises";
 import { join } from "node:path";
 import {
-  configHost,
   loadSnapshotProgramInput,
   loadSnapshotProgramProjects,
 } from "../../../src/checks/typescript/config.js";
+import { configHost } from "../../../src/checks/typescript/config-host.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../src/core/analysis-reuse.js";
-import {
-  captureAnalysisSources,
-  withAnalysisSourceCapture,
-} from "../../../src/inspection/source-capture.js";
-import { inspectRepository } from "../../../src/inspection/inspect-repository.js";
-import { createInspectionFixture } from "../../inspection/fixture.js";
+} from "../../../src/findings/analysis-reuse.js";
+import { captureAnalysisSources } from "../../../src/project/capture-sources.js";
+import { withAnalysisSourceCapture } from "../../../src/project/source-capture.js";
+import { inspectRepository } from "../../../src/project/inspect-repository.js";
+import { createInspectionFixture } from "../../project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
@@ -63,7 +61,7 @@ describe("validated compiler input preparation", () => {
     ).fileNames;
     const actual = ts.parseJsonConfigFileContent(
       options,
-      configHost(value.root, captured),
+      configHost(captured),
       value.root,
     ).fileNames;
     expect(actual.sort()).toEqual(expected.sort());

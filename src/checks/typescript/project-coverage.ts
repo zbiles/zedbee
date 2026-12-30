@@ -1,9 +1,9 @@
-import { assertRequiredInstallation } from "../comparison-context.js";
+import { assertRequiredInstallation } from "../project/required-installation.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { SnapshotSide } from "../../config/file-policy.js";
-import type { WorkspaceInspection } from "../../inspection/types.js";
-import type { CheckRunContext } from "../adapter.js";
-import type { AnalyzerOperation } from "../../core/analyzer-diagnostic.js";
+import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { WorkspaceInspection } from "../../project/types.js";
+import type { CheckRunContext } from "../contract/adapter.js";
+import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   configurationIncompleteError,
   loadSnapshotProjectSet,
@@ -46,15 +46,16 @@ export function createSnapshotProjectCoverage(
     const key = `${side}:${workspace.relativeRoot}`;
     let pending = projects.get(key);
     if (pending === undefined) {
-      pending = loadSnapshotProjectSet(
-        side === "baseline"
-          ? context.snapshots.baselineDir
-          : context.snapshots.targetDir,
-        context.repositoryRoot,
+      pending = loadSnapshotProjectSet({
+        snapshotRoot:
+          side === "baseline"
+            ? context.snapshots.baselineDir
+            : context.snapshots.targetDir,
+        repositoryRoot: context.repositoryRoot,
         workspace,
         dependencies,
-        checkId,
-      )
+        reusePurpose: checkId,
+      })
         .then(async (project) => {
           if (dependencies !== undefined)
             await assertRequiredInstallation({
@@ -67,7 +68,7 @@ export function createSnapshotProjectCoverage(
               workspace,
               dependencies,
               side,
-              diagnosticMessages: context.config.reporting.diagnosticMessages,
+              diagnosticMessages: context.config.reporting.messages,
             });
           return project;
         })

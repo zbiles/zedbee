@@ -22,7 +22,7 @@ const packageRoot = resolve(import.meta.dirname, "../..");
 const cliPath = join(packageRoot, "dist", "cli.js");
 
 const strictConfig = `${JSON.stringify({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "fast",
   checks: {
     formatting: "error",
@@ -43,11 +43,11 @@ const strictConfig = `${JSON.stringify({
 
 const boundedFormattingConfig = `${JSON.stringify({
   ...JSON.parse(strictConfig),
-  resources: { git: { outputLimitBytes: 1024 } },
+  git: { maxOutputBytes: 1024 },
 })}\n`;
 
 const weakConfig = `${JSON.stringify({
-  schemaVersion: 1,
+  schemaVersion: 2,
   profile: "fast",
   checks: { formatting: "off" },
 })}\n`;
@@ -344,9 +344,9 @@ describe("committed base scans", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
-        resources: { git: { outputLimitBytes: 1024 } },
+        git: { maxOutputBytes: 1024 },
         checks: { formatting: "error" },
       })}\n`,
     );

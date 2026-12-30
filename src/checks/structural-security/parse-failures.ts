@@ -1,6 +1,6 @@
 import { LIMITS } from "../../settings/limits.js";
-import { normalizeRepositoryRelativePath } from "../../core/repository-path.js";
-import type { StructuralParseFailures } from "../../core/types.js";
+import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import type { StructuralParseFailures } from "../../findings/types.js";
 import { typescriptDiagnosticMessage } from "../typescript/diagnostic-message.js";
 
 const EXPECTED_TOKENS = new Set([

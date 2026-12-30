@@ -9,7 +9,7 @@ import {
   validateLockfileInput,
   validatePackageName,
 } from "./normalize.js";
-import { createSourcePositionIndex } from "./source-position.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 import {
   parseYamlLockfileDocument,
@@ -169,14 +169,14 @@ export function parsePnpmLockfile(
     data.packages ?? {},
     "The pnpm lockfile packages must be an object.",
   );
-  const positions = createSourcePositionIndex(contents);
+  const starts = lineStarts(contents);
   const offsets = packageValueOffsets(document);
   const contexts = directContexts(data, format);
   const records: DependencyRecord[] = [];
   for (const key of Object.keys(packages)) {
     const { name, version } = locatorPackage(key);
     const offset = offsets.get(key);
-    const line = offset === undefined ? undefined : positions.lineAt(offset);
+    const line = offset === undefined ? undefined : lineAt(starts, offset);
     const matches = contexts.get(`${name}\0${version}`) ?? [];
     const scopes =
       matches.length === 0

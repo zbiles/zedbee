@@ -1,12 +1,12 @@
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
-} from "../../config/settings/accessibility.js";
+} from "../../configuration/checks/accessibility.js";
 import { createRequire } from "node:module";
 import type { ESLint, Linter } from "eslint";
-import { managedHooksPlugin } from "../../runtime/managed-hooks-plugin.js";
+import { managedHooksPlugin } from "../../configuration/react-hooks/managed-hooks-plugin.js";
 import { managedAccessibilityPlugin } from "./managed-accessibility-plugin.js";
-import { COMPILER_SOURCE_FILES as SOURCE_FILES } from "../compiler-paths.js";
+import { COMPILER_SOURCE_FILES as SOURCE_FILES } from "../compiler/paths.js";
 
 const require = createRequire(import.meta.url);
 

@@ -1,4 +1,4 @@
-import type { FormattingSettings } from "../../config/settings/formatting.js";
+import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 
 export interface ImportedFormattingOverride {
   readonly files: readonly string[];

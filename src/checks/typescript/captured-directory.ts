@@ -8,13 +8,18 @@ function pathMatcher(pattern: string): (path: string) => boolean {
   return (path) => exact(path) || descendant(path);
 }
 
+/** The filters TypeScript passes to a host's `readDirectory`. */
+export interface CapturedDirectoryQuery {
+  readonly extensions: readonly string[];
+  readonly excludes: readonly string[] | undefined;
+  readonly includes: readonly string[] | undefined;
+  readonly depth: number | undefined;
+}
+
 export function filterCapturedCompilerFiles(
   paths: Iterable<string>,
   root: string,
-  extensions: readonly string[],
-  excludes: readonly string[] | undefined,
-  includes: readonly string[] | undefined,
-  depth: number | undefined,
+  { extensions, excludes, includes, depth }: CapturedDirectoryQuery,
 ): string[] {
   const include = (includes?.length ? includes : ["**/*"]).map(pathMatcher);
   const exclude = (excludes ?? []).map(pathMatcher);

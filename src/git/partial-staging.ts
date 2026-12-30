@@ -1,10 +1,67 @@
-import { LIMITS } from "../settings/limits.js";
 import { copyFile, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import type { GitClient } from "./client.js";
+import { LIMITS } from "../settings/limits.js";
+import { compareCodeUnits } from "../shared/compare.js";
+import { batchesWithinBytes } from "./byte-batches.js";
 import type { ChangeSet } from "./change-set.js";
-import { compareCodeUnits } from "../core/compare.js";
+import type { GitClient } from "./client.js";
+
+async function sourceIndexPath(
+  git: GitClient,
+  options: { readonly signal?: AbortSignal },
+): Promise<string> {
+  const selected = git.selectedComparison?.indexPath;
+  if (selected !== undefined) return selected;
+  const index = await git.run(["rev-parse", "--git-path", "index"], options);
+  return resolve(git.repositoryRoot, index.stdout);
+}
+
+/** Paths whose working-tree content differs from the index bound to `git`. */
+async function pathsDifferingFromIndex(
+  git: GitClient,
+  paths: Iterable<string>,
+  options: { readonly signal?: AbortSignal },
+): Promise<Set<string>> {
+  const changed = new Set<string>();
+  for (const batch of batchesWithinBytes(
+    paths,
+    (path) => Buffer.byteLength(path) + 1,
+    LIMITS.git.argumentBytes,
+  )) {
+    const output = await git.run(
+      [
+        "--no-optional-locks",
+        "--literal-pathspecs",
+        "diff",
+        "--no-ext-diff",
+        "--no-textconv",
+        "--name-only",
+        "-z",
+        "--",
+        ...batch,
+      ],
+      options,
+    );
+    for (const path of output.stdout.split("\0")) if (path) changed.add(path);
+  }
+  return changed;
+}
+
+async function existsInWorkingTree(path: string): Promise<boolean> {
+  try {
+    await lstat(path);
+    return true;
+  } catch (error) {
+    if (
+      ["ENOENT", "ENOTDIR"].includes(
+        (error as NodeJS.ErrnoException).code ?? "",
+      )
+    )
+      return false;
+    throw error;
+  }
+}
 
 /** Compare selected paths without retaining working-tree file contents. */
 export async function readPartlyStagedPaths(
@@ -12,20 +69,11 @@ export async function readPartlyStagedPaths(
   changes: ChangeSet,
   signal?: AbortSignal,
 ): Promise<readonly string[]> {
-  const changed = new Set<string>();
+  const options = signal === undefined ? {} : { signal };
   const selection = git.selectedComparison;
-  const sourceIndex =
-    selection?.indexPath ??
-    resolve(
-      git.repositoryRoot,
-      (
-        await git.run(
-          ["rev-parse", "--git-path", "index"],
-          signal === undefined ? {} : { signal },
-        )
-      ).stdout,
-    );
+  const sourceIndex = await sourceIndexPath(git, options);
   const temporary = await mkdtemp(join(tmpdir(), "zedbee-worktree-diff-"));
+  let changed: Set<string>;
   try {
     const copiedIndex = join(temporary, "index");
     await copyFile(sourceIndex, copiedIndex);
@@ -34,52 +82,19 @@ export async function readPartlyStagedPaths(
       selection?.baselineCommit ?? null,
       selection?.diffBase ?? "HEAD",
     );
-    let batch: string[] = [];
-    let bytes = 0;
-    const flush = async () => {
-      if (batch.length === 0) return;
-      const output = await comparison.run(
-        [
-          "--no-optional-locks",
-          "--literal-pathspecs",
-          "diff",
-          "--no-ext-diff",
-          "--no-textconv",
-          "--name-only",
-          "-z",
-          "--",
-          ...batch,
-        ],
-        signal === undefined ? {} : { signal },
-      );
-      for (const path of output.stdout.split("\0")) if (path) changed.add(path);
-      batch = [];
-      bytes = 0;
-    };
-    for (const file of changes.files.values()) {
-      const size = Buffer.byteLength(file.path) + 1;
-      if (bytes + size > LIMITS.git.argumentBytes) await flush();
-      batch.push(file.path);
-      bytes += size;
-    }
-    await flush();
+    changed = await pathsDifferingFromIndex(
+      comparison,
+      changes.files.keys(),
+      options,
+    );
   } finally {
     await rm(temporary, { recursive: true, force: true });
   }
   for (const file of changes.files.values()) {
     signal?.throwIfAborted();
     if (file.status !== "deleted") continue;
-    try {
-      await lstat(join(git.repositoryRoot, file.path));
+    if (await existsInWorkingTree(join(git.repositoryRoot, file.path)))
       changed.add(file.path);
-    } catch (error) {
-      if (
-        !["ENOENT", "ENOTDIR"].includes(
-          (error as NodeJS.ErrnoException).code ?? "",
-        )
-      )
-        throw error;
-    }
   }
   return [...changes.files.keys()]
     .filter((path) => changed.has(path))

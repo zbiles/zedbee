@@ -6,10 +6,10 @@ import { detectHookIntegration } from "../../src/hooks/detect.js";
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../src/init/tracked-hooks.js";
-import { createInitProposal } from "../../src/init/recommend.js";
-import { applyInitProposal } from "../../src/init/write-config.js";
-import { inspectRepository } from "../../src/inspection/inspect-repository.js";
+} from "../../src/setup/tracked-hooks.js";
+import { createInitProposal } from "../../src/setup/proposal.js";
+import { applyInitProposal } from "../../src/setup/apply-proposal.js";
+import { inspectRepository } from "../../src/project/inspect-repository.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("tracked hook installation", () => {
@@ -253,7 +253,7 @@ it("reports partially tracked runtime and maintains fully tracked stock dispatch
   await repo.write("package.json", '{"devDependencies":{"husky":"9.1.7"}}');
   await installTrackedHooks(repo.root);
   expect((await repo.git(["add", "-f", ".husky/_/h"])).exitCode).toBe(0);
-  const partial = await detectHookIntegration(repo.root, "auto");
+  const partial = await detectHookIntegration(repo.root, "husky");
   expect(partial.activation.message).toContain("partially tracked");
   expect(partial.changes?.map((change) => change.relativePath)).toEqual([
     ".husky/pre-merge-commit",

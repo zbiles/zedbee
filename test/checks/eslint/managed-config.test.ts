@@ -1,4 +1,4 @@
-import { managedHooksPlugin } from "../../../src/runtime/managed-hooks-plugin.js";
+import { managedHooksPlugin } from "../../../src/configuration/react-hooks/managed-hooks-plugin.js";
 import { managedAccessibilityPlugin } from "../../../src/checks/react/managed-accessibility-plugin.js";
 import { createRequire } from "node:module";
 import js from "@eslint/js";
@@ -18,7 +18,7 @@ import {
   readabilityComplexityPlugin,
   type ManagedEslintMode,
 } from "../../../src/checks/eslint/managed-config.js";
-import type { FilePolicyResolver } from "../../../src/config/file-policy.js";
+import type { FilePolicyResolver } from "../../../src/configuration/file-policy.js";
 import { managedReactCorrectnessConfig } from "../../../src/checks/react/config.js";
 import { withAnalyzerRetentionState } from "../../../src/checks/runner/session.js";
 

@@ -1,19 +1,15 @@
+import { sha256Hex } from "../../shared/sha256.js";
 import { LIMITS } from "../../settings/limits.js";
-import { joinSnapshotReaders } from "../../git/snapshot-work.js";
-import { createHash } from "node:crypto";
-import type { InspectionContext } from "../adapter.js";
-import type { RepositoryInspection } from "../../inspection/types.js";
-import {
-  CapturedDependencies,
-  type DependencyCaptureContext,
-} from "../cache/captured-dependencies.js";
+import { joinSnapshotReaders } from "../../git/snapshot/work.js";
+import type { InspectionContext } from "../contract/adapter.js";
+import type { RepositoryInspection } from "../../project/types.js";
+import { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "../cache/dependency-roots.js";
 import type { DependencyInputManifest } from "../cache/dependency-inputs.js";
-import {
-  captureSnapshotRegistry,
-  type SnapshotRegistry,
-} from "../../inspection/snapshot-registry.js";
-import { readContainedFile } from "../../inspection/read-json.js";
-import { CheckIncompleteError } from "../incomplete-error.js";
+import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../project/read-contained-file.js";
+import { CheckIncompleteError } from "../results/incomplete-error.js";
 
 export interface Witness {
   root: string;
@@ -22,12 +18,14 @@ export interface Witness {
   directory?: true;
   limit: number;
 }
+
 export interface ProofRecord {
   key: string;
   manifest: DependencyInputManifest;
   context: DependencyCaptureContext;
   witnesses: Witness[];
 }
+
 interface Owner {
   invalidated: boolean;
   records: Map<string, ProofRecord>;
@@ -35,11 +33,13 @@ interface Owner {
   ids: WeakMap<object, number>;
   next: number;
 }
+
 const owners = new WeakMap<RepositoryInspection, Owner>();
 // A proof may temporarily own a full dependency capture. Serialize acquisition
 // and cap retained witness metadata separately, below the reuse owner's budget.
 let activeProof = false;
 const waiting: Array<() => void> = [];
+
 export async function acquireCompilerProof<T>(
   signal: AbortSignal | undefined,
   run: () => Promise<T>,
@@ -70,8 +70,8 @@ export async function acquireCompilerProof<T>(
     waiting.shift()?.();
   }
 }
-export const proofDigest = (text: string) =>
-  createHash("sha256").update(text).digest("hex");
+
+export const proofDigest = (text: string) => sha256Hex(text);
 
 export async function readProofInput(
   root: string,
@@ -87,6 +87,7 @@ export async function readProofInput(
   signal?.throwIfAborted();
   return text;
 }
+
 async function witnessHolds(
   registry: SnapshotRegistry,
   witness: Witness,
@@ -104,6 +105,7 @@ async function witnessHolds(
   signal?.throwIfAborted();
   return proofDigest(text) === witness.digest;
 }
+
 async function rootWitnessesHold(
   root: string,
   witnesses: readonly Witness[],
@@ -130,6 +132,7 @@ async function rootWitnessesHold(
   }
   return true;
 }
+
 export async function validCompilerProof(
   record: ProofRecord,
   signal?: AbortSignal,
@@ -149,6 +152,7 @@ export async function validCompilerProof(
   signal?.throwIfAborted();
   return true;
 }
+
 function comparisonInputsChanged(): CheckIncompleteError {
   return new CheckIncompleteError({
     code: "COMPARISON_INPUTS_CHANGED",
@@ -157,6 +161,7 @@ function comparisonInputsChanged(): CheckIncompleteError {
       "Wait for dependency installation or file updates to finish, then rerun the scan.",
   });
 }
+
 /** Required after analyzer work, before allowing any result based on a skip. */
 export async function validateCompilerScopeProofs(
   context: InspectionContext,
@@ -175,9 +180,11 @@ export async function validateCompilerScopeProofs(
     if (!verified) throw comparisonInputsChanged();
   }
 }
+
 export function releaseCompilerScopeProofs(context: InspectionContext): void {
   owners.delete(context.targetInspection);
 }
+
 function identity(owner: Owner, value: object) {
   let id = owner.ids.get(value);
   if (id === undefined) {

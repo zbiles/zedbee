@@ -2,16 +2,16 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { collectChangedEntities } from "../../src/attribution/entities.js";
+import { collectChangedEntities } from "../../src/findings/attribution/entities.js";
 import {
   ObservationCacheStore,
   sanitizeCacheableObservationSet,
 } from "../../src/checks/cache/store.js";
 import { parseKnipReport } from "../../src/checks/dead-code/parse-report.js";
 import { createLocalAnalyzerExecutor } from "../../src/checks/runner/executor.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
-import { renderJson } from "../../src/reporting/json.js";
-import { renderSarif } from "../../src/renderers/sarif.js";
+import { CHECK_IDS } from "../../src/configuration/schema.js";
+import { renderJson } from "../../src/reports/formats/json.js";
+import { renderSarif } from "../../src/reports/formats/sarif.js";
 import { runScan } from "../../src/scan/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
@@ -36,7 +36,7 @@ describe("source-derived entity privacy", () => {
         await repo.write(
           ".zedbeerc.jsonc",
           JSON.stringify({
-            schemaVersion: 1,
+            schemaVersion: 2,
             checks: Object.fromEntries(
               CHECK_IDS.map((id) => [
                 id,

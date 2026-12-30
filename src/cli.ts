@@ -1,24 +1,26 @@
 #!/usr/bin/env node
 import { existsSync, realpathSync } from "node:fs";
+import { enableCompileCache } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CliDependencies } from "./cli-implementation.js";
-export type { CliDependencies } from "./cli-implementation.js";
-export { scanTimeoutOverrides } from "./cli-options.js";
+import type { CommandDependencies } from "./commands/shared/command-context.js";
+import { UserDirectories } from "./settings/directories.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,
-  dependencies: CliDependencies = {},
+  dependencies: CommandDependencies = {},
 ): Promise<number> {
-  return (await import("./cli-implementation.js")).runCli(argv, dependencies);
+  return (await import("./cli/program.js")).runCli(argv, dependencies);
 }
 
 export async function main(
   argv: readonly string[] = process.argv,
 ): Promise<number> {
-  let implementation: typeof import("./cli-implementation.js");
+  // Node reuses compiled code between runs; it carries on if this fails.
+  enableCompileCache(new UserDirectories().compiledCode);
+  let implementation: typeof import("./cli/program.js");
   try {
-    implementation = await import("./cli-implementation.js");
+    implementation = await import("./cli/program.js");
   } catch (error) {
     if (
       argv.includes("--hook-invocation") &&
@@ -48,6 +50,7 @@ export async function main(
 }
 
 const entry = process.argv[1];
+
 if (
   entry !== undefined &&
   realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))

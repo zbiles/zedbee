@@ -1,18 +1,18 @@
-import { recordDiagnosticDetail } from "../diagnostic-details.js";
+import { sha256Hex } from "../../shared/sha256.js";
+import { recordDiagnosticDetail } from "../results/diagnostic-capture.js";
 import type { Linter } from "eslint";
-import { createHash } from "node:crypto";
 import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../core/types.js";
-import { managedAutomaticFixFor } from "../../attribution/fingerprint.js";
-import { DISPLAY_TEXT_LIMITS } from "../../core/display-text.js";
-import { managedRuleInventory } from "../../config/settings/eslint-rules.js";
+} from "../../findings/types.js";
+import { managedAutomaticFixFor } from "../../findings/attribution/fingerprint.js";
+import { DISPLAY_TEXT_LIMITS } from "../../shared/display-text.js";
+import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
-} from "../../config/settings-registry.js";
+} from "../../configuration/settings-registry.js";
 
 // Package-owned rule metadata only; no repository input enters this cache.
 const templatesByRule = new Map<string, Readonly<Record<string, string>>>();
@@ -133,13 +133,11 @@ export function convertEslintMessage(
     ...(check === "lint" ||
     (check === "reactCorrectness" && rule === "react/no-unescaped-entities")
       ? {
-          comparisonIdentity: createHash("sha256")
-            .update(
-              check === "lint"
-                ? sanitizeMessage(message.message, snapshotRoot)
-                : message.message,
-            )
-            .digest("hex"),
+          comparisonIdentity: sha256Hex(
+            check === "lint"
+              ? sanitizeMessage(message.message, snapshotRoot)
+              : message.message,
+          ),
         }
       : {}),
     severity,
