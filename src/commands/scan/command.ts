@@ -8,6 +8,7 @@ import {
   type TerminalPresentation,
 } from "../../reports/presentation.js";
 import { selectOutputFormat } from "../../reports/output-format.js";
+
 export {
   selectOutputFormat,
   normalizeTerminalWidth,
@@ -45,6 +46,7 @@ import {
 
 export type { RequestedOutputFormat } from "../../scan/reporting-options.js";
 export type OutputFormat = ReportingSurface;
+
 export type {
   ScanCommandDependencies,
   ScanCommandIO,
@@ -59,7 +61,7 @@ const DEFAULT_DEPENDENCIES: ScanCommandDependencies = {
   readScanTiming: TEMPORARY_REPORT_STORE.readTiming,
   writeScanTiming: TEMPORARY_REPORT_STORE.writeTiming,
   async openInk(options, onError) {
-    const { openInkSession } = await import("./render-ink.js");
+    const { openInkSession } = await import("./screens/ink-session.js");
     return openInkSession(options, onError);
   },
   async preparePresentation(report, options) {

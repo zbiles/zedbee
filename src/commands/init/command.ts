@@ -38,7 +38,7 @@ function telemetryStore(env: EnvironmentVariables): TelemetryStore {
 export const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
   async installProject(repositoryRoot, targets, options) {
     const { runProjectInstallPrompt } =
-      await import("./install-project-app.js");
+      await import("./screens/install/app.js");
     return runProjectInstallPrompt(targets, options, (target, signal) =>
       installProjectDependency(repositoryRoot, target, signal),
     );
@@ -61,7 +61,7 @@ export const DEFAULT_DEPENDENCIES: InitCommandDependencies = {
     evaluateExecutableImport,
     prepareReview,
   ) {
-    const { runInitPrompt } = await import("./app.js");
+    const { runInitPrompt } = await import("./screens/prompt.js");
     return runInitPrompt(
       proposal,
       options,

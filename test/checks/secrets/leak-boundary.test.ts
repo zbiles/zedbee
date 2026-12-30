@@ -149,7 +149,7 @@ describe("Secretlint leak boundary", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../src/commands/scan/findings-list.js");
+      await import("../../../src/commands/scan/screens/findings-list.js");
     const ink = render(
       React.createElement(FindingsList, {
         findings: reportedCheck!.findings,

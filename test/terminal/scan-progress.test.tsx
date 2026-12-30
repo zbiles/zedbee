@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { render } from "ink-testing-library";
+import { LiveDashboard } from "../../src/commands/scan/screens/live/dashboard.js";
 import {
-  LiveDashboard,
   createScanProgress,
   updateScanProgress,
-} from "../../src/commands/scan/live-dashboard.js";
+} from "../../src/commands/scan/screens/live/progress.js";
 import { createFinding } from "../helpers/scan-report.js";
 
 describe("bounded live progress", () => {

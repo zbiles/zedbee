@@ -110,7 +110,7 @@ async function renderDashboard(
   checks: readonly CheckDescription[],
   options: { readonly width: number; readonly color: boolean },
 ): Promise<void> {
-  const { runInkChecks } = await import("./dashboard.js");
+  const { runInkChecks } = await import("./screens/dashboard.js");
   await runInkChecks(checks, options);
 }
 

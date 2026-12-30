@@ -11,13 +11,13 @@ import {
   type ScanCommandDependencies,
   type ScanCommandIO,
 } from "../../../src/commands/scan/command.js";
-import { type InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
+import type { InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
 } from "../../../src/reports/presentation.js";
 import type { ScanReport } from "../../../src/scan/report.js";
-import { ScanResultDashboard } from "../../../src/commands/scan/result-dashboard.js";
+import { ScanResultDashboard } from "../../../src/commands/scan/screens/result/dashboard.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 
 function io(
