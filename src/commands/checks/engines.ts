@@ -6,7 +6,7 @@ import type {
   EffectiveEngines,
 } from "./contract.js";
 import { describeManagedEngine } from "./catalog.js";
-import { inspectProjectPrettierDiscovery } from "../../setup/prettier/discovery.js";
+import { inspectProjectPrettierDiscovery } from "../../features/init/index.js";
 import { PYTHON_TARGET_ID } from "../../checks/python/adapters.js";
 import type { CheckId } from "../../core/catalog/check-ids.js";
 import type { CheckDescription } from "../../checks/contract/description.js";

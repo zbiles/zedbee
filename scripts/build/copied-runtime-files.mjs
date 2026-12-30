@@ -20,7 +20,7 @@ export const COPIED_RUNTIME_FILES = Object.freeze([
     "worktree-packages.mjs",
     "worktree-packages.d.mts",
   ]),
-  ...sameNames("src/setup", "dist/setup", [
+  ...sameNames("src/features/init/data", "dist/features/init/data", [
     "install-dependency.mjs",
     "install-dependency.d.mts",
   ]),

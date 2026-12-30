@@ -31,8 +31,8 @@ const LAYERS = [
   "features/telemetry",
   "features/service",
   "features/scan",
-  "fixes",
-  "setup",
+  "features/fix",
+  "features/init",
   "doctor",
   "updates",
   "commands",
@@ -314,7 +314,8 @@ const MAX_PARAMETERS = 4;
 
 /** Files that must stay whole. Everything else splits when it outgrows a limit. */
 const WHOLE_FILES: Readonly<Record<string, string>> = {
-  "setup/install-dependency.mjs": "also ships alone inside the agent plugin",
+  "features/init/data/install-dependency.mjs":
+    "also ships alone inside the agent plugin",
   "features/telemetry/domain/finding-catalog.ts": "generated",
   "features/telemetry/domain/schema.ts":
     "also vendored whole by the private collector",

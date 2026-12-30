@@ -13,7 +13,7 @@ const probe = [
   "const [entry, arg] = process.argv.slice(1);",
   "process.argv = [process.execPath, entry, arg];",
   "await import(pathToFileURL(entry));",
-  "process.stderr.write(JSON.stringify([...loaded].filter(url => /\\/dist\\/features\\/(?!\\w+\\/cli\\/[\\w-]*definition)|\\/node_modules\\/(?!commander\\/)/u.test(url))));",
+  "process.stderr.write(JSON.stringify([...loaded].filter(url => /\\/dist\\/features\\/(?!\\w+\\/cli\\/(?:[\\w-]*definition|check-selection))|\\/node_modules\\/(?!commander\\/)/u.test(url))));",
 ].join("\n");
 
 it.each(["--version", "--help"])(

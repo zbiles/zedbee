@@ -5,10 +5,8 @@ import {
 } from "../../core/catalog/check-definitions.js";
 import { sanitizeScopeReason } from "../../core/catalog/scope-reason.js";
 import { sanitizeCoverageEvidence } from "../../core/findings/coverage-evidence.js";
-import {
-  FIXABLE_CHECK_IDS,
-  type CheckFixCandidate,
-} from "../results/fix-candidate.js";
+import { type CheckFixCandidate } from "../results/fix-candidate.js";
+import { FIXABLE_CHECK_IDS } from "../../core/catalog/fixable-checks.js";
 import { sanitizeComparisonContext } from "../project/comparison-context.js";
 import { sanitizeDiagnosticDetails } from "../results/diagnostic-details.js";
 import { sanitizeEslintAnalysis } from "../results/sanitize-eslint-analysis.js";

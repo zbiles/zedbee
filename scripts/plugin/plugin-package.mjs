@@ -75,7 +75,7 @@ async function generatedPluginFiles(root, manifest) {
     ".claude-plugin/plugin.json": jsonText(claudeManifest(manifest)),
     LICENSE: await readFile(join(root, "LICENSE"), "utf8"),
     "scripts/install-dependency.mjs": await readFile(
-      join(root, "src/setup/install-dependency.mjs"),
+      join(root, "src/features/init/data/install-dependency.mjs"),
       "utf8",
     ),
   };

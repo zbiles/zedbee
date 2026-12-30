@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { InitProposal } from "../../../src/setup/types.js";
+import type { InitProposal } from "../../../src/features/init/domain/types.js";
 import { forceColorInEachTest } from "../../helpers/force-color.js";
 
 forceColorInEachTest();
@@ -8,8 +8,7 @@ describe("InitApp profile colors", () => {
   it("renders the selected profile white and the others gray", async () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { InitApp } =
-      await import("../../../src/commands/init/screens/app.js");
+    const { InitApp } = await import("../../../src/features/init/ui/app.js");
     const proposal: InitProposal = {
       repositoryRoot: "/repo",
       profile: "recommended",

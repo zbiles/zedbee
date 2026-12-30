@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { dispatchChecks } from "../../../../src/checks/dispatch/dispatcher.js";
 import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
-import { buildFixPlan } from "../../../../src/fixes/build-plan.js";
+import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { withAnalysisSession } from "../../../../src/features/scan/domain/analysis-session.js";
 import {

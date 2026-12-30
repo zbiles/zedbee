@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createInitProposal } from "../../src/setup/proposal.js";
+import { createInitProposal } from "../../src/features/init/domain/proposal.js";
 import { executeScanCommand } from "../../src/features/scan/cli/command.js";
 import type { TelemetrySummary } from "../../src/features/telemetry/domain/command-run.js";
 import { createGitRepository } from "../helpers/git-repository.js";

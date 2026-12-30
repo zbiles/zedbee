@@ -2,15 +2,15 @@ import { access, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { executeInitCommand } from "../../src/commands/init/command.js";
+import { executeInitCommand } from "../../src/features/init/cli/command.js";
 import type {
   InitCommandOptions,
   InitCommandDependencies,
-} from "../../src/commands/init/run.js";
+} from "../../src/features/init/cli/run.js";
 import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { applyInitProposal } from "../../src/setup/apply-proposal.js";
-import type { InitProposal } from "../../src/setup/types.js";
+import { applyInitProposal } from "../../src/features/init/domain/apply-proposal.js";
+import type { InitProposal } from "../../src/features/init/domain/types.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const path = ".github/workflows/zedbee.yml";

@@ -10,7 +10,7 @@ import { createFilePolicyResolver } from "../core/configuration/file-policy.js";
 import { loadConfigFromIndex } from "../core/configuration/git-config.js";
 import { readStagedChangeSet } from "../core/git/read-change-set.js";
 import { GitClient } from "../core/git/client.js";
-import { inspectProjectPrettierDiscovery } from "../setup/prettier/discovery.js";
+import { inspectProjectPrettierDiscovery } from "../features/init/index.js";
 import { inspectRepository } from "../core/project/inspect-repository.js";
 import { resolveGitRepositoryRoot } from "../core/git/repository-root.js";
 import { withSnapshots } from "./diagnostic-repository.js";

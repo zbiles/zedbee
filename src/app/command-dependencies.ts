@@ -1,6 +1,6 @@
 import type { executeAgentCommand } from "../commands/agent/command.js";
-import type { executeFixCommand } from "../commands/fix/command.js";
-import type { executeInitCommand } from "../commands/init/command.js";
+import type { executeFixCommand } from "../features/fix/index.js";
+import type { executeInitCommand } from "../features/init/index.js";
 import type { executeScanCommand } from "../features/scan/index.js";
 import type { startTelemetry } from "../features/telemetry/index.js";
 

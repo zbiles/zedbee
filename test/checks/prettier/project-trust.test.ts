@@ -1,8 +1,8 @@
 import { GitClient } from "../../../src/core/git/client.js";
 import { canonicalTrustRoot } from "../../../src/core/git/common-directory.js";
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
-import { createInitProposal } from "../../../src/setup/proposal.js";
-import { applyInitProposal } from "../../../src/setup/apply-proposal.js";
+import { createInitProposal } from "../../../src/features/init/domain/proposal.js";
+import { applyInitProposal } from "../../../src/features/init/domain/apply-proposal.js";
 import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";

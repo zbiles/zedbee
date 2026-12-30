@@ -2,18 +2,18 @@ import { fixPlanItem } from "../helpers/fix-plan.js";
 import { describe, expect, it } from "vitest";
 import { executeScanCommand } from "../../src/features/scan/cli/command.js";
 import type { ScanCommandDependencies } from "../../src/features/scan/cli/run.js";
-import { executeFixCommand } from "../../src/commands/fix/command.js";
-import type { FixCommandDependencies } from "../../src/commands/fix/run.js";
+import { executeFixCommand } from "../../src/features/fix/cli/command.js";
+import type { FixCommandDependencies } from "../../src/features/fix/cli/run.js";
 import { renderJson } from "../../src/features/reports/domain/formats/json.js";
 import { renderSarif } from "../../src/features/reports/domain/formats/sarif.js";
-import { FixPlanCleanupError } from "../../src/fixes/build-plan.js";
-import { renderFixPlanJson } from "../../src/fixes/public-plan.js";
+import { FixPlanCleanupError } from "../../src/features/fix/domain/build-plan.js";
+import { renderFixPlanJson } from "../../src/features/fix/domain/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
 } from "../../src/checks/runner/cleanup-failure.js";
 import type { AnalyzerDiagnostic } from "../../src/core/findings/analyzer-diagnostic.js";
-import type { PreparedFixPlan } from "../../src/fixes/types.js";
+import type { PreparedFixPlan } from "../../src/features/fix/contract/types.js";
 import { createReport } from "../helpers/scan-report.js";
 
 const diagnostic: AnalyzerDiagnostic = {

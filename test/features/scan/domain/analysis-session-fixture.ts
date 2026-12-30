@@ -2,7 +2,7 @@ import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
 import {
   buildFixPlan,
   type BuildFixPlanDependencies,
-} from "../../../../src/fixes/build-plan.js";
+} from "../../../../src/features/fix/domain/build-plan.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import type { AnalysisSessionDependencies } from "../../../../src/features/scan/domain/session/dependencies.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";

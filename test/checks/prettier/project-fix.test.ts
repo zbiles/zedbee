@@ -1,5 +1,5 @@
 import { fixPlanFile } from "../../helpers/fix-plan.js";
-import { buildFixPlan } from "../../../src/fixes/build-plan.js";
+import { buildFixPlan } from "../../../src/features/fix/domain/build-plan.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { GitClient } from "../../../src/core/git/client.js";
 import { buildSnapshotPair } from "../../../src/core/git/snapshot/build.js";
-import { applyFixPlan } from "../../../src/fixes/apply-plan.js";
+import { applyFixPlan } from "../../../src/features/fix/domain/apply-plan.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
 import { snapshotIdentity } from "../../../src/checks/prettier/project-snapshot-identity.js";
 import { resolveProjectPrettierInstallation } from "../../../src/checks/prettier/project-installation.js";
@@ -17,9 +17,9 @@ import {
   persistProjectPrettierTrust,
   revokeProjectPrettierTrust,
 } from "../../../src/checks/prettier/project-trust.js";
-import type { PreparedFixPlan } from "../../../src/fixes/types.js";
+import type { PreparedFixPlan } from "../../../src/features/fix/contract/types.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
-import { writeWorkingFile } from "../../../src/fixes/write-working-file.js";
+import { writeWorkingFile } from "../../../src/features/fix/data/write-working-file.js";
 import { AnalysisSessionCleanupError } from "../../../src/checks/runner/cleanup-failure.js";
 
 const repositoryPackageRoot = fileURLToPath(

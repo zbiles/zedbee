@@ -12,7 +12,7 @@ import { isContainedPath } from "../shared/repository-path.js";
 import { captureWorkingTreeRegistry } from "../core/project/working-tree-registry.js";
 import { discoverWorkspaces } from "../core/project/workspaces.js";
 import { owningWorkspace } from "../core/project/workspace-owner.js";
-import { projectInstallManager } from "../setup/install-project.js";
+import { projectInstallManager } from "../features/init/index.js";
 import { terminalText } from "../shared/ui/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "./cache.js";
 import { updateFromMetadata, type UpdateNotice } from "./metadata.js";

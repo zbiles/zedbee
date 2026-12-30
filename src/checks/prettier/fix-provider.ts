@@ -23,8 +23,8 @@ import {
 import type {
   FormatFileFixCandidate,
   CheckFixCandidate,
-  FixableCheckId,
 } from "../results/fix-candidate.js";
+import type { FixableCheckId } from "../../core/catalog/fixable-checks.js";
 
 function isFixableFormattingFinding(finding: Finding): finding is Finding & {
   readonly severity: "warning" | "error";

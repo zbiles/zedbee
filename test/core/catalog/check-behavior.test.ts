@@ -24,7 +24,7 @@ const OWNERS = [
   "commands/checks/",
   // Settings that exist only for some checks.
   "core/configuration/",
-  "setup/eslint-setup.ts",
+  "features/init/domain/eslint-setup.ts",
   // Selects the events the telemetry schema allows.
   "features/telemetry/domain/finding-rules.ts",
 ];

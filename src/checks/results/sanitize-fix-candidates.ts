@@ -1,4 +1,7 @@
-import { isExactFixCheck, isFormatFixCheck } from "./fix-candidate.js";
+import {
+  isExactFixCheck,
+  isFormatFixCheck,
+} from "../../core/catalog/fixable-checks.js";
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { displayLabel } from "../../shared/display-text.js";
