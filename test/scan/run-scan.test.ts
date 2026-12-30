@@ -2709,7 +2709,7 @@ describe("runScan", () => {
       },
     },
     {
-      name: "--include-source over interactive",
+      name: "--source include over interactive",
       reporting: {
         sourceExcerpts: "interactive" as const,
         terminalFindingLimit: 11,
@@ -2725,7 +2725,7 @@ describe("runScan", () => {
       },
     },
     {
-      name: "--no-source over always",
+      name: "--source omit over always",
       reporting: {
         sourceExcerpts: "always" as const,
         terminalFindingLimit: 7,

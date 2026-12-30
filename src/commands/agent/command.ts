@@ -1,16 +1,12 @@
 import { readFile, realpath } from "node:fs/promises";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
 import { SkillInstallation, type SkillAgent } from "./skill-installation.js";
+import type { CommandOutput } from "../shared/command-io.js";
 
 export interface AgentCommandOptions {
   readonly cwd: string;
   readonly install?: SkillAgent;
   readonly yes: boolean;
-}
-
-export interface AgentCommandIO {
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 async function readSkill(): Promise<string> {
@@ -26,7 +22,7 @@ async function readSkill(): Promise<string> {
 async function installSkill(
   options: AgentCommandOptions & { readonly install: SkillAgent },
   contents: string,
-  io: AgentCommandIO,
+  io: CommandOutput,
 ): Promise<0 | 1> {
   const root = await realpath(await resolveGitRepositoryRoot(options.cwd));
   const skill = new SkillInstallation(root, options.install, contents);
@@ -45,7 +41,7 @@ async function installSkill(
   }
   if (!options.yes) {
     io.writeStdout(
-      `Create ${skill.relativePath}\nRun zedbee agent --install ${options.install} --yes to install the workflow.\n`,
+      `Create ${skill.relativePath}\nRun zedbee agent install ${options.install} --yes to install the workflow.\n`,
     );
     return 0;
   }
@@ -58,7 +54,7 @@ async function installSkill(
 
 export async function executeAgentCommand(
   options: AgentCommandOptions,
-  io: AgentCommandIO,
+  io: CommandOutput,
 ): Promise<0 | 1 | 2> {
   try {
     const contents = await readSkill();

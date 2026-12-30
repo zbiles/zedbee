@@ -347,6 +347,7 @@ describe("doctor workspace installation readiness", () => {
           color: false,
         },
         {
+          stdinIsTTY: false,
           stdoutIsTTY: false,
           width: 80,
           env: {},

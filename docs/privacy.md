@@ -240,7 +240,7 @@ and is not included in scan findings, temporary reports, or structured exports.
 
 Syntax entity names, including quoted member keys and lexical owners, and Knip issue names become deterministic opaque digests before attribution or cache persistence. Structural ownership markers remain available for comparison, without retaining the original names. Prior cache payload versions are rejected; upgrades do not retroactively erase old cache files or exported reports.
 
-Managed TypeScript, lint, and React diagnostics default to contextual local messages. Supported messages retain useful module, member, and function-category names after targeted redaction. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.diagnosticMessages` to `"source-free"` or pass `--diagnostic-messages source-free`. This setting is independent of source excerpts: use `--no-source` as well when sharing a report that must contain neither diagnostic names nor source lines.
+Managed TypeScript, lint, and React diagnostics default to contextual local messages. Supported messages retain useful module, member, and function-category names after targeted redaction. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.diagnosticMessages` to `"source-free"` or pass `--messages source-free`. This setting is independent of source excerpts: use `--source omit` as well when sharing a report that must contain neither diagnostic names nor source lines.
 
 Missing-installation diagnostics follow the same message policy. Contextual final local reports can identify a declared package and workspace after bounded review of their captured declaration context. Uncertain or sensitive identifiers are withheld. Ordinary progress events retain generic installation guidance in both policies.
 
@@ -250,13 +250,13 @@ When enabled, the content-addressed cache stores only schema-validated normalize
 
 ## Report source visibility
 
-Interactive Ink shows ordinary source excerpts from the selected immutable target snapshot by default: the staged index in index mode or committed `HEAD` in base mode. Redirected text, JSON, and SARIF source excerpts are default off. This means ordinary selected source may be visible to the human or agent that invokes an interactive scan; use `--no-source` to suppress it. Use `--include-source` to opt text, JSON, or SARIF in, or set repository policy to `always`; an explicit CLI choice overrides repository policy for that scan. SARIF follows the same source-excerpt policy and never exposes secret finding content.
+Interactive Ink shows ordinary source excerpts from the selected immutable target snapshot by default: the staged index in index mode or committed `HEAD` in base mode. Redirected text, JSON, and SARIF source excerpts are default off. This means ordinary selected source may be visible to the human or agent that invokes an interactive scan; use `--source omit` to suppress it. Use `--source include` to opt text, JSON, or SARIF in, or set repository policy to `always`; an explicit CLI choice overrides repository policy for that scan. SARIF follows the same source-excerpt policy and never exposes secret finding content.
 
 Automatic scans always write their complete JSON report to protected operating-system temporary storage, including passes with zero findings. Forced `--format ink` writes one only when its finding preview overflows. Zedbee requests owner-only POSIX permissions (directory mode `0700`, file mode `0600`) where supported and relies on user-specific OS temporary-storage protections on other platforms. `reporting.temporaryReportMaxAge` defaults to `"24h"`. Temporary reports become eligible for cleanup at the configured age. Later scans clean the current checkout and may also clean reports registered by newer versions from other checkouts. Cross-checkout cleanup is bounded and best effort; older reports with unknown retention are cleaned only when their own checkout runs maintenance. The operating system may remove them sooner. These handoffs are not archives. Use explicit JSON or SARIF output/redirection for a durable export.
 
 Temporary-report storage uses a versioned repository namespace to isolate its locking protocol from older CLI writers. Older report files and lifecycle state are left untouched by the current protocol. They may require manual cleanup after all older CLI writers have stopped, or removal by the operating system.
 
-Interactive source excerpts and disk persistence deliberately use separate source-excerpt policy decisions. By default, an automatic temporary report omits ordinary source, while Ink may show excerpts with the `interactive` setting; `always` or `--include-source` permits persistence, while `never` or `--no-source` prevents it. Existing source options and CLI overrides apply to automatic reports. Secret content is always redacted under every choice.
+Interactive source excerpts and disk persistence deliberately use separate source-excerpt policy decisions. By default, an automatic temporary report omits ordinary source, while Ink may show excerpts with the `interactive` setting; `always` or `--source include` permits persistence, while `never` or `--source omit` prevents it. Existing source options and CLI overrides apply to automatic reports. Secret content is always redacted under every choice.
 
 Report cleanup and write warnings are non-blocking maintenance diagnostics. Zedbee prints a report path only after a complete file exists. If writing fails, it restores every finding to terminal output; if cleanup fails, it warns and discloses only a safely validated managed path when one is available.
 
@@ -286,7 +286,7 @@ OS or external cleanup may remove temporary files sooner. Use explicit JSON or
 SARIF redirection outside OS temporary storage for durable investigation files;
 see [reporting and exports](reporting.md#explicit-complete-exports).
 
-The optional `--diagnostics` maintenance record is local stderr output, not
+The optional `--debug` maintenance record is local stderr output, not
 telemetry. It contains bounded counts, effective age policy, protocol/state
 recovery status, and write/capacity outcome, with no report contents, filenames,
 or source/repository/temporary paths. Actual expiry removals and already-missing

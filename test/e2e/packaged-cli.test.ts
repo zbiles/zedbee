@@ -421,7 +421,7 @@ describe("packaged Zedbee CLI", () => {
     const repository = await createInstalledRepository();
     const help = await runPackagedCli(repository.root, ["scan", "--help"]);
     expect(help.exitCode, help.stderr).toBe(0);
-    expect(help.stdout).toContain("--diagnostics");
+    expect(help.stdout).toContain("--debug");
     expect(help.stdout).toContain("--no-service");
     const sourceMarker = "privateInstalledWorkerSourceMarker";
     await repository.write(
@@ -429,7 +429,7 @@ describe("packaged Zedbee CLI", () => {
       `export const ${sourceMarker}={answer:42}\n`,
     );
     await repository.git(["add", "--", "value.ts"]);
-    const result = await runZedbee(repository.root, "json", ["--diagnostics"]);
+    const result = await runZedbee(repository.root, "json", ["--debug"]);
     expect(result.exitCode, `${result.stderr}\n${result.stdout}`).toBe(1);
     expect(JSON.parse(result.stdout)).toMatchObject({
       outcome: "blocked",
@@ -1300,8 +1300,10 @@ describe("packaged Zedbee CLI", () => {
     const repository = await createInstalledRepository();
 
     const result = await runZedbee(repository.root, "json", [
-      "--include-source",
-      "--no-source",
+      "--source",
+      "include",
+      "--source",
+      "omit",
     ]);
 
     expect(result.exitCode).not.toBe(0);
@@ -1493,7 +1495,8 @@ describe("project Prettier integration", () => {
       "init",
       "--formatting",
       "project",
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
       "--hook",
       "none",
       "--format",
@@ -1612,7 +1615,8 @@ describe("project Prettier integration", () => {
       "init",
       "--formatting",
       "project",
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
       "--hook",
       "none",
       "--checks",
@@ -1700,7 +1704,8 @@ describe("project Prettier integration", () => {
       "init",
       "--formatting",
       "project",
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
       "--hook",
       "none",
       "--yes",
@@ -1779,7 +1784,8 @@ describe("project Prettier integration", () => {
       "init",
       "--formatting",
       "project",
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
       "--hook",
       "none",
       "--yes",
@@ -1845,7 +1851,8 @@ describe("project Prettier integration", () => {
     });
 
     const trusted = await runZedbee(repository.root, "json", [
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
     ]);
     expect(trusted.exitCode, trusted.stderr).toBe(1);
     const trustedReport = JSON.parse(trusted.stdout) as {
@@ -1901,7 +1908,8 @@ describe("project Prettier integration", () => {
       "init",
       "--formatting",
       "project",
-      "--trust-project-prettier",
+      "--trust",
+      "prettier",
       "--hook",
       "tracked",
       "--checks",

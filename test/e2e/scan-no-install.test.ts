@@ -16,8 +16,10 @@ import {
   sharedPackedTarball,
 } from "../helpers/packed-install.js";
 import { CHECK_IDS } from "../../src/configuration/schema.js";
+
 const packageRoot = join(import.meta.dirname, "../..");
 let scratch: string, cli: string;
+
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-no-install-pack-"));
   const shared = sharedPackedTarball();
@@ -51,7 +53,9 @@ beforeAll(async () => {
   );
   cli = join(installation, "node_modules/zedbee/dist/cli.js");
 });
+
 afterAll(() => rm(scratch, { recursive: true, force: true }));
+
 it.each(["local", "service"] as const)(
   "never invokes an installer during managed %s scans of the packed CLI",
   async (execution) => {
@@ -175,7 +179,8 @@ it.each(["local", "service"] as const)(
           "--hook-invocation",
           "--format",
           "json",
-          "--no-source",
+          "--source",
+          "omit",
           ...(execution === "local" ? ["--no-service"] : []),
         ]);
         const report = JSON.parse(result.stdout);

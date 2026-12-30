@@ -65,6 +65,7 @@ async function describeFormatting(root: string) {
   const result = await executeChecksCommand(
     { cwd: root, format: "json", color: false },
     {
+      stdinIsTTY: false,
       stdoutIsTTY: false,
       width: 80,
       env: {},

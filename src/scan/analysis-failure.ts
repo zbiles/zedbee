@@ -276,7 +276,7 @@ function gitCommandFailure(
       message:
         "Zedbee stopped a Git command after it exceeded the configured hard timeout.",
       remediation:
-        "Increase resources.git.hardTimeout or run zedbee scan with --no-timeout.",
+        "Increase resources.git.hardTimeout or run zedbee scan with --timeout off.",
     };
   }
   return undefined;

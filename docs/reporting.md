@@ -2,7 +2,7 @@
 
 ## Safe analyzer diagnostics
 
-`zedbee scan --diagnostics` and `zedbee fix --diagnostics` add runtime and stage
+`zedbee scan --debug` and `zedbee fix --debug` add runtime and stage
 timings to stderr without changing the selected report format, findings, or exit
 status. Analyzer failures include the check, operation, failure category, managed
 engine identity, and available snapshot or exit metadata. Categories distinguish
@@ -13,7 +13,7 @@ Typed-lint failure reports identify the failing repository-relative file when
 known, the exception type, and a validated managed rule ID when available. A
 recognized engine crash includes a fixed, source-free explanation of the actual
 error; arbitrary exception prose is never forwarded. These details also remain
-available in JSON with `--no-source`. When the failing file is unknown, the paths
+available in JSON with `--source omit`. When the failing file is unknown, the paths
 describe the requested batch, not files missing TypeScript project coverage.
 
 These diagnostics exclude source text, raw analyzer stdout/stderr, exception
@@ -86,7 +86,7 @@ does not evict younger reports, and unknown files are preserved when lifecycle
 state cannot be recovered. This behavior does not establish the cause of any
 previously missing report.
 
-With `--diagnostics`, the local stderr diagnostics include a bounded
+With `--debug`, the local stderr diagnostics include a bounded
 `reportMaintenance` record: effective maximum age in milliseconds, protocol
 version, the number of reports actually removed after expiry, the number of
 expired tracked entries already missing, lifecycle-state recovery status, and
@@ -95,7 +95,7 @@ has no inferred cause. These observations contain no report content, filenames,
 repository paths, or report paths, and are not telemetry. They describe this
 maintenance request only and are absent without the opt-in flag.
 
-The temporary JSON report follows the disk source-excerpt policy, not the interactive preview policy. The default `"interactive"` policy can show source excerpts live in Ink but omits ordinary excerpts from disk. Set `sourceExcerpts` to `"always"` or pass `--include-source` to persist them; `"never"` or `--no-source` omits them. Secret content is always redacted.
+The temporary JSON report follows the disk source-excerpt policy, not the interactive preview policy. The default `"interactive"` policy can show source excerpts live in Ink but omits ordinary excerpts from disk. Set `sourceExcerpts` to `"always"` or pass `--source include` to persist them; `"never"` or `--source omit` omits them. Secret content is always redacted.
 
 Cleanup and write warnings are non-blocking report-maintenance diagnostics and do not replace the scan's normal outcome. A cleanup warning identifies a safely validated path when possible. A report failure prints no path or configured guidance, restores every finding, preserves the canonical scan outcome, and shows the fixed `REPORT UNAVAILABLE` alert twice—above and below the result. `REPORT DELIVERY WARNING` is a detail panel for report-maintenance information, not the fixed failure alert.
 
@@ -155,7 +155,7 @@ For incomplete scans, the SARIF invocation has `executionSuccessful: false`, and
 
 Explicit output is complete even when automatic terminal presentation is constrained: terminal finding limits never abbreviate explicitly requested text, JSON, or SARIF. Future terminal presentation changes do not alter this export contract.
 
-SARIF follows the configured source-excerpt policy. Redirected SARIF omits ordinary source excerpts by default; use `--include-source` to opt in, `--no-source` to suppress them, or configure `reporting.sourceExcerpts`. Secret findings remain redacted in every format. Index-mode SARIF uses the exact staged Git-index snapshot; base-mode SARIF uses committed `HEAD`. Neither observes later working-tree edits.
+SARIF follows the configured source-excerpt policy. Redirected SARIF omits ordinary source excerpts by default; use `--source include` to opt in, `--source omit` to suppress them, or configure `reporting.sourceExcerpts`. Secret findings remain redacted in every format. Index-mode SARIF uses the exact staged Git-index snapshot; base-mode SARIF uses committed `HEAD`. Neither observes later working-tree edits.
 
 SARIF columns use UTF-16 code units, declared by `run.columnKind: "utf16CodeUnits"`. Diagnostic locations retain their original ranges. Permitted source excerpts appear in `result.properties["zedbee/sourceExcerpt"]` with `line`, `text`, `redacted: false`, and `truncated`; the existing `sourceExcerptTruncated` property also records truncation. Excerpt text is a sanitized display line: tabs expand to spaces, unsafe characters are replaced, and long lines may be truncated. It is therefore not emitted as a SARIF `region.snippet` or `contextRegion`. Redacted and omitted excerpts expose no source text.
 
@@ -168,7 +168,7 @@ local permission remains `redacted` in the actual result.
 
 ### Diagnostic message detail
 
-Managed diagnostics default to contextual messages so module, member and function descriptions can explain the finding. Use `zedbee scan --diagnostic-messages source-free` to request source-free explanations. Set `reporting.diagnosticMessages` in repository configuration for the default. The command-line choice overrides that default.
+Managed diagnostics default to contextual messages so module, member and function descriptions can explain the finding. Use `zedbee scan --messages source-free` to request source-free explanations. Set `reporting.diagnosticMessages` in repository configuration for the default. The command-line choice overrides that default.
 
 Contextual mode supports the pinned TS2591 missing-name template (including `process` and the standard Node type-install hint) and reviewed built-in React entity escape alternatives. Custom React `forbid` characters and alternatives are not a raw-message bypass. Source-free mode deliberately retains placeholder redaction for contextual substitutions. Validated complexity findings include their numeric score, effective limit, and baseline score when worsening, without adding entity names to the prose.
 
@@ -180,7 +180,7 @@ The managed source-free option does not override separately authorized full proj
 
 ## Local scan timing diagnostics
 
-JSON reports can include an optional `diagnostics` object with its own `schemaVersion: 1`, `scope: "scan-run"`, the actual installed Swarm version, and bounded performance statistics. Older reports without this object remain valid. `zedbee scan --diagnostics` also writes these statistics to stderr.
+JSON reports can include an optional `diagnostics` object with its own `schemaVersion: 1`, `scope: "scan-run"`, the actual installed Swarm version, and bounded performance statistics. Older reports without this object remain valid. `zedbee scan --debug` also writes these statistics to stderr.
 
 Elapsed check time can include worker waiting. Queue time measures waiting for a worker; worker time measures execution wall time, including operating-system scheduling. These values overlap and are not analyzer CPU measurements. The scope ends with scan-run cleanup; later CLI rendering and shutdown are separate command-stage timings. Missing measurements stay absent, and `partial` identifies incomplete measurement.
 

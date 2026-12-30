@@ -239,7 +239,8 @@ describe("packaged init command", () => {
       "--no-service",
       "--format",
       "json",
-      "--no-source",
+      "--source",
+      "omit",
       "--no-color",
       "--no-animations",
     ]);

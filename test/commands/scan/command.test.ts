@@ -1,3 +1,4 @@
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { render } from "ink-testing-library";
 import { resolve } from "node:path";
 import { createElement } from "react";
@@ -9,9 +10,8 @@ import {
   selectOutputFormat,
   signalExitCode,
   type ScanCommandDependencies,
-  type ScanCommandIO,
 } from "../../../src/commands/scan/command.js";
-import { type InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
+import type { InkRenderOptions } from "../../../src/commands/shared/ink-options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
@@ -20,9 +20,11 @@ import type { ScanReport } from "../../../src/scan/report.js";
 import { ScanResultDashboard } from "../../../src/commands/scan/result-dashboard.js";
 import { createFinding, createReport } from "../../helpers/scan-report.js";
 
-function io(
-  tty: boolean,
-): ScanCommandIO & { stdout: string[]; stderr: string[] } {
+function io(tty: boolean): Omit<CommandIO, "width"> & {
+  width: number;
+  stdout: string[];
+  stderr: string[];
+} {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {
@@ -185,7 +187,7 @@ function automaticPresentation(
 }
 
 function renderAutomaticInk(
-  terminal: ScanCommandIO,
+  terminal: CommandIO,
 ): (
   report: ScanReport,
   options: InkRenderOptions,
@@ -977,8 +979,8 @@ describe("executeScanCommand", () => {
         format: "auto",
         color: true,
         animations: true,
-        sourceExcerpts: "exclude",
-        diagnosticMessages: "source-free",
+        source: "omit",
+        messages: "source-free",
       },
       terminal,
       deps,
@@ -1012,7 +1014,7 @@ describe("executeScanCommand", () => {
         format: "json",
         color: true,
         animations: true,
-        sourceExcerpts: "include",
+        source: "include",
       },
       terminal,
       deps,
@@ -1046,7 +1048,7 @@ describe("executeScanCommand", () => {
         format: "sarif",
         color: true,
         animations: true,
-        sourceExcerpts: "include",
+        source: "include",
       },
       terminal,
       deps,
@@ -1196,7 +1198,7 @@ describe("executeScanCommand", () => {
 
 describe("runCli", () => {
   it.each(["scan", "fix"] as const)(
-    "passes %s --diagnostics to the controller",
+    "passes %s --debug to the controller",
     async (command) => {
       let received: unknown;
       const stderr = vi
@@ -1204,7 +1206,7 @@ describe("runCli", () => {
         .mockImplementation(() => true);
       try {
         const exit = await runCli(
-          ["node", "zedbee", command, "--diagnostics", "--format", "json"],
+          ["node", "zedbee", command, "--debug", "--format", "json"],
           {
             executeScanCommand: async (options) => {
               received = options;
@@ -1217,7 +1219,7 @@ describe("runCli", () => {
           },
         );
         expect(exit).toBe(1);
-        expect(received).toMatchObject({ diagnostics: true, format: "json" });
+        expect(received).toMatchObject({ debug: true, format: "json" });
       } finally {
         stderr.mockRestore();
       }
@@ -1243,7 +1245,7 @@ describe("runCli", () => {
     expect(help).toContain(
       "scan staged changes, the working tree, or a committed target",
     );
-    expect(help).toContain("include exact selected-target source excerpts");
+    expect(help).toContain("source excerpts in the report");
     expect(help).not.toContain("scan the exact staged Git snapshot");
   });
 

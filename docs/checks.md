@@ -252,11 +252,11 @@ Project-format reports include `formattingCoverage` counts for `checkedFiles`, `
 
 During setup, Prettier discovery includes tracked files and nonignored untracked files in the current repository. Ignored checkout folders and nested Git repositories or worktrees are excluded, so they do not create formatting overrides. Tracked files remain part of the project even if an ignore rule also matches them.
 
-Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust-project-prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
+Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
 
 Do not grant project-Prettier trust automatically to unreviewed pull-request code. Native configuration and plugins are project code with the invoking user's permissions; the worker boundary supervises their lifetime but is not an operating-system sandbox. The selected Git snapshot supplies configuration files, relative helpers, ignore files, and source bytes, so an unstaged helper edit cannot alter an index scan.
 
-`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust-project-prettier` to run an optional execution probe with invocation-only consent.
+`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust prettier` to run an optional execution probe with invocation-only consent.
 
 | Field                    |       Default | Accepted value                                 |
 | ------------------------ | ------------: | ---------------------------------------------- |
@@ -508,11 +508,11 @@ For dedicated fixture files, an exact-file `pathExclusions` entry with `checks: 
 ### Experimental project ESLint
 
 Swarm's default lint mode uses its bundled rules. To use your project's own
-ESLint, run `zedbee init --eslint-engine project` and review the proposal.
+ESLint, run `zedbee init --lint project` and review the proposal.
 Project configuration and plugins execute JavaScript with your user privileges;
 setup asks for separate ESLint execution trust. Prettier trust does not grant it.
 For an explicit noninteractive setup, use
-`zedbee init --eslint-engine project --trust-project-eslint --yes`.
+`zedbee init --lint project --trust eslint --yes`.
 
 You can also select `checks.lint.engine: "project"` in `.zedbeerc.jsonc`.
 A workspace override must select its entire subtree, for example
@@ -559,7 +559,7 @@ comparison state, and effective message policy.
 Project findings preserve rule IDs, severity, and locations. Messages are
 redacted by default because plugins can quote source. Setting
 `reporting.projectEslintMessages: "full"` also requires separate local permission;
-setup offers this separately, or use `--allow-project-eslint-messages` with the
+setup offers this separately, or use `--trust eslint-messages` with the
 explicit project setup command. Without permission, analysis continues with
 redacted messages. Full local messages can contain source in terminal and saved
 JSON reports. Source-bearing messages and private rule identifiers are not sent

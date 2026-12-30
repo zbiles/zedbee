@@ -1,3 +1,4 @@
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { describe, expect, it, vi } from "vitest";
 import { execa } from "execa";
 import {
@@ -16,10 +17,7 @@ import {
   executeFixCommand,
   parseFixCheck,
 } from "../../../src/commands/fix/command.js";
-import type {
-  FixCommandDependencies,
-  FixCommandIO,
-} from "../../../src/commands/fix/run.js";
+import type { FixCommandDependencies } from "../../../src/commands/fix/run.js";
 import type { PreparedFixPlan } from "../../../src/fixes/types.js";
 import { FIXABLE_CHECK_IDS } from "../../../src/checks/results/fix-candidate.js";
 
@@ -44,9 +42,7 @@ function plan(
   };
 }
 
-function io(
-  tty = false,
-): FixCommandIO & { stdout: string[]; stderr: string[] } {
+function io(tty = false): CommandIO & { stdout: string[]; stderr: string[] } {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {

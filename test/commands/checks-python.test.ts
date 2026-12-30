@@ -18,11 +18,13 @@ async function fixture(mixed = false) {
   await repo.git(["add", "--all"]);
   return repo;
 }
+
 async function checks(root: string) {
   const stdout: string[] = [];
   const result = await executeChecksCommand(
     { cwd: root, format: "json", color: false },
     {
+      stdinIsTTY: false,
       stdoutIsTTY: false,
       width: 80,
       env: {},

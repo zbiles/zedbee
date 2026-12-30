@@ -152,7 +152,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
     ) => {
       const result = await execa(
         process.execPath,
-        [cli, "scan", ...args, "--format", "json", "--no-source"],
+        [cli, "scan", ...args, "--format", "json", "--source", "omit"],
         {
           cwd: scratch,
           stdin: "ignore",

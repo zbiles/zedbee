@@ -157,7 +157,7 @@ export function renderText(proposal: InitProposal, applied: boolean): string {
     `Recommended checks: ${proposal.recommendedChecks.join(", ") || "none"}`,
     `ESLint: ${proposal.eslintEngine === "project" ? "project (experimental)" : "built-in (default)"}`,
     ...eslintLines(proposal),
-    `Managed diagnostic messages: ${proposal.diagnosticMessages ?? "contextual"}. Contextual local reports include source names with targeted redaction. For managed source-free messages, use --diagnostic-messages source-free (also omits source excerpts). Project ESLint message permissions are separate.`,
+    `Managed diagnostic messages: ${proposal.diagnosticMessages ?? "contextual"}. Contextual local reports include source names with targeted redaction. For managed source-free messages, use --messages source-free (also omits source excerpts). Project ESLint message permissions are separate.`,
     `Formatting: ${proposal.formatting ?? "managed"}`,
     `Formatting scope: ${proposal.formattingScope === "projects" ? proposal.formattingScopeRoots?.map(sanitizeSourceLine).join(", ") || "repository" : "whole repository"}`,
     ...formattingLines(proposal),
@@ -241,7 +241,7 @@ export function renderInitFailure(error: unknown): string {
   } else if (error instanceof ProjectPrettierTrustRequiredError) {
     lines.push(`Reason: ${error.message}`);
     lines.push(
-      "Remediation: Re-run zedbee init with --trust-project-prettier, or run interactively to review the execution disclosure.",
+      "Remediation: Re-run zedbee init with --trust prettier, or run interactively to review the execution disclosure.",
     );
   } else if (
     error instanceof Error &&

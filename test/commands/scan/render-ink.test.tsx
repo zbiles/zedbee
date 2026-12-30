@@ -157,7 +157,7 @@ describe("runInkScan", () => {
             color: false,
             animations: true,
             signal: controller.signal,
-            diagnostics: true,
+            debug: true,
           },
           {
             stdinIsTTY: true,

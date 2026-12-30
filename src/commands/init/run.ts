@@ -14,6 +14,7 @@ import type {
   EvaluatedExecutableImports,
 } from "../../setup/types.js";
 import type { TelemetrySummary } from "../../telemetry/client.js";
+import type { CommandIO } from "../shared/command-io.js";
 import type { InitPromptOptions } from "../shared/ink-options.js";
 
 export interface InitCommandOptions {
@@ -36,15 +37,6 @@ export interface InitCommandOptions {
   readonly color: boolean;
   readonly animations: boolean;
   readonly signal?: AbortSignal;
-}
-
-export interface InitCommandIO {
-  readonly stdinIsTTY: boolean;
-  readonly stdoutIsTTY: boolean;
-  readonly width: number;
-  readonly env: Record<string, string | undefined>;
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 export interface InitCommandDependencies {
@@ -72,7 +64,7 @@ export interface InitCommandDependencies {
 /** What every step of one init invocation shares. */
 export interface InitRun {
   readonly options: InitCommandOptions;
-  readonly io: InitCommandIO;
+  readonly io: CommandIO;
   readonly dependencies: InitCommandDependencies;
   readonly repositoryRoot: string;
   /** True when this invocation may ask questions in the terminal. */

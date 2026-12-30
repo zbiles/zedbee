@@ -1,3 +1,4 @@
+import { defined } from "../../shared/defined.js";
 import { createHash } from "node:crypto";
 import { parseTemporaryReportMaxAge } from "../../configuration/report-age.js";
 import { ZEDBEE_VERSION } from "../../shared/package-version.js";
@@ -5,13 +6,14 @@ import { localScanDiagnostics } from "../../performance/local-scan-diagnostics.j
 import { coldScanReference } from "../../reports/sections/cold-scan-reference.js";
 import type { RunScanOptions } from "../../scan/run-scan.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/schema.js";
-import type { PreparedScanRun, ScanCommandIO } from "./run.js";
+import type { PreparedScanRun } from "./run.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 type ScanObserver<
   Name extends "onPerformanceSummary" | "onConfigurationSummary" | "onEvent",
 > = Parameters<NonNullable<RunScanOptions[Name]>>[0];
 
-function writeGitSoftTimeoutWarning(io: ScanCommandIO): void {
+function writeGitSoftTimeoutWarning(io: CommandIO): void {
   io.writeStderr(
     "GIT SOFT TIMEOUT\nA Git command is still running after resources.git.softTimeout. Zedbee is waiting for it to finish.\n",
   );
@@ -108,58 +110,49 @@ function handleScanEvent(
   }
 }
 
+const EXCERPT_OVERRIDES = { include: "include", omit: "exclude" } as const;
+
 export function runScanOptions(run: PreparedScanRun): RunScanOptions {
-  return {
+  const { options, format } = run;
+  const automatic =
+    options.format === "auto" && (format === "text" || format === "ink");
+  const staged = options.baseRef === undefined && options.merge !== true;
+  const remembersTiming =
+    automatic &&
+    staged &&
+    options.cache !== false &&
+    options.executor === undefined;
+  return defined({
     executor: run.executor,
     repositoryRoot: run.repositoryRoot,
-    ...(run.options.format === "auto" &&
-    (run.format === "text" || run.format === "ink")
-      ? { showColdScanReference: true }
-      : {}),
-    ...(run.options.format === "auto" &&
-    (run.format === "text" || run.format === "ink") &&
-    run.options.cache !== false &&
-    run.options.executor === undefined &&
-    run.options.baseRef === undefined &&
-    run.options.merge !== true
+    configPath: run.configPath,
+    reportingSurface: format,
+    baseRef: options.baseRef,
+    ...(options.baseRef === undefined || options.merge === true
       ? {
-          onTimingScope: (scope: string, maxAge: string) =>
-            recordTimingScope(run, scope, maxAge),
-        }
-      : {}),
-    ...(run.options.baseRef === undefined || run.options.merge === true
-      ? {
-          merge:
-            run.options.merge === true
-              ? ("required" as const)
-              : ("auto" as const),
+          merge: options.merge === true ? ("required" as const) : "auto",
           mergeEnvironment: run.io.env,
         }
       : {}),
-    reportingSurface: run.format,
-    ...(run.options.cache === false ? { cache: false as const } : {}),
-    ...(run.options.workingTree === true ? { workingTree: true } : {}),
-    ...(run.options.baseRef === undefined
-      ? {}
-      : { baseRef: run.options.baseRef }),
-    ...(run.options.sourceExcerpts === undefined
-      ? {}
-      : { sourceExcerpts: run.options.sourceExcerpts }),
-    ...(run.configPath === undefined ? {} : { configPath: run.configPath }),
-    ...(run.options.diagnosticMessages === undefined
-      ? {}
-      : { diagnosticMessages: run.options.diagnosticMessages }),
-    ...(run.options.signal === undefined ? {} : { signal: run.options.signal }),
-    ...(run.options.timeout === undefined
-      ? {}
-      : { timeout: run.options.timeout }),
-    ...(run.options.noTimeout ? { noTimeout: true } : {}),
-    ...(run.options.projectPrettierTrust === true
-      ? { projectPrettierTrust: true }
-      : {}),
+    workingTree: options.workingTree,
+    cache: options.cache,
+    sourceExcerpts:
+      options.source === undefined
+        ? undefined
+        : EXCERPT_OVERRIDES[options.source],
+    diagnosticMessages: options.messages,
+    ...(options.timeout === "off"
+      ? { noTimeout: true }
+      : { timeout: options.timeout }),
+    projectPrettierTrust: options.projectPrettierTrust,
+    signal: options.signal,
+    showColdScanReference: automatic ? true : undefined,
+    onTimingScope: remembersTiming
+      ? (scope: string, maxAge: string) => recordTimingScope(run, scope, maxAge)
+      : undefined,
     onPerformanceSummary: (summary) => recordPerformanceSummary(run, summary),
     onConfigurationSummary: (summary) =>
       reportConfigurationSummary(run, summary),
     onEvent: (event) => handleScanEvent(run, event),
-  };
+  } satisfies { [K in keyof RunScanOptions]: RunScanOptions[K] | undefined });
 }

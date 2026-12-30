@@ -84,7 +84,7 @@ git fetch --no-tags origin main
 node ./node_modules/zedbee/dist/cli.js scan --base origin/main --format sarif > zedbee.sarif
 ```
 
-Run the installed CLI from the repository root. If Zedbee is installed in a subfolder such as `web/`, use `node ./web/node_modules/zedbee/dist/cli.js` instead, and install that folder's dependencies first. Project Prettier mode also requires `--trust-project-prettier` in CI.
+Run the installed CLI from the repository root. If Zedbee is installed in a subfolder such as `web/`, use `node ./web/node_modules/zedbee/dist/cli.js` instead, and install that folder's dependencies first. Project Prettier mode also requires `--trust prettier` in CI.
 
 To create a GitHub PR workflow, select **Add GitHub pull-request workflow** during `zedbee init`, or run `zedbee init --workflow github --yes`. Setup previews the file, preserves an existing workflow, and uses the maintained Zedbee Action. See [workflow setup](docs/cli-reference.md#github-pull-request-workflow-setup).
 
@@ -104,7 +104,7 @@ For coding agents and other tools, JSON is also available through `--format json
 
 ## Use Swarm with a coding agent
 
-Run `zedbee agent` to read the scan, repair, and verification workflow. To make it available as a repository skill, preview `zedbee agent --install codex` or `zedbee agent --install claude`, then add `--yes` to install. Existing skill files are preserved. Invoke `$zedbee` in Codex or `/zedbee` in Claude Code; other agents can read the output of `zedbee agent` directly.
+Run `zedbee agent show` to read the scan, repair, and verification workflow. To make it available as a repository skill, preview `zedbee agent install codex` or `zedbee agent install claude`, then add `--yes` to install. Existing skill files are preserved. Invoke `$zedbee` in Codex or `/zedbee` in Claude Code; other agents can read the output of `zedbee agent show` directly.
 
 The workflow guides the agent through the complete report, authorized repairs, relevant tests, and a rescan of the updated staged or committed proposal. It preserves unrelated work and reports incomplete analysis explicitly. See [agent workflow setup](docs/cli-reference.md#agent-workflow).
 

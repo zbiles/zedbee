@@ -1,3 +1,4 @@
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { readFileSync } from "node:fs";
 import { configurationOverrideLine } from "../../../src/checks/contract/configuration-presentation.js";
 import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
@@ -7,7 +8,6 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   executeChecksCommand,
   type ChecksCommandDependencies,
-  type ChecksCommandIO,
 } from "../../../src/commands/checks/command.js";
 import { CHECK_IDS } from "../../../src/configuration/schema.js";
 import type { ResolvedConfig } from "../../../src/configuration/resolved-config.js";
@@ -33,12 +33,13 @@ import { loadConfig } from "../../../src/configuration/load-config.js";
 import { dispatchChecks } from "../../../src/checks/dispatch/dispatcher.js";
 import { lintAdapter } from "../../../src/checks/eslint/lint-adapter.js";
 
-function terminal(): ChecksCommandIO & { stdout: string[]; stderr: string[] } {
+function terminal(): CommandIO & { stdout: string[]; stderr: string[] } {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {
     stdout,
     stderr,
+    stdinIsTTY: false,
     stdoutIsTTY: false,
     width: 80,
     env: {},

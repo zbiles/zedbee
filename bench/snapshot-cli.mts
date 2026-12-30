@@ -76,7 +76,7 @@ export async function measureCli(options: {
         "scan",
         "--format",
         "json",
-        "--no-source",
+        "--source", "omit",
         ...(options.cache === "off" ? ["--no-cache"] : []),
         ...(options.executor === "local" ? ["--no-service"] : []),
       ],

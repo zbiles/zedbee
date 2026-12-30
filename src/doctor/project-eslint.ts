@@ -110,7 +110,7 @@ export async function diagnoseProjectEslint(
     ...(failed || untrusted
       ? {
           remediation:
-            "Verify the selected workspace's supported flat configuration and matching local npm installation. Review execution trust with zedbee init --eslint-engine project --trust-project-eslint; full local messages require separate --allow-project-eslint-messages consent.",
+            "Verify the selected workspace's supported flat configuration and matching local npm installation. Review execution trust with zedbee init --lint project --trust eslint; full local messages require separate --trust eslint-messages consent.",
         }
       : {}),
   };

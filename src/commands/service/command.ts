@@ -1,10 +1,12 @@
+import type { OutputFormat } from "../shared/flags.js";
 import { serviceStatus, stopService } from "../../service/client.js";
+import type { CommandOutput } from "../shared/command-io.js";
 
 /** Management does not acquire an executor or start analysis. */
 export async function executeServiceCommand(
   operation: "status" | "stop",
-  format: "text" | "json",
-  io: { writeStdout(value: string): void; writeStderr(value: string): void },
+  format: OutputFormat,
+  io: CommandOutput,
 ): Promise<0 | 2> {
   try {
     const status = await (operation === "status"

@@ -372,7 +372,8 @@ function smokeConsumerUpgrade({
           "project",
           "--formatting-scope",
           "projects",
-          "--trust-project-prettier",
+          "--trust",
+          "prettier",
         ]
       : []),
     "--hook",

@@ -23,6 +23,7 @@ import {
 } from "./check-description.js";
 import { renderText } from "./text.js";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 export type {
   CheckApplicabilityDescription,
@@ -38,14 +39,6 @@ export interface ChecksCommandOptions {
   readonly format: ChecksOutputFormat;
   readonly color: boolean;
   readonly configPath?: string;
-}
-
-export interface ChecksCommandIO {
-  readonly stdoutIsTTY: boolean;
-  readonly width: number;
-  readonly env: Record<string, string | undefined>;
-  writeStdout(value: string): void;
-  writeStderr(value: string): void;
 }
 
 export interface ChecksCommandResult {
@@ -117,7 +110,7 @@ async function renderDashboard(
 async function writeChecks(
   result: ChecksCommandResult,
   options: ChecksCommandOptions,
-  io: ChecksCommandIO,
+  io: CommandIO,
   dependencies: ChecksCommandDependencies,
 ): Promise<void> {
   const writeText = () =>
@@ -143,7 +136,7 @@ async function writeChecks(
 
 export async function executeChecksCommand(
   options: ChecksCommandOptions,
-  io: ChecksCommandIO,
+  io: CommandIO,
   dependencies: ChecksCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<ChecksCommandResult> {
   try {

@@ -8,10 +8,12 @@ import { createFinding, createReport } from "../helpers/scan-report.js";
 import { openInkSession } from "../../src/commands/scan/render-ink.js";
 
 const acquire = vi.hoisted(() => vi.fn());
+
 vi.mock("../../src/service/client.js", async (original) => ({
   ...(await original<typeof import("../../src/service/client.js")>()),
   acquireServiceExecutor: acquire,
 }));
+
 afterEach(() => acquire.mockReset());
 
 describe("controller-owned scan rendering", () => {
@@ -251,7 +253,7 @@ describe("controller-owned scan rendering", () => {
           format,
           color: false,
           animations: false,
-          diagnostics: true,
+          debug: true,
         },
         {
           stdinIsTTY: false,

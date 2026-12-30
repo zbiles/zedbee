@@ -334,10 +334,11 @@ export async function runAction({
           options.base,
           "--format",
           options.format,
-          "--no-source",
+          "--source",
+          "omit",
           "--no-color",
           "--no-service",
-          ...(options.trust ? ["--trust-project-prettier"] : []),
+          ...(options.trust ? ["--trust", "prettier"] : []),
         ],
         {
           cwd: env.GITHUB_WORKSPACE,

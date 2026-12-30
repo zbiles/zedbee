@@ -7,11 +7,11 @@ import {
 import { metadataSizeFailure } from "../../project/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/report-path.js";
 import { AnalysisSessionCleanupError } from "../../scan/analysis-failure.js";
-import type { ChecksCommandIO } from "./command.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 function reportSnapshotConstructionFailure(
   error: SnapshotConstructionCleanupError,
-  io: ChecksCommandIO,
+  io: CommandIO,
 ): void {
   io.writeStderr(
     "Zedbee snapshot construction and cleanup both failed. Check temporary-directory permissions before retrying.\n",
@@ -26,7 +26,7 @@ function reportSnapshotConstructionFailure(
 
 function reportSessionCleanupFailure(
   error: AnalysisSessionCleanupError,
-  io: ChecksCommandIO,
+  io: CommandIO,
 ): void {
   if (error.primaryFailure !== undefined) {
     io.writeStderr(`${error.primaryFailure.message}\n`);
@@ -43,7 +43,7 @@ function reportSessionCleanupFailure(
   io.writeStderr("Check temporary-directory permissions before retrying.\n");
 }
 
-export function reportChecksFailure(error: unknown, io: ChecksCommandIO): void {
+export function reportChecksFailure(error: unknown, io: CommandIO): void {
   io.writeStderr("Zedbee could not describe the configured checks.\n");
   if (error instanceof SnapshotConstructionCleanupError) {
     reportSnapshotConstructionFailure(error, io);

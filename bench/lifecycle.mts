@@ -54,7 +54,7 @@ export async function runLifecycleBenchmark(
         "scan",
         "--format",
         "json",
-        "--diagnostics",
+        "--debug",
         ...(local ? ["--no-service"] : []),
       ],
     });

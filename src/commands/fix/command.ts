@@ -14,7 +14,6 @@ import { createTemporaryReportStore } from "../../reports/temporary/store.js";
 import {
   type FixCommandDependencies,
   type FixCommandOptions,
-  type FixCommandIO,
   summarize,
   type FixRun,
   closeExecutor,
@@ -33,6 +32,7 @@ import {
 } from "./plan.js";
 import { buildFixPlan } from "../../fixes/build-plan.js";
 import { resolveGitRepositoryRoot } from "../shared/repository-root.js";
+import type { CommandIO } from "../shared/command-io.js";
 
 const DEFAULT_DEPENDENCIES: FixCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,
@@ -107,7 +107,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
 
 export async function executeFixCommand(
   options: FixCommandOptions,
-  io: FixCommandIO,
+  io: CommandIO,
   dependencies: FixCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<0 | 1 | 2> {
   const started = performance.now();
@@ -135,7 +135,7 @@ export async function executeFixCommand(
       if (!run.cleanupFailed) io.writeStderr(SNAPSHOT_CLEANUP_WARNING);
       run.cleanupFailed = true;
     }
-    if (options.diagnostics)
+    if (options.debug)
       writeCommandDiagnostics(io, {
         command: "fix",
         durationMs: performance.now() - started,

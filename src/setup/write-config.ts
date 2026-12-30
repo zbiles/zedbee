@@ -322,7 +322,7 @@ async function assertEslintTrustConfirmed(
     for (const projectRoot of eslintRoots) {
       if (!(await hasProjectEslintTrust(root, projectRoot, "execute")))
         throw new ProjectEslintSetupError(
-          "Project ESLint requires separate execution trust. Use --trust-project-eslint or confirm its disclosure interactively.",
+          "Project ESLint requires separate execution trust. Use --trust eslint or confirm its disclosure interactively.",
         );
     }
   }
@@ -334,7 +334,7 @@ async function assertEslintTrustConfirmed(
     for (const projectRoot of eslintRoots) {
       if (!(await hasProjectEslintTrust(root, projectRoot, "messages")))
         throw new ProjectEslintSetupError(
-          "Full project ESLint messages require separate source-disclosure consent. Use --allow-project-eslint-messages or choose redacted messages.",
+          "Full project ESLint messages require separate source-disclosure consent. Use --trust eslint-messages or choose redacted messages.",
         );
     }
   }

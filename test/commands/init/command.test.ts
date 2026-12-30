@@ -1,3 +1,4 @@
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { format } from "prettier";
 import { resolveHookCommand } from "../../../src/hooks/command.js";
 import { TRACKED_HOOK_NAMES } from "../../../src/hooks/install.js";
@@ -28,10 +29,7 @@ import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
 import { executeInitCommand } from "../../../src/commands/init/command.js";
-import type {
-  InitCommandDependencies,
-  InitCommandIO,
-} from "../../../src/commands/init/run.js";
+import type { InitCommandDependencies } from "../../../src/commands/init/run.js";
 import { TelemetryStore } from "../../../src/telemetry/state.js";
 import { applyInitProposal } from "../../../src/setup/write-config.js";
 import { createInitProposal } from "../../../src/setup/recommend.js";
@@ -54,7 +52,7 @@ afterEach(async () => {
 
 function terminal(
   tty = false,
-): InitCommandIO & { stdout: string[]; stderr: string[] } {
+): CommandIO & { stdout: string[]; stderr: string[] } {
   const stdout: string[] = [];
   const stderr: string[] = [];
   return {
@@ -178,7 +176,7 @@ describe("executeInitCommand", () => {
     expect(
       await executeInitCommand(common, denied, dependencies(repository.root)),
     ).toBe(2);
-    expect(denied.stderr.join("")).toMatch(/trust-project-eslint/u);
+    expect(denied.stderr.join("")).toMatch(/--trust eslint/u);
     const allowed = terminal();
     expect(
       await executeInitCommand(
@@ -1070,7 +1068,7 @@ describe("executeInitCommand", () => {
     expect(io.stderr.join("")).toMatch(/trust/u);
   });
 
-  it("applies project formatting and persists local consent with --trust-project-prettier", async () => {
+  it("applies project formatting and persists local consent with --trust prettier", async () => {
     const repository = await createGitRepository("zedbee-init-project-apply-");
     await repository.write(
       "package.json",

@@ -92,7 +92,7 @@ describe("automatic rebase hook output", () => {
       expect(explicit.out).toContain("full report");
       const manual = await run({ hookInvocation: false });
       expect(manual.out).toContain("full report");
-      const diagnostic = await run({ diagnostics: true });
+      const diagnostic = await run({ debug: true });
       expect(diagnostic.out).toContain("full report");
       await rm(join(root, ".git", "rebase-merge"), { recursive: true });
       await writeFile(join(root, ".git", "rebase-merge"), "not a directory");

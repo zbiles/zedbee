@@ -263,7 +263,7 @@ export class ProjectPrettierTrustRequiredError extends Error {
     super(
       `Using the project's Prettier in ${
         projectRoot === "." ? "the repository root" : projectRoot
-      } requires explicit trust. Re-run with --trust-project-prettier or interactively.`,
+      } requires explicit trust. Re-run with --trust prettier or interactively.`,
     );
     this.name = "ProjectPrettierTrustRequiredError";
     this.projectRoot = projectRoot;

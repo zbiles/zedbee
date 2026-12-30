@@ -105,7 +105,7 @@ async function inspectedOnlyDiagnostic(
     untrusted.length > 0
       ? ` Missing execution consent for ${untrusted.join("; ")}.`
       : configured.length > 0
-        ? " All required installations are ready and trusted; the execution probe was skipped. For an optional execution probe, rerun doctor with --trust-project-prettier."
+        ? " All required installations are ready and trusted; the execution probe was skipped. For an optional execution probe, rerun doctor with --trust prettier."
         : "";
   return {
     id: "project-prettier",
@@ -114,7 +114,7 @@ async function inspectedOnlyDiagnostic(
     ...(untrusted.length > 0
       ? {
           remediation:
-            "Review and save project formatting consent with zedbee init, or rerun doctor with --trust-project-prettier for a one-time probe.",
+            "Review and save project formatting consent with zedbee init, or rerun doctor with --trust prettier for a one-time probe.",
         }
       : {}),
   };

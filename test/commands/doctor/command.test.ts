@@ -1,10 +1,10 @@
+import type { CommandIO } from "../../../src/commands/shared/command-io.js";
 import { chmod, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   executeDoctorCommand,
   type DoctorCommandOptions,
-  type DoctorCommandIO,
 } from "../../../src/commands/doctor/command.js";
 import {
   createDefaultDiagnosticProbe,
@@ -31,7 +31,7 @@ function terminal(
     readonly width?: number;
     readonly env?: Record<string, string | undefined>;
   } = {},
-): DoctorCommandIO & {
+): CommandIO & {
   stdout: string[];
   stderr: string[];
   stdoutIsTTY: boolean;
@@ -43,6 +43,7 @@ function terminal(
   return {
     stdout,
     stderr,
+    stdinIsTTY: false,
     stdoutIsTTY: options.stdoutIsTTY ?? false,
     width: options.width ?? 80,
     env: options.env ?? {},

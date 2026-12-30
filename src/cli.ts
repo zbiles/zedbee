@@ -2,13 +2,11 @@
 import { existsSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CliDependencies } from "./cli/program.js";
-export type { CliDependencies } from "./cli/program.js";
-export { scanTimeoutOverrides } from "./cli/options.js";
+import type { CommandDependencies } from "./commands/shared/command-context.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,
-  dependencies: CliDependencies = {},
+  dependencies: CommandDependencies = {},
 ): Promise<number> {
   return (await import("./cli/program.js")).runCli(argv, dependencies);
 }
@@ -48,6 +46,7 @@ export async function main(
 }
 
 const entry = process.argv[1];
+
 if (
   entry !== undefined &&
   realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))

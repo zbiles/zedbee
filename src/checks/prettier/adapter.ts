@@ -230,7 +230,7 @@ async function runProjectFiles(
         message:
           "Using this project's Prettier requires explicit trust for this repository.",
         remediation:
-          "Run zedbee init with project formatting, or pass --trust-project-prettier for this invocation.",
+          "Run zedbee init with project formatting, or pass --trust prettier for this invocation.",
       });
     }
     let installation;

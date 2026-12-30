@@ -73,9 +73,9 @@ describe("public documentation claims", () => {
   it("publishes runnable source-excerpt and report redirection commands", async () => {
     const reference = await read("docs/cli-reference.md");
     for (const command of [
-      "npx zedbee scan --include-source",
-      "npx zedbee scan --no-source",
-      "npx zedbee scan --format text --include-source > zedbee-report-with-source.txt",
+      "npx zedbee scan --source include",
+      "npx zedbee scan --source omit",
+      "npx zedbee scan --format text --source include > zedbee-report-with-source.txt",
     ]) {
       expect(reference).toContain(command);
     }
