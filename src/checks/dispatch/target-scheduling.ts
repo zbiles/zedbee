@@ -13,7 +13,8 @@ import {
   settleSkipped,
   type DispatchSchedule,
 } from "./schedule.js";
-import { executeDispatchTarget, executionResult } from "./target.js";
+import { executionResult } from "./execution-result.js";
+import { executeDispatchTarget } from "./target.js";
 import { incompleteResult } from "../results/incomplete-result.js";
 import { resolveScheduledTargetPolicy } from "./policy-scheduling.js";
 import { sanitizeCheckResult } from "../results/sanitize-result.js";
@@ -49,7 +50,7 @@ function settleTargetPolicyFailure(
     message: `${label} could not resolve policy for ${target.id}.`,
     remediation: "Check the target configuration and run zedbee doctor.",
   });
-  const execution = executionResult(result, null, target);
+  const execution = executionResult(result, null, { target });
   emit({
     type: "check-completed",
     checkId,
@@ -94,19 +95,17 @@ function scheduleTargetJob(
       target: target.id,
       timestamp: clock(),
     });
-    return executeDispatchTarget(
+    return executeDispatchTarget({
       adapter,
-      checkContext,
+      context: checkContext,
       target,
-      executionPolicy,
-      applicability.requiresBaseline,
-      {
-        clock,
-        emit,
-        collectObservations,
-        collectFixes: options.collectFixes === true,
-      },
-    );
+      policy: executionPolicy,
+      requiresBaseline: applicability.requiresBaseline,
+      clock,
+      emit,
+      collectObservations,
+      collectFixes: options.collectFixes === true,
+    });
   });
 }
 

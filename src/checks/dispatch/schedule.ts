@@ -2,9 +2,9 @@ import type { CheckTarget } from "../../catalog/check-target.js";
 import type { CheckResult } from "../../findings/types.js";
 import type { ResolvedCheckPolicy } from "../../configuration/schema.js";
 import type { CheckExecutionResult } from "../contract/adapter.js";
-import type { createDispatchObservationCollector } from "./cache.js";
+import type { CollectObservations } from "./observation-collector.js";
 import type { DispatchContext } from "./context.js";
-import { executionResult } from "./target.js";
+import { executionResult } from "./execution-result.js";
 import type { DispatchOptions } from "./dispatcher.js";
 import type { ScanEvent } from "./events.js";
 import {
@@ -21,9 +21,7 @@ export interface DispatchSchedule {
   readonly options: DispatchOptions;
   readonly clock: () => number;
   readonly emit: (event: ScanEvent) => void;
-  readonly collectObservations: ReturnType<
-    typeof createDispatchObservationCollector
-  >;
+  readonly collectObservations: CollectObservations;
   /** Check IDs that also have a Python adapter in this dispatch. */
   readonly pythonChecks: ReadonlySet<string>;
   readonly hasChangedJs: boolean;

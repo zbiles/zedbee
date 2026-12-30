@@ -1,6 +1,5 @@
 import type { CheckId } from "../../configuration/schema.js";
 import type {
-  CheckAdapter,
   ObservationCheckAdapter,
   LegacyCheckResultAdapter,
   CheckRunContext,

@@ -4,10 +4,6 @@ import {
 } from "../../project/source-paths.js";
 import type { CheckId } from "../../configuration/schema.js";
 import { isSupportedPrettierPath } from "../prettier/supported-path.js";
-import {
-  COMPILER_SOURCE as JAVASCRIPT_SOURCE,
-  TYPESCRIPT_SOURCE,
-} from "../compiler/paths.js";
 
 export type ArtifactKind = "text" | "binary" | "git-lfs-pointer" | "submodule";
 

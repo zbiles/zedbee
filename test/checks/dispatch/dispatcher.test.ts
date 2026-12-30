@@ -229,27 +229,25 @@ describe("observation result preparation failures", () => {
     const adapter = observationAdapter(async () => {
       throw new Error("Collection must use the supplied observation set");
     });
-    const execution = await executeDispatchTarget(
-      { ...adapter, id: checkId },
+    const execution = await executeDispatchTarget({
+      adapter: { ...adapter, id: checkId },
       context,
-      context.target,
-      context.config.checks.types,
-      true,
-      {
-        clock: () => 1,
-        emit: (event) => events.push(event),
-        collectFixes: false,
-        collectObservations: async () => ({
-          checkId,
-          target: context.target,
-          baselineObservations: [],
-          targetObservations: [],
-          get comparisonContext(): never {
-            throw error;
-          },
-        }),
-      },
-    );
+      target: context.target,
+      policy: context.config.checks.types,
+      requiresBaseline: true,
+      clock: () => 1,
+      emit: (event) => events.push(event),
+      collectFixes: false,
+      collectObservations: async () => ({
+        checkId,
+        target: context.target,
+        baselineObservations: [],
+        targetObservations: [],
+        get comparisonContext(): never {
+          throw error;
+        },
+      }),
+    });
     const completedEvent = events.find(
       (event) => event.type === "check-completed",
     );
