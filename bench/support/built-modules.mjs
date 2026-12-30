@@ -2,16 +2,24 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-/** Import one built module from a chosen Swarm installation or checkout. */
-export function importBuilt(root, path) {
-  return import(pathToFileURL(join(root, "dist", path)).href);
+/** Where earlier releases, which the benchmarks compare against, kept a module. */
+function earlierPaths(path) {
+  const flat = path
+    .replace(/^core\/checks\//u, "checks/")
+    .replace(/^features\/check-workers\/data\//u, "checks/runner/")
+    .replace(/^features\/(\w+)\/domain\//u, "$1/");
+  return [flat, flat.replace(/^checks\/cache\//u, "cache/")];
 }
 
-/** Earlier releases, which the benchmarks compare against, used dist/cache. */
-export function importObservationCache(root) {
-  const current = "checks/cache/store.js";
-  return importBuilt(
-    root,
-    existsSync(join(root, "dist", current)) ? current : "cache/store.js",
+/** Import one built module from a chosen Swarm installation or checkout. */
+export function importBuilt(root, path) {
+  const location = [path, ...earlierPaths(path)].find((candidate) =>
+    existsSync(join(root, "dist", candidate)),
   );
+  return import(pathToFileURL(join(root, "dist", location ?? path)).href);
+}
+
+/** Saved analysis results, wherever this version keeps them. */
+export function importObservationCache(root) {
+  return importBuilt(root, "core/checks/cache/store.js");
 }

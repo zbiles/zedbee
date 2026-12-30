@@ -1,8 +1,8 @@
 import * as ts from "typescript";
 import { creator } from "@secretlint/secretlint-rule-preset-recommend";
-import { managedRuleInventory } from "../../dist/configuration/checks/eslint-rules.js";
-import { structuralRules } from "../../dist/checks/structural-security/rules.js";
-import { DEPENDENCY_RULE_NAMES } from "../../dist/checks/dependency-architecture/rules.js";
+import { managedRuleInventory } from "../../dist/core/configuration/checks/eslint-rules.js";
+import { structuralRules } from "../../dist/features/structural-security/domain/rules.js";
+import { DEPENDENCY_RULE_NAMES } from "../../dist/features/dependency-architecture/domain/rules.js";
 
 import { compareText } from "../shared/compare-text.mjs";
 

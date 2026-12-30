@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { executeScanCommand } from "../../src/commands/scan/command.js";
-import { loadConfigFromCommit } from "../../src/configuration/git-config.js";
-import type { CheckResult } from "../../src/findings/types.js";
-import { resolveConfig } from "../../src/configuration/profiles.js";
+import { executeScanCommand } from "../../src/features/scan/cli/command.js";
+import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
+import type { CheckResult } from "../../src/core/findings/types.js";
+import { resolveConfig } from "../../src/core/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/git/comparison/base.js";
-import { GitClient } from "../../src/git/client.js";
+} from "../../src/core/git/read-change-set.js";
+import { resolveBaseComparison } from "../../src/core/git/comparison/base.js";
+import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/git/snapshot/build.js";
-import { inspectRepository } from "../../src/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/scan/policy.js";
-import { renderJson } from "../../src/reports/formats/json.js";
-import { renderText } from "../../src/reports/formats/text.js";
-import { runScan } from "../../src/scan/run-scan.js";
-import type { RunScanDependencies } from "../../src/scan/run-scan-options.js";
+} from "../../src/core/git/snapshot/build.js";
+import { inspectRepository } from "../../src/core/project/inspect-repository.js";
+import { evaluatePolicy } from "../../src/features/scan/domain/policy.js";
+import { renderJson } from "../../src/features/reports/domain/formats/json.js";
+import { renderText } from "../../src/features/reports/domain/formats/text.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
+import type { RunScanDependencies } from "../../src/features/scan/domain/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 function lintResult(): CheckResult {
@@ -389,7 +389,7 @@ describe("partially staged reporting", () => {
 });
 
 it("keeps a renamed import blocked until its repair is staged and preserves independent unsafe blockers", async () => {
-  const { CHECK_IDS } = await import("../../src/catalog/check-ids.js");
+  const { CHECK_IDS } = await import("../../src/core/catalog/check-ids.js");
   const repo = await createGitRepository("zedbee-staged-import-");
   await repo.write("package.json", '{"name":"staged-import","type":"module"}');
   await repo.write(

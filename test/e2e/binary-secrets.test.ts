@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/catalog/check-ids.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
+import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe.each(["index", "base"] as const)("%s secrets scans", (mode) => {

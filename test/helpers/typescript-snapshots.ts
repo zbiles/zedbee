@@ -1,7 +1,7 @@
-import { programObservations } from "../../src/checks/typescript/collect-side.js";
-import { createSnapshotProgram } from "../../src/checks/typescript/compiler-host.js";
-import { TYPESCRIPT_SOURCE } from "../../src/checks/compiler/paths.js";
-import type { Observation } from "../../src/findings/types.js";
+import { programObservations } from "../../src/features/types/domain/collect-side.js";
+import { createSnapshotProgram } from "../../src/core/checks/compiler/host/compiler-host.js";
+import { TYPESCRIPT_SOURCE } from "../../src/core/checks/compiler/paths.js";
+import type { Observation } from "../../src/core/findings/types.js";
 
 export interface InMemoryTypescriptSnapshots {
   readonly baseline: Readonly<Record<string, string>>;

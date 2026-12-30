@@ -1,4 +1,4 @@
-import { LIMITS } from "../settings/limits.js";
+import { LIMITS } from "./settings/limits.js";
 import { isAbsolute, relative, sep } from "node:path";
 
 export function normalizeRepositoryPath(path: string): string {

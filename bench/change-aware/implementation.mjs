@@ -25,10 +25,13 @@ async function packageDigest(root) {
 
 /** Load the parts of one installed or built package that the scans need. */
 export async function loadImplementation(root) {
-  const { runScan } = await importBuilt(root, "scan/run-scan.js");
+  const { runScan } = await importBuilt(
+    root,
+    "features/scan/domain/run-scan.js",
+  );
   const { createLocalAnalyzerExecutor } = await importBuilt(
     root,
-    "checks/runner/executor.js",
+    "features/check-workers/data/executor.js",
   );
   const { ObservationCacheStore } = await importObservationCache(root);
   return {

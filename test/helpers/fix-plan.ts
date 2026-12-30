@@ -1,4 +1,7 @@
-import type { FixPlanFile, FixPlanItem } from "../../src/fixes/types.js";
+import type {
+  FixPlanFile,
+  FixPlanItem,
+} from "../../src/features/fix/contract/types.js";
 
 /** A file whose planned fixes can all be applied, unless told otherwise. */
 export function fixPlanFile(
