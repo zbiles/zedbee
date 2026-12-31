@@ -3,7 +3,7 @@ import type * as NodeFs from "node:fs";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import type { SnapshotRegistryEntry } from "../../../core/files/snapshot-registry.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 
@@ -40,10 +40,10 @@ export function virtualCanonicalPath(
 /** Lay out the inventory with empty files; contents arrive when first read. */
 export function writeSnapshotInventory(
   fs: typeof NodeFs,
-  registry: SnapshotRegistry,
+  snapshotRoot: string,
+  entries: readonly SnapshotRegistryEntry[],
   capture: CapturedDependencies,
 ): void {
-  const entries = registry.entries();
   let metadataBytes = 0;
   for (const entry of entries) {
     metadataBytes += Buffer.byteLength(entry.repositoryPath) + 256;
@@ -61,7 +61,7 @@ export function writeSnapshotInventory(
   for (const entry of entries) {
     if (entry.kind !== "symlink") continue;
     fs.symlinkSync(
-      virtualCanonicalPath(registry.snapshotRoot, entry.canonicalPath),
+      virtualCanonicalPath(snapshotRoot, entry.canonicalPath),
       virtualPath(entry.repositoryPath),
     );
   }

@@ -1,10 +1,16 @@
 import { isGitObjectId } from "../../../core/git/comparison/base-ref.js";
+import {
+  type LineRange,
+  intersectRanges,
+} from "../../../core/git/change-set.js";
+import { sha256Hex } from "../../../shared/sha256.js";
 import type { CheckResult, Finding } from "../../../core/findings/types.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { ScanReport } from "../../reports/index.js";
 
+/** Leaves out the message, which can quote a value from one parent. */
 function findingKey(finding: Finding): string {
-  return JSON.stringify([finding.id, finding.message, finding.location]);
+  return JSON.stringify([finding.id, finding.location]);
 }
 
 function checkKey(check: CheckResult): string {
@@ -62,6 +68,57 @@ function incompleteForParent(
   };
 }
 
+/** Whether a finding covers just the changed lines, which differ by parent. */
+function coversChangedLines(finding: Finding): boolean {
+  return finding.attribution.kind === "transformation-diff";
+}
+
+function reportedLines(check: CheckResult, like: Finding): LineRange[] {
+  return check.findings.flatMap(({ rule, attribution, location }) =>
+    rule === like.rule &&
+    attribution.kind === like.attribution.kind &&
+    location?.file === like.location?.file &&
+    location?.startLine !== undefined
+      ? [
+          {
+            start: location.startLine,
+            end: location.endLine ?? location.startLine,
+          },
+        ]
+      : [],
+  );
+}
+
+/** The parts of a finding on lines that every other parent reports too. */
+function sharedLineFindings(
+  finding: Finding,
+  others: readonly CheckResult[],
+): Finding[] {
+  const { location } = finding;
+  if (location?.startLine === undefined) return [];
+  const { file, startLine, endLine = startLine } = location;
+  return others
+    .reduce(
+      (lines, other) => intersectRanges(lines, reportedLines(other, finding)),
+      [{ start: startLine, end: endLine }],
+    )
+    .map(({ start, end }) =>
+      start === startLine && end === endLine
+        ? finding
+        : {
+            ...finding,
+            id: sha256Hex(
+              [finding.check, finding.rule, file, start, end].join("\0"),
+            ),
+            location: { file, startLine: start, endLine: end },
+            attribution: {
+              ...finding.attribution,
+              evidence: [`Every merge parent reports lines ${start}-${end}`],
+            },
+          },
+    );
+}
+
 /** Findings of the first result that every other parent also reports. */
 function sharedFindings(
   first: CheckResult,
@@ -70,11 +127,13 @@ function sharedFindings(
 ): Finding[] {
   const counts = others.map((check) => countFindingKeys(check.findings));
   return first.findings
-    .filter((finding) => {
+    .flatMap((finding) => {
+      if (coversChangedLines(finding))
+        return sharedLineFindings(finding, others);
       const key = findingKey(finding);
-      if (counts.some((count) => (count.get(key) ?? 0) === 0)) return false;
+      if (counts.some((count) => (count.get(key) ?? 0) === 0)) return [];
       for (const count of counts) count.set(key, count.get(key)! - 1);
-      return true;
+      return [finding];
     })
     .map((finding) => ({
       ...finding,

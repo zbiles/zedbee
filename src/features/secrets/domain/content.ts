@@ -10,6 +10,7 @@ import { LIMITS } from "../../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { hasUnsupportedName } from "../../../core/project/source-paths.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
 import { unsafeSecretFile } from "./content-error.js";
 import { readTextSource, type SecretTextSource } from "./read-text-source.js";
@@ -96,9 +97,14 @@ interface ChangedPair {
 function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
   const targetPaths = selectedChangedPaths(context, "secrets", "target");
   const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
+  // A link's old text is a path, so the file that replaces it is all new.
+  const baselineLinks = new Set(context.snapshots?.baselineSymlinkPaths);
   const baselinePathFor = (file: ChangedFile): string | undefined => {
     const path = file.previousPath ?? file.path;
-    return file.status === "added" || !baselinePaths.has(path)
+    return file.status === "added" ||
+      hasUnsupportedName(path) ||
+      baselineLinks.has(path) ||
+      !baselinePaths.has(path)
       ? undefined
       : path;
   };
