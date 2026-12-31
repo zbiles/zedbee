@@ -1,6 +1,9 @@
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { parseManifest } from "./manifest.js";
+import { HookInstallationError } from "../contract/installation-error.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { hookFile } from "../data/hook-files.js";
+import { checkoutsWithoutHusky } from "../data/other-checkouts.js";
 import {
   customHooksIntegration,
   rawHooksIntegration,
@@ -20,6 +23,7 @@ import { sharedHuskyOwner } from "../data/managers/shared-owner.js";
 import { simpleGitHooksIntegration } from "./integrations/simple-git-hooks.js";
 import { newHuskyIntegration } from "./integrations/tracked-husky.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "./managers/husky.js";
+import { exitBeforeScan } from "./managers/scan-placement.js";
 import type { InitHookChoice, ResolvedHookChoice } from "../contract/types.js";
 
 const INTEGRATIONS: Readonly<Record<ResolvedHookChoice, HookIntegration>> = {
@@ -44,12 +48,7 @@ type Manifest = Record<string, unknown> | undefined;
 async function packageData(root: string): Promise<Manifest> {
   const file = await hookFile(root, "package.json");
   if (file === undefined) return undefined;
-  const parsed: unknown = JSON.parse(file.contents);
-  if (!isRecord(parsed))
-    throw new Error(
-      "Zedbee could not inspect package.json for hook integration.",
-    );
-  return parsed;
+  return parseManifest(file.contents);
 }
 
 function dependencyNames(manifest: Manifest): Set<string> {
@@ -99,8 +98,8 @@ async function integrateRepositoryHusky(
   if (existing === "raw" || existing === "none")
     return newHuskyIntegration(repositoryRoot, commands, false);
   if (existing !== "husky")
-    throw new Error(
-      "Repository hook setup cannot replace the existing hook manager.",
+    throw new HookInstallationError(
+      `This repository already runs its hooks with ${existing}. Rerun zedbee init with --hook auto to use it.`,
     );
   return existingHuskyIntegration(repositoryRoot, commands, "repository");
 }
@@ -131,13 +130,69 @@ async function integrateDetectedHusky(
   }
 }
 
-export async function detectHookIntegration(
+/** Says where a project's own commands can finish a hook without a scan. */
+function earlyExitNotices({
+  change,
+  changes = [],
+}: DetectedHookIntegration): readonly string[] {
+  return [change, ...changes].flatMap((file) => {
+    if (
+      file === undefined ||
+      !/(?:^|\/)pre-(?:merge-)?commit$/u.test(file.relativePath)
+    )
+      return [];
+    const line = exitBeforeScan(file.after);
+    return line === undefined
+      ? []
+      : [
+          `${file.relativePath} can exit on line ${line}, before the scan. Commits that exit there are not scanned.`,
+        ];
+  });
+}
+
+/** Names the checkouts that run no hooks after setup changes the hooks path. */
+async function otherCheckoutNotices(
+  root: string,
+  { hooksPathChange }: DetectedHookIntegration,
+): Promise<readonly string[]> {
+  if (hooksPathChange === undefined) return [];
+  const paths = await checkoutsWithoutHusky(root);
+  return paths.length === 0
+    ? []
+    : [
+        `Git uses one hooks setting for every checkout of this repository. Commits in these checkouts run no hooks until they have the new .husky files: ${paths.join(", ")}. Use --hook raw to cover every checkout now.`,
+      ];
+}
+
+function withNotices(
+  integration: DetectedHookIntegration,
+  notices: readonly string[],
+): DetectedHookIntegration {
+  if (notices.length === 0) return integration;
+  const { activation } = integration;
+  return {
+    ...integration,
+    activation: {
+      ...activation,
+      message: [activation.message, ...notices].join(" "),
+      ...(activation.interactiveMessage === undefined
+        ? {}
+        : {
+            interactiveMessage: [activation.interactiveMessage, ...notices]
+              .join(" ")
+              .trim(),
+          }),
+      notices: [...(activation.notices ?? []), ...notices],
+    },
+  };
+}
+
+async function integrateHooks(
   repositoryRoot: string,
   requested: InitHookChoice,
-  command = ZEDBEE_COMMAND,
-  mergeCommand = mergeHookCommand(command),
+  command: string,
+  mergeCommand: string,
 ): Promise<DetectedHookIntegration> {
-  repositoryRoot = await canonicalPath(repositoryRoot);
   const commands: HookCommands = {
     "pre-commit": command,
     "pre-merge-commit": mergeCommand,
@@ -157,4 +212,23 @@ export async function detectHookIntegration(
     return integrateDetectedHusky(repositoryRoot, commands);
   if (requested === "auto" && hook === "none") return BLOCKED_HOOKS;
   return INTEGRATIONS[hook].integrate(repositoryRoot, commands);
+}
+
+export async function detectHookIntegration(
+  repositoryRoot: string,
+  requested: InitHookChoice,
+  command = ZEDBEE_COMMAND,
+  mergeCommand = mergeHookCommand(command),
+): Promise<DetectedHookIntegration> {
+  const root = await canonicalPath(repositoryRoot);
+  const integration = await integrateHooks(
+    root,
+    requested,
+    command,
+    mergeCommand,
+  );
+  return withNotices(integration, [
+    ...earlyExitNotices(integration),
+    ...(await otherCheckoutNotices(root, integration)),
+  ]);
 }

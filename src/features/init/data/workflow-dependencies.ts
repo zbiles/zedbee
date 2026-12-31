@@ -206,6 +206,20 @@ async function assertYarnVersionKnown(
     throw new Error("Modern Yarn needs an exact packageManager version.");
 }
 
+/** A pnpm release that reads the lockfile; from pnpm 9, older ones fail. */
+async function pnpmVersionForLockfile(
+  registry: SnapshotRegistry,
+  directory: string,
+): Promise<string | undefined> {
+  const path = posix.join(directory, "pnpm-lock.yaml");
+  if (registry.resolve(path)?.targetKind !== "file") return undefined;
+  const format = /^lockfileVersion:\s*['"]?(\d+)/mu.exec(
+    await readContainedFile(registry, path),
+  )?.[1];
+  if (format === "5") return "7.33.7";
+  return format === "6" ? "8.15.9" : undefined;
+}
+
 function installSteps(
   directory: string,
   { manager, locked }: Install,
@@ -243,12 +257,14 @@ export async function dependencySteps(
     ...requiredInstalls(inspection, project),
   ].sort(([a], [b]) => compareCodeUnits(a, b))) {
     safeWorkflowValue(directory);
-    const version = managerVersion(
+    let version = managerVersion(
       project.manifests.get(directory)?.packageManager,
       install.manager,
     );
     if (install.manager === "yarn" && version === undefined)
       await assertYarnVersionKnown(project.registry, directory);
+    if (install.manager === "pnpm")
+      version ??= await pnpmVersionForLockfile(project.registry, directory);
     steps.push(...installSteps(directory, install, version));
   }
   return steps;

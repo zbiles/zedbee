@@ -130,6 +130,15 @@ function generatedEntries(
   return [];
 }
 
+/** The ignore files a settings copy carries over, as exclusions. */
+export function copiedExclusions(
+  formatting: FormattingConfigInput | undefined,
+): readonly unknown[] {
+  return formatting?.choice === "copy"
+    ? (formatting.imported?.pathExclusions ?? [])
+    : [];
+}
+
 /** Applies the formatting choice to an existing JSONC configuration. */
 export function applyFormattingChoice(
   updated: string,
@@ -153,12 +162,7 @@ export function applyFormattingChoice(
   const userExclusions = existingExclusions.filter(
     (entry) => !isGeneratedOverrideEntry(entry),
   );
-  const finalExclusions = [
-    ...userExclusions,
-    ...(formatting.choice === "copy"
-      ? (formatting.imported?.pathExclusions ?? [])
-      : []),
-  ];
+  const finalExclusions = [...userExclusions, ...copiedExclusions(formatting)];
   if (existingExclusions.length > 0 || finalExclusions.length > 0) {
     next = setJsoncValue(next, ["exclusions"], finalExclusions);
   }

@@ -1,3 +1,4 @@
+import { withoutByteOrderMark } from "../../../../shared/utf8.js";
 import { dirname, relative, resolve, sep } from "node:path";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { isContainedPath } from "../../../../shared/repository-path.js";
@@ -36,7 +37,7 @@ export function captureSnapshotFiles(
   return new Map(
     Object.entries(files).map(([path, source]) => [
       resolve(snapshotRoot, ...normalizeRepositoryPath(path).split("/")),
-      source,
+      withoutByteOrderMark(source),
     ]),
   );
 }

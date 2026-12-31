@@ -94,7 +94,9 @@ describe("buildFixPlan", () => {
           }),
         }),
       }),
-    ).rejects.toThrow("unsupported staged input");
+    ).rejects.toMatchObject({
+      reasons: [{ code: "UNSUPPORTED_BINARY_INPUT", path: "src/value.ts" }],
+    });
     expect(calls).toEqual(["cleanup"]);
   });
 
@@ -137,7 +139,10 @@ describe("buildFixPlan", () => {
           },
         }),
       }),
-    ).rejects.toThrow("invalid config");
+    ).rejects.toMatchObject({
+      reasons: [{ code: "CONFIGURATION_FAILED" }],
+      cause: new Error("invalid config"),
+    });
     expect(calls).toEqual([]);
   });
 

@@ -148,11 +148,11 @@ describe("project discovery diagnostics through dispatch", () => {
     ).rejects.toMatchObject({ code: "INVALID_SNAPSHOT_DATA" });
   });
 
-  it("rejects unsafe path characters instead of displaying them in skipped coverage", async () => {
+  it("sets unsafe names aside for refusal instead of displaying them", async () => {
     const path = "tools/unsafe\u202ename.js";
     const context = await contextFor([path], undefined, true);
+    expect(context.targetInspection.unsupportedSourceNames).toEqual([path]);
     const results = await dispatchChecks(adaptersFor(["lint"]), context);
-    expect(results[0]?.result.status).toBe("incomplete");
     expect(JSON.stringify(results)).not.toContain("\u202e");
   });
 

@@ -12,7 +12,7 @@ import {
 } from "./package-manager.js";
 import type { SnapshotRegistry } from "../files/snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../files/snapshot-root.js";
-import { MANAGED_SOURCE_PATH } from "./source-paths.js";
+import { hasUnsupportedName, MANAGED_SOURCE_PATH } from "./source-paths.js";
 import type { RepositoryInspection, WorkspaceInspection } from "./types.js";
 import {
   physicalWorkspaceOrder,
@@ -189,9 +189,13 @@ export async function inspectRepository(
   const readHooks = dependencies.readHooks ?? (() => undefined);
   const discovered = await discoverWorkspaces(registry, readHooks);
   assertRequiredPathsAvailable(registry, discovered);
+  const sources = discoverRepositoryFiles(registry, (path) =>
+    MANAGED_SOURCE_PATH.test(path),
+  );
+  const unsupportedSourceNames = sources.filter(hasUnsupportedName);
   const { byWorkspace, unownedSourceFiles } = assignFilesToWorkspaces(
     discovered,
-    discoverRepositoryFiles(registry, (path) => MANAGED_SOURCE_PATH.test(path)),
+    sources.filter((path) => !hasUnsupportedName(path)),
     discoverRepositoryFiles(
       registry,
       (path) => TSCONFIG_NAME.test(posix.basename(path)),
@@ -214,6 +218,9 @@ export async function inspectRepository(
     snapshotRoot: canonicalRoot,
     fileSymlinkTargets: fileSymlinkTargets(registry, canonicalRoot),
     unownedSourceFiles: Object.freeze(unownedSourceFiles),
+    ...(unsupportedSourceNames.length === 0
+      ? {}
+      : { unsupportedSourceNames: Object.freeze(unsupportedSourceNames) }),
     packageManager: detectPackageManager(
       rootWorkspace?.manifest.packageManager,
       lockfiles,
