@@ -1,3 +1,5 @@
+import { rm, symlink } from "node:fs/promises";
+import { join } from "node:path";
 import { expect, it } from "vitest";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
@@ -55,5 +57,25 @@ it.each(["build", "dist", "vendor", "generated", "out", "coverage"])(
       outcome: "pass",
       files: [],
     });
+  },
+);
+
+it.skipIf(process.platform === "win32")(
+  "scans a file that replaces a symbolic link",
+  async () => {
+    const repository = await repositoryWithSecretsCheck();
+    const path = join(repository.root, "settings.js");
+    await repository.write("other.js", "export const port = 1;\n");
+    await symlink("other.js", path);
+    await repository.commitAll("link");
+    await rm(path);
+    const scan = async (source: string) => {
+      await repository.write("settings.js", source);
+      await repository.git(["add", "settings.js"]);
+      return (await runScan({ repositoryRoot: repository.root, cache: false }))
+        .outcome;
+    };
+    expect(await scan("export const port = 2;\n")).toBe("pass");
+    expect(await scan(`export const token = "${TOKEN}";\n`)).toBe("blocked");
   },
 );
