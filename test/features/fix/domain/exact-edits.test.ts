@@ -34,6 +34,37 @@ describe("per-file exact-edit mapping", () => {
     expect(composeExactFixes("a😀b", "Xa😀b", [edit(1, 3)])).toBe("XaFIXb");
   });
 
+  it("refuses overlapping edits instead of garbling the file", () => {
+    expect(
+      composeExactFixes("abcdef", "abcdef", [edit(1, 4), edit(2, 5)]),
+    ).toBeUndefined();
+    expect(composeExactFixes("abcd", "abcd", [edit(1, 2), edit(2, 3)])).toBe(
+      "aFIXFIXd",
+    );
+  });
+
+  it("moves every edit onto exactly the text it had in the base", () => {
+    const base = "abcabcab";
+    const versions = [
+      "Xabcabcab",
+      "abcXabcab",
+      "abcabcabX",
+      "bcabcab",
+      "abcab",
+    ];
+    for (const working of versions) {
+      const mapping = createExactEditMapping(base, working)!;
+      for (let start = 0; start < base.length; start++)
+        for (let end = start + 1; end <= base.length; end++) {
+          const place = mapping.mapEdit(edit(start, end));
+          if (place !== undefined)
+            expect(working.slice(place.start, place.end)).toBe(
+              base.slice(start, end),
+            );
+        }
+    }
+  });
+
   it("uses one diff for a thousand exact edits and preserves partial skips", () => {
     const base = "abcdefghij".repeat(10_000);
     const edits = Array.from({ length: 1_000 }, (_, index) =>

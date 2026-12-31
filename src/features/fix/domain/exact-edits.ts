@@ -46,107 +46,84 @@ export function overlappingExactEdits(
   return conflicts;
 }
 
-interface Span {
+/** Text both versions share, and where it starts in the working file. */
+interface UnchangedSpan {
   readonly start: number;
   readonly end: number;
   readonly working: number;
 }
+
 interface ExactEditMapping {
   mapEdit(
     edit: ExactFixEdit,
   ): Readonly<{ start: number; end: number }> | undefined;
 }
 
-/** First index for which the monotone predicate holds. */
-function lowerBound<T>(
-  values: readonly T[],
-  predicate: (value: T) => boolean,
-): number {
-  let low = 0;
-  let high = values.length;
-  while (low < high) {
-    const middle = low + Math.floor((high - low) / 2);
-    if (predicate(values[middle]!)) high = middle;
-    else low = middle + 1;
+function unchangedSpans(
+  base: string,
+  working: string,
+): readonly UnchangedSpan[] | undefined {
+  if (base === working) return [{ start: 0, end: base.length, working: 0 }];
+  const components = diffChars(base, working, {
+    timeout: LIMITS.fixes.characterDiffMs,
+  });
+  if (components === undefined) return undefined;
+  const spans: UnchangedSpan[] = [];
+  let start = 0;
+  let workingStart = 0;
+  for (const { added, removed, value } of components) {
+    const end = start + value.length;
+    if (!added && !removed) spans.push({ start, end, working: workingStart });
+    if (!added) start = end;
+    if (!removed) workingStart += value.length;
   }
-  return low;
+  return spans;
 }
 
-/** One diff and compact unchanged spans per file; no edited text is built while planning. */
+/** The last span that starts at or before a position. */
+function spanAt(
+  spans: readonly UnchangedSpan[],
+  position: number,
+): UnchangedSpan | undefined {
+  let low = 0;
+  let high = spans.length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (spans[middle]!.start <= position) low = middle + 1;
+    else high = middle;
+  }
+  return spans[low - 1];
+}
+
+/**
+ * Moves edits from the base text to the working text with one diff per file.
+ * An edit moves only when the text it replaces is unchanged. An insertion also
+ * needs unchanged text on both sides, or its place would be a guess.
+ */
 export function createExactEditMapping(
   base: string,
   working: string,
 ): ExactEditMapping | undefined {
-  const components =
-    base === working
-      ? [{ value: base }]
-      : diffChars(base, working, { timeout: LIMITS.fixes.characterDiffMs });
-  if (components === undefined) return undefined;
-  const spans: Span[] = [];
-  const removals: { start: number; end: number }[] = [];
-  const additions: number[] = [];
-  let baseOffset = 0;
-  let workingOffset = 0;
-  for (const component of components) {
-    const length = component.value.length;
-    if ("added" in component && component.added) {
-      additions.push(baseOffset);
-      workingOffset += length;
-    } else if ("removed" in component && component.removed) {
-      removals.push({ start: baseOffset, end: baseOffset + length });
-      baseOffset += length;
-    } else {
-      spans.push({
-        start: baseOffset,
-        end: baseOffset + length,
-        working: workingOffset,
-      });
-      baseOffset += length;
-      workingOffset += length;
-    }
-  }
-  const characterOffset = (position: number): number | undefined => {
-    const span = spans[lowerBound(spans, (span) => span.end > position)];
-    return span !== undefined && span.start <= position
-      ? span.working + position - span.start
-      : undefined;
-  };
+  const spans = unchangedSpans(base, working);
+  if (spans === undefined) return undefined;
   return Object.freeze({
-    mapEdit(edit: ExactFixEdit) {
-      const insertion = edit.start === edit.end;
-      const removed =
-        removals[
-          lowerBound(removals, (span) =>
-            insertion ? span.end >= edit.start : span.end > edit.start,
-          )
-        ];
-      if (
-        removed !== undefined &&
-        (insertion ? removed.start <= edit.start : removed.start < edit.end)
-      )
-        return undefined;
-      const added =
-        additions[
-          lowerBound(additions, (position) =>
-            insertion ? position >= edit.start : position > edit.start,
-          )
-        ];
-      if (
-        added !== undefined &&
-        (insertion ? added === edit.start : added < edit.end)
-      )
-        return undefined;
-      const start =
-        characterOffset(edit.start) ??
-        (insertion && edit.start === base.length ? working.length : undefined);
-      const last = insertion ? start : characterOffset(edit.end - 1);
-      if (start === undefined || last === undefined) return undefined;
-      return Object.freeze({ start, end: insertion ? start : last + 1 });
+    mapEdit({ start, end }: ExactFixEdit) {
+      const span = spanAt(spans, start);
+      if (span === undefined || end > span.end) return undefined;
+      const offset = span.working - span.start;
+      if (start === end) {
+        const followsText = start > span.start || (start === 0 && offset === 0);
+        const precedesText =
+          end < span.end ||
+          (end === base.length && end + offset === working.length);
+        if (!followsText || !precedesText) return undefined;
+      }
+      return Object.freeze({ start: start + offset, end: end + offset });
     },
   });
 }
 
-/** Maps base UTF-16 offsets to working UTF-16 offsets, constructing text only at apply. */
+/** Applies the edits to the working text, or nothing when any cannot apply. */
 export function composeExactFixes(
   base: string,
   working: string,
@@ -154,34 +131,15 @@ export function composeExactFixes(
 ): string | undefined {
   const mapping = createExactEditMapping(base, working);
   if (mapping === undefined) return undefined;
-  const mapped: { start: number; end: number; replacement: string }[] = [];
-  for (const edit of [...edits].sort(
-    (left, right) => right.start - left.start || right.end - left.end,
-  )) {
-    const offsets = mapping.mapEdit(edit);
-    if (offsets === undefined) return undefined;
-    mapped.push({
-      start: offsets.start,
-      end: offsets.end,
-      replacement: edit.replacement,
-    });
-  }
-  const disjoint = mapped.every(
-    (current, index) => index === 0 || current.end <= mapped[index - 1]!.start,
-  );
-  if (!disjoint) {
-    let merged = working;
-    for (const entry of mapped) {
-      merged = `${merged.slice(0, entry.start)}${entry.replacement}${merged.slice(entry.end)}`;
-    }
-    return merged;
-  }
   const pieces: string[] = [];
   let cursor = 0;
-  for (let index = mapped.length - 1; index >= 0; --index) {
-    const entry = mapped[index]!;
-    pieces.push(working.slice(cursor, entry.start), entry.replacement);
-    cursor = entry.end;
+  for (const edit of [...edits].sort(
+    (left, right) => left.start - right.start || left.end - right.end,
+  )) {
+    const place = mapping.mapEdit(edit);
+    if (place === undefined || place.start < cursor) return undefined;
+    pieces.push(working.slice(cursor, place.start), edit.replacement);
+    cursor = place.end;
   }
   pieces.push(working.slice(cursor));
   return pieces.join("");
