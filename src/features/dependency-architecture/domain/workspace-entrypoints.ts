@@ -12,6 +12,7 @@ import {
   URL_SCHEME,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
+import { publishedSource } from "../../../core/checks/project/built-source.js";
 import { packageExportTargetsForConditions } from "../../../core/checks/project/package-export-targets.js";
 
 function entrypointRecord(value: unknown): Record<string, unknown> {
@@ -106,21 +107,7 @@ function containedEntrypoint(
   if (leavesFolder(base)) {
     throw new TypeError("Workspace entrypoint escaped the snapshot");
   }
-  const candidates = new Set<string>([
-    base,
-    base.replace(/(^|\/)dist\//u, "$1src/"),
-  ]);
-  for (const candidate of [...candidates]) {
-    const withoutExtension = candidate.replace(
-      /\.(?:[cm]?js|jsx|d\.ts)$/iu,
-      "",
-    );
-    for (const extension of ENTRY_EXTENSIONS) {
-      candidates.add(`${withoutExtension}${extension}`);
-      candidates.add(`${candidate}/index${extension}`);
-    }
-  }
-  return [...candidates].find((candidate) => sourceFiles.has(candidate));
+  return publishedSource(base, sourceFiles);
 }
 
 function workspaceAliasEntries(

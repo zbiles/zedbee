@@ -429,6 +429,11 @@ checked for exact framework consumption. Reachable library exports still receive
 normal analysis. Custom `pageExtensions`, MDX/custom compilers and
 `next <command> <subdirectory>` discovery are outside these default conventions.
 
+Files that `package.json` publishes through `main`, `module`, `types`, `bin` or
+`exports` are entries. When a published file is build output that is not
+committed, its source is the entry instead: `dist/cli.js` stands for
+`src/cli.ts`. This covers the output folders `dist`, `build`, `lib` and `out`.
+
 Dead code also counts files that development tools load by name as used:
 `*.test.*` and `*.spec.*` files, and tool configuration at a workspace's root
 such as `eslint.config.js`, `.eslintrc.cjs`, `vitest.config.ts` or
