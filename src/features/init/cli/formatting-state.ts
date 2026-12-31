@@ -1,3 +1,4 @@
+import { SettingsCopyError } from "../contract/refusal.js";
 import { parse as parseJsonc } from "jsonc-parser";
 import {
   type FormattingSetup,
@@ -112,9 +113,7 @@ export async function resolveInitFormatting(
     !canPrompt &&
     copied.limitations.length > 0
   ) {
-    throw new Error(
-      "The settings copy has unresolved limitations and cannot be applied noninteractively.",
-    );
+    throw new SettingsCopyError(copied.limitations);
   }
   return {
     setup: formattingSetup,

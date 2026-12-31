@@ -5,6 +5,10 @@ import {
   captureEntry,
   captureRequestedPath,
 } from "./registry-entry-capture.js";
+import {
+  IGNORED_DIRECTORY_SET,
+  TOOL_DIRECTORY_SET,
+} from "./ignored-directories.js";
 import { checkSymlink } from "./registry-symlinks.js";
 import type {
   SnapshotRegistry,
@@ -49,10 +53,12 @@ function resolveRegistryEntry(
 export async function captureSnapshotRegistry(
   snapshotRoot: string,
   requestedPaths?: readonly string[],
+  skippedDirectories: ReadonlySet<string> = IGNORED_DIRECTORY_SET,
 ): Promise<SnapshotRegistry> {
   const state: CaptureState = {
     snapshotRoot,
     requestedPaths,
+    skippedDirectories,
     exactEntries: new Map(),
     absoluteEntries: new Map(),
     capturedEntries: [],
@@ -81,4 +87,14 @@ export async function captureSnapshotRegistry(
       resolveRegistryEntry(state, repositoryPath),
     entries: () => frozenEntries,
   });
+}
+
+/**
+ * Everything the project's code can import. That includes committed files in
+ * folders like dist and generated, whose own code is not checked.
+ */
+export function captureImportableRegistry(
+  snapshotRoot: string,
+): Promise<SnapshotRegistry> {
+  return captureSnapshotRegistry(snapshotRoot, undefined, TOOL_DIRECTORY_SET);
 }

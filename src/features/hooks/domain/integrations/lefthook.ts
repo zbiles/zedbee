@@ -3,8 +3,7 @@ import {
   LEFTHOOK_OTHER_FILES,
 } from "../../contract/hook-paths.js";
 import { existingLefthookFile, hookFile } from "../../data/hook-files.js";
-import { HookInstallationError } from "../command.js";
-import { mergeHookCommand, ZEDBEE_COMMAND } from "../managers/husky.js";
+import { commandsToAdd } from "./commands-to-add.js";
 import {
   hasZedbeeLefthookConfig,
   updateLefthookConfig,
@@ -21,8 +20,8 @@ async function assertAlreadyConfigured(
 ): Promise<void> {
   const contents = (await hookFile(root, path))?.contents ?? "";
   if (hasZedbeeLefthookConfig(contents, "pre-commit", path)) return;
-  throw new HookInstallationError(
-    `Zedbee can only edit Lefthook files written in YAML, and this repository uses ${path}. Add these commands there, then rerun zedbee init:\npre-commit: ${ZEDBEE_COMMAND}\npre-merge-commit: ${mergeHookCommand(ZEDBEE_COMMAND)}\nUse --hook none to set up everything else first.`,
+  throw commandsToAdd(
+    `Zedbee can only edit Lefthook files written in YAML, and this repository uses ${path}.`,
   );
 }
 

@@ -4,7 +4,7 @@ import { runCli } from "../../../../src/cli.js";
 import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { normalizeTerminalWidth } from "../../../../src/shared/text/terminal-width.js";
 import { selectOutputFormat } from "../../../../src/shared/command/output-format.js";
-import { signalExitCode } from "../../../../src/shared/command/output-format.js";
+import { INTERRUPT_EXIT_CODES } from "../../../../src/shared/command/output-format.js";
 import { createReport } from "../../../helpers/scan-report.js";
 import { io, dependencies, reportWithFindings } from "./command-fixture.js";
 
@@ -476,9 +476,10 @@ describe("runCli", () => {
   );
 });
 
-describe("signalExitCode", () => {
+describe("INTERRUPT_EXIT_CODES", () => {
   it("uses conventional interrupted process statuses", () => {
-    expect(signalExitCode("SIGINT")).toBe(130);
-    expect(signalExitCode("SIGTERM")).toBe(143);
+    expect(INTERRUPT_EXIT_CODES.SIGHUP).toBe(129);
+    expect(INTERRUPT_EXIT_CODES.SIGINT).toBe(130);
+    expect(INTERRUPT_EXIT_CODES.SIGTERM).toBe(143);
   });
 });

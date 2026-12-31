@@ -9,7 +9,6 @@ import type { ESLint, Linter } from "eslint";
 import type * as ts from "typescript";
 import tseslint from "typescript-eslint";
 import { managedTypescriptPlugin } from "./comment-directive.js";
-import { reuseJavascriptParser, reuseTypescriptParser } from "./parse-store.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
@@ -224,7 +223,7 @@ function lintPresetLanguageOptions(
 ): NonNullable<Linter.Config["languageOptions"]> {
   const languageOptions = {
     ...presetConfig.languageOptions,
-    parser: reuseTypescriptParser,
+    parser: tseslint.parser,
   };
   if (typedProject === undefined && projectServiceRoot === undefined)
     return languageOptions;
@@ -349,7 +348,6 @@ export function managedConfig(
       languageOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
-        parser: reuseJavascriptParser,
         parserOptions: { ecmaFeatures: { jsx: true } },
       },
     },
@@ -358,7 +356,7 @@ export function managedConfig(
       languageOptions: {
         ecmaVersion: "latest",
         sourceType: "module",
-        parser: reuseTypescriptParser,
+        parser: tseslint.parser,
         parserOptions: { ecmaFeatures: { jsx: true } },
       },
     },

@@ -39,6 +39,12 @@ function usesLinearAutomaticOutput(
   );
 }
 
-export function signalExitCode(signal: "SIGINT" | "SIGTERM"): 130 | 143 {
-  return signal === "SIGINT" ? 130 : 143;
-}
+/** The signals that end a command early, with the exit code each one gives. */
+export const INTERRUPT_EXIT_CODES = {
+  /** The terminal window was closed. */
+  SIGHUP: 129,
+  SIGINT: 130,
+  SIGTERM: 143,
+} as const;
+
+export type InterruptSignal = keyof typeof INTERRUPT_EXIT_CODES;

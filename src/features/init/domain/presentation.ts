@@ -13,10 +13,12 @@ import {
 } from "../../formatting/index.js";
 import { ExecutableImportStaleError } from "../data/prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
+import { knownFailureReason } from "./failure-reason.js";
 import { HookInstallationError } from "../../hooks/index.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
 import { GithubWorkflowSetupError } from "../data/github-workflow.js";
+import { SettingsCopyError } from "../contract/refusal.js";
 import { InitRollbackError } from "./init-transaction.js";
 import { sanitizeSourceLine } from "../../../shared/source-line.js";
 import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
@@ -228,6 +230,7 @@ export function renderInitFailure(error: unknown): string {
   } else if (error instanceof GithubWorkflowSetupError) {
     lines.push(`Reason: ${error.message}`);
   } else if (error instanceof HookInstallationError) {
+    // Some of these list commands on lines of their own.
     lines.push(error.message);
   } else if (
     error instanceof RepositoryInspectionError &&
@@ -242,13 +245,22 @@ export function renderInitFailure(error: unknown): string {
     lines.push(
       "Remediation: Re-run zedbee init with --trust prettier, or run interactively to review the execution disclosure.",
     );
-  } else if (
-    error instanceof Error &&
-    error.message.includes("unresolved limitations")
-  ) {
+  } else if (error instanceof SettingsCopyError) {
     lines.push(`Reason: ${error.message}`);
     lines.push(
+      ...[...new Set(error.limitations)].map(
+        (line) => `- ${sanitizeSourceLine(line)}`,
+      ),
+    );
+    lines.push(
       "Remediation: Run zedbee init interactively to review and accept the settings-copy limitations.",
+    );
+  } else {
+    const reason = knownFailureReason(error);
+    lines.push(
+      reason === undefined
+        ? "Run zedbee doctor to check this repository."
+        : `Reason: ${reason}`,
     );
   }
   return `${lines.join("\n")}\n`;
