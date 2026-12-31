@@ -4,12 +4,16 @@ import type { ICruiseResult } from "dependency-cruiser";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import {
   isContainedImportSpecifier,
+  namesNoRepositoryFile,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 export function validateSpecifier(sourcePath: string, specifier: string): void {
-  if (!isContainedImportSpecifier(sourcePath, specifier))
+  if (
+    !namesNoRepositoryFile(specifier) &&
+    !isContainedImportSpecifier(sourcePath, specifier)
+  )
     throw new TypeError("Dependency import escaped the snapshot");
 }
 

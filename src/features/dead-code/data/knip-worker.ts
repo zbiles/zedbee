@@ -65,7 +65,9 @@ async function run(job: KnipJob) {
     });
     const result = await analyze(job.workspace);
     view.assertComplete();
-    const report = reportFor(result);
+    const report = reportFor(result, (path) =>
+      view.fs.readFileSync(path, "utf8"),
+    );
     if (Buffer.byteLength(JSON.stringify(report)) > LIMITS.deadCode.reportBytes)
       throw new RangeError("Knip output capacity");
     return { report, dependencyInputs: view.capture.manifest() };

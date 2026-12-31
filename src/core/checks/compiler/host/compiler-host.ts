@@ -19,7 +19,7 @@ import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import {
-  URL_SCHEME,
+  namesNoRepositoryFile,
   WINDOWS_PATH as WINDOWS_DRIVE_PATH,
 } from "../../project/import-specifier.js";
 import { containedRelativeRequest } from "../config/config-requests.js";
@@ -64,20 +64,6 @@ interface SnapshotProgram {
   readonly localReads: readonly string[];
   readonly packageReads: readonly string[];
   readonly writes: readonly string[];
-}
-
-const FILE_OR_NETWORK_URL = /^(?:file|https?|data):/iu;
-
-/**
- * Names given meaning by a bundler or runtime, such as `/logo.svg` in Vite or
- * `virtual:routes`. They match no captured file, and nothing is read for them:
- * the compiler uses a matching module declaration or reports them as missing.
- */
-function namesNoRepositoryFile(specifier: string): boolean {
-  if (specifier.includes("\\") || WINDOWS_DRIVE_PATH.test(specifier))
-    return false;
-  if (specifier.startsWith("/")) return !specifier.startsWith("//");
-  return URL_SCHEME.test(specifier) && !FILE_OR_NETWORK_URL.test(specifier);
 }
 
 function validateProjectSpecifier(sourcePath: string, specifier: string): void {
