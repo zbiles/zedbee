@@ -1,3 +1,4 @@
+import { initFileChange } from "../../../../src/shared/file-change.js";
 import { describe, expect, it } from "vitest";
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
@@ -33,6 +34,41 @@ function policy(after: string) {
 }
 
 describe("setup formatting", () => {
+  const TABBED = '{\n\t"files": ["dist", "src"],\n\t"private": true\n}\n';
+
+  it.each([
+    [
+      "follows the managed formatter where that check covers it",
+      { formatting: "managed" as const },
+      '{\n  "files": ["dist", "src"],\n  "private": true\n}\n',
+    ],
+    [
+      "keeps its own style when formatting is off",
+      { formatting: "off" as const },
+      TABBED,
+    ],
+    [
+      "keeps its own style when the project formats it",
+      { formatting: "project" as const, formattingRootProject: true },
+      TABBED,
+    ],
+  ])("package.json %s", async (_case, choice, expected) => {
+    const proposal = await formatInitProposal(
+      createInitProposal(inspection, {
+        ...options,
+        ...choice,
+        configBefore: null,
+        hookChanges: [
+          initFileChange("package.json", '{"private":true}\n', TABBED, 0o644),
+        ],
+      }),
+    );
+    const manifest = proposal.files.find(
+      ({ relativePath }) => relativePath === "package.json",
+    );
+    expect(manifest?.after).toBe(expected);
+  });
+
   it("keeps root project source native and setup data managed across repeat review", async () => {
     const rootOptions = {
       ...options,

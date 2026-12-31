@@ -1,4 +1,4 @@
-import { parseManifest } from "../manifest.js";
+import { parseManifest, setManifestText } from "../manifest.js";
 import { HookInstallationError } from "../../contract/installation-error.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
@@ -31,9 +31,11 @@ export function updateSimpleGitHooksManifest(
       `simple-git-hooks.${hookName} in package.json must be text. Fix it, then rerun zedbee init.`,
     );
   }
-  hooks[hookName] = updateHuskyHook(existing ?? "", zedbeeCommand, hookName);
-  manifest["simple-git-hooks"] = hooks;
-  return `${JSON.stringify(manifest, null, 2)}\n`;
+  return setManifestText(
+    before,
+    ["simple-git-hooks", hookName],
+    updateHuskyHook(existing ?? "", zedbeeCommand, hookName),
+  );
 }
 
 export function hasZedbeeSimpleGitHooksConfig(
