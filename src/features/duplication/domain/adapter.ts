@@ -20,22 +20,6 @@ import {
 
 type Sides<T> = readonly [baseline: T, target: T];
 
-function settledValue<T>(result: PromiseSettledResult<T>): T {
-  if (result.status === "rejected") throw result.reason;
-  return result.value;
-}
-
-async function collectReports(
-  context: CheckRunContext,
-  policy: ResolvedDuplicationPolicy,
-): Promise<Sides<SnapshotCloneReport>> {
-  const [baseline, target] = await Promise.allSettled([
-    collectCloneReport(context, "baseline", policy),
-    collectCloneReport(context, "target", policy),
-  ]);
-  return [settledValue(baseline), settledValue(target)];
-}
-
 function fragmentFiles({ report }: SnapshotCloneReport): readonly string[] {
   return [
     ...new Set(
@@ -75,8 +59,7 @@ async function collectDuplication(
       "Duplication analysis requires a percentage threshold.",
     );
   }
-  const sides = await collectReports(context, policy);
-  const [baseline, target] = sides;
+  const target = await collectCloneReport(context, "target", policy);
   if (
     target.report.percentage <= threshold ||
     target.report.clones.length === 0
@@ -88,8 +71,9 @@ async function collectDuplication(
       targetObservations: [],
     };
   }
+  const baseline = await collectCloneReport(context, "baseline", policy);
   const [baselineSources, targetSources] = await loadSources(
-    sides,
+    [baseline, target],
     baseline.report.percentage <= threshold,
     context.signal,
   );
