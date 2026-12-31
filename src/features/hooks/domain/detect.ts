@@ -20,6 +20,7 @@ import { sharedHuskyOwner } from "../data/managers/shared-owner.js";
 import { simpleGitHooksIntegration } from "./integrations/simple-git-hooks.js";
 import { newHuskyIntegration } from "./integrations/tracked-husky.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "./managers/husky.js";
+import { exitBeforeScan } from "./managers/scan-placement.js";
 import type { InitHookChoice, ResolvedHookChoice } from "../contract/types.js";
 
 const INTEGRATIONS: Readonly<Record<ResolvedHookChoice, HookIntegration>> = {
@@ -131,13 +132,50 @@ async function integrateDetectedHusky(
   }
 }
 
-export async function detectHookIntegration(
+/** Says where a project's own commands can finish a hook without a scan. */
+function withEarlyExitNotices(
+  integration: DetectedHookIntegration,
+): DetectedHookIntegration {
+  const notices = [integration.change, ...(integration.changes ?? [])].flatMap(
+    (change) => {
+      if (
+        change === undefined ||
+        !/(?:^|\/)pre-(?:merge-)?commit$/u.test(change.relativePath)
+      )
+        return [];
+      const line = exitBeforeScan(change.after);
+      return line === undefined
+        ? []
+        : [
+            `${change.relativePath} can exit on line ${line}, before the scan. Commits that exit there are not scanned.`,
+          ];
+    },
+  );
+  if (notices.length === 0) return integration;
+  const { activation } = integration;
+  return {
+    ...integration,
+    activation: {
+      ...activation,
+      message: [activation.message, ...notices].join(" "),
+      ...(activation.interactiveMessage === undefined
+        ? {}
+        : {
+            interactiveMessage: [activation.interactiveMessage, ...notices]
+              .join(" ")
+              .trim(),
+          }),
+      notices: [...(activation.notices ?? []), ...notices],
+    },
+  };
+}
+
+async function integrateHooks(
   repositoryRoot: string,
   requested: InitHookChoice,
-  command = ZEDBEE_COMMAND,
-  mergeCommand = mergeHookCommand(command),
+  command: string,
+  mergeCommand: string,
 ): Promise<DetectedHookIntegration> {
-  repositoryRoot = await canonicalPath(repositoryRoot);
   const commands: HookCommands = {
     "pre-commit": command,
     "pre-merge-commit": mergeCommand,
@@ -157,4 +195,20 @@ export async function detectHookIntegration(
     return integrateDetectedHusky(repositoryRoot, commands);
   if (requested === "auto" && hook === "none") return BLOCKED_HOOKS;
   return INTEGRATIONS[hook].integrate(repositoryRoot, commands);
+}
+
+export async function detectHookIntegration(
+  repositoryRoot: string,
+  requested: InitHookChoice,
+  command = ZEDBEE_COMMAND,
+  mergeCommand = mergeHookCommand(command),
+): Promise<DetectedHookIntegration> {
+  return withEarlyExitNotices(
+    await integrateHooks(
+      await canonicalPath(repositoryRoot),
+      requested,
+      command,
+      mergeCommand,
+    ),
+  );
 }
