@@ -1,6 +1,6 @@
 import { HOOK_PATHS } from "../contract/hook-paths.js";
 import { Environment } from "../../../shared/settings/environment.js";
-import { lefthookFilename } from "../data/hook-files.js";
+import { existingLefthookFile } from "../data/hook-files.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { join } from "node:path";
 import { sharedHookOwner } from "../data/managers/shared-owner.js";
@@ -197,16 +197,14 @@ async function huskyBodyUnreachable(
 async function managerSources(
   root: string,
   choice: ResolvedHookChoice,
-  managers: readonly (string | undefined)[],
+  manifest: string | undefined,
 ): Promise<readonly string[]> {
-  if (choice === "simple-git-hooks" && managers[0] !== undefined)
-    return managerCommands(managers[0], false);
+  if (choice === "simple-git-hooks" && manifest !== undefined)
+    return managerCommands(manifest, false);
   if (choice !== "lefthook") return [];
-  // Match init's filename precedence, including an unreadable preferred file.
+  const path = await existingLefthookFile(root);
   const source =
-    managers[
-      (await lefthookFilename(root)) === HOOK_PATHS.lefthookYaml ? 2 : 1
-    ];
+    path === undefined ? undefined : await readHookData(join(root, path));
   return source === undefined ? [] : managerCommands(source, true);
 }
 
@@ -238,16 +236,10 @@ async function inspectManagedHooks({
   readonly command: string | undefined;
   readonly huskyOptedOut: boolean;
 }): Promise<HuskyAdvice> {
-  const managers = await Promise.all(
-    ["package.json", HOOK_PATHS.lefthookYml, HOOK_PATHS.lefthookYaml].map(
-      (name) => readHookData(join(root, name)),
-    ),
-  );
+  const manifest = await readHookData(join(root, "package.json"));
   const choice = await detectHookChoice(root, {
     manifest:
-      managers[0] === undefined
-        ? undefined
-        : recordOrEmpty(JSON.parse(managers[0])),
+      manifest === undefined ? undefined : recordOrEmpty(JSON.parse(manifest)),
   });
   if (choice === "none") return {};
   if (
@@ -266,7 +258,7 @@ async function inspectManagedHooks({
     ...sources
       .filter((source): source is string => source !== undefined)
       .map((source) => [source, true] as const),
-    ...(await managerSources(root, choice, managers)).map(
+    ...(await managerSources(root, choice, manifest)).map(
       (source) => [source, choice !== "lefthook"] as const,
     ),
   ];

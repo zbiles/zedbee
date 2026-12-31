@@ -15,8 +15,27 @@ export const HOOK_PATHS = Object.freeze({
   huskyRuntimeScript: ".husky/_/h",
   huskyRuntimeLicense: ".husky/_/LICENSE.zedbee-husky",
   huskyRuntimePreCommit: ".husky/_/pre-commit",
-  lefthookYml: "lefthook.yml",
-  lefthookYaml: "lefthook.yaml",
 } as const);
+
+export const DEFAULT_LEFTHOOK_FILE = "lefthook.yml";
+
+function lefthookFiles(extension: string): readonly string[] {
+  return ["lefthook", ".lefthook", ".config/lefthook"].map(
+    (name) => `${name}.${extension}`,
+  );
+}
+
+/** Lefthook files setup can edit, in the order it prefers them. */
+export const LEFTHOOK_YAML_FILES: readonly string[] = [
+  ...lefthookFiles("yaml"),
+  ...lefthookFiles("yml"),
+];
+
+/** Lefthook files setup can read but not edit. */
+export const LEFTHOOK_OTHER_FILES: readonly string[] = [
+  ...lefthookFiles("toml"),
+  ...lefthookFiles("json"),
+  ...lefthookFiles("jsonc"),
+];
 
 export const UNSAFE_HOOK_TARGET = "Zedbee refused an unsafe hook target.";

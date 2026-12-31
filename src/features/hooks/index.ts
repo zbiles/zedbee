@@ -9,7 +9,11 @@ export {
   resolveLocalSchemaReference,
 } from "./domain/command.js";
 export { detectHookIntegration } from "./domain/detect.js";
-export { HOOKS_PATH_SETTING, HOOK_PATHS } from "./contract/hook-paths.js";
+export {
+  HOOKS_PATH_SETTING,
+  HOOK_PATHS,
+  LEFTHOOK_YAML_FILES,
+} from "./contract/hook-paths.js";
 export {
   TRACKED_HOOK_NAMES,
   isStockHuskyDispatcher,

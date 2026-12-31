@@ -1,4 +1,8 @@
-import { HOOK_PATHS, UNSAFE_HOOK_TARGET } from "../contract/hook-paths.js";
+import {
+  LEFTHOOK_OTHER_FILES,
+  LEFTHOOK_YAML_FILES,
+  UNSAFE_HOOK_TARGET,
+} from "../contract/hook-paths.js";
 import { ifPresent, isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
@@ -92,14 +96,11 @@ export async function hookDirectoryNames(directory: string): Promise<string[]> {
   return (await ifPresent(readdir(directory))) ?? [];
 }
 
-export async function lefthookFilename(
+/** The Lefthook file this repository uses, or undefined when it has none. */
+export async function existingLefthookFile(
   root: string,
-): Promise<"lefthook.yaml" | "lefthook.yml"> {
-  try {
-    await lstat(join(root, HOOK_PATHS.lefthookYaml));
-    return HOOK_PATHS.lefthookYaml;
-  } catch (error) {
-    if (!isFileNotFound(error)) throw error;
-    return HOOK_PATHS.lefthookYml;
-  }
+): Promise<string | undefined> {
+  for (const path of [...LEFTHOOK_YAML_FILES, ...LEFTHOOK_OTHER_FILES])
+    if (await exists(root, path)) return path;
+  return undefined;
 }

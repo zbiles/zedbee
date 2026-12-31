@@ -1,4 +1,8 @@
 import { parseDocument } from "yaml";
+import {
+  DEFAULT_LEFTHOOK_FILE,
+  LEFTHOOK_OTHER_FILES,
+} from "../../contract/hook-paths.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
@@ -59,10 +63,19 @@ function hasZedbeeLefthookData(
   );
 }
 
+/** A whole-file text search, for the formats Swarm does not parse. */
+function mentionsZedbeeScan(source: string): boolean {
+  return source
+    .split("\n")
+    .some((line) => /^(?!\s*(?:#|\/\/)).*zedbee\b.*\sscan\b/u.test(line));
+}
+
 export function hasZedbeeLefthookConfig(
   source: string,
   hookName: ScanHookName = "pre-commit",
+  path: string = DEFAULT_LEFTHOOK_FILE,
 ): boolean {
+  if (LEFTHOOK_OTHER_FILES.includes(path)) return mentionsZedbeeScan(source);
   const document = parseDocument(source, { strict: true });
   if (document.errors.length > 0) return false;
   return hasZedbeeLefthookData(

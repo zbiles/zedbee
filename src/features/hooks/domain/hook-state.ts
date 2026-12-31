@@ -1,5 +1,5 @@
-import { HOOK_PATHS } from "../contract/hook-paths.js";
-import { lefthookFilename } from "../data/hook-files.js";
+import { DEFAULT_LEFTHOOK_FILE, HOOK_PATHS } from "../contract/hook-paths.js";
+import { existingLefthookFile } from "../data/hook-files.js";
 import { readHookData } from "../data/read-hook-data.js";
 import { trackedRuntimePolicy } from "./install.js";
 import { shellQuote } from "./installed-command.js";
@@ -88,13 +88,15 @@ async function huskyPreCommitState(
 
 async function readPreCommitSources(root: string) {
   const hookPath = await gitHookPath(root, "pre-commit");
+  const lefthookPath =
+    (await existingLefthookFile(root)) ?? DEFAULT_LEFTHOOK_FILE;
   const [installedHook, huskyHook, lefthook, manifest] = await Promise.all([
     readHookData(hookPath, true),
     readHookData(join(root, HOOK_PATHS.huskyPreCommit)),
-    readHookData(join(root, await lefthookFilename(root))),
+    readHookData(join(root, lefthookPath)),
     readHookData(join(root, "package.json")),
   ]);
-  return { installedHook, huskyHook, lefthook, manifest };
+  return { installedHook, huskyHook, lefthook, lefthookPath, manifest };
 }
 
 /** Classifies the hook Git would run when Husky does not own it. */
@@ -102,6 +104,7 @@ function preCommitSourcesState({
   installedHook,
   huskyHook,
   lefthook,
+  lefthookPath,
   manifest,
 }: Awaited<ReturnType<typeof readPreCommitSources>>): HookState {
   if (
@@ -114,7 +117,8 @@ function preCommitSourcesState({
     };
   }
   const lefthookConfigured =
-    lefthook !== undefined && hasZedbeeLefthookConfig(lefthook);
+    lefthook !== undefined &&
+    hasZedbeeLefthookConfig(lefthook, "pre-commit", lefthookPath);
   if (
     lefthookConfigured &&
     installedHook !== undefined &&

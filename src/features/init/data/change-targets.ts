@@ -1,6 +1,7 @@
 import { GITHUB_WORKFLOW_PATH } from "./github-workflow.js";
 import {
   HOOK_PATHS,
+  LEFTHOOK_YAML_FILES,
   TRACKED_HOOK_NAMES,
   customGitHookPath,
   resolveRawGitHookPath,
@@ -30,8 +31,7 @@ import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
 const EXACT_TARGETS = new Set([
   GITHUB_WORKFLOW_PATH,
   CONFIG_FILENAME,
-  HOOK_PATHS.lefthookYml,
-  HOOK_PATHS.lefthookYaml,
+  ...LEFTHOOK_YAML_FILES,
   "package.json",
   HOOK_PATHS.huskyPreCommit,
   HOOK_PATHS.huskyAttributes,
