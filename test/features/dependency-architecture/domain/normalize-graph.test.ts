@@ -3,8 +3,8 @@ import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import {
   canonicalCycle,
   normalizeDependencyViolations,
-  type DependencyDeclarations,
 } from "../../../../src/features/dependency-architecture/domain/normalize-graph.js";
+import type { DependencyDeclarations } from "../../../../src/features/dependency-architecture/domain/declaration-rules.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
 
 function result(violations: readonly IViolation[]): ICruiseResult {

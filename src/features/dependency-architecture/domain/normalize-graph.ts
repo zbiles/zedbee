@@ -8,23 +8,18 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
 import type { Observation } from "../../../core/findings/types.js";
 import {
+  declarationRule,
+  matchesAlias,
+  packageName,
+  type DependencyDeclarations,
+} from "./declaration-rules.js";
+import {
   DEPENDENCY_RULE_NAMES,
-  HOOK_INSTALLER_PATH,
   TEST_PATH as TEST_PATH_PATTERN,
 } from "./rules.js";
 
-const HOOK_INSTALLER = new RegExp(HOOK_INSTALLER_PATH);
 const RULES = new Set<string>(Object.values(DEPENDENCY_RULE_NAMES));
 const TEST_PATH = new RegExp(TEST_PATH_PATTERN, "u");
-
-export interface DependencyDeclarations {
-  readonly production: ReadonlySet<string>;
-  readonly development: ReadonlySet<string>;
-  readonly aliases?: readonly string[];
-  readonly aliasConfigPath?: string;
-  readonly localAliasSpecifiers?: ReadonlySet<string>;
-  readonly workspacePackages?: ReadonlySet<string>;
-}
 
 /** What one side's graph is read against. */
 interface GraphScope {
@@ -112,26 +107,6 @@ function message(rule: string): string {
   }
 }
 
-function packageName(specifier: string): string | undefined {
-  if (
-    specifier.startsWith(".") ||
-    specifier.startsWith("/") ||
-    specifier.startsWith("#") ||
-    specifier.startsWith("@/") ||
-    specifier.startsWith("~/") ||
-    /^[A-Za-z][A-Za-z+.-]*:/u.test(specifier)
-  ) {
-    return undefined;
-  }
-  const parts = specifier.split("/");
-  const name = specifier.startsWith("@")
-    ? parts.length >= 2
-      ? `${parts[0]}/${parts[1]}`
-      : undefined
-    : parts[0];
-  return name === undefined || name.length === 0 ? undefined : name;
-}
-
 /** One problem's identity, and the one that pairs it across renames. */
 function identities(
   identity: (currentPath: CurrentPath) => string,
@@ -163,63 +138,6 @@ function observation(
   };
 }
 
-function matchesAlias(specifier: string, aliases: readonly string[]): boolean {
-  if (/^(?:\.{1,2}(?:[/\\]|$)|[/\\]|[A-Za-z][A-Za-z0-9+.-]*:)/u.test(specifier))
-    return false;
-  return aliases.some((alias) => {
-    const star = alias.indexOf("*");
-    return star === -1
-      ? alias === specifier
-      : specifier.length >= alias.length - 1 &&
-          specifier.startsWith(alias.slice(0, star)) &&
-          specifier.endsWith(alias.slice(star + 1));
-  });
-}
-
-function isExemptDeclaration(
-  specifier: string,
-  dependencyName: string,
-  dependencyTypes: readonly string[],
-  declarations: DependencyDeclarations,
-): boolean {
-  const workspacePackage =
-    declarations.workspacePackages?.has(dependencyName) === true;
-  if (
-    (!workspacePackage ||
-      declarations.localAliasSpecifiers?.has(specifier) === true) &&
-    matchesAlias(specifier, declarations.aliases ?? [])
-  ) {
-    return true;
-  }
-  return (
-    !workspacePackage &&
-    dependencyTypes.some(
-      (type) =>
-        type === "core" ||
-        type === "local" ||
-        type === "localmodule" ||
-        type.startsWith("aliased"),
-    )
-  );
-}
-
-function declarationRule(
-  from: string,
-  dependencyName: string,
-  declarations: DependencyDeclarations,
-): string | undefined {
-  const production = declarations.production.has(dependencyName);
-  const development = declarations.development.has(dependencyName);
-  if (development && !production) {
-    return HOOK_INSTALLER.test(from)
-      ? undefined
-      : DEPENDENCY_RULE_NAMES.productionToDev;
-  }
-  return production || development
-    ? undefined
-    : DEPENDENCY_RULE_NAMES.missingDependency;
-}
-
 function declarationObservations(
   result: ICruiseResult,
   { snapshotRoot, allowedSources, declarations, currentPath }: GraphScope,
@@ -229,27 +147,13 @@ function declarationObservations(
     const from = repositoryPath(module.source, snapshotRoot);
     if (!allowedSources.has(from) || TEST_PATH.test(from)) continue;
     for (const dependency of module.dependencies) {
-      const specifier = canonicalText(
-        dependency.module,
-        "dependency specifier",
+      const name = packageName(
+        canonicalText(dependency.module, "dependency specifier"),
       );
-      const dependencyName = packageName(specifier);
-      if (dependencyName === undefined) continue;
-      if (
-        isExemptDeclaration(
-          specifier,
-          dependencyName,
-          dependency.dependencyTypes,
-          declarations,
-        )
-      ) {
-        continue;
-      }
-      const rule = declarationRule(from, dependencyName, declarations);
+      if (name === undefined) continue;
+      const rule = declarationRule(from, name, dependency, declarations);
       if (rule !== undefined) {
-        observations.push(
-          observation({ rule, from, to: dependencyName }, currentPath),
-        );
+        observations.push(observation({ rule, from, to: name }, currentPath));
       }
     }
   }

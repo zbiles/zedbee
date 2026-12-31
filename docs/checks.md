@@ -163,6 +163,11 @@ existing diagnostic at the same location. This applies to both staged and
 
 ## Snapshot import resolution
 
+`dependencyArchitecture` expects production source to import only packages listed
+in `dependencies`. An import used only for types may also come from
+`devDependencies`, including through the package's `@types` package, because
+building removes it. A package may import itself by name.
+
 `deadCode` and `dependencyArchitecture` honor TypeScript `paths` mappings from
 contained snapshot configurations, including inherited mappings and mappings
 without an explicit `baseUrl`. Resolution uses each workspace's own captured

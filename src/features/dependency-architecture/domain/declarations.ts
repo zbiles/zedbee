@@ -7,7 +7,7 @@ import { owningWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { PreparedSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
 import type { ProgramInput } from "./graph.js";
-import type { DependencyDeclarations } from "./normalize-graph.js";
+import type { DependencyDeclarations } from "./declaration-rules.js";
 
 export function workspacePackageNames(
   inspection: RepositoryInspection,
@@ -32,6 +32,7 @@ export function workspaceDeclarations(inputs: {
   const isLocal = (path: string): boolean =>
     owningWorkspace(inspection.workspaces, path)?.relativeRoot === root;
   return {
+    ownName: workspace.name,
     production: new Set(workspace.productionDependencies ?? []),
     development: new Set(workspace.developmentDependencies ?? []),
     aliases: Object.keys(programInput?.options.paths ?? {}).sort(
