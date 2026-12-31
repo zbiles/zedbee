@@ -5,6 +5,7 @@ import { fingerprintObservation } from "../../../core/findings/attribution/finge
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import { BYTE_ORDER_MARK } from "../../../shared/utf8.js";
 import type { Finding } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import { readContainedFile } from "../../../core/files/read-contained-file.js";
@@ -46,7 +47,7 @@ function validOffset(value: unknown, sourceLength: number): value is number {
 
 function exactFix(
   message: Linter.LintMessage,
-  sourceLength: number,
+  source: string,
 ): ExactFix | undefined {
   const value = ownData(message, "fix");
   if (value === undefined) return undefined;
@@ -64,14 +65,12 @@ function exactFix(
   }
   const start = ownData(range, "0");
   const end = ownData(range, "1");
-  if (
-    !validOffset(start, sourceLength) ||
-    !validOffset(end, sourceLength) ||
-    end < start
-  ) {
+  // ESLint leaves the mark out of the positions it reports.
+  const skipped = source.startsWith(BYTE_ORDER_MARK) ? 1 : 0;
+  const length = source.length - skipped;
+  if (!validOffset(start, length) || !validOffset(end, length) || end < start)
     return undefined;
-  }
-  return { start, end, replacement };
+  return { start: start + skipped, end: end + skipped, replacement };
 }
 
 function selectedFindings(
@@ -117,7 +116,7 @@ function plannedEdit(
   ) {
     return undefined;
   }
-  const fix = exactFix(message, source.length);
+  const fix = exactFix(message, source);
   if (fix === undefined) return undefined;
   return { findingId, severity: finding.severity, ...fix };
 }
