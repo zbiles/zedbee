@@ -438,6 +438,18 @@ function startupSpecifiers(path: string): string[] {
   });
 }
 
+/** The files that each file loads as it starts. */
+function startupImports(): ReadonlyMap<string, readonly string[]> {
+  return new Map(
+    SOURCE_FILES.map((path) => [
+      path,
+      startupSpecifiers(path)
+        .map((specifier) => importedFile(path, specifier))
+        .filter((target) => target !== undefined),
+    ]),
+  );
+}
+
 /** Threads and processes that start often, so each must stay small. */
 const HELPER_ENTRIES = [
   "core/checks/processes/bootstrap.ts",
@@ -529,20 +541,31 @@ describe("system access", () => {
 
 describe("helper processes", () => {
   it("start without loading another feature", () => {
-    const imports = new Map(
-      SOURCE_FILES.map((path) => [
-        path,
-        startupSpecifiers(path)
-          .map((specifier) => importedFile(path, specifier))
-          .filter((target) => target !== undefined),
-      ]),
-    );
+    const imports = startupImports();
     const doors = HELPER_ENTRIES.flatMap((entry) =>
       [...reachableFiles(join(SOURCE_ROOT, entry), imports)]
         .filter((path) => featureFile(path)?.isFrontDoor)
         .map((path) => `${entry} loads ${relative(SOURCE_ROOT, path)}`),
     );
     expect(doors).toEqual([]);
+  });
+});
+
+describe("commands", () => {
+  it("start without loading the TypeScript compiler", () => {
+    const imports = startupImports();
+    const commands = SOURCE_FILES.filter((path) =>
+      /[\\/]cli[\\/]command\.ts$/u.test(path),
+    );
+    expect(commands.length).toBeGreaterThan(5);
+    const loaders = new Set(
+      commands.flatMap((command) =>
+        [command, ...reachableFiles(command, imports)].filter((path) =>
+          startupSpecifiers(path).includes("typescript"),
+        ),
+      ),
+    );
+    expect([...loaders].map((path) => relative(SOURCE_ROOT, path))).toEqual([]);
   });
 });
 
