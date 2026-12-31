@@ -1,6 +1,6 @@
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { readlink, realpath } from "node:fs/promises";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import pLimit from "p-limit";
 import { createHash } from "node:crypto";

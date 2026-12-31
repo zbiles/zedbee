@@ -20,8 +20,8 @@ import {
   snapshotCleanupFailed,
 } from "./merge-parent-scan.js";
 import { MergeScanRun } from "./merge-scan-run.js";
-import { scanOutcome } from "./policy.js";
-import { announceScanPhase } from "./progress.js";
+import { scanOutcome } from "../../analysis/index.js";
+import { announceScanPhase } from "../../analysis/index.js";
 import type { ScanReport } from "../../reports/index.js";
 import type {
   RunScanDependencies,

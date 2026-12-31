@@ -1,4 +1,4 @@
-import { analyzableLockfiles } from "./inventory/select-lockfiles.js";
+import { analyzableLockfiles } from "../../../core/project/lockfiles/select-lockfiles.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
@@ -15,12 +15,12 @@ import type {
 } from "../../../core/checks/contract/adapter.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import type { RepositoryInspection } from "../../../core/project/types.js";
-import { parseLockfileInventory } from "./inventory/parse-lockfile.js";
+import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
 import {
   LockfileInventoryError,
   type LockfileInventoryErrorCode,
-} from "./inventory/errors.js";
-import type { DependencyInventory } from "../contract/inventory/types.js";
+} from "../../../core/project/lockfiles/errors.js";
+import type { DependencyInventory } from "../../../core/project/lockfiles/types.js";
 import { normalizeOsvInventory } from "./normalize.js";
 import { createOsvClient } from "./osv/client.js";
 import { osvQueryKey } from "./osv/package-query.js";

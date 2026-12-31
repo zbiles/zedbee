@@ -7,7 +7,7 @@ import {
   requireProjectPrettierTrust,
 } from "../../formatting/index.js";
 import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { inspectProjectPrettierDiscovery } from "../../init/index.js";
+import { inspectProjectPrettierDiscovery } from "../../formatting/index.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import {

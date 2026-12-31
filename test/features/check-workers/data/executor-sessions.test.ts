@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import {
   capturedSourceInput,
   withAnalysisSourceCapture,
-} from "../../../../src/core/project/source-capture.js";
+} from "../../../../src/core/files/source-capture.js";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { exportAnalysisSourceCapture } from "../../../../src/core/project/source-transport.js";
-import { importAnalysisSourceCapture } from "../../../../src/core/project/source-transport.js";
-import { readContainedFile } from "../../../../src/core/project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../../src/core/project/capture-snapshot-registry.js";
+import { exportAnalysisSourceCapture } from "../../../../src/core/files/source-transport.js";
+import { importAnalysisSourceCapture } from "../../../../src/core/files/source-transport.js";
+import { readContainedFile } from "../../../../src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../../src/core/files/capture-snapshot-registry.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";

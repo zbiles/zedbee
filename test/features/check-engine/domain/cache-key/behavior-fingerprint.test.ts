@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { effectiveBehaviorFingerprint } from "../../../../../src/features/check-engine/domain/cache-key/behavior-fingerprint.js";
+import { createEffectiveBehaviorFingerprint } from "../../../../../src/features/check-engine/domain/cache-key/behavior-fingerprint.js";
 import type { ObservationCache } from "../../../../../src/core/checks/cache/store.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
@@ -59,7 +59,7 @@ function behavior(
   paths: readonly string[] = [],
   changeSet: ChangeSet = unchanged,
 ) {
-  return effectiveBehaviorFingerprint(config, checkId, paths, changeSet);
+  return createEffectiveBehaviorFingerprint(config, changeSet)(checkId, paths);
 }
 
 describe("observation cache keys", () => {

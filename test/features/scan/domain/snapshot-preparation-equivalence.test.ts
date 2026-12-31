@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/scan/domain/session/dependencies.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,

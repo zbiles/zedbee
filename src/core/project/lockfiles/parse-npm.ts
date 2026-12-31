@@ -1,0 +1,248 @@
+import { defined } from "../../../shared/defined.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
+import {
+  parseTree,
+  type Node as JsonNode,
+  type ParseError,
+} from "jsonc-parser";
+import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { inventoryError, LockfileInventoryError } from "./errors.js";
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import {
+  finalizeDependencyRecords,
+  validateDependencyRecordCount,
+  validateExactVersion,
+  validatePackageName,
+  validateLockfileInput,
+} from "./normalize.js";
+import type { DependencyInventory, DependencyRecord } from "./types.js";
+
+interface JsonProperty {
+  readonly key: string;
+  readonly keyNode: JsonNode;
+  readonly valueNode: JsonNode;
+}
+
+function invalid(message: string): never {
+  throw inventoryError("LOCKFILE_INVALID", message);
+}
+
+function properties(node: JsonNode, field: string): readonly JsonProperty[] {
+  if (node.type !== "object")
+    invalid(`The npm lockfile ${field} must be an object.`);
+  return (node.children ?? []).map((property) => {
+    const [keyNode, valueNode] = property.children ?? [];
+    if (
+      property.type !== "property" ||
+      keyNode?.type !== "string" ||
+      typeof keyNode.value !== "string" ||
+      valueNode === undefined
+    ) {
+      return invalid(`The npm lockfile ${field} contains an invalid property.`);
+    }
+    return { key: keyNode.value, keyNode, valueNode };
+  });
+}
+
+const propertyLookups = new WeakMap<JsonNode, ReadonlyMap<string, JsonNode>>();
+
+function property(node: JsonNode, name: string): JsonNode | undefined {
+  let lookup = propertyLookups.get(node);
+  if (lookup === undefined) {
+    const entries = new Map<string, JsonNode>();
+    for (const { key, valueNode } of properties(node, "data")) {
+      if (!entries.has(key)) entries.set(key, valueNode);
+    }
+    lookup = entries;
+    propertyLookups.set(node, lookup);
+  }
+  return lookup.get(name);
+}
+
+function validateTree(root: JsonNode): void {
+  let nodes = 0;
+  const visit = (node: JsonNode, depth: number): void => {
+    nodes += 1;
+    if (depth > LIMITS.lockfiles.nesting || nodes > LIMITS.lockfiles.nodes) {
+      throw inventoryError(
+        "LOCKFILE_LIMIT_EXCEEDED",
+        "The npm lockfile exceeds Zedbee's structural safety limits.",
+      );
+    }
+    if (
+      node.type === "string" &&
+      typeof node.value === "string" &&
+      node.value.length > LIMITS.lockfiles.stringLength
+    ) {
+      throw inventoryError(
+        "LOCKFILE_LIMIT_EXCEEDED",
+        "The npm lockfile contains an oversized string.",
+      );
+    }
+    for (const child of node.children ?? []) visit(child, depth + 1);
+  };
+  visit(root, 1);
+}
+
+function stringValue(node: JsonNode | undefined): string | undefined {
+  return node?.type === "string" && typeof node.value === "string"
+    ? node.value
+    : undefined;
+}
+
+function booleanValue(node: JsonNode | undefined): boolean | undefined {
+  return node?.type === "boolean" && typeof node.value === "boolean"
+    ? node.value
+    : undefined;
+}
+
+function dependencyPathFromPackageKey(packageKey: string):
+  | {
+      readonly importer?: string;
+      readonly dependencyPath: readonly string[];
+    }
+  | undefined {
+  const marker = "node_modules/";
+  const first = packageKey.indexOf(marker);
+  if (first < 0) return undefined;
+  try {
+    normalizeRepositoryRelativePath(packageKey);
+  } catch {
+    throw inventoryError(
+      "LOCKFILE_INVALID",
+      "The npm lockfile contains an unsafe package path.",
+    );
+  }
+  const importer = packageKey.slice(0, first).replace(/\/$/u, "") || undefined;
+  const dependencyPath = packageKey
+    .slice(first)
+    .split("/node_modules/")
+    .map((component) => component.replace(/^node_modules\//u, ""));
+  if (dependencyPath.length > LIMITS.lockfiles.dependencyPathLength) {
+    throw inventoryError(
+      "LOCKFILE_LIMIT_EXCEEDED",
+      "The npm lockfile contains an oversized dependency path.",
+    );
+  }
+  dependencyPath.forEach((name) => validatePackageName(name, "npm"));
+  return {
+    ...defined({ importer }),
+    dependencyPath: Object.freeze(dependencyPath),
+  };
+}
+
+function parseV1(
+  root: JsonNode,
+  lockfilePath: string,
+  starts: readonly number[],
+): DependencyInventory {
+  const dependencies = property(root, "dependencies");
+  if (dependencies === undefined) return Object.freeze([]);
+  const records: DependencyRecord[] = [];
+  const walk = (node: JsonNode, parents: readonly string[]): void => {
+    for (const entry of properties(node, "dependencies")) {
+      const name = validatePackageName(entry.key, "npm");
+      const versionNode = property(entry.valueNode, "version");
+      const version = validateExactVersion(stringValue(versionNode), "npm");
+      const path = Object.freeze([...parents, name]);
+      records.push({
+        name,
+        version,
+        ecosystem: "npm",
+        lockfilePath,
+        line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
+        importer: ".",
+        dependencyPath: path,
+      });
+      validateDependencyRecordCount(records.length, "npm");
+      const nested = property(entry.valueNode, "dependencies");
+      if (nested !== undefined) walk(nested, path);
+    }
+  };
+  walk(dependencies, []);
+  return finalizeDependencyRecords(records);
+}
+
+function parseModern(
+  root: JsonNode,
+  lockfilePath: string,
+  starts: readonly number[],
+): DependencyInventory {
+  const packages = property(root, "packages");
+  if (packages === undefined)
+    invalid("The npm lockfile is missing its packages inventory.");
+  const records: DependencyRecord[] = [];
+  for (const entry of properties(packages, "packages")) {
+    const context = dependencyPathFromPackageKey(entry.key);
+    if (
+      context === undefined ||
+      booleanValue(property(entry.valueNode, "link")) === true
+    ) {
+      continue;
+    }
+    const versionNode = property(entry.valueNode, "version");
+    if (
+      versionNode === undefined &&
+      booleanValue(property(entry.valueNode, "optional")) === true
+    ) {
+      continue;
+    }
+    const explicitName = stringValue(property(entry.valueNode, "name"));
+    const installedName = context.dependencyPath.at(-1);
+    const name = validatePackageName(
+      explicitName ?? installedName ?? "",
+      "npm",
+    );
+    records.push({
+      name,
+      version: validateExactVersion(stringValue(versionNode), "npm"),
+      ecosystem: "npm",
+      lockfilePath,
+      line: lineAt(starts, (versionNode ?? entry.keyNode).offset),
+      ...defined({ importer: context.importer }),
+      dependencyPath: context.dependencyPath,
+    });
+    validateDependencyRecordCount(records.length, "npm");
+  }
+  return finalizeDependencyRecords(records);
+}
+
+export function parseNpmLockfile(
+  contents: string,
+  repositoryPath: string,
+): DependencyInventory {
+  const lockfilePath = validateLockfileInput(contents, repositoryPath);
+  const errors: ParseError[] = [];
+  const root = parseTree(contents, errors, {
+    allowTrailingComma: false,
+    disallowComments: true,
+  });
+  if (root === undefined || errors.length > 0 || root.type !== "object") {
+    throw inventoryError(
+      "LOCKFILE_INVALID",
+      "Zedbee could not parse the npm lockfile.",
+    );
+  }
+  try {
+    validateTree(root);
+    const versionNode = property(root, "lockfileVersion");
+    const version =
+      versionNode?.type === "number" ? versionNode.value : undefined;
+    if (version !== 1 && version !== 2 && version !== 3) {
+      throw inventoryError(
+        "LOCKFILE_VERSION_UNSUPPORTED",
+        "The npm lockfile version is not supported by this Zedbee release.",
+      );
+    }
+    const starts = lineStarts(contents);
+    return version === 1
+      ? parseV1(root, lockfilePath, starts)
+      : parseModern(root, lockfilePath, starts);
+  } catch (error) {
+    if (error instanceof LockfileInventoryError) throw error;
+    throw inventoryError(
+      "LOCKFILE_INVALID",
+      "The npm lockfile has invalid structure.",
+    );
+  }
+}

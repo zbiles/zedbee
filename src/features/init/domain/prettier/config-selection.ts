@@ -1,8 +1,8 @@
 import { posix } from "node:path";
 import semver from "semver";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { readPackagePrettierValue } from "./config-data.js";
-import type { ProjectPrettierDiscovery } from "../../data/prettier/discovery.js";
+import type { ProjectPrettierDiscovery } from "../../../formatting/index.js";
 
 /** Prettier configuration precedence; first existing file wins in each project. */
 const LEGACY_CONFIG_PRECEDENCE = [

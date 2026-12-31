@@ -1,7 +1,10 @@
 import { posix } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
-import { type SnapshotRegistry, pathExists } from "./snapshot-registry.js";
+import {
+  type SnapshotRegistry,
+  pathExists,
+} from "../files/snapshot-registry.js";
 import type { compileWorkspacePatterns } from "./workspace-patterns.js";
 
 export function discoverSelectedWorkspaceManifests(

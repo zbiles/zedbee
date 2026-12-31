@@ -41,7 +41,7 @@ import {
   settleSnapshotWork,
 } from "../../../core/git/snapshot/work.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import { phaseFailure } from "../../scan/index.js";
+import { phaseFailure } from "../../analysis/index.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,

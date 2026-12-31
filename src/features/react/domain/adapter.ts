@@ -21,7 +21,7 @@ import {
   sourceMoves,
   workspaceOwns,
 } from "../../../core/checks/results/source-moves.js";
-import { isAnalyzerWorker } from "../../../core/checks/contract/serialized-context.js";
+import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
 import { groupAnalysisFailure, type ReactCheckId } from "./analysis-failure.js";
 import {
   ReactAnalysis,

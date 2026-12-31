@@ -6,11 +6,11 @@ import type { Observation } from "../../../../core/findings/types.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import type { RepositoryInspection } from "../../../../core/project/types.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../../../core/project/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../../../core/project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../../../core/files/ignored-directories.js";
+import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
 import { owningWorkspace } from "../../../../core/project/workspace-owner.js";
-import { canonicalizeSnapshotRoot } from "../../../../core/project/snapshot-root.js";
+import { canonicalizeSnapshotRoot } from "../../../../core/files/snapshot-root.js";
 
 function observationPaths(input: readonly Observation[]): readonly string[] {
   return [

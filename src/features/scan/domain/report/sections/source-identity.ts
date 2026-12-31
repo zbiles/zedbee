@@ -1,6 +1,6 @@
 import { installedCliPath, shellQuotePath } from "../fix-command.js";
 import type { ScanReport } from "../../../../reports/index.js";
-import { sanitizeScanSourceIdentity } from "../source-mode.js";
+import { sanitizeScanSourceIdentity } from "../../../../analysis/index.js";
 
 export function scanSourceIdentityLine(report: ScanReport): string | undefined {
   const source = sanitizeScanSourceIdentity(report);

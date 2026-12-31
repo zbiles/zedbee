@@ -60,12 +60,3 @@ export function createEffectiveBehaviorFingerprint(
     });
   };
 }
-
-export function effectiveBehaviorFingerprint(
-  config: ResolvedConfig,
-  checkId: CheckId,
-  paths: readonly string[],
-  changeSet: ChangeSet,
-): EffectiveBehaviorFingerprint {
-  return createEffectiveBehaviorFingerprint(config, changeSet)(checkId, paths);
-}

@@ -1,7 +1,7 @@
 import { isRecord } from "../../../shared/is-record.js";
 import { posix } from "node:path";
-import { readJsonData } from "../../../core/project/read-json.js";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import { readJsonData } from "../../../core/files/read-json.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import type { WorkspaceInspection } from "../../../core/project/types.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { URL_SCHEME } from "../../../core/checks/project/import-specifier.js";

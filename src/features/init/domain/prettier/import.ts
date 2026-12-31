@@ -8,16 +8,16 @@ import {
   type FormattingSettings,
 } from "../../../../core/configuration/checks/formatting.js";
 import type { PathExclusion } from "../../../../core/configuration/resolved-config.js";
-import { canonicalizeSnapshotRoot } from "../../../../core/project/snapshot-root.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
-import { captureWorkingTreeRegistry } from "../../../../core/project/working-tree-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../../core/files/snapshot-root.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
+import { captureWorkingTreeRegistry } from "../../../../core/files/working-tree-registry.js";
 import { readPrettierConfigData } from "./config-data.js";
 import { selectedConfigPaths } from "./config-selection.js";
 import {
   discoverProjectPrettier,
   EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS,
   type ProjectPrettierDiscovery,
-} from "../../data/prettier/discovery.js";
+} from "../../../formatting/index.js";
 import { collectIgnoreExclusions } from "./ignore-exclusions.js";
 import { loadScope } from "./project-config.js";
 

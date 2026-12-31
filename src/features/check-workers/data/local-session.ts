@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { AnalysisSourceCapture } from "../../../core/project/source-capture.js";
-import type { AnalysisSourceCaptureTransport } from "../../../core/project/source-transport-validation.js";
+import type { AnalysisSourceCapture } from "../../../core/files/source-capture.js";
+import type { AnalysisSourceCaptureTransport } from "../../../core/files/source-transport-validation.js";
 import type { AnalyzerExecutionSession } from "./executor-types.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import type {

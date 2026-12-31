@@ -4,7 +4,7 @@ import type {
   ImportedFormattingOverride,
 } from "../../../../core/checks/contract/project-prettier.js";
 import type { FormattingSettings } from "../../../../core/configuration/checks/formatting.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import {
   isPackageManifestConfig,
@@ -15,7 +15,7 @@ import {
   SUPPORTED_OPTION_KEYS,
   supportedSettings,
 } from "./copyable-settings.js";
-import { EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS } from "../../data/prettier/discovery.js";
+import { EXECUTABLE_CONFIG_EXTENSIONS as EXECUTABLE_EXTENSIONS } from "../../../formatting/index.js";
 import { editorConfigImport } from "./editorconfig.js";
 
 interface ParsedConfigData {

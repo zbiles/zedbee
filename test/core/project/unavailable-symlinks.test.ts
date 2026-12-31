@@ -2,11 +2,11 @@ import { symlink, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
-import { captureSnapshotRegistry } from "../../../src/core/project/capture-snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../../src/core/project/snapshot-root.js";
-import { readContainedFile } from "../../../src/core/project/read-contained-file.js";
-import { phaseFailure } from "../../../src/features/scan/domain/analysis-failure.js";
-import { RepositoryInspectionError } from "../../../src/core/project/types.js";
+import { captureSnapshotRegistry } from "../../../src/core/files/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../src/core/files/snapshot-root.js";
+import { readContainedFile } from "../../../src/core/files/read-contained-file.js";
+import { phaseFailure } from "../../../src/features/analysis/domain/analysis-failure.js";
+import { RepositoryInspectionError } from "../../../src/core/files/inspection-error.js";
 import { createInspectionFixture } from "./fixture.js";
 
 const linkTypes = ["dangling", "external", "cycle"] as const;

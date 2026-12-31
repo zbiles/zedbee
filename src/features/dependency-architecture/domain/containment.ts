@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type { ICruiseResult } from "dependency-cruiser";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import {
   isContainedImportSpecifier,
   WINDOWS_PATH,

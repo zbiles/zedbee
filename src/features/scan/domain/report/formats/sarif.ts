@@ -14,7 +14,7 @@ import type {
 } from "../../../../../core/findings/types.js";
 import { checkLabel } from "../../../../../core/catalog/check-label.js";
 import type { ScanReport } from "../../../../reports/index.js";
-import { sanitizeScanSourceIdentity } from "../source-mode.js";
+import { sanitizeScanSourceIdentity } from "../../../../analysis/index.js";
 import { hookUpdateNotice } from "../../../../hooks/index.js";
 import { checkErrorDetailFields } from "../sections/check-error-fields.js";
 import { sourceIdentityFields } from "../sections/source-identity-fields.js";

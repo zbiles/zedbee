@@ -35,7 +35,7 @@ import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
   type AnalysisSession,
-} from "../../scan/index.js";
+} from "../../analysis/index.js";
 import { freezeResult } from "../../../shared/freeze-result.js";
 import { readonlyMap } from "../../../shared/immutable-map.js";
 import { planCandidates } from "./plan-candidates.js";

@@ -1,12 +1,8 @@
-import {
-  SNAPSHOT_CLEANUP_MESSAGE,
-  type AnalysisSessionCleanupError,
-} from "../../check-workers/index.js";
+import type { CleanupFailureDetails } from "../../analysis/index.js";
 import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
 import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
-import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
 import {
   opaqueTemporaryReportPath,
   type ReportMaintenanceWarning,
@@ -158,34 +154,6 @@ export function renderPlanText(
       secondary(`Complete plan: ${opaqueTemporaryReportPath(reportPath)}`),
     );
   return `${lines.join("\n")}\n`;
-}
-
-interface CleanupFailureDetails {
-  readonly code: "SNAPSHOT_CLEANUP_FAILED";
-  readonly message: string;
-  readonly remediation: string;
-  readonly path?: string;
-}
-
-export function cleanupFailureDetails(
-  error: AnalysisSessionCleanupError,
-): CleanupFailureDetails {
-  let path: string | undefined;
-  try {
-    path = validateReportableSnapshotPath(error.temporaryPath ?? "");
-    opaqueTemporaryReportPath(path);
-  } catch {
-    path = undefined;
-  }
-  return {
-    code: "SNAPSHOT_CLEANUP_FAILED",
-    message: SNAPSHOT_CLEANUP_MESSAGE,
-    remediation:
-      path === undefined
-        ? "Inspect temporary-directory permissions and review applied changes before retrying."
-        : "Review applied changes, then remove the retained temporary snapshot after confirming Zedbee has stopped.",
-    ...defined({ path }),
-  };
 }
 
 /** The JSON output of a fix run that ends with `exitCode`. */

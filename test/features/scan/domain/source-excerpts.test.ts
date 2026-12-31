@@ -37,11 +37,11 @@ vi.mock("node:fs/promises", async (importOriginal) => {
 });
 
 vi.mock(
-  "../../../../src/core/project/contained-lines.js",
+  "../../../../src/core/files/contained-lines.js",
   async (importOriginal) => {
     const original =
       await importOriginal<
-        typeof import("../../../../src/core/project/contained-lines.js")
+        typeof import("../../../../src/core/files/contained-lines.js")
       >();
     return {
       ...original,
@@ -64,11 +64,11 @@ vi.mock(
 );
 
 vi.mock(
-  "../../../../src/core/project/read-contained-file.js",
+  "../../../../src/core/files/read-contained-file.js",
   async (importOriginal) => {
     const original =
       await importOriginal<
-        typeof import("../../../../src/core/project/read-contained-file.js")
+        typeof import("../../../../src/core/files/read-contained-file.js")
       >();
     return {
       ...original,

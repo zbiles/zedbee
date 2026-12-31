@@ -15,7 +15,7 @@ import {
   normalizeObservation,
 } from "./fingerprint.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { NO_ATTRIBUTION } from "./range.js";
+import { NO_ATTRIBUTION } from "./no-attribution.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 
 interface ObservationComparisonEvidence {

@@ -2,7 +2,7 @@ import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { isMissingPathError } from "../../../shared/path-errors.js";
 import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { capturedSourceInput } from "../../project/source-capture.js";
+import { capturedSourceInput } from "../../files/source-capture.js";
 import { isContainedPath as contained } from "../../../shared/repository-path.js";
 import type { CaptureFailures } from "./capture-failure.js";
 import { BoundedFileReader, decodeSource } from "./dependency-files.js";

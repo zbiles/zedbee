@@ -49,5 +49,3 @@ export function createManagedDependencyRules(): IFlattenedRuleSet {
     ],
   };
 }
-
-export const managedDependencyRules = createManagedDependencyRules();

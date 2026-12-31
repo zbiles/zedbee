@@ -8,10 +8,7 @@ import { observationCheckResult } from "../../../../src/features/check-engine/do
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
 import { managedReactCorrectnessConfig } from "../../../../src/features/managed-eslint/domain/react-config.js";
 import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
-import {
-  createReactVersionResolver,
-  resolveReactVersion,
-} from "../../../../src/features/react/domain/version.js";
+import { createReactVersionResolver } from "../../../../src/features/react/domain/version.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type {
   ChangeSet,
@@ -282,7 +279,9 @@ describe("reactCorrectnessAdapter", () => {
     );
     expect(workspace).toBeDefined();
     await expect(
-      resolveReactVersion(targetInspection, workspace!),
+      createReactVersionResolver(targetInspection).then((resolve) =>
+        resolve(workspace!),
+      ),
     ).resolves.toEqual({ version: "19.2.0", source: "lockfile" });
     expect(versions[1]).toBe("19.2.0");
     await expect(

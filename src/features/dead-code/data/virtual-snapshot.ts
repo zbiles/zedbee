@@ -3,7 +3,7 @@ import type * as NodeFs from "node:fs";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 

@@ -4,7 +4,7 @@ import type { WorkspaceInspection } from "../../../core/project/types.js";
 import type { CheckTarget } from "../../../core/catalog/check-target.js";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { AnalyzerOperation } from "../../../core/findings/analyzer-diagnostic.js";
-import { canonicalizeSnapshotRoot } from "../../../core/project/snapshot-root.js";
+import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,

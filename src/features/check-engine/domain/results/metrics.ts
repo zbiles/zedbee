@@ -14,7 +14,7 @@ import {
   normalizeObservation,
 } from "../../../../core/findings/attribution/fingerprint.js";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import { NO_ATTRIBUTION } from "../../../../core/findings/attribution/range.js";
+import { NO_ATTRIBUTION } from "../../../../core/findings/attribution/no-attribution.js";
 import { entityIdentityPrefix } from "../../../../core/findings/attribution/source-identity.js";
 import { requireObject } from "../../../../shared/is-record.js";
 

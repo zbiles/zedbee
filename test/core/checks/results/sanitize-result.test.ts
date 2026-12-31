@@ -3,15 +3,13 @@ import {
   PUBLIC_ATTRIBUTION_FIELDS,
   PUBLIC_CHECK_ERROR_FIELDS,
   PUBLIC_CHECK_RESULT_FIELDS,
+  PUBLIC_CHECK_TARGET_FIELDS,
   PUBLIC_FINDING_FIELDS,
   PUBLIC_LOCATION_FIELDS,
   PUBLIC_SOURCE_EXCERPT_FIELDS,
 } from "./public-result-fields.js";
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import {
-  PUBLIC_CHECK_TARGET_FIELDS,
-  sanitizeCheckTarget,
-} from "../../../../src/core/catalog/check-target.js";
+import { sanitizeCheckTarget } from "../../../../src/core/catalog/check-target.js";
 import type { CheckResult } from "../../../../src/core/findings/types.js";
 
 describe("public result sanitizer contract", () => {

@@ -1,68 +1,25 @@
-import { namedPackageManager } from "../../../core/project/package-manager.js";
 import {
-  LOCKFILE_MANAGERS,
-  PNPM_WORKSPACE_FILE,
-} from "../../../core/project/package-manager.js";
+  projectInstallManager,
+  type InstallManager,
+} from "../../../core/project/install-manager.js";
 import { defined } from "../../../shared/defined.js";
 import { realpath } from "node:fs/promises";
-import { join, posix } from "node:path";
+import { join } from "node:path";
 import { execa } from "execa";
 import { installArguments, installDependency } from "./install-dependency.mjs";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
-import {
-  discoverWorkspaces,
-  type DiscoveredWorkspace,
-} from "../../../core/project/workspaces.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
+import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 import { resolveHookCommand } from "../../hooks/index.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
-import { discoverProjectPrettier } from "./prettier/discovery.js";
+import { discoverProjectPrettier } from "../../formatting/index.js";
 
 export interface ProjectInstallTarget {
   readonly projectRoot: string;
-  readonly manager: "npm" | "pnpm" | "yarn" | "bun";
+  readonly manager: InstallManager;
   readonly args: readonly string[];
   readonly hasPrettier: boolean;
   readonly workspaceRoot?: boolean;
-}
-
-/** Files that show which package manager a folder uses. */
-const MANAGER_FILES = Object.entries(LOCKFILE_MANAGERS).flatMap(
-  ([name, manager]) =>
-    name === "pnpm-lock.yaml"
-      ? [[name, manager] as const, [PNPM_WORKSPACE_FILE, manager] as const]
-      : [[name, manager] as const],
-);
-
-export function projectInstallManager(
-  project: DiscoveredWorkspace,
-  projects: readonly DiscoveredWorkspace[],
-  paths: ReadonlySet<string>,
-) {
-  let manager: ProjectInstallTarget["manager"] = "npm";
-  let classicYarn = false;
-  let directory = project.relativeRoot;
-  while (true) {
-    const manifest = projects.find(
-      (candidate) => candidate.relativeRoot === directory,
-    )?.manifest;
-    const declared = namedPackageManager(manifest?.packageManager ?? "");
-    const lock = MANAGER_FILES.find(([filename]) =>
-      paths.has(posix.join(directory, filename)),
-    );
-    if (declared !== undefined || lock !== undefined) {
-      manager = (declared ?? lock![1]) as ProjectInstallTarget["manager"];
-      classicYarn = manifest?.packageManager?.startsWith("yarn@1.") === true;
-      break;
-    }
-    if (directory === ".") break;
-    directory = posix.dirname(directory);
-  }
-  const workspaceRoot =
-    project.relativeRoot === "." &&
-    (project.manifest.workspacePatterns.length > 0 ||
-      paths.has(PNPM_WORKSPACE_FILE));
-  return { manager, classicYarn, workspaceRoot };
 }
 
 export async function projectInstallTargets(
