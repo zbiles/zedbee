@@ -53,10 +53,15 @@ interface UnchangedSpan {
   readonly working: number;
 }
 
+interface MappedEdit {
+  readonly start: number;
+  readonly end: number;
+  /** The working text already has the replacement at this place. */
+  readonly isApplied: boolean;
+}
+
 interface ExactEditMapping {
-  mapEdit(
-    edit: ExactFixEdit,
-  ): Readonly<{ start: number; end: number }> | undefined;
+  mapEdit(edit: ExactFixEdit): MappedEdit | undefined;
 }
 
 function unchangedSpans(
@@ -96,9 +101,42 @@ function spanAt(
 }
 
 /**
+ * Finds a fix that an earlier run already wrote: the text on both sides of it
+ * is unchanged, and the working text between them is its replacement. New lines
+ * may have been added directly before or after it.
+ */
+function appliedPlace(
+  spans: readonly UnchangedSpan[],
+  { base, working }: { readonly base: string; readonly working: string },
+  { start, end, replacement }: ExactFixEdit,
+): MappedEdit | undefined {
+  const workingPosition = (position: number) => {
+    const span = spanAt(spans, position);
+    return span === undefined || position >= span.end
+      ? undefined
+      : position - span.start + span.working;
+  };
+  const before = start === 0 ? -1 : workingPosition(start - 1);
+  const after = end === base.length ? working.length : workingPosition(end);
+  if (before === undefined || after === undefined) return undefined;
+  const first = before + 1;
+  const between = working.slice(first, after);
+  const { length } = replacement;
+  if (
+    between === replacement ||
+    (length > 0 && between.startsWith(`${replacement}\n`))
+  )
+    return { start: first, end: first + length, isApplied: true };
+  if (length > 0 && between.endsWith(`\n${replacement}`))
+    return { start: after - length, end: after, isApplied: true };
+  return undefined;
+}
+
+/**
  * Moves edits from the base text to the working text with one diff per file.
- * An edit moves only when the text it replaces is unchanged. An insertion also
- * needs unchanged text on both sides, or its place would be a guess.
+ * An edit moves only when the text it replaces is unchanged or already holds its
+ * replacement. An insertion also needs unchanged text on both sides, or its
+ * place would be a guess.
  */
 export function createExactEditMapping(
   base: string,
@@ -106,21 +144,23 @@ export function createExactEditMapping(
 ): ExactEditMapping | undefined {
   const spans = unchangedSpans(base, working);
   if (spans === undefined) return undefined;
-  return Object.freeze({
-    mapEdit({ start, end }: ExactFixEdit) {
-      const span = spanAt(spans, start);
-      if (span === undefined || end > span.end) return undefined;
-      const offset = span.working - span.start;
-      if (start === end) {
-        const followsText = start > span.start || (start === 0 && offset === 0);
-        const precedesText =
-          end < span.end ||
-          (end === base.length && end + offset === working.length);
-        if (!followsText || !precedesText) return undefined;
-      }
-      return Object.freeze({ start: start + offset, end: end + offset });
-    },
-  });
+  const unchangedPlace = ({ start, end }: ExactFixEdit) => {
+    const span = spanAt(spans, start);
+    if (span === undefined || end > span.end) return undefined;
+    const offset = span.working - span.start;
+    if (start === end) {
+      const followsText = start > span.start || (start === 0 && offset === 0);
+      const precedesText =
+        end < span.end ||
+        (end === base.length && end + offset === working.length);
+      if (!followsText || !precedesText) return undefined;
+    }
+    return { start: start + offset, end: end + offset, isApplied: false };
+  };
+  return {
+    mapEdit: (edit) =>
+      unchangedPlace(edit) ?? appliedPlace(spans, { base, working }, edit),
+  };
 }
 
 /** Applies the edits to the working text, or nothing when any cannot apply. */

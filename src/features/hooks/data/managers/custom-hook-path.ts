@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { isBelowPath } from "../../../../shared/repository-path.js";
 import {
   HOOKS_PATH_SETTING,
@@ -5,12 +6,12 @@ import {
 } from "../../contract/hook-paths.js";
 import { isFileNotFound } from "../../../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
-import { join, relative, resolve, sep } from "node:path";
+import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { GitClient } from "../../../../core/git/client.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
-  return new Error(UNSAFE_HOOK_TARGET);
+  return new HookInstallationError(UNSAFE_HOOK_TARGET);
 }
 
 async function assertRegularDirectories(
@@ -59,4 +60,21 @@ export async function customGitHookPath(
   }
   await assertRegularDirectories(canonicalRoot, fromRoot);
   return join(directory, hookName);
+}
+
+/**
+ * The script to edit for a custom hook. Husky generates the files Git runs in
+ * `.husky/_`, and each one runs the project's own script from `.husky`.
+ */
+export async function customHookScriptPath(
+  root: string,
+  hookName: ScanHookName,
+): Promise<string | undefined> {
+  const hook = await customGitHookPath(root, hookName);
+  if (hook === undefined) return undefined;
+  const directory = dirname(hook);
+  const husky = dirname(directory);
+  return basename(directory) === "_" && basename(husky) === ".husky"
+    ? join(husky, hookName)
+    : hook;
 }

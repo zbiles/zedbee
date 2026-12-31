@@ -103,3 +103,25 @@ it("fixes the other files when one is missing from disk", async () => {
     "The working file is missing.",
   ]);
 });
+
+it.each([
+  ["a replaced word", total, total.replace("let", "const")],
+  [
+    "a removed character",
+    "export const value = 1;;\n",
+    "export const value = 1;\n",
+  ],
+  [
+    "a fix beside later edits",
+    total,
+    `// Note\n${total.replace("let", "const")}export const other = 2;\n`,
+  ],
+])(
+  "does not report %s as a conflict the second time",
+  async (_, staged, working) => {
+    expect(await fixLint(staged, working)).toEqual({
+      text: working,
+      skipped: [],
+    });
+  },
+);
