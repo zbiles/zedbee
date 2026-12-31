@@ -1,5 +1,5 @@
 import { Box, Text } from "ink";
-import { type ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "../../reports/index.js";
 import { projectEslintNotices } from "../domain/report/sections/project-eslint-notices.js";
 import { pythonCoverageNotices } from "../domain/report/sections/python-coverage.js";
 

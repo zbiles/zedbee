@@ -1,12 +1,10 @@
+import type { InstallManager } from "../../../core/project/install-manager.js";
 import { namedPackageManager } from "../../../core/project/package-manager.js";
 import { defined } from "../../../shared/defined.js";
 import { posix } from "node:path";
 import { LOCKFILE_MANAGERS } from "../../../core/project/package-manager.js";
 import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type {
-  RepositoryInspection,
-  PackageManager,
-} from "../../../core/project/types.js";
+import type { RepositoryInspection } from "../../../core/project/types.js";
 import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { parsePackageManifest } from "../../../core/project/package-manifest.js";
 import { matchesWorkspacePattern } from "../../../core/project/workspace-patterns.js";
@@ -17,9 +15,8 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 
 const BUN = "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6";
 
-const LOCK_MANAGERS: Readonly<
-  Record<string, Exclude<PackageManager, "unknown">>
-> = LOCKFILE_MANAGERS;
+const LOCK_MANAGERS: Readonly<Record<string, InstallManager>> =
+  LOCKFILE_MANAGERS;
 
 export type Step = Record<string, unknown>;
 
@@ -41,8 +38,6 @@ function managerVersion(value: unknown, manager: string): string | undefined {
     );
   return version;
 }
-
-type Manager = Exclude<PackageManager, "unknown">;
 
 interface ProjectManifests {
   readonly registry: SnapshotRegistry;
@@ -81,7 +76,7 @@ async function readManifests(
 }
 
 interface Install {
-  readonly manager: Manager;
+  readonly manager: InstallManager;
   readonly locked: boolean;
 }
 
@@ -183,7 +178,7 @@ function yarnCommand(
 /** Installs without lifecycle scripts, from the lockfile when there is one. */
 const INSTALL_COMMANDS: Readonly<
   Record<
-    Manager,
+    InstallManager,
     (locked: boolean, version: string | undefined) => InstallCommand
   >
 > = {
@@ -209,6 +204,20 @@ async function assertYarnVersionKnown(
   if (registry.resolve(path)?.targetKind !== "file") return;
   if (/^__metadata:\s*$/mu.test(await readContainedFile(registry, path)))
     throw new Error("Modern Yarn needs an exact packageManager version.");
+}
+
+/** A pnpm release that reads the lockfile; from pnpm 9, older ones fail. */
+async function pnpmVersionForLockfile(
+  registry: SnapshotRegistry,
+  directory: string,
+): Promise<string | undefined> {
+  const path = posix.join(directory, "pnpm-lock.yaml");
+  if (registry.resolve(path)?.targetKind !== "file") return undefined;
+  const format = /^lockfileVersion:\s*['"]?(\d+)/mu.exec(
+    await readContainedFile(registry, path),
+  )?.[1];
+  if (format === "5") return "7.33.7";
+  return format === "6" ? "8.15.9" : undefined;
 }
 
 function installSteps(
@@ -248,12 +257,14 @@ export async function dependencySteps(
     ...requiredInstalls(inspection, project),
   ].sort(([a], [b]) => compareCodeUnits(a, b))) {
     safeWorkflowValue(directory);
-    const version = managerVersion(
+    let version = managerVersion(
       project.manifests.get(directory)?.packageManager,
       install.manager,
     );
     if (install.manager === "yarn" && version === undefined)
       await assertYarnVersionKnown(project.registry, directory);
+    if (install.manager === "pnpm")
+      version ??= await pnpmVersionForLockfile(project.registry, directory);
     steps.push(...installSteps(directory, install, version));
   }
   return steps;

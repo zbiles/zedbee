@@ -1,3 +1,8 @@
+import { defined } from "../../../shared/defined.js";
+import { findWorkspace } from "../../project/workspace-owner.js";
+import { contextSnapshot } from "../project/snapshot-side.js";
+import type { WorkspaceSnapshot } from "./config/config.js";
+import { SnapshotConfigurationError } from "./config/config-validation.js";
 import { assertRequiredInstallation } from "./required-installation.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
@@ -22,6 +27,80 @@ export interface SnapshotProjectCoverage {
   ): Promise<readonly string[]>;
 }
 
+/** Loads each side's projects once, however many callers ask for them. */
+function createProjectLoader(
+  context: CheckRunContext,
+  checkId: "lint" | "types",
+  dependencies: CapturedDependencies | undefined,
+  operation: AnalyzerOperation,
+): SnapshotProjectCoverage["load"] {
+  const projects = new Map<string, Promise<SnapshotProjectSet>>();
+  const loadProjects = async (
+    workspace: WorkspaceInspection,
+    side: SnapshotSide,
+    configsFrom?: WorkspaceSnapshot,
+  ): Promise<SnapshotProjectSet> => {
+    const { directory, inspection } = contextSnapshot(context, side);
+    const project = await loadSnapshotProjectSet({
+      snapshotRoot: directory,
+      repositoryRoot: context.repositoryRoot,
+      workspace,
+      dependencies,
+      reusePurpose: checkId,
+      ...defined({ configsFrom }),
+    });
+    if (dependencies !== undefined)
+      await assertRequiredInstallation({
+        programs: project.programs,
+        repositoryRoot: context.repositoryRoot,
+        inspection,
+        workspace,
+        dependencies,
+        side,
+        diagnosticMessages: context.config.reporting.messages,
+      });
+    return project;
+  };
+  const incomplete = (error: unknown, side: SnapshotSide): unknown =>
+    configurationIncompleteError(error, checkId, side, operation) ?? error;
+  /**
+   * The last commit's configuration cannot be corrected, so its sources are
+   * checked under the staged one. Problems they already had stay old.
+   */
+  const loadUnderStagedConfigs = async (
+    workspace: WorkspaceInspection,
+    error: unknown,
+  ): Promise<SnapshotProjectSet> => {
+    const staged = findWorkspace(
+      context.targetInspection,
+      workspace.relativeRoot,
+    );
+    if (!(error instanceof SnapshotConfigurationError) || staged === undefined)
+      throw incomplete(error, "baseline");
+    try {
+      return await loadProjects(workspace, "baseline", {
+        snapshotRoot: context.snapshots.targetDir,
+        workspace: staged,
+      });
+    } catch (stagedError) {
+      throw incomplete(stagedError, "target");
+    }
+  };
+  return (workspace, side) => {
+    const key = `${side}:${workspace.relativeRoot}`;
+    let pending = projects.get(key);
+    if (pending === undefined) {
+      pending = loadProjects(workspace, side).catch((error: unknown) => {
+        if (side === "baseline")
+          return loadUnderStagedConfigs(workspace, error);
+        throw incomplete(error, side);
+      });
+      projects.set(key, pending);
+    }
+    return pending;
+  };
+}
+
 /** Keep project-wide diagnostics without making existing coverage debt mandatory.
  * Both sides share their loaded projects so detecting a lost include does not
  * build the baseline twice.
@@ -32,67 +111,26 @@ export function createSnapshotProjectCoverage(
   dependencies?: CapturedDependencies,
   operation: AnalyzerOperation = "collect",
 ): SnapshotProjectCoverage {
-  const projects = new Map<string, Promise<SnapshotProjectSet>>();
-  const changed = {
-    baseline: new Set<string>(),
-    target: new Set<string>(),
-  };
-  for (const file of context.changeSet.files.values()) {
-    if (file.status !== "added")
-      changed.baseline.add(file.previousPath ?? file.path);
-    if (file.status !== "deleted") changed.target.add(file.path);
-  }
-  const load: SnapshotProjectCoverage["load"] = (workspace, side) => {
-    const key = `${side}:${workspace.relativeRoot}`;
-    let pending = projects.get(key);
-    if (pending === undefined) {
-      pending = loadSnapshotProjectSet({
-        snapshotRoot:
-          side === "baseline"
-            ? context.snapshots.baselineDir
-            : context.snapshots.targetDir,
-        repositoryRoot: context.repositoryRoot,
-        workspace,
-        dependencies,
-        reusePurpose: checkId,
-      })
-        .then(async (project) => {
-          if (dependencies !== undefined)
-            await assertRequiredInstallation({
-              programs: project.programs,
-              repositoryRoot: context.repositoryRoot,
-              inspection:
-                side === "baseline"
-                  ? context.baselineInspection
-                  : context.targetInspection,
-              workspace,
-              dependencies,
-              side,
-              diagnosticMessages: context.config.reporting.messages,
-            });
-          return project;
-        })
-        .catch((error: unknown) => {
-          throw (
-            configurationIncompleteError(error, checkId, side, operation) ??
-            error
-          );
-        });
-      projects.set(key, pending);
-    }
-    return pending;
-  };
+  const load = createProjectLoader(context, checkId, dependencies, operation);
+  const changed = new Set(
+    [...context.changeSet.files.values()].flatMap(({ path, status }) =>
+      status === "deleted" ? [] : [path],
+    ),
+  );
   return {
     load,
     async required(uncovered, workspace, side) {
       context.signal.throwIfAborted();
+      // The last commit cannot be corrected. A gap that still exists is
+      // reported for the staged side, where it can be.
+      if (side === "baseline") return [];
       const directlyRequired = (path: string) =>
-        changed[side].has(path) ||
+        changed.has(path) ||
         context.policyForFile(checkId, path, side).when === "always";
-      if (side === "baseline" || uncovered.every(directlyRequired))
-        return uncovered.filter(directlyRequired);
-      const baselineWorkspace = context.baselineInspection.workspaces.find(
-        ({ relativeRoot }) => relativeRoot === workspace.relativeRoot,
+      if (uncovered.every(directlyRequired)) return uncovered;
+      const baselineWorkspace = findWorkspace(
+        context.baselineInspection,
+        workspace.relativeRoot,
       );
       // A newly discovered project has no existing coverage debt to inherit.
       if (baselineWorkspace === undefined) return uncovered;

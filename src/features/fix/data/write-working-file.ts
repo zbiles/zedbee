@@ -1,3 +1,7 @@
+import {
+  type FileIdentity,
+  fileIdentity,
+} from "../../../core/files/file-identity.js";
 import { randomUUID } from "node:crypto";
 import { type BigIntStats, constants } from "node:fs";
 import { type FileHandle, lstat, open, rename, unlink } from "node:fs/promises";
@@ -11,20 +15,15 @@ import {
 } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 
-export interface WorkingFileIdentity {
-  readonly device: bigint;
-  readonly inode: bigint;
-}
-
 interface DirectoryState {
   readonly path: string;
-  readonly identity: WorkingFileIdentity;
+  readonly identity: FileIdentity;
 }
 
 interface TargetState {
   readonly path: string;
   readonly mode: number;
-  readonly identity: WorkingFileIdentity;
+  readonly identity: FileIdentity;
   readonly ancestors: readonly DirectoryState[];
 }
 
@@ -50,7 +49,7 @@ export interface WriteWorkingFileRequest {
   readonly repositoryRoot: string;
   readonly file: string;
   readonly source: string;
-  readonly expectedIdentity?: WorkingFileIdentity;
+  readonly expectedIdentity?: FileIdentity;
   readonly expectedSha256?: string;
   readonly signal?: AbortSignal;
   readonly dependencies?: WriteWorkingFileDependencies;
@@ -70,14 +69,7 @@ function duplicateTarget(): Error {
   return new Error("Zedbee refused a duplicate in-flight working-file target.");
 }
 
-function identity(state: { dev: bigint; ino: bigint }): WorkingFileIdentity {
-  return { device: state.dev, inode: state.ino };
-}
-
-function sameIdentity(
-  left: WorkingFileIdentity,
-  right: WorkingFileIdentity,
-): boolean {
+function sameIdentity(left: FileIdentity, right: FileIdentity): boolean {
   return left.device === right.device && left.inode === right.inode;
 }
 
@@ -89,7 +81,7 @@ async function directoryState(path: string): Promise<DirectoryState> {
     throw unsafePath();
   }
   if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-  return { path, identity: identity(state) };
+  return { path, identity: fileIdentity(state) };
 }
 
 async function validateAncestors(
@@ -162,7 +154,7 @@ async function regularFileState(target: string): Promise<BigIntStats> {
 async function validateTarget(
   repositoryRoot: string,
   file: string,
-  expectedIdentity: WorkingFileIdentity | undefined,
+  expectedIdentity: FileIdentity | undefined,
   expectedAncestors: readonly DirectoryState[] | undefined,
 ): Promise<TargetState> {
   const { root, normalized, target } = normalizedTarget(repositoryRoot, file);
@@ -174,7 +166,7 @@ async function validateTarget(
     requireSameAncestors(expectedAncestors, ancestors);
   }
   const state = await regularFileState(target);
-  const targetIdentity = identity(state);
+  const targetIdentity = fileIdentity(state);
   if (
     expectedIdentity !== undefined &&
     !sameIdentity(targetIdentity, expectedIdentity)
@@ -196,7 +188,7 @@ async function readWorkingBytes(
   const handle = await openWithoutFollowing(target.path);
   try {
     const state = await handle.stat({ bigint: true });
-    if (!state.isFile() || !sameIdentity(identity(state), target.identity))
+    if (!state.isFile() || !sameIdentity(fileIdentity(state), target.identity))
       throw changedFile();
     if (state.size > BigInt(LIMITS.fixes.fileBytes)) throw changedFile();
     const bytes = await readBoundedBytes(handle, file, LIMITS.fixes.fileBytes);
@@ -204,7 +196,7 @@ async function readWorkingBytes(
     const current = await lstat(target.path, { bigint: true });
     if (
       !current.isFile() ||
-      !sameIdentity(identity(current), target.identity) ||
+      !sameIdentity(fileIdentity(current), target.identity) ||
       Number(current.mode & 0o777n) !== target.mode
     )
       throw changedFile();
@@ -217,7 +209,7 @@ async function readWorkingBytes(
 export async function observeWorkingFile(
   repositoryRoot: string,
   file: string,
-): Promise<{ bytes: Buffer; identity: WorkingFileIdentity }> {
+): Promise<{ bytes: Buffer; identity: FileIdentity }> {
   const target = await validateTarget(
     repositoryRoot,
     file,
@@ -232,7 +224,7 @@ export async function observeWorkingFile(
 
 async function validatedTemporary(
   temporary: string,
-  expectedIdentity: WorkingFileIdentity,
+  expectedIdentity: FileIdentity,
   ancestors: readonly DirectoryState[],
 ): Promise<void> {
   await validateAncestors(ancestors);
@@ -245,7 +237,7 @@ async function validatedTemporary(
   if (
     state.isSymbolicLink() ||
     !state.isFile() ||
-    !sameIdentity(identity(state), expectedIdentity)
+    !sameIdentity(fileIdentity(state), expectedIdentity)
   ) {
     throw unsafePath();
   }
@@ -253,7 +245,7 @@ async function validatedTemporary(
 
 async function cleanupTemporary(
   temporary: string,
-  temporaryIdentity: WorkingFileIdentity | undefined,
+  temporaryIdentity: FileIdentity | undefined,
   ancestors: readonly DirectoryState[],
 ): Promise<void> {
   if (temporaryIdentity === undefined) return;
@@ -274,7 +266,7 @@ async function verifyOpenedDirectory(
   if (
     expectedDirectory === undefined ||
     !openedDirectory.isDirectory() ||
-    !sameIdentity(identity(openedDirectory), expectedDirectory.identity)
+    !sameIdentity(fileIdentity(openedDirectory), expectedDirectory.identity)
   ) {
     throw changedFile();
   }
@@ -361,7 +353,7 @@ export async function writeWorkingFile(
   const temporary = resolve(directory, `.zedbee-${randomUUID()}.tmp`);
   let directoryHandle: FileHandle | undefined;
   let temporaryHandle: FileHandle | undefined;
-  let temporaryIdentity: WorkingFileIdentity | undefined;
+  let temporaryIdentity: FileIdentity | undefined;
   let renamed = false;
   try {
     directoryHandle = await open(directory, constants.O_RDONLY);
@@ -371,7 +363,9 @@ export async function writeWorkingFile(
       constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
       target.mode,
     );
-    temporaryIdentity = identity(await temporaryHandle.stat({ bigint: true }));
+    temporaryIdentity = fileIdentity(
+      await temporaryHandle.stat({ bigint: true }),
+    );
     await writeTemporary(temporaryHandle, request, target.mode);
     await verifyTargetUnchanged(request, target);
     await validatedTemporary(temporary, temporaryIdentity, target.ancestors);

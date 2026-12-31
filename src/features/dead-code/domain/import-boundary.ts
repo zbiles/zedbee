@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { isBuiltin } from "node:module";
 import { join, posix } from "node:path";
 import { readJsonData } from "../../../core/files/read-json.js";
@@ -6,6 +7,7 @@ import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js"
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { isRecord } from "../../../shared/is-record.js";
 import {
+  namesNoRepositoryFile,
   URL_SCHEME,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
@@ -64,6 +66,7 @@ export class KnipImportValidator {
     sourcePath: string,
     rawSpecifier: string,
   ): Promise<void> {
+    if (namesNoRepositoryFile(rawSpecifier)) return;
     validateSpecifier(sourcePath, rawSpecifier);
     const specifier = this.#options.sanitizeSpecifier(rawSpecifier);
     validateSpecifier(sourcePath, specifier);
@@ -175,8 +178,7 @@ export class KnipImportValidator {
     seen = new Set<string>(),
   ): Promise<void> {
     if (
-      path === ".." ||
-      path.startsWith("../") ||
+      leavesFolder(path) ||
       path.split("/").some((part) => part.toLowerCase() === "node_modules")
     )
       rejectImport();

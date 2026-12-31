@@ -1,9 +1,9 @@
 import { defined } from "../../../shared/defined.js";
-import {
-  type ChangeSummary,
-  type NetworkDisclosure,
-  type ScanPresentationPolicy,
-  type ScanReport,
+import type {
+  ChangeSummary,
+  NetworkDisclosure,
+  ScanPresentationPolicy,
+  ScanReport,
 } from "../../reports/index.js";
 import {
   sanitizeScanSourceIdentity,

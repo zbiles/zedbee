@@ -3,7 +3,11 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import type { GitClient } from "../client.js";
 import type { SnapshotEntry } from "./entries.js";
 import type { UnsupportedIndexEntry } from "./pair.js";
-import { writeRegularBlob, writeSymlinkBlob } from "./write-blob.js";
+import {
+  SnapshotDestination,
+  writeRegularBlob,
+  writeSymlinkBlob,
+} from "./write-blob.js";
 
 function classifyBlob(
   entry: SnapshotEntry,
@@ -36,6 +40,7 @@ export async function materializeEntries(
   );
   const options = signal === undefined ? {} : { signal };
   const blobs = entries.filter((entry) => entry.mode !== "160000");
+  const folder = new SnapshotDestination(destinationRoot);
   let entryIndex = 0;
   await git.streamBlobs(
     blobs.map((entry) => entry.objectId),
@@ -46,11 +51,11 @@ export async function materializeEntries(
         throw new Error(INVALID_BATCH_RESPONSE);
       }
       if (entry.mode === "120000") {
-        await writeSymlinkBlob(destinationRoot, entry, blob, signal);
+        await writeSymlinkBlob(folder, entry, blob, signal);
         return;
       }
       const { prefix, containsNul } = await writeRegularBlob(
-        destinationRoot,
+        folder,
         entry,
         blob,
         signal,

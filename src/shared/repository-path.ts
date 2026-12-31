@@ -10,9 +10,14 @@ export function relativeRepositoryPath(root: string, path: string): string {
   return normalizeRepositoryPath(relative(root, path));
 }
 
+/** Whether a path is inside the root, not counting the root itself. */
+export function isBelowPath(root: string, path: string): boolean {
+  return relative(root, path) !== "" && isContainedPath(root, path);
+}
+
 /** A path below the root, or undefined for the root itself and anything outside. */
 export function pathBelowRoot(root: string, path: string): string | undefined {
-  return relative(root, path) !== "" && isContainedPath(root, path)
+  return isBelowPath(root, path)
     ? relativeRepositoryPath(root, path)
     : undefined;
 }
@@ -20,6 +25,11 @@ export function pathBelowRoot(root: string, path: string): string | undefined {
 /** Whether a repository path is the folder or below it; "." holds everything. */
 export function isInFolder(folder: string, path: string): boolean {
   return folder === "." || path === folder || path.startsWith(`${folder}/`);
+}
+
+/** Whether a normalized relative path with forward slashes climbs out of its folder. */
+export function leavesFolder(path: string): boolean {
+  return path === ".." || path.startsWith("../");
 }
 
 export function hasEmptyOrDotSegment(path: string): boolean {

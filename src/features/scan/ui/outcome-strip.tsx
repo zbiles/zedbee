@@ -1,4 +1,4 @@
-import { type ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "../../reports/index.js";
 import { blockedFindingLines } from "../domain/report/sections/check-coverage.js";
 import { scanSourceIdentityLine } from "../domain/report/sections/source-identity.js";
 import { Box } from "ink";

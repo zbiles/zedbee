@@ -3,29 +3,20 @@ import { sha256Hex } from "../../../shared/sha256.js";
 import { typescriptDiagnosticMessage } from "../../../core/checks/failures/typescript-message.js";
 
 import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
-import { isAbsolute, relative, resolve, sep } from "node:path";
+import { resolve } from "node:path";
 import * as ts from "typescript";
 import type {
   Observation,
   Severity,
   SourceLocation,
 } from "../../../core/findings/types.js";
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import { pathBelowRoot } from "../../../shared/repository-path.js";
 
 function repositoryPath(
   snapshotRoot: string,
   fileName: string,
 ): string | undefined {
-  const fromRoot = relative(snapshotRoot, resolve(fileName));
-  if (
-    fromRoot === "" ||
-    isAbsolute(fromRoot) ||
-    fromRoot === ".." ||
-    fromRoot.startsWith(`..${sep}`)
-  ) {
-    return undefined;
-  }
-  return normalizeRepositoryPath(fromRoot);
+  return pathBelowRoot(snapshotRoot, resolve(fileName));
 }
 
 function severity(category: ts.DiagnosticCategory): Severity {

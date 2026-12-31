@@ -1,5 +1,5 @@
 import { HEADINGS } from "../../../reports/index.js";
-import { type ReportCalloutLine } from "../../domain/report/sections/callouts.js";
+import type { ReportCalloutLine } from "../../domain/report/sections/callouts.js";
 import { Box } from "ink";
 import { TonedText } from "../../../../shared/ui/toned-text.js";
 

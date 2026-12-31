@@ -1,10 +1,11 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { isMainThread, parentPort, workerData } from "node:worker_threads";
 import {
-  installedContentIdentityInWorker,
   hashIdentityFiles,
   validateIdentityObservations,
-} from "./identity-content.js";
+} from "./file-hashes.js";
+import { installedContentIdentityInWorker } from "./identity-content.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 
 // Fixed installed metadata entry; installation paths are data, never code.
@@ -22,7 +23,7 @@ if (
 } else if (
   hasOnlyFields(workerData, ["files", "budget"]) &&
   Array.isArray(workerData.files) &&
-  workerData.files.length <= 100000 &&
+  workerData.files.length <= LIMITS.service.installedFiles &&
   workerData.files.every((file: unknown) => typeof file === "string") &&
   workerData.budget instanceof SharedArrayBuffer &&
   workerData.budget.byteLength === 8

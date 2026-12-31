@@ -1,5 +1,5 @@
 import { SOURCE_PATH } from "../../project/source-paths.js";
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import { pathBelowRoot } from "../../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   COMPILER_DEPENDENCY,
@@ -8,7 +8,7 @@ import {
   ordinaryOpenApiEdits,
   changedCompilerPaths,
 } from "./paths.js";
-import { posix, relative, resolve, sep, isAbsolute } from "node:path";
+import { posix, resolve } from "node:path";
 import type { RepositoryInspection } from "../../project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "./config/configuration-paths.js";
@@ -19,17 +19,11 @@ export function compilerPolicyInputPaths(
   const paths = new Set<string>();
   for (const policy of [context.config, context.filePolicyConfig]) {
     if (policy?.configPath === undefined) continue;
-    const path = relative(
+    const path = pathBelowRoot(
       context.repositoryRoot,
       resolve(context.repositoryRoot, policy.configPath),
     );
-    if (
-      path !== "" &&
-      !isAbsolute(path) &&
-      path !== ".." &&
-      !path.startsWith(`..${sep}`)
-    )
-      paths.add(normalizeRepositoryPath(path));
+    if (path !== undefined) paths.add(path);
   }
   return paths;
 }

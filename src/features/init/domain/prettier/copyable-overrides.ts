@@ -1,5 +1,4 @@
 import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
-import type { FormattingSettings } from "../../../../core/configuration/checks/formatting.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { supportedSettings } from "./copyable-settings.js";
 
@@ -28,12 +27,6 @@ function splitNegation(pattern: string): { pattern: string; negated: boolean } {
   let count = 0;
   while (pattern[count] === "!" && pattern[count + 1] !== "(") count++;
   return { pattern: pattern.slice(count), negated: count % 2 === 1 };
-}
-
-interface OverrideEntry {
-  readonly files: readonly string[];
-  readonly excludeFiles: readonly string[];
-  readonly settings: Partial<FormattingSettings>;
 }
 
 /** Exclusions as managed globs, or `undefined` when one cannot be exact. */
@@ -71,7 +64,7 @@ function copyableExclusions(
 
 /** A negated include covers everything except its pattern, so it stands alone. */
 function groupOverrides(
-  { files, excludeFiles: exclusions, settings }: OverrideEntry,
+  { files, excludeFiles: exclusions, settings }: ImportedFormattingOverride,
   prefix: string,
   basename: boolean,
 ): ImportedFormattingOverride[] {
@@ -105,7 +98,7 @@ function groupOverrides(
 function readOverrideEntry(
   entry: unknown,
   limitations: string[],
-): OverrideEntry | undefined {
+): ImportedFormattingOverride | undefined {
   if (!isRecord(entry)) {
     limitations.push("A Prettier override entry is not a plain object.");
     return undefined;

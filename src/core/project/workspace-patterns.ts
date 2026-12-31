@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../shared/repository-path.js";
 import { pathMatcher } from "../../shared/path-matcher.js";
 import { posix } from "node:path";
 import picomatch from "picomatch";
@@ -70,7 +71,7 @@ export function validateWorkspaceSearchLinks(
     if (failure.reason === "excluded-symlink" && failure.targetKind === "file")
       continue;
     const local = posix.relative(relativeRoot, path);
-    if (local === ".." || local.startsWith("../")) continue;
+    if (leavesFolder(local)) continue;
     if (
       bases.some(
         (base) =>
