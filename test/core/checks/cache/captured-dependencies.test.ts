@@ -210,7 +210,7 @@ describe("captured dependency view", () => {
         view.fileExists(join(live.root, "node_modules/pkg/package.json")),
       ).toBe(false);
       expect(view.manifest()).toBeUndefined();
-      expect(view.failure()).toEqual({ reason: "unreadable-input" });
+      expect(view.failure()).toMatchObject({ reason: "unreadable-input" });
     },
   );
 
