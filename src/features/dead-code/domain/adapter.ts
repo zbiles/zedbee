@@ -23,7 +23,7 @@ import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-e
 import { loadSnapshotAliases } from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
-import { runCapturedKnip } from "./executor.js";
+import { runCapturedKnip } from "../data/executor.js";
 import {
   KnipImportValidator,
   validateWorkspaceImports,

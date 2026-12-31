@@ -1,5 +1,5 @@
-import { sha256Hex } from "../../../../shared/sha256.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+import { sha256Hex } from "../../../shared/sha256.js";
+import { compareCodeUnits } from "../../../shared/compare.js";
 
 function stable(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stable);

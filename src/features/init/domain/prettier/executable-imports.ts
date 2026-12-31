@@ -1,5 +1,5 @@
 import { sha256Hex } from "../../../../shared/sha256.js";
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../../core/platform/canonical-path.js";
 import { join } from "node:path";
 import {
   openProjectFormatter,
@@ -44,7 +44,7 @@ async function evaluateExecutableProjectConfig(
   signal.throwIfAborted();
   const boundPath = target.configPath;
   const boundBytes = await readBoundedImportFile(
-    await realpath(join(workspace.treeRoot, boundPath)),
+    await canonicalPath(join(workspace.treeRoot, boundPath)),
     workspace.treeRoot,
   );
   const imported =
@@ -157,7 +157,7 @@ async function evaluateTargets(
   signal: AbortSignal,
 ): Promise<readonly EvaluatedExecutableImport[]> {
   const groups = await permittedGroups(repositoryRoot, targets, signal);
-  const checkoutRoot = await realpath(repositoryRoot);
+  const checkoutRoot = await canonicalPath(repositoryRoot);
   const workspace = await createProjectWorkspace(
     {
       repositoryRoot: checkoutRoot,

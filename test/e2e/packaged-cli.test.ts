@@ -99,8 +99,8 @@ describe("packaged Zedbee CLI", () => {
       ),
     ).toBe(false);
     for (const entry of [
-      "domain/knip-worker.js",
-      "domain/executor.js",
+      "data/knip-worker.js",
+      "data/executor.js",
       "data/resolver.wasm",
       "data/resolver.LICENSE",
       "data/resolver.provenance.json",

@@ -4,14 +4,14 @@ import type { ScanMode } from "../../../../core/catalog/scan-mode.js";
 import { isGitObjectId } from "../../../../core/git/comparison/base-ref.js";
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
-import { stableDigest } from "./stable-digest.js";
+import { stableDigest } from "../../data/stable-digest.js";
 import type { DependencyInputManifest } from "../../../../core/checks/contract/dependency-manifest.js";
 import {
   type SnapshotCacheIdentity,
   type SnapshotIdentityPair,
   fileProbeMatches,
   snapshotIdentity,
-} from "./snapshot-identity.js";
+} from "../../data/snapshot-identity.js";
 import { settleSnapshotWork } from "../../../../core/git/snapshot/work.js";
 import { ZEDBEE_VERSION } from "../../../../shared/package-version.js";
 

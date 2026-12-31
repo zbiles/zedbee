@@ -1,9 +1,11 @@
-import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
-import { tmpdir } from "node:os";
-import { dirname, join, resolve, sep } from "node:path";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import { recordRuffReport } from "./ruff-diagnostics.js";
+import {
+  createPrivateSnapshot,
+  removePrivateSnapshot,
+  writeSource,
+} from "../data/private-snapshot.js";
 import { runRuff, type RuffOutput } from "../data/ruff-process.js";
 import { addToRuleGroup, ruffBatches, type RuleGroups } from "./ruff-rules.js";
 import {
@@ -36,16 +38,6 @@ function ruff(
     signal: options.signal,
     input,
   });
-}
-
-async function writeSource(
-  root: string,
-  file: PythonSnapshotFile,
-): Promise<void> {
-  const full = resolve(root, ...file.path.split("/"));
-  if (!full.startsWith(root + sep)) throw incompletePythonAnalysis();
-  await mkdir(dirname(full), { recursive: true });
-  await writeFile(full, file.text, { mode: 0o600 });
 }
 
 /** Write each source, score its syntax, and group it by Ruff rule selection. */
@@ -103,7 +95,7 @@ export async function analyzePythonSnapshot(
   options: PythonSnapshotOptions,
 ): Promise<PythonSnapshotResult> {
   validatePythonSnapshot(options);
-  const root = await realpath(await mkdtemp(join(tmpdir(), "zedbee-python-")));
+  const root = await createPrivateSnapshot();
   try {
     const files: PythonFileResult[] = options.files.map((f) => ({
       path: f.path,
@@ -120,6 +112,6 @@ export async function analyzePythonSnapshot(
         await formatFile(workspace, file);
     return { files };
   } finally {
-    await rm(root, { recursive: true, force: true });
+    await removePrivateSnapshot(root);
   }
 }

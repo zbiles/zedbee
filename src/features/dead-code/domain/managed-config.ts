@@ -21,7 +21,12 @@ import {
   declaredPackageEntrypoints,
   relativeToWorkspace,
 } from "./package-entrypoints.js";
-import { ISSUE_TYPES } from "./parse-report.js";
+import {
+  ISSUE_TYPES,
+  type WorkspacePaths,
+  type ManagedKnipWorkspace,
+  type ManagedKnipConfig,
+} from "../contract/knip-config.js";
 import { resolveViteEntrypoints } from "./vite-entrypoints.js";
 
 const IGNORE = [
@@ -31,23 +36,6 @@ const IGNORE = [
   "**/coverage/**",
   "**/vendor/**",
 ] as const;
-
-type WorkspacePaths = Readonly<Record<string, readonly string[]>>;
-
-interface ManagedKnipWorkspace {
-  readonly entry: readonly string[];
-  readonly ignoreDependencies: readonly string[];
-  readonly project: readonly string[];
-  readonly ignore: readonly string[];
-  readonly paths?: WorkspacePaths;
-}
-
-export interface ManagedKnipConfig {
-  readonly [key: string]: unknown;
-  readonly include: readonly string[];
-  readonly ignore: readonly string[];
-  readonly workspaces: Readonly<Record<string, ManagedKnipWorkspace>>;
-}
 
 async function disabledPinnedPlugins(): Promise<
   Readonly<Record<string, false>>

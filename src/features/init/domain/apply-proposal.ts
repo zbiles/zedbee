@@ -3,7 +3,7 @@ import {
   HOOKS_PATH_SETTING,
   hooksPathValue,
 } from "../../hooks/index.js";
-import { realpath, unlink } from "node:fs/promises";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { resolve } from "node:path";
 import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import { GitClient } from "../../../core/git/client.js";
@@ -14,7 +14,7 @@ import {
   type ValidatedInitChange,
 } from "../data/change-targets.js";
 import { InitTransaction } from "../data/init-transaction.js";
-import { assertOwned, atomicReplace } from "../data/owned-write.js";
+import { atomicReplace, removeOwned } from "../data/owned-write.js";
 import { verifyExecutableImportProvenance } from "../data/prettier/import-provenance.js";
 import {
   assertProjectEslintPreflight,
@@ -92,8 +92,7 @@ async function writeValidatedFiles(
     updatedFiles.push(change.relativePath);
     transaction.onFileRollback(change.relativePath, async () => {
       if (before === null) {
-        await assertOwned(path, written);
-        await unlink(path);
+        await removeOwned(path, written);
       } else await atomicReplace(path, before, refreshed.mode, written);
     });
   }
@@ -137,9 +136,11 @@ export async function applyInitProposal(
 ): Promise<ApplyResult> {
   const signal = dependencies.signal;
   signal?.throwIfAborted();
-  const root = await realpath(resolve(proposal.repositoryRoot)).catch(() => {
-    throw unsafeTarget();
-  });
+  const root = await canonicalPath(resolve(proposal.repositoryRoot)).catch(
+    () => {
+      throw unsafeTarget();
+    },
+  );
   await assertProjectEslintPreflight(root, proposal);
   await assertHooksPathFresh(root, proposal);
   const validated = await validateProposalFiles(root, proposal.files);

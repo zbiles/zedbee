@@ -31,7 +31,7 @@ function matchesWrite(
   );
 }
 
-export async function assertOwned(
+async function assertOwned(
   path: string,
   written: InitWriteOwnership,
 ): Promise<void> {
@@ -51,6 +51,15 @@ export async function assertOwned(
   } finally {
     await handle.close();
   }
+}
+
+/** Deletes a file, but only while it still holds exactly what was written. */
+export async function removeOwned(
+  path: string,
+  written: InitWriteOwnership,
+): Promise<void> {
+  await assertOwned(path, written);
+  await unlink(path);
 }
 
 export async function atomicReplace(

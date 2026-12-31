@@ -12,7 +12,7 @@ import type { ResolvedConfig } from "../../../../core/configuration/resolved-con
 import type { SnapshotSide } from "../../../../core/configuration/file-policy.js";
 import { contextSnapshot } from "../../../../core/checks/project/snapshot-side.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../../core/platform/canonical-path.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
@@ -128,7 +128,7 @@ interface ProjectLintSession {
 async function openSession(
   context: CheckRunContext,
 ): Promise<ProjectLintSession> {
-  const checkoutRoot = await realpath(context.repositoryRoot);
+  const checkoutRoot = await canonicalPath(context.repositoryRoot);
   const projectRoot = context.target.relativeRoot;
   const permit = await requireProjectEslintTrust(checkoutRoot, projectRoot);
   const full =

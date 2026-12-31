@@ -2,7 +2,7 @@ import {
   MANAGED_SOURCE_PATH,
   SOURCE_PATH,
 } from "../../../../core/project/source-paths.js";
-import { realpath } from "node:fs/promises";
+import { canonicalPath } from "../../../../core/platform/canonical-path.js";
 import {
   checksWhere,
   usesCompiler,
@@ -124,7 +124,7 @@ export class DispatchCacheKeys {
         // Keep identical trees in different checkouts from evicting one another.
         ...(requiresDependencyInputs(checkId)
           ? {
-              checkout: await (this.checkoutScope ??= realpath(
+              checkout: await (this.checkoutScope ??= canonicalPath(
                 context.repositoryRoot,
               )),
             }
