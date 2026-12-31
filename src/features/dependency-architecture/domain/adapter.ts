@@ -2,7 +2,7 @@ import { SOURCE_PATH } from "../../../core/project/source-paths.js";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 
@@ -51,7 +51,7 @@ async function collectSide(
     .filter((path) => SOURCE_PATH.test(path))
     .sort(compareCodeUnits);
   if (sourceFiles.length === 0) return Object.freeze([]);
-  const registry = await captureSnapshotRegistry(canonicalRoot);
+  const registry = await captureImportableRegistry(canonicalRoot);
   validateContainedRegistry(registry);
   const aliases = await prepareSnapshotAliases(
     canonicalRoot,

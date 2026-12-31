@@ -89,8 +89,8 @@
     {
       "path": "node_modules/@isaacs/nonrecursive-glob-match",
       "name": "@isaacs/nonrecursive-glob-match",
-      "version": "1.1.0",
-      "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+      "version": "1.1.14",
+      "integrity": "sha512-eqjzNmPw1AyLqUOgS+CPLPCYk05vmZ1yXZeUg+Mv0Fg2YTCtPWVT87/Mf9Ybmhdvp4MSpUQofsme45w6pj+p9Q==",
       "files": [
         "LICENSE.md",
         "README.md",
@@ -1502,8 +1502,8 @@
     {
       "path": "node_modules/brace-expansion",
       "name": "brace-expansion",
-      "version": "5.1.0",
-      "integrity": "sha512-aa11Dv491GKnYqxaul3aRJ0szew7yMJMfZPnqD44NjGrZXoj62l41OEDDpdpC4eE2P88vBFfLuSyRhpG91NUvg==",
+      "version": "5.1.6",
+      "integrity": "sha512-5lEFQ+l0ycwynRkc7f9Cny32Pe2tmBvE2G7qtlXR+bFo270j9N0v5pUDuJQDzbzFPwVjEEijs70FMeAnv4bsSw==",
       "files": [
         "LICENSE",
         "README.md",
@@ -7031,8 +7031,8 @@
     {
       "path": "node_modules/minimatch",
       "name": "minimatch",
-      "version": "11.0.10",
-      "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+      "version": "11.0.31",
+      "integrity": "sha512-0VVQGntbs5RFfnaw6ANgBB/l2Vxwxah4TK+yhXnTkpSpnQiBksd+msHqiZj3qhn3iTwZpFWTXZPfnOQCMTtcfA==",
       "files": [
         "LICENSE.md",
         "README.md",
@@ -7048,6 +7048,8 @@
         "dist/commonjs/index.d.ts.map",
         "dist/commonjs/index.js",
         "dist/commonjs/index.js.map",
+        "dist/commonjs/index.min.js",
+        "dist/commonjs/index.min.js.map",
         "dist/commonjs/package.json",
         "dist/commonjs/unescape.d.ts",
         "dist/commonjs/unescape.d.ts.map",
@@ -7065,12 +7067,18 @@
         "dist/esm/index.d.ts.map",
         "dist/esm/index.js",
         "dist/esm/index.js.map",
+        "dist/esm/index.min.js",
+        "dist/esm/index.min.js.map",
         "dist/esm/package.json",
         "dist/esm/unescape.d.ts",
         "dist/esm/unescape.d.ts.map",
         "dist/esm/unescape.js",
         "dist/esm/unescape.js.map",
-        "package.json"
+        "package.json",
+        "src/assert-valid-pattern.ts",
+        "src/escape.ts",
+        "src/index.ts",
+        "src/unescape.ts"
       ]
     },
     {
@@ -8550,8 +8558,8 @@
     {
       "path": "node_modules/ws",
       "name": "ws",
-      "version": "8.23.1",
-      "integrity": "sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==",
+      "version": "8.23.4",
+      "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
       "files": [
         "LICENSE",
         "README.md",

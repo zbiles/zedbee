@@ -31,7 +31,7 @@ interface ModuleResolution {
   readonly cachesFor: (options: ts.CompilerOptions) => ResolutionCaches;
 }
 
-export function isBareSpecifier(specifier: string): boolean {
+function isBareSpecifier(specifier: string): boolean {
   if (specifier.startsWith("node:")) return true;
   return (
     !specifier.startsWith(".") &&
@@ -113,9 +113,7 @@ function createResolutionCaches(
   return (resolutionOptions) => {
     let caches = resolutionCaches.get(resolutionOptions);
     if (caches === undefined) {
-      const canonical = ts.sys.useCaseSensitiveFileNames
-        ? (name: string) => name
-        : (name: string) => name.toLowerCase();
+      const canonical = (name: string) => name;
       caches = {
         snapshot: ts.createModuleResolutionCache(
           lookupDirectory,

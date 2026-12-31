@@ -5,6 +5,11 @@ import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import type { TestProject } from "vitest/node";
 import { installPackedFixture } from "./helpers/packed-install.js";
+import {
+  removeAbandonedRunFolders,
+  runFolderParent,
+  useRunFolder,
+} from "./helpers/run-folder.js";
 
 const packageRoot = fileURLToPath(new URL("..", import.meta.url));
 
@@ -105,6 +110,25 @@ declare module "vitest" {
 }
 
 export default async function setup(project: TestProject) {
+  const parent = runFolderParent();
+  await removeAbandonedRunFolders(parent);
+  const releaseRunFolder = await useRunFolder(parent);
+  try {
+    const teardown = await prepareRun(project);
+    return async () => {
+      try {
+        await teardown();
+      } finally {
+        await releaseRunFolder();
+      }
+    };
+  } catch (error) {
+    await releaseRunFolder();
+    throw error;
+  }
+}
+
+async function prepareRun(project: TestProject): Promise<() => Promise<void>> {
   const useSharedInstall =
     process.platform === "win32" ||
     process.env.ZEDBEE_SHARED_PACKED_INSTALL_UNDER_TEST === "1";
