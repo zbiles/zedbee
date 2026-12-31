@@ -14,7 +14,6 @@ import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 
 const advisory: OsvAdvisory = {
   id: "GHSA-test",
-  aliases: [],
   affected: [
     {
       package: { name: "fixture", ecosystem: "npm" },
@@ -22,8 +21,6 @@ const advisory: OsvAdvisory = {
       versions: [],
     },
   ],
-  severity: [],
-  references: [],
 };
 
 const config = resolveConfig({ schemaVersion: 2, profile: "thorough" });
