@@ -1,12 +1,16 @@
 import type * as NodeFs from "node:fs";
 import { posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import type {
+  SnapshotRegistry,
+  SnapshotRegistryEntry,
+} from "../../../core/files/snapshot-registry.js";
+import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import {
-  captureImportableRegistry,
-  captureSnapshotRegistry,
-} from "../../../core/files/capture-snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
+  hasIgnoredDirectorySegment,
+  outermostIgnoredDirectory,
+} from "../../../core/files/ignored-directories.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
@@ -47,14 +51,57 @@ function isOpaque(repositoryPath: string): boolean {
   );
 }
 
-/** Leaves out unchecked folders when they alone would exceed the capacity. */
-async function captureInventory(
-  snapshotRoot: string,
-): Promise<SnapshotRegistry> {
-  const importable = await captureImportableRegistry(snapshotRoot);
-  return importable.entries().length > LIMITS.dependencyInputs.probes
-    ? captureSnapshotRegistry(snapshotRoot)
-    : importable;
+/** Snapshot entries grouped by the ignored folder that holds them, if any. */
+function groupByIgnoredFolder(
+  registry: SnapshotRegistry,
+): Map<string | undefined, SnapshotRegistryEntry[]> {
+  const groups = new Map<string | undefined, SnapshotRegistryEntry[]>();
+  for (const entry of registry.entries()) {
+    const folder = outermostIgnoredDirectory(entry.repositoryPath);
+    const group = groups.get(folder);
+    if (group === undefined) groups.set(folder, [entry]);
+    else group.push(entry);
+  }
+  return groups;
+}
+
+/**
+ * Lays out checked code at once, but a folder like dist only when something
+ * looks inside it: committed build output can be very large.
+ */
+class SnapshotLayout {
+  readonly #groups: Map<string | undefined, SnapshotRegistryEntry[]>;
+
+  constructor(
+    private readonly memory: MemoryFilesystem,
+    private readonly registry: SnapshotRegistry,
+    private readonly capture: CapturedDependencies,
+  ) {
+    this.#groups = groupByIgnoredFolder(registry);
+    const checked = this.#groups.get(undefined) ?? [];
+    if (checked.length > LIMITS.dependencyInputs.probes)
+      throw new RangeError("Knip snapshot capacity");
+    this.#write(undefined);
+    for (const { kind, canonicalPath } of checked)
+      if (kind === "symlink")
+        this.reach(
+          relativeRepositoryPath(registry.snapshotRoot, canonicalPath),
+        );
+  }
+
+  /** Lays out the ignored folder that holds this path, the first time. */
+  reach(repositoryPath: string): void {
+    const folder = outermostIgnoredDirectory(repositoryPath);
+    if (folder !== undefined) this.#write(folder);
+  }
+
+  #write(folder: string | undefined): void {
+    const entries = this.#groups.get(folder);
+    if (entries === undefined) return;
+    this.#groups.delete(folder);
+    const { snapshotRoot } = this.registry;
+    writeSnapshotInventory(this.memory.fs, snapshotRoot, entries, this.capture);
+  }
 }
 
 /** A read-only `node:fs` over one snapshot that records every byte it serves. */
@@ -69,6 +116,7 @@ class KnipFilesystem {
     private readonly memory: MemoryFilesystem,
     private readonly registry: SnapshotRegistry,
     readonly capture: CapturedDependencies,
+    private readonly layout: SnapshotLayout,
   ) {
     const promises = this.#guard(memory.fs.promises);
     this.fs = new Proxy(this.#guard(memory.fs), {
@@ -137,6 +185,7 @@ class KnipFilesystem {
     const relativePath = posix.relative(VIRTUAL_ROOT, path);
     if (relativePath.startsWith("../") || relativePath.includes("\\"))
       throw denied();
+    this.layout.reach(relativePath);
     const entry = this.registry.resolve(relativePath);
     if (entry?.targetKind !== "file") return;
     if (isOpaque(relativePath)) return;
@@ -166,12 +215,10 @@ export async function createKnipFilesystem(
     )
   )
     throw new TypeError("Invalid Knip snapshot owner");
-  const registry = await captureInventory(snapshotRoot);
-  if (registry.entries().length > LIMITS.dependencyInputs.probes)
-    throw new RangeError("Knip snapshot capacity");
+  const registry = await captureImportableRegistry(snapshotRoot);
   const capture = new CapturedDependencies(context, "knip");
   const memory = await createMemoryFilesystem();
-  writeSnapshotInventory(memory.fs, registry, capture);
+  const layout = new SnapshotLayout(memory, registry, capture);
   writeManagedConfig(memory.fs, config);
-  return new KnipFilesystem(memory, registry, capture);
+  return new KnipFilesystem(memory, registry, capture, layout);
 }
