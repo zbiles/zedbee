@@ -140,31 +140,47 @@ export function createSnapshotProgram(
   return result;
 }
 
+/**
+ * Where a program resolves relative paths from. TypeScript also probes from
+ * here when it suggests an import, including a `pathsBasePath` inherited from
+ * another config, so each referenced project needs its own.
+ */
+function programDirectory(
+  snapshotRoot: string,
+  { baseUrl, configFilePath, paths, pathsBasePath }: ts.CompilerOptions,
+): string {
+  const configDirectory =
+    typeof configFilePath === "string"
+      ? dirname(resolve(snapshotRoot, configFilePath))
+      : snapshotRoot;
+  return resolve(
+    configDirectory,
+    baseUrl ??
+      (paths !== undefined && typeof pathsBasePath === "string"
+        ? pathsBasePath
+        : configDirectory),
+  );
+}
+
 function createHost(
   state: SnapshotProgramState,
   projectOptions: ts.CompilerOptions,
 ): ts.CompilerHost {
   const { snapshotRoot, files, dependencies } = state;
-  const configDirectory =
-    typeof projectOptions.configFilePath === "string"
-      ? dirname(resolve(snapshotRoot, projectOptions.configFilePath))
-      : snapshotRoot;
-  // TS's diagnostic module-specifier generation probes paths relative to its
-  // alias base (including pathsBasePath inherited from another config).
-  // Keep this context per program: referenced projects can use different bases.
-  const pathsBasePath = projectOptions.pathsBasePath;
-  const lookupDirectory = resolve(
-    configDirectory,
-    projectOptions.baseUrl ??
-      (projectOptions.paths !== undefined && typeof pathsBasePath === "string"
-        ? pathsBasePath
-        : configDirectory),
-  );
+  const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
   const absolutePath = (path: string): string => resolve(lookupDirectory, path);
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
-  const host: ts.CompilerHost = {
+  // `createProgram` reads this switch, though only the watch host declares it.
+  const host: ts.CompilerHost &
+    Pick<
+      ts.WatchCompilerHost<ts.BuilderProgram>,
+      "useSourceOfProjectReferenceRedirect"
+    > = {
     ...defaultHost,
+    // Snapshots hold tracked files, so a referenced project's build output is
+    // never there. Read its sources instead, as editors do.
+    useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
     fileExists: moduleHost.fileExists,
     readFile(path) {
@@ -238,7 +254,11 @@ function capturedRootName(
   return absolute;
 }
 
-/** Appends a program for each project reachable through references, once. */
+/**
+ * Appends a program for each project reachable through references, once. A
+ * project comes before those that reference it: they contain its sources too,
+ * and typed lint takes a file from the first program that has it.
+ */
 function addReferencedPrograms(
   state: SnapshotProgramState,
   programs: ts.Program[],
@@ -263,13 +283,13 @@ function addReferencedPrograms(
         projectReferences: reference.commandLine.projectReferences,
       }),
     });
-    programs.push(referencedProgram);
     addReferencedPrograms(
       state,
       programs,
       visitedReferences,
       referencedProgram.getResolvedProjectReferences(),
     );
+    programs.push(referencedProgram);
   }
 }
 
@@ -324,13 +344,14 @@ function createFreshSnapshotProgram(
       ? {}
       : { projectReferences: [...input.projectReferences] }),
   });
-  const programs: ts.Program[] = [program];
+  const programs: ts.Program[] = [];
   addReferencedPrograms(
     state,
     programs,
     new Set(),
     program.getResolvedProjectReferences(),
   );
+  programs.push(program);
   for (const item of programs) resolvedDependencies.set(item, state.edges);
   return {
     program,
