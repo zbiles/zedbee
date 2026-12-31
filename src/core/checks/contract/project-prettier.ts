@@ -15,13 +15,6 @@ export interface ProjectPrettierInstallation {
   readonly identity: string;
 }
 
-export interface FormattingProvenance {
-  readonly engine: "managed" | "project";
-  readonly version: string;
-  readonly projectRoot: string;
-  readonly configFiles: readonly string[];
-}
-
 export const PROJECT_PRETTIER_ERROR_CODES = [
   "PROJECT_PRETTIER_TRUST_REQUIRED",
   "PROJECT_PRETTIER_INSTALL_MISSING",

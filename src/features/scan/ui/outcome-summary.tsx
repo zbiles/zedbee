@@ -1,5 +1,5 @@
 import { Text } from "ink";
-import { type ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "../../reports/index.js";
 import {
   broadScopeSummaries,
   rangeCoverageSummaries,

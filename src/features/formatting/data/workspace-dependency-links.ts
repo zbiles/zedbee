@@ -3,7 +3,10 @@ import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { discoverWorkspaces } from "../../../core/project/workspaces.js";
+import {
+  discoverWorkspaces,
+  type DiscoveredWorkspace,
+} from "../../../core/project/workspaces.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
@@ -24,10 +27,6 @@ interface DependencyLink {
   readonly target: string;
 }
 
-type DeclaringWorkspace = Awaited<
-  ReturnType<typeof discoverWorkspaces>
->[number];
-
 interface WorkspaceRealRoot {
   readonly relativeRoot: string;
   readonly realRoot: string | undefined;
@@ -44,7 +43,7 @@ class DependencyLinkPlanner {
     private readonly workspaceRealRoots: readonly WorkspaceRealRoot[],
   ) {}
 
-  async addWorkspace(workspace: DeclaringWorkspace): Promise<void> {
+  async addWorkspace(workspace: DiscoveredWorkspace): Promise<void> {
     const names = new Set(
       workspace.manifest.dependencyDeclarations.map(({ name }) => name),
     );
@@ -61,7 +60,7 @@ class DependencyLinkPlanner {
 
   /** The workspace itself, and the folders of its configurations to import. */
   private lookupDirectories(
-    workspace: DeclaringWorkspace,
+    workspace: DiscoveredWorkspace,
   ): ReadonlySet<string> {
     const workspaceRoot = resolve(this.repositoryRoot, workspace.relativeRoot);
     const directories = new Set([workspaceRoot]);

@@ -7,7 +7,7 @@ import {
 import { renderSarif } from "../domain/report/formats/sarif.js";
 import { renderText } from "../domain/report/formats/text.js";
 import { renderJson } from "../domain/report/formats/json.js";
-import { type TerminalPresentation } from "../domain/report/presentation.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 import { terminalColorEnabled } from "../../../shared/text/style.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";

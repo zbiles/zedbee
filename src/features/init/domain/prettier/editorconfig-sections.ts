@@ -2,15 +2,13 @@ import { posix } from "node:path";
 import {
   editorConfigOptions,
   type EditorProperties,
-  type parseEditorConfig,
+  type EditorSection,
 } from "./editorconfig-syntax.js";
 import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,
 } from "../../../../core/configuration/checks/formatting.js";
-
-type EditorSection = ReturnType<typeof parseEditorConfig>["sections"][number];
 
 const SETTING_FOR_PROPERTY: Record<string, keyof FormattingSettings> = {
   indent_size: "tabWidth",
@@ -82,6 +80,8 @@ export class EditorConfigSections {
   constructor(
     private readonly projectRoot: string,
     private readonly limitations: string[],
+    /** Settings the Prettier configuration decides, whatever is said here. */
+    private readonly decided: Partial<FormattingSettings>,
   ) {}
 
   add(directory: string, section: EditorSection): void {
@@ -144,6 +144,7 @@ export class EditorConfigSections {
 
   #reportIndentationOverlap(key: string, section: EditorSection): void {
     if (this.#reportedIndentationOverlap) return;
+    if ("tabWidth" in this.decided && "useTabs" in this.decided) return;
     const overlaps = [...this.#scopedProperties].some(
       ([other, previous]) =>
         other !== key &&
@@ -166,9 +167,10 @@ export class EditorConfigSections {
 
   #reportUnlimitedWidth(converted: Partial<FormattingSettings>): void {
     if (Number.isFinite(converted.printWidth ?? 80)) return;
-    this.limitations.push(
-      "EditorConfig max_line_length=off cannot be copied as a finite managed printWidth.",
-    );
+    if (!("printWidth" in this.decided))
+      this.limitations.push(
+        "EditorConfig max_line_length=off cannot be copied as a finite managed printWidth.",
+      );
     delete converted.printWidth;
   }
 

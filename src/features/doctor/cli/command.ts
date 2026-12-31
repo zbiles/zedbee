@@ -6,10 +6,7 @@ import { defined } from "../../../shared/defined.js";
 import { jsonDocument } from "../../../shared/json-document.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { deliverDashboard, useStaticDashboard } from "../../reports/index.js";
-import {
-  defaultDiagnosticProbe,
-  runDiagnostics,
-} from "../domain/diagnostics.js";
+import { diagnoseSetup } from "../domain/diagnostics.js";
 import {
   terminalColorEnabled,
   terminalText,
@@ -46,7 +43,7 @@ async function renderDashboard(
 }
 
 const DEFAULT_DEPENDENCIES: DoctorCommandDependencies = {
-  diagnose: (context) => runDiagnostics(defaultDiagnosticProbe, context),
+  diagnose: (context) => diagnoseSetup(context),
   renderDashboard,
 };
 

@@ -2,7 +2,7 @@ import { defined } from "../../shared/defined.js";
 import { PROFILE_CHECKS } from "../catalog/check-definitions.js";
 import { CONFIG_VERSION } from "./config-version.js";
 import type { ProfileId } from "./profile-ids.js";
-import { assertProjectEslintConfiguration } from "./target-policy.js";
+import { assertProjectEslintConfiguration } from "./project-eslint.js";
 import { DEFAULT_ACCESSIBILITY_SETTINGS } from "./checks/accessibility.js";
 import type { ConfigFile } from "./schema.js";
 import { CHECK_IDS } from "../catalog/check-ids.js";

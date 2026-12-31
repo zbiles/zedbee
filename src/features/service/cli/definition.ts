@@ -20,9 +20,12 @@ function serviceCommand(name: "status" | "stop", description: string) {
 
 export const serviceCommands: CommandGroup = {
   name: "service",
-  description: "inspect or stop the local analyzer service",
+  description: "inspect or stop this installation's analyzer service",
   commands: [
     serviceCommand("status", "show service state without starting it"),
-    serviceCommand("stop", "stop the service after active sessions release"),
+    serviceCommand(
+      "stop",
+      "stop this installation's service, including any scan using it",
+    ),
   ],
 };

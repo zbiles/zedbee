@@ -1,5 +1,5 @@
 import { HEADINGS, type ScanReport } from "../../../reports/index.js";
-import { type TerminalPresentation } from "../../domain/report/presentation.js";
+import type { TerminalPresentation } from "../../domain/report/presentation.js";
 import {
   blockedFindingLines,
   coverageLine,

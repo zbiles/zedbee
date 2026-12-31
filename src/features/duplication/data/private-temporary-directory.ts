@@ -1,6 +1,11 @@
+import {
+  type FileIdentity,
+  hasIdentity,
+  fileIdentity,
+} from "../../../core/files/file-identity.js";
 import type { BigIntStats } from "node:fs";
-import { basename, join, relative } from "node:path";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { basename, join } from "node:path";
+import { isBelowPath } from "../../../shared/repository-path.js";
 import { chmod, lstat, mkdtemp, realpath, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
@@ -15,25 +20,6 @@ export class ManagedConfigError extends Error {
   }
 }
 
-export interface FileIdentity {
-  readonly device: bigint;
-  readonly inode: bigint;
-}
-
-export function fileIdentity(metadata: {
-  dev: bigint;
-  ino: bigint;
-}): FileIdentity {
-  return { device: metadata.dev, inode: metadata.ino };
-}
-
-export function hasIdentity(
-  metadata: { dev: bigint; ino: bigint },
-  expected: FileIdentity,
-): boolean {
-  return metadata.dev === expected.device && metadata.ino === expected.inode;
-}
-
 export function isUnchangedDirectory(
   metadata: BigIntStats,
   expected: FileIdentity,
@@ -45,10 +31,6 @@ export function isUnchangedDirectory(
   );
 }
 
-function isContainedBy(parent: string, child: string): boolean {
-  return relative(parent, child) !== "" && isContainedPath(parent, child);
-}
-
 export async function validateManagedDirectory(path: string): Promise<string> {
   const canonicalTempRoot = await realpath(tmpdir());
   const metadata = await lstat(path);
@@ -56,7 +38,7 @@ export async function validateManagedDirectory(path: string): Promise<string> {
   if (
     metadata.isSymbolicLink() ||
     !metadata.isDirectory() ||
-    !isContainedBy(canonicalTempRoot, canonicalPath) ||
+    !isBelowPath(canonicalTempRoot, canonicalPath) ||
     (!basename(canonicalPath).startsWith(MANAGED_CONFIG_PREFIX) &&
       !basename(canonicalPath).startsWith(MANAGED_OUTPUT_PREFIX))
   ) {

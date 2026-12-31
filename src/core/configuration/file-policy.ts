@@ -11,10 +11,8 @@ import type {
   ResolvedConfig,
   ResolvedPolicyOverride,
 } from "./resolved-config.js";
-import {
-  assertEffectiveFormattingPolicy,
-  mergePolicyPatch,
-} from "./target-policy.js";
+import { assertEffectiveFormattingPolicy } from "./target-policy.js";
+import { mergePolicyPatch } from "./policy-overrides.js";
 
 export type SnapshotSide = "baseline" | "target";
 

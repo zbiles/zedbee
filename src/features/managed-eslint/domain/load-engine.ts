@@ -80,6 +80,11 @@ class ManagedEslint extends ESLint {
   }
 }
 
+/** Builds the ESLint that a check runs; tests can replace it. */
+export type ManagedEslintFactory = (
+  options: ManagedEslintOptions,
+) => Pick<ESLint, "lintFiles">;
+
 export function createManagedEslint(options: ManagedEslintOptions): ESLint {
   const { cwd, ...configOptions } = options;
   return new ManagedEslint(

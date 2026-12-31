@@ -40,6 +40,21 @@ describe("parseKnipReport", () => {
     },
   );
 
+  it("reports a broken tsconfig shortcut as an import that cannot be resolved", () => {
+    const rules = (name: string, patterns: readonly string[]) =>
+      parseKnipReport(
+        { issues: [{ file: "src/a.ts", unlisted: [{ name }] }] },
+        new Set(["src/a.ts"]),
+        patterns,
+      ).map(({ rule }) => rule);
+
+    expect(rules("@lib/absent", ["@lib/*"])).toEqual(["unresolved"]);
+    expect(rules("@app/ui", ["@app/ui/*"])).toEqual(["unresolved"]);
+    expect(rules("settings", ["settings"])).toEqual(["unresolved"]);
+    expect(rules("settings-kit", ["settings"])).toEqual(["unlisted"]);
+    expect(rules("left-pad", ["@lib/*", "*"])).toEqual(["unlisted"]);
+  });
+
   it("normalizes every managed Knip issue without source text", () => {
     const report = {
       issues: [

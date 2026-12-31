@@ -243,7 +243,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
     });
     expect(diagnostics(native).map(({ code }) => code)).toEqual([2322]);
     expect(snapshot.programs).toHaveLength(2);
-    expect(diagnostics(snapshot.programs[1]!)).toEqual(diagnostics(native));
+    expect(diagnostics(snapshot.programs[0]!)).toEqual(diagnostics(native));
     expect(snapshot.localReads).toContain("app/value.ts");
     expect(snapshot.localReads).not.toContain("parent-value.ts");
   });
@@ -268,10 +268,10 @@ describe("snapshot compiler parity with native TypeScript", () => {
       projectReferences: [{ path: path.join(snapshotRoot, "app") }],
     });
     expect(snapshot.programs).toHaveLength(2);
-    expect(snapshot.programs[1]!.getRootFileNames()).toEqual([
+    expect(snapshot.programs[0]!.getRootFileNames()).toEqual([
       path.join(snapshotRoot, "app", "src", "index.ts"),
     ]);
-    expect(diagnostics(snapshot.programs[1]!).map(({ code }) => code)).toEqual([
+    expect(diagnostics(snapshot.programs[0]!).map(({ code }) => code)).toEqual([
       2322,
     ]);
   });
@@ -336,7 +336,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
       expect(diagnostics(native).map(({ code }) => code)).toEqual([
         typeRootsMode === "compiler-default" ? 2304 : 2322,
       ]);
-      expect(diagnostics(snapshot.programs[1]!)).toEqual(diagnostics(native));
+      expect(diagnostics(snapshot.programs[0]!)).toEqual(diagnostics(native));
       if (typeRootsMode !== "compiler-default")
         expect(snapshot.packageReads).toContain(
           path.join(

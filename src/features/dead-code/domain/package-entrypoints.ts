@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { posix } from "node:path";
 import { readJsonData } from "../../../core/files/read-json.js";
@@ -63,7 +64,7 @@ function workspacePath(workspace: WorkspaceInspection, path: string): string {
     throw new TypeError("Package entrypoint escaped the workspace");
   }
   const normalized = posix.normalize(path.replace(/^\.\//u, ""));
-  if (normalized === ".." || normalized.startsWith("../")) {
+  if (leavesFolder(normalized)) {
     throw new TypeError("Package entrypoint escaped the workspace");
   }
   const repositoryPath =

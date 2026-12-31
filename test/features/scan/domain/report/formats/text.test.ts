@@ -450,7 +450,7 @@ describe("renderText", () => {
       "SCAN INCOMPLETE\nA required check could not finish. Commit blocked.",
     );
     expect(renderText(report, { width: 80, color: false })).toContain(
-      "Availability: commit blocked (onUnavailable: block)",
+      "Availability: blocks the commit until this check can finish",
     );
   });
 
@@ -482,7 +482,7 @@ describe("renderText", () => {
 
     const output = renderText(report, { width: 80, color: false });
     expect(output).toContain(
-      "Availability: commit allowed (onUnavailable: warn)",
+      "Availability: does not block the commit by itself",
     );
     expect(output).toContain("1 incomplete");
   });

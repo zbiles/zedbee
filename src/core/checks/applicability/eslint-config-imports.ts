@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { realpath, lstat } from "node:fs/promises";
 import { posix, resolve, relative, sep } from "node:path";
@@ -110,7 +111,7 @@ function relativeImportFile(
   if (!specifier.startsWith("./") && !specifier.startsWith("../"))
     return undefined;
   const base = posix.normalize(posix.join(posix.dirname(file), specifier));
-  if (base === ".." || base.startsWith("../")) return undefined;
+  if (leavesFolder(base)) return undefined;
   if (
     registry.exact(base)?.kind === "directory" &&
     registry.exact(`${base}/package.json`) !== undefined

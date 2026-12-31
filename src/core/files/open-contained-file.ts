@@ -1,10 +1,11 @@
+import { hasIdentity } from "./file-identity.js";
 import { constants } from "node:fs";
 import { type FileHandle, lstat, open, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { InvalidUtf8Error } from "../../shared/utf8.js";
 import { unsafePath } from "./unsafe-path.js";
-import { type SnapshotRegistry, identitiesMatch } from "./snapshot-registry.js";
+import type { SnapshotRegistry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./inspection-error.js";
 
 export interface ContainedFileReadHooks {
@@ -93,9 +94,7 @@ async function assertAncestorsUnchanged(
           : resolve(registry.snapshotRoot, ancestor),
         { bigint: true },
       );
-      if (
-        !identitiesMatch(currentIdentity, registeredAncestor.lexicalIdentity)
-      ) {
+      if (!hasIdentity(currentIdentity, registeredAncestor.lexicalIdentity)) {
         throw unsafePath();
       }
     }),
@@ -136,7 +135,7 @@ export async function withValidatedContainedFile<T>(
     const openedIdentity = await handle.stat({ bigint: true });
     if (
       !openedIdentity.isFile() ||
-      !identitiesMatch(openedIdentity, registeredTarget.targetIdentity)
+      !hasIdentity(openedIdentity, registeredTarget.targetIdentity)
     ) {
       throw unsafePath();
     }

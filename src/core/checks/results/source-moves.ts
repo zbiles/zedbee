@@ -1,9 +1,9 @@
 import { createFilePolicyResolver } from "../../configuration/file-policy.js";
 import type { CheckId } from "../../catalog/check-ids.js";
 import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
-import {
+import type {
   buildSourceMoveMap,
-  type SourceMoveMap,
+  SourceMoveMap,
 } from "../../findings/attribution/source-moves.js";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
 import { ContainedFileSizeError } from "../../files/open-contained-file.js";
@@ -21,6 +21,8 @@ import {
 
 const syntaxMoves = Symbol("selected source syntax moves v1");
 const matchedMoves = Symbol("policy-equivalent captured source moves v1");
+
+type BuildMoveMap = typeof buildSourceMoveMap;
 
 type MoveFiles = Readonly<Record<string, SourceMoveFile>>;
 
@@ -82,6 +84,7 @@ function syntaxMoveMap(
   sources: MoveSources,
   context: CheckRunContext,
   key: string | undefined,
+  buildMap: BuildMoveMap,
 ): SourceMoveMap {
   const store = analysisStore<SourceMoveMap>(syntaxMoves);
   const retained = key === undefined ? undefined : store?.get(key);
@@ -93,7 +96,7 @@ function syntaxMoveMap(
         { ...value, policyIdentity: "syntax" },
       ]),
     );
-  const syntax = buildSourceMoveMap({
+  const syntax = buildMap({
     baseline: withoutPolicy("baseline"),
     target: withoutPolicy("target"),
     changes: context.changeSet.files,
@@ -108,8 +111,8 @@ function syntaxMoveMap(
 function policyEquivalentMoves(
   sources: MoveSources,
   context: CheckRunContext,
-  check: CheckId,
-  key: string | undefined,
+  { check, key }: { readonly check: CheckId; readonly key: string | undefined },
+  buildMap: BuildMoveMap,
 ): SourceMoveMap {
   const { baseline, target } = withPolicies(sources, context, check);
   const store = analysisStore<SourceMoveMap>(matchedMoves);
@@ -118,7 +121,7 @@ function policyEquivalentMoves(
   const mapKey = analysisKey([key, identities(baseline), identities(target)]);
   const retained = mapKey === undefined ? undefined : store?.get(mapKey);
   if (retained !== undefined) return retained;
-  const syntax = syntaxMoveMap(sources, context, key);
+  const syntax = syntaxMoveMap(sources, context, key, buildMap);
   const equivalent = (pair: SourceMoveMap["pairs"][number]) =>
     baseline[pair.baseline.entity.file]?.policyIdentity ===
     target[pair.target.entity.file]?.policyIdentity;
@@ -161,9 +164,17 @@ export async function sourceMoves(
     [...selected.baseline],
     [...selected.target],
   ]);
+  // Loads the TypeScript compiler, which most commands never need.
+  const { buildSourceMoveMap: buildMap } =
+    await import("../../findings/attribution/source-moves.js");
   const captured = captureMoveSources(context, selected, key);
   try {
-    return policyEquivalentMoves(await captured, context, check, key);
+    return policyEquivalentMoves(
+      await captured,
+      context,
+      { check, key },
+      buildMap,
+    );
   } catch (error) {
     context.signal.throwIfAborted();
     return {

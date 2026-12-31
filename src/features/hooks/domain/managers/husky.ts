@@ -7,6 +7,7 @@ import {
   installedHookPreflight,
 } from "../installed-command.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import { placeScan, scanInsertionIndex } from "./scan-placement.js";
 
 const SCAN_FAILURE_GUARD = " || exit $?";
 
@@ -135,7 +136,7 @@ export function refreshManagedHookBody(
   guardFailure = false,
 ): string {
   return placePreflight(
-    replaceManagedZedbeeCommand(source, command, guardFailure),
+    placeScan(replaceManagedZedbeeCommand(source, command, guardFailure)),
     command,
   );
 }
@@ -171,11 +172,6 @@ export function updateHuskyHook(
   const hadFinalNewline = source.endsWith("\n");
   const lines = source.split("\n");
   if (hadFinalNewline) lines.pop();
-  let insertion = lines.length;
-  while (insertion > 0 && lines[insertion - 1]?.trim() === "") insertion -= 1;
-  if (/^exit(?:\s|$)/u.test(lines[insertion - 1]?.trim() ?? "")) {
-    insertion -= 1;
-  }
-  lines.splice(insertion, 0, `${command}${SCAN_FAILURE_GUARD}`);
-  return placePreflight(`${lines.join("\n")}\n`, command);
+  lines.splice(scanInsertionIndex(lines), 0, `${command}${SCAN_FAILURE_GUARD}`);
+  return placePreflight(placeScan(`${lines.join("\n")}\n`), command);
 }

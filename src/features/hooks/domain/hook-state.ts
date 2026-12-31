@@ -1,11 +1,17 @@
-import { HOOK_PATHS } from "../contract/hook-paths.js";
-import { lefthookFilename } from "../data/hook-files.js";
+import { DEFAULT_LEFTHOOK_FILE, HOOK_PATHS } from "../contract/hook-paths.js";
+import {
+  existingLefthookFile,
+  existingSimpleGitHooksFile,
+} from "../data/hook-files.js";
 import { readHookData } from "../data/read-hook-data.js";
 import { trackedRuntimePolicy } from "./install.js";
 import { shellQuote } from "./installed-command.js";
 import { hasZedbeeScanCommand } from "./managers/husky.js";
 import { readHuskyHook } from "./managers/husky-state.js";
-import { hasZedbeeLefthookConfig } from "./managers/lefthook.js";
+import {
+  hasZedbeeLefthookConfig,
+  mentionsZedbeeScan,
+} from "./managers/lefthook.js";
 import { hasZedbeeSimpleGitHooksConfig } from "./managers/simple-git-hooks.js";
 import { hasLefthookRunCommand } from "./state.js";
 import { inspectHookMaintenance } from "./update-notice.js";
@@ -88,13 +94,27 @@ async function huskyPreCommitState(
 
 async function readPreCommitSources(root: string) {
   const hookPath = await gitHookPath(root, "pre-commit");
-  const [installedHook, huskyHook, lefthook, manifest] = await Promise.all([
-    readHookData(hookPath, true),
-    readHookData(join(root, HOOK_PATHS.huskyPreCommit)),
-    readHookData(join(root, await lefthookFilename(root))),
-    readHookData(join(root, "package.json")),
-  ]);
-  return { installedHook, huskyHook, lefthook, manifest };
+  const lefthookPath =
+    (await existingLefthookFile(root)) ?? DEFAULT_LEFTHOOK_FILE;
+  const simpleGitHooksPath = await existingSimpleGitHooksFile(root);
+  const [installedHook, huskyHook, lefthook, simpleGitHooks] =
+    await Promise.all([
+      readHookData(hookPath, true),
+      readHookData(join(root, HOOK_PATHS.huskyPreCommit)),
+      readHookData(join(root, lefthookPath)),
+      readHookData(join(root, simpleGitHooksPath ?? "package.json")),
+    ]);
+  return {
+    installedHook,
+    huskyHook,
+    lefthook,
+    lefthookPath,
+    simpleGitHooksConfigured:
+      simpleGitHooks !== undefined &&
+      (simpleGitHooksPath === undefined
+        ? hasZedbeeSimpleGitHooksConfig(simpleGitHooks)
+        : mentionsZedbeeScan(simpleGitHooks)),
+  };
 }
 
 /** Classifies the hook Git would run when Husky does not own it. */
@@ -102,7 +122,8 @@ function preCommitSourcesState({
   installedHook,
   huskyHook,
   lefthook,
-  manifest,
+  lefthookPath,
+  simpleGitHooksConfigured,
 }: Awaited<ReturnType<typeof readPreCommitSources>>): HookState {
   if (
     installedHook !== undefined &&
@@ -114,7 +135,8 @@ function preCommitSourcesState({
     };
   }
   const lefthookConfigured =
-    lefthook !== undefined && hasZedbeeLefthookConfig(lefthook);
+    lefthook !== undefined &&
+    hasZedbeeLefthookConfig(lefthook, "pre-commit", lefthookPath);
   if (
     lefthookConfigured &&
     installedHook !== undefined &&
@@ -126,8 +148,6 @@ function preCommitSourcesState({
         "The active Lefthook pre-commit path invokes the configured Zedbee command.",
     };
   }
-  const simpleGitHooksConfigured =
-    manifest !== undefined && hasZedbeeSimpleGitHooksConfig(manifest);
   if (lefthookConfigured) {
     return {
       status: "warning",

@@ -10,7 +10,10 @@ import semver from "semver";
 import { isContainedPath } from "../../../../shared/repository-path.js";
 import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
-import { discoverWorkspaces } from "../../../../core/project/workspaces.js";
+import {
+  discoverWorkspaces,
+  type DiscoveredWorkspace,
+} from "../../../../core/project/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
@@ -73,12 +76,8 @@ async function installed(
 
 type LockedPackages = Record<string, Record<string, unknown>>;
 
-type InstalledWorkspace = Awaited<
-  ReturnType<typeof discoverWorkspaces>
->[number];
-
 type InstalledDeclaration =
-  InstalledWorkspace["manifest"]["dependencyDeclarations"][number];
+  DiscoveredWorkspace["manifest"]["dependencyDeclarations"][number];
 
 async function readLockedPackages(snapshot: string): Promise<LockedPackages> {
   const lock = await readBoundedJsonObject(
@@ -133,7 +132,7 @@ async function assertNoShadowInstallations(
 async function assertDeclarationInstalled(
   root: string,
   packages: LockedPackages,
-  workspace: InstalledWorkspace,
+  workspace: DiscoveredWorkspace,
   declaration: InstalledDeclaration,
 ): Promise<void> {
   const lockedManifest =

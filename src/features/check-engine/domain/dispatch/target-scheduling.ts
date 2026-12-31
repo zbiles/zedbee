@@ -3,7 +3,7 @@ import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolve
 import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
-import type { CheckApplicability } from "../../../../core/checks/contract/adapter.js";
+import type { ApplicableCheck } from "../../../../core/checks/contract/adapter.js";
 import { immutablePolicy } from "./context.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
@@ -16,8 +16,6 @@ import { executeDispatchTarget } from "./target.js";
 import { incompleteResult } from "../../../../core/checks/results/incomplete-result.js";
 import { resolveScheduledTargetPolicy } from "./policy-scheduling.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
-
-type ApplicableCheck = Extract<CheckApplicability, { applies: true }>;
 
 /** Reports a target whose policy failed with the same events as a run target. */
 function settleTargetPolicyFailure(

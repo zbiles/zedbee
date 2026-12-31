@@ -1,3 +1,4 @@
+import type { FileIdentity } from "../../../core/files/file-identity.js";
 import { defined } from "../../../shared/defined.js";
 import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import type { FormatFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
@@ -12,14 +13,11 @@ import { fixIssue } from "./apply-progress.js";
 import { composeExactFixes } from "./exact-edits.js";
 import { type FileCandidates, combineExactEdits } from "./file-candidates.js";
 import type { FixIssue } from "../contract/types.js";
-import {
-  CommittedWriteError,
-  type WorkingFileIdentity,
-} from "../data/write-working-file.js";
+import { CommittedWriteError } from "../data/write-working-file.js";
 
 interface ObservedWorkingFile {
   readonly working: string;
-  readonly identity: WorkingFileIdentity;
+  readonly identity: FileIdentity;
   readonly workingDigest: string;
 }
 

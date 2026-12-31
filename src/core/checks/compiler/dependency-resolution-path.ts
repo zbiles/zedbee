@@ -1,5 +1,8 @@
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
-import { isAbsolute, posix, relative, resolve, sep } from "node:path";
+import {
+  isContainedPath,
+  normalizeRepositoryPath,
+} from "../../../shared/repository-path.js";
+import { posix, relative, resolve } from "node:path";
 
 export interface WorkspaceDirectoryAlias {
   readonly relativeRoot: string;
@@ -32,11 +35,11 @@ export function dependencyResolutionContainingFile(
   containingFile: string,
   alias?: WorkspaceDirectoryAlias,
 ): string {
-  const path = relative(snapshotRoot, resolve(containingFile));
+  const file = resolve(containingFile);
   return resolve(
     repositoryRoot,
-    isAbsolute(path) || path === ".." || path.startsWith(`..${sep}`)
-      ? "src/index.ts"
-      : physicalWorkspaceRelativePath(path, alias),
+    isContainedPath(snapshotRoot, file)
+      ? physicalWorkspaceRelativePath(relative(snapshotRoot, file), alias)
+      : "src/index.ts",
   );
 }

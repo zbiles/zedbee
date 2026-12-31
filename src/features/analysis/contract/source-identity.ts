@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { type ScanMode } from "../../../core/catalog/scan-mode.js";
+import type { ScanMode } from "../../../core/catalog/scan-mode.js";
 import {
   isGitObjectId,
   safeRequestedBase,

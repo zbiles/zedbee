@@ -25,7 +25,7 @@ class FileHashWorker {
   constructor(
     private readonly files: readonly string[],
     budget: SharedArrayBuffer,
-    private readonly unavailable: () => void,
+    private readonly unavailable: (cause?: unknown) => void,
   ) {
     this.worker = new Worker(identityWorkerEntry(), {
       execArgv: [],
@@ -87,9 +87,9 @@ export async function hashFilesInWorkers(
   );
   files.forEach((file, index) => batches[index % batches.length]!.push(file));
   const workers: FileHashWorker[] = [];
-  let unavailable!: () => void;
+  let unavailable!: (cause?: unknown) => void;
   const failure = new Promise<never>((_resolve, reject) => {
-    unavailable = () => reject(new ServiceUnavailableError());
+    unavailable = (cause) => reject(new ServiceUnavailableError({ cause }));
   });
   // A worker can fail during creation of its siblings, before the first race.
   void failure.catch(() => {});

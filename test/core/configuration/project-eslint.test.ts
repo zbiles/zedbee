@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { configFileSchema } from "../../../src/core/configuration/schema.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import {
-  resolveTargetPolicy,
-  assertProjectEslintConfiguration,
-} from "../../../src/core/configuration/target-policy.js";
+import { resolveTargetPolicy } from "../../../src/core/configuration/target-policy.js";
+import { assertProjectEslintConfiguration } from "../../../src/core/configuration/project-eslint.js";
 import {
   managedPolicyScalarKeys,
   snapshotManagedPolicy,

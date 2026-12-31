@@ -1,4 +1,7 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import {
+  leavesFolder,
+  relativeRepositoryPath,
+} from "../../../shared/repository-path.js";
 import { readlink, realpath } from "node:fs/promises";
 import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
@@ -116,7 +119,7 @@ function canonicalSnapshotPath(
   for (let depth = 0; depth < 32; depth++) {
     const expanded = expandLongestLink(current, snapshot);
     if (expanded === undefined) return current;
-    if (expanded === ".." || expanded.startsWith("../")) return undefined;
+    if (leavesFolder(expanded)) return undefined;
     current = expanded;
   }
   return undefined;

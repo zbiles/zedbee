@@ -1,12 +1,17 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { GITHUB_WORKFLOW_PATH } from "./github-workflow.js";
 import {
   HOOK_PATHS,
+  LEFTHOOK_YAML_FILES,
   TRACKED_HOOK_NAMES,
-  customGitHookPath,
+  customHookScriptPath,
   resolveRawGitHookPath,
 } from "../../hooks/index.js";
 import { lstatIfPresent } from "../../../shared/path-errors.js";
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import {
+  isBelowPath,
+  normalizeRepositoryPath,
+} from "../../../shared/repository-path.js";
 import { readFile, realpath } from "node:fs/promises";
 import {
   basename,
@@ -22,14 +27,12 @@ import {
   initContentHash,
   type InitFileChange,
 } from "../../../shared/file-change.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
 import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
 
 const EXACT_TARGETS = new Set([
   GITHUB_WORKFLOW_PATH,
   CONFIG_FILENAME,
-  HOOK_PATHS.lefthookYml,
-  HOOK_PATHS.lefthookYaml,
+  ...LEFTHOOK_YAML_FILES,
   "package.json",
   HOOK_PATHS.huskyPreCommit,
   HOOK_PATHS.huskyAttributes,
@@ -48,11 +51,9 @@ function normalizedPath(path: string): string {
 }
 
 export function unsafeTarget(): Error {
-  return new Error("Zedbee refused an unsafe initialization target.");
-}
-
-function contained(root: string, candidate: string): boolean {
-  return relative(root, candidate) !== "" && isContainedPath(root, candidate);
+  return new InitRefusalError(
+    "Zedbee refused an unsafe initialization target: a file or folder it would write is a link, or is not where setup expects it.",
+  );
 }
 
 async function validateAncestors(root: string, target: string): Promise<void> {
@@ -134,7 +135,7 @@ export async function validateChange(
       const hookName = basename(change.relativePath);
       if (hookName !== "pre-commit" && hookName !== "pre-merge-commit")
         throw unsafeTarget();
-      const configured = await customGitHookPath(root, hookName);
+      const configured = await customHookScriptPath(root, hookName);
       if (
         configured === undefined ||
         configured !== change.absolutePath ||
@@ -149,7 +150,7 @@ export async function validateChange(
       throw unsafeTarget();
     }
     path = resolve(root, portable);
-    if (!contained(root, path)) throw unsafeTarget();
+    if (!isBelowPath(root, path)) throw unsafeTarget();
     await validateAncestors(root, path);
   }
   const before = await currentContents(path);
@@ -159,7 +160,9 @@ export async function validateChange(
     change.afterHash !== initContentHash(change.after) ||
     change.before !== before
   ) {
-    throw new Error("Zedbee initialization proposal is stale.");
+    throw new InitRefusalError(
+      `Zedbee initialization proposal is stale: ${change.relativePath} changed after the preview. Rerun zedbee init.`,
+    );
   }
   const state = await lstatIfPresent(path);
   return {

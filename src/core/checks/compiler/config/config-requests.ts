@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../../shared/repository-path.js";
 import { posix } from "node:path";
 import {
   URL_SCHEME,
@@ -34,6 +35,5 @@ export function containedRelativeRequest(
     return undefined;
   }
   const path = posix.normalize(posix.join(posix.dirname(from), request));
-  if (path === ".." || path.startsWith("../")) return undefined;
-  return path;
+  return leavesFolder(path) ? undefined : path;
 }
