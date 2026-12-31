@@ -14,7 +14,7 @@ function formatFinding(
     check: "formatting",
     rule: "ruff-format",
     severity: "error",
-    message: "Staged Python code does not match the managed format.",
+    message: "This Python code does not match the managed format.",
     location: { file, startLine: range.start, endLine: range.end },
     attribution: {
       kind: "transformation-diff",
