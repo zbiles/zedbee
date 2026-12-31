@@ -1,3 +1,5 @@
+import { knownFailureReason } from "./failure-reason.js";
+import { InitRefusalError } from "../contract/refusal.js";
 import { ProjectPrettierTrustRollbackError } from "../../formatting/index.js";
 
 export class InitRollbackError extends Error {
@@ -50,6 +52,10 @@ export class InitTransaction {
     }
     if (incomplete) throw new InitRollbackError([...this.#incompletePaths]);
     signal?.throwIfAborted();
-    throw new Error("Zedbee initialization failed and was rolled back.");
+    const reason = knownFailureReason(error);
+    throw new InitRefusalError(
+      `Zedbee initialization failed and was rolled back.${reason === undefined ? "" : ` ${reason}`}`,
+      { cause: error },
+    );
   }
 }
