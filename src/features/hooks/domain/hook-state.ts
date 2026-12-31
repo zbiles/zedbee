@@ -1,4 +1,4 @@
-import { HOOK_PATHS, HOOKS_PATH_SETTING } from "../contract/hook-paths.js";
+import { HOOK_PATHS } from "../contract/hook-paths.js";
 import { lefthookFilename } from "../data/hook-files.js";
 import { readHookData } from "../data/read-hook-data.js";
 import { trackedRuntimePolicy } from "./install.js";
@@ -10,7 +10,7 @@ import { hasZedbeeSimpleGitHooksConfig } from "./managers/simple-git-hooks.js";
 import { hasLefthookRunCommand } from "./state.js";
 import { inspectHookMaintenance } from "./update-notice.js";
 import { isAbsolute, join, resolve } from "node:path";
-import { GitClient } from "../../../core/git/client.js";
+import { gitHookPath, hooksPathForAdvice } from "../data/git-hook-state.js";
 
 /** What Git would do on the next commit, in words a user can act on. */
 interface HookState {
@@ -87,14 +87,7 @@ async function huskyPreCommitState(
 }
 
 async function readPreCommitSources(root: string) {
-  const hookOutput = await new GitClient(root).run([
-    "rev-parse",
-    "--git-path",
-    "hooks/pre-commit",
-  ]);
-  const hookPath = isAbsolute(hookOutput.stdout)
-    ? resolve(hookOutput.stdout)
-    : resolve(root, hookOutput.stdout);
+  const hookPath = await gitHookPath(root, "pre-commit");
   const [installedHook, huskyHook, lefthook, manifest] = await Promise.all([
     readHookData(hookPath, true),
     readHookData(join(root, HOOK_PATHS.huskyPreCommit)),
@@ -173,11 +166,7 @@ export async function inspectHookState(
 ): Promise<HookState> {
   const { hookUpdate, huskyPreCommit, installedCliCommand } =
     await inspectHookMaintenance(root, huskyOptedOut);
-  const hooksPath = await new GitClient(root).run(
-    ["config", "--get", HOOKS_PATH_SETTING],
-    { reject: false },
-  );
-  const configuredPath = hooksPath.stdout.trim();
+  const configuredPath = await hooksPathForAdvice(root);
   const relativeHusky =
     !isAbsolute(configuredPath) &&
     resolve(root, configuredPath) === resolve(root, HOOK_PATHS.huskyRuntime);

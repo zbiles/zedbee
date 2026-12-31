@@ -9,7 +9,7 @@ import {
   bundledHuskyLicense,
   bundledHuskyRuntime,
 } from "../data/husky-package.js";
-import { GitClient } from "../../../core/git/client.js";
+import { trackedRuntimeEntries } from "../data/git-hook-state.js";
 import {
   initFileChange,
   type InitFileChange,
@@ -65,21 +65,6 @@ export const TRACKED_HUSKY_STAGING_INTRO =
   "Stage the hook scripts and .husky/.gitattributes, then run:";
 
 export const TRACKED_HUSKY_STAGING = `${TRACKED_HUSKY_STAGING_INTRO}\n${TRACKED_HUSKY_STAGING_COMMANDS.join("\n")}`;
-
-async function trackedRuntimeEntries(
-  root: string,
-): Promise<ReadonlyMap<string, string>> {
-  const { stdout } = await new GitClient(root).run(
-    ["ls-files", "--stage", "--", HOOK_PATHS.huskyRuntime],
-    { reject: false },
-  );
-  return new Map(
-    stdout.split("\n").flatMap((line) => {
-      const match = /^(\d+) [^ ]+ 0\t(.+)$/u.exec(line);
-      return match === null ? [] : [[match[2]!, match[1]!] as const];
-    }),
-  );
-}
 
 export async function trackedRuntimePolicy(
   root: string,

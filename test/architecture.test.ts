@@ -463,6 +463,24 @@ describe("system access", () => {
     });
     expect(problems.sort()).toEqual([]);
   });
+
+  it("runs Git from the data layer", () => {
+    const client = join(SOURCE_ROOT, "core/git/client.ts");
+    const users = SOURCE_FILES.filter(
+      (path) =>
+        ["contract", "domain", "state", "ui"].includes(
+          featureFile(path)?.layer ?? "",
+        ) &&
+        startupSpecifiers(path).some(
+          (specifier) => importedFile(path, specifier) === client,
+        ),
+    );
+    // These two only choose the default client that tests can replace.
+    expect(users.map((path) => relative(SOURCE_ROOT, path)).sort()).toEqual([
+      "features/fix/domain/build-plan.ts",
+      "features/scan/domain/session/dependencies.ts",
+    ]);
+  });
 });
 
 describe("helper processes", () => {

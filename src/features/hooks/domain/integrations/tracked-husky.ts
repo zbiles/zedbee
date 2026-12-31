@@ -5,7 +5,8 @@ import {
 } from "../../../../shared/file-change.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { HookInstallationError } from "../command.js";
-import { hookFile, hooksPathValue } from "../../data/hook-files.js";
+import { hooksPathValue } from "../../data/git-hook-state.js";
+import { hookFile } from "../../data/hook-files.js";
 import {
   huskyLineEndingChange,
   TRACKED_HUSKY_STAGING,
