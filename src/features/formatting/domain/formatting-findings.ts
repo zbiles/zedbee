@@ -1,12 +1,12 @@
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
 import type { Finding } from "../../../core/findings/types.js";
-import type { ChangedFile } from "../../../core/git/change-set.js";
+import {
+  type ChangedFile,
+  intersectRanges,
+} from "../../../core/git/change-set.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { formattingFingerprint } from "./fingerprint.js";
-import {
-  formattingTransformationRanges,
-  intersectRanges,
-} from "../data/format-diff.js";
+import { formattingTransformationRanges } from "../data/format-diff.js";
 
 function stagedRanges(
   context: CheckRunContext,
@@ -28,8 +28,8 @@ export function finding(
     severity: "error",
     message:
       engine === "managed"
-        ? "Staged code does not match Zedbee's managed Prettier format."
-        : "Staged code does not match this project's Prettier format.",
+        ? "This code does not match Zedbee's managed Prettier format."
+        : "This code does not match this project's Prettier format.",
     location: { file, startLine, endLine },
     remediation:
       "Run zedbee fix formatting, review the working-file changes, and stage the desired result.",

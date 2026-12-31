@@ -103,13 +103,11 @@ function problemFields(
   add("Cleanup", error.temporaryPath);
   add("Fix", error.remediation);
   if (check.incompleteDisposition !== undefined) {
-    const action =
-      check.incompleteDisposition === "block"
-        ? "commit blocked"
-        : "commit allowed";
     add(
       "Availability",
-      `${action} (onUnavailable: ${check.incompleteDisposition})`,
+      check.incompleteDisposition === "block"
+        ? "blocks the commit until this check can finish"
+        : "does not block the commit by itself",
     );
   }
   return fields;
