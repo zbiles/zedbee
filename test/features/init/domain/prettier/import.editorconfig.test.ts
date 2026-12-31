@@ -28,6 +28,35 @@ describe("previewPrettierSettingsImport", () => {
     });
   });
 
+  it.each([
+    ["the Prettier configuration sets the width", { printWidth: 100 }, []],
+    [
+      "nothing else sets the width",
+      {},
+      [expect.stringContaining("max_line_length=off")],
+    ],
+  ])(
+    "reports an unlimited EditorConfig width only when it applies: %s",
+    async (_case, config: { printWidth?: number }, limitations) => {
+      const fixture = await createInspectionFixture();
+      await fixture.writeJson("package.json", { name: "app" });
+      await fixture.write(".prettierrc.json", JSON.stringify(config));
+      await fixture.write(
+        ".editorconfig",
+        "root = true\n\n[*]\nmax_line_length = off\n[*.md]\nmax_line_length = off\n",
+      );
+
+      const preview = await previewPrettierSettingsImport(fixture.root);
+
+      expect([...new Set(preview.limitations)]).toEqual(limitations);
+      expect(preview.settings).toEqual(config);
+      const file = join(fixture.root, "notes.md");
+      await expect(
+        prettier.resolveConfig(file, { editorconfig: true }),
+      ).resolves.toMatchObject({ printWidth: config.printWidth ?? Infinity });
+    },
+  );
+
   it("copies path-scoped EditorConfig values as managed overrides", async () => {
     const fixture = await createInspectionFixture();
     await fixture.writeJson("package.json", { name: "app" });
