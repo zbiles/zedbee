@@ -6,7 +6,7 @@ import { verifyComparisonInputs } from "../../../core/checks/cache/comparison-in
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { collectRenamedBaselines } from "../../../core/checks/results/renamed-baselines.js";
 import { compilerInputRelevance } from "../../../core/checks/compiler/inputs.js";
-import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
+import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import type {
   CheckObservationSet,
   ObservationCheckAdapter,
@@ -64,25 +64,23 @@ async function collectTypes(
       ? new Set<string>()
       : undefined;
   const shared = { context, coverage, selected };
-  const [baseline, target] = await settleSnapshotSides(
-    () =>
-      collectRenamedBaselines(context, (baselineTarget, paths) =>
+  const target = await collectSide({
+    ...shared,
+    target: context.target,
+    side: "target",
+    requestedPaths: affected,
+  });
+  const baseline = needsOldSide(context, target.observations)
+    ? await collectRenamedBaselines(context, (baselineTarget, paths) =>
         collectSide({
           ...shared,
           target: baselineTarget,
           side: "baseline",
           requestedPaths: paths ?? affected,
         }),
-      ),
-    () =>
-      collectSide({
-        ...shared,
-        target: context.target,
-        side: "target",
-        requestedPaths: affected,
-      }),
-    context.signal,
-  );
+      )
+    : { observations: [], files: {} };
+  context.signal.throwIfAborted();
   const dependencyInputs = dependencies.manifest();
   return {
     comparisonContext: verifyComparisonInputs(

@@ -1,4 +1,4 @@
-import { cleanEslintResults } from "../../../helpers/eslint-results.js";
+import { failingEslintResults } from "../../../helpers/eslint-results.js";
 import { access } from "node:fs/promises";
 import { join, posix } from "node:path";
 import type { Linter } from "eslint";
@@ -140,7 +140,7 @@ describe("reactCorrectnessAdapter", () => {
           });
           return {
             async lintFiles(patterns) {
-              return cleanEslintResults(options.cwd, patterns);
+              return failingEslintResults(options.cwd, patterns);
             },
           };
         },
@@ -241,7 +241,7 @@ describe("reactCorrectnessAdapter", () => {
 
     await adapter.collect(context);
 
-    expect(versions).toEqual(["18.3.1", "19.2.0"]);
+    expect(versions).toEqual(["19.2.0", "18.3.1"]);
   });
 
   it("calibration never executes project React from node_modules", async () => {
@@ -283,7 +283,7 @@ describe("reactCorrectnessAdapter", () => {
         resolve(workspace!),
       ),
     ).resolves.toEqual({ version: "19.2.0", source: "lockfile" });
-    expect(versions[1]).toBe("19.2.0");
+    expect(versions[0]).toBe("19.2.0");
     await expect(
       access(join(fixtures.staged.root, "REACT_EXECUTED")),
     ).rejects.toMatchObject({ code: "ENOENT" });

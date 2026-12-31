@@ -268,7 +268,7 @@ describe("reactAccessibilityAdapter", () => {
       code: "REACT_ACCESSIBILITY_ANALYSIS_FAILED",
       path: "src/app.tsx",
     });
-    expect(factoryCalls).toBe(2);
+    expect(factoryCalls).toBe(1);
   });
 
   it("finds missing accessible labels and click-only interaction in React DOM", async () => {

@@ -8,7 +8,6 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
-import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
 import {
   planFixesWithWorkingText,
   type BatchFixPlanner,
@@ -17,12 +16,12 @@ import {
   managedReactCorrectnessConfig,
 } from "../../managed-eslint/index.js";
 import { changedFilePaths } from "../../../core/checks/project/changed-file-paths.js";
+import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import type { ExactFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import {
   sourceMoves,
   workspaceOwns,
 } from "../../../core/checks/results/source-moves.js";
-import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
 import { groupAnalysisFailure, type ReactCheckId } from "./analysis-failure.js";
 import {
   ReactAnalysis,
@@ -137,18 +136,17 @@ async function collectReact(
     });
   const baseline = await prepare("baseline");
   const target = await prepare("target");
-  const [baselineObservations, targetObservations] = await settleSnapshotSides(
-    () => analysis.observe(baseline, context.signal),
-    () => analysis.observe(target, context.signal),
-    context.signal,
-    isAnalyzerWorker(),
-  );
+  const targetObservations = await analysis.observe(target, context.signal);
+  const comparesOldSide = needsOldSide(context, targetObservations);
+  const baselineObservations = comparesOldSide
+    ? await analysis.observe(baseline, context.signal)
+    : [];
   const evidence =
     context.baseComparison === true
       ? [...filesOf(baseline), ...filesOf(target)]
       : undefined;
   const moved =
-    analysis.id === "reactCorrectness"
+    comparesOldSide && analysis.id === "reactCorrectness"
       ? await collectMovedBaselines(analysis, context, evidence)
       : [];
   return {

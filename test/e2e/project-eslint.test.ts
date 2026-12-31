@@ -121,6 +121,17 @@ it("marks a fatal parser result incomplete", async () => {
   expect(report.outcome).toBe("incomplete");
 });
 
+it("does not run the last commit's broken configuration for clean code", async () => {
+  const repo = await fixture("throw new Error('broken');");
+  await repo.write("eslint.config.mjs", "export default [];");
+  await repo.git(["add", "eslint.config.mjs"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
+  ).toMatchObject({ baseline: "compared" });
+});
+
 it("introduces a new flat configuration without requiring it in HEAD", async () => {
   const repo = await fixture();
   await repo.git(["rm", "eslint.config.mjs"]);

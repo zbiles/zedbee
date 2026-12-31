@@ -1,3 +1,4 @@
+import { needsOldSide } from "../../../../core/checks/results/needs-old-side.js";
 import {
   baselineUsesProjectEslint,
   loadBaselineConfig,
@@ -157,10 +158,12 @@ async function openSession(
 
 /** Baseline coverage gathered across every workspace that supplied it. */
 interface BaselineLint {
+  /** Without this, the old files are found but not linted. */
+  readonly needed: boolean;
   readonly files: string[];
   readonly checkedFiles: string[];
   readonly observations: Observation[];
-  /** False when no baseline workspace ran the project's ESLint. */
+  /** False when no baseline workspace used the project's ESLint. */
   compared: boolean;
 }
 
@@ -172,7 +175,6 @@ function recordBaseline(
   for (const file of result.checkedFiles) baseline.checkedFiles.push(file);
   for (const observation of observationsOf(result, full))
     baseline.observations.push(observation);
-  baseline.compared = true;
 }
 
 /** Lints files renamed into this project where their old workspace had them. */
@@ -203,6 +205,8 @@ async function collectRenamedFiles(
       !(await baselineUsesProjectEslint(context, baselineConfig, workspace))
     )
       continue;
+    baseline.compared = true;
+    if (!baseline.needed) continue;
     const permit = await requireProjectEslintTrust(
       input.checkoutRoot,
       workspace.relativeRoot,
@@ -222,13 +226,17 @@ async function collectRenamedFiles(
   }
 }
 
+/** Finds out whether the last commit used the project's ESLint, and runs it
+ * there when its problems are needed. */
 async function collectBaseline(
   session: ProjectLintSession,
   files: readonly string[],
   targetFiles: readonly string[],
+  needed: boolean,
 ): Promise<BaselineLint> {
   const { context, input, full } = session;
   const baseline: BaselineLint = {
+    needed,
     files: [...files],
     checkedFiles: [],
     observations: [],
@@ -241,12 +249,17 @@ async function collectBaseline(
     (await baselineUsesProjectEslint(context, baselineConfig, workspace)) &&
     files.length > 0
   ) {
-    const result = await runProjectEslint({
-      ...input,
-      snapshotRoot: context.snapshots.baselineDir,
-      files,
-    });
-    recordBaseline(baseline, result, full);
+    baseline.compared = true;
+    if (baseline.needed)
+      recordBaseline(
+        baseline,
+        await runProjectEslint({
+          ...input,
+          snapshotRoot: context.snapshots.baselineDir,
+          files,
+        }),
+        full,
+      );
   }
   await collectRenamedFiles(
     session,
@@ -276,8 +289,13 @@ async function collectWithProjectEslint(
     snapshotRoot: context.snapshots.targetDir,
     files: targetFiles,
   });
-  const baseline = await collectBaseline(session, baselineFiles, targetFiles);
   const targetObservations = observationsOf(target, full);
+  const baseline = await collectBaseline(
+    session,
+    baselineFiles,
+    targetFiles,
+    needsOldSide(context, targetObservations),
+  );
   const sources = await pairingSources({
     baselineDir: context.snapshots.baselineDir,
     targetDir: context.snapshots.targetDir,
