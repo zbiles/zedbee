@@ -38,4 +38,19 @@ export const LEFTHOOK_OTHER_FILES: readonly string[] = [
   ...lefthookFiles("jsonc"),
 ];
 
+/**
+ * Files simple-git-hooks reads before package.json, in its own order. Setup
+ * cannot edit them, because most of them are programs.
+ */
+export const SIMPLE_GIT_HOOKS_FILES: readonly string[] = [
+  ".simple-git-hooks.cjs",
+  ".simple-git-hooks.js",
+  ".simple-git-hooks.mjs",
+  "simple-git-hooks.cjs",
+  "simple-git-hooks.js",
+  "simple-git-hooks.mjs",
+  ".simple-git-hooks.json",
+  "simple-git-hooks.json",
+];
+
 export const UNSAFE_HOOK_TARGET = "Zedbee refused an unsafe hook target.";

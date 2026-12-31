@@ -64,7 +64,7 @@ function hasZedbeeLefthookData(
 }
 
 /** A whole-file text search, for the formats Swarm does not parse. */
-function mentionsZedbeeScan(source: string): boolean {
+export function mentionsZedbeeScan(source: string): boolean {
   return source
     .split("\n")
     .some((line) => /^(?!\s*(?:#|\/\/)).*zedbee\b.*\sscan\b/u.test(line));

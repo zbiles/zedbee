@@ -1,22 +1,53 @@
 import { initFileChange } from "../../../../shared/file-change.js";
-import { hookFile } from "../../data/hook-files.js";
+import { existingSimpleGitHooksFile, hookFile } from "../../data/hook-files.js";
+import { mentionsZedbeeScan } from "../managers/lefthook.js";
+import { commandsToAdd } from "./commands-to-add.js";
 import {
   hasZedbeeScanCommand,
   refreshManagedHookBody,
 } from "../managers/husky.js";
 import { updateSimpleGitHooksManifest } from "../managers/simple-git-hooks.js";
-import type { HookIntegration } from "./integration.js";
+import type {
+  DetectedHookIntegration,
+  HookIntegration,
+} from "./integration.js";
 import { managerActivation } from "./manager-activation.js";
 
+const INSTALL_COMMAND = "npx --no-install simple-git-hooks";
+
+/** simple-git-hooks ignores package.json when it has a file of its own. */
+async function integrateOwnFile(
+  root: string,
+  path: string,
+): Promise<DetectedHookIntegration> {
+  const contents = (await hookFile(root, path))?.contents ?? "";
+  if (!mentionsZedbeeScan(contents))
+    throw commandsToAdd(
+      `This repository keeps its simple-git-hooks commands in ${path}, which Zedbee cannot edit.`,
+    );
+  return Object.freeze({
+    hook: "simple-git-hooks",
+    activation: await managerActivation({
+      root,
+      manager: "simple-git-hooks",
+      installCommand: INSTALL_COMMAND,
+      invokesZedbee: hasZedbeeScanCommand,
+    }),
+  });
+}
+
 export const simpleGitHooksIntegration: HookIntegration = {
-  async detects({ manifest, dependencies }) {
+  async detects({ root, manifest, dependencies }) {
     return (
       manifest?.["simple-git-hooks"] !== undefined ||
-      dependencies.has("simple-git-hooks")
+      dependencies.has("simple-git-hooks") ||
+      (await existingSimpleGitHooksFile(root)) !== undefined
     );
   },
 
   async integrate(repositoryRoot, commands) {
+    const ownFile = await existingSimpleGitHooksFile(repositoryRoot);
+    if (ownFile !== undefined) return integrateOwnFile(repositoryRoot, ownFile);
     const file = await hookFile(repositoryRoot, "package.json");
     if (file === undefined)
       throw new Error("simple-git-hooks integration requires package.json.");
@@ -25,7 +56,7 @@ export const simpleGitHooksIntegration: HookIntegration = {
       activation: await managerActivation({
         root: repositoryRoot,
         manager: "simple-git-hooks",
-        installCommand: "npx --no-install simple-git-hooks",
+        installCommand: INSTALL_COMMAND,
         invokesZedbee: (source, name) =>
           hasZedbeeScanCommand(source, name) &&
           refreshManagedHookBody(source, commands[name]) === source,

@@ -1,6 +1,7 @@
 import {
   LEFTHOOK_OTHER_FILES,
   LEFTHOOK_YAML_FILES,
+  SIMPLE_GIT_HOOKS_FILES,
   UNSAFE_HOOK_TARGET,
 } from "../contract/hook-paths.js";
 import { ifPresent, isFileNotFound } from "../../../shared/path-errors.js";
@@ -97,10 +98,23 @@ export async function hookDirectoryNames(directory: string): Promise<string[]> {
 }
 
 /** The Lefthook file this repository uses, or undefined when it has none. */
-export async function existingLefthookFile(
+async function firstExisting(
+  root: string,
+  paths: readonly string[],
+): Promise<string | undefined> {
+  for (const path of paths) if (await exists(root, path)) return path;
+  return undefined;
+}
+
+export function existingLefthookFile(
   root: string,
 ): Promise<string | undefined> {
-  for (const path of [...LEFTHOOK_YAML_FILES, ...LEFTHOOK_OTHER_FILES])
-    if (await exists(root, path)) return path;
-  return undefined;
+  return firstExisting(root, [...LEFTHOOK_YAML_FILES, ...LEFTHOOK_OTHER_FILES]);
+}
+
+/** The file simple-git-hooks reads instead of package.json, if there is one. */
+export function existingSimpleGitHooksFile(
+  root: string,
+): Promise<string | undefined> {
+  return firstExisting(root, SIMPLE_GIT_HOOKS_FILES);
 }
