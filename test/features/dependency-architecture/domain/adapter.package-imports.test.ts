@@ -70,3 +70,30 @@ it.each([
     expected,
   );
 });
+
+it.each([
+  ["fixture/icons/star", []],
+  ["fixture/icons/sky/moon", []],
+  ["fixture/icons/absent", [unresolved]],
+  // A longer pattern wins, and this one is closed.
+  ["fixture/icons/private/key", [unresolved]],
+])("follows a wildcard export: %s", async (specifier, expected) => {
+  const context = await edgeContext(
+    `import { icon } from '${specifier}'; export const changed = icon;\n`,
+    async (fixture) => {
+      await fixture.writeJson("package.json", {
+        name: "fixture",
+        private: true,
+        exports: {
+          "./icons/*": "./dist/icons/*.js",
+          "./icons/private/*": null,
+        },
+      });
+      for (const name of ["star", "sky/moon", "private/key"])
+        await fixture.write(`src/icons/${name}.ts`, "export const icon = 1;\n");
+    },
+  );
+  expect((await stagedFindings(context)).map(({ rule }) => rule)).toEqual(
+    expected,
+  );
+});

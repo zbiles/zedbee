@@ -1,5 +1,8 @@
 import { expect, it } from "vitest";
-import { publishedSource } from "../../../../src/core/checks/project/built-source.js";
+import {
+  publishedSource,
+  publishedSources,
+} from "../../../../src/core/checks/project/built-source.js";
 
 it.each([
   ["src/index.ts", "src/index.ts"],
@@ -28,4 +31,22 @@ it("does not guess when no source matches", () => {
   const files = new Set(["src/cli.ts"]);
   expect(publishedSource("dist/main.js", files)).toBeUndefined();
   expect(publishedSource("dist/styles.css", files)).toBeUndefined();
+});
+
+it("lists what a wildcard can stand for", () => {
+  const files = new Set([
+    "src/icons/moon.tsx",
+    "src/icons/sky/star.ts",
+    "src/index.ts",
+  ]);
+  const icons = [
+    ["moon", "src/icons/moon.tsx"],
+    ["sky/star", "src/icons/sky/star.ts"],
+  ];
+  expect([...publishedSources("src/icons/*.ts", files)]).toEqual([icons[1]]);
+  expect([...publishedSources("dist/icons/*.js", files)]).toEqual(icons);
+  expect(publishedSources("dist/icons/*", files).get("moon.js")).toBe(
+    "src/icons/moon.tsx",
+  );
+  expect(publishedSources("assets/*.css", files).size).toBe(0);
 });
