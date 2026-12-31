@@ -1,5 +1,6 @@
 import { defined } from "../../../shared/defined.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import { offeredOnWorkingText } from "./working-text-check.js";
 import {
   createExactEditMapping,
   overlappingExactEdits,
@@ -125,6 +126,8 @@ interface PlannedCandidates {
 }
 
 const WORKING_OVERLAP_REASON = "Working changes overlap a managed exact fix.";
+const OUTDATED_FIX_REASON =
+  "Unstaged changes mean this fix may no longer be right.";
 const MAPPING_LIMIT_REASON =
   "Managed exact fixes could not be mapped within the preview time limit.";
 const MANAGED_OVERLAP_REASON = "Managed exact fixes overlap each other.";
@@ -168,10 +171,15 @@ function markFileReasons(
     preview !== undefined && mapping === undefined
       ? MAPPING_LIMIT_REASON
       : WORKING_OVERLAP_REASON;
-  for (const edit of edits) {
-    if (reasons.has(edit)) continue;
-    if (mapping?.mapEdit(edit) === undefined) {
-      reasons.set(edit, unmappedReason);
+  for (const candidate of exactCandidates) {
+    const isOffered = offeredOnWorkingText(candidate, preview);
+    for (const edit of candidate.edits) {
+      if (reasons.has(edit)) continue;
+      const place = mapping?.mapEdit(edit);
+      if (preview === undefined || place === undefined)
+        reasons.set(edit, unmappedReason);
+      else if (!isOffered({ ...edit, ...place }))
+        reasons.set(edit, OUTDATED_FIX_REASON);
     }
   }
 }

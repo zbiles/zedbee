@@ -79,6 +79,7 @@ describe("per-file exact-edit mapping", () => {
           file: "a.ts",
           baseSource: base,
           edits,
+          working: { sha256: "unused", fixes: edits },
         },
       ],
       new Map([
@@ -107,6 +108,7 @@ describe("per-file exact-edit mapping", () => {
           file: "a.ts",
           baseSource: "abcdef",
           edits: [edit(1, 2), edit(4, 5)],
+          working: { sha256: "unused", fixes: [edit(4, 5)] },
         },
       ],
       new Map([
