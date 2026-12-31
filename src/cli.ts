@@ -49,11 +49,23 @@ export async function main(
   return implementation.main(argv);
 }
 
+/**
+ * A closed terminal or a finished `| head` must not crash a command before it
+ * removes its temporary files. The command goes on without anyone reading it.
+ */
+function ignoreClosedOutput(): void {
+  for (const stream of [process.stdout, process.stderr])
+    stream.on("error", (error: NodeJS.ErrnoException) => {
+      if (error.code !== "EPIPE" && error.code !== "EIO") throw error;
+    });
+}
+
 const entry = process.argv[1];
 
 if (
   entry !== undefined &&
   realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
 ) {
+  ignoreClosedOutput();
   process.exitCode = await main();
 }

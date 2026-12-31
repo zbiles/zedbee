@@ -28,7 +28,7 @@ async function scanEntry(entry: string, extra: Record<string, string> = {}) {
       include: ["src"],
     }),
     "src/index.ts": "export const start = 1;\n",
-    // Only the import has to work: what this file does is not checked.
+    // Problems inside this file are not reported.
     "src/generated/client.ts":
       'import missing from "./missing";\n\nexport const client = missing;\nexport const unused = 1;\n',
     "src/dist/client.ts": "export const client = 1;\n",
@@ -78,8 +78,36 @@ it("still reports an import those folders do not have", async () => {
   ).toEqual({
     checks: completed,
     findings: [
-      ["unlisted", "src/index.ts"],
+      ["unresolved", "src/index.ts"],
       ["no-unresolved", "src/index.ts"],
     ],
   });
+});
+
+it("counts what a generated file uses, and nothing more", async () => {
+  const { checks, findings } = await scanEntry(
+    'import { routes } from "./generated/routes";\n\nexport const start = routes;\n',
+    {
+      "src/generated/routes.ts": 'export { routes } from "./pages";\n',
+      "src/generated/pages.ts":
+        'import { home } from "../home";\n\nexport const routes = [home];\n',
+      "src/generated/never-imported.ts": 'import "../orphan";\n',
+      "src/home.ts": "export const home = 1;\nexport const unusedHome = 2;\n",
+      "src/orphan.ts": "export const orphan = 1;\n",
+    },
+  );
+  expect(checks).toEqual(completed);
+  // Only `unusedHome`: one more would mean `home` was missed.
+  expect(findings).toEqual([["exports", "src/home.ts"]]);
+});
+
+it("finishes when a built bundle is too large to read", async () => {
+  const { checks, findings } = await scanEntry(
+    'import { big } from "./dist/big";\n\nexport const start = big;\n',
+    {
+      "src/dist/big.ts": `export const big = 1;\n//${"x".repeat(8 * 1024 * 1024)}\n`,
+    },
+  );
+  expect(checks[0]).toEqual(["deadCode", "completed"]);
+  expect(findings).toEqual([]);
 });

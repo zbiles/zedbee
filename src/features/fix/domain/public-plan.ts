@@ -20,7 +20,8 @@ function totalFixes(items: readonly FixPlanItem[]): number {
 }
 
 function planFile(
-  preview: WorkingFilePreview,
+  path: string,
+  hasUnstagedChanges: boolean,
   items: readonly FixPlanItem[],
 ): FixPlanFile {
   const skipped = items.filter((item) => item.status === "skipped");
@@ -31,7 +32,7 @@ function planFile(
     skipped.flatMap(({ reason }) => (reason === undefined ? [] : [reason])),
   );
   return Object.freeze({
-    path: preview.path,
+    path,
     fixes,
     applicableFixes,
     skippedFixes,
@@ -42,7 +43,7 @@ function planFile(
           ? ("skipped" as const)
           : ("partial" as const),
     reasons: Object.freeze([...reasons]),
-    hasUnstagedChanges: preview.hasUnstagedChanges,
+    hasUnstagedChanges,
   });
 }
 
@@ -63,8 +64,15 @@ function planFiles(
   items: readonly FixPlanItem[],
 ): readonly FixPlanFile[] {
   const itemsByFile = groupItemsByFile(items);
-  return [...workingFiles.values()]
-    .map((preview) => planFile(preview, itemsByFile.get(preview.path) ?? []))
+  return [...new Set([...workingFiles.keys(), ...itemsByFile.keys()])]
+    .map((path) =>
+      planFile(
+        path,
+        // A file without a preview is missing or unusable, unlike the staged one.
+        workingFiles.get(path)?.hasUnstagedChanges ?? true,
+        itemsByFile.get(path) ?? [],
+      ),
+    )
     .sort((left, right) => compareCodeUnits(left.path, right.path));
 }
 
