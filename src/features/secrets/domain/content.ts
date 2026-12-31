@@ -10,6 +10,7 @@ import { LIMITS } from "../../../shared/settings/limits.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { hasUnsupportedName } from "../../../core/project/source-paths.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
 import { unsafeSecretFile } from "./content-error.js";
 import { readTextSource, type SecretTextSource } from "./read-text-source.js";
@@ -98,7 +99,9 @@ function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
   const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
   const baselinePathFor = (file: ChangedFile): string | undefined => {
     const path = file.previousPath ?? file.path;
-    return file.status === "added" || !baselinePaths.has(path)
+    return file.status === "added" ||
+      hasUnsupportedName(path) ||
+      !baselinePaths.has(path)
       ? undefined
       : path;
   };

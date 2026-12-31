@@ -10,7 +10,11 @@ import type { FilePolicyResolver } from "../../../core/configuration/file-policy
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { UnsupportedIndexEntry } from "../../../core/git/snapshot/pair.js";
+import { UNSAFE_PATH_CHARACTER } from "../../../shared/repository-path.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import type { ChangeSet } from "../../../core/git/change-set.js";
+import { hasUnsupportedName } from "../../../core/project/source-paths.js";
+import type { RepositoryInspection } from "../../../core/project/types.js";
 import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
 
 interface UnsupportedInputDecision {
@@ -139,4 +143,35 @@ export function unsupportedEntryFailures(
       (decision) => failureForDecision(decision, mode),
     ),
   );
+}
+
+/**
+ * Refuses source files, and changed files the secrets check would read. The name
+ * is in the message because a report path cannot hold a backslash.
+ */
+export function unsupportedNameFailures(
+  {
+    changeSet,
+    policyForFile,
+  }: {
+    readonly changeSet: ChangeSet;
+    readonly policyForFile: FilePolicyResolver;
+  },
+  { unsupportedSourceNames = [] }: RepositoryInspection,
+): readonly ScanFailureInput[] {
+  const changed = [...changeSet.files.values()]
+    .filter(
+      ({ path, status }) =>
+        status !== "deleted" &&
+        hasUnsupportedName(path) &&
+        policyForFile("secrets", path, "target").severity !== "off",
+    )
+    .map(({ path }) => path);
+  const names = [...new Set([...unsupportedSourceNames, ...changed])];
+  return names.sort(compareCodeUnits).map((name) => ({
+    code: "UNSUPPORTED_FILE_NAME",
+    message: `Zedbee cannot check ${UNSAFE_PATH_CHARACTER.test(name) ? "a file" : name} because its path contains a backslash.`,
+    remediation:
+      "Rename the file or folder without the backslash, stage the change, and try again.",
+  }));
 }
