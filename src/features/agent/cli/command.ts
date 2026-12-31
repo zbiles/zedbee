@@ -38,7 +38,7 @@ async function installSkill(
   }
   if (state === "different") {
     io.writeStderr(
-      `Existing ${skill.relativePath} was preserved. Review it before replacing the skill.\n`,
+      `Existing ${skill.relativePath} was kept. It differs from this version's workflow, because it was edited or came from another version.\nTo replace it, delete that file and run zedbee agent install ${options.install} --yes.\n`,
     );
     return 1;
   }
