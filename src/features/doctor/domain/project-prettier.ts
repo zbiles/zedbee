@@ -8,11 +8,11 @@ import {
 } from "../../formatting/index.js";
 import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import { inspectProjectPrettierDiscovery } from "../../formatting/index.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import {
   readStagedSelection,
-  withSnapshots,
+  type StagedCopy,
+  withStagedCopy,
 } from "../data/staged-repository.js";
 import type {
   Diagnostic,
@@ -29,39 +29,39 @@ interface ProjectPrettierEntry {
 async function configuredProjects(
   root: string,
   context: DiagnosticContext,
+  copy: StagedCopy,
 ): Promise<readonly ProjectPrettierEntry[]> {
-  return withSnapshots(context.cwd, async (targetDir) => {
-    const { config, changeSet } = await readStagedSelection(
-      root,
-      context.configPath,
-    );
-    const inspection = await inspectRepository(targetDir);
-    const requirements = formattingRequirements(
-      inspection,
-      createFilePolicyResolver(config, changeSet),
-      [...changeSet.files.values()]
-        .filter(({ status }) => status !== "deleted")
-        .map(({ path }) => path),
-    );
-    return await Promise.all(
-      requirements.projectRoots.map(async (projectRoot) => {
-        try {
-          const installation = await resolveProjectPrettierInstallation(
-            root,
-            projectRoot,
-            targetDir,
-          );
-          return {
-            projectRoot,
-            status: "available",
-            version: installation.version,
-          };
-        } catch {
-          return { projectRoot, status: "missing", version: undefined };
-        }
-      }),
-    );
-  });
+  const { config, changeSet } = await readStagedSelection(
+    root,
+    context.configPath,
+  );
+  const targetDir = await copy.directory();
+  const inspection = await copy.inspection();
+  const requirements = formattingRequirements(
+    inspection,
+    createFilePolicyResolver(config, changeSet),
+    [...changeSet.files.values()]
+      .filter(({ status }) => status !== "deleted")
+      .map(({ path }) => path),
+  );
+  return await Promise.all(
+    requirements.projectRoots.map(async (projectRoot) => {
+      try {
+        const installation = await resolveProjectPrettierInstallation(
+          root,
+          projectRoot,
+          targetDir,
+        );
+        return {
+          projectRoot,
+          status: "available",
+          version: installation.version,
+        };
+      } catch {
+        return { projectRoot, status: "missing", version: undefined };
+      }
+    }),
+  );
 }
 
 function unresolvedProjectsDiagnostic(
@@ -178,7 +178,9 @@ async function executedProbeDiagnostic(
     // Every discovered project that project mode can route files to is
     // probed, each with a probe file inside its own root so its own
     // configuration and plugins participate in resolution.
-    const results = await withSnapshots(context.cwd, async (targetDir) => {
+    // This runs project code, so it never touches the shared copy.
+    const results = await withStagedCopy(context.cwd, async (copy) => {
+      const targetDir = await copy.directory();
       for (const entry of discovered)
         probed.push(await formatProbeFile(root, targetDir, entry, context));
       return probed;
@@ -204,9 +206,10 @@ async function executedProbeDiagnostic(
 
 export async function diagnoseProjectPrettier(
   context: DiagnosticContext,
+  copy: StagedCopy,
 ): Promise<Diagnostic> {
   const root = await resolveGitRepositoryRoot(context.cwd);
-  const configured = await configuredProjects(root, context);
+  const configured = await configuredProjects(root, context, copy);
   if (configured.some(({ status }) => status !== "available"))
     return unresolvedProjectsDiagnostic(configured);
   const discovery =

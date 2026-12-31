@@ -10,6 +10,8 @@ import { createManagedDependencyRules } from "./rules.js";
 import { GRAPH_CONDITIONS, workspaceAliases } from "./workspace-entrypoints.js";
 
 const GENERATED = "(^|/)(?:node_modules|dist|build|coverage|vendor)(?:/|$)";
+// An import such as `/logo.svg` or `virtual:routes` is not a file in the graph.
+const NOT_A_FILE = "^(?:/(?!/)|(?!node:|bun:)[A-Za-z][A-Za-z0-9+.-]+:)";
 const UNSAFE_RESOLUTION = "^(?:\\.\\.(?:/|$)|/|[A-Za-z]:[/\\\\])";
 
 export type ProgramInput = Awaited<ReturnType<typeof loadSnapshotProgramInput>>;
@@ -48,7 +50,7 @@ async function runCruise(inputs: GraphInputs) {
       ruleSet: createManagedDependencyRules(),
       outputType: "json",
       baseDir: snapshotRoot,
-      exclude: GENERATED,
+      exclude: `${GENERATED}|${NOT_A_FILE}`,
       doNotFollow: { path: UNSAFE_RESOLUTION },
       cache: false,
       progress: { type: "none" },

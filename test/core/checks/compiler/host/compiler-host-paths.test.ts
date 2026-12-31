@@ -241,7 +241,7 @@ describe("compiler lookup path context", () => {
     });
     expect(result.programs).toHaveLength(3);
     for (const [index, projectPath] of ["apps/one", "packages/two"].entries()) {
-      const program = result.programs[index + 1]!;
+      const program = result.programs[index]!;
       const host = captured.hosts[index + 1]!;
       const base = path.join(snapshotRoot, projectPath);
       probes.mockClear();

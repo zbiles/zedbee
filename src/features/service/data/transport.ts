@@ -12,12 +12,23 @@ import {
   encodeFrame,
   encodeJsonFrame,
 } from "../contract/protocol.js";
+import { ServicePathTooLongError } from "../contract/path-too-long.js";
 import type { ServiceState } from "./state.js";
 
 export function serviceEndpoint(state: ServiceState, instance: string): string {
   return process.platform === "win32"
     ? `\\\\.\\pipe\\zedbee-${instance}`
     : join(state.directory, "ipc");
+}
+
+/** Knowable before anything starts, so callers can choose to run without it. */
+export function assertEndpointFits(state: ServiceState): void {
+  if (
+    process.platform !== "win32" &&
+    Buffer.byteLength(serviceEndpoint(state, "")) >
+      LIMITS.service.socketPathBytes
+  )
+    throw new ServicePathTooLongError();
 }
 
 interface ServiceConnectionOptions {
@@ -169,9 +180,9 @@ export async function listenPrivate(
   instance: string,
   accept: (socket: Socket) => void,
 ): Promise<Server> {
+  assertEndpointFits(state);
   const endpoint = serviceEndpoint(state, instance);
   if (process.platform !== "win32") {
-    if (Buffer.byteLength(endpoint) > 103) throw new ServiceUnavailableError();
     try {
       const prior = await lstat(endpoint);
       if (!prior.isSocket() || prior.uid !== process.getuid!())

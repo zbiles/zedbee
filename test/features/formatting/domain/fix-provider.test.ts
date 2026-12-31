@@ -65,7 +65,7 @@ function finding(
     check: "formatting",
     rule: "prettier",
     severity,
-    message: "Staged code does not match Zedbee's managed Prettier format.",
+    message: "This code does not match Zedbee's managed Prettier format.",
     location: { file, startLine: 1, endLine: 1 },
     attribution: { kind: "transformation-diff", staged: true, evidence: [] },
   };

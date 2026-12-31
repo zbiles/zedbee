@@ -2,7 +2,7 @@ import { posix } from "node:path";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { readContainedFile } from "../../files/read-contained-file.js";
 import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
 import type {
   WorkspaceInspection,
   RepositoryInspection,
@@ -153,7 +153,7 @@ export async function prepareSnapshotAliases(
   },
 ): Promise<PreparedSnapshotAliases> {
   const registry =
-    options?.registry ?? (await captureSnapshotRegistry(snapshotRoot));
+    options?.registry ?? (await captureImportableRegistry(snapshotRoot));
   const workspaces = new Map<string, SnapshotAliases>();
   const paths = new Map<string, Readonly<Record<string, readonly string[]>>>();
   const sourceFiles = new Set<string>();

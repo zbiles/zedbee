@@ -1,5 +1,6 @@
 import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { updateHuskyHook } from "./husky.js";
 
 export function updateRawGitHook(
@@ -15,8 +16,8 @@ export function updateRawGitHook(
       firstLine,
     )
   ) {
-    throw new Error(
-      "Zedbee cannot safely edit a non-shell Git hook. Add the Zedbee command through its existing integration.",
+    throw new HookInstallationError(
+      "Zedbee cannot safely edit a non-shell Git hook. Run zedbee scan from that hook yourself, and use --hook none to set up everything else.",
     );
   }
   return updateHuskyHook(before, command, hookName, preCommitPath);

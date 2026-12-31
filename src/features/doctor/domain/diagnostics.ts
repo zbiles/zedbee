@@ -11,13 +11,15 @@ import {
   escapeLabelControls,
   inspectWorkspaceInstallations,
 } from "./workspace-installation.js";
+import { probeBackgroundService } from "./background-service.js";
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { inspectHookState } from "../../hooks/index.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import {
   requireGitRepository,
-  withSnapshots,
+  StagedCopy,
+  withStagedCopy,
 } from "../data/staged-repository.js";
 import {
   probeLockfileSupport,
@@ -29,11 +31,9 @@ import { noticesArePresent } from "../data/license-notices.js";
 import { basename } from "node:path";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../../service/index.js";
 import { createOsvClient } from "../../vulnerabilities/index.js";
 import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { isSupportedNodeVersion, NODE_ENGINE_RANGE } from "./node-support.js";
 import { countLabel } from "../../../shared/count-label.js";
 
@@ -187,9 +187,11 @@ async function probeNode(
 }
 
 async function probeSnapshotCreation(
-  context: DiagnosticContext,
+  _context: DiagnosticContext,
+  _dependencies: DefaultDiagnosticDependencies,
+  copy: StagedCopy,
 ): Promise<Diagnostic> {
-  await withSnapshots(context.cwd, async () => undefined);
+  await copy.directory();
   return {
     id: "snapshot-creation",
     status: "pass",
@@ -198,72 +200,18 @@ async function probeSnapshotCreation(
   };
 }
 
-async function probeBackgroundService(
-  _context: DiagnosticContext,
-  dependencies: DefaultDiagnosticDependencies,
-): Promise<Diagnostic> {
-  try {
-    const executor = await dependencies.acquireServiceExecutor();
-    try {
-      const session = await executor.openSession();
-      try {
-        const result = await session.run({
-          version: 1,
-          checkId: "formatting",
-          operation: "format-working-source",
-          input: {
-            file: "zedbee-doctor-probe.js",
-            source: "const zedbeeDoctor=true",
-            settings: DEFAULT_FORMATTING_SETTINGS,
-          },
-        });
-        if (result !== "const zedbeeDoctor = true;\n")
-          throw new Error("Unexpected service probe result.");
-      } finally {
-        await session.close();
-      }
-    } finally {
-      await executor.close();
-    }
-    return {
-      id: "background-service",
-      status: "pass",
-      message:
-        "The background service completed a small synthetic formatting task and released its session; this does not verify a full scan.",
-    };
-  } catch {
-    return {
-      id: "background-service",
-      status: "fail",
-      message:
-        "The background service could not complete and clean up its synthetic formatting task.",
-      remediation:
-        "Check zedbee service status and retry zedbee doctor. Use zedbee scan --no-service to bypass the background service.",
-    };
-  }
-}
-
 async function probeWorkspaceInspection(
   context: DiagnosticContext,
+  _dependencies: DefaultDiagnosticDependencies,
+  copy: StagedCopy,
 ): Promise<Diagnostic> {
   const root = await resolveGitRepositoryRoot(context.cwd);
-  const { count, readiness } = await withSnapshots(
-    context.cwd,
-    async (targetDir) => {
-      const inspection = await inspectRepository(targetDir);
-      return {
-        count: inspection.workspaces.length,
-        readiness: await inspectWorkspaceInstallations(
-          root,
-          inspection.workspaces,
-        ),
-      };
-    },
-  );
+  const { workspaces } = await copy.inspection();
+  const readiness = await inspectWorkspaceInstallations(root, workspaces);
   return {
     id: "workspace-inspection",
     status: readiness.status,
-    message: `Workspace inspection found ${countLabel(count, "workspace")}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
+    message: `Workspace inspection found ${countLabel(workspaces.length, "workspace")}. ${readiness.summary} Readiness inspected staged declarations and installation metadata in this checkout as data only; no project code was executed. The selected HEAD/index compiler comparison was not run.`,
     remediation: `${readiness.status === "warning" ? "Restore the reported workspace's declared typings in this checkout using its package manager and review any unsupported installation layout. " : ""}Run zedbee scan to verify the selected HEAD/index comparison; readiness does not establish which typings a scan requires.`,
   };
 }
@@ -340,6 +288,7 @@ const DEFAULT_PROBES: Readonly<
     (
       context: DiagnosticContext,
       dependencies: DefaultDiagnosticDependencies,
+      copy: StagedCopy,
     ) => Promise<Diagnostic>
   >
 > = {
@@ -349,7 +298,8 @@ const DEFAULT_PROBES: Readonly<
   "snapshot-creation": probeSnapshotCreation,
   "background-service": probeBackgroundService,
   "workspace-inspection": probeWorkspaceInspection,
-  "project-prettier": diagnoseProjectPrettier,
+  "project-prettier": (context, _dependencies, copy) =>
+    diagnoseProjectPrettier(context, copy),
   "project-eslint": probeProjectEslint,
   "secretlint-readiness": probeSecretlint,
   "lockfile-support": probeLockfileSupport,
@@ -359,12 +309,46 @@ const DEFAULT_PROBES: Readonly<
   "online-service-disclosure": probeOnlineServiceDisclosure,
 };
 
+/** Runs one diagnostic by itself, with its own copy of the staged files. */
 export function createDefaultDiagnosticProbe(
   overrides: Partial<DefaultDiagnosticDependencies> = {},
 ): DiagnosticProbe {
   const dependencies = { ...DEFAULT_PROBE_DEPENDENCIES, ...overrides };
-  return async (id, context) => DEFAULT_PROBES[id](context, dependencies);
+  return (id, context) =>
+    withStagedCopy(context.cwd, (copy) =>
+      DEFAULT_PROBES[id](context, dependencies, copy),
+    );
 }
 
 export const defaultDiagnosticProbe: DiagnosticProbe =
   createDefaultDiagnosticProbe();
+
+/** Runs every diagnostic on one shared copy of the staged files. */
+export async function diagnoseSetup(
+  context: DiagnosticContext,
+  overrides: Partial<DefaultDiagnosticDependencies> = {},
+): Promise<readonly Diagnostic[]> {
+  const dependencies = { ...DEFAULT_PROBE_DEPENDENCIES, ...overrides };
+  const copy = new StagedCopy(context.cwd);
+  let removed = false;
+  let diagnostics: readonly Diagnostic[];
+  try {
+    diagnostics = await runDiagnostics(
+      (id, probed) => DEFAULT_PROBES[id](probed, dependencies, copy),
+      context,
+    );
+  } finally {
+    removed = await copy.remove().then(
+      () => true,
+      () => false,
+    );
+  }
+  if (removed) return diagnostics;
+  return Object.freeze(
+    diagnostics.map((diagnostic) =>
+      diagnostic.id === "snapshot-creation"
+        ? failure("snapshot-creation")
+        : diagnostic,
+    ),
+  );
+}
