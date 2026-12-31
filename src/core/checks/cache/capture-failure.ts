@@ -8,15 +8,18 @@ export type DependencyCaptureFailure =
       limit: number;
     }>
   | Readonly<{
-      reason: "unsupported-scope" | "unreadable-input" | "inputs-changed";
+      reason: "unsupported-scope" | "inputs-changed";
     }>
-  | Readonly<{ reason: "invalid-manifest"; lookup?: string }>;
+  | Readonly<{
+      reason: "invalid-manifest" | "unreadable-input";
+      lookup?: string;
+    }>;
 
 /** Remembers why a capture can no longer produce a reusable manifest. */
 export class CaptureFailures {
   private cause: DependencyCaptureFailure | undefined;
 
-  /** Source-free, bounded first cause; never include paths or input contents. */
+  /** The bounded first cause. A lookup may be shown only as a checked label. */
   get first(): DependencyCaptureFailure | undefined {
     return this.cause;
   }

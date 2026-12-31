@@ -39,7 +39,7 @@ export class CapturedDependencies {
     );
   }
 
-  /** Source-free, bounded first cause; never include paths or input contents. */
+  /** The bounded first cause. A lookup may be shown only as a checked label. */
   failure(): DependencyCaptureFailure | undefined {
     return this.failures.first;
   }
@@ -147,7 +147,7 @@ export class CapturedDependencies {
         .sort((a, b) => compareCodeUnits(a.name, b.name));
       return this.store.addListing(identifier, entry, names)?.names ?? names;
     } catch (error) {
-      this.failures.fail({ reason: "unreadable-input" });
+      this.failures.fail({ reason: "unreadable-input", lookup: identifier });
       throw error;
     }
   }
