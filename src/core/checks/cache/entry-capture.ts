@@ -232,7 +232,10 @@ export class EntryCapture {
   ): void {
     if (canonical(absolute) !== fallback.passthrough)
       this.failures.fail({ reason: "inputs-changed" });
-    this.failures.fail({ reason: "unreadable-input" });
+    this.failures.fail({
+      reason: "unreadable-input",
+      lookup: fallback.probe.path,
+    });
   }
 
   /** A dangling symlink is present, and cannot be serialized as absence. */
@@ -247,7 +250,7 @@ export class EntryCapture {
       this.roots.supportedAbsence(absolute)
     )
       return { probe: { kind: "missing", path: identifier } };
-    this.failures.fail({ reason: "unreadable-input" });
+    this.failures.fail({ reason: "unreadable-input", lookup: identifier });
     return {
       probe: {
         kind: "entry",

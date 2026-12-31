@@ -328,6 +328,39 @@ describe("collectStructuralSecurityObservations", () => {
   });
 
   it.each([
+    'const cp = require("child_process"); cp.exec(command);',
+    'const { exec } = require("node:child_process"); exec(command);',
+    'const { exec: run } = require("child_process"); run(command);',
+    'const run = require("child_process").exec; run(command);',
+    'require("child_process").exec(command);',
+    'var fs = require("fs"), cp = require("child_process"); cp.execSync(command);',
+    'const cp = await import("node:child_process"); cp.exec(command);',
+    'const { exec } = await import("node:child_process"); exec(command);',
+    'import cp = require("node:child_process"); cp.exec(command);',
+  ])("finds a call through a loaded module in %s", (source) => {
+    expect(
+      collectStructuralSecurityObservations("src/loaded.ts", source).map(
+        ({ rule }) => rule,
+      ),
+    ).toEqual(["child-process-string-exec"]);
+  });
+
+  it.each([
+    'const cp = require("./commands"); cp.exec(command);',
+    'const { exec } = require("./commands"); exec(command);',
+    'const { exec } = require("child_process"); pattern.exec(text);',
+    'const { execFile: exec } = require("child_process"); exec(file, args);',
+    'const cp = require("child_process"); function run(cp) { cp.exec(command); }',
+    'const cp = require("child_process"); { const cp = require("./commands"); cp.exec(command); }',
+    'import { exec } from "node:child_process"; function run() { const { exec } = commands; exec(command); }',
+    'const { eval } = require("./calculator"); eval(expression);',
+  ])("ignores a call that may not reach the module in %s", (source) => {
+    expect(
+      collectStructuralSecurityObservations("src/other.js", source),
+    ).toEqual([]);
+  });
+
+  it.each([
     'service.request({ url: "http://api.example.test", token });\n',
     'import request from "request"; request({ url: "http://api.example.test", token: undefined });\n',
     'import request from "request"; request({ url: "http://api.example.test", authorization: null });\n',

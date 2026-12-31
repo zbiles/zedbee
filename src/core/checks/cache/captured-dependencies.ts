@@ -39,7 +39,7 @@ export class CapturedDependencies {
     );
   }
 
-  /** Source-free, bounded first cause; never include paths or input contents. */
+  /** The bounded first cause. A lookup may be shown only as a checked label. */
   failure(): DependencyCaptureFailure | undefined {
     return this.failures.first;
   }
@@ -108,6 +108,14 @@ export class CapturedDependencies {
     return probe.kind === "entry" && probe.entryType === "directory";
   }
 
+  /** The repository's own folder that a package link leads to, if it does. */
+  repositoryFolder(path: string): string | undefined {
+    const { probe } = this.entries.capture(path);
+    return probe.kind === "entry" && probe.entryType === "directory"
+      ? this.roots.repositoryFolder(path)
+      : undefined;
+  }
+
   /** Preserve the compiler's logical realpath behavior while observing link identity. */
   realpath(path: string): string {
     this.entries.capture(path);
@@ -139,7 +147,7 @@ export class CapturedDependencies {
         .sort((a, b) => compareCodeUnits(a.name, b.name));
       return this.store.addListing(identifier, entry, names)?.names ?? names;
     } catch (error) {
-      this.failures.fail({ reason: "unreadable-input" });
+      this.failures.fail({ reason: "unreadable-input", lookup: identifier });
       throw error;
     }
   }

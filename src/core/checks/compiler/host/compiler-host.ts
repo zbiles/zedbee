@@ -197,6 +197,7 @@ function createHost(
     ),
     resolveTypeReferenceDirectiveReferences: createTypeReferenceResolver(
       state,
+      absolutePath,
       moduleHost,
       setsTypeRoots,
     ),

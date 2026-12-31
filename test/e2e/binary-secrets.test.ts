@@ -22,7 +22,7 @@ describe.each(["index", "base"] as const)("%s secrets scans", (mode) => {
         }),
       );
       const path = "public/images/asset.png";
-      // Larger than both the 1 MiB secrets limit and the 8 MiB source capture.
+      // Larger than the 8 MiB limits of both the secrets check and the source capture.
       // Put the NUL at the end so this also covers binary classification beyond
       // a short prefix, independently of the file extension.
       const binary = Buffer.alloc(9 * 1024 * 1024, 0x61);
@@ -79,7 +79,7 @@ describe.each(["index", "base"] as const)("%s secrets scans", (mode) => {
     );
     await repository.commitAll("baseline");
     const baseline = (await repository.git(["rev-parse", "HEAD"])).stdout;
-    await repository.write("asset.png", "x".repeat(1024 * 1024 + 1));
+    await repository.write("asset.png", "x".repeat(8 * 1024 * 1024 + 1));
     await repository.git(["add", "--all"]);
     if (mode === "base") await repository.commitAll("selected target");
     const report = await runScan({

@@ -5,7 +5,6 @@ import type { OsvAdvisory, OsvRangeEvent } from "../../contract/osv/types.js";
 export function normalizeAdvisory(parsed: ParsedAdvisoryResponse): OsvAdvisory {
   return Object.freeze({
     id: parsed.id,
-    aliases: Object.freeze([...(parsed.aliases ?? [])]),
     affected: Object.freeze(
       parsed.affected.map((affected) =>
         Object.freeze({
@@ -34,13 +33,9 @@ export function normalizeAdvisory(parsed: ParsedAdvisoryResponse): OsvAdvisory {
         }),
       ),
     ),
-    severity: Object.freeze(
-      (parsed.severity ?? []).map((severity) => Object.freeze({ ...severity })),
-    ),
-    references: Object.freeze(
-      (parsed.references ?? []).map((reference) =>
-        Object.freeze({ ...reference }),
-      ),
-    ),
+    ...defined({
+      severity:
+        parsed.database_specific?.severity.toLowerCase() as OsvAdvisory["severity"],
+    }),
   });
 }

@@ -28,7 +28,6 @@ const rangeEventSchema = z.object({
 
 export const advisoryResponseSchema = z.object({
   id: idText,
-  aliases: z.array(idText).max(1_000).optional(),
   affected: z
     .array(
       z.object({
@@ -49,14 +48,12 @@ export const advisoryResponseSchema = z.object({
       }),
     )
     .max(10_000),
-  severity: z
-    .array(z.object({ type: boundedText, score: boundedText }))
-    .max(100)
-    .optional(),
-  references: z
-    .array(z.object({ type: boundedText, url: boundedText }))
-    .max(1_000)
-    .optional(),
+  // Each database fills this in its own way. GitHub, the source of nearly all npm
+  // advisories, rates them; an advisory without a known rating is still valid.
+  database_specific: z
+    .object({ severity: z.enum(["LOW", "MODERATE", "HIGH", "CRITICAL"]) })
+    .optional()
+    .catch(undefined),
 });
 
 export type ParsedBatchResponse = z.infer<typeof batchResponseSchema>;
