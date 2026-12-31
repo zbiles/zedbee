@@ -210,6 +210,10 @@ identify the safe temporary path requiring cleanup. If worker shutdown cannot be
 confirmed, Zedbee retains the snapshot rather than removing files a worker may
 still use. Inspect the reported progress and path before retrying.
 
+Zedbee writes the fixed text to a new file, then puts it in place of the old one.
+The file keeps its permissions. It loses extended attributes, and a hard link to
+it elsewhere keeps the old content.
+
 A durability warning can mean the working file was replaced but Zedbee could
 not confirm directory durability. That is partial progress with a nonzero exit;
 do not retry automatically. Inspect the file and filesystem first.

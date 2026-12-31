@@ -8,23 +8,26 @@ import type {
 } from "../contract/types.js";
 
 /** The `checks.formatting` entry written to a configuration init creates. */
-export function newFormattingValue(formatting: FormattingConfigInput): unknown {
+export function newFormattingValue(
+  formatting: FormattingConfigInput,
+  severity: "error" | "off",
+): unknown {
   switch (formatting.choice) {
     case "off":
       return "off";
     case "project":
       return {
         engine: (formatting.rootProject ?? true) ? "project" : "managed",
-        severity: "error",
+        severity,
       };
     case "copy":
       return {
-        severity: "error",
+        severity,
         settings: formatting.imported?.settings ?? {},
         generated: "prettier-copy",
       };
     case "managed":
-      return "error";
+      return severity;
   }
 }
 

@@ -178,6 +178,24 @@ describe("GitHub workflow initialization", () => {
       }),
     );
   });
+  it.each([
+    ["lockfileVersion: 5.4", "7.33.7"],
+    ["lockfileVersion: '6.0'", "8.15.9"],
+    ["lockfileVersion: '9.0'", "10.18.0"],
+  ])("installs %s with a pnpm that can read it", async (lockfile, version) => {
+    const repo = await fixture();
+    await repo.write("pnpm-lock.yaml", `${lockfile}\n`);
+    const result = await setup(repo.root, "github");
+    expect(result.code, result.stderr).toBe(0);
+    const { steps } = parse(await readFile(join(repo.root, path), "utf8")).jobs
+      .scan;
+    expect(steps).toContainEqual(
+      expect.objectContaining({
+        run: `npm exec --yes --package=pnpm@${version} -- pnpm install --frozen-lockfile --ignore-scripts`,
+      }),
+    );
+  });
+
   it("installs a declared workspace once from its owning root", async () => {
     const repo = await fixture();
     await repo.write(

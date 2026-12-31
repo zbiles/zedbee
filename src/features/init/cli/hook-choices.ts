@@ -1,5 +1,6 @@
 import {
   detectHookIntegration,
+  wouldStopHooksElsewhere,
   type DetectedHookIntegration,
   type InitHookChoice,
 } from "../../hooks/index.js";
@@ -32,7 +33,9 @@ async function offerSharedHooks(
       "tracked",
       await detectHookIntegration(repositoryRoot, "tracked", hookCommand),
     );
-    offered.selection = "tracked";
+    // The preselected answer must not turn off hooks in another checkout.
+    if (!(await wouldStopHooksElsewhere(repositoryRoot)))
+      offered.selection = "tracked";
     offered.choices = ["none", "tracked", "raw"];
     try {
       offered.integrations.set(

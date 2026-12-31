@@ -1,4 +1,4 @@
-import { mkdir, rm } from "node:fs/promises";
+import { chmod, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
@@ -59,6 +59,32 @@ describe("where setup puts hooks", () => {
       files: [integration.change!, ...integration.changes!],
     });
     expect(await repo.read(".git/hooks/pre-commit")).toContain("zedbee scan");
+  });
+
+  it("edits the project's script when Husky lives in a subfolder", async () => {
+    const repo = await createGitRepository();
+    await repo.git(["config", "core.hooksPath", "web/.husky/_"]);
+    await repo.write("web/.husky/pre-commit", "echo project\n");
+    const integration = await detectHookIntegration(repo.root, "auto");
+    expect(integration.hook).toBe("custom");
+    expect(
+      [integration.change!, ...integration.changes!].map(
+        ({ relativePath }) => relativePath,
+      ),
+    ).toEqual(["web/.husky/pre-commit", "web/.husky/pre-merge-commit"]);
+    expect(integration.change!.after).toContain("zedbee scan");
+    expect(integration.activation).toMatchObject({
+      status: "pending",
+      remediation: expect.stringContaining("Husky setup"),
+    });
+
+    for (const name of ["pre-commit", "pre-merge-commit"]) {
+      const file = `web/.husky/_/${name}`;
+      await repo.write(file, '#!/usr/bin/env sh\n. "$(dirname "$0")/h"\n');
+      await chmod(join(repo.root, file), 0o755);
+    }
+    const installed = await detectHookIntegration(repo.root, "auto");
+    expect(installed.activation.status).toBe("active");
   });
 
   it("still reports no hook as a choice when the user asked for none", async () => {
