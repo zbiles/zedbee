@@ -230,6 +230,8 @@ export const LIMITS = limits({
     progressIntervalMs: 30 * SECOND,
   },
   service: {
+    /** What Unix allows for a socket path, without its closing zero byte. */
+    socketPathBytes: 103,
     startupMs: 30 * SECOND,
     handshakeMs: 10 * SECOND,
     pollMs: 25,
