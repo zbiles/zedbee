@@ -1,3 +1,4 @@
+import { type FileIdentity, fileIdentity } from "./file-identity.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import { lstat, readdir, realpath } from "node:fs/promises";
@@ -7,12 +8,9 @@ import {
   hasEmptyOrDotSegment,
   isContainedPath,
 } from "../../shared/repository-path.js";
-import { IGNORED_DIRECTORY_SET } from "./ignored-directories.js";
+import { LIMITS } from "../../shared/settings/limits.js";
 import { unsafePath } from "./unsafe-path.js";
-import type {
-  SnapshotIdentity,
-  SnapshotRegistryEntry,
-} from "./snapshot-registry.js";
+import type { SnapshotRegistryEntry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./inspection-error.js";
 
 export function invalidSnapshot(): RepositoryInspectionError {
@@ -22,8 +20,8 @@ export function invalidSnapshot(): RepositoryInspectionError {
   );
 }
 
-function identity(metadata: BigIntStats): SnapshotIdentity {
-  return Object.freeze({ device: metadata.dev, inode: metadata.ino });
+function identity(metadata: BigIntStats): FileIdentity {
+  return Object.freeze(fileIdentity(metadata));
 }
 
 function metadataKind(metadata: BigIntStats): "directory" | "file" | undefined {
@@ -36,6 +34,7 @@ function metadataKind(metadata: BigIntStats): "directory" | "file" | undefined {
 export interface CaptureState {
   readonly snapshotRoot: string;
   readonly requestedPaths: readonly string[] | undefined;
+  readonly skippedDirectories: ReadonlySet<string>;
   readonly exactEntries: Map<string, SnapshotRegistryEntry>;
   readonly absoluteEntries: Map<string, SnapshotRegistryEntry>;
   readonly capturedEntries: SnapshotRegistryEntry[];
@@ -71,14 +70,17 @@ function symlinkFailure(
   );
 }
 
+interface ResolvedTarget {
+  readonly canonicalPath: string;
+  readonly metadata: BigIntStats;
+}
+
 async function resolveTarget(
   state: CaptureState,
   repositoryPath: string,
   absolutePath: string,
   lexicalMetadata: BigIntStats,
-): Promise<
-  { readonly canonicalPath: string; readonly metadata: BigIntStats } | undefined
-> {
+): Promise<ResolvedTarget | undefined> {
   try {
     const canonicalPath = await realpath(absolutePath);
     if (!isContainedPath(state.snapshotRoot, canonicalPath)) {
@@ -106,6 +108,38 @@ async function resolveTarget(
   }
 }
 
+/** The real path of an entry whose parent folder is known not to be a link. */
+function targetBelow(
+  parent: SnapshotRegistryEntry | undefined,
+  name: string,
+  metadata: BigIntStats,
+): ResolvedTarget | undefined {
+  return parent?.kind === "directory" && !metadata.isSymbolicLink()
+    ? { canonicalPath: resolve(parent.canonicalPath, name), metadata }
+    : undefined;
+}
+
+/** Captures one listed child, without asking the disk for its path again. */
+async function captureChild(
+  state: CaptureState,
+  child: {
+    readonly repositoryPath: string;
+    readonly name: string;
+    readonly metadata: BigIntStats;
+  },
+): Promise<void> {
+  const { repositoryPath: parentPath, name, metadata } = child;
+  const repositoryPath =
+    parentPath === "." ? name : posix.join(parentPath, name);
+  const target = targetBelow(
+    state.exactEntries.get(parentPath),
+    name,
+    metadata,
+  );
+  if (target === undefined) await captureEntry(state, repositoryPath);
+  else await registerEntry(state, repositoryPath, metadata, target);
+}
+
 async function captureChildren(
   state: CaptureState,
   repositoryPath: string,
@@ -117,15 +151,29 @@ async function captureChildren(
   } catch {
     throw invalidSnapshot();
   }
-  for (const child of children.sort((left, right) =>
-    compareCodeUnits(left.name, right.name),
-  )) {
-    if (IGNORED_DIRECTORY_SET.has(child.name)) continue;
-    const childPath =
-      repositoryPath === "."
-        ? child.name
-        : posix.join(repositoryPath, child.name);
-    await captureEntry(state, childPath);
+  const names = children
+    .map(({ name }) => name)
+    .filter((name) => !state.skippedDirectories.has(name))
+    .sort(compareCodeUnits);
+  for (
+    let start = 0;
+    start < names.length;
+    start += LIMITS.concurrency.metadataReads
+  ) {
+    const batch = await Promise.all(
+      names
+        .slice(start, start + LIMITS.concurrency.metadataReads)
+        .map(async (name) => ({
+          name,
+          metadata: await lexicalMetadataFor(
+            state,
+            resolve(absolutePath, name),
+          ),
+        })),
+    );
+    for (const { name, metadata } of batch)
+      if (metadata !== undefined)
+        await captureChild(state, { repositoryPath, name, metadata });
   }
 }
 
@@ -146,7 +194,17 @@ export async function captureEntry(
     absolutePath,
     lexicalMetadata,
   );
-  if (target === undefined) return;
+  if (target !== undefined)
+    await registerEntry(state, repositoryPath, lexicalMetadata, target);
+}
+
+async function registerEntry(
+  state: CaptureState,
+  repositoryPath: string,
+  lexicalMetadata: BigIntStats,
+  target: ResolvedTarget,
+): Promise<void> {
+  const absolutePath = resolve(state.snapshotRoot, repositoryPath);
   const targetKind = metadataKind(target.metadata);
   const kind = lexicalMetadata.isSymbolicLink()
     ? "symlink"

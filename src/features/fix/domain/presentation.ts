@@ -58,6 +58,16 @@ function checkIssueLines(
   ];
 }
 
+/** Why no plan could be built, in plain text for stderr. */
+export function renderPlanFailure(
+  reasons: readonly FixPlanCheckIssue[],
+): string {
+  return reasons
+    .flatMap(checkIssueLines)
+    .map(({ text }) => `${text}\n`)
+    .join("");
+}
+
 function fixLabel(count: number): string {
   return countLabel(count, "fix", "fixes");
 }

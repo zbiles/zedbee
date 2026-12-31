@@ -1,10 +1,5 @@
-import type { BigIntStats } from "node:fs";
+import type { FileIdentity } from "./file-identity.js";
 import type { RepositoryInspectionError } from "./inspection-error.js";
-
-export interface SnapshotIdentity {
-  readonly device: bigint;
-  readonly inode: bigint;
-}
 
 export interface SnapshotRegistryEntry {
   readonly repositoryPath: string;
@@ -12,8 +7,8 @@ export interface SnapshotRegistryEntry {
   readonly canonicalPath: string;
   readonly kind: "directory" | "file" | "symlink";
   readonly targetKind: "directory" | "file";
-  readonly lexicalIdentity: SnapshotIdentity;
-  readonly targetIdentity: SnapshotIdentity;
+  readonly lexicalIdentity: FileIdentity;
+  readonly targetIdentity: FileIdentity;
 }
 
 export interface SnapshotRegistry {
@@ -22,13 +17,6 @@ export interface SnapshotRegistry {
   exact(repositoryPath: string): SnapshotRegistryEntry | undefined;
   resolve(repositoryPath: string): SnapshotRegistryEntry | undefined;
   entries(): readonly SnapshotRegistryEntry[];
-}
-
-export function identitiesMatch(
-  metadata: BigIntStats,
-  expected: SnapshotIdentity,
-): boolean {
-  return metadata.dev === expected.device && metadata.ino === expected.inode;
 }
 
 export function pathExists(registry: SnapshotRegistry, path: string): boolean {

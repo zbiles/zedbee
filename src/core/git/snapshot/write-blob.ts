@@ -7,7 +7,7 @@ import {
   realpath,
   symlink,
 } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { assertNotAborted, INVALID_BATCH_RESPONSE } from "../errors.js";
 import type { GitBlobStream } from "./batch-object-stream.js";
@@ -19,22 +19,38 @@ import {
 import type { SnapshotEntry } from "./entries.js";
 import { SnapshotError } from "./path.js";
 
-async function createParentDirectories(
-  destinationRoot: string,
-  repositoryPath: string,
-): Promise<string> {
-  await verifyDirectory(destinationRoot);
-  let current = destinationRoot;
-  for (const part of repositoryPath.split("/").slice(0, -1)) {
-    current = join(current, part);
-    try {
-      await mkdir(current, { mode: 0o700 });
-    } catch (error) {
-      if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+/**
+ * The folder one side of a snapshot is written into. Each folder is checked
+ * when it is first used: a link planted there would send files elsewhere. A
+ * folder swapped later is caught by the check that follows every write.
+ */
+export class SnapshotDestination {
+  readonly #checked = new Set<string>();
+
+  constructor(readonly root: string) {}
+
+  /** Makes the folders above a file and returns where to write the file. */
+  async prepare(repositoryPath: string): Promise<string> {
+    await this.#check(this.root);
+    let current = this.root;
+    for (const part of repositoryPath.split("/").slice(0, -1)) {
+      current = join(current, part);
+      if (this.#checked.has(current)) continue;
+      try {
+        await mkdir(current, { mode: 0o700 });
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+      }
+      await this.#check(current);
     }
-    await verifyDirectory(current);
+    return containedPath(this.root, repositoryPath) ?? invalidSelectedPath();
   }
-  return current;
+
+  async #check(folder: string): Promise<void> {
+    if (this.#checked.has(folder)) return;
+    await verifyDirectory(folder);
+    this.#checked.add(folder);
+  }
 }
 
 /** The leading bytes that identify a Git LFS pointer. */
@@ -69,14 +85,12 @@ async function writeFully(handle: FileHandle, chunk: Buffer): Promise<void> {
 }
 
 export async function writeRegularBlob(
-  destinationRoot: string,
+  folder: SnapshotDestination,
   entry: SnapshotEntry,
   blob: GitBlobStream,
   signal?: AbortSignal,
 ): Promise<{ prefix: Buffer; containsNul: boolean }> {
-  await createParentDirectories(destinationRoot, entry.path);
-  const destination = containedPath(destinationRoot, entry.path);
-  if (destination === undefined) return invalidSelectedPath();
+  const destination = await folder.prepare(entry.path);
   const handle = await open(
     destination,
     constants.O_WRONLY |
@@ -123,7 +137,7 @@ export async function writeRegularBlob(
 }
 
 export async function writeSymlinkBlob(
-  destinationRoot: string,
+  folder: SnapshotDestination,
   entry: SnapshotEntry,
   blob: GitBlobStream,
   signal?: AbortSignal,
@@ -143,13 +157,12 @@ export async function writeSymlinkBlob(
     throw new Error(INVALID_BATCH_RESPONSE);
   }
   const bytes = Buffer.concat(chunks, length);
-  await createParentDirectories(destinationRoot, entry.path);
-  const destination = containedPath(destinationRoot, entry.path);
-  if (destination === undefined || bytes.includes(0))
-    return invalidSelectedPath();
+  if (bytes.includes(0)) return invalidSelectedPath();
+  const destination = await folder.prepare(entry.path);
   const target = bytes.toString("utf8");
   if (!Buffer.from(target, "utf8").equals(bytes)) return invalidSelectedPath();
   await symlink(target, destination);
+  await verifyDirectory(dirname(destination));
   if (!(await lstat(destination)).isSymbolicLink()) {
     throw new SnapshotError(
       "INVALID_TEMP_PATH",

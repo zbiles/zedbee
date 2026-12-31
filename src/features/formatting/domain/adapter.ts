@@ -7,9 +7,12 @@ import type {
   CheckApplicability,
   InspectionContext,
 } from "../../../core/checks/contract/adapter.js";
-import type { CheckResult, Finding } from "../../../core/findings/types.js";
+import type {
+  CheckResult,
+  Finding,
+  FormattingProvenance,
+} from "../../../core/findings/types.js";
 import { planPrettierFixes } from "./fix-provider.js";
-import type { FormattingProvenance } from "../../../core/checks/contract/project-prettier.js";
 import {
   candidateFiles,
   splitFilesByEngine,

@@ -1,3 +1,8 @@
+import {
+  type FileIdentity,
+  hasIdentity,
+  fileIdentity,
+} from "../../../core/files/file-identity.js";
 import type { BigIntStats } from "node:fs";
 import { basename, join } from "node:path";
 import { isBelowPath } from "../../../shared/repository-path.js";
@@ -13,25 +18,6 @@ export class ManagedConfigError extends Error {
     super(message);
     this.name = "ManagedConfigError";
   }
-}
-
-export interface FileIdentity {
-  readonly device: bigint;
-  readonly inode: bigint;
-}
-
-export function fileIdentity(metadata: {
-  dev: bigint;
-  ino: bigint;
-}): FileIdentity {
-  return { device: metadata.dev, inode: metadata.ino };
-}
-
-export function hasIdentity(
-  metadata: { dev: bigint; ino: bigint },
-  expected: FileIdentity,
-): boolean {
-  return metadata.dev === expected.device && metadata.ino === expected.inode;
 }
 
 export function isUnchangedDirectory(

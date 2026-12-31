@@ -7,7 +7,6 @@ import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import pLimit from "p-limit";
 import { readContainedFile } from "../../../../core/files/read-contained-file.js";
-import { collectChangedEntities } from "../../../../core/findings/attribution/entities.js";
 
 export async function changedEntities(
   context: CheckRunContext,
@@ -38,6 +37,9 @@ export async function changedEntities(
     throw new TypeError("Changed entity source was not validated");
   }
 
+  // Loads the TypeScript compiler, which most commands never need.
+  const { collectChangedEntities } =
+    await import("../../../../core/findings/attribution/entities.js");
   const limit = pLimit(4);
   const perFile = await Promise.all(
     files.map((file) =>

@@ -16,10 +16,10 @@ import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import {
   validatedBatchResults,
   convertEslintMessage,
-  type ManagedEslintOptions,
   groupFilesByRules,
   type ManagedEslintMode,
   type ReactCorrectnessConfigFactory,
+  type ManagedEslintFactory,
 } from "../../managed-eslint/index.js";
 import { contextSnapshot } from "../../../core/checks/project/snapshot-side.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -29,10 +29,6 @@ import {
   type ReactCheckId,
 } from "./analysis-failure.js";
 import type { ReactVersionResolver } from "./version.js";
-
-type ReactEslintEngineFactory = (
-  options: ManagedEslintOptions,
-) => Pick<ESLint, "lintFiles">;
 
 type ReactVersionResolverFactory = (
   inspection: RepositoryInspection,
@@ -48,7 +44,7 @@ type PreparedGroup = PreparedReactSide["groups"][number];
 
 export interface ReactEngines {
   readonly correctnessConfig: ReactCorrectnessConfigFactory;
-  readonly createEngine: ReactEslintEngineFactory;
+  readonly createEngine: ManagedEslintFactory;
   readonly createVersionResolver: ReactVersionResolverFactory;
 }
 

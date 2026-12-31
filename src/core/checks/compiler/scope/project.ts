@@ -1,6 +1,7 @@
 import { dirname, resolve } from "node:path";
 import type * as Typescript from "typescript";
 import { isContainedPath as within } from "../../../../shared/repository-path.js";
+import { installedTypeNames } from "../installed-type-names.js";
 import type { ScopeProject } from "./inputs.js";
 import type { ProjectGraph } from "./resolution.js";
 import {
@@ -93,21 +94,6 @@ function installedTypeRoots(
   return typeRoots;
 }
 
-function installedTypeNames(
-  { captured, dependencies }: ProofSession,
-  typeRoots: readonly string[],
-): string[] {
-  return [
-    ...new Set(
-      typeRoots.flatMap((root) =>
-        captured(() => dependencies.directoryEntries(root))
-          .filter((e) => e.type === "directory" && !e.name.startsWith("."))
-          .map((e) => e.name),
-      ),
-    ),
-  ];
-}
-
 /** Follows everything one project compiles. Returns a proof result only when
  * the project prevents independence. */
 export async function proveProjectGraph(
@@ -119,17 +105,13 @@ export async function proveProjectGraph(
 ): Promise<WorkspaceIndependenceProof | undefined> {
   const { scope } = shared;
   const { session, inspection } = scope;
-  const { ts } = session;
-  const options: Typescript.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    ...project.options,
-  };
+  const { options } = project;
   if (!resolutionModeSupported(scope, project, options)) return unknown;
   if (hasUnsupportedOptions(options)) return unknown;
   const typeRoots = installedTypeRoots(session, project.configPath);
-  const typeNames = options.types ?? installedTypeNames(session, typeRoots);
+  const typeNames =
+    options.types ??
+    session.captured(() => installedTypeNames(session.dependencies, typeRoots));
   const graph: ProjectGraph = {
     ...shared,
     configPath: project.configPath,

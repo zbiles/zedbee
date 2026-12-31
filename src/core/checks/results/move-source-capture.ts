@@ -1,4 +1,3 @@
-import { collectMetricEntitySpans } from "../../findings/attribution/entities.js";
 import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
 import { analysisStore } from "../../findings/analysis-reuse.js";
 import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
@@ -87,6 +86,9 @@ class MoveSourceCapture {
       ),
     });
     this.bytes += Buffer.byteLength(source);
+    // Loads the TypeScript compiler, which most commands never need.
+    const { collectMetricEntitySpans } =
+      await import("../../findings/attribution/entities.js");
     const entities = collectMetricEntitySpans(source, path);
     this.entities += entities.length;
     if (this.entities > LIMITS.sourceMoves.entities)

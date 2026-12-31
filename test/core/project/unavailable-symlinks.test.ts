@@ -107,8 +107,7 @@ describe("inspection link diagnostic boundary", () => {
       expect(phaseFailure(error, "target-inspection", "index")).toEqual({
         code: "TARGET_INSPECTION_FAILED",
         message: "Zedbee could not inspect the staged snapshot.",
-        remediation:
-          "Check the staged repository metadata and run the scan again.",
+        remediation: "Check the staged repository metadata and try again.",
       });
     },
   );
