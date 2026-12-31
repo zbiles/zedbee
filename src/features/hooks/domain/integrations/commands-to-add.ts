@@ -1,4 +1,4 @@
-import { HookInstallationError } from "../command.js";
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { mergeHookCommand, ZEDBEE_COMMAND } from "../managers/husky.js";
 
 /** Stops setup at a file it cannot edit, and shows what to add there. */

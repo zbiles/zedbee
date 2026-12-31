@@ -1,3 +1,4 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { HOOK_PATHS, hooksPathValue } from "../../hooks/index.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { resolve } from "node:path";
@@ -22,6 +23,9 @@ import type {
   InitProposal,
 } from "../contract/types.js";
 
+const STALE_HOOKS_PATH =
+  "Zedbee initialization proposal is stale: Git's core.hooksPath changed after the preview. Rerun zedbee init.";
+
 async function assertHooksPathFresh(
   root: string,
   proposal: InitProposal,
@@ -32,7 +36,7 @@ async function assertHooksPathFresh(
     (proposal.hooksPathChange.after !== HOOK_PATHS.huskyRuntime ||
       (await hooksPathValue(root)) !== proposal.hooksPathChange.before)
   ) {
-    throw new Error("Zedbee initialization proposal is stale.");
+    throw new InitRefusalError(STALE_HOOKS_PATH);
   }
 }
 
@@ -105,7 +109,7 @@ async function applyHooksPathChange(
   if (change === undefined) return;
   await validateGitConfig(root);
   if ((await hooksPathValue(root)) !== change.before)
-    throw new Error("Git hook configuration changed during initialization.");
+    throw new InitRefusalError(STALE_HOOKS_PATH);
   transaction.onRollback(await replaceHooksPath(root, change.after, signal));
 }
 

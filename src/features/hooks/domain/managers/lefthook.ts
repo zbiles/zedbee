@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { parseDocument } from "yaml";
 import {
   DEFAULT_LEFTHOOK_FILE,
@@ -28,7 +29,9 @@ export function updateLefthookConfig(
     strict: true,
   });
   if (document.errors.length > 0) {
-    throw new TypeError("Expected valid Lefthook YAML.");
+    throw new HookInstallationError(
+      "The Lefthook configuration is not valid YAML. Fix it, then rerun zedbee init.",
+    );
   }
   const data = (document.toJS() ?? {}) as LefthookData;
   let changed = false;

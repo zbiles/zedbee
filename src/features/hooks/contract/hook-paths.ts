@@ -53,4 +53,5 @@ export const SIMPLE_GIT_HOOKS_FILES: readonly string[] = [
   "simple-git-hooks.json",
 ];
 
-export const UNSAFE_HOOK_TARGET = "Zedbee refused an unsafe hook target.";
+export const UNSAFE_HOOK_TARGET =
+  "Zedbee refused an unsafe hook target. Git's hooks folder is outside this repository, is a link, or is not the one this setup uses. Check git config core.hooksPath, or use --hook auto.";

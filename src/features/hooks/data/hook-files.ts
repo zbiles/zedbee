@@ -1,8 +1,8 @@
+import { HookInstallationError } from "../contract/installation-error.js";
 import {
   LEFTHOOK_OTHER_FILES,
   LEFTHOOK_YAML_FILES,
   SIMPLE_GIT_HOOKS_FILES,
-  UNSAFE_HOOK_TARGET,
 } from "../contract/hook-paths.js";
 import { ifPresent, isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat, readdir, readFile } from "node:fs/promises";
@@ -24,12 +24,14 @@ export interface HookFile {
 
 export async function readRegularHookFile(
   path: string,
-  unsafeMessage: string,
+  shownPath = path,
 ): Promise<HookFile | undefined> {
   try {
     const state = await lstat(path);
     if (!state.isFile() || state.isSymbolicLink())
-      throw new Error(unsafeMessage);
+      throw new HookInstallationError(
+        `Zedbee does not edit ${shownPath}, because it is a link or not a regular file. Add zedbee scan to the file it points to yourself, and use --hook none to set up everything else.`,
+      );
     return { contents: await readFile(path, "utf8"), mode: state.mode & 0o777 };
   } catch (error) {
     if (isFileNotFound(error)) return undefined;
@@ -50,17 +52,19 @@ export async function hookFile(
       ancestor = join(ancestor, part);
       const state = await lstat(ancestor);
       if (state.isSymbolicLink() || !state.isDirectory())
-        throw new Error("Unsafe hook directory.");
+        throw new HookInstallationError(
+          `Zedbee does not write ${relativePath}, because ${relative(resolve(root), ancestor)} is a link or not a folder. Use --hook none to set up everything else.`,
+        );
     }
   } catch (error) {
     if (isFileNotFound(error)) return undefined;
     throw error;
   }
-  return readRegularHookFile(path, "Unsafe hook file.");
+  return readRegularHookFile(path, relativePath);
 }
 
 export function hookFileAt(path: string): Promise<HookFile | undefined> {
-  return readRegularHookFile(path, UNSAFE_HOOK_TARGET);
+  return readRegularHookFile(path);
 }
 
 export async function exists(

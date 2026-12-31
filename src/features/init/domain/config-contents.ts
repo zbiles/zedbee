@@ -1,3 +1,4 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { CONFIG_VERSION } from "../../../core/configuration/config-version.js";
 import type { ProfileId } from "../../../core/configuration/profile-ids.js";
@@ -100,8 +101,8 @@ function parsedConfig(before: string): Record<string, unknown> {
   const errors: ParseError[] = [];
   const parsed: unknown = parse(before, errors, { allowTrailingComma: true });
   if (errors.length > 0 || !isRecord(parsed)) {
-    throw new Error(
-      "Zedbee could not safely update the existing configuration.",
+    throw new InitRefusalError(
+      "Zedbee could not update .zedbeerc.jsonc, because it is not a valid JSON object.",
     );
   }
   return parsed;

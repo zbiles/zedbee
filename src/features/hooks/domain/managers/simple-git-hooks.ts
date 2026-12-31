@@ -1,3 +1,5 @@
+import { parseManifest } from "../manifest.js";
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
 import {
@@ -8,7 +10,9 @@ import {
 
 function record(value: unknown, field: string): Record<string, unknown> {
   if (!isRecord(value))
-    throw new TypeError(`Expected ${field} to be an object.`);
+    throw new HookInstallationError(
+      `${field} in package.json must be an object. Fix it, then rerun zedbee init.`,
+    );
   return value;
 }
 
@@ -17,14 +21,14 @@ export function updateSimpleGitHooksManifest(
   zedbeeCommand = ZEDBEE_COMMAND,
   hookName: ScanHookName = "pre-commit",
 ): string {
-  const manifest = record(JSON.parse(before) as unknown, "package.json");
+  const manifest = parseManifest(before);
   const hooksValue = manifest["simple-git-hooks"];
   const hooks =
     hooksValue === undefined ? {} : record(hooksValue, "simple-git-hooks");
   const existing = hooks[hookName];
   if (existing !== undefined && typeof existing !== "string") {
-    throw new TypeError(
-      `Expected simple-git-hooks ${hookName} to be a string.`,
+    throw new HookInstallationError(
+      `simple-git-hooks.${hookName} in package.json must be text. Fix it, then rerun zedbee init.`,
     );
   }
   hooks[hookName] = updateHuskyHook(existing ?? "", zedbeeCommand, hookName);
@@ -36,7 +40,7 @@ export function hasZedbeeSimpleGitHooksConfig(
   source: string,
   hookName: ScanHookName = "pre-commit",
 ): boolean {
-  const manifest = record(JSON.parse(source) as unknown, "package.json");
+  const manifest = parseManifest(source);
   const hooksValue = manifest["simple-git-hooks"];
   if (hooksValue === undefined) return false;
   const hooks = record(hooksValue, "simple-git-hooks");

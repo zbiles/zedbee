@@ -1,4 +1,6 @@
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { parseManifest } from "./manifest.js";
+import { HookInstallationError } from "../contract/installation-error.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { hookFile } from "../data/hook-files.js";
 import { checkoutsWithoutHusky } from "../data/other-checkouts.js";
@@ -46,12 +48,7 @@ type Manifest = Record<string, unknown> | undefined;
 async function packageData(root: string): Promise<Manifest> {
   const file = await hookFile(root, "package.json");
   if (file === undefined) return undefined;
-  const parsed: unknown = JSON.parse(file.contents);
-  if (!isRecord(parsed))
-    throw new Error(
-      "Zedbee could not inspect package.json for hook integration.",
-    );
-  return parsed;
+  return parseManifest(file.contents);
 }
 
 function dependencyNames(manifest: Manifest): Set<string> {
@@ -101,8 +98,8 @@ async function integrateRepositoryHusky(
   if (existing === "raw" || existing === "none")
     return newHuskyIntegration(repositoryRoot, commands, false);
   if (existing !== "husky")
-    throw new Error(
-      "Repository hook setup cannot replace the existing hook manager.",
+    throw new HookInstallationError(
+      `This repository already runs its hooks with ${existing}. Rerun zedbee init with --hook auto to use it.`,
     );
   return existingHuskyIntegration(repositoryRoot, commands, "repository");
 }

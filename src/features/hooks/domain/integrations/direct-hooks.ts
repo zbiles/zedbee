@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
 import { resolve } from "node:path";
@@ -52,7 +53,9 @@ async function customHookLocation(
   const gitPath = await customGitHookPath(root, name);
   const absolutePath = await customHookScriptPath(root, name);
   if (gitPath === undefined || absolutePath === undefined)
-    throw new Error("No tracked Git hooks path is configured.");
+    throw new HookInstallationError(
+      "Git has no core.hooksPath setting, so there are no custom hooks to edit. Rerun zedbee init with --hook auto.",
+    );
   const relativePath = relativeRepositoryPath(root, absolutePath);
   return {
     absolutePath,
