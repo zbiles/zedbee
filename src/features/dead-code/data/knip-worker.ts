@@ -2,12 +2,15 @@ import { createRequire } from "node:module";
 import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parentPort, workerData } from "node:worker_threads";
+import type * as OxcParser from "oxc-parser";
 import { withAnalysisSourceCapture } from "../../../core/files/source-capture.js";
 import { importAnalysisSourceCapture } from "../../../core/files/source-transport.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { createKnipFilesystem, INERT_TSCONFIG } from "./captured-filesystem.js";
 import type { KnipJob } from "./executor.js";
 import { clearKnipBindings, installKnipBindings } from "./knip-bindings.js";
+import { parserAcceptingJsx } from "./knip-parser.js";
+import { followIgnoredFolders } from "./knip-reach.js";
 import { reportFor } from "./knip-report.js";
 import { managedKnipEntry } from "../../../core/checks/contract/managed-knip.js";
 import { MANAGED_CONFIG, VIRTUAL_ROOT } from "./virtual-snapshot.js";
@@ -51,16 +54,22 @@ async function run(job: KnipJob) {
   try {
     // Fixed trusted native parser takes source strings; load its binding before
     // filesystem substitution. User configuration/plugins are always disabled.
-    await import(pathToFileURL(require.resolve("oxc-parser")).href);
+    const parser: typeof OxcParser = await import(
+      pathToFileURL(require.resolve("oxc-parser")).href
+    );
     resolver = loadCapturedResolver(view.fs);
     hooks = installKnipBindings({
       fs: view.fs,
       capture: view.capture,
       resolver: resolver.binding,
+      parser: parserAcceptingJsx(parser),
     });
+    await followIgnoredFolders();
     const result = await analyze(job.workspace);
     view.assertComplete();
-    const report = reportFor(result);
+    const report = reportFor(result, (path) =>
+      view.fs.readFileSync(path, "utf8"),
+    );
     if (Buffer.byteLength(JSON.stringify(report)) > LIMITS.deadCode.reportBytes)
       throw new RangeError("Knip output capacity");
     return { report, dependencyInputs: view.capture.manifest() };

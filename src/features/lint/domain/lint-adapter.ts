@@ -1,6 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
-import type { Finding } from "../../../core/findings/types.js";
+import type { ExactFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import type {
   InspectionContext,
   CheckObservationSet,
@@ -24,7 +23,8 @@ import { compilerInputRelevance } from "../../../core/checks/compiler/inputs.js"
 import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
 import {
   createManagedEslint,
-  planManagedEslintFixes,
+  planFixesWithWorkingText,
+  type BatchFixPlanner,
   type ManagedEslintFactory,
 } from "../../managed-eslint/index.js";
 import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
@@ -42,9 +42,9 @@ function usesProjectEngine(context: CheckRunContext): boolean {
 
 async function planLintFixes(
   context: CheckRunContext,
-  findings: readonly Finding[],
+  planBatch: BatchFixPlanner,
   engineFactory: ManagedEslintFactory,
-): Promise<readonly CheckFixCandidate[]> {
+): Promise<readonly ExactFileFixCandidate[]> {
   const prepared = await prepareLintSide({
     context,
     coverage: createSnapshotProjectCoverage(
@@ -64,22 +64,19 @@ async function planLintFixes(
     projectPaths: prepared.projectPaths,
     operation: "planFixes",
   };
-  const candidates: CheckFixCandidate[] = [];
+  const candidates: ExactFileFixCandidate[] = [];
   for (const group of prepared.groups) {
     context.signal.throwIfAborted();
     for (const batch of lintBatches(prepared, group.files)) {
       try {
         candidates.push(
-          ...(await planManagedEslintFixes(
-            {
-              context,
-              checkId: "lint",
-              files: batch.files,
-              createEngine: () =>
-                engineFactory(lintEngineOptions(prepared, group, batch)),
-            },
-            findings,
-          )),
+          ...(await planBatch({
+            context,
+            checkId: "lint",
+            files: batch.files,
+            createEngine: () =>
+              engineFactory(lintEngineOptions(prepared, group, batch)),
+          })),
         );
       } catch (error) {
         context.signal.throwIfAborted();
@@ -210,7 +207,9 @@ export function createLintAdapter(
     planFixes: async (context, findings) =>
       usesProjectEngine(context)
         ? []
-        : planLintFixes(context, findings, engineFactory),
+        : planFixesWithWorkingText(context, findings, (planBatch) =>
+            planLintFixes(context, planBatch, engineFactory),
+          ),
 
     collect: async (context) =>
       usesProjectEngine(context)

@@ -1,6 +1,6 @@
 import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
 import { GITHUB_WORKFLOW_PATH } from "../../data/github-workflow.js";
-import { HOOK_PATHS } from "../../../hooks/index.js";
+import { HOOK_PATHS, LEFTHOOK_YAML_FILES } from "../../../hooks/index.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 
 const LEFTHOOK_DESCRIPTION =
@@ -36,8 +36,10 @@ const FILE_DESCRIPTIONS: ReadonlyMap<string, string> = new Map([
     HOOK_PATHS.huskyPreCommit,
     "the tracked pre-commit hook so Zedbee runs before each commit.",
   ],
-  [HOOK_PATHS.lefthookYml, LEFTHOOK_DESCRIPTION],
-  [HOOK_PATHS.lefthookYaml, LEFTHOOK_DESCRIPTION],
+  ...LEFTHOOK_YAML_FILES.map((path): [string, string] => [
+    path,
+    LEFTHOOK_DESCRIPTION,
+  ]),
   [
     "package.json",
     "package.json to configure hook setup while preserving existing scripts.",

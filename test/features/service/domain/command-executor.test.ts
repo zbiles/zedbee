@@ -1,3 +1,4 @@
+import { ServicePathTooLongError } from "../../../../src/features/service/contract/path-too-long.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { createCommandExecutor } from "../../../../src/features/service/domain/command-executor.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
@@ -45,6 +46,17 @@ it("shares one prepared acquisition across concurrent opens without opening a so
     pending.resolve(local);
     await executor.close();
     await local.close();
+  }
+});
+
+it("runs locally when the temporary path leaves no room for the service", async () => {
+  acquire.mockRejectedValue(new ServicePathTooLongError());
+  const executor = createCommandExecutor();
+  try {
+    const session = await executor.openSession();
+    await session.close();
+  } finally {
+    await executor.close();
   }
 });
 

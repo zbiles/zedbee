@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
 import { analyzePythonSnapshot } from "../../../../src/features/python/domain/engine.js";
 
@@ -215,16 +215,15 @@ it.skipIf(process.platform === "win32")(
         files: [{ path: "a.py", text: "x=1", policy: { checks: ["lint"] } }],
         signal: controller.signal,
       });
-      let pid = 0;
-      for (let i = 0; i < 200; i++) {
-        try {
-          pid = Number(await readFile(pidFile, "utf8"));
-          break;
-        } catch {
-          await new Promise((resolve) => setTimeout(resolve, 10));
-        }
-      }
-      expect(pid).toBeGreaterThan(0);
+      // The shell creates the file before it writes the process ID.
+      const pid = await vi.waitFor(
+        async () => {
+          const text = await readFile(pidFile, "utf8");
+          expect(text).toMatch(/^\d+\n$/u);
+          return Number(text);
+        },
+        { timeout: 20_000, interval: 10 },
+      );
       controller.abort();
       await expect(promise).rejects.toMatchObject({ name: "AbortError" });
       expect(() => process.kill(pid, 0)).toThrow();

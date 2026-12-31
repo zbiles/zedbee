@@ -37,6 +37,8 @@ export interface CheckDefinition {
   readonly output?: "attributed-result";
   /** Reads more than supported source: any changed file, or lockfiles. */
   readonly files?: "any" | "lockfiles";
+  /** Also reads changed files in folders like dist and vendor. */
+  readonly readsIgnoredDirectories?: true;
   /** Uses the TypeScript compiler: always, or only for type-aware rules. */
   readonly compiler?: "program" | "typed-rules";
   /** What a finding's metric means, and so which policy limit it obeys. */
@@ -181,6 +183,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     typescriptParser: false,
     messagesQuoteSource: false,
     files: "any",
+    readsIgnoredDirectories: true,
     redactsSource: true,
     urgent: true,
   },

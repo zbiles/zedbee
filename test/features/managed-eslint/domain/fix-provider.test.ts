@@ -15,18 +15,21 @@ import {
 } from "../../../../src/core/findings/analysis-reuse.js";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
 import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
+import { composeExactFixes } from "../../../../src/features/fix/domain/exact-edits.js";
 import { changeSetOf } from "../../../helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
 
 describe("planManagedEslintFixes", () => {
-  it.each([false, true, "sources"])(
+  it.each([false, true, "sources", "marker"])(
     "plans only reported official lint fixes and never ESLint suggestions (session=%s)",
     async (reuse) => {
       const run = async () => {
         const { baseline, staged, live } = await createInspectionFixtures();
         const cleanSource = "export const used = 1;\n";
-        const fixableSource = "export const used = 1;;\nconst unused = 2;\n";
+        // Some editors start files with an invisible byte order mark.
+        const marker = reuse === "marker" ? "\uFEFF" : "";
+        const fixableSource = `${marker}export const used = 1;;\nconst unused = 2;\n`;
         const unreportedSource = "export const preexisting = 1;;\n";
         for (const fixture of [baseline, staged, live]) {
           await fixture.writeJson("package.json", {
@@ -127,6 +130,13 @@ describe("planManagedEslintFixes", () => {
               ],
             }),
           ]);
+          expect(
+            composeExactFixes(
+              fixableSource,
+              fixableSource,
+              candidates[0]!.edits,
+            ),
+          ).toBe(`${marker}export const used = 1;\nconst unused = 2;\n`);
           expect(JSON.stringify(candidates)).not.toContain("suggestions");
           expect(JSON.stringify(candidates)).not.toContain("preexisting");
           expect(Object.isFrozen(candidates)).toBe(true);
