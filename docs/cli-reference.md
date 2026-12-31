@@ -474,6 +474,8 @@ node "$(git rev-parse --git-common-dir)/../node_modules/zedbee/dist/checkout/sta
 
 Husky keeps the scripts that Git runs in an ignored folder, `.husky/_`. Without them, a new worktree commits without running Swarm. `zedbee init` therefore proposes tracking the stock Husky scripts whenever it can. Review them, run the staging commands that setup prints, and commit them with the hook bodies and `.husky/.gitattributes`. Worktrees made from that commit then scan from their first commit.
 
+Git keeps one hooks setting for every checkout of a repository. After tracked setup, a checkout without the new `.husky` files runs no hooks, so setup names each one. If another checkout already runs a local hook, interactive setup starts on the local choice instead, and installing dependencies leaves the setting alone until every checkout has the files.
+
 The staging commands use `--force` because Husky ignores that folder, and record executable mode even when `core.filemode` is false. The attributes keep shell scripts at LF line endings. Keep the existing `prepare` script.
 
 If your project customizes those scripts, uses another hook path, or chose `zedbee init --hook husky`, run your usual Husky setup in each checkout. `zedbee doctor` warns when a new worktree could miss the scan.

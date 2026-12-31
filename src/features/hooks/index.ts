@@ -45,3 +45,4 @@ export {
 } from "./domain/notice-messages.js";
 export { inspectHookMaintenance } from "./domain/update-notice.js";
 export { inspectHookState } from "./domain/hook-state.js";
+export { wouldStopHooksElsewhere } from "./data/other-checkouts.js";

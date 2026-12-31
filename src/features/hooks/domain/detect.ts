@@ -1,6 +1,7 @@
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { hookFile } from "../data/hook-files.js";
+import { checkoutsWithoutHusky } from "../data/other-checkouts.js";
 import {
   customHooksIntegration,
   rawHooksIntegration,
@@ -133,24 +134,43 @@ async function integrateDetectedHusky(
 }
 
 /** Says where a project's own commands can finish a hook without a scan. */
-function withEarlyExitNotices(
+function earlyExitNotices({
+  change,
+  changes = [],
+}: DetectedHookIntegration): readonly string[] {
+  return [change, ...changes].flatMap((file) => {
+    if (
+      file === undefined ||
+      !/(?:^|\/)pre-(?:merge-)?commit$/u.test(file.relativePath)
+    )
+      return [];
+    const line = exitBeforeScan(file.after);
+    return line === undefined
+      ? []
+      : [
+          `${file.relativePath} can exit on line ${line}, before the scan. Commits that exit there are not scanned.`,
+        ];
+  });
+}
+
+/** Names the checkouts that run no hooks after setup changes the hooks path. */
+async function otherCheckoutNotices(
+  root: string,
+  { hooksPathChange }: DetectedHookIntegration,
+): Promise<readonly string[]> {
+  if (hooksPathChange === undefined) return [];
+  const paths = await checkoutsWithoutHusky(root);
+  return paths.length === 0
+    ? []
+    : [
+        `Git uses one hooks setting for every checkout of this repository. Commits in these checkouts run no hooks until they have the new .husky files: ${paths.join(", ")}. Use --hook raw to cover every checkout now.`,
+      ];
+}
+
+function withNotices(
   integration: DetectedHookIntegration,
+  notices: readonly string[],
 ): DetectedHookIntegration {
-  const notices = [integration.change, ...(integration.changes ?? [])].flatMap(
-    (change) => {
-      if (
-        change === undefined ||
-        !/(?:^|\/)pre-(?:merge-)?commit$/u.test(change.relativePath)
-      )
-        return [];
-      const line = exitBeforeScan(change.after);
-      return line === undefined
-        ? []
-        : [
-            `${change.relativePath} can exit on line ${line}, before the scan. Commits that exit there are not scanned.`,
-          ];
-    },
-  );
   if (notices.length === 0) return integration;
   const { activation } = integration;
   return {
@@ -203,12 +223,15 @@ export async function detectHookIntegration(
   command = ZEDBEE_COMMAND,
   mergeCommand = mergeHookCommand(command),
 ): Promise<DetectedHookIntegration> {
-  return withEarlyExitNotices(
-    await integrateHooks(
-      await canonicalPath(repositoryRoot),
-      requested,
-      command,
-      mergeCommand,
-    ),
+  const root = await canonicalPath(repositoryRoot);
+  const integration = await integrateHooks(
+    root,
+    requested,
+    command,
+    mergeCommand,
   );
+  return withNotices(integration, [
+    ...earlyExitNotices(integration),
+    ...(await otherCheckoutNotices(root, integration)),
+  ]);
 }
