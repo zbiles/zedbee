@@ -452,6 +452,8 @@ A new tracked setup adds hook files and an installer under
 are preserved. Review and commit those changes; normal dependency installation
 then activates both hooks for teammates. Installation with scripts disabled does
 not activate hooks; run `npx --no-install zedbee hooks install` afterward if needed.
+If Swarm is installed only in a subfolder, teammates must run the `hooks install`
+command that setup prints, because `prepare` runs in the repository root.
 The installer skips CI, `HUSKY=0`, and directories without Git metadata; the
 tracked prepare script also skips when Zedbee is absent in a production-only
 install. Setup itself does not download dependencies or run project scripts.

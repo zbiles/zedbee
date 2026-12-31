@@ -128,6 +128,8 @@ describe("hook setup choices", () => {
             "git add -f -- .husky/_/h .husky/_/LICENSE.zedbee-husky",
           ],
           prepareScript: true,
+          teammates:
+            "Teammates activate hooks during normal dependency installation.",
         },
       },
     };

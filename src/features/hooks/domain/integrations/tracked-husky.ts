@@ -17,6 +17,7 @@ import {
   trackedRuntimePolicy,
   validateLocalHookMigration,
 } from "../install.js";
+import { generatedCliPath, shellQuote } from "../installed-command.js";
 import { updateHuskyHook } from "../managers/husky.js";
 import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
 import type { InitHookActivation } from "../../contract/types.js";
@@ -73,20 +74,34 @@ async function installerChanges(
   ];
 }
 
-function newHuskyActivation(shareRuntime: boolean): InitHookActivation {
-  if (shareRuntime)
+/** What teammates do after cloning. The prepare script runs in the root only. */
+function teammateActivation(command: string): string {
+  const cliPath = generatedCliPath(command);
+  if (cliPath === undefined || cliPath.startsWith("./node_modules/"))
+    return "Teammates activate hooks during normal dependency installation.";
+  return `Swarm is installed in a subfolder, so installing dependencies does not activate hooks for teammates. After installing, each teammate runs: node ${shellQuote(cliPath)} hooks install`;
+}
+
+function newHuskyActivation(
+  shareRuntime: boolean,
+  command: string,
+): InitHookActivation {
+  if (shareRuntime) {
+    const teammates = teammateActivation(command);
     return {
       status: "active",
       message: "The proposed tracked hooks activate in this checkout.",
       runtimeTracking: "tracked",
       worktreeSupport: true,
-      remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. Teammates activate hooks during normal dependency installation.`,
+      remediation: `${TRACKED_HUSKY_STAGING}\nCommit the prepare script in package.json too. ${teammates}`,
       stagingDetails: {
         intro: TRACKED_HUSKY_STAGING_INTRO,
         commands: TRACKED_HUSKY_STAGING_COMMANDS,
         prepareScript: true,
+        teammates,
       },
     };
+  }
   return {
     status: "active",
     message:
@@ -144,6 +159,6 @@ export async function newHuskyIntegration(
       before: beforePath,
       after: HOOK_PATHS.huskyRuntime,
     },
-    activation: newHuskyActivation(shareRuntime),
+    activation: newHuskyActivation(shareRuntime, commands["pre-commit"]),
   });
 }
