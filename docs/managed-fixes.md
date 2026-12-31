@@ -200,6 +200,9 @@ not roll back a different safe file. Files are validated and replaced
 independently.
 Inspect every reported issue before retrying.
 
+When Zedbee cannot build a plan, it changes nothing, exits 2, and names the
+reason on stderr, such as an invalid configuration or an unresolved merge.
+
 A snapshot cleanup or worker shutdown failure exits 2 even when working files
 were already changed. Text and JSON retain source-free applied progress and
 identify the safe temporary path requiring cleanup. If worker shutdown cannot be

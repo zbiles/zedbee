@@ -26,17 +26,17 @@ const PHASE_FAILURES = {
   configuration: {
     code: "CONFIGURATION_FAILED",
     message: "Zedbee could not load the configuration.",
-    remediation: "Check the Zedbee configuration and run the scan again.",
+    remediation: "Check the Zedbee configuration and try again.",
   },
   "change-discovery": {
     code: "CHANGE_DISCOVERY_FAILED",
     message: "Zedbee could not read the staged changes.",
-    remediation: "Resolve the Git index problem and run the scan again.",
+    remediation: "Resolve the Git index problem and try again.",
   },
   "baseline-resolution": {
     code: "BASELINE_RESOLUTION_FAILED",
     message: "Zedbee could not resolve the repository baseline.",
-    remediation: "Check the Git repository state and run the scan again.",
+    remediation: "Check the Git repository state and try again.",
   },
   "snapshot-construction": {
     code: "SNAPSHOT_CONSTRUCTION_FAILED",
@@ -47,13 +47,12 @@ const PHASE_FAILURES = {
   "baseline-inspection": {
     code: "BASELINE_INSPECTION_FAILED",
     message: "Zedbee could not inspect the baseline snapshot.",
-    remediation:
-      "Check the baseline repository metadata and run the scan again.",
+    remediation: "Check the baseline repository metadata and try again.",
   },
   "target-inspection": {
     code: "TARGET_INSPECTION_FAILED",
     message: "Zedbee could not inspect the staged snapshot.",
-    remediation: "Check the staged repository metadata and run the scan again.",
+    remediation: "Check the staged repository metadata and try again.",
   },
   dispatch: {
     code: "CHECK_DISPATCH_FAILED",
@@ -120,7 +119,7 @@ const WORKING_TREE_PHASE_FAILURES: Partial<
   "change-discovery": {
     code: "CHANGE_DISCOVERY_FAILED",
     message: "Zedbee could not read the working-tree changes.",
-    remediation: "Check the Git repository state and run the scan again.",
+    remediation: "Check the Git repository state and try again.",
   },
   "snapshot-construction": {
     code: "SNAPSHOT_CONSTRUCTION_FAILED",
@@ -131,8 +130,7 @@ const WORKING_TREE_PHASE_FAILURES: Partial<
   "target-inspection": {
     code: "TARGET_INSPECTION_FAILED",
     message: "Zedbee could not inspect the working-tree snapshot.",
-    remediation:
-      "Check the changed repository metadata and run the scan again.",
+    remediation: "Check the changed repository metadata and try again.",
   },
 };
 
@@ -164,7 +162,7 @@ function sourcePhaseFailure(
       code: "TARGET_INSPECTION_FAILED",
       message: "Zedbee could not inspect the committed target snapshot.",
       remediation:
-        "Check the committed target repository metadata and run the scan again.",
+        "Check the committed target repository metadata and try again.",
     };
   }
   return PHASE_FAILURES[phase];
@@ -216,7 +214,7 @@ function gitCommandFailure(
       code: error.code,
       message:
         "Zedbee stopped a Git command after it exceeded the configured output limit.",
-      remediation: "Increase git.maxOutputBytes and run the scan again.",
+      remediation: "Increase git.maxOutputBytes and try again.",
     };
   }
   if (error.code === "GIT_HARD_TIMEOUT") {
@@ -237,7 +235,7 @@ function configPhaseFailure(error: ConfigError): ScanFailureInput {
       return {
         code: error.code,
         message: "Zedbee found an unsupported configuration file.",
-        remediation: "Replace it with .zedbeerc.jsonc and run the scan again.",
+        remediation: "Replace it with .zedbeerc.jsonc and try again.",
       };
     case "CONFIG_OUTDATED":
       return {
@@ -251,7 +249,7 @@ function configPhaseFailure(error: ConfigError): ScanFailureInput {
       return {
         code: error.code,
         message: "Zedbee could not load a valid configuration.",
-        remediation: "Fix the Zedbee configuration and run the scan again.",
+        remediation: "Fix the Zedbee configuration and try again.",
       };
   }
 }
@@ -264,7 +262,7 @@ function snapshotPhaseFailure(
     return {
       code: error.code,
       message: "Zedbee cannot scan an index with unresolved entries.",
-      remediation: "Resolve the staged merge entries and run the scan again.",
+      remediation: "Resolve the staged merge entries and try again.",
     };
   }
   if (error.code === "INVALID_INDEX_PATH") {
@@ -273,7 +271,7 @@ function snapshotPhaseFailure(
           code: error.code,
           message: "Zedbee refused an invalid staged repository path.",
           remediation:
-            "Repair or remove the invalid Git index entry and run the scan again.",
+            "Repair or remove the invalid Git index entry and try again.",
         }
       : {
           code: error.code,
@@ -286,8 +284,7 @@ function snapshotPhaseFailure(
     return {
       code: error.code,
       message: "Zedbee refused an unsafe temporary snapshot path.",
-      remediation:
-        "Verify the system temporary directory and run the scan again.",
+      remediation: "Verify the system temporary directory and try again.",
     };
   }
   return sourcePhaseFailure("snapshot-construction", mode);
@@ -314,7 +311,10 @@ export function phaseFailure(
   if (phase === "configuration" && error instanceof ConfigError) {
     return configPhaseFailure(error);
   }
-  if (phase === "snapshot-construction" && error instanceof SnapshotError) {
+  if (
+    error instanceof SnapshotError &&
+    (phase === "snapshot-construction" || error.code === "UNRESOLVED_INDEX")
+  ) {
     return snapshotPhaseFailure(error, mode);
   }
   return sourcePhaseFailure(phase, mode);
