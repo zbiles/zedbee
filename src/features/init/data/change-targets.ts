@@ -1,3 +1,4 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { GITHUB_WORKFLOW_PATH } from "./github-workflow.js";
 import {
   HOOK_PATHS,
@@ -50,7 +51,9 @@ function normalizedPath(path: string): string {
 }
 
 export function unsafeTarget(): Error {
-  return new Error("Zedbee refused an unsafe initialization target.");
+  return new InitRefusalError(
+    "Zedbee refused an unsafe initialization target: a file or folder it would write is a link, or is not where setup expects it.",
+  );
 }
 
 async function validateAncestors(root: string, target: string): Promise<void> {
@@ -157,7 +160,9 @@ export async function validateChange(
     change.afterHash !== initContentHash(change.after) ||
     change.before !== before
   ) {
-    throw new Error("Zedbee initialization proposal is stale.");
+    throw new InitRefusalError(
+      `Zedbee initialization proposal is stale: ${change.relativePath} changed after the preview. Rerun zedbee init.`,
+    );
   }
   const state = await lstatIfPresent(path);
   return {

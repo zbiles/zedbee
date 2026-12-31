@@ -100,7 +100,7 @@ Use `zedbee --version` (or `zedbee -V`) to print the version of the CLI you invo
 | `zedbee service status` | Inspect the current installation/runtime's local service without starting one                                                                                |
 | `zedbee service stop`   | Stop this installation's service, including any scan using it, and wait for cleanup                                                                          |
 
-`scan --no-service` and `fix --no-service` use a local executor that closes with the command. Ordinary commands acquire the service only when analysis is needed; empty-index scans and help do not start it. The service stops after five minutes with no active sessions. `service status` and `service stop` support `--format json` for machine-readable state. A service failure makes analysis incomplete; it is never silently retried through another executor.
+`scan --no-service` and `fix --no-service` use a local executor that closes with the command. Ordinary commands acquire the service only when analysis is needed; empty-index scans and help do not start it. The service stops after five minutes with no active sessions. `service status` and `service stop` support `--format json` for machine-readable state. A service failure makes analysis incomplete; it is never silently retried through another executor. When the temporary folder's path is too long for the service's socket, commands use a local executor from the start, and `zedbee doctor` says so.
 
 Automatic human output may show how long a similar previous staged scan took. This is a past observation, not a deadline: cache state, project changes, and system load can change the duration. The local record contains a scope digest and duration, follows temporary report retention, and is skipped when caching is disabled. Machine output remains quiet.
 
@@ -456,7 +456,9 @@ If Swarm is installed only in a subfolder, teammates must run the `hooks install
 command that setup prints, because `prepare` runs in the repository root.
 The installer skips CI, `HUSKY=0`, and directories without Git metadata; the
 tracked prepare script also skips when Zedbee is absent in a production-only
-install. Setup itself does not download dependencies or run project scripts.
+install, or when only `package.json` was copied, as in many container builds.
+If setup added `node .husky/install.mjs` in an earlier release, that step fails
+in such a build; copy `.husky` too, or take the new step from a fresh setup. Setup itself does not download dependencies or run project scripts.
 
 ### New worktrees
 
@@ -473,6 +475,8 @@ node "$(git rev-parse --git-common-dir)/../node_modules/zedbee/dist/checkout/sta
 #### With Husky
 
 Husky keeps the scripts that Git runs in an ignored folder, `.husky/_`. Without them, a new worktree commits without running Swarm. `zedbee init` therefore proposes tracking the stock Husky scripts whenever it can. Review them, run the staging commands that setup prints, and commit them with the hook bodies and `.husky/.gitattributes`. Worktrees made from that commit then scan from their first commit.
+
+Git keeps one hooks setting for every checkout of a repository. After tracked setup, a checkout without the new `.husky` files runs no hooks, so setup names each one. If another checkout already runs a local hook, interactive setup starts on the local choice instead, and installing dependencies leaves the setting alone until every checkout has the files.
 
 The staging commands use `--force` because Husky ignores that folder, and record executable mode even when `core.filemode` is false. The attributes keep shell scripts at LF line endings. Keep the existing `prepare` script.
 

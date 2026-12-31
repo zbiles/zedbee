@@ -114,7 +114,7 @@ describe("tracked hook installation", () => {
     await applyInitProposal(proposal);
     const manifest = JSON.parse(await repo.read("package.json"));
     expect(manifest.scripts.prepare).toBe(
-      "node -e \"throw Error('must not run')\" && node .husky/install.mjs",
+      `node -e "throw Error('must not run')" && node -e "require('fs').existsSync('.husky/install.mjs')&&import('./.husky/install.mjs')"`,
     );
     expect(manifest.scripts.test).toBe("original");
     expect((await repo.git(["config", "core.hooksPath"])).stdout).toBe(
@@ -129,6 +129,29 @@ describe("tracked hook installation", () => {
     expect(
       (await detectHookIntegration(repo.root, "auto")).activation.status,
     ).toBe("active");
+  });
+
+  it("installs from a copy of package.json without the .husky folder", async () => {
+    const repo = await createGitRepository("zedbee-tracked-image-");
+    await repo.write("package.json", '{"name":"fixture","type":"module"}');
+    const { changes } = await detectHookIntegration(repo.root, "tracked");
+    const manifest = changes!.find(
+      (change) => change.relativePath === "package.json",
+    )!;
+    await repo.write("package.json", manifest.after);
+    const prepare = () =>
+      execa(JSON.parse(manifest.after).scripts.prepare as string, {
+        cwd: repo.root,
+        shell: true,
+        reject: false,
+      });
+
+    expect((await prepare()).exitCode).toBe(0);
+
+    await repo.write(".husky/install.mjs", 'throw new Error("installer ran");');
+    const failed = await prepare();
+    expect(failed.exitCode).not.toBe(0);
+    expect(failed.stderr).toContain("installer ran");
   });
 
   it("does not break a production install when the dev dependency is absent", async () => {
