@@ -25,7 +25,11 @@ import type { InitHookActivation } from "../../contract/types.js";
 import { changedFile } from "../../data/hook-files.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
-const TRACKED_PREPARE = "node .husky/install.mjs";
+/**
+ * Container builds often install with only package.json copied in, so a missing
+ * installer must not fail the install. Works in sh and in cmd.
+ */
+const TRACKED_PREPARE = `node -e "require('fs').existsSync('${HOOK_PATHS.huskyInstaller}')&&import('./${HOOK_PATHS.huskyInstaller}')"`;
 
 /** package.json with the tracked installer appended to its prepare script. */
 function withTrackedPrepare(contents: string): string {

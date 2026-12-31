@@ -456,7 +456,9 @@ If Swarm is installed only in a subfolder, teammates must run the `hooks install
 command that setup prints, because `prepare` runs in the repository root.
 The installer skips CI, `HUSKY=0`, and directories without Git metadata; the
 tracked prepare script also skips when Zedbee is absent in a production-only
-install. Setup itself does not download dependencies or run project scripts.
+install, or when only `package.json` was copied, as in many container builds.
+If setup added `node .husky/install.mjs` in an earlier release, that step fails
+in such a build; copy `.husky` too, or take the new step from a fresh setup. Setup itself does not download dependencies or run project scripts.
 
 ### New worktrees
 
