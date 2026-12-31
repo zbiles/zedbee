@@ -1,4 +1,4 @@
-import { resolveWorkspaceLintPolicy } from "../../../../core/configuration/target-policy.js";
+import { resolveWorkspaceLintPolicy } from "../../../../core/configuration/project-eslint.js";
 import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
 import type { WorkspaceInspection } from "../../../../core/project/types.js";
 import { access } from "node:fs/promises";

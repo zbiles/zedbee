@@ -16,7 +16,7 @@ import { loadConfig } from "../../../core/configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../../../core/configuration/target-policy.js";
+} from "../../../core/configuration/project-eslint.js";
 import { inspectRepository } from "../../../core/project/inspect-repository.js";
 import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 

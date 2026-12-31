@@ -208,84 +208,84 @@ export function scanResultCountLine(
   return `${passedText} · ${countLabel(warnings, "warning")}${includeFailed ? ` · ${failed} failed` : ""}`;
 }
 
+function checkName(check: CheckResult): string {
+  const target =
+    check.target === undefined || check.target === "."
+      ? ""
+      : ` (${check.target})`;
+  return `${checkLabel(check.checkId)}${target}`;
+}
+
+/** Joins the listed paths, then counts any that were left out. */
+function pathList(paths: readonly string[], total: number): string {
+  const more = total - paths.length;
+  return [
+    ...paths.map(displayRepositoryPath),
+    ...(more > 0 ? [`+${more} more`] : []),
+  ].join(", ");
+}
+
+const BROADENING_PATHS = "Changed paths requiring broader analysis";
+
 export function broadScopeSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
   return checks.flatMap((check) => {
     if (check.scopeReason === undefined) return [];
-    const lines = [
-      `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}: ${SCOPE_REASONS[check.scopeReason]}`,
-    ];
+    const summary = `${checkName(check)}: ${SCOPE_REASONS[check.scopeReason]}`;
     const evidence = check.coverageEvidence;
-    if (
-      check.scopeReason === "inputs" &&
-      evidence?.kind === "trigger" &&
-      evidence.total > 0
-    ) {
-      const paths = evidence.paths.map(displayRepositoryPath).join(", ");
-      const more = evidence.total - evidence.paths.length;
-      lines.push(
-        `  Changed paths requiring broader analysis: ${paths}${more > 0 ? `${paths ? ", " : ""}+${more} more` : ""}`,
-      );
-    } else if (check.scopeReason === "inputs" && evidence?.kind === "cached") {
-      lines.push(
+    if (check.scopeReason !== "inputs" || evidence === undefined)
+      return [summary];
+    if (evidence.kind === "cached")
+      return [
+        summary,
         "  Cached; run again with --no-cache to list broadening paths, where available.",
-      );
-    }
-    return lines;
+      ];
+    return evidence.kind === "trigger" && evidence.total > 0
+      ? [
+          summary,
+          `  ${BROADENING_PATHS}: ${pathList(evidence.paths, evidence.total)}`,
+        ]
+      : [summary];
   });
+}
+
+function rangeCheckLines(check: CheckResult): readonly string[] {
+  const name = checkName(check);
+  if (check.status !== "completed")
+    return [`${name}: ${check.status}; coverage is not complete.`];
+  const description =
+    check.scopeReason === undefined
+      ? (checkDefinition(check.checkId)?.rangeScope ??
+        "Check-specific inputs; exact analyzed files are not recorded.")
+      : SCOPE_REASONS[check.scopeReason];
+  const evidence = check.coverageEvidence;
+  if (evidence?.kind === "cached") return [`${name}: ${description} Cached.`];
+  const summary = `${name}: ${description}`;
+  if (evidence === undefined || evidence.total === 0) return [summary];
+  const label =
+    evidence.kind === "trigger"
+      ? BROADENING_PATHS
+      : "Selected paths (baseline and target)";
+  return [summary, `  ${label}: ${pathList(evidence.paths, evidence.total)}`];
 }
 
 /** Range paths describe the comparison, not an inventory of analyzer inputs. */
 export function rangeCoverageSummaries(report: ScanReport): readonly string[] {
   if (report.mode !== "base") return [];
-  if (report.changedPaths === undefined)
-    return broadScopeSummaries(report.checks);
-  const paths = report.changedPaths.map(displayRepositoryPath);
-  const remaining = Math.max(
-    0,
-    (report.changedFileCount ?? paths.length) - paths.length,
-  );
+  const { changedPaths, checks } = report;
+  if (changedPaths === undefined) return broadScopeSummaries(checks);
+  const total = report.changedFileCount ?? changedPaths.length;
   const lines =
-    paths.length === 0
+    changedPaths.length === 0
       ? []
-      : [
-          `Changed range paths: ${paths.join(", ")}${remaining ? `, +${remaining} more` : ""}`,
-        ];
-  if (report.checks.length === 0) return lines;
-  lines.push("Check scope:");
-  let hasCached = false;
-  for (const check of report.checks) {
-    const name = `${checkLabel(check.checkId)}${check.target === undefined || check.target === "." ? "" : ` (${check.target})`}`;
-    if (check.status !== "completed") {
-      lines.push(`${name}: ${check.status}; coverage is not complete.`);
-      continue;
-    }
-    const evidence = check.coverageEvidence;
-    const description =
-      check.scopeReason === undefined
-        ? (checkDefinition(check.checkId)?.rangeScope ??
-          "Check-specific inputs; exact analyzed files are not recorded.")
-        : SCOPE_REASONS[check.scopeReason];
-    const reused = evidence?.kind === "cached" ? " Cached." : "";
-    if (evidence?.kind === "cached") hasCached = true;
-    lines.push(`${name}: ${description}${reused}`);
-    if (
-      evidence !== undefined &&
-      evidence.kind !== "cached" &&
-      evidence.total > 0
-    ) {
-      const label =
-        evidence.kind === "trigger"
-          ? "Changed paths requiring broader analysis"
-          : "Selected paths (baseline and target)";
-      const listed = evidence.paths.map(displayRepositoryPath).join(", ");
-      const more = evidence.total - evidence.paths.length;
-      lines.push(
-        `  ${label}: ${listed}${more > 0 ? `${listed ? ", " : ""}+${more} more` : ""}`,
-      );
-    }
-  }
+      : [`Changed range paths: ${pathList(changedPaths, total)}`];
+  if (checks.length === 0) return lines;
+  lines.push("Check scope:", ...checks.flatMap(rangeCheckLines));
+  const hasCached = checks.some(
+    (check) =>
+      check.status === "completed" && check.coverageEvidence?.kind === "cached",
+  );
   if (hasCached)
     lines.push(
       "Run again with --no-cache to list selected paths for cached checks, where available.",

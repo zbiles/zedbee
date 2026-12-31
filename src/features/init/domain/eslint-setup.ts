@@ -5,7 +5,7 @@ import { resolveConfig } from "../../../core/configuration/profiles.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../../../core/configuration/target-policy.js";
+} from "../../../core/configuration/project-eslint.js";
 import type { RepositoryInspection } from "../../../core/project/types.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import type { CreateInitProposalOptions } from "../contract/types.js";
