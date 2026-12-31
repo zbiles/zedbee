@@ -181,7 +181,7 @@ function markFileReasons(
       const place = mapping?.mapEdit(edit);
       if (preview === undefined || place === undefined)
         reasons.set(edit, unmappedReason);
-      else if (!isOffered({ ...edit, ...place }))
+      else if (!place.isApplied && !isOffered({ ...edit, ...place }))
         reasons.set(edit, OUTDATED_FIX_REASON);
     }
   }

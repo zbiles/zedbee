@@ -90,7 +90,8 @@ selected whole-file formatting remain applicable, including on the same file.
 
 Zedbee also runs the same rules on the working text of a file with unstaged
 changes. It skips an exact fix those rules no longer offer, such as `const` for
-a variable that an unstaged line reassigns.
+a variable that an unstaged line reassigns. A fix the working text already has
+is left as it is, so running `zedbee fix` again before staging is safe.
 
 Non-overlapping unstaged edits are preserved. Zedbee skips the remaining actions
 for a file if it changes after the preview or if safe read, formatting, or
