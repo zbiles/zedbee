@@ -11,7 +11,7 @@ import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { UnsupportedIndexEntry } from "../../../core/git/snapshot/pair.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import type { ScanFailureInput } from "../../check-workers/index.js";
+import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
 
 interface UnsupportedInputDecision {
   readonly path: string;

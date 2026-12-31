@@ -1,4 +1,4 @@
-import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import type { FixResult } from "./types.js";
 
 export class FixPlanStaleError extends Error {

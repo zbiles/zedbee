@@ -2,8 +2,8 @@ import {
   type AnalyzerExecutor,
   analyzerWorkerCount,
   createLocalAnalyzerExecutor,
-  AnalysisSessionCleanupError,
 } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import { acquireServiceExecutor } from "./client.js";
 
 /** Command-owned lazy connection: help/empty-index paths never start a service. */

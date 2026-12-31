@@ -1,7 +1,5 @@
-import {
-  type AnalyzerExecutor,
-  AnalysisSessionCleanupError,
-} from "../../check-workers/index.js";
+import type { AnalyzerExecutor } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import {
   DEFAULT_CHECK_ADAPTERS,
   type dispatchChecks,

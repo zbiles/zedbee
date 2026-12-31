@@ -3,7 +3,7 @@ import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.
 import {
   type AnalysisSessionCleanupError,
   SNAPSHOT_CLEANUP_MESSAGE,
-} from "../../check-workers/index.js";
+} from "../../../core/git/snapshot/cleanup-failure.js";
 import { opaqueTemporaryReportPath } from "../../reports/index.js";
 
 export interface CleanupFailureDetails {
