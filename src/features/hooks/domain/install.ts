@@ -1,5 +1,5 @@
 import { HOOK_PATHS } from "../contract/hook-paths.js";
-import { HookInstallationError } from "./command.js";
+import { HookInstallationError } from "../contract/installation-error.js";
 import { dirname } from "node:path";
 import {
   hasHookExecutePermission,

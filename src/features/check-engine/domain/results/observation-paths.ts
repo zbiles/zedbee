@@ -4,10 +4,11 @@ import type { SnapshotSet } from "./observation-set.js";
 import { workspaceOwns } from "../../../../core/checks/results/source-moves.js";
 import type { Observation } from "../../../../core/findings/types.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
+import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import type { RepositoryInspection } from "../../../../core/project/types.js";
 import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../../../core/files/ignored-directories.js";
+import { hasIgnoredDirectorySegment } from "../../../../core/files/ignored-directories.js";
 import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
 import { owningWorkspace } from "../../../../core/project/workspace-owner.js";
 import { canonicalizeSnapshotRoot } from "../../../../core/files/snapshot-root.js";
@@ -65,6 +66,7 @@ async function snapshotRegistry(
   snapshotRoot: string,
   inspection: RepositoryInspection,
   paths: readonly string[],
+  readsIgnoredDirectories: boolean,
 ): Promise<SnapshotRegistry> {
   const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
   if (inspection.snapshotRoot !== canonicalRoot) {
@@ -73,13 +75,11 @@ async function snapshotRegistry(
   const registry = await captureSnapshotRegistry(canonicalRoot, paths);
   // Requested inventories must retain the full inventory's excluded-path
   // boundary, including a symlink's canonical target and its ancestors.
-  const excluded = new Set<string>(IGNORED_DIRECTORY_NAMES);
   if (
+    !readsIgnoredDirectories &&
     registry
       .entries()
-      .some((entry) =>
-        entry.repositoryPath.split("/").some((part) => excluded.has(part)),
-      )
+      .some((entry) => hasIgnoredDirectorySegment(entry.repositoryPath))
   )
     throw new TypeError("Unknown observation path");
   return registry;
@@ -119,11 +119,14 @@ function movedBaselinePaths(
 
 /** Captures and validates every snapshot path the observations refer to. */
 export async function captureObservationSources(
+  checkId: string,
   context: CheckRunContext,
   set: SnapshotSet,
   moves: SourceMoveMap | undefined,
 ): Promise<ObservationSources> {
   const { baselineInspection, targetInspection, snapshots, target } = context;
+  const readsIgnoredDirectories =
+    checkDefinition(checkId)?.readsIgnoredDirectories === true;
   const baselinePaths = observationPaths(set.baseline);
   const targetPaths = observationPaths(set.target);
   const [baselineRegistry, targetRegistry] = await Promise.all([
@@ -132,10 +135,16 @@ export async function captureObservationSources(
           snapshots.baselineDir,
           baselineInspection,
           baselinePaths,
+          readsIgnoredDirectories,
         )
       : undefined,
     targetPaths.length > 0
-      ? snapshotRegistry(snapshots.targetDir, targetInspection, targetPaths)
+      ? snapshotRegistry(
+          snapshots.targetDir,
+          targetInspection,
+          targetPaths,
+          readsIgnoredDirectories,
+        )
       : undefined,
   ]);
   if (baselineRegistry !== undefined)
