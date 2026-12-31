@@ -235,7 +235,9 @@ export const LIMITS = limits({
     retainedResultBytes: 256 * MIB,
     resultChunkBytes: 256 * KIB,
     writeChunkBytes: MIB,
-    installedFiles: 4_096,
+    /** Hash in several threads from this many files. */
+    parallelHashingFiles: 4_096,
+    installedFiles: 100_000,
     installedPackages: 2_048,
     installedDirectories: 20_000,
     installedManifestBytes: MIB,
