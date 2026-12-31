@@ -105,13 +105,7 @@ export async function proveProjectGraph(
 ): Promise<WorkspaceIndependenceProof | undefined> {
   const { scope } = shared;
   const { session, inspection } = scope;
-  const { ts } = session;
-  const options: Typescript.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    ...project.options,
-  };
+  const { options } = project;
   if (!resolutionModeSupported(scope, project, options)) return unknown;
   if (hasUnsupportedOptions(options)) return unknown;
   const typeRoots = installedTypeRoots(session, project.configPath);
