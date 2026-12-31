@@ -23,13 +23,13 @@ interface JscpdRun {
 }
 
 async function execute(
-  { root, files, signal }: JscpdRun,
+  { root, signal }: JscpdRun,
   configPath: string,
 ): Promise<void> {
   const cliPath = fileURLToPath(import.meta.resolve("jscpd/run-jscpd.js"));
   const result = await execa(
     process.execPath,
-    [cliPath, "--config", configPath, ...files.map((path) => join(root, path))],
+    [cliPath, "--config", configPath],
     {
       cwd: root,
       shell: false,
@@ -67,6 +67,8 @@ export async function withJscpdReport<T>(
   try {
     const managed = await writeManagedJsonConfig("jscpd", {
       ...jscpdOptions(run.settings),
+      // Listed here because a command line cannot hold a large workspace.
+      path: run.files.map((path) => join(run.root, path)),
       format: ["javascript", "jsx", "typescript", "tsx"],
       reporters: ["json"],
       output: output.path,

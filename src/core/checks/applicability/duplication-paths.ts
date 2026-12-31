@@ -12,7 +12,7 @@ const inputs = new WeakMap<
   WeakMap<WorkspaceInspection, readonly string[]>
 >();
 
-/** jscpd 5.3.2 receives explicit file arguments. Its Git ignore walker does not
+/** jscpd 5.3.2 receives an explicit file list. Its Git ignore walker does not
  * filter explicit files (including with root or nested ignore files). Keep this
  * contract shared with execution and pinned against the actual engine in tests.
  * Do not approximate directory-walker ignore rules here.

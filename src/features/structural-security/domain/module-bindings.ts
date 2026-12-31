@@ -1,40 +1,9 @@
 import type { SgNode } from "@ast-grep/napi";
 import { parseImportClause } from "./import-clause.js";
 import { hasNonImportBinding } from "./local-bindings.js";
+import { loadedModule } from "./module-loads.js";
 import type { RuleContext } from "./rule-context.js";
-import { callCallee } from "./syntax-nodes.js";
-
-function addRequireBindings(
-  text: string,
-  requirePattern: RegExp,
-  namespaces: Set<string>,
-  named: Map<string, string>,
-): void {
-  if (!requirePattern.test(text)) return;
-
-  // A binding only counts when the declaration itself names it before the
-  // require; an arrow wrapping a nested require must not bind its outer name.
-  const namespacePattern = new RegExp(
-    `^(?:const|let|var)\\s+([\\p{ID_Start}_$][\\p{ID_Continue}$]*)\\s*=\\s*${requirePattern.source}`,
-    "u",
-  );
-  const destructurePattern = new RegExp(
-    `^(?:const|let|var)\\s+\\{([^}]*)\\}\\s*=\\s*${requirePattern.source}`,
-    "u",
-  );
-  const namespace = text.match(namespacePattern)?.[1];
-  if (namespace !== undefined) namespaces.add(namespace);
-
-  const specifiers = text.match(destructurePattern)?.[1];
-  for (const specifier of specifiers?.split(",") ?? []) {
-    const match = specifier
-      .trim()
-      .match(
-        /^([\p{ID_Start}_$][\p{ID_Continue}$]*)(?:\s*:\s*([\p{ID_Start}_$][\p{ID_Continue}$]*))?$/u,
-      );
-    if (match?.[1] !== undefined) named.set(match[2] ?? match[1], match[1]);
-  }
-}
+import { callCallee, namedChildren } from "./syntax-nodes.js";
 
 function addImportBindings(
   text: string,
@@ -52,6 +21,7 @@ function addImportBindings(
 
 /** Local names through which a source can reach a module. */
 export interface ModuleBindings {
+  readonly modules: readonly string[];
   readonly namespaces: ReadonlySet<string>;
   /** Exported names by the local name bound to them. */
   readonly named: ReadonlyMap<string, string>;
@@ -59,50 +29,59 @@ export interface ModuleBindings {
 
 export function moduleBindings(
   context: RuleContext,
-  moduleNames: readonly string[],
+  modules: readonly string[],
 ): ModuleBindings {
   const namespaces = new Set<string>();
   const named = new Map<string, string>();
-  const modulePattern = moduleNames
+  const modulePattern = modules
     .map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"))
     .join("|");
   const importPattern = new RegExp(`from\\s*['"](?:${modulePattern})['"]`, "u");
-  const requirePattern = new RegExp(
-    `require\\(\\s*['"](?:${modulePattern})['"]\\s*\\)`,
-    "u",
-  );
-  for (const source of context.bindingSources()) {
-    if (source.kind === "import") {
-      addImportBindings(source.text, importPattern, namespaces, named);
-      continue;
-    }
-    addRequireBindings(source.text, requirePattern, namespaces, named);
+  for (const text of context.importStatements())
+    addImportBindings(text, importPattern, namespaces, named);
+  const loaded = context.loadedBindings();
+  for (const { local, module, exported } of loaded) {
+    if (!modules.includes(module)) continue;
+    if (exported === undefined) namespaces.add(local);
+    else named.set(local, exported);
   }
-  return { namespaces, named };
+  // Another scope can load something else under the same name.
+  for (const { local, module } of loaded) {
+    if (modules.includes(module)) continue;
+    namespaces.delete(local);
+    named.delete(local);
+  }
+  return { modules, namespaces, named };
+}
+
+/** Whether the name is the module itself everywhere in this file. */
+export function isModuleName(
+  context: RuleContext,
+  name: string,
+  bindings: ModuleBindings,
+): boolean {
+  return bindings.namespaces.has(name) && !hasNonImportBinding(context, name);
 }
 
 export function isModuleCallee(
   context: RuleContext,
-  callee: string,
+  callee: SgNode | undefined,
   bindings: ModuleBindings,
   methods: ReadonlySet<string>,
 ): boolean {
-  const direct = bindings.named.get(callee);
-  if (
-    direct !== undefined &&
-    methods.has(direct) &&
-    !hasNonImportBinding(context, callee)
-  )
-    return true;
-  const member = callee.match(
-    /^([\p{ID_Start}_$][\p{ID_Continue}$]*)\.([\p{ID_Start}_$][\p{ID_Continue}$]*)$/u,
-  );
-  return (
-    member?.[1] !== undefined &&
-    bindings.namespaces.has(member[1]) &&
-    !hasNonImportBinding(context, member[1]) &&
-    methods.has(member[2] ?? "")
-  );
+  if (callee?.kind() === "identifier") {
+    const name = context.text(callee);
+    return (
+      methods.has(bindings.named.get(name) ?? "") &&
+      !hasNonImportBinding(context, name)
+    );
+  }
+  if (callee?.kind() !== "member_expression") return false;
+  const [owner, method] = namedChildren(callee);
+  if (!methods.has(context.text(method) ?? "")) return false;
+  return owner?.kind() === "identifier"
+    ? isModuleName(context, context.text(owner), bindings)
+    : bindings.modules.includes(loadedModule(context, owner) ?? "");
 }
 
 export function importedCalls(
@@ -111,9 +90,7 @@ export function importedCalls(
   methods: ReadonlySet<string>,
 ): readonly SgNode[] {
   const bindings = moduleBindings(context, modules);
-  return context.nodes.filter((node) => {
-    const callee = context.text(callCallee(node));
-    if (callee === undefined) return false;
-    return isModuleCallee(context, callee, bindings, methods);
-  });
+  return context.nodes.filter((node) =>
+    isModuleCallee(context, callCallee(node), bindings, methods),
+  );
 }
