@@ -407,6 +407,8 @@ By default Zedbee runs a managed boundary: it does not load a project's native a
 
 Managed lint follows `eslint-disable` comments for the rules it runs. Comments about other rules are left for the project's own ESLint: Zedbee does not report them as unused or unknown, and `zedbee fix lint` does not remove them.
 
+In JavaScript files, `no-undef` knows the names that browsers, workers, Node.js, CommonJS, and the Jest, Mocha, Jasmine, and Vitest test runners provide. Browser names that read like ordinary variables, such as `name`, `status`, and `event`, are still reported: write `window.name` instead. Declare any other global with a `/* global name */` comment.
+
 The single exception is formatting: with `checks.formatting.engine` set to `"project"` plus an explicit trust decision, Zedbee runs the project's installed Prettier, its native configuration, and its plugins in a supervised worker. This exception never applies to ESLint, Secretlint, or any other managed analyzer. See [formatting engines](#formatting-engines).
 
 The generated `.husky/install.mjs` installer may import declared development dependencies. This exception does not exempt missing declarations, classify hook files as tests, or apply to other hook scripts.

@@ -18,6 +18,7 @@ import type { CheckId } from "../../../core/catalog/check-ids.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { markUnresettableAnalyzerState } from "../../../core/checks/processes/retention.js";
 import { cyclomaticHotspotRule } from "./cyclomatic-hotspot-rule.js";
+import { KNOWN_GLOBALS } from "./known-globals.js";
 import { readabilityComplexityRule } from "./readability-rule.js";
 import {
   managedReactAccessibilityConfig,
@@ -364,7 +365,12 @@ export function managedConfig(
   if (options.mode === "lint") {
     config.push({
       files: JAVASCRIPT_FILES,
-      rules: { ...js.configs.recommended.rules },
+      languageOptions: { globals: { ...KNOWN_GLOBALS } },
+      rules: {
+        ...js.configs.recommended.rules,
+        // A `global process` comment is harmless when the name is known.
+        "no-redeclare": ["error", { builtinGlobals: false }],
+      },
     });
     config.push(...lintPresetConfigs(options));
   }

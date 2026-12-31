@@ -61,6 +61,7 @@ const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
           message,
         ),
     ],
+    ["no-undef", (message) => /^'[^'\r\n]+' is not defined\.$/u.test(message)],
     [
       "no-unused-vars",
       (message) =>
