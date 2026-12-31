@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 import { resolveInstalledCliCommand } from "../command.js";
@@ -40,7 +41,9 @@ async function assertTrackedHuskyTarget(
   existingPath: string | null,
 ): Promise<void> {
   if (existingPath !== null && existingPath !== HOOK_PATHS.huskyRuntime)
-    throw new Error("Zedbee will not replace an existing hook integration.");
+    throw new HookInstallationError(
+      `Git already runs its hooks from ${existingPath}, and Zedbee will not replace that. Rerun zedbee init with --hook auto to add the scan there.`,
+    );
   if (existingPath === null) await validateLocalHookMigration(repositoryRoot);
 }
 
@@ -101,7 +104,9 @@ async function runtimeChangesFor(
       ? await trackedRuntimeChanges(repositoryRoot).catch(() => undefined)
       : undefined;
   if (mode === "tracked" && runtime === undefined)
-    throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+    throw new HookInstallationError(
+      "Zedbee will not replace a customized Husky dispatcher. Rerun zedbee init with --hook husky to keep it.",
+    );
   return runtime;
 }
 

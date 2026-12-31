@@ -138,7 +138,7 @@ describe("buildScanResultSections", () => {
           { label: "Issue", value: "OSV is unavailable." },
           {
             label: "Availability",
-            value: "commit blocked (onUnavailable: block)",
+            value: "blocks the commit until this check can finish",
           },
         ],
       },

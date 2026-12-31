@@ -11,7 +11,11 @@ import {
   createSnapshotProgram,
   type CompilerProgramPurpose,
 } from "./host/compiler-host.js";
-import { loadSnapshotProgramProjects } from "./config/config.js";
+import {
+  loadProjectsWithConfigsFrom,
+  loadSnapshotProgramProjects,
+  type WorkspaceSnapshot,
+} from "./config/config.js";
 import { SnapshotConfigurationError } from "./config/config-validation.js";
 
 export interface SnapshotProjectSet {
@@ -27,20 +31,30 @@ export async function loadSnapshotProjectSet({
   snapshotRoot,
   repositoryRoot,
   workspace,
+  configsFrom,
   dependencies,
   reusePurpose = "standalone",
 }: {
   readonly snapshotRoot: string;
   readonly repositoryRoot: string;
   readonly workspace: WorkspaceInspection;
+  /** Uses this snapshot's configuration in place of the workspace's own. */
+  readonly configsFrom?: WorkspaceSnapshot;
   readonly dependencies?: CapturedDependencies | undefined;
   readonly reusePurpose?: CompilerProgramPurpose;
 }): Promise<SnapshotProjectSet> {
-  const projects = await loadSnapshotProgramProjects(
-    snapshotRoot,
-    repositoryRoot,
-    workspace,
-  );
+  const projects =
+    configsFrom === undefined
+      ? await loadSnapshotProgramProjects(
+          snapshotRoot,
+          repositoryRoot,
+          workspace,
+        )
+      : await loadProjectsWithConfigsFrom(
+          configsFrom,
+          { snapshotRoot, workspace },
+          repositoryRoot,
+        );
   const canonicalRoot = projects[0]!.input.snapshotRoot ?? snapshotRoot;
   const programs = projects.flatMap(
     ({ input }) =>
