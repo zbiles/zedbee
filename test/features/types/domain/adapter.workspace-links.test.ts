@@ -194,6 +194,8 @@ describe("workspaces linked into node_modules", () => {
     );
     await expect(checkApp(value, MAIN)).rejects.toMatchObject({
       code: "COMPARISON_INPUTS_UNVERIFIED",
+      message:
+        "Package '@org/lib' could not be read. It is linked to 'packages/lib', and the checked version of that folder does not have the files its imports need.",
     });
   });
 });
