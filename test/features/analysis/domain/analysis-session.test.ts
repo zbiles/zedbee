@@ -456,7 +456,9 @@ describe("shared analysis session", () => {
           "UNSUPPORTED_BINARY_INPUT",
         );
       } else {
-        await expect(pending).rejects.toThrow("unsupported staged input");
+        await expect(pending).rejects.toMatchObject({
+          reasons: [{ code: "UNSUPPORTED_BINARY_INPUT" }],
+        });
       }
       expect(order).toEqual(["cleanup"]);
     },

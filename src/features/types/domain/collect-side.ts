@@ -7,6 +7,7 @@ import type { CheckTarget } from "../../../core/catalog/check-target.js";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { SnapshotLocationObservations as TypescriptSnapshotObservations } from "../../../core/findings/attribution/pair-locations.js";
 import type { Observation } from "../../../core/findings/types.js";
+import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
@@ -29,7 +30,12 @@ export function scopedProgramDiagnostics(
   ];
   for (const source of program.getSourceFiles()) {
     const path = pathBelowRoot(root, source.fileName);
-    if (path === undefined || paths?.has(path) === false) continue;
+    if (
+      path === undefined ||
+      paths?.has(path) === false ||
+      hasIgnoredDirectorySegment(path)
+    )
+      continue;
     selected?.add(path);
     diagnostics.push(
       ...program.getSyntacticDiagnostics(source),
@@ -47,6 +53,11 @@ export function scopedProgramDiagnostics(
  */
 function checksInstalledTypes(program: ts.Program): boolean {
   return program.getCompilerOptions().skipLibCheck === false;
+}
+
+/** Folders like dist are read for their types, but their code is not checked. */
+function isInIgnoredDirectory({ location }: Observation): boolean {
+  return location !== undefined && hasIgnoredDirectorySegment(location.file);
 }
 
 export function programObservations(
@@ -71,7 +82,8 @@ export function programObservations(
       convertTypescriptDiagnostic(diagnostic, snapshotRoot, repositoryRoot),
     )
     .filter(
-      (observation): observation is Observation => observation !== undefined,
+      (observation): observation is Observation =>
+        observation !== undefined && !isInIgnoredDirectory(observation),
     );
 }
 

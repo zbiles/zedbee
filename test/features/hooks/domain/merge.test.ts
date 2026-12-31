@@ -333,7 +333,7 @@ describe("both commit hook setup", () => {
     );
     await expect(
       detectHookIntegration(repo.root, "raw", command),
-    ).rejects.toThrow("unsafe hook target");
+    ).rejects.toThrow(/pre-merge-commit, because it is a link/u);
     expect(await repo.read("outside.txt")).toBe("private");
     await expect(repo.read(".git/hooks/pre-commit")).rejects.toMatchObject({
       code: "ENOENT",

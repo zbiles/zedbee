@@ -240,7 +240,7 @@ describe("snapshot TypeScript aliases", () => {
       expect(result.deadCode).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
-            rule: prefix === "utils" ? "unlisted" : "unresolved",
+            rule: "unresolved",
             entity: expect.objectContaining({
               name: sourceEntityName(
                 JSON.stringify([
