@@ -2,7 +2,7 @@ import { defined } from "../../../shared/defined.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../check-workers/index.js";
+} from "../../../core/git/snapshot/cleanup-failure.js";
 import {
   type DispatchOptions,
   type ScanEvent,

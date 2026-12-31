@@ -21,7 +21,7 @@ import {
 } from "../domain/report/presentation.js";
 
 import { createTextScanProgress } from "./text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../check-workers/index.js";
+import { hasAnalysisCleanupFailure } from "../../../core/git/snapshot/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../domain/incomplete-report.js";
 import { runScan } from "../domain/run-scan.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/index.js";

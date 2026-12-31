@@ -5,7 +5,7 @@ import type {
 } from "../../../core/checks/contract/adapter.js";
 import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
 import type { CheckApplicabilityDescription } from "../contract/description.js";
-import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import {
   inspectionContext,
   resolveInspectionPolicy,

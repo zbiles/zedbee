@@ -17,7 +17,7 @@ import type { PathExclusion } from "../../../core/configuration/resolved-config.
 import {
   type ScanFailureInput,
   SNAPSHOT_CLEANUP_MESSAGE,
-} from "../../check-workers/index.js";
+} from "../../../core/git/snapshot/cleanup-failure.js";
 
 export interface ScanReportContext {
   readonly repositoryRoot: string;

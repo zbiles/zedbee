@@ -6,7 +6,7 @@ import {
 } from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/index.js";
-import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
 
 function reportSnapshotConstructionFailure(

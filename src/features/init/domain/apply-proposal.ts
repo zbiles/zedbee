@@ -9,7 +9,7 @@ import {
   validateChange,
   type ValidatedInitChange,
 } from "../data/change-targets.js";
-import { InitTransaction } from "../data/init-transaction.js";
+import { InitTransaction } from "./init-transaction.js";
 import { atomicReplace, removeOwned } from "../data/owned-write.js";
 import { verifyExecutableImportProvenance } from "../data/prettier/import-provenance.js";
 import {

@@ -14,7 +14,7 @@ import { writeWorkingFile } from "../../../../src/features/fix/data/write-workin
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { AnalysisSessionCleanupError } from "../../../../src/features/check-workers/data/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "../../../../src/core/git/snapshot/cleanup-failure.js";
 import { digest, prepared } from "./apply-plan-fixture.js";
 
 describe("applyFixPlan", () => {

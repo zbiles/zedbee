@@ -17,7 +17,7 @@ import { HookInstallationError } from "../../hooks/index.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
 import { GithubWorkflowSetupError } from "../data/github-workflow.js";
-import { InitRollbackError } from "../data/init-transaction.js";
+import { InitRollbackError } from "./init-transaction.js";
 import { sanitizeSourceLine } from "../../../shared/source-line.js";
 import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import type { InitProposal } from "../contract/types.js";

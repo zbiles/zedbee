@@ -10,7 +10,7 @@ import {
 } from "../../formatting/index.js";
 import { unsafeTarget } from "../data/change-targets.js";
 import { ProjectEslintSetupError } from "./eslint-setup.js";
-import type { InitTransaction } from "../data/init-transaction.js";
+import type { InitTransaction } from "./init-transaction.js";
 import type { InitProposal } from "../contract/types.js";
 
 async function assertEslintTrustConfirmed(

@@ -1,8 +1,6 @@
 import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
-import type {
-  AnalyzerExecutor,
-  ScanFailureInput,
-} from "../../check-workers/index.js";
+import type { AnalyzerExecutor } from "../../check-workers/index.js";
+import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
 import type { DispatchOptions, ScanEvent } from "../../check-engine/index.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { PathExclusion } from "../../../core/configuration/resolved-config.js";

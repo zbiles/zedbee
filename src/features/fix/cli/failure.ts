@@ -6,7 +6,7 @@ import { cleanupFailureDetails } from "../../analysis/index.js";
 import { renderFixJson } from "../domain/presentation.js";
 import { FixApplyCleanupError } from "../contract/apply-errors.js";
 import { FixApplyInterruptedError } from "../contract/apply-errors.js";
-import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
+import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
