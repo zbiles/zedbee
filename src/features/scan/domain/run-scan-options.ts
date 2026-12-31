@@ -8,15 +8,15 @@ import type { AnalyzerExecutor } from "../../check-workers/index.js";
 import type { ScanEvent } from "../../check-engine/index.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import type { ConfigurationSummary } from "./configuration-summary.js";
-import { captureWorkingTreeComparison } from "../data/comparison/working-tree.js";
+import { captureWorkingTreeComparison } from "../../analysis/index.js";
 import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
-import { type PolicyDecision, evaluatePolicy } from "./policy.js";
+import { type PolicyDecision, evaluatePolicy } from "../../analysis/index.js";
 import type { SourceExcerptOverride } from "./report/reporting-options.js";
 import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-} from "./session/dependencies.js";
+} from "../../analysis/index.js";
 
 export interface RunScanDependencies extends AnalysisSessionDependencies {
   evaluate(

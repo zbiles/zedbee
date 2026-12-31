@@ -50,7 +50,7 @@ export async function measurePreparation(
     DEFAULT_ANALYSIS_SESSION_DEPENDENCIES: defaults,
   } = await importBuilt(
     implementationRoot,
-    "features/scan/domain/analysis-session.js",
+    "features/analysis/domain/analysis-session.js",
   );
   const { createLocalAnalyzerExecutor } = await importBuilt(
     implementationRoot,

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   BEE_GRID,
-  MIRRORED_STINGER_ROW,
   MOTION_DASHES,
   mirrorBee,
   motionDashGrid,
@@ -39,9 +38,7 @@ describe("Zedbee pixel asset", () => {
       { startColumn: 12, row: 7, cells: 4 },
     ]);
     expect(MOTION_DASHES.every((dash) => dash.cells === 4)).toBe(true);
-    expect(
-      MOTION_DASHES.every((dash) => dash.row === MIRRORED_STINGER_ROW),
-    ).toBe(true);
+    expect(MOTION_DASHES.every((dash) => dash.row === 7)).toBe(true);
     expect(motionDashGrid()[7]).toBe("yyyy00yyyy00yyyy");
   });
 });

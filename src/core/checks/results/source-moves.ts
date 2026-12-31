@@ -6,7 +6,7 @@ import {
   type SourceMoveMap,
 } from "../../findings/attribution/source-moves.js";
 import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
-import { ContainedFileSizeError } from "../../project/open-contained-file.js";
+import { ContainedFileSizeError } from "../../files/open-contained-file.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {

@@ -2,10 +2,8 @@ import {
   opaqueTemporaryReportPath,
   SNAPSHOT_CLEANUP_WARNING,
 } from "../../reports/index.js";
-import {
-  cleanupFailureDetails,
-  renderFixJson,
-} from "../domain/presentation.js";
+import { cleanupFailureDetails } from "../../analysis/index.js";
+import { renderFixJson } from "../domain/presentation.js";
 import { FixApplyCleanupError } from "../contract/apply-errors.js";
 import { FixApplyInterruptedError } from "../contract/apply-errors.js";
 import { AnalysisSessionCleanupError } from "../../check-workers/index.js";

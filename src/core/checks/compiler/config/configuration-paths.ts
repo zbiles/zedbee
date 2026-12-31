@@ -55,11 +55,3 @@ export function createCompilerConfigurationResolver(snapshotRoot: string) {
   return async (workspace: WorkspaceInspection): Promise<ReadonlySet<string>> =>
     (await discovery.resolve(workspace)).paths;
 }
-
-/** Metadata only; do not build programs or validate unrelated configurations. */
-export function compilerConfigurationPaths(
-  snapshotRoot: string,
-  workspace: WorkspaceInspection,
-): Promise<ReadonlySet<string>> {
-  return createCompilerConfigurationResolver(snapshotRoot)(workspace);
-}

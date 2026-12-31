@@ -1,7 +1,7 @@
 import { posix } from "node:path";
 import type { PathExclusion } from "../../../../core/configuration/resolved-config.js";
-import { readContainedFile } from "../../../../core/project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
+import { readContainedFile } from "../../../../core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import type { ProjectPrettierDiscovery } from "../../../formatting/index.js";
 

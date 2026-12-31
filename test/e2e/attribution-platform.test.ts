@@ -14,14 +14,14 @@ import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../../src/core/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/features/scan/data/comparison/base.js";
+import { resolveBaseComparison } from "../../src/features/analysis/data/base.js";
 import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
 } from "../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../src/features/analysis/domain/policy.js";
 import { runScan } from "../../src/features/scan/domain/run-scan.js";
 import type { RunScanDependencies } from "../../src/features/scan/domain/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";

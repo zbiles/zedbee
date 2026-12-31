@@ -12,9 +12,9 @@ import type {
   ChangedFile,
 } from "../../../../src/core/git/change-set.js";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import * as readJson from "../../../../src/core/project/read-contained-file.js";
+import * as readJson from "../../../../src/core/files/read-contained-file.js";
 import { createInspectionFixtures } from "../../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 

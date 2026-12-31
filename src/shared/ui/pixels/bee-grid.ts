@@ -12,8 +12,6 @@ export const BEE_GRID = [
   "000ybyby00",
 ] as const;
 
-export const MIRRORED_STINGER_ROW = 7;
-
 export const MOTION_DASHES = [
   { startColumn: 0, row: 7, cells: 4 },
   { startColumn: 6, row: 7, cells: 4 },

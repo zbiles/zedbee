@@ -1,12 +1,6 @@
 import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
 import { displayLabel } from "../../shared/display-text.js";
 
-export const PUBLIC_CHECK_TARGET_FIELDS = {
-  id: true,
-  kind: true,
-  relativeRoot: true,
-} as const satisfies Readonly<Record<keyof CheckTarget, true>>;
-
 export function sanitizeCheckTarget(
   target: CheckTarget,
 ): Readonly<CheckTarget> {

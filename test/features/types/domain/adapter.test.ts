@@ -4,11 +4,7 @@ import { describe, expect, it } from "vitest";
 import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
 
 import { scopedProgramDiagnostics } from "../../../../src/features/types/domain/collect-side.js";
-import {
-  fixtures,
-  changes,
-  context,
-} from "../../../core/checks/compiler/adapter-fixture.js";
+import { fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {
   it("widens when an installed declaration carries a changed type into a global consumer", async () => {

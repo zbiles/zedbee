@@ -8,7 +8,7 @@ import type { OsvAdvisory } from "../../../../src/features/vulnerabilities/contr
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import { createInspectionFixtures } from "../../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 

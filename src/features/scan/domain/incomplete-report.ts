@@ -8,7 +8,7 @@ import {
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
-} from "./report/source-mode.js";
+} from "../../analysis/index.js";
 import { sanitizeCheckResult } from "../../../core/checks/results/sanitize-result.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { CheckResult } from "../../../core/findings/types.js";

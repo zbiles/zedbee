@@ -10,7 +10,7 @@ import type {
 import type { ScanReport } from "../../../../reports/index.js";
 import { validateReportDisplayStrings } from "../../../../../core/checks/results/sanitize-result.js";
 import { compareCodeUnits } from "../../../../../shared/compare.js";
-import { sanitizeScanSourceIdentity } from "../source-mode.js";
+import { sanitizeScanSourceIdentity } from "../../../../analysis/index.js";
 import { fixCommandArguments } from "../fix-command.js";
 import { hookUpdateNotice } from "../../../../hooks/index.js";
 import { checkErrorDetailFields } from "../sections/check-error-fields.js";

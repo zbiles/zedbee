@@ -7,14 +7,14 @@ import {
   readCommitChangeSet,
   readStagedChangeSet,
 } from "../../src/core/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/features/scan/data/comparison/base.js";
+import { resolveBaseComparison } from "../../src/features/analysis/data/base.js";
 import { GitClient } from "../../src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
 } from "../../src/core/git/snapshot/build.js";
 import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../src/features/analysis/domain/policy.js";
 import { renderJson } from "../../src/features/scan/domain/report/formats/json.js";
 import { renderText } from "../../src/features/scan/domain/report/formats/text.js";
 import { runScan } from "../../src/features/scan/domain/run-scan.js";

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckResult } from "../../../../src/core/findings/types.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import { prepareTerminalPresentation } from "../../../../src/features/scan/domain/report/presentation.js";
 import { EMPTY_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
 import type { TemporaryReportRequest } from "../../../../src/features/reports/data/temporary/common.js";

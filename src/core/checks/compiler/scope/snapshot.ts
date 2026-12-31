@@ -5,7 +5,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../../../project/types.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../files/capture-snapshot-registry.js";
 import { isContainedPath as within } from "../../../../shared/repository-path.js";
 import { ProofLimit, type ProofSession } from "./session.js";
 import { proofDigest, readProofInput } from "./witnesses.js";

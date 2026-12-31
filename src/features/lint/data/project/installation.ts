@@ -8,8 +8,8 @@ import { dirname, join, resolve } from "node:path";
 import { readRegularFile } from "../../../../shared/read-regular-file.js";
 import semver from "semver";
 import { isContainedPath } from "../../../../shared/repository-path.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../../core/project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
 import { discoverWorkspaces } from "../../../../core/project/workspaces.js";
 import {
   ProjectEslintFailureError,

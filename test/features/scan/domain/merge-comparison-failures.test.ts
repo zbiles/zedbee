@@ -6,8 +6,8 @@ import {
   INSTALLATION_REMEDIATION,
 } from "../../../../src/core/checks/results/installation-diagnostic.js";
 import type { CheckResult } from "../../../../src/core/findings/types.js";
-import { evaluatePolicy } from "../../../../src/features/scan/domain/policy.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/scan/domain/session/dependencies.js";
+import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
 import { runMergeScan } from "../../../../src/features/scan/domain/merge-scan.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { createReport } from "../../../helpers/scan-report.js";

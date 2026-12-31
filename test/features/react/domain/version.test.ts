@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   createReactVersionResolver,
   MANAGED_REACT_VERSION,
-  resolveReactVersion,
 } from "../../../../src/features/react/domain/version.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import type {
@@ -12,6 +11,11 @@ import type {
   WorkspaceInspection,
 } from "../../../../src/core/project/types.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
+
+const resolveReactVersion = async (
+  repository: RepositoryInspection,
+  workspace: WorkspaceInspection,
+) => (await createReactVersionResolver(repository))(workspace);
 
 function declaration(
   section: DependencySection,

@@ -2,16 +2,16 @@ import { namedPackageManager } from "../../../core/project/package-manager.js";
 import { defined } from "../../../shared/defined.js";
 import { posix } from "node:path";
 import { LOCKFILE_MANAGERS } from "../../../core/project/package-manager.js";
-import { readContainedFile } from "../../../core/project/read-contained-file.js";
+import { readContainedFile } from "../../../core/files/read-contained-file.js";
 import type {
   RepositoryInspection,
   PackageManager,
 } from "../../../core/project/types.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { parsePackageManifest } from "../../../core/project/package-manifest.js";
 import { matchesWorkspacePattern } from "../../../core/project/workspace-patterns.js";
 import { readPnpmWorkspacePatterns } from "../../../core/project/pnpm-workspace.js";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 

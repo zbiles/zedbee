@@ -4,9 +4,9 @@ import {
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
 } from "../../../core/git/comparison/selected.js";
-import { WorkingTreeCaptureError } from "../data/comparison/working-tree.js";
+import { WorkingTreeCaptureError } from "../../analysis/index.js";
 import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { phaseFailure } from "./analysis-failure.js";
+import { phaseFailure } from "../../analysis/index.js";
 import {
   createIncompleteReport,
   withUnreportableCleanupFailure,
@@ -15,7 +15,7 @@ import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanReport,
 } from "../../reports/index.js";
-import { indexSourceIdentity } from "./report/source-mode.js";
+import { indexSourceIdentity } from "../../analysis/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,
