@@ -15,6 +15,13 @@ function manifestRecord(value: unknown): Record<string, unknown> {
   return value;
 }
 
+export async function readManifest(
+  workspace: WorkspaceInspection,
+  registry: SnapshotRegistry,
+): Promise<Record<string, unknown>> {
+  return manifestRecord(await readJsonData(registry, workspace.manifestPath));
+}
+
 function strings(value: unknown, depth = 0): readonly string[] {
   if (depth > 8)
     throw new TypeError("Package entrypoints are too deeply nested");
@@ -84,13 +91,11 @@ export function relativeToWorkspace(
 }
 
 /** Workspace-relative files the manifest publishes and the snapshot holds. */
-export async function declaredPackageEntrypoints(
+export function declaredPackageEntrypoints(
   workspace: WorkspaceInspection,
   registry: SnapshotRegistry,
-): Promise<string[]> {
-  const manifest = manifestRecord(
-    await readJsonData(registry, workspace.manifestPath),
-  );
+  manifest: Record<string, unknown>,
+): readonly string[] {
   return entrypointStrings(manifest)
     .map((path) => workspacePath(workspace, path))
     .filter((path) => registry.resolve(path)?.targetKind === "file")

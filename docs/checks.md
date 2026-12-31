@@ -166,7 +166,8 @@ existing diagnostic at the same location. This applies to both staged and
 `dependencyArchitecture` expects production source to import only packages listed
 in `dependencies`. An import used only for types may also come from
 `devDependencies`, including through the package's `@types` package, because
-building removes it. A package may import itself by name.
+building removes it. A package may import itself by name. Tests and tool
+configuration are not production source.
 
 `deadCode` and `dependencyArchitecture` honor TypeScript `paths` mappings from
 contained snapshot configurations, including inherited mappings and mappings
@@ -427,6 +428,15 @@ Framework entries use Knip's entry-export exemption, so their exports are not
 checked for exact framework consumption. Reachable library exports still receive
 normal analysis. Custom `pageExtensions`, MDX/custom compilers and
 `next <command> <subdirectory>` discovery are outside these default conventions.
+
+Dead code also counts files that development tools load by name as used:
+`*.test.*` and `*.spec.*` files, and tool configuration at a workspace's root
+such as `eslint.config.js`, `.eslintrc.cjs`, `vitest.config.ts` or
+`jest.setup.ts`. In a `test`, `tests`, `spec` or `__tests__` folder, a file that
+exports nothing counts as a test; one with exports is a helper that a test must
+use. A declared package counts as used when a `scripts` or `lint-staged` command
+in any workspace names it or its scope. A tool whose command has another name,
+such as `ng` from `@angular/cli`, is not recognized.
 
 Vite dead-code analysis recognizes captured `<workspace>/index.html` in workspaces
 that declare `vite`. Local `<script type="module" src="...">` references root

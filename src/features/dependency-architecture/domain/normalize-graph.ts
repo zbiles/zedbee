@@ -145,7 +145,12 @@ function declarationObservations(
   const observations: Observation[] = [];
   for (const module of result.modules) {
     const from = repositoryPath(module.source, snapshotRoot);
-    if (!allowedSources.has(from) || TEST_PATH.test(from)) continue;
+    if (
+      !allowedSources.has(from) ||
+      TEST_PATH.test(from) ||
+      declarations.toolConfigs?.has(from) === true
+    )
+      continue;
     for (const dependency of module.dependencies) {
       const name = packageName(
         canonicalText(dependency.module, "dependency specifier"),
