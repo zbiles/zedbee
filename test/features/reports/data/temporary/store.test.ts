@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import {
+  chmod,
   lstat,
   mkdir,
   readFile,
@@ -284,6 +285,20 @@ describe("temporary report store", () => {
       LOCK_FILE_NAME,
     ]);
   });
+
+  it.skipIf(process.platform === "win32")(
+    "makes an existing report folder private again",
+    async () => {
+      const { repositoryRoot, temporaryRoot } = await fixture();
+      const store = createTemporaryReportStore({ temporaryRoot });
+      const request = { repositoryRoot, maxAgeMs: 86_400_000 };
+      const { reportPath } = await store.maintain({ ...request, json: "{}" });
+      const folder = dirname(reportPath!);
+      await chmod(folder, 0o755);
+      await store.maintain(request);
+      expect((await stat(folder)).mode & 0o777).toBe(0o700);
+    },
+  );
 
   it("uses a fresh report name without overwriting earlier bytes", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
