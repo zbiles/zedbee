@@ -4,6 +4,7 @@ import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
   createModuleHost,
   createModuleResolver,
+  createTypeReferenceResolver,
 } from "./compiler-host-resolution.js";
 import {
   captureSnapshotFiles,
@@ -127,6 +128,7 @@ function programDirectory(
 function createHost(
   state: SnapshotProgramState,
   projectOptions: ts.CompilerOptions,
+  setsTypeRoots: boolean,
 ): ts.CompilerHost {
   const { snapshotRoot, files, dependencies } = state;
   const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
@@ -193,6 +195,11 @@ function createHost(
       absolutePath,
       moduleHost,
     ),
+    resolveTypeReferenceDirectiveReferences: createTypeReferenceResolver(
+      state,
+      moduleHost,
+      setsTypeRoots,
+    ),
   };
   return host;
 }
@@ -244,7 +251,11 @@ function addReferencedPrograms(
     const referencedProgram = ts.createProgram({
       rootNames: reference.commandLine.fileNames,
       options: referencedOptions,
-      host: createHost(state, referencedOptions),
+      host: createHost(
+        state,
+        referencedOptions,
+        reference.commandLine.options.typeRoots !== undefined,
+      ),
       ...defined({
         projectReferences: reference.commandLine.projectReferences,
       }),
@@ -294,7 +305,11 @@ function createFreshSnapshotProgram(
   const program = ts.createProgram({
     rootNames,
     options: preparedOptions,
-    host: createHost(state, preparedOptions),
+    host: createHost(
+      state,
+      preparedOptions,
+      input.options.typeRoots !== undefined,
+    ),
     ...(input.projectReferences === undefined
       ? {}
       : { projectReferences: [...input.projectReferences] }),

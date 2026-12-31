@@ -209,6 +209,53 @@ function resolveSpecifier(
   return resolved;
 }
 
+/**
+ * Resolves the `types` list and `/// <reference types>` comments. A snapshot has
+ * no `node_modules`, so names it cannot find are looked up from the project.
+ */
+export function createTypeReferenceResolver(
+  state: SnapshotProgramState,
+  moduleHost: ts.ModuleResolutionHost,
+  setsTypeRoots: boolean,
+): NonNullable<ts.CompilerHost["resolveTypeReferenceDirectiveReferences"]> {
+  return (references, containingFile, redirectedReference, options, source) => {
+    // TypeScript looks for the `types` list among installed packages only when
+    // the project has no `typeRoots`. Ours stand in for the default ones.
+    const installedOptions = { ...options };
+    if (!setsTypeRoots) delete installedOptions.typeRoots;
+    const installedFile = dependencyResolutionContainingFile(
+      state.repositoryRoot,
+      state.snapshotRoot,
+      containingFile,
+      state.workspaceAlias,
+    );
+    return references.map((reference) => {
+      const [name, mode] =
+        typeof reference === "string"
+          ? [reference, undefined]
+          : [
+              reference.fileName,
+              reference.resolutionMode ?? source?.impliedNodeFormat,
+            ];
+      const resolveFrom = (from: string, lookupOptions: ts.CompilerOptions) =>
+        ts.resolveTypeReferenceDirective(
+          name,
+          from,
+          lookupOptions,
+          moduleHost,
+          redirectedReference,
+          undefined,
+          mode,
+        );
+      const found = resolveFrom(containingFile, options);
+      return found.resolvedTypeReferenceDirective === undefined &&
+        isSnapshotPath(state, containingFile)
+        ? resolveFrom(installedFile, installedOptions)
+        : found;
+    });
+  };
+}
+
 /** Builds one program's `resolveModuleNameLiterals`, with its own caches. */
 export function createModuleResolver(
   state: SnapshotProgramState,
