@@ -45,6 +45,20 @@ it("doctor runs a real service analyzer probe without repository snapshots and r
   }
 });
 
+it.skipIf(process.platform === "win32")(
+  "warns when the temporary path leaves no room for the service",
+  async () => {
+    const directory = join(tmpdir(), "x".repeat(100));
+    const probe = createDefaultDiagnosticProbe({
+      acquireServiceExecutor: () => acquireServiceExecutor({ directory }),
+    });
+    expect(await probe("background-service", context)).toMatchObject({
+      status: "warning",
+      remediation: expect.stringContaining("TMPDIR"),
+    });
+  },
+);
+
 it.each([
   "acquire",
   "open",

@@ -1,3 +1,4 @@
+import { lineAt, lineStarts } from "../../../shared/line-starts.js";
 import { extname } from "node:path";
 import * as ts from "typescript";
 import { analysisKey, analysisStore } from "../analysis-reuse.js";
@@ -153,6 +154,7 @@ class EntityCollector {
   constructor(
     private readonly source: ts.SourceFile,
     private readonly file: string,
+    private readonly starts: readonly number[],
   ) {}
 
   visit(
@@ -212,8 +214,9 @@ class EntityCollector {
     );
   }
 
+  /** Compared with the lines Git reports as changed. */
   private lineAt(offset: number): number {
-    return this.source.getLineAndCharacterOfPosition(offset).line + 1;
+    return lineAt(this.starts, offset);
   }
 }
 
@@ -250,14 +253,15 @@ function collectValidatedEntities(
     ts.ScriptTarget.Latest,
     true,
   );
-  const collector = new EntityCollector(source, normalizedFile);
+  const starts = lineStarts(sourceText);
+  const collector = new EntityCollector(source, normalizedFile, starts);
   collector.visit(source, [], [], { nextOrdinal: 0 });
   const { entities, spans } = collector;
   qualifyRepeatedIdentities(entities, spans);
   const result = Object.freeze({
     entities: Object.freeze(entities.sort(compareEntities)),
     spans: Object.freeze(spans),
-    lineCount: source.getLineStarts().length,
+    lineCount: starts.length,
   });
   if (key !== undefined)
     store!.set(key, result, sourceText.length * 4 + entities.length * 1024);

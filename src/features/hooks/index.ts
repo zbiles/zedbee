@@ -4,7 +4,6 @@ export type {
   ResolvedHookChoice,
 } from "./contract/types.js";
 export {
-  HookInstallationError,
   resolveHookCommand,
   resolveLocalSchemaReference,
 } from "./domain/command.js";
@@ -46,3 +45,4 @@ export {
 export { inspectHookMaintenance } from "./domain/update-notice.js";
 export { inspectHookState } from "./domain/hook-state.js";
 export { wouldStopHooksElsewhere } from "./data/other-checkouts.js";
+export { HookInstallationError } from "./contract/installation-error.js";
