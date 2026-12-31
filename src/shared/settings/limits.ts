@@ -197,6 +197,12 @@ export const LIMITS = limits({
     confirmationFiles: 12,
     compactDetails: 25,
   },
+  abandonedSnapshots: {
+    /** Far longer than any scan, so a running one never loses its files. */
+    ageMs: DAY,
+    /** How many one scan removes, so a large backlog does not delay it. */
+    perScan: 4,
+  },
   doctor: {
     workspaces: 512,
     declarations: 8_192,
