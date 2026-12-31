@@ -197,6 +197,12 @@ export const LIMITS = limits({
     confirmationFiles: 12,
     compactDetails: 25,
   },
+  abandonedSnapshots: {
+    /** Far longer than any scan, so a running one never loses its files. */
+    ageMs: DAY,
+    /** How many one scan removes, so a large backlog does not delay it. */
+    perScan: 4,
+  },
   doctor: {
     workspaces: 512,
     declarations: 8_192,
@@ -224,6 +230,8 @@ export const LIMITS = limits({
     progressIntervalMs: 30 * SECOND,
   },
   service: {
+    /** What Unix allows for a socket path, without its closing zero byte. */
+    socketPathBytes: 103,
     startupMs: 30 * SECOND,
     handshakeMs: 10 * SECOND,
     pollMs: 25,

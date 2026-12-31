@@ -36,6 +36,24 @@ export function mergeLineRanges(ranges: readonly LineRange[]): LineRange[] {
   return merged;
 }
 
+/** The lines both sets of ranges cover. */
+export function intersectRanges(
+  left: readonly LineRange[],
+  right: readonly LineRange[],
+): LineRange[] {
+  const intersections: LineRange[] = [];
+  for (const range of left) {
+    for (const other of right) {
+      const start = Math.max(range.start, other.start);
+      const end = Math.min(range.end, other.end);
+      if (start <= end) {
+        intersections.push({ start, end });
+      }
+    }
+  }
+  return mergeLineRanges(intersections);
+}
+
 export function changeSetFromFiles(
   changedFiles: readonly ChangedFile[],
 ): ChangeSet {
