@@ -1,8 +1,11 @@
-import { hasHookExecutePermission } from "../install.js";
-import { resolveRawGitHookPath } from "../managers/raw-hook-path.js";
-import { SCAN_HOOK_NAMES, type ScanHookName } from "../scan-hook-names.js";
+import { hasHookExecutePermission } from "../../data/hook-files.js";
+import { resolveRawGitHookPath } from "../../data/managers/raw-hook-path.js";
+import {
+  SCAN_HOOK_NAMES,
+  type ScanHookName,
+} from "../../contract/scan-hook-names.js";
 import type { InitHookActivation } from "../../contract/types.js";
-import { hookFileAt } from "./hook-files.js";
+import { hookFileAt } from "../../data/hook-files.js";
 
 interface ManagerActivationRequest {
   readonly root: string;

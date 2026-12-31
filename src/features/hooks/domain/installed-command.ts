@@ -1,4 +1,4 @@
-import type { ScanHookName } from "./scan-hook-names.js";
+import type { ScanHookName } from "../contract/scan-hook-names.js";
 
 export function shellQuote(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;

@@ -1,47 +1,12 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
-import { lstat, realpath } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join } from "node:path";
-import { GitClient } from "../../../../core/git/client.js";
-import { hooksPathValue } from "../install.js";
+import { join } from "node:path";
 import {
   delegatesToPreCommit,
   hasZedbeeScanCommand,
   managedUpdateReason,
 } from "../managers/husky.js";
 import { readHuskyHook } from "../managers/husky-state.js";
-import { sharedHookOwner } from "../../data/managers/shared-owner.js";
-import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
+import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
-
-/** The main checkout whose Husky hooks Git runs for this linked worktree. */
-export async function sharedHuskyOwner(
-  root: string,
-): Promise<string | undefined> {
-  const git = new GitClient(root);
-  const configured = await hooksPathValue(root);
-  if (configured === null || !isAbsolute(configured)) return undefined;
-  const dirs = await git.run([
-    "rev-parse",
-    "--git-common-dir",
-    "--absolute-git-dir",
-  ]);
-  const { sharedOwner: owner } = await sharedHookOwner(root, dirs.stdout);
-  if (owner === undefined) return undefined;
-  const configuredOwner = await realpath(dirname(dirname(configured)));
-  for (const path of [join(owner, ".husky"), join(owner, ".husky", "_")]) {
-    try {
-      const state = await lstat(path);
-      if (!state.isDirectory() || state.isSymbolicLink()) return undefined;
-    } catch (error) {
-      if (!isFileNotFound(error)) throw error;
-    }
-  }
-  return basename(configured) === "_" &&
-    basename(dirname(configured)) === ".husky" &&
-    configuredOwner === owner
-    ? owner
-    : undefined;
-}
 
 async function sharedHooksCurrent(
   owner: string,

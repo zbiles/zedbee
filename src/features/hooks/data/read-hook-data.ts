@@ -1,7 +1,7 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { constants } from "node:fs";
 import { lstat, open, realpath } from "node:fs/promises";
-import { hasHookExecutePermission } from "./install.js";
+import { hasHookExecutePermission } from "./hook-files.js";
 
 /** Optional, bounded, data-only reads. Never follow a hook symlink. */
 export async function readHookData(

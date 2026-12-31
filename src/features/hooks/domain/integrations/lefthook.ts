@@ -1,10 +1,8 @@
-import { HOOK_PATHS } from "../hook-paths.js";
-import {
-  lefthookFilename,
-  updateLefthookConfig,
-} from "../managers/lefthook.js";
+import { HOOK_PATHS } from "../../contract/hook-paths.js";
+import { lefthookFilename } from "../../data/hook-files.js";
+import { updateLefthookConfig } from "../managers/lefthook.js";
 import { hasLefthookRunCommand } from "../state.js";
-import { changedFile, exists } from "./hook-files.js";
+import { changedFile, exists } from "../../data/hook-files.js";
 import type { HookIntegration } from "./integration.js";
 import { managerActivation } from "./manager-activation.js";
 

@@ -1,8 +1,8 @@
-import { HOOK_PATHS } from "../hook-paths.js";
+import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { InitFileChange } from "../../../../shared/file-change.js";
 import { resolveInstalledCliCommand } from "../command.js";
+import { hooksPathValue } from "../../data/hook-files.js";
 import {
-  hooksPathValue,
   huskyLineEndingChange,
   TRACKED_HOOK_NAMES,
   trackedRuntimeChanges,
@@ -13,8 +13,8 @@ import {
 import { shellQuote } from "../installed-command.js";
 import { managedUpdateReason, updateHuskyHook } from "../managers/husky.js";
 import { managedHookUpdateNotice } from "../notice-messages.js";
-import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
-import { changedFile, exists } from "./hook-files.js";
+import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
+import { changedFile, exists } from "../../data/hook-files.js";
 import {
   huskyActivation,
   ordinaryHuskyActivation,
@@ -25,7 +25,8 @@ import type {
   HookCommands,
   HookIntegration,
 } from "./integration.js";
-import { sharedHuskyIntegration, sharedHuskyOwner } from "./shared-husky.js";
+import { sharedHuskyIntegration } from "./shared-husky.js";
+import { sharedHuskyOwner } from "../../data/managers/shared-owner.js";
 
 /**
  * How setup treats an existing Husky runtime: `refresh` keeps it tracked when

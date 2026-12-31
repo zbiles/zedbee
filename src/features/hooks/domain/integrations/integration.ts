@@ -1,5 +1,5 @@
 import type { InitFileChange } from "../../../../shared/file-change.js";
-import type { ScanHookName } from "../scan-hook-names.js";
+import type { ScanHookName } from "../../contract/scan-hook-names.js";
 import type {
   InitHookActivation,
   ResolvedHookChoice,

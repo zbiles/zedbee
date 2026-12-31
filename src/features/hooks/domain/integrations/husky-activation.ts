@@ -1,13 +1,13 @@
 import { defined } from "../../../../shared/defined.js";
+import { hookFile } from "../../data/hook-files.js";
 import {
-  hookFile,
   TRACKED_HUSKY_STAGING,
   TRACKED_HUSKY_STAGING_COMMANDS,
   TRACKED_HUSKY_STAGING_INTRO,
 } from "../install.js";
-import { customGitHookPath } from "../managers/custom-hook-path.js";
+import { customGitHookPath } from "../../data/managers/custom-hook-path.js";
 import { readHuskyHook } from "../managers/husky-state.js";
-import { SCAN_HOOK_NAMES } from "../scan-hook-names.js";
+import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
 import type { InitHookActivation } from "../../contract/types.js";
 import { activeDirectly } from "./integration.js";
 

@@ -1,7 +1,7 @@
-import { HOOK_PATHS } from "./hook-paths.js";
+import { HOOK_PATHS } from "../contract/hook-paths.js";
 import { Environment } from "../../../shared/settings/environment.js";
-import { lefthookFilename } from "./managers/lefthook.js";
-import { realpath } from "node:fs/promises";
+import { lefthookFilename } from "../data/hook-files.js";
+import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { join, resolve } from "node:path";
 import { sharedHookOwner } from "../data/managers/shared-owner.js";
 import { parseDocument } from "yaml";
@@ -14,9 +14,12 @@ import {
   installedHookCommand,
 } from "./installed-command.js";
 import { detectHookChoice } from "./detect.js";
-import { readHookData } from "./read-hook-data.js";
+import { readHookData } from "../data/read-hook-data.js";
 import { readHuskyHook, type HuskyHook } from "./managers/husky-state.js";
-import { SCAN_HOOK_NAMES, type ScanHookName } from "./scan-hook-names.js";
+import {
+  SCAN_HOOK_NAMES,
+  type ScanHookName,
+} from "../contract/scan-hook-names.js";
 import type { ResolvedHookChoice } from "../contract/types.js";
 import {
   delegatesToPreCommit,
@@ -323,7 +326,7 @@ export async function inspectHookMaintenance(
     installedCliCommand === undefined ? {} : { installedCliCommand };
 
   try {
-    const root = await realpath(repositoryRoot);
+    const root = await canonicalPath(repositoryRoot);
     const command =
       installedCliCommand === undefined
         ? undefined
