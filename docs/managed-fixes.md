@@ -110,9 +110,10 @@ because of checkout conversion, such as line-ending normalization, are
 conservatively annotated as having unstaged changes.
 
 Working-file previews read at most eight files concurrently. Source capture is
-limited to 4 MiB per file and 64 MiB across candidate files; exceeding either
-limit stops preparation before approval or writes. A file that grows during
-capture also requires a fresh preview. Working files must decode as valid UTF-8.
+limited to 4 MiB per file, and a larger file is skipped. It is also limited to
+64 MiB across candidate files; exceeding that stops preparation before approval
+or writes. A file that grows during
+capture also requires a fresh preview. Working files must be regular files that decode as valid UTF-8. Zedbee skips a file that is missing, unreadable, too large, or a symbolic link, and still fixes the others.
 Swarm compares the raw byte digest before applying edits and immediately before
 replacement, so malformed or changed bytes cannot be silently rewritten.
 Exact-edit mapping uses one character

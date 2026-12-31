@@ -209,18 +209,21 @@ async function preparePlan(
   const executions = session.kind === "empty" ? [] : session.executions;
   let decision: PolicyDecision | undefined;
   let workingFiles: PreparedFixPlan["workingFiles"] = readonlyMap([]);
+  let unreadable: ReadonlyMap<string, string> = new Map();
   let candidates: readonly CheckFixCandidate[] = [];
   if (session.kind === "analyzed") {
     decision = dependencies.evaluate(executions, config);
     signal.throwIfAborted();
     candidates = collectCandidates(executions, new Set(selected));
-    workingFiles = await workingFilePreviews(repositoryRoot, candidates, {
+    const previews = await workingFilePreviews(repositoryRoot, candidates, {
       git,
       signal,
       dependencies,
     });
+    workingFiles = previews.files;
+    unreadable = previews.unreadable;
   }
-  const planned = planCandidates(candidates, workingFiles);
+  const planned = planCandidates(candidates, workingFiles, unreadable);
   return freezeResult({
     publicPlan: createPublicPlan({
       selected,

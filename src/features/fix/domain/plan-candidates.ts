@@ -55,6 +55,7 @@ function itemForExact(
 
 function itemForFormatting(
   candidate: FormatFileFixCandidate,
+  reason?: string,
 ): FixPlanItemDraft {
   return Object.freeze({
     checkId: candidate.checkId,
@@ -62,7 +63,9 @@ function itemForFormatting(
     findingIds: Object.freeze([...new Set(candidate.findingIds)]),
     scope: "working-file" as const,
     fixes: 1,
-    status: "applicable" as const,
+    status:
+      reason === undefined ? ("applicable" as const) : ("skipped" as const),
+    ...defined({ reason }),
     severities: Object.freeze(
       candidate.findingIds.map((findingId, index) => ({
         findingId,
@@ -212,11 +215,22 @@ function partitionByReason(
 export function planCandidates(
   candidates: readonly CheckFixCandidate[],
   workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+  /** Why a file's working copy cannot be fixed, for each such file. */
+  unreadable: ReadonlyMap<string, string> = new Map(),
 ): PlannedCandidates {
   const reasons = exactEditReasons(candidates, workingFiles);
   const itemDrafts: FixPlanItemDraft[] = [];
   const applicable: CheckFixCandidate[] = [];
   for (const candidate of candidates) {
+    const fileReason = unreadable.get(candidate.file);
+    if (fileReason !== undefined) {
+      itemDrafts.push(
+        candidate.kind === "format-file"
+          ? itemForFormatting(candidate, fileReason)
+          : itemForExact(candidate, candidate.edits, fileReason),
+      );
+      continue;
+    }
     if (candidate.kind === "format-file") {
       itemDrafts.push(itemForFormatting(candidate));
       applicable.push(candidate);
