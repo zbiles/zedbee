@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../contract/installation-error.js";
 import { resolve } from "node:path";
 import { GitClient } from "../../../core/git/client.js";
 import { HOOK_PATHS, HOOKS_PATH_SETTING } from "../contract/hook-paths.js";
@@ -60,7 +61,9 @@ function readHooksPath(root: string) {
 export async function hooksPathValue(root: string): Promise<string | null> {
   const configured = await readHooksPath(root);
   if (configured.exitCode !== 0 && configured.exitCode !== 1)
-    throw new Error("Could not inspect Git hook configuration.");
+    throw new HookInstallationError(
+      "Git could not read core.hooksPath. Run git config --get core.hooksPath to see why.",
+    );
   return configured.exitCode === 1 ? null : configured.stdout;
 }
 

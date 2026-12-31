@@ -1,3 +1,7 @@
+import {
+  hasZedbeeLefthookConfig,
+  updateLefthookConfig,
+} from "../../../../src/features/hooks/domain/managers/lefthook.js";
 import { realpath } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
@@ -28,6 +32,30 @@ describe("Lefthook configuration files", () => {
     await expect(validateChange(repo.root, change!)).resolves.toMatchObject({
       before: YAML,
     });
+  });
+
+  it("adds the scan to a hook that lists jobs, and only once", () => {
+    const before = "pre-commit:\n  jobs:\n    - run: npm run lint\n";
+    const after = updateLefthookConfig(before, "npx zedbee scan");
+    expect(after).toBe(
+      "pre-commit:\n  jobs:\n    - run: npm run lint\n    - name: zedbee\n      run: npx zedbee scan\n",
+    );
+    expect(updateLefthookConfig(after, "npx zedbee scan")).toBe(after);
+  });
+
+  it("recognizes a scan inside a group of jobs", () => {
+    const before =
+      "pre-commit:\n  jobs:\n    - group:\n        jobs:\n          - run: npx zedbee scan\n";
+    expect(hasZedbeeLefthookConfig(before)).toBe(true);
+    expect(updateLefthookConfig(before, "npx zedbee scan")).not.toContain(
+      "commands",
+    );
+  });
+
+  it("writes a new file one setting per line", () => {
+    expect(updateLefthookConfig(null, "npx zedbee scan")).toBe(
+      "pre-commit:\n  commands:\n    zedbee:\n      run: npx zedbee scan\n",
+    );
   });
 
   it.each([

@@ -125,6 +125,14 @@ export async function resolveGitCommand(
   throw new Error("No trusted Git executable is available.");
 }
 
+/** `git --literal-pathspecs commit` and its siblings pass these to hooks. */
+const PATHSPEC_VARIABLES: ReadonlySet<string> = new Set([
+  "git_literal_pathspecs",
+  "git_glob_pathspecs",
+  "git_noglob_pathspecs",
+  "git_icase_pathspecs",
+]);
+
 export function commandEnvironment(
   safePath: string,
   overrides: Readonly<Record<string, string>> | undefined,
@@ -136,7 +144,8 @@ export function commandEnvironment(
   for (const key of Object.keys(environment)) {
     if (
       key.toLowerCase() === "path" ||
-      key.toLowerCase() === "git_no_lazy_fetch"
+      key.toLowerCase() === "git_no_lazy_fetch" ||
+      PATHSPEC_VARIABLES.has(key.toLowerCase())
     ) {
       delete environment[key];
     }
