@@ -4,7 +4,21 @@ import {
   createLocalAnalyzerExecutor,
 } from "../../check-workers/index.js";
 import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+import { ServicePathTooLongError } from "../contract/path-too-long.js";
 import { acquireServiceExecutor } from "./client.js";
+
+const localExecutor = () =>
+  createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() });
+
+/** The service, or a local run where the system leaves no room for one. */
+async function serviceExecutor(): Promise<AnalyzerExecutor> {
+  try {
+    return await acquireServiceExecutor();
+  } catch (error) {
+    if (error instanceof ServicePathTooLongError) return localExecutor();
+    throw error;
+  }
+}
 
 /** Command-owned lazy connection: help/empty-index paths never start a service. */
 export function createCommandExecutor(service = true): AnalyzerExecutor {
@@ -12,11 +26,7 @@ export function createCommandExecutor(service = true): AnalyzerExecutor {
   let closing: Promise<void> | undefined;
   const prepare = () => {
     if (closing) throw new Error("Analyzer executor is closed.");
-    executor ??= service
-      ? acquireServiceExecutor()
-      : Promise.resolve(
-          createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() }),
-        );
+    executor ??= service ? serviceExecutor() : Promise.resolve(localExecutor());
     // Acquisition may finish before snapshot preparation reaches openSession.
     // Observe failure now while preserving the same rejection for that caller.
     void executor.catch(() => {});
