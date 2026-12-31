@@ -135,11 +135,13 @@ export function recordRuffReport(
     const file = batch.get(path);
     if (!result || !file) throw incompletePythonAnalysis();
     const checks = selectedChecks(file);
-    if (d.code === "invalid-syntax")
+    if (d.code === "invalid-syntax") {
+      result.invalidSyntax = true;
       markIncomplete(
         result,
         checks.filter((check) => check === "security" || isSyntaxCheck(check)),
       );
+    }
     if (d.code === "C901") {
       if (checks.includes("complexity")) recordComplexity(d, result);
       continue;
