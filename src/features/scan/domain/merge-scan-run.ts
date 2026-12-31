@@ -4,7 +4,7 @@ import {
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
 } from "../../../core/git/comparison/selected.js";
-import { WorkingTreeCaptureError } from "../../analysis/index.js";
+import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
 import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
 import { phaseFailure } from "../../analysis/index.js";
 import {
@@ -103,6 +103,30 @@ export class MergeScanRun {
     );
   }
 
+  /** Blames the merge only once there is one, and nothing else explains it. */
+  private failureInput(error: unknown): ScanFailureInput {
+    const isMergeError = error instanceof MergeComparisonError;
+    if (!isMergeError) {
+      const failure = phaseFailure(
+        error,
+        "change-discovery",
+        this.options.workingTree ? "worktree" : "index",
+      );
+      const mergeExpected =
+        this.parents !== undefined || this.options.merge === "required";
+      if (!mergeExpected || failure.code !== "CHANGE_DISCOVERY_FAILED")
+        return failure;
+    }
+    return {
+      code: isMergeError ? error.code : "MERGE_COMPARISON_FAILED",
+      message: isMergeError
+        ? error.message
+        : "Zedbee could not compare the staged merge against its parents.",
+      remediation:
+        "Resolve merge conflicts, verify the parent commits are available locally, and scan again. No merge findings were suppressed.",
+    };
+  }
+
   private failureReport(error: unknown): ScanReport {
     return {
       ...createIncompleteReport(
@@ -120,20 +144,7 @@ export class MergeScanRun {
           networkDisclosures: [],
           presentationPolicy: PRECONFIGURATION_PRESENTATION_POLICY,
         },
-        error instanceof WorkingTreeCaptureError
-          ? phaseFailure(error, "change-discovery", "worktree")
-          : {
-              code:
-                error instanceof MergeComparisonError
-                  ? error.code
-                  : "MERGE_COMPARISON_FAILED",
-              message:
-                error instanceof MergeComparisonError
-                  ? error.message
-                  : "Zedbee could not compare the staged merge against its parents.",
-              remediation:
-                "Resolve merge conflicts, verify the parent commits are available locally, and scan again. No merge findings were suppressed.",
-            },
+        this.failureInput(error),
       ),
       ...defined({ mergeParents: this.parents }),
     };

@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { GitClient } from "../../../src/core/git/client.js";
 import {
   addCommitLineRanges,
@@ -236,6 +236,7 @@ describe("readCommitChangeSet", () => {
           "--ignore-submodules=none",
           "--submodule=short",
           "--unified=0",
+          "--inter-hunk-context=0",
           "--no-color",
           "--no-ext-diff",
           "--no-textconv",
@@ -665,4 +666,81 @@ it("collects multiple bounded batches without losing rename ranges or excluded p
       )
     ).files,
   ]).toEqual([...batches.files]);
+});
+
+describe("Git settings that change what a diff prints", () => {
+  async function renamedAndEdited() {
+    const repo = await createGitRepository();
+    const lines = (name: string) =>
+      Array.from({ length: 12 }, (_, index) =>
+        index === 3 ? "" : `${name} line ${index}`,
+      );
+    const names = ["a", "b", "c", "d"];
+    for (const name of names)
+      await repo.write(`old/${name}.js`, `${lines(name).join("\n")}\n`);
+    await repo.commitAll("base");
+    for (const name of names) {
+      // A new base name, since Git pairs equal ones whatever the limit.
+      await repo.git(["mv", `old/${name}.js`, `new-${name}.js`]);
+      const edited = lines(name);
+      edited[2] = "first edit";
+      edited[4] = "second edit";
+      await repo.write(`new-${name}.js`, `${edited.join("\n")}\n`);
+    }
+    await repo.git(["add", "--all"]);
+    return repo;
+  }
+
+  const stagedFiles = async (root: string) => {
+    const git = new GitClient(root);
+    const metadata = await discoverStagedChangeSet(git);
+    return [...(await addStagedLineRanges(git, metadata, new Set())).files];
+  };
+
+  it.each([
+    { "diff.renameLimit": "2" },
+    { "diff.interHunkContext": "5", "diff.suppressBlankEmpty": "true" },
+  ])("ignores %o", async (settings) => {
+    const repo = await renamedAndEdited();
+    const expected = await stagedFiles(repo.root);
+    expect(expected).toHaveLength(4);
+    expect(expected[0]![1]).toMatchObject({
+      status: "renamed",
+      addedRanges: [
+        { start: 3, end: 3 },
+        { start: 5, end: 5 },
+      ],
+    });
+    for (const [name, value] of Object.entries(settings))
+      await repo.git(["config", name, value]);
+    expect(await stagedFiles(repo.root)).toEqual(expected);
+  });
+
+  it.each([
+    "GIT_LITERAL_PATHSPECS",
+    "GIT_NOGLOB_PATHSPECS",
+    "GIT_GLOB_PATHSPECS",
+    "GIT_ICASE_PATHSPECS",
+  ])("ignores %s passed on by git commit", async (variable) => {
+    const repo = await renamedAndEdited();
+    const expected = await stagedFiles(repo.root);
+    vi.stubEnv(variable, "1");
+    try {
+      expect(await stagedFiles(repo.root)).toEqual(expected);
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("refuses a changed file whose patch is missing", async () => {
+    const repo = await renamedAndEdited();
+    const git = new GitClient(repo.root);
+    const metadata = await discoverStagedChangeSet(git);
+    const silent = new GitClient(repo.root, {
+      runCommand: async () => ({ stdout: "", stderr: "", exitCode: 0 }),
+    });
+    await expect(
+      addStagedLineRanges(silent, metadata, new Set()),
+    ).rejects.toThrow();
+  });
 });
