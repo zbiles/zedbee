@@ -1,4 +1,4 @@
-import { mkdtemp, realpath, writeFile } from "node:fs/promises";
+import { mkdtemp, readdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -29,6 +29,31 @@ async function failure(
   expect(exitCode).toBe(2);
   return io.stderr.join("");
 }
+
+it("a repeat setup reports no files, because it changes none", async () => {
+  const repo = await createGitRepository();
+  await repo.write("package.json", '{"name":"fixture"}');
+  const run = async () => {
+    const io = terminal(false);
+    const exitCode = await executeInitCommand(
+      {
+        cwd: repo.root,
+        profile: "recommended",
+        hook: "raw",
+        yes: true,
+        format: "json",
+        color: false,
+        animations: false,
+      },
+      io,
+      dependencies(repo.root),
+    );
+    expect(exitCode, io.stderr.join("")).toBe(0);
+    return JSON.parse(io.stdout.join("")).files;
+  };
+  expect(await run()).toContain(".git/hooks/pre-commit");
+  expect(await run()).toEqual([]);
+});
 
 describe("setup failures say what went wrong", () => {
   it("outside a Git repository", async () => {
@@ -74,5 +99,6 @@ describe("setup failures say what went wrong", () => {
     expect(message).toContain("was rolled back");
     expect(message).toContain("config.lock");
     expect(await repo.read("package.json")).toBe('{"name":"fixture"}');
+    expect((await readdir(repo.root)).sort()).toEqual([".git", "package.json"]);
   });
 });

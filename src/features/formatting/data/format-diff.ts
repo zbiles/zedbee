@@ -200,20 +200,3 @@ export async function formattingTransformationRanges(
 
   return mergeLineRanges(ranges);
 }
-
-export function intersectRanges(
-  transformations: readonly LineRange[],
-  staged: readonly LineRange[],
-): LineRange[] {
-  const intersections: LineRange[] = [];
-  for (const transformation of transformations) {
-    for (const changed of staged) {
-      const start = Math.max(transformation.start, changed.start);
-      const end = Math.min(transformation.end, changed.end);
-      if (start <= end) {
-        intersections.push({ start, end });
-      }
-    }
-  }
-  return mergeLineRanges(intersections);
-}
