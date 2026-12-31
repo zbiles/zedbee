@@ -113,9 +113,7 @@ function createResolutionCaches(
   return (resolutionOptions) => {
     let caches = resolutionCaches.get(resolutionOptions);
     if (caches === undefined) {
-      const canonical = ts.sys.useCaseSensitiveFileNames
-        ? (name: string) => name
-        : (name: string) => name.toLowerCase();
+      const canonical = (name: string) => name;
       caches = {
         snapshot: ts.createModuleResolutionCache(
           lookupDirectory,

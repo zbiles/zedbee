@@ -140,6 +140,10 @@ function createHost(
       "useSourceOfProjectReferenceRedirect"
     > = {
     ...defaultHost,
+    // Captured paths match exactly, whatever the disk does. Otherwise
+    // TypeScript lower-cases some lookups, which then miss the snapshot.
+    useCaseSensitiveFileNames: () => true,
+    getCanonicalFileName: (name) => name,
     // Snapshots hold tracked files, so a referenced project's build output is
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
