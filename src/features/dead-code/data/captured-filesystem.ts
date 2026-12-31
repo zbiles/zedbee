@@ -2,7 +2,11 @@ import type * as NodeFs from "node:fs";
 import { posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import {
+  captureImportableRegistry,
+  captureSnapshotRegistry,
+} from "../../../core/files/capture-snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
@@ -29,6 +33,28 @@ function denied(): Error {
 function pathArgument(argument: unknown): string | undefined {
   if (argument instanceof URL) return fileURLToPath(argument);
   return typeof argument === "string" ? argument : undefined;
+}
+
+/**
+ * Code in folders like dist and generated can be imported, but is not checked.
+ * Knip sees those files as empty. JSON is kept, because manifests decide where
+ * a folder import leads.
+ */
+function isOpaque(repositoryPath: string): boolean {
+  return (
+    hasIgnoredDirectorySegment(repositoryPath) &&
+    !repositoryPath.endsWith(".json")
+  );
+}
+
+/** Leaves out unchecked folders when they alone would exceed the capacity. */
+async function captureInventory(
+  snapshotRoot: string,
+): Promise<SnapshotRegistry> {
+  const importable = await captureImportableRegistry(snapshotRoot);
+  return importable.entries().length > LIMITS.dependencyInputs.probes
+    ? captureSnapshotRegistry(snapshotRoot)
+    : importable;
 }
 
 /** A read-only `node:fs` over one snapshot that records every byte it serves. */
@@ -113,6 +139,7 @@ class KnipFilesystem {
       throw denied();
     const entry = this.registry.resolve(relativePath);
     if (entry?.targetKind !== "file") return;
+    if (isOpaque(relativePath)) return;
     const { snapshotRoot } = this.registry;
     const bytes = this.capture.readBytes(
       resolve(snapshotRoot, relativePath),
@@ -139,7 +166,7 @@ export async function createKnipFilesystem(
     )
   )
     throw new TypeError("Invalid Knip snapshot owner");
-  const registry = await captureSnapshotRegistry(snapshotRoot);
+  const registry = await captureInventory(snapshotRoot);
   if (registry.entries().length > LIMITS.dependencyInputs.probes)
     throw new RangeError("Knip snapshot capacity");
   const capture = new CapturedDependencies(context, "knip");

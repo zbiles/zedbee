@@ -4,7 +4,7 @@ import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { exportCurrentAnalysisSourceCapture } from "../../../core/files/source-transport.js";
 import type { WorkspaceInspection } from "../../../core/project/types.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
@@ -40,7 +40,7 @@ async function validateSnapshotInputs(
   suppliedRegistry?: SnapshotRegistry,
 ): Promise<void> {
   const registry =
-    suppliedRegistry ?? (await captureSnapshotRegistry(snapshotRoot));
+    suppliedRegistry ?? (await captureImportableRegistry(snapshotRoot));
   const aliases = await loadSnapshotAliases(snapshotRoot, workspace, registry);
   const helpers = await loadKnipHelpers();
   const validator = new KnipImportValidator({
@@ -92,7 +92,7 @@ async function runKnip(
   const { snapshotRoot } = inspection;
   // One snapshot walk per side; the consumers below reuse this registry
   // instead of re-capturing it.
-  const registry = await captureSnapshotRegistry(snapshotRoot);
+  const registry = await captureImportableRegistry(snapshotRoot);
   await validateSnapshotInputs(snapshotRoot, workspace, guards, registry);
   const sourceCapture = exportCurrentAnalysisSourceCapture();
   const config = await createManagedKnipConfig(snapshotRoot, inspection, {

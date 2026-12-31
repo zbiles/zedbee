@@ -13,7 +13,7 @@ import {
 } from "../../files/source-capture.js";
 import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
 import { TOOL_DIRECTORY_SET } from "../../files/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
 import { readContainedFile } from "../../files/read-contained-file.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
@@ -251,12 +251,7 @@ async function acquireSnapshotProgramFiles(
   readonly metadata: ReadonlyMap<string, string> | undefined;
   readonly bytes: number;
 }> {
-  // TypeScript follows imports into folders like dist and generated.
-  const registry = await captureSnapshotRegistry(
-    canonicalRoot,
-    undefined,
-    TOOL_DIRECTORY_SET,
-  );
+  const registry = await captureImportableRegistry(canonicalRoot);
   const before = reusable ? await metadataFor(registry) : undefined;
   const files = await readLoadableFiles(registry, canonicalRoot);
   // Keep the complete live inventory for unselected/config inputs. Selected
