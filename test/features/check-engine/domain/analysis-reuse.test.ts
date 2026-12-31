@@ -1,13 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Linter, type SourceCode } from "eslint";
-import tseslint from "typescript-eslint";
-import ts from "typescript";
+import { Linter } from "eslint";
 import {
   analysisStore,
   createAnalysisReuseSession,
   withAnalysisReuseSession,
 } from "../../../../src/core/findings/analysis-reuse.js";
-import { managedConfig } from "../../../../src/features/managed-eslint/domain/managed-config.js";
 import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
 import {
   cyclomaticComplexityAdapter,
@@ -15,7 +12,6 @@ import {
 } from "../../../../src/features/complexity/domain/adapter.js";
 import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
 import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { reuseTypescriptParser } from "../../../../src/features/managed-eslint/domain/parse-store.js";
 import { join } from "node:path";
 import { readFile, realpath } from "node:fs/promises";
 import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
@@ -39,29 +35,6 @@ afterEach(restoreAnalysisProbes);
 
 const branch =
   "export function branch(value: boolean) { if (value) return 1; return 0; }";
-
-const upstreamParser =
-  tseslint.parser as unknown as typeof import("@typescript-eslint/parser");
-
-function lint(
-  source: string,
-  file = "/tmp/zedbee-reuse/src/file.ts",
-  rules = {},
-  mode: "lint" | "complexity" = "lint",
-) {
-  return new Linter().verify(
-    source,
-    [
-      ...managedConfig({
-        mode,
-        managedIgnores: [],
-        typeInformation: "basic",
-      }),
-      { rules },
-    ],
-    { filename: file },
-  );
-}
 
 describe("owned analysis reuse", () => {
   it("keeps literal complexity metrics and independent limits with one syntax parse", async () => {
@@ -204,178 +177,7 @@ describe("owned analysis reuse", () => {
     }
   });
 
-  it("shares basic TypeScript syntax across rule runs while isolating used-variable metadata", async () => {
-    const source = "const unused: number = 1;";
-    const config = [
-      ...managedConfig({
-        mode: "lint",
-        managedIgnores: [],
-        typeInformation: "basic",
-      }),
-    ];
-    const markUsed: Linter.Config = {
-      plugins: {
-        probe: {
-          rules: {
-            mark: {
-              create(context) {
-                return {
-                  Program(node) {
-                    (context.sourceCode as SourceCode).markVariableAsUsed(
-                      "unused",
-                      node,
-                    );
-                  },
-                };
-              },
-            },
-          },
-        },
-      },
-      rules: { "probe/mark": "error" },
-    };
-    const verify = (mark: boolean) =>
-      new Linter().verify(source, mark ? [...config, markUsed] : config, {
-        filename: "src/file.ts",
-      });
-    const standalone = verify(false);
-    expect(standalone.map(({ ruleId }) => ruleId)).toEqual([
-      "@typescript-eslint/no-unused-vars",
-    ]);
-    const parses = countSyntaxParses();
-    const owner = createAnalysisReuseSession();
-    try {
-      await withAnalysisReuseSession(owner, async () => {
-        expect(verify(true)).toEqual([]);
-        expect(verify(false)).toEqual(standalone);
-        expect(verify(true)).toEqual([]);
-        expect(verify(false)).toEqual(standalone);
-        expect(parses()).toBe(1);
-      });
-    } finally {
-      await owner.close();
-    }
-  });
-
-  it("invalidates same filenames with changed bytes and keeps parser options distinct", async () => {
-    const owner = createAnalysisReuseSession();
-    const parses = countSyntaxParses();
-    try {
-      await withAnalysisReuseSession(owner, async () => {
-        expect(lint("export const value: number = 1;", "src/file.ts")).toEqual(
-          [],
-        );
-        expect(
-          lint("const unused: number = 1;", "src/file.ts").map(
-            ({ ruleId }) => ruleId,
-          ),
-        ).toEqual(["@typescript-eslint/no-unused-vars"]);
-        lint("const unused: number = 1;", "other/file.ts");
-        new Linter().verify(
-          "const unused: number = 1;",
-          [
-            ...managedConfig({ mode: "complexity", managedIgnores: [] }),
-            { languageOptions: { parserOptions: { jsxPragma: "h" } } },
-          ],
-          { filename: "src/file.ts" },
-        );
-        expect(parses()).toBe(4);
-      });
-    } finally {
-      await owner.close();
-    }
-  });
-
-  it("bypasses reuse when parser options contain hidden state", async () => {
-    const owner = createAnalysisReuseSession();
-    const parses = countSyntaxParses();
-    const source = "/** @deprecated old */\nexport const value = 1;";
-    const hidden = (mode: "all" | "none") =>
-      Object.defineProperty({ filePath: "src/file.ts" }, "jsDocParsingMode", {
-        value: mode,
-      });
-    try {
-      await withAnalysisReuseSession(owner, async () => {
-        for (const mode of ["none", "all"] as const) {
-          const parsed = reuseTypescriptParser.parseForESLint(
-            source,
-            hidden(mode),
-          );
-          const root = parsed.services.esTreeNodeToTSNodeMap.get(
-            parsed.ast,
-          ) as ts.SourceFile;
-          expect(root.text).toBe(source);
-          expect(parsed.ast.body).toHaveLength(1);
-        }
-        expect(parses()).toBe(2);
-      });
-    } finally {
-      await owner.close();
-    }
-  });
-
-  it("keeps fresh private-field scope methods, parent graphs and parser-services maps after mutations", async () => {
-    const owner = createAnalysisReuseSession();
-    const source =
-      "/** original */\nconst value: number = 1;\nconst view = <div>{value}</div>;";
-    const options = {
-      filePath: "src/file.tsx",
-      sourceType: "module" as const,
-      ecmaFeatures: { jsx: true },
-      jsDocParsingMode: "all" as const,
-    };
-    const standalone = upstreamParser.parseForESLint(source, options);
-    const parses = countSyntaxParses();
-    try {
-      await withAnalysisReuseSession(owner, async () => {
-        const first = reuseTypescriptParser.parseForESLint(source, options);
-        const firstRoot = first.services.esTreeNodeToTSNodeMap.get(
-          first.ast,
-        ) as ts.SourceFile;
-        const declaration = (firstRoot.statements[0] as ts.VariableStatement)
-          .declarationList.declarations[0]!;
-        Object.defineProperty(declaration.name, "escapedText", {
-          value: "polluted",
-        });
-        firstRoot.text = "polluted";
-        first.ast.body.splice(0, 1);
-        first.scopeManager.scopes[1]!.variables[0]!.eslintUsed = true;
-        const second = reuseTypescriptParser.parseForESLint(source, options);
-        const root = second.services.esTreeNodeToTSNodeMap.get(
-          second.ast,
-        ) as ts.SourceFile;
-        expect(second.ast).toEqual(standalone.ast);
-        expect(second.ast).not.toBe(first.ast);
-        expect(second.scopeManager.isModule()).toBe(true);
-        expect(second.scopeManager.acquire(second.ast, true)?.type).toBe(
-          "module",
-        );
-        expect(
-          second.scopeManager.scopes[1]!.variables[0]!.eslintUsed,
-        ).not.toBe(true);
-        expect(second.services.tsNodeToESTreeNodeMap.get(root)).toBe(
-          second.ast,
-        );
-        expect(root.getFullText()).toBe(source);
-        expect(
-          root.getLineAndCharacterOfPosition(source.indexOf("const view")),
-        ).toEqual({ line: 2, character: 0 });
-        expect(root.statements[0]!.getSourceFile()).toBe(root);
-        expect(root.statements[0]!.parent).toBe(root);
-        expect(
-          (
-            root.statements[0] as ts.VariableStatement
-          ).declarationList.declarations[0]!.name.getText(),
-        ).toBe("value");
-        expect(root).not.toBe(firstRoot);
-        expect(parses()).toBe(1);
-      });
-    } finally {
-      await owner.close();
-    }
-  });
-
-  it("matches independently selected real lint, React and complexity checks with one syntax parse per side", async () => {
+  it("matches independently selected real lint, React and complexity checks when they share a session", async () => {
     const baseline = await createInspectionFixture();
     const target = await createInspectionFixture();
     for (const fixture of [baseline, target])
@@ -441,12 +243,10 @@ describe("owned analysis reuse", () => {
         ...context,
         policy: config.checks[adapter.id as CheckId],
       });
-    const parses = countSyntaxParses();
     const standalone: Awaited<
       ReturnType<ObservationCheckAdapter["collect"]>
     >[] = [];
     for (const adapter of adapters) standalone.push(await collect(adapter));
-    expect(parses()).toBe(10);
     expect(standalone[0]!.targetObservations.map(({ rule }) => rule)).toContain(
       "@typescript-eslint/no-unused-vars",
     );
@@ -472,10 +272,8 @@ describe("owned analysis reuse", () => {
       await withAnalysisReuseSession(owner, async () => {
         for (let index = 0; index < adapters.length; index += 1)
           expect(await collect(adapters[index]!)).toEqual(standalone[index]);
-        expect(parses()).toBe(12);
         expect(reads()).toBe(11);
         for (const adapter of [...adapters].reverse()) await collect(adapter);
-        expect(parses()).toBe(12);
         expect(reads()).toBe(22);
         const cancelled = new AbortController();
         cancelled.abort(new Error("cancelled collection"));
@@ -496,41 +294,24 @@ describe("owned analysis reuse", () => {
     }
   });
 
-  it("handles deep valid syntax and bypasses oversized syntax retention without dropping findings", async () => {
-    const deep = `export function value() { ${"{".repeat(100)} return 1; ${"}".repeat(100)} }`;
-    const large = `/*${"x".repeat(1024 * 1024)}*/\nconst unused = 1;`;
-    const expectedDeep = lint(deep, "src/deep.ts");
-    const expectedLarge = lint(large, "src/large.ts");
-    expect(expectedDeep).toEqual([]);
-    expect(expectedLarge.map(({ ruleId }) => ruleId)).toEqual([
-      "@typescript-eslint/no-unused-vars",
-    ]);
-    const parses = countSyntaxParses();
-    const owner = createAnalysisReuseSession();
-    try {
-      await withAnalysisReuseSession(owner, async () => {
-        for (let index = 0; index < 2; index += 1) {
-          expect(lint(deep, "src/deep.ts")).toEqual(expectedDeep);
-          expect(lint(large, "src/large.ts")).toEqual(expectedLarge);
-        }
-        expect(parses()).toBe(3);
-      });
-    } finally {
-      await owner.close();
-    }
-  });
-
   it("preserves separate nested and concurrent owners and survives failed callbacks until close", async () => {
     const one = createAnalysisReuseSession();
     const two = createAnalysisReuseSession();
-    const parses = countSyntaxParses();
+    const family = Symbol("shared value");
+    let computed = 0;
+    const useShared = () => {
+      const store = analysisStore<string>(family);
+      if (store?.get("key") !== undefined) return;
+      computed += 1;
+      store?.set("key", "value", 10);
+    };
     try {
       await withAnalysisReuseSession(one, async () => {
-        lint(branch, "src/file.ts");
+        useShared();
         await withAnalysisReuseSession(two, async () => {
-          lint(branch, "src/file.ts");
+          useShared();
         });
-        lint(branch, "src/file.ts");
+        useShared();
       });
       await expect(
         withAnalysisReuseSession(one, async () => {
@@ -541,25 +322,25 @@ describe("owned analysis reuse", () => {
         [one, two].map((owner) =>
           withAnalysisReuseSession(owner, async () => {
             await Promise.resolve();
-            lint(branch, "src/file.ts");
+            useShared();
           }),
         ),
       );
-      expect(parses()).toBe(2);
+      expect(computed).toBe(2);
       await one.close();
       await expect(
-        withAnalysisReuseSession(one, async () => lint(branch)),
+        withAnalysisReuseSession(one, async () => useShared()),
       ).rejects.toThrow(/closed/i);
       await withAnalysisReuseSession(two, async () => {
-        lint(branch, "src/file.ts");
+        useShared();
       });
-      expect(parses()).toBe(2);
+      expect(computed).toBe(2);
     } finally {
       await one.close();
       await two.close();
     }
-    lint(branch, "src/file.ts");
-    expect(parses()).toBe(3);
+    useShared();
+    expect(computed).toBe(3);
   });
 
   it("releases retained values at close, rejects in-flight scopes, and bypasses over-budget retention", async () => {

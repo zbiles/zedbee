@@ -27,7 +27,11 @@ import { runScan } from "../domain/run-scan.js";
 import { TELEMETRY_CHECK_IDS } from "../../telemetry/index.js";
 import type { InkRenderOptions } from "../state/ink-options.js";
 import { isRebase } from "./rebase-output.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
+import {
+  REPOSITORY_NOT_FOUND,
+  RepositoryNotFoundError,
+  resolveGitRepositoryRoot,
+} from "../../../core/git/repository-root.js";
 import { runScanOptions } from "./options.js";
 import { writeScanReport } from "./output.js";
 import {
@@ -259,6 +263,8 @@ function handleScanFailure(run: ScanRun, error: unknown): 2 {
     return 2;
   }
   run.io.writeStderr("Zedbee could not complete the scan.\n");
+  if (error instanceof RepositoryNotFoundError)
+    run.io.writeStderr(REPOSITORY_NOT_FOUND);
   return 2;
 }
 

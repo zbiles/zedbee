@@ -15,8 +15,43 @@ export const HOOK_PATHS = Object.freeze({
   huskyRuntimeScript: ".husky/_/h",
   huskyRuntimeLicense: ".husky/_/LICENSE.zedbee-husky",
   huskyRuntimePreCommit: ".husky/_/pre-commit",
-  lefthookYml: "lefthook.yml",
-  lefthookYaml: "lefthook.yaml",
 } as const);
 
-export const UNSAFE_HOOK_TARGET = "Zedbee refused an unsafe hook target.";
+export const DEFAULT_LEFTHOOK_FILE = "lefthook.yml";
+
+function lefthookFiles(extension: string): readonly string[] {
+  return ["lefthook", ".lefthook", ".config/lefthook"].map(
+    (name) => `${name}.${extension}`,
+  );
+}
+
+/** Lefthook files setup can edit, in the order it prefers them. */
+export const LEFTHOOK_YAML_FILES: readonly string[] = [
+  ...lefthookFiles("yaml"),
+  ...lefthookFiles("yml"),
+];
+
+/** Lefthook files setup can read but not edit. */
+export const LEFTHOOK_OTHER_FILES: readonly string[] = [
+  ...lefthookFiles("toml"),
+  ...lefthookFiles("json"),
+  ...lefthookFiles("jsonc"),
+];
+
+/**
+ * Files simple-git-hooks reads before package.json, in its own order. Setup
+ * cannot edit them, because most of them are programs.
+ */
+export const SIMPLE_GIT_HOOKS_FILES: readonly string[] = [
+  ".simple-git-hooks.cjs",
+  ".simple-git-hooks.js",
+  ".simple-git-hooks.mjs",
+  "simple-git-hooks.cjs",
+  "simple-git-hooks.js",
+  "simple-git-hooks.mjs",
+  ".simple-git-hooks.json",
+  "simple-git-hooks.json",
+];
+
+export const UNSAFE_HOOK_TARGET =
+  "Zedbee refused an unsafe hook target. Git's hooks folder is outside this repository, is a link, or is not the one this setup uses. Check git config core.hooksPath, or use --hook auto.";

@@ -1,3 +1,4 @@
+import { defined } from "../../../../shared/defined.js";
 import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
 import { isContainedPath } from "../../../../shared/repository-path.js";
@@ -5,6 +6,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { installedTypeNames } from "../installed-type-names.js";
 import { rememberConfiguredTypes } from "../compiler-options-provenance.js";
 import { physicalWorkspaceRelativePath } from "../dependency-resolution-path.js";
 
@@ -42,25 +44,6 @@ function defaultTypeRoots(
   return typeRoots;
 }
 
-function discoverTypeNames(
-  { dependencies }: SnapshotProgramState,
-  typeRoots: readonly string[],
-): string[] {
-  return [
-    ...new Set(
-      typeRoots.flatMap((typeRoot) =>
-        dependencies
-          .directoryEntries(typeRoot)
-          .filter(
-            (entry) =>
-              entry.type === "directory" && !entry.name.startsWith("."),
-          )
-          .map((entry) => entry.name),
-      ),
-    ),
-  ].sort();
-}
-
 /** Makes a project's options safe for a snapshot program, which never emits
  * and reads installed types from the repository. */
 export function prepareProjectOptions(
@@ -69,8 +52,12 @@ export function prepareProjectOptions(
   projectRootNames: readonly string[],
   discoverTypes = false,
 ): ts.CompilerOptions {
+  const { composite, declaration = composite } = projectOptions;
   const prepared: ts.CompilerOptions = {
     ...projectOptions,
+    // `composite` turns declarations on. Turning it off must not lose that,
+    // or the errors only declarations have.
+    ...defined({ declaration }),
     noEmit: true,
     incremental: false,
     composite: false,
@@ -90,7 +77,10 @@ export function prepareProjectOptions(
     // Preserve the entry project's implicit type discovery. Referenced
     // projects retain their compiler's default when types is omitted.
     if (discoverTypes && prepared.types === undefined)
-      prepared.types = discoverTypeNames(state, prepared.typeRoots);
+      prepared.types = installedTypeNames(
+        state.dependencies,
+        prepared.typeRoots,
+      );
   }
   rememberConfiguredTypes(prepared, projectOptions.types);
   return prepared;

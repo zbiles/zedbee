@@ -1,7 +1,6 @@
 import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
 import { readContainedFile } from "../../../core/files/read-contained-file.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { InvalidUtf8Error } from "../../../shared/utf8.js";
 import { SecretContentError, unsafeSecretFile } from "./content-error.js";
@@ -16,11 +15,9 @@ function requireRegularFile(
   registry: SnapshotRegistry,
   repositoryPath: string,
 ): void {
-  // A selected input is not permission to widen this consumer's inventory.
-  const excluded = hasIgnoredDirectorySegment(repositoryPath);
   let entry;
   try {
-    entry = excluded ? undefined : registry.resolve(repositoryPath);
+    entry = registry.resolve(repositoryPath);
   } catch {
     throw unsafeSecretFile(repositoryPath);
   }
