@@ -6,6 +6,8 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
+import type { Observation } from "../../../core/findings/types.js";
+import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -38,6 +40,27 @@ function baselinePaths(
   return paths;
 }
 
+function exceedsLimit({ metric }: Observation): boolean {
+  return metric !== undefined && metric.value > (metric.limit ?? 0);
+}
+
+/**
+ * Old code that cannot be parsed only matters once new code is over its limit,
+ * so a commit that repairs broken syntax still completes.
+ */
+function withoutUnreadableBaseline(
+  context: CheckRunContext,
+  target: ComplexitySnapshot,
+  error: unknown,
+): ComplexitySnapshot {
+  if (
+    !(error instanceof CheckIncompleteError) ||
+    needsOldSide(context, target.observations.filter(exceedsLimit))
+  )
+    throw error;
+  return { observations: [], files: {} };
+}
+
 async function measureSides(
   context: CheckRunContext,
   metric: ComplexityMetric,
@@ -58,9 +81,14 @@ async function measureSides(
       evidence,
     }),
   ]);
-  if (baseline.status === "rejected") throw baseline.reason;
   if (target.status === "rejected") throw target.reason;
-  return { baseline: baseline.value, target: target.value };
+  return {
+    baseline:
+      baseline.status === "fulfilled"
+        ? baseline.value
+        : withoutUnreadableBaseline(context, target.value, baseline.reason),
+    target: target.value,
+  };
 }
 
 /** Pair class members, leaving code that moved between files to its own pairing. */
