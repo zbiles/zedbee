@@ -7,6 +7,11 @@ export interface GitResourcePolicy {
   readonly maxOutputBytes: number;
 }
 
+/** A rejected limit. The message names the setting, never its value. */
+export class GitResourcePolicyError extends TypeError {
+  override readonly name = "GitResourcePolicyError";
+}
+
 interface GitTimeoutOverrides {
   readonly timeout?: string;
   readonly noTimeout?: boolean;
@@ -30,18 +35,22 @@ const DURATION_MULTIPLIERS: Readonly<Record<string, number>> = {
 function configuration(value: unknown): ResourceConfiguration {
   if (value === undefined || value === null) return {};
   if (typeof value !== "object" || Array.isArray(value)) {
-    throw new TypeError("Scan resource policy must be an object.");
+    throw new GitResourcePolicyError("Scan resource policy must be an object.");
   }
   return value as ResourceConfiguration;
 }
 
 function parseScanDuration(value: unknown, field: string): number {
   if (typeof value !== "string") {
-    throw new TypeError(`${field} must be a duration such as 30s.`);
+    throw new GitResourcePolicyError(
+      `${field} must be a duration such as 30s.`,
+    );
   }
   const match = DURATION_PATTERN.exec(value);
   if (match?.[1] === undefined || match[2] === undefined) {
-    throw new TypeError(`${field} must be a positive whole-number duration.`);
+    throw new GitResourcePolicyError(
+      `${field} must be a positive whole-number duration.`,
+    );
   }
   const milliseconds = Number(match[1]) * DURATION_MULTIPLIERS[match[2]]!;
   if (
@@ -49,7 +58,7 @@ function parseScanDuration(value: unknown, field: string): number {
     milliseconds <= 0 ||
     milliseconds > LIMITS.processes.timerMs
   ) {
-    throw new TypeError(
+    throw new GitResourcePolicyError(
       `${field} must resolve to a positive whole millisecond.`,
     );
   }
@@ -63,7 +72,9 @@ function optionalDuration(value: unknown, field: string): number | undefined {
 function outputLimit(value: unknown): number {
   if (value === undefined) return LIMITS.git.outputBytes;
   if (typeof value !== "number" || !Number.isSafeInteger(value) || value <= 0) {
-    throw new TypeError("maxOutputBytes must be a positive whole byte count.");
+    throw new GitResourcePolicyError(
+      "maxOutputBytes must be a positive whole byte count.",
+    );
   }
   return value;
 }
@@ -85,7 +96,7 @@ export function resolveGitResourcePolicy(
     timeoutMs !== undefined &&
     timeoutMs <= warnAfterMs
   ) {
-    throw new TypeError("timeout must be greater than warnAfter.");
+    throw new GitResourcePolicyError("timeout must be greater than warnAfter.");
   }
   return Object.freeze({
     warnAfterMs,

@@ -1,3 +1,4 @@
+import { defined } from "../../../../shared/defined.js";
 import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
 import { isContainedPath } from "../../../../shared/repository-path.js";
@@ -51,8 +52,12 @@ export function prepareProjectOptions(
   projectRootNames: readonly string[],
   discoverTypes = false,
 ): ts.CompilerOptions {
+  const { composite, declaration = composite } = projectOptions;
   const prepared: ts.CompilerOptions = {
     ...projectOptions,
+    // `composite` turns declarations on. Turning it off must not lose that,
+    // or the errors only declarations have.
+    ...defined({ declaration }),
     noEmit: true,
     incremental: false,
     composite: false,

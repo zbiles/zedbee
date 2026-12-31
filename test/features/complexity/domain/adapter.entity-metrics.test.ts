@@ -9,6 +9,25 @@ import { collectChangedEntities } from "../../../../src/core/findings/attributio
 import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
 
 describe("collectComplexityObservations", () => {
+  it.each(["\u2028", "\u2029", "\r"])(
+    "finds a function after the line break %j, on the line Git gives it",
+    async (lineBreak) => {
+      const observations = await collectComplexityObservations(
+        "src/value.js",
+        `/* ${lineBreak.repeat(60)} */\nexport function pick(x) {\n  return x ? 1 : 2;\n}\n`,
+      );
+      expect(
+        observations
+          .filter(({ rule }) => rule === "cyclomatic-complexity")
+          .map(({ location, metric }) => [
+            metric?.value,
+            location?.startLine,
+            location?.endLine,
+          ]),
+      ).toEqual([[2, 2, 4]]);
+    },
+  );
+
   it("attributes object-property arrow metrics to the arrow instead of the enclosing function", async () => {
     const observations = await collectComplexityObservations(
       "src/adapter.ts",
