@@ -6,8 +6,8 @@ import type { SnapshotProgramInput } from "./host/compiler-host.js";
 import ts from "typescript";
 import { dirname, relative, resolve } from "node:path";
 import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../files/ignored-directories.js";
+import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
+import { TOOL_DIRECTORY_SET } from "../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { loadSnapshotProgramInput } from "./config/config.js";
 import { URL_SCHEME } from "../project/import-specifier.js";
@@ -129,7 +129,7 @@ class CapturedAliasResolver {
     if (expanded.includes("\\") || /%(?:2e|2f|5c)/iu.test(expanded))
       throw new TypeError("Unsafe TypeScript alias target");
     const path = this.repositoryPath(resolve(this.base, expanded));
-    if (hasIgnoredDirectorySegment(path))
+    if (path.split("/").some((part) => TOOL_DIRECTORY_SET.has(part)))
       throw new TypeError("TypeScript alias targets an excluded path");
     return path;
   }
@@ -185,7 +185,7 @@ export async function loadSnapshotAliases(
   const resolver = new CapturedAliasResolver(
     snapshotRoot,
     input,
-    registry ?? (await captureSnapshotRegistry(snapshotRoot)),
+    registry ?? (await captureImportableRegistry(snapshotRoot)),
   );
   const { configFilePath } = input.options;
   return {

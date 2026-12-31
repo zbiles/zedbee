@@ -79,7 +79,7 @@ describe("TypeScript observation adapter", () => {
       name: "CheckIncompleteError",
       code: "TYPESCRIPT_PROJECT_MISMATCH",
       paths: ["src/value.ts"],
-      snapshot: "last-commit",
+      snapshot: "staged",
       projectPaths: ["tsconfig.json"],
     });
   });

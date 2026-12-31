@@ -1,5 +1,5 @@
 import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import type { Finding, Observation } from "../../../core/findings/types.js";
+import type { Observation } from "../../../core/findings/types.js";
 import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import type {
@@ -10,13 +10,14 @@ import type {
 } from "../../../core/checks/contract/adapter.js";
 import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
 import {
-  planManagedEslintFixes,
+  planFixesWithWorkingText,
+  type BatchFixPlanner,
   createManagedEslint,
   type ManagedEslintMode,
   managedReactCorrectnessConfig,
 } from "../../managed-eslint/index.js";
 import { changedFilePaths } from "../../../core/checks/project/changed-file-paths.js";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
+import type { ExactFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
 import {
   sourceMoves,
   workspaceOwns,
@@ -39,27 +40,24 @@ const MANAGED_ENGINES: ReactEngines = {
 async function planCorrectnessFixes(
   analysis: ReactAnalysis,
   context: CheckRunContext,
-  findings: readonly Finding[],
-): Promise<readonly CheckFixCandidate[]> {
+  planBatch: BatchFixPlanner,
+): Promise<readonly ExactFileFixCandidate[]> {
   const prepared = await analysis.prepare(context, {
     target: context.target,
     side: "target",
   });
   if (prepared === undefined) return Object.freeze([]);
-  const candidates: CheckFixCandidate[] = [];
+  const candidates: ExactFileFixCandidate[] = [];
   for (const group of prepared.groups) {
     context.signal.throwIfAborted();
     try {
       candidates.push(
-        ...(await planManagedEslintFixes(
-          {
-            context,
-            checkId: "reactCorrectness",
-            files: group.files,
-            createEngine: () => analysis.createEngine(prepared, group),
-          },
-          findings,
-        )),
+        ...(await planBatch({
+          context,
+          checkId: "reactCorrectness",
+          files: group.files,
+          createEngine: () => analysis.createEngine(prepared, group),
+        })),
       );
     } catch (error) {
       throw groupAnalysisFailure(
@@ -180,7 +178,9 @@ export function createReactAdapter(
     ...(id === "reactCorrectness"
       ? {
           planFixes: (context, findings) =>
-            planCorrectnessFixes(analysis, context, findings),
+            planFixesWithWorkingText(context, findings, (planBatch) =>
+              planCorrectnessFixes(analysis, context, planBatch),
+            ),
         }
       : {}),
     collect: (context) => collectReact(analysis, context),

@@ -114,7 +114,7 @@ describe("CLI telemetry integration", () => {
       result = value;
     });
     await vi.advanceTimersByTimeAsync(20);
-    process.emit("SIGINT");
+    process.emit("SIGINT", "SIGINT");
     await vi.advanceTimersByTimeAsync(0);
     expect(signal?.aborted).toBe(true);
     expect(result).toBe(130);

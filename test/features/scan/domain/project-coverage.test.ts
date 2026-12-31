@@ -168,6 +168,74 @@ describe("diff-aware TypeScript project coverage", () => {
     },
   );
 
+  it.each(["included", "deleted"] as const)(
+    "lets a commit close an old coverage gap when the file is %s",
+    async (resolution) => {
+      const repo = await fixture();
+      const path = "extension/vitest.config.ts";
+      if (resolution === "deleted") await repo.git(["rm", path]);
+      else {
+        await repo.write(
+          "extension/tsconfig.node.json",
+          JSON.stringify({
+            compilerOptions: { composite: true, types: [] },
+            include: ["vite.config.ts", "vitest.config.ts"],
+          }),
+        );
+        await repo.write(path, "export const config = { changed: true };\n");
+        await repo.git(["add", "--all"]);
+      }
+
+      const report = await runScan({ repositoryRoot: repo.root, cache: false });
+
+      expect(report.outcome, JSON.stringify(report)).toBe("pass");
+    },
+  );
+
+  it("reports type errors in a file that a commit brings into its project", async () => {
+    const repo = await fixture();
+    await repo.write(
+      "extension/tsconfig.node.json",
+      JSON.stringify({
+        compilerOptions: { composite: true, types: [] },
+        include: ["vite.config.ts", "vitest.config.ts"],
+      }),
+    );
+    await repo.write(
+      "extension/vitest.config.ts",
+      'export const config: number = "wrong";\n',
+    );
+    await repo.git(["add", "--all"]);
+
+    const report = await runScan({ repositoryRoot: repo.root, cache: false });
+
+    expect(report.outcome, JSON.stringify(report)).toBe("blocked");
+    expect(report.summary.findings).toContainEqual(
+      expect.objectContaining({
+        rule: "typescript/TS2322",
+        location: expect.objectContaining({
+          file: "extension/vitest.config.ts",
+        }),
+      }),
+    );
+  });
+
+  it.each([
+    'import("https://example.invalid/x");',
+    'require("../../../outside/thing");',
+    'require(".\\\\win");',
+  ])("is not stopped by %s in a file outside the project", async (source) => {
+    const repo = await fixture();
+    await repo.write("web/public/old.js", `${source}\n`);
+    await repo.commitAll("add an unrelated script");
+    await repo.write("web/src/other.ts", "export const other = 1;\n");
+    await repo.git(["add", "--all"]);
+
+    const report = await runScan({ repositoryRoot: repo.root, cache: false });
+
+    expect(report.outcome, JSON.stringify(report)).toBe("pass");
+  });
+
   it("still checks covered consumers in a workspace with an existing gap", async () => {
     const repo = await fixture();
     await repo.write(

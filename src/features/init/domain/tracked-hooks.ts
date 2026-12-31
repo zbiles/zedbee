@@ -2,8 +2,11 @@ import {
   HOOK_PATHS,
   hooksPathValue,
   trackedRuntimeChanges,
+  trackedRuntimePolicy,
   validateLocalHookMigration,
+  wouldStopHooksElsewhere,
 } from "../../hooks/index.js";
+import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { isGitCheckout } from "../data/git-checkout.js";
 import type { InitProposal } from "../contract/types.js";
@@ -41,7 +44,11 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
     throw new TrackedHookActivationError(
       "Zedbee will not replace another configured hook integration.",
     );
-  if (before === null) await validateLocalHookMigration(root);
+  if (before === null) {
+    await validateLocalHookMigration(root);
+    // The local hook keeps scanning here until every checkout has the files.
+    if (await wouldStopHooksElsewhere(root)) return;
+  }
   const runtime = await trackedRuntimeChanges(root);
   if (runtime === undefined)
     throw new TrackedHookActivationError(
@@ -68,13 +75,23 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
   await applyInitProposal(proposal);
 }
 
+/** From a subfolder, the checkout around it when that checkout tracks its hooks. */
+async function trackedCheckoutRoot(cwd: string): Promise<string> {
+  if (await isGitCheckout(cwd)) return cwd;
+  const root = await resolveGitRepositoryRoot(cwd).catch(() => undefined);
+  return root !== undefined &&
+    (await trackedRuntimePolicy(root)) !== "untracked"
+    ? root
+    : cwd;
+}
+
 /** Runs tracked hook activation and reports a refusal without leaking other errors. */
 export async function activateTrackedHooks(
   root: string,
   writeStderr: (value: string) => void,
 ): Promise<0 | 2> {
   try {
-    await installTrackedHooks(root);
+    await installTrackedHooks(await trackedCheckoutRoot(root));
     return 0;
   } catch (error) {
     const reason =
