@@ -414,7 +414,7 @@ describe("lintAdapter", () => {
         "Zedbee found TypeScript files that are not included in any loaded TypeScript project. Typed lint stopped because unrelated project settings could produce inaccurate results.",
       path: "docs/config.mts",
       paths: ["docs/config.mts"],
-      snapshot: "last-commit",
+      snapshot: "staged",
       projectPaths: ["tools/tsconfig.json"],
       remediation:
         'Add these files to "files" or "include" in the correct tsconfig.json. If they belong to another project, ensure Zedbee can find that project\'s tsconfig.json. If they are intentionally outside a project, set checks.lint.typeInformation to "when-available" for those files to run basic lint instead.',

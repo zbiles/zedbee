@@ -33,15 +33,11 @@ export function createSnapshotProjectCoverage(
   operation: AnalyzerOperation = "collect",
 ): SnapshotProjectCoverage {
   const projects = new Map<string, Promise<SnapshotProjectSet>>();
-  const changed = {
-    baseline: new Set<string>(),
-    target: new Set<string>(),
-  };
-  for (const file of context.changeSet.files.values()) {
-    if (file.status !== "added")
-      changed.baseline.add(file.previousPath ?? file.path);
-    if (file.status !== "deleted") changed.target.add(file.path);
-  }
+  const changed = new Set(
+    [...context.changeSet.files.values()].flatMap(({ path, status }) =>
+      status === "deleted" ? [] : [path],
+    ),
+  );
   const load: SnapshotProjectCoverage["load"] = (workspace, side) => {
     const key = `${side}:${workspace.relativeRoot}`;
     let pending = projects.get(key);
@@ -86,11 +82,13 @@ export function createSnapshotProjectCoverage(
     load,
     async required(uncovered, workspace, side) {
       context.signal.throwIfAborted();
+      // The last commit cannot be corrected. A gap that still exists is
+      // reported for the staged side, where it can be.
+      if (side === "baseline") return [];
       const directlyRequired = (path: string) =>
-        changed[side].has(path) ||
+        changed.has(path) ||
         context.policyForFile(checkId, path, side).when === "always";
-      if (side === "baseline" || uncovered.every(directlyRequired))
-        return uncovered.filter(directlyRequired);
+      if (uncovered.every(directlyRequired)) return uncovered;
       const baselineWorkspace = context.baselineInspection.workspaces.find(
         ({ relativeRoot }) => relativeRoot === workspace.relativeRoot,
       );
