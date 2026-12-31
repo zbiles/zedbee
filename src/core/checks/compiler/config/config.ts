@@ -6,6 +6,7 @@ import {
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { relative } from "node:path";
 import type * as ts from "typescript";
+import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
 import { SnapshotConfigurationError } from "./config-validation.js";
@@ -13,6 +14,7 @@ import {
   type PreparedSnapshotProgramFiles,
   PROJECT_SOURCE,
   prepareSnapshotProgramFiles,
+  replaceConfigs,
 } from "../program-files.js";
 import { parsePreparedConfig } from "./config-graph.js";
 
@@ -72,7 +74,9 @@ async function programInputForConfig(
   );
   const parsedRoots = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
-    .filter((path) => allowedRoots.has(path));
+    .filter(
+      (path) => allowedRoots.has(path) || hasIgnoredDirectorySegment(path),
+    );
   const rootNames = parsedRoots;
   return {
     repositoryRoot,
@@ -98,7 +102,52 @@ export async function loadSnapshotProgramProjects(
   repositoryRoot: string,
   workspace: WorkspaceInspection,
 ): Promise<readonly SnapshotProgramProject[]> {
-  const prepared = await prepareSnapshotProgramFiles(snapshotRoot, workspace);
+  return projectsFromPreparedFiles(
+    await prepareSnapshotProgramFiles(snapshotRoot, workspace),
+    repositoryRoot,
+    workspace,
+  );
+}
+
+export interface WorkspaceSnapshot {
+  readonly snapshotRoot: string;
+  readonly workspace: WorkspaceInspection;
+}
+
+/** Loads one snapshot's sources under another snapshot's configuration. */
+export async function loadProjectsWithConfigsFrom(
+  configs: WorkspaceSnapshot,
+  sources: WorkspaceSnapshot,
+  repositoryRoot: string,
+): Promise<readonly SnapshotProgramProject[]> {
+  const configured = await prepareSnapshotProgramFiles(
+    configs.snapshotRoot,
+    configs.workspace,
+  );
+  // Loading them first finds every config they reach, or says what is wrong.
+  await projectsFromPreparedFiles(
+    configured,
+    repositoryRoot,
+    configs.workspace,
+  );
+  return projectsFromPreparedFiles(
+    replaceConfigs(
+      await prepareSnapshotProgramFiles(
+        sources.snapshotRoot,
+        sources.workspace,
+      ),
+      configured,
+    ),
+    repositoryRoot,
+    { ...sources.workspace, tsconfigPaths: configs.workspace.tsconfigPaths },
+  );
+}
+
+async function projectsFromPreparedFiles(
+  prepared: PreparedSnapshotProgramFiles,
+  repositoryRoot: string,
+  workspace: WorkspaceInspection,
+): Promise<readonly SnapshotProgramProject[]> {
   const preferred = canonicalWorkspaceConfig(workspace);
   const configPaths = workspace.tsconfigPaths.includes(preferred)
     ? [

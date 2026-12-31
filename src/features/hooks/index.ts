@@ -4,12 +4,15 @@ export type {
   ResolvedHookChoice,
 } from "./contract/types.js";
 export {
-  HookInstallationError,
   resolveHookCommand,
   resolveLocalSchemaReference,
 } from "./domain/command.js";
 export { detectHookIntegration } from "./domain/detect.js";
-export { HOOKS_PATH_SETTING, HOOK_PATHS } from "./contract/hook-paths.js";
+export {
+  HOOKS_PATH_SETTING,
+  HOOK_PATHS,
+  LEFTHOOK_YAML_FILES,
+} from "./contract/hook-paths.js";
 export {
   TRACKED_HOOK_NAMES,
   isStockHuskyDispatcher,
@@ -32,7 +35,7 @@ export {
 } from "./data/hook-files.js";
 export { hooksPathValue } from "./data/git-hook-state.js";
 export type { DetectedHookIntegration } from "./domain/integrations/integration.js";
-export { customGitHookPath } from "./data/managers/custom-hook-path.js";
+export { customHookScriptPath } from "./data/managers/custom-hook-path.js";
 export { resolveRawGitHookPath } from "./data/managers/raw-hook-path.js";
 export {
   HOOK_UPDATE_TITLE,
@@ -41,3 +44,5 @@ export {
 } from "./domain/notice-messages.js";
 export { inspectHookMaintenance } from "./domain/update-notice.js";
 export { inspectHookState } from "./domain/hook-state.js";
+export { wouldStopHooksElsewhere } from "./data/other-checkouts.js";
+export { HookInstallationError } from "./contract/installation-error.js";

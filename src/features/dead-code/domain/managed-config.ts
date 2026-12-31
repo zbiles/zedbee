@@ -1,6 +1,6 @@
 import { posix } from "node:path";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
@@ -225,7 +225,7 @@ export async function createManagedKnipConfig(
   // A caller-supplied registry is reused, but each default capture must be a
   // fresh snapshot walk (spec §3.5).
   const registry =
-    options.registry ?? (await captureSnapshotRegistry(snapshotRoot));
+    options.registry ?? (await captureImportableRegistry(snapshotRoot));
   assertEntryPoints(inspection, options.entryPoints ?? []);
   const helpers = await loadKnipHelpers();
   const inputs: ConfigInputs = { inspection, registry, helpers, options };

@@ -1,4 +1,5 @@
 import { HOOK_PATHS } from "../contract/hook-paths.js";
+import { HookInstallationError } from "../contract/installation-error.js";
 import { dirname } from "node:path";
 import {
   hasHookExecutePermission,
@@ -187,7 +188,7 @@ export async function validateLocalHookMigration(root: string): Promise<void> {
       continue;
     // Recognize the exact stock template shipped before hook attribution too.
     if (!isReplaceableLocalHook(name, original.contents))
-      throw new Error(
+      throw new HookInstallationError(
         "Tracked setup cannot preserve custom local hook execution. Keep the local integration or migrate those hooks manually first.",
       );
   }

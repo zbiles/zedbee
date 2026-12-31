@@ -10,6 +10,7 @@ import { createKnipFilesystem, INERT_TSCONFIG } from "./captured-filesystem.js";
 import type { KnipJob } from "./executor.js";
 import { clearKnipBindings, installKnipBindings } from "./knip-bindings.js";
 import { parserAcceptingJsx } from "./knip-parser.js";
+import { followIgnoredFolders } from "./knip-reach.js";
 import { reportFor } from "./knip-report.js";
 import { managedKnipEntry } from "../../../core/checks/contract/managed-knip.js";
 import { MANAGED_CONFIG, VIRTUAL_ROOT } from "./virtual-snapshot.js";
@@ -63,9 +64,12 @@ async function run(job: KnipJob) {
       resolver: resolver.binding,
       parser: parserAcceptingJsx(parser),
     });
+    await followIgnoredFolders();
     const result = await analyze(job.workspace);
     view.assertComplete();
-    const report = reportFor(result);
+    const report = reportFor(result, (path) =>
+      view.fs.readFileSync(path, "utf8"),
+    );
     if (Buffer.byteLength(JSON.stringify(report)) > LIMITS.deadCode.reportBytes)
       throw new RangeError("Knip output capacity");
     return { report, dependencyInputs: view.capture.manifest() };

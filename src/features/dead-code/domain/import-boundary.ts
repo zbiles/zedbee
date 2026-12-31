@@ -7,6 +7,7 @@ import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js"
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { isRecord } from "../../../shared/is-record.js";
 import {
+  namesNoRepositoryFile,
   URL_SCHEME,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
@@ -65,6 +66,7 @@ export class KnipImportValidator {
     sourcePath: string,
     rawSpecifier: string,
   ): Promise<void> {
+    if (namesNoRepositoryFile(rawSpecifier)) return;
     validateSpecifier(sourcePath, rawSpecifier);
     const specifier = this.#options.sanitizeSpecifier(rawSpecifier);
     validateSpecifier(sourcePath, specifier);
