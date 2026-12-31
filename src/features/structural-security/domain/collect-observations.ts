@@ -8,7 +8,7 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { structuralSecurityIdentity } from "./fingerprint.js";
 import { parseStructuralSource } from "./parser.js";
-import { createRuleContext } from "./rule-context.js";
+import { createRuleContext } from "./create-rule-context.js";
 import { contextualRules } from "./rules.js";
 
 function languageFor(file: string): Lang {
