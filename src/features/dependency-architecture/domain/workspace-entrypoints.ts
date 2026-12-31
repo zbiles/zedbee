@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { join, posix } from "node:path";
 import { readJsonData } from "../../../core/project/read-json.js";
 import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
@@ -13,10 +14,10 @@ import {
 import { packageExportTargetsForConditions } from "../../../core/checks/project/package-export-targets.js";
 
 function entrypointRecord(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError("Invalid workspace package entrypoints");
   }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 // Match dependency-cruiser's shared resolver conditions rather than

@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { realpath, lstat } from "node:fs/promises";
 import { posix, resolve, relative, sep } from "node:path";
 import { readContainedFile } from "../../project/read-contained-file.js";
@@ -39,8 +40,7 @@ function capturedPackageNames(
       if (source === undefined) return undefined;
       try {
         const data: unknown = JSON.parse(source);
-        if (typeof data !== "object" || data === null || Array.isArray(data))
-          return undefined;
+        if (!isRecord(data)) return undefined;
         if ("name" in data && typeof data.name === "string")
           names.add(data.name);
       } catch {

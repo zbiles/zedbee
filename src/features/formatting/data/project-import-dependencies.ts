@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -42,12 +43,7 @@ function declaredPackages(
   const names = new Set<string>();
   for (const section of DEPENDENCY_SECTIONS) {
     const declarations = manifest[section];
-    if (
-      typeof declarations !== "object" ||
-      declarations === null ||
-      Array.isArray(declarations)
-    )
-      continue;
+    if (!isRecord(declarations)) continue;
     for (const name of Object.keys(declarations)) {
       if (!isImportPackageName(name)) throw new ImportCaptureError();
       names.add(name);

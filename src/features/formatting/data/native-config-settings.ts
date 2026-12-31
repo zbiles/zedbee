@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { defined } from "../../../shared/defined.js";
 import {
   formattingSettingsSchema,
@@ -72,7 +73,7 @@ function sanitizeSettings(
   limitations: string[],
   context: string,
 ): Partial<FormattingSettings> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     limitations.push(
       `The ${context} is not a plain object and was not copied.`,
     );
@@ -130,7 +131,7 @@ function sanitizeOverrideEntry(
   entry: unknown,
   limitations: string[],
 ): ImportableNativeConfig["overrides"][number] | undefined {
-  if (typeof entry !== "object" || entry === null || Array.isArray(entry)) {
+  if (!isRecord(entry)) {
     limitations.push(
       "An exported configuration override is not a plain object and was not copied.",
     );
@@ -180,11 +181,7 @@ export function representableConfig(exported: unknown): ImportableNativeConfig {
     );
     return { settings: {}, overrides: [], limitations };
   }
-  if (
-    typeof exported !== "object" ||
-    exported === null ||
-    Array.isArray(exported)
-  ) {
+  if (!isRecord(exported)) {
     limitations.push(
       "The exported configuration is not a plain object and cannot be represented.",
     );

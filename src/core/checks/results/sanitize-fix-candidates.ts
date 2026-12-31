@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import {
   isExactFixCheck,
   isFormatFixCheck,
@@ -25,7 +26,7 @@ interface FixCandidateScope {
 }
 
 function record(value: unknown, field: string): CandidateRecord {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError(`Expected ${field} to be an object`);
   }
   return value as CandidateRecord;

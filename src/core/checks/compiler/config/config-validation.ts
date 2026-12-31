@@ -1,3 +1,4 @@
+import { isRecord } from "../../../../shared/is-record.js";
 import { containedRelativeRequest } from "./config-requests.js";
 
 /** Internal config failures retain only repository paths and numeric TS codes. */
@@ -25,10 +26,10 @@ export function containedRepositoryPath(
 }
 
 export function record(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     throw new TypeError("Invalid TypeScript configuration");
   }
-  return value as Record<string, unknown>;
+  return value;
 }
 
 function stringList(configPath: string, value: unknown): void {
