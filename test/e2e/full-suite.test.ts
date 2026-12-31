@@ -89,7 +89,7 @@ describe("release verification contract", () => {
       {
         id: "schema",
         command: "node",
-        args: ["dist/core/configuration/json-schema.js", "--check"],
+        args: ["scripts/generate-config-schema.mjs", "--check"],
       },
       { id: "licenses", command: "npm", args: ["run", "licenses:check"] },
       {
@@ -154,14 +154,14 @@ describe("release verification contract", () => {
       join(fixture, "build.mjs"),
       [
         'import { mkdirSync, writeFileSync } from "node:fs";',
-        'mkdirSync("dist/core/configuration", { recursive: true });',
+        'mkdirSync("dist", { recursive: true });',
         'writeFileSync("dist/generated.js", "export const value = 1;\\n");',
         'writeFileSync("dist/generated.d.ts", "export declare const value: number;\\n");',
-        'writeFileSync("dist/core/configuration/json-schema.js", "export {};\\n");',
       ].join("\n"),
     );
     for (const file of [
       "scripts/check-package-contents.mjs",
+      "scripts/generate-config-schema.mjs",
       "bench/run.mts",
       "node_modules/vitest/vitest.mjs",
     ]) {
