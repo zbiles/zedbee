@@ -34,6 +34,17 @@ describe("per-file exact-edit mapping", () => {
     expect(composeExactFixes("a😀b", "Xa😀b", [edit(1, 3)])).toBe("XaFIXb");
   });
 
+  it("leaves an edit alone when the working text already has it", () => {
+    expect(composeExactFixes("abc", "aFIXc", [edit(1, 2)])).toBe("aFIXc");
+    expect(composeExactFixes("abc", "XaFIXcY", [edit(1, 2)])).toBe("XaFIXcY");
+    expect(composeExactFixes("abc", "aFIXbc", [edit(1, 1)])).toBe("aFIXbc");
+    expect(composeExactFixes("abc", "FIX", [edit(0, 3)])).toBe("FIX");
+    expect(composeExactFixes("abc", "aFIX!c", [edit(1, 2)])).toBeUndefined();
+    expect(composeExactFixes("abc", "aX\nFIXc", [edit(1, 2)])).toBe("aX\nFIXc");
+    expect(composeExactFixes("abc", "aFIX\nXc", [edit(1, 2)])).toBe("aFIX\nXc");
+    expect(composeExactFixes("abc", "aFIX", [edit(1, 2)])).toBeUndefined();
+  });
+
   it("refuses overlapping edits instead of garbling the file", () => {
     expect(
       composeExactFixes("abcdef", "abcdef", [edit(1, 4), edit(2, 5)]),
@@ -79,6 +90,7 @@ describe("per-file exact-edit mapping", () => {
           file: "a.ts",
           baseSource: base,
           edits,
+          working: { sha256: "unused", fixes: edits },
         },
       ],
       new Map([
@@ -107,6 +119,7 @@ describe("per-file exact-edit mapping", () => {
           file: "a.ts",
           baseSource: "abcdef",
           edits: [edit(1, 2), edit(4, 5)],
+          working: { sha256: "unused", fixes: [edit(4, 5)] },
         },
       ],
       new Map([
@@ -191,6 +204,7 @@ describe("per-file exact-edit mapping", () => {
       expect(mapping.mapEdit(edit(position, position + 1))).toEqual({
         start: position + 1,
         end: position + 2,
+        isApplied: false,
       });
   });
 });

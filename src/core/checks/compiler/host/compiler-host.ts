@@ -4,7 +4,6 @@ import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
   createModuleHost,
   createModuleResolver,
-  isBareSpecifier,
 } from "./compiler-host-resolution.js";
 import {
   captureSnapshotFiles,
@@ -18,11 +17,7 @@ import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
-import {
-  namesNoRepositoryFile,
-  WINDOWS_PATH as WINDOWS_DRIVE_PATH,
-} from "../../project/import-specifier.js";
-import { containedRelativeRequest } from "../config/config-requests.js";
+import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
 import {
   analysisKey,
   analysisStore,
@@ -66,39 +61,6 @@ interface SnapshotProgram {
   readonly writes: readonly string[];
 }
 
-function validateProjectSpecifier(sourcePath: string, specifier: string): void {
-  if (isBareSpecifier(specifier)) return;
-  if (
-    containedRelativeRequest(normalizeRepositoryPath(sourcePath), specifier) ===
-    undefined
-  ) {
-    throw new TypeError("Unsafe TypeScript module path");
-  }
-}
-
-const validatedSpecifierRecords = new WeakSet<
-  Readonly<Record<string, string>>
->();
-
-/** Rejects unsafe relative specifiers; a frozen record is checked only once. */
-function validateProjectSpecifiers(
-  files: Readonly<Record<string, string>>,
-): void {
-  if (validatedSpecifierRecords.has(files)) return;
-  for (const [path, source] of Object.entries(files)) {
-    const preprocessed = ts.preProcessFile(source, true, true);
-    for (const reference of preprocessed.importedFiles) {
-      if (!namesNoRepositoryFile(reference.fileName))
-        validateProjectSpecifier(path, reference.fileName);
-    }
-    for (const reference of preprocessed.referencedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-  }
-  // A mutable record could gain an unsafe specifier later; only cache frozen ones.
-  if (Object.isFrozen(files)) validatedSpecifierRecords.add(files);
-}
-
 export function createSnapshotProgram(
   input: SnapshotProgramInput,
 ): SnapshotProgram {
@@ -140,31 +102,51 @@ export function createSnapshotProgram(
   return result;
 }
 
+/**
+ * Where a program resolves relative paths from. TypeScript also probes from
+ * here when it suggests an import, including a `pathsBasePath` inherited from
+ * another config, so each referenced project needs its own.
+ */
+function programDirectory(
+  snapshotRoot: string,
+  { baseUrl, configFilePath, paths, pathsBasePath }: ts.CompilerOptions,
+): string {
+  const configDirectory =
+    typeof configFilePath === "string"
+      ? dirname(resolve(snapshotRoot, configFilePath))
+      : snapshotRoot;
+  return resolve(
+    configDirectory,
+    baseUrl ??
+      (paths !== undefined && typeof pathsBasePath === "string"
+        ? pathsBasePath
+        : configDirectory),
+  );
+}
+
 function createHost(
   state: SnapshotProgramState,
   projectOptions: ts.CompilerOptions,
 ): ts.CompilerHost {
   const { snapshotRoot, files, dependencies } = state;
-  const configDirectory =
-    typeof projectOptions.configFilePath === "string"
-      ? dirname(resolve(snapshotRoot, projectOptions.configFilePath))
-      : snapshotRoot;
-  // TS's diagnostic module-specifier generation probes paths relative to its
-  // alias base (including pathsBasePath inherited from another config).
-  // Keep this context per program: referenced projects can use different bases.
-  const pathsBasePath = projectOptions.pathsBasePath;
-  const lookupDirectory = resolve(
-    configDirectory,
-    projectOptions.baseUrl ??
-      (projectOptions.paths !== undefined && typeof pathsBasePath === "string"
-        ? pathsBasePath
-        : configDirectory),
-  );
+  const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
   const absolutePath = (path: string): string => resolve(lookupDirectory, path);
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
-  const host: ts.CompilerHost = {
+  // `createProgram` reads this switch, though only the watch host declares it.
+  const host: ts.CompilerHost &
+    Pick<
+      ts.WatchCompilerHost<ts.BuilderProgram>,
+      "useSourceOfProjectReferenceRedirect"
+    > = {
     ...defaultHost,
+    // Captured paths match exactly, whatever the disk does. Otherwise
+    // TypeScript lower-cases some lookups, which then miss the snapshot.
+    useCaseSensitiveFileNames: () => true,
+    getCanonicalFileName: (name) => name,
+    // Snapshots hold tracked files, so a referenced project's build output is
+    // never there. Read its sources instead, as editors do.
+    useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
     fileExists: moduleHost.fileExists,
     readFile(path) {
@@ -238,7 +220,11 @@ function capturedRootName(
   return absolute;
 }
 
-/** Appends a program for each project reachable through references, once. */
+/**
+ * Appends a program for each project reachable through references, once. A
+ * project comes before those that reference it: they contain its sources too,
+ * and typed lint takes a file from the first program that has it.
+ */
 function addReferencedPrograms(
   state: SnapshotProgramState,
   programs: ts.Program[],
@@ -263,13 +249,13 @@ function addReferencedPrograms(
         projectReferences: reference.commandLine.projectReferences,
       }),
     });
-    programs.push(referencedProgram);
     addReferencedPrograms(
       state,
       programs,
       visitedReferences,
       referencedProgram.getResolvedProjectReferences(),
     );
+    programs.push(referencedProgram);
   }
 }
 
@@ -282,22 +268,11 @@ function createFreshSnapshotProgram(
     input.dependencies ?? new CapturedDependencies({ repositoryRoot });
   const files = captureSnapshotFiles(snapshotRoot, input.files);
   const snapshotDirectories = indexSnapshotDirectories(files);
-  validateProjectSpecifiers(input.files);
-  const options: ts.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    skipLibCheck: true,
-    ...input.options,
-    noEmit: true,
-    incremental: false,
-    composite: false,
-  };
   const state: SnapshotProgramState = {
     repositoryRoot,
     snapshotRoot,
     packageRoot: resolve(repositoryRoot, "node_modules"),
-    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(options)),
+    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
@@ -312,7 +287,7 @@ function createFreshSnapshotProgram(
   );
   const preparedOptions = prepareProjectOptions(
     state,
-    options,
+    input.options,
     rootNames,
     true,
   );
@@ -324,13 +299,14 @@ function createFreshSnapshotProgram(
       ? {}
       : { projectReferences: [...input.projectReferences] }),
   });
-  const programs: ts.Program[] = [program];
+  const programs: ts.Program[] = [];
   addReferencedPrograms(
     state,
     programs,
     new Set(),
     program.getResolvedProjectReferences(),
   );
+  programs.push(program);
   for (const item of programs) resolvedDependencies.set(item, state.edges);
   return {
     program,

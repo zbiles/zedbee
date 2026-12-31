@@ -43,6 +43,8 @@ export interface RepositoryInspection {
   readonly fileSymlinkTargets?: readonly string[];
   /** Discovered physical source files without a declared workspace owner. */
   readonly unownedSourceFiles?: readonly string[];
+  /** Source files the checks cannot handle because of a backslash. */
+  readonly unsupportedSourceNames?: readonly string[];
   readonly packageManager: PackageManager;
   readonly lockfiles: readonly string[];
   readonly workspaces: readonly WorkspaceInspection[];
