@@ -13,6 +13,7 @@ import {
   type WorkspaceIndependenceProof,
 } from "./session.js";
 import { resolveSnapshotMetadata } from "./snapshot.js";
+import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
 
 /** A parsed file in the graph, with the references TypeScript found in it. */
 interface VisitedSource {
@@ -93,11 +94,6 @@ function hasOpenModuleLoader(
         !ts.isStringLiteralLike(node.arguments[0]!))
     )
       unsafe = true;
-    if (
-      ts.isMetaProperty(node) &&
-      node.keywordToken === ts.SyntaxKind.ImportKeyword
-    )
-      unsafe = true;
     if (!unsafe) ts.forEachChild(node, visit);
   };
   visit(tree);
@@ -163,29 +159,38 @@ function pushReferencedFiles(
 
 async function pushTypeReferences(
   graph: ProjectGraph,
-  { path, pre }: VisitedSource,
+  { path, local, pre }: VisitedSource,
 ): Promise<boolean> {
   const { scope, prepared, hosts } = graph;
-  const { charge, separateInstall, ts } = scope.session;
+  const { charge, context, separateInstall, ts } = scope.session;
+  const installedPath = dependencyResolutionContainingFile(
+    context.repositoryRoot,
+    scope.inspection.snapshotRoot,
+    path,
+  );
   for (const item of pre.typeReferenceDirectives) {
     for (const mode of [
       ts.ModuleKind.ESNext,
       ts.ModuleKind.CommonJS,
     ] as const) {
       charge();
-      const found = (
-        await resolveSnapshotMetadata(scope, () =>
-          ts.resolveTypeReferenceDirective(
-            item.fileName,
-            path,
-            prepared,
-            hosts.host,
-            undefined,
-            undefined,
-            mode,
-          ),
-        )
-      ).resolvedTypeReferenceDirective;
+      const resolveFrom = (from: string) =>
+        ts.resolveTypeReferenceDirective(
+          item.fileName,
+          from,
+          prepared,
+          hosts.host,
+          undefined,
+          undefined,
+          mode,
+        ).resolvedTypeReferenceDirective;
+      // A snapshot has no `node_modules`, so packages are looked up from the
+      // project, as the compiler host does.
+      const found = await resolveSnapshotMetadata(
+        scope,
+        () =>
+          resolveFrom(path) ?? (local ? resolveFrom(installedPath) : undefined),
+      );
       if (!found?.resolvedFileName) {
         if (!separateInstall || !isPackageSpecifier(item.fileName))
           return false;
