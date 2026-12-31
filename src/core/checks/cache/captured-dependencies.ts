@@ -108,6 +108,14 @@ export class CapturedDependencies {
     return probe.kind === "entry" && probe.entryType === "directory";
   }
 
+  /** The repository's own folder that a package link leads to, if it does. */
+  repositoryFolder(path: string): string | undefined {
+    const { probe } = this.entries.capture(path);
+    return probe.kind === "entry" && probe.entryType === "directory"
+      ? this.roots.repositoryFolder(path)
+      : undefined;
+  }
+
   /** Preserve the compiler's logical realpath behavior while observing link identity. */
   realpath(path: string): string {
     this.entries.capture(path);

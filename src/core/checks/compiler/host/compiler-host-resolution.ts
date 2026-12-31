@@ -13,6 +13,8 @@ import {
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
 import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
+import { packageName, typesPackageName } from "../../project/package-name.js";
+import { workspaceLinkHost } from "../workspace-link.js";
 
 /** Resolves a path the compiler gave relative to the project's lookup base. */
 type AbsolutePath = (path: string) => string;
@@ -144,67 +146,140 @@ function rememberEdge(
   edges.set(from, targets);
 }
 
-/** Resolves one import: captured files first, then installed packages. */
-function resolveSpecifier(
-  resolution: ModuleResolution,
-  {
+/** One import, as TypeScript asks for it. */
+interface ModuleRequest {
+  readonly specifier: string;
+  readonly containingFile: string;
+  readonly redirectedReference: ts.ResolvedProjectReference | undefined;
+  readonly resolutionOptions: ts.CompilerOptions;
+  readonly mode: ts.ResolutionMode;
+}
+
+type ResolvedModule = ts.ResolvedModuleWithFailedLookupLocations;
+
+/** Undefined unless the import names a workspace that is linked and captured. */
+function resolveLinkedWorkspace(
+  { state, snapshotModuleHost }: ModuleResolution,
+  request: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const { specifier, containingFile, resolutionOptions } = request;
+  const host = workspaceLinkHost(
+    { ...state, snapshotHost: snapshotModuleHost },
+    specifier,
+    installedFile,
+  );
+  if (host === undefined) return undefined;
+  const linked = ts.resolveModuleName(
     specifier,
     containingFile,
-    redirectedReference,
+    { ...resolutionOptions, preserveSymlinks: false },
+    host,
+    undefined,
+    request.redirectedReference,
+    request.mode,
+  );
+  return linked.resolvedModule === undefined ? undefined : linked;
+}
+
+/** Undefined unless the import names an installed package. */
+function resolveInstalled(
+  { state, moduleHost, cachesFor }: ModuleResolution,
+  { specifier, resolutionOptions, redirectedReference, mode }: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const installed = ts.resolveModuleName(
+    specifier,
+    installedFile,
     resolutionOptions,
+    moduleHost,
+    cachesFor(resolutionOptions).installed,
+    redirectedReference,
     mode,
-  }: {
-    readonly specifier: string;
-    readonly containingFile: string;
-    readonly redirectedReference: ts.ResolvedProjectReference | undefined;
-    readonly resolutionOptions: ts.CompilerOptions;
-    readonly mode: ts.ResolutionMode;
-  },
-): ts.ResolvedModuleWithFailedLookupLocations {
+  );
+  return installed.resolvedModule !== undefined &&
+    state.dependencies.packageFileExists(
+      resolve(installed.resolvedModule.resolvedFileName),
+    )
+    ? installed
+    : undefined;
+}
+
+/** Finds a package that is not among the captured files. */
+function resolvePackage(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  return (
+    resolveLinkedWorkspace(resolution, request, installedFile) ??
+    resolveInstalled(resolution, request, installedFile)
+  );
+}
+
+const JAVASCRIPT = /^\.[cm]?jsx?$/u;
+
+/**
+ * Prefers a package's separate `@types` over its JavaScript, as TypeScript does.
+ * A linked package and its types are found in different places, so one lookup
+ * cannot see both.
+ */
+function resolveTypedPackage(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const { specifier } = request;
+  const found = resolvePackage(resolution, request, installedFile);
+  const name = packageName(specifier);
+  if (
+    name === undefined ||
+    !JAVASCRIPT.test(found?.resolvedModule?.extension ?? "")
+  )
+    return found;
+  const types = typesPackageName(name) + specifier.slice(name.length);
+  return (
+    resolvePackage(
+      resolution,
+      { ...request, specifier: types },
+      installedFile,
+    ) ?? found
+  );
+}
+
+/** Resolves one import: captured files first, then linked workspaces, then
+ * installed packages. */
+function resolveSpecifier(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+): ResolvedModule {
   const { state, absolutePath, moduleHost, snapshotModuleHost } = resolution;
+  const { specifier, containingFile, resolutionOptions } = request;
   const caches = resolution.cachesFor(resolutionOptions);
   const fromSnapshot = state.files.has(absolutePath(containingFile));
-  const localResolution = ts.resolveModuleName(
+  let resolved: ResolvedModule | undefined = ts.resolveModuleName(
     specifier,
     containingFile,
     resolutionOptions,
     fromSnapshot ? snapshotModuleHost : moduleHost,
     fromSnapshot ? caches.snapshot : caches.installed,
-    redirectedReference,
-    mode,
+    request.redirectedReference,
+    request.mode,
   );
-  if (localResolution.resolvedModule !== undefined) {
-    rememberEdge(
-      state,
+  if (resolved.resolvedModule === undefined) {
+    if (!isBareSpecifier(specifier)) return resolved;
+    const installedFile = dependencyResolutionContainingFile(
+      state.repositoryRoot,
+      state.snapshotRoot,
       containingFile,
-      localResolution.resolvedModule.resolvedFileName,
+      state.workspaceAlias,
     );
-    return localResolution;
+    resolved = fromSnapshot
+      ? resolveTypedPackage(resolution, request, installedFile)
+      : resolveInstalled(resolution, request, installedFile);
   }
-  if (!isBareSpecifier(specifier)) return localResolution;
-  const syntheticContaining = dependencyResolutionContainingFile(
-    state.repositoryRoot,
-    state.snapshotRoot,
-    containingFile,
-    state.workspaceAlias,
-  );
-  const resolved = ts.resolveModuleName(
-    specifier,
-    syntheticContaining,
-    resolutionOptions,
-    moduleHost,
-    caches.installed,
-    redirectedReference,
-    mode,
-  );
-  if (
-    resolved.resolvedModule === undefined ||
-    !state.dependencies.packageFileExists(
-      resolve(resolved.resolvedModule.resolvedFileName),
-    )
-  ) {
+  if (resolved?.resolvedModule === undefined)
     return { resolvedModule: undefined };
-  }
   rememberEdge(state, containingFile, resolved.resolvedModule.resolvedFileName);
   return resolved;
 }
@@ -215,9 +290,11 @@ function resolveSpecifier(
  */
 export function createTypeReferenceResolver(
   state: SnapshotProgramState,
+  absolutePath: AbsolutePath,
   moduleHost: ts.ModuleResolutionHost,
   setsTypeRoots: boolean,
 ): NonNullable<ts.CompilerHost["resolveTypeReferenceDirectiveReferences"]> {
+  const snapshotHost = createSnapshotModuleHost(state, absolutePath);
   return (references, containingFile, redirectedReference, options, source) => {
     // TypeScript looks for the `types` list among installed packages only when
     // the project has no `typeRoots`. Ours stand in for the default ones.
@@ -237,21 +314,41 @@ export function createTypeReferenceResolver(
               reference.fileName,
               reference.resolutionMode ?? source?.impliedNodeFormat,
             ];
-      const resolveFrom = (from: string, lookupOptions: ts.CompilerOptions) =>
+      const resolveFrom = (
+        from: string,
+        lookupOptions: ts.CompilerOptions,
+        host = moduleHost,
+      ) =>
         ts.resolveTypeReferenceDirective(
           name,
           from,
           lookupOptions,
-          moduleHost,
+          host,
           redirectedReference,
           undefined,
           mode,
         );
       const found = resolveFrom(containingFile, options);
-      return found.resolvedTypeReferenceDirective === undefined &&
-        isSnapshotPath(state, containingFile)
+      if (
+        found.resolvedTypeReferenceDirective !== undefined ||
+        !isSnapshotPath(state, containingFile)
+      )
+        return found;
+      const linkHost = workspaceLinkHost(
+        { ...state, snapshotHost },
+        name,
+        installedFile,
+      );
+      const linked =
+        linkHost &&
+        resolveFrom(
+          containingFile,
+          { ...installedOptions, preserveSymlinks: false },
+          linkHost,
+        );
+      return linked?.resolvedTypeReferenceDirective === undefined
         ? resolveFrom(installedFile, installedOptions)
-        : found;
+        : linked;
     });
   };
 }

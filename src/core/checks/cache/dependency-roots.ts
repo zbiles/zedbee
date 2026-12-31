@@ -133,6 +133,15 @@ export class DependencyRoots {
     return undefined;
   }
 
+  /** A path's canonical location, when that is repository source. */
+  repositoryFolder(path: string): string | undefined {
+    const real = canonical(path);
+    const repository = this.roots.repository!;
+    if (real === undefined || !contained(repository, real)) return undefined;
+    const folder = relativeRepositoryPath(repository, real);
+    return isInstalledDependencyPath(folder) ? undefined : folder;
+  }
+
   /** Missing leaves are trustworthy only after checking their nearest existing
    * ancestor. A package link into live source, outside, or nowhere is denied. */
   supportedAbsence(absolute: string): boolean {
