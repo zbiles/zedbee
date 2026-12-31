@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import type * as NodeFs from "node:fs";
 import { posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,15 +40,14 @@ function pathArgument(argument: unknown): string | undefined {
   return typeof argument === "string" ? argument : undefined;
 }
 
-/**
- * Code in folders like dist and generated can be imported, but is not checked.
- * Knip sees those files as empty. JSON is kept, because manifests decide where
- * a folder import leads.
- */
-function isOpaque(repositoryPath: string): boolean {
+/** A built bundle too large to read stays empty, so the check can finish. */
+function isHugeBuildOutput(
+  repositoryPath: string,
+  { canonicalPath }: SnapshotRegistryEntry,
+): boolean {
   return (
     hasIgnoredDirectorySegment(repositoryPath) &&
-    !repositoryPath.endsWith(".json")
+    statSync(canonicalPath).size > LIMITS.dependencyInputs.fileBytes
   );
 }
 
@@ -188,7 +188,7 @@ class KnipFilesystem {
     this.layout.reach(relativePath);
     const entry = this.registry.resolve(relativePath);
     if (entry?.targetKind !== "file") return;
-    if (isOpaque(relativePath)) return;
+    if (isHugeBuildOutput(relativePath, entry)) return;
     const { snapshotRoot } = this.registry;
     const bytes = this.capture.readBytes(
       resolve(snapshotRoot, relativePath),

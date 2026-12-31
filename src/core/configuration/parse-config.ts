@@ -2,7 +2,7 @@ import { parse, type ParseError, printParseErrorCode } from "jsonc-parser";
 import { basename } from "node:path";
 import { isCheckId } from "../catalog/check-ids.js";
 import { ConfigError } from "./config-error.js";
-import { configFileSchema } from "./schema.js";
+import { configFileSchema, type ConfigFile } from "./schema.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
@@ -139,10 +139,11 @@ function parseJsonc(
   }
 }
 
-export function parseConfigSource(
+/** The settings as written, once every name and value is one Zedbee knows. */
+export function parseConfigFile(
   source: string,
   configPath: string,
-): ResolvedConfig {
+): ConfigFile {
   const parseErrors: ParseError[] = [];
   const value: unknown = parseJsonc(source, configPath, parseErrors);
 
@@ -170,9 +171,16 @@ export function parseConfigSource(
       configPath,
     );
   }
+  return parsed.data;
+}
 
+export function parseConfigSource(
+  source: string,
+  configPath: string,
+): ResolvedConfig {
+  const file = parseConfigFile(source, configPath);
   try {
-    return resolveConfig(parsed.data, configPath);
+    return resolveConfig(file, configPath);
   } catch (error) {
     if (!(error instanceof TypeError)) throw error;
     throw new ConfigError(

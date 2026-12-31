@@ -2,10 +2,7 @@
 export async function loadFormattingAdapter() {
   return (await import("./domain/adapter.js")).prettierAdapter;
 }
-export {
-  formattingTransformationRanges,
-  intersectRanges,
-} from "./data/format-diff.js";
+export { formattingTransformationRanges } from "./data/format-diff.js";
 export {
   ImportCaptureError,
   type ImportCaptureProvenance,

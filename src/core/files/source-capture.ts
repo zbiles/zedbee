@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { resolve } from "node:path";
+import { sha256Hex } from "../../shared/sha256.js";
 import type {
   SnapshotRegistry,
   SnapshotRegistryEntry,
@@ -87,4 +88,28 @@ export function hasAnalysisSourceCapture(): boolean {
   const owner = current.getStore();
   if (owner?.closed) throw new Error("Source capture is closed.");
   return owner !== undefined;
+}
+
+/** Runs an analysis as if these files of the snapshot had other contents. */
+export async function withReplacedSources<T>(
+  registry: SnapshotRegistry,
+  sources: ReadonlyMap<string, string>,
+  run: () => Promise<T>,
+): Promise<T> {
+  const capture = new Capture();
+  const files = new Map<string, CapturedSourceInput>();
+  for (const [path, text] of sources)
+    files.set(path, {
+      entry: registry.resolve(path),
+      text,
+      byteLength: Buffer.byteLength(text),
+      validUtf8: true,
+      digest: sha256Hex(text),
+    });
+  capture.roots.set(resolve(registry.snapshotRoot), { registry, files });
+  try {
+    return await withAnalysisSourceCapture(capture, run);
+  } finally {
+    await capture.close();
+  }
 }
