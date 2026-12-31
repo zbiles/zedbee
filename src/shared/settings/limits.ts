@@ -69,7 +69,6 @@ export const LIMITS = limits({
   },
   /** Analysis kept in memory and shared between checks in one scan. */
   analysisReuse: { retainedBytes: 384 * MIB },
-  syntaxReuse: { sourceLength: MIB, nodes: 50_000, fields: 500_000 },
   analyzerJobs: { requestBytes: 64 * MIB, requestFields: 100_000 },
   diagnosticDetails: {
     messageLength: 4_096,
