@@ -4,6 +4,7 @@ import {
   changeSetFromFiles,
 } from "./change-set.js";
 import { invalidPatch } from "./invalid-patch.js";
+import { SnapshotError } from "./snapshot/path.js";
 
 export function changeSetFromNameStatus(output: string): ChangeSet {
   if (output === "") return changeSetFromFiles([]);
@@ -33,6 +34,11 @@ export function changeSetFromNameStatus(output: string): ChangeSet {
       files.push({ path, status: "deleted", addedRanges: [] });
     } else if (status === "M" || status === "T") {
       files.push({ path, status: "modified", addedRanges: [] });
+    } else if (status === "U") {
+      throw new SnapshotError(
+        "UNRESOLVED_INDEX",
+        "Zedbee cannot read changes while the index has unresolved entries.",
+      );
     } else {
       return invalidPatch();
     }

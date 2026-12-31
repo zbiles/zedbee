@@ -6,7 +6,10 @@ export {
   convertEslintMessage,
   eslintDiagnosticMessage,
 } from "./domain/convert-message.js";
-export { planManagedEslintFixes } from "./domain/fix-provider.js";
+export {
+  planFixesWithWorkingText,
+  type BatchFixPlanner,
+} from "./domain/working-text-fixes.js";
 export {
   createManagedEslint,
   type ManagedEslintFactory,

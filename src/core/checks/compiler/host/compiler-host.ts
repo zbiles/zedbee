@@ -268,18 +268,11 @@ function createFreshSnapshotProgram(
     input.dependencies ?? new CapturedDependencies({ repositoryRoot });
   const files = captureSnapshotFiles(snapshotRoot, input.files);
   const snapshotDirectories = indexSnapshotDirectories(files);
-  const options: ts.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    skipLibCheck: true,
-    ...input.options,
-  };
   const state: SnapshotProgramState = {
     repositoryRoot,
     snapshotRoot,
     packageRoot: resolve(repositoryRoot, "node_modules"),
-    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(options)),
+    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
@@ -294,7 +287,7 @@ function createFreshSnapshotProgram(
   );
   const preparedOptions = prepareProjectOptions(
     state,
-    options,
+    input.options,
     rootNames,
     true,
   );

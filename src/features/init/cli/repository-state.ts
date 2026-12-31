@@ -1,3 +1,4 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
@@ -21,7 +22,9 @@ async function existingConfig(repositoryRoot: string): Promise<string | null> {
   try {
     const state = await lstat(path);
     if (state.isSymbolicLink() || !state.isFile()) {
-      throw new Error("unsafe config");
+      throw new InitRefusalError(
+        `Zedbee does not edit ${CONFIG_FILENAME}, because it is a link or not a regular file.`,
+      );
     }
     return await readWorkingTreeConfig(path);
   } catch (error) {

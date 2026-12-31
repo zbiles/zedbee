@@ -16,7 +16,11 @@ import type {
   ExactFileFixCandidate,
   ExactFixEdit,
   FormatFileFixCandidate,
+  TextReplacement,
+  WorkingTextFixes,
 } from "../contract/fix-candidate.js";
+
+const SHA256 = /^[0-9a-f]{64}$/u;
 
 type CandidateRecord = Record<PropertyKey, unknown>;
 
@@ -91,10 +95,10 @@ function freeze<T>(value: T): T {
   return Object.freeze(value);
 }
 
-function sanitizeEdit(value: unknown, sourceLength: number): ExactFixEdit {
-  const input = record(value, "exact-file edit");
-  const findingId = displayLabel(ownData(input, "findingId"), "fix finding id");
-  const editSeverity = severity(ownData(input, "severity"), "fix severity");
+function sanitizeReplacement(
+  input: CandidateRecord,
+  sourceLength: number,
+): TextReplacement {
   const start = safeOffset(ownData(input, "start"), "fix start", sourceLength);
   const end = safeOffset(ownData(input, "end"), "fix end", sourceLength);
   if (end < start) {
@@ -104,7 +108,31 @@ function sanitizeEdit(value: unknown, sourceLength: number): ExactFixEdit {
   if (typeof replacement !== "string") {
     throw new TypeError("Expected fix replacement to be source text");
   }
-  return { findingId, severity: editSeverity, start, end, replacement };
+  return { start, end, replacement };
+}
+
+function sanitizeEdit(value: unknown, sourceLength: number): ExactFixEdit {
+  const input = record(value, "exact-file edit");
+  return {
+    findingId: displayLabel(ownData(input, "findingId"), "fix finding id"),
+    severity: severity(ownData(input, "severity"), "fix severity"),
+    ...sanitizeReplacement(input, sourceLength),
+  };
+}
+
+function sanitizeWorking(value: unknown): WorkingTextFixes {
+  const input = record(value, "working text fixes");
+  const sha256 = ownData(input, "sha256");
+  if (typeof sha256 !== "string" || !SHA256.test(sha256))
+    throw new TypeError("Expected a working text digest");
+  const fixes = ownArray(ownData(input, "fixes"), "working text fixes").map(
+    (fix) =>
+      sanitizeReplacement(
+        record(fix, "working text fix"),
+        Number.MAX_SAFE_INTEGER,
+      ),
+  );
+  return { sha256, fixes };
 }
 
 function compareEdits(left: ExactFixEdit, right: ExactFixEdit): number {
@@ -140,7 +168,16 @@ function sanitizeExactCandidate(input: CandidateRecord): ExactFileFixCandidate {
       throw new TypeError("Expected exact-file edits not to overlap");
     }
   }
-  return freeze({ kind: "exact-file", checkId, file, baseSource, edits });
+  return freeze({
+    kind: "exact-file",
+    checkId,
+    file,
+    baseSource,
+    edits,
+    ...(Object.hasOwn(input, "working")
+      ? { working: sanitizeWorking(ownData(input, "working")) }
+      : {}),
+  });
 }
 
 function sanitizeSettings(value: unknown): Readonly<FormattingSettings> {
@@ -171,12 +208,11 @@ function sanitizeSelection(value: unknown): FormattingFixSelection {
         : normalizeRepositoryRelativePath(rawProjectRoot as string);
     const installationIdentity = ownData(input, "installationIdentity");
     const snapshotIdentity = ownData(input, "snapshotIdentity");
-    const hashPattern = /^[0-9a-f]{64}$/u;
     if (
       typeof installationIdentity !== "string" ||
-      !hashPattern.test(installationIdentity) ||
+      !SHA256.test(installationIdentity) ||
       typeof snapshotIdentity !== "string" ||
-      !hashPattern.test(snapshotIdentity)
+      !SHA256.test(snapshotIdentity)
     ) {
       throw new TypeError("Expected validated project formatter identities");
     }
