@@ -117,7 +117,6 @@ export function sourceModuleSpecifiers(
     source,
     ts.ScriptTarget.Latest,
     false,
-    sourcePath.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
   );
   const hasNodeModuleImport = file.statements.some(
     (statement) =>

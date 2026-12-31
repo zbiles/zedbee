@@ -61,7 +61,7 @@ export class ApplyFixProgress {
             kind: "conflict",
             message: item.reason ?? "Zedbee skipped a managed exact fix.",
             remediation:
-              "Resolve the overlapping edit and build a fresh fix plan.",
+              "Stage or undo the unstaged changes in this file, then run zedbee fix again.",
           },
         ),
       );

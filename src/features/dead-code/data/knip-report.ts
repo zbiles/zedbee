@@ -13,6 +13,25 @@ function issueFile(issue: Record<string, unknown>): string {
   return posix.relative(VIRTUAL_ROOT, issue.filePath);
 }
 
+/**
+ * Knip shortens `cloudflare:workers` to `cloudflare` and reports a package
+ * missing from package.json. Only the source still shows the full name.
+ */
+function isRuntimeModule(
+  issue: Record<string, unknown>,
+  readSource: (path: string) => string,
+): boolean {
+  const { filePath, symbol, pos } = issue;
+  if (
+    typeof filePath !== "string" ||
+    typeof symbol !== "string" ||
+    typeof pos !== "number"
+  )
+    return false;
+  const afterQuote = pos + 1;
+  return readSource(filePath).startsWith(`${symbol}:`, afterQuote);
+}
+
 function convertIssue(issue: Record<string, unknown>) {
   return {
     name: issue.symbol,
@@ -29,17 +48,21 @@ function issueEntry(type: string, issue: Record<string, unknown>): unknown {
 }
 
 /** Rows per file, matching the shape of Knip's own JSON reporter. */
-export function reportFor(result: {
-  issues: Record<
-    string,
-    Record<string, Record<string, Record<string, unknown>>>
-  >;
-}) {
+export function reportFor(
+  result: {
+    issues: Record<
+      string,
+      Record<string, Record<string, Record<string, unknown>>>
+    >;
+  },
+  readSource: (path: string) => string,
+) {
   const rows = new Map<string, Record<string, unknown>>();
   for (const [type, files] of Object.entries(result.issues)) {
     if (!ISSUE_TYPES.has(type)) continue;
     for (const issues of Object.values(files))
       for (const issue of Object.values(issues)) {
+        if (type === "unlisted" && isRuntimeModule(issue, readSource)) continue;
         const file = issueFile(issue);
         const row = rows.get(file) ?? { file };
         const list = (row[type] ?? []) as unknown[];

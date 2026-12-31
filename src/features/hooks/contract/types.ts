@@ -27,5 +27,7 @@ export interface InitHookActivation {
     intro: string;
     commands: readonly string[];
     prepareScript: boolean;
+    /** How hooks turn on in a teammate's checkout. */
+    teammates?: string;
   }>;
 }
