@@ -35,7 +35,6 @@ function dependency(
 function advisory(id: string, name: string): OsvAdvisory {
   return Object.freeze({
     id,
-    aliases: Object.freeze([]),
     affected: Object.freeze([
       Object.freeze({
         package: Object.freeze({ name, ecosystem: "npm" }),
@@ -51,8 +50,7 @@ function advisory(id: string, name: string): OsvAdvisory {
         versions: Object.freeze([]),
       }),
     ]),
-    severity: Object.freeze([Object.freeze({ type: "CVSS_V3", score: "9.1" })]),
-    references: Object.freeze([]),
+    severity: "critical",
   });
 }
 
