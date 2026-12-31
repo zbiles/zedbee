@@ -1,5 +1,13 @@
 import { randomUUID } from "node:crypto";
-import { lstat, mkdir, open, realpath, rename, unlink } from "node:fs/promises";
+import {
+  lstat,
+  mkdir,
+  open,
+  realpath,
+  rename,
+  rmdir,
+  unlink,
+} from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { openWithoutFollowing } from "../../../core/files/open-contained-file.js";
 import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
@@ -60,6 +68,30 @@ export async function removeOwned(
 ): Promise<void> {
   await assertOwned(path, written);
   await unlink(path);
+}
+
+/**
+ * Creates the folders a file needs. Returns the step that removes them again,
+ * except any that something else has started to use.
+ */
+export async function createParentFolders(
+  path: string,
+): Promise<() => Promise<void>> {
+  const parent = dirname(path);
+  const first = await mkdir(parent, { recursive: true });
+  return async () => {
+    if (first === undefined) return;
+    for (let folder = parent; ; folder = dirname(folder)) {
+      try {
+        await rmdir(folder);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === "ENOTEMPTY" || code === "EEXIST") return;
+        if (code !== "ENOENT") throw error;
+      }
+      if (folder === first) return;
+    }
+  };
 }
 
 export async function atomicReplace(
