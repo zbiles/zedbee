@@ -1,3 +1,4 @@
+import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
 import { cp, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -417,6 +418,60 @@ describe("executeInitCommand", () => {
     expect(config).toContain('"printWidth": 100');
   });
 });
+
+async function copySettings(
+  root: string,
+  extra: { checks?: readonly CheckId[] } = {},
+): Promise<string> {
+  const exitCode = await executeInitCommand(
+    {
+      cwd: root,
+      profile: "recommended",
+      hook: "none",
+      formatting: "copy",
+      yes: true,
+      format: "json",
+      color: false,
+      animations: false,
+      ...extra,
+    },
+    terminal(false),
+    dependencies(root),
+  );
+  expect(exitCode).toBe(0);
+  return readFile(join(root, ".zedbeerc.jsonc"), "utf8");
+}
+
+it("copies ignore files the first time, not only on a repeat", async () => {
+  const repository = await createGitRepository("zedbee-copy-first-");
+  await repository.write("package.json", '{"name":"fixture"}');
+  await repository.write(".prettierrc.json", '{"singleQuote":true}');
+  await repository.write(".prettierignore", "generated/\n");
+  const first = await copySettings(repository.root);
+  expect(JSON.parse(first)).toMatchObject({
+    exclusions: [{ files: ["generated/", ""], checks: ["formatting"] }],
+  });
+  expect(JSON.parse(await copySettings(repository.root))).toEqual(
+    JSON.parse(first),
+  );
+});
+
+it.each([false, true])(
+  "keeps an unselected formatting check off (existing config: %s)",
+  async (existing) => {
+    const repository = await createGitRepository("zedbee-copy-off-");
+    await repository.write("package.json", '{"name":"fixture"}');
+    await repository.write(".prettierrc.json", '{"singleQuote":true}');
+    if (existing) await repository.write(".zedbeerc.jsonc", "{}\n");
+    const config = await copySettings(repository.root, { checks: ["lint"] });
+    expect(JSON.parse(config)).toMatchObject({
+      checks: {
+        lint: "error",
+        formatting: { severity: "off", settings: { singleQuote: true } },
+      },
+    });
+  },
+);
 
 it("refreshes copied exclusions on repeat init and preserves user exclusions", async () => {
   const repository = await createGitRepository("zedbee-copy-ignore-");
