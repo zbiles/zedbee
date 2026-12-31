@@ -212,9 +212,13 @@ export class DependencyRoots {
     throw new TypeError("Unsupported dependency scope");
   }
 
+  /** The inverse of `identify()`: naming the result again gives `identifier`. */
   path(identifier: string): string {
     const [name, path] = dependencyPathParts(identifier);
-    const root = this.roots[name];
+    // Behind a linked `node_modules`, one root's canonical directory can lie
+    // inside another's, so only the alias names the same file again. Ancestor
+    // paths are measured from the canonical root.
+    const root = (path.startsWith("../") ? this.roots : this.aliases)[name];
     if (root === undefined) throw new TypeError("Unavailable dependency root");
     return resolve(root, ...path.split("/"));
   }

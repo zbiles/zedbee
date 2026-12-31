@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
-import { join } from "node:path";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { unlink, writeFile } from "node:fs/promises";
 import {
   CapturedDependencies,
@@ -29,6 +30,25 @@ describe("captured dependency view", () => {
     expect(
       validateDependencyInputs(manifest, { repositoryRoot: live.root }),
     ).toBe(false);
+  });
+
+  it("recognizes unchanged TypeScript files when node_modules is a link", async () => {
+    const live = await createInspectionFixture();
+    // Swarm's own TypeScript is inside the linked folder, as when a second
+    // checkout shares the installation of the first.
+    const typescript = dirname(
+      fileURLToPath(import.meta.resolve("typescript")),
+    );
+    await live.symlink(resolve(typescript, "../.."), "node_modules");
+    const view = new CapturedDependencies({ repositoryRoot: live.root });
+    const declarations = join(
+      live.root,
+      "node_modules/typescript/lib/typescript.d.ts",
+    );
+    expect(view.packageFileExists(declarations)).toBe(true);
+    expect(
+      validateDependencyInputs(view.manifest(), { repositoryRoot: live.root }),
+    ).toBe(true);
   });
 
   it("does not follow nested package links into working-copy source or outside the repository", async () => {
