@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { isBelowPath } from "../../../../shared/repository-path.js";
 import {
   HOOKS_PATH_SETTING,
@@ -10,7 +11,7 @@ import { GitClient } from "../../../../core/git/client.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
-  return new Error(UNSAFE_HOOK_TARGET);
+  return new HookInstallationError(UNSAFE_HOOK_TARGET);
 }
 
 async function assertRegularDirectories(
