@@ -28,8 +28,8 @@ export function finding(
     severity: "error",
     message:
       engine === "managed"
-        ? "Staged code does not match Zedbee's managed Prettier format."
-        : "Staged code does not match this project's Prettier format.",
+        ? "This code does not match Zedbee's managed Prettier format."
+        : "This code does not match this project's Prettier format.",
     location: { file, startLine, endLine },
     remediation:
       "Run zedbee fix formatting, review the working-file changes, and stage the desired result.",
