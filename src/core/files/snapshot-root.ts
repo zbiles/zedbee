@@ -1,6 +1,6 @@
 import { lstat, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
-import { RepositoryInspectionError } from "./types.js";
+import { RepositoryInspectionError } from "./inspection-error.js";
 
 export async function canonicalizeSnapshotRoot(
   snapshotRoot: string,

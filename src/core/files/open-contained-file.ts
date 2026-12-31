@@ -3,9 +3,9 @@ import { type FileHandle, lstat, open, realpath } from "node:fs/promises";
 import { resolve } from "node:path";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { InvalidUtf8Error } from "../../shared/utf8.js";
-import { unsafePath } from "./paths.js";
+import { unsafePath } from "./unsafe-path.js";
 import { type SnapshotRegistry, identitiesMatch } from "./snapshot-registry.js";
-import { RepositoryInspectionError } from "./types.js";
+import { RepositoryInspectionError } from "./inspection-error.js";
 
 export interface ContainedFileReadHooks {
   afterCanonicalize?(context: {

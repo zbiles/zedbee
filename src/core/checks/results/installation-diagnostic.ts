@@ -41,11 +41,11 @@ export async function reviewedInstallationLabels(
     );
     if (owners.length === 0 || related.length > 16) return undefined;
     const { capturedSourceRegistry } =
-      await import("../../project/source-capture.js");
+      await import("../../files/source-capture.js");
     const { captureSnapshotRegistry } =
-      await import("../../project/capture-snapshot-registry.js");
+      await import("../../files/capture-snapshot-registry.js");
     const { readContainedFile } =
-      await import("../../project/read-contained-file.js");
+      await import("../../files/read-contained-file.js");
     const paths = owners.map((w) => w.manifestPath);
     const registry =
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??

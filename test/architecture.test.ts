@@ -34,6 +34,7 @@ const LAYERS = [
   "checkout",
   "core/catalog",
   "core/git",
+  "core/files",
   "core/project",
   "core/findings",
   "core/configuration",

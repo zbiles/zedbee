@@ -4,7 +4,7 @@ import {
   executeAnalyzerRequest,
   type LoadedEngine,
 } from "./execute-request.js";
-import { markAnalyzerWorker } from "../../../core/checks/contract/serialized-context.js";
+import { markAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,
   type AnalyzerRequest,
@@ -15,11 +15,11 @@ import {
   withAnalysisReuseSession,
   type AnalysisReuseSession,
 } from "../../../core/findings/analysis-reuse.js";
-import { importAnalysisSourceCapture } from "../../../core/project/source-transport.js";
+import { importAnalysisSourceCapture } from "../../../core/files/source-transport.js";
 import {
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
-} from "../../../core/project/source-capture.js";
+} from "../../../core/files/source-capture.js";
 import { withAnalyzerRetentionState } from "../../../core/checks/processes/retention.js";
 import type { Serializable } from "node:child_process";
 

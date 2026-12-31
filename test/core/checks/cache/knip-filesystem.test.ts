@@ -5,7 +5,7 @@ import { createInspectionFixture } from "../../project/fixture.js";
 import { createKnipFilesystem } from "../../../../src/features/dead-code/data/captured-filesystem.js";
 import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
 import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/project/source-capture.js";
+import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
 
 describe("Knip's shared captured filesystem", () => {
   it("marks a swallowed oversized-read error as incomplete", async () => {

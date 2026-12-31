@@ -7,14 +7,14 @@ import {
   analysisKey,
   analysisStore,
 } from "../../../core/findings/analysis-reuse.js";
-import { canonicalizeSnapshotRoot } from "../../../core/project/snapshot-root.js";
-import { readContainedFile } from "../../../core/project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
+import { readContainedFile } from "../../../core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../../core/project/source-capture.js";
+} from "../../../core/files/source-capture.js";
 
 export interface ManagedEslintOptions extends ManagedConfigOptions {
   readonly cwd: string;

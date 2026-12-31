@@ -1,7 +1,7 @@
 import { lstat } from "node:fs/promises";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { capturedSourceInput } from "../../project/source-capture.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
+import { capturedSourceInput } from "../../files/source-capture.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 
 export async function metadataFor(

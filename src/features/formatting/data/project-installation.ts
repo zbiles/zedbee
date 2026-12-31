@@ -15,9 +15,9 @@ import semver from "semver";
 import {
   ContainedFileSizeError,
   openWithoutFollowing,
-} from "../../../core/project/open-contained-file.js";
+} from "../../../core/files/open-contained-file.js";
 import { isContainedPath } from "../../../shared/repository-path.js";
-import { readBoundedBytes } from "../../../core/project/read-contained-bytes.js";
+import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
 import type {
   ProjectPrettierFailure,

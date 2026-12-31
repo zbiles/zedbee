@@ -10,7 +10,7 @@ import type {
   ChangeSet,
   ChangedFile,
 } from "../../../../src/core/git/change-set.js";
-import * as sourceReads from "../../../../src/core/project/read-contained-file.js";
+import * as sourceReads from "../../../../src/core/files/read-contained-file.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { createInspectionFixtures } from "../../../core/project/fixture.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";

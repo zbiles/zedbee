@@ -4,8 +4,8 @@ import { prepareLintSide, type LintSideRequest } from "./prepare-lint-side.js";
 import type { Linter } from "eslint";
 import type { SnapshotLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
 import type { Observation } from "../../../core/findings/types.js";
-import { readContainedFile } from "../../../core/project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../../core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { MANAGED_TYPESCRIPT_PATH } from "../../../core/project/source-paths.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import {

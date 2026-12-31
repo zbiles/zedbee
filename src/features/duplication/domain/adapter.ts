@@ -1,5 +1,5 @@
 import type { ResolvedDuplicationPolicy } from "../../../core/configuration/resolved-config.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
