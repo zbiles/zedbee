@@ -1,7 +1,7 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { HOOK_PATHS, hooksPathValue } from "../../hooks/index.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { resolve } from "node:path";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import { replaceHooksPath } from "../data/hooks-path-setting.js";
 import {
   unsafeTarget,
@@ -10,7 +10,11 @@ import {
   type ValidatedInitChange,
 } from "../data/change-targets.js";
 import { InitTransaction } from "./init-transaction.js";
-import { atomicReplace, removeOwned } from "../data/owned-write.js";
+import {
+  atomicReplace,
+  createParentFolders,
+  removeOwned,
+} from "../data/owned-write.js";
 import { verifyExecutableImportProvenance } from "../data/prettier/import-provenance.js";
 import {
   assertProjectEslintPreflight,
@@ -22,6 +26,9 @@ import type {
   InitProposal,
 } from "../contract/types.js";
 
+const STALE_HOOKS_PATH =
+  "Zedbee initialization proposal is stale: Git's core.hooksPath changed after the preview. Rerun zedbee init.";
+
 async function assertHooksPathFresh(
   root: string,
   proposal: InitProposal,
@@ -32,7 +39,7 @@ async function assertHooksPathFresh(
     (proposal.hooksPathChange.after !== HOOK_PATHS.huskyRuntime ||
       (await hooksPathValue(root)) !== proposal.hooksPathChange.before)
   ) {
-    throw new Error("Zedbee initialization proposal is stale.");
+    throw new InitRefusalError(STALE_HOOKS_PATH);
   }
 }
 
@@ -51,18 +58,12 @@ async function validateProposalFiles(
   return validated;
 }
 
-/** Whether a file setup owns outright already has the proposed contents. */
+/** Whether writing the file would change nothing. */
 function isAlreadyWritten(
   { change, before, mode }: ValidatedInitChange,
   proposedMode: number,
 ): boolean {
-  return (
-    (change.relativePath === CONFIG_FILENAME ||
-      change.relativePath === HOOK_PATHS.huskyAttributes ||
-      change.relativePath.startsWith(".husky/_/")) &&
-    before === change.after &&
-    mode === proposedMode
-  );
+  return before === change.after && mode === proposedMode;
 }
 
 /** Writes each file and returns the repository paths that changed. */
@@ -84,6 +85,8 @@ async function writeValidatedFiles(
       : refreshed.mode;
     if (isAlreadyWritten({ change, before, ...refreshed }, mode)) continue;
     signal?.throwIfAborted();
+    const removeCreatedFolders = await createParentFolders(path);
+    transaction.onRollback(removeCreatedFolders);
     const written = await atomicReplace(path, change.after, mode);
     updatedFiles.push(change.relativePath);
     transaction.onFileRollback(change.relativePath, async () => {
@@ -105,7 +108,7 @@ async function applyHooksPathChange(
   if (change === undefined) return;
   await validateGitConfig(root);
   if ((await hooksPathValue(root)) !== change.before)
-    throw new Error("Git hook configuration changed during initialization.");
+    throw new InitRefusalError(STALE_HOOKS_PATH);
   transaction.onRollback(await replaceHooksPath(root, change.after, signal));
 }
 

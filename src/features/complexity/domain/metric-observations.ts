@@ -10,7 +10,7 @@ import {
 } from "../../../core/findings/attribution/entities.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import { lineStarts } from "../../../shared/line-starts.js";
+import { scriptLineStarts } from "../../../shared/line-starts.js";
 import {
   parseComplexityMetric,
   parseCyclomaticHotspot,
@@ -56,7 +56,7 @@ function createSpanLookup(file: string, source: string): SpanAt {
     collectMetricEntitySpans(source, file),
     source,
   );
-  const starts = lineStarts(source);
+  const starts = scriptLineStarts(source);
   return (line, column) =>
     spanAt((starts[line - 1] ?? source.length) + column - 1);
 }
