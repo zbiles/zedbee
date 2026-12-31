@@ -98,9 +98,9 @@ Use `zedbee --version` (or `zedbee -V`) to print the version of the CLI you invo
 | `zedbee checks`         | Explain every configured check, applicability, targets, engine/license, network use, and limitation without running analysis                                 |
 | `zedbee doctor`         | Diagnose Git, Node, configuration, snapshots, workspaces, hooks, Secretlint, lockfile parsing, licenses, and bounded OSV connectivity without running a scan |
 | `zedbee service status` | Inspect the current installation/runtime's local service without starting one                                                                                |
-| `zedbee service stop`   | Drain active sessions and wait for service and worker cleanup                                                                                                |
+| `zedbee service stop`   | Stop this installation's service, including any scan using it, and wait for cleanup                                                                          |
 
-`scan --no-service` and `fix --no-service` use a local executor that closes with the command. Ordinary commands acquire the service only when analysis is needed; empty-index scans and help do not start it. The service stops after five minutes with no active sessions. `service status` and `service stop` support `--format json` for machine-readable state. A service failure makes analysis incomplete; it is never silently retried through another executor.
+`scan --no-service` and `fix --no-service` use a local executor that closes with the command. Ordinary commands acquire the service only when analysis is needed; empty-index scans and help do not start it. The service stops after five minutes with no active sessions. `service status` and `service stop` support `--format json` for machine-readable state. A service failure makes analysis incomplete; it is never silently retried through another executor. When the temporary folder's path is too long for the service's socket, commands use a local executor from the start, and `zedbee doctor` says so.
 
 Automatic human output may show how long a similar previous staged scan took. This is a past observation, not a deadline: cache state, project changes, and system load can change the duration. The local record contains a scope digest and duration, follows temporary report retention, and is skipped when caching is disabled. Machine output remains quiet.
 
@@ -456,7 +456,9 @@ If Swarm is installed only in a subfolder, teammates must run the `hooks install
 command that setup prints, because `prepare` runs in the repository root.
 The installer skips CI, `HUSKY=0`, and directories without Git metadata; the
 tracked prepare script also skips when Zedbee is absent in a production-only
-install. Setup itself does not download dependencies or run project scripts.
+install, or when only `package.json` was copied, as in many container builds.
+If setup added `node .husky/install.mjs` in an earlier release, that step fails
+in such a build; copy `.husky` too, or take the new step from a fresh setup. Setup itself does not download dependencies or run project scripts.
 
 ### New worktrees
 
@@ -473,6 +475,8 @@ node "$(git rev-parse --git-common-dir)/../node_modules/zedbee/dist/checkout/sta
 #### With Husky
 
 Husky keeps the scripts that Git runs in an ignored folder, `.husky/_`. Without them, a new worktree commits without running Swarm. `zedbee init` therefore proposes tracking the stock Husky scripts whenever it can. Review them, run the staging commands that setup prints, and commit them with the hook bodies and `.husky/.gitattributes`. Worktrees made from that commit then scan from their first commit.
+
+Git keeps one hooks setting for every checkout of a repository. After tracked setup, a checkout without the new `.husky` files runs no hooks, so setup names each one. If another checkout already runs a local hook, interactive setup starts on the local choice instead, and installing dependencies leaves the setting alone until every checkout has the files.
 
 The staging commands use `--force` because Husky ignores that folder, and record executable mode even when `core.filemode` is false. The attributes keep shell scripts at LF line endings. Keep the existing `prepare` script.
 
@@ -491,7 +495,7 @@ Local hooks stay in Git's private checkout files. They are not shared by a
 commit, push, or clone, so each teammate must opt in separately. Either kind
 can be bypassed by Git options; neither makes checks mandatory on a server.
 
-`zedbee init --hook auto` detects Husky, Lefthook, simple-git-hooks, or raw Git hooks. It preserves unrelated commands, shows exact before/after hashes and diffs, refuses symlink targets, writes atomically, and rolls back earlier writes if a later write fails. Both hooks use the same detected integration. Linked worktrees resolve the real Git hook paths instead of assuming `.git` is a directory. Setup edits Lefthook files written in YAML; for TOML or JSON it shows the commands to add. Activation is reported as pending when either required manager dispatcher is missing, disabled, or stale.
+`zedbee init --hook auto` detects Husky, Lefthook, simple-git-hooks, or raw Git hooks. It preserves unrelated commands, shows exact before/after hashes and diffs, refuses symlink targets, writes atomically, and rolls back earlier writes if a later write fails. Both hooks use the same detected integration. Linked worktrees resolve the real Git hook paths instead of assuming `.git` is a directory. Setup edits Lefthook files written in YAML; for TOML or JSON it shows the commands to add. It does the same when simple-git-hooks has a configuration file of its own, because the tool then ignores `package.json`. Activation is reported as pending when either required manager dispatcher is missing, disabled, or stale.
 
 Setup locates an installed Zedbee declared by a project `package.json`, preferring the repository root when multiple installations exist. Generated hooks invoke that package's CLI directly through Node, for example `node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation`, inside a subshell at the Git root. This also handles existing hooks that change directory and Lefthook commands with a custom `root`, without changing the working directory of surrounding commands. The Zedbee invocation stays at the Git repository root, so an installation in `web/` does not require a root `package.json` or moving `.zedbeerc.jsonc`. This works with local hooks and existing hook integrations; creating a new tracked setup still requires a root manifest as described above.
 
@@ -550,7 +554,7 @@ See [the complete check matrix](checks.md), [support matrix](support.md), [priva
 - Run `npx zedbee doctor` first; JSON mode is useful when sharing sanitized diagnostics.
 - Exit code 2 means a required result is incomplete. Resolve the diagnostic rather than treating it as a pass.
 - For a snapshot cleanup failure, resolve the reported execution/cleanup problem before removing retained snapshots. Inspect the exact listed Zedbee temporary directory when one is safely validated. If no path is listed, inspect the OS temporary directory for stale `zedbee-snapshot-*` directories. Correct temporary-directory permissions, locks, or filesystem problems before retrying; persistent problems can leave additional snapshots on later scans.
-- Typed lint executes on changed source endpoints for ordinary source edits while reading each snapshot's contained TypeScript projects for context. Configuration changes, merge comparisons and `when: "always"` can widen execution; the report states the reason. In each snapshot, every TypeScript file selected for typed lint must belong to at least one loaded project. Updating only the selected target configuration may leave the baseline snapshot uncovered.
+- Typed lint executes on changed source endpoints for ordinary source edits while reading each snapshot's contained TypeScript projects for context. Configuration changes, merge comparisons and `when: "always"` can widen execution; the report states the reason. In the target snapshot, every TypeScript file selected for typed lint must belong to at least one loaded project. A file only the baseline missed does not block, but problems it already had can be reported as new.
 - For files intentionally outside every TypeScript project, a file override can set `checks.lint.typeInformation` to `"when-available"`. Zedbee then runs basic TypeScript lint without rules that require type information. The default is `"required"`; Zedbee never reduces coverage silently.
 - Intent-to-add entries are excluded from index mode as unstaged. Git LFS pointers, submodule pointers, and binary inputs selected by enabled text/source checks remain incomplete in either source mode with every affected path reported; use `exclusions` to intentionally suppress paths for specific checks.
 - OSV connectivity failures follow `checks.vulnerabilities.onUnavailable`: `block` fails closed, while `warn` reports the incomplete check and permits the commit if nothing else blocks.

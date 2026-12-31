@@ -12,6 +12,7 @@ const COMMON_DIFF_OPTIONS = [
   "--ignore-submodules=none",
   "--submodule=short",
   "--unified=0",
+  "--inter-hunk-context=0",
   "--no-color",
   "--no-ext-diff",
   "--no-textconv",
@@ -36,6 +37,7 @@ export const STAGED_DIFF_OPTIONS = [
   ...COMMON_DIFF_OPTIONS,
   ...PATCH_ALGORITHM,
   "--find-renames",
+  "-l0",
   "--src-prefix=a/",
   "--dst-prefix=b/",
 ] as const;

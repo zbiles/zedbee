@@ -45,13 +45,15 @@ describe("working-file preview capture", () => {
       Buffer.from([0xff]),
     ]);
     await writeFile(join(repo.root, "a.ts"), original);
-    await expect(
-      workingFilePreviews(repo.root, [candidate("a.ts")], {
-        git: new GitClient(repo.root),
-        signal: signal(),
-        dependencies,
-      }),
-    ).rejects.toThrow(/UTF-8/u);
+    const result = await workingFilePreviews(repo.root, [candidate("a.ts")], {
+      git: new GitClient(repo.root),
+      signal: signal(),
+      dependencies,
+    });
+    expect(result.files.size).toBe(0);
+    expect(result.unreadable).toEqual(
+      new Map([["a.ts", "The working file is not valid UTF-8."]]),
+    );
     expect(await readFile(join(repo.root, "a.ts"))).toEqual(original);
     expect(await readFile(join(repo.root, ".git/index"))).toEqual(index);
   });
@@ -65,7 +67,7 @@ describe("working-file preview capture", () => {
       signal: signal(),
       dependencies,
     });
-    expect(result.get("a.ts")).toMatchObject({
+    expect(result.files.get("a.ts")).toMatchObject({
       content: source,
       sha256: createHash("sha256").update(Buffer.from(source)).digest("hex"),
     });
@@ -81,8 +83,38 @@ describe("working-file preview capture", () => {
       [candidate("src/a.ts")],
       { git: new GitClient(repo.root), signal: signal(), dependencies },
     );
-    expect([...result.keys()]).toEqual(["src/a.ts"]);
-    expect(result.get("src/a.ts")?.content).toBe("x");
+    expect([...result.files.keys()]).toEqual(["src/a.ts"]);
+    expect(result.files.get("src/a.ts")?.content).toBe("x");
+  });
+
+  it("reports each unusable file and still reads the others", async () => {
+    const repo = await createGitRepository();
+    await repo.write("good.ts", "x");
+    await repo.write("real/linked.ts", "x");
+    await repo.write("folder.ts/inner.txt", "x");
+    await symlink("good.ts", join(repo.root, "link.ts"));
+    await symlink("nowhere", join(repo.root, "dangling.ts"));
+    const files = [
+      "good.ts",
+      "gone.ts",
+      "gone/deep.ts",
+      "folder.ts",
+      "link.ts",
+      "dangling.ts",
+    ];
+    const result = await workingFilePreviews(repo.root, files.map(candidate), {
+      git: new GitClient(repo.root),
+      signal: signal(),
+      dependencies,
+    });
+    expect([...result.files.keys()]).toEqual(["good.ts"]);
+    expect(Object.fromEntries(result.unreadable)).toEqual({
+      "gone.ts": "The working file is missing.",
+      "gone/deep.ts": "The working file is missing.",
+      "folder.ts": "The working file is not a regular file.",
+      "link.ts": "The working file is not a regular file.",
+      "dangling.ts": "The working file could not be read.",
+    });
   });
 
   it("bounds concurrency and waits for all started tasks after failure", async () => {
@@ -144,13 +176,14 @@ describe("working-file preview capture", () => {
     const repo = await createGitRepository();
     await repo.write("large.ts", "");
     await truncate(join(repo.root, "large.ts"), LIMITS.fixes.fileBytes + 1);
-    await expect(
-      workingFilePreviews(repo.root, [candidate("large.ts")], {
-        git: new GitClient(repo.root),
-        signal: signal(),
-        dependencies,
-      }),
-    ).rejects.toThrow("source byte budget");
+    const large = await workingFilePreviews(
+      repo.root,
+      [candidate("large.ts")],
+      { git: new GitClient(repo.root), signal: signal(), dependencies },
+    );
+    expect(large.unreadable).toEqual(
+      new Map([["large.ts", "The working file is too large to fix."]]),
+    );
     const count = LIMITS.fixes.previewBytes / LIMITS.fixes.fileBytes + 1;
     const files = Array.from(
       { length: count },
@@ -256,7 +289,7 @@ describe("working-file preview capture", () => {
       signal: signal(),
       dependencies: { changedWorkingFiles },
     });
-    expect(previews.get("a.ts")?.hasUnstagedChanges).toBe(true);
+    expect(previews.files.get("a.ts")?.hasUnstagedChanges).toBe(true);
     await expect(lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
     // Prove this fixture would execute even with the previous inert diff flags.
     await repo.git([
@@ -299,13 +332,13 @@ describe("working-file preview capture", () => {
       signal: signal(),
       dependencies: { changedWorkingFiles },
     });
-    expect(captured.get("a.ts")?.hasUnstagedChanges).toBe(true);
+    expect(captured.files.get("a.ts")?.hasUnstagedChanges).toBe(true);
     const live = await workingFilePreviews(repo.root, [candidate("a.ts")], {
       git: new GitClient(repo.root),
       signal: signal(),
       dependencies: { changedWorkingFiles },
     });
-    expect(live.get("a.ts")?.hasUnstagedChanges).toBe(false);
+    expect(live.files.get("a.ts")?.hasUnstagedChanges).toBe(false);
     await expect(lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
   });
 });

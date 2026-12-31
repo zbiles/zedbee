@@ -4,7 +4,7 @@ import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import { exportCurrentAnalysisSourceCapture } from "../../../core/files/source-transport.js";
 import type { WorkspaceInspection } from "../../../core/project/types.js";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
@@ -20,7 +20,10 @@ import type {
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { loadSnapshotAliases } from "../../../core/checks/compiler/aliases.js";
+import {
+  loadSnapshotAliases,
+  type SnapshotAliases,
+} from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
@@ -38,9 +41,9 @@ async function validateSnapshotInputs(
   workspace: WorkspaceInspection,
   capture?: CapturedDependencies,
   suppliedRegistry?: SnapshotRegistry,
-): Promise<void> {
+): Promise<SnapshotAliases> {
   const registry =
-    suppliedRegistry ?? (await captureSnapshotRegistry(snapshotRoot));
+    suppliedRegistry ?? (await captureImportableRegistry(snapshotRoot));
   const aliases = await loadSnapshotAliases(snapshotRoot, workspace, registry);
   const helpers = await loadKnipHelpers();
   const validator = new KnipImportValidator({
@@ -62,6 +65,7 @@ async function validateSnapshotInputs(
     helpers.collectCommentImports,
     validator,
   );
+  return aliases;
 }
 
 interface AnalyzedSide {
@@ -92,7 +96,7 @@ async function runKnip(
   const { snapshotRoot } = inspection;
   // One snapshot walk per side; the consumers below reuse this registry
   // instead of re-capturing it.
-  const registry = await captureSnapshotRegistry(snapshotRoot);
+  const registry = await captureImportableRegistry(snapshotRoot);
   await validateSnapshotInputs(snapshotRoot, workspace, guards, registry);
   const sourceCapture = exportCurrentAnalysisSourceCapture();
   const config = await createManagedKnipConfig(snapshotRoot, inspection, {
@@ -150,11 +154,12 @@ async function analyzeSide(
     };
   const result = await runKnip(run, side, workspace, entryPoints);
   context.signal.throwIfAborted();
-  await validateSnapshotInputs(canonicalRoot, workspace);
+  const aliases = await validateSnapshotInputs(canonicalRoot, workspace);
   return {
     observations: parseKnipReport(
       result.report,
       new Set([...workspace.sourceFiles, workspace.manifestPath]),
+      aliases.patterns,
     ),
     ...defined({ dependencyInputs: result.dependencyInputs }),
   };
