@@ -8,6 +8,7 @@ import { forEachConcurrently } from "./concurrency.js";
 export interface SourceToken {
   readonly kind: number;
   readonly text: string;
+  /** Byte offsets, the unit jscpd reports. */
   readonly start: number;
   readonly end: number;
   readonly line: number;
@@ -57,6 +58,13 @@ export async function loadDuplicationSources(
       kind,
     );
     const tokens: SourceToken[] = [];
+    let scanned = 0;
+    let scannedBytes = 0;
+    const byteOffset = (position: number): number => {
+      scannedBytes += Buffer.byteLength(text.slice(scanned, position));
+      scanned = position;
+      return scannedBytes;
+    };
     const visit = (node: ts.Node): void => {
       if (ts.isJSDoc(node)) return;
       const children = node.getChildren(source);
@@ -75,8 +83,8 @@ export async function loadDuplicationSources(
         tokens.push({
           kind: node.kind,
           text: text.slice(start, end),
-          start,
-          end,
+          start: byteOffset(start),
+          end: byteOffset(end),
           line: source.getLineAndCharacterOfPosition(start).line + 1,
         });
     };

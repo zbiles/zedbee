@@ -368,6 +368,32 @@ describe("duplication policy", () => {
     ).toEqual([]);
   });
 
+  it("does not attribute a comment in another script inside existing cloned code", async () => {
+    const context = await duplicationContext(false);
+    const path = "src/debt-a.ts";
+    const file = join(context.snapshots.targetDir, path);
+    const original = await readFile(file, "utf8");
+    const tail = "export const names = [1, 2, 3].map(String);\n";
+    await writeFile(join(context.snapshots.baselineDir, path), original + tail);
+    await writeFile(
+      file,
+      original.replace(
+        "  if (value > 3)",
+        "  // 日本語の説明 🐝\n  if (value > 3)",
+      ) + tail,
+    );
+    const updated = { ...context, changeSet: changes(path, 7, 7) };
+    const result = await observationCheckResult(
+      "duplication",
+      await duplicationAdapter.collect(updated),
+      updated,
+      true,
+    );
+    expect(
+      result.findings.filter(({ attribution }) => attribution.staged),
+    ).toEqual([]);
+  });
+
   it.each(["/** explanation */", "/** @type {number} */"])(
     "does not attribute JSDoc inside an existing clone: %s",
     async (comment) => {
@@ -754,7 +780,8 @@ describe("duplication policy", () => {
       execaHarness.run = undefined;
     }
 
-    expect(capturedConfigs).toHaveLength(2);
+    // Copies under the limit need no comparison with the earlier version.
+    expect(capturedConfigs).toHaveLength(1);
     for (const config of capturedConfigs) {
       expect(config).toMatchObject({
         threshold: 7.5,

@@ -1,5 +1,6 @@
 import type { SgNode } from "@ast-grep/napi";
 import { importLocalNames } from "./import-clause.js";
+import { loadedBindings } from "./module-loads.js";
 import type { RuleContext } from "./rule-context.js";
 import { namedChildren } from "./syntax-nodes.js";
 
@@ -9,13 +10,19 @@ function identifierNames(
 ): ReadonlySet<string> {
   const names = new Set<string>();
   const visit = (candidate: SgNode): void => {
-    if (candidate.kind() === "identifier") names.add(context.text(candidate)!);
+    const kind = candidate.kind();
+    if (
+      kind === "identifier" ||
+      kind === "shorthand_property_identifier_pattern"
+    )
+      names.add(context.text(candidate));
     for (const child of candidate.children()) visit(child);
   };
   visit(node);
   return names;
 }
 
+/** Whether anything other than loading a module binds the name in this file. */
 export function hasNonImportBinding(
   context: RuleContext,
   name: string,
@@ -33,6 +40,7 @@ export function hasNonImportBinding(
       );
     }
     if (kind === "variable_declarator") {
+      if (loadedBindings(context, node) !== undefined) return false;
       const binding = namedChildren(node)[0];
       return (
         binding !== undefined && identifierNames(context, binding).has(name)
@@ -68,11 +76,7 @@ export function hasNonImportBinding(
 export function hasAnyBinding(context: RuleContext, name: string): boolean {
   return (
     hasNonImportBinding(context, name) ||
-    context
-      .bindingSources()
-      .some(
-        (source) =>
-          source.kind === "import" && importLocalNames(source.text).has(name),
-      )
+    context.loadedBindings().some(({ local }) => local === name) ||
+    context.importStatements().some((text) => importLocalNames(text).has(name))
   );
 }

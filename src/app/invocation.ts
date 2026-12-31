@@ -61,7 +61,11 @@ export class Invocation implements TelemetryCommandContext {
       else process.once(signal, interrupt);
     }
     return () => {
-      for (const signal of signals) process.off(signal, interrupt);
+      for (const signal of signals) {
+        // The terminal's next signal can still arrive before the process exits.
+        if (signal === "SIGHUP" && this.interruptedBy === signal) continue;
+        process.off(signal, interrupt);
+      }
     };
   }
 

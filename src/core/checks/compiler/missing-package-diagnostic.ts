@@ -1,7 +1,7 @@
 import { builtinModules } from "node:module";
 import type * as ts from "typescript";
 import { configuredTypesForProgram } from "./compiler-options-provenance.js";
-import { packageName } from "../project/package-name.js";
+import { packageName, typesPackageName } from "../project/package-name.js";
 
 const CANNOT_FIND_NODE_NAME = 2591;
 const CANNOT_FIND_TYPES = 2688;
@@ -82,10 +82,5 @@ export function packagesNamedBy(
     (code === CANNOT_FIND_JSX_RUNTIME &&
       /\/jsx(?:-dev)?-runtime$/u.test(specifier!));
   if (!mayNeedTypes) return [name];
-  return [
-    name,
-    name.startsWith("@")
-      ? `@types/${name.slice(1).replace("/", "__")}`
-      : `@types/${name}`,
-  ];
+  return [name, typesPackageName(name)];
 }

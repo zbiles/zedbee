@@ -1,7 +1,7 @@
 import type { SgNode } from "@ast-grep/napi";
-import { hasNonImportBinding } from "./local-bindings.js";
 import {
   isModuleCallee,
+  isModuleName,
   moduleBindings,
   type ModuleBindings,
 } from "./module-bindings.js";
@@ -41,10 +41,9 @@ function isRequestOptions(
   const call = args?.parent();
   if (args?.kind() !== "arguments" || call?.kind() !== "call_expression")
     return false;
-  const callee = context.text(callCallee(call)) ?? "";
+  const callee = callCallee(call);
   return (
-    (bindings.namespaces.has(callee) &&
-      !hasNonImportBinding(context, callee)) ||
+    isModuleName(context, context.text(callee) ?? "", bindings) ||
     isModuleCallee(context, callee, bindings, REQUEST)
   );
 }

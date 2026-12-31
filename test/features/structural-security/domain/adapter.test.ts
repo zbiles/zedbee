@@ -212,9 +212,22 @@ describe("structuralSecurityAdapter", () => {
     });
   });
 
-  it("collects parse failures from both snapshots and every selected file", async () => {
+  it("needs the earlier version only to compare findings", async () => {
     const { fixtures, run } = await structuralSecurityContext();
-    await fixtures.baseline.write("src/deleted.ts", "const bad = ;\n");
+    await fixtures.baseline.write("src/security.ts", "const bad = ;\n");
+    await expect(structuralSecurityAdapter.collect(run)).rejects.toMatchObject({
+      code: "STRUCTURAL_SECURITY_PARSE_FAILED",
+      message: "Structural security could not parse a baseline source file.",
+    });
+
+    await fixtures.staged.write("src/security.ts", "export const fixed = 1;\n");
+    await expect(structuralSecurityAdapter.collect(run)).resolves.toMatchObject(
+      { baselineObservations: [], targetObservations: [] },
+    );
+  });
+
+  it("collects parse failures from every selected staged file", async () => {
+    const { fixtures, run } = await structuralSecurityContext();
     await fixtures.staged.write("src/security.ts", "const bad = ;\n");
     await fixtures.staged.write(
       "src/another.d.ts",
@@ -225,37 +238,20 @@ describe("structuralSecurityAdapter", () => {
       status: "added",
       addedRanges: [{ start: 1, end: 2 }],
     };
-    const deleted: ChangedFile = {
-      path: "src/deleted.ts",
-      status: "deleted",
-      addedRanges: [],
-    };
     await expect(
       structuralSecurityAdapter.collect({
         ...run,
         changeSet: {
           ...run.changeSet,
-          files: new Map([
-            ...run.changeSet.files,
-            [added.path, added],
-            [deleted.path, deleted],
-          ]),
+          files: new Map([...run.changeSet.files, [added.path, added]]),
         },
-        baselineInspection: await inspectRepository(fixtures.baseline.root),
         targetInspection: await inspectRepository(fixtures.staged.root),
       }),
     ).rejects.toMatchObject({
       code: "STRUCTURAL_SECURITY_PARSE_FAILED",
-      paths: ["src/another.d.ts", "src/deleted.ts", "src/security.ts"],
+      paths: ["src/another.d.ts", "src/security.ts"],
       parseFailures: {
         files: [
-          {
-            path: "src/deleted.ts",
-            snapshot: "baseline",
-            line: 1,
-            column: 13,
-            reason: "Expression expected.",
-          },
           {
             path: "src/another.d.ts",
             snapshot: "staged",

@@ -40,7 +40,8 @@ function resolutionStart(
   );
 }
 
-/** Lookups made on the way up to the root, or undefined once one succeeds. */
+/** Lookups made on the way up to the root, or undefined once one finds the
+ * package, installed or linked to a folder of the repository. */
 function failedLookups(
   name: string,
   start: string,
@@ -49,7 +50,9 @@ function failedLookups(
   const root = resolve(repositoryRoot);
   const searched: string[] = [];
   for (let path = start; ; path = dirname(path)) {
-    const manifestPath = join(path, "node_modules", name, "package.json");
+    const folder = join(path, "node_modules", name);
+    if (dependencies.repositoryFolder(folder) !== undefined) return undefined;
+    const manifestPath = join(folder, "package.json");
     searched.push(
       path === root
         ? `packages:${name}/package.json`

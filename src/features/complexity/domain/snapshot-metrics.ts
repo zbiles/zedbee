@@ -10,6 +10,7 @@ import {
   type ComplexityMetricName,
 } from "../../managed-eslint/index.js";
 import { selectManagedSources } from "../../../core/checks/project/managed-source-selection.js";
+import { checkedVersion } from "../../../core/checks/project/checked-version.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import {
   observationsFromMessages,
@@ -29,8 +30,15 @@ function fileObservations(
     readonly source: string;
     readonly messages: readonly Linter.LintMessage[];
   },
-  metricName: ComplexityMetricName,
-  limit: number,
+  {
+    metricName,
+    limit,
+    snapshot,
+  }: {
+    readonly metricName: ComplexityMetricName;
+    readonly limit: number;
+    readonly snapshot: string;
+  },
 ): Observation[] {
   try {
     return observationsFromMessages(
@@ -42,7 +50,7 @@ function fileObservations(
   } catch (error) {
     throw new CheckIncompleteError({
       code: "COMPLEXITY_FILE_ANALYSIS_FAILED",
-      message: `Complexity analysis could not complete for a source file: ${error instanceof Error ? error.message : String(error)}`,
+      message: `Complexity analysis could not complete for a ${snapshot} source file: ${error instanceof Error ? error.message : String(error)}`,
       path: file,
       remediation:
         "Verify that the file contains valid JavaScript or TypeScript, then retry. If the project accepts the syntax, report a Zedbee analyzer compatibility issue.",
@@ -106,8 +114,11 @@ export async function collectSnapshotMetrics(
     for (const observation of fileObservations(
       file,
       { source, messages },
-      metric.name,
-      limit,
+      {
+        metricName: metric.name,
+        limit,
+        snapshot: checkedVersion(context, side),
+      },
     ))
       observations.push(observation);
   }
