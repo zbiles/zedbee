@@ -127,7 +127,7 @@ describe("captured dependency view", () => {
       expect(view.fileExists(path)).toBe(true);
       expect(view.readFile(path)).toBeUndefined();
       expect(view.manifest()).toBeUndefined();
-      expect(view.failure()).toEqual({ reason: "unreadable-input" });
+      expect(view.failure()).toMatchObject({ reason: "unreadable-input" });
     } finally {
       open.mockRestore();
       syncBuiltinESMExports();

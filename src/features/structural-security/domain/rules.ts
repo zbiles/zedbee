@@ -10,10 +10,8 @@ import {
   tlsDisabled,
 } from "./insecure-transport-rules.js";
 import { structuralNodes } from "./parser.js";
-import {
-  createRuleContext,
-  type ContextualStructuralRule,
-} from "./rule-context.js";
+import { createRuleContext } from "./create-rule-context.js";
+import type { ContextualStructuralRule } from "./rule-context.js";
 import { weakPasswordHash } from "./weak-password-hash.js";
 
 interface StructuralRule {

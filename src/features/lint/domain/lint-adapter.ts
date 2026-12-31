@@ -29,8 +29,7 @@ import {
 } from "../../managed-eslint/index.js";
 import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
-import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
-import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
+import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import { lintBatches, lintEngineOptions } from "./lint-batches.js";
 import { type LintBatchScope, lintBatchFailure } from "./lint-failure.js";
 
@@ -167,15 +166,13 @@ async function collectManagedLint(
       engineFactory,
       selected,
     );
-  const [baseline, target] = await settleSnapshotSides(
-    () =>
-      collectRenamedBaselines(context, (baselineTarget, paths) =>
+  const target = await collectSide("target", context.target);
+  const baseline = needsOldSide(context, target.observations)
+    ? await collectRenamedBaselines(context, (baselineTarget, paths) =>
         collectSide("baseline", baselineTarget, paths),
-      ),
-    () => collectSide("target", context.target),
-    context.signal,
-    isAnalyzerWorker(),
-  );
+      )
+    : { observations: [], files: {} };
+  context.signal.throwIfAborted();
   const dependencyInputs = dependencies.manifest();
   return {
     comparisonContext: verifyComparisonInputs(

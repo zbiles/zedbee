@@ -59,6 +59,21 @@ it.skipIf(process.platform === "win32")(
 );
 
 it.skipIf(process.platform === "win32")(
+  "counts such a file when its deletion is the only change",
+  async () => {
+    const { repository, path, scan } = await repositoryWithName();
+    await repository.commitAll("odd name");
+    await rm(path);
+    const report = await scan();
+    expect(report).toMatchObject({
+      exitCode: 0,
+      changedFileCount: 1,
+      changeSummary: { deleted: 1 },
+    });
+  },
+);
+
+it.skipIf(process.platform === "win32")(
   "names an unchanged source file that stops the checks",
   async () => {
     const { repository, scan } = await repositoryWithName();

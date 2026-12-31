@@ -17,10 +17,8 @@ function isWeakHashCall(
   node: SgNode,
   bindings: ModuleBindings,
 ): boolean {
-  const callee = context.text(callCallee(node));
   return (
-    callee !== undefined &&
-    isModuleCallee(context, callee, bindings, CREATE_HASH) &&
+    isModuleCallee(context, callCallee(node), bindings, CREATE_HASH) &&
     WEAK_HASH.test(context.text(callArguments(node)[0]) ?? "")
   );
 }

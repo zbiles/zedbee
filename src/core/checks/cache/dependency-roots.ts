@@ -133,6 +133,15 @@ export class DependencyRoots {
     return undefined;
   }
 
+  /** A path's canonical location, when that is repository source. */
+  repositoryFolder(path: string): string | undefined {
+    const real = canonical(path);
+    const repository = this.roots.repository!;
+    if (real === undefined || !contained(repository, real)) return undefined;
+    const folder = relativeRepositoryPath(repository, real);
+    return isInstalledDependencyPath(folder) ? undefined : folder;
+  }
+
   /** Missing leaves are trustworthy only after checking their nearest existing
    * ancestor. A package link into live source, outside, or nowhere is denied. */
   supportedAbsence(absolute: string): boolean {
@@ -212,9 +221,13 @@ export class DependencyRoots {
     throw new TypeError("Unsupported dependency scope");
   }
 
+  /** The inverse of `identify()`: naming the result again gives `identifier`. */
   path(identifier: string): string {
     const [name, path] = dependencyPathParts(identifier);
-    const root = this.roots[name];
+    // Behind a linked `node_modules`, one root's canonical directory can lie
+    // inside another's, so only the alias names the same file again. Ancestor
+    // paths are measured from the canonical root.
+    const root = (path.startsWith("../") ? this.roots : this.aliases)[name];
     if (root === undefined) throw new TypeError("Unavailable dependency root");
     return resolve(root, ...path.split("/"));
   }

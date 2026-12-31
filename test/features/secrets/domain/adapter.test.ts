@@ -396,8 +396,26 @@ describe("secretsAdapter", () => {
     ).rejects.toMatchObject({
       code: "SECRET_FILE_TOO_LARGE",
       path: "large.txt",
-      remediation: expect.stringContaining("1 MiB"),
+      remediation: expect.stringContaining("8 MiB"),
     });
+  });
+
+  it("finds a secret at the end of a large lockfile", async () => {
+    const run = await context([
+      {
+        path: "package-lock.json",
+        status: "added",
+        addedRanges: [{ start: 1, end: 1 }],
+      },
+    ]);
+    await writeFile(
+      `${run.snapshots.targetDir}/package-lock.json`,
+      `${"x".repeat(2 * 1024 * 1024)}\ntoken=ghp_${"g".repeat(36)}\n`,
+    );
+    const { targetObservations } = await createSecretsAdapter().collect(run);
+    expect(targetObservations.map(({ location }) => location)).toMatchObject([
+      { file: "package-lock.json", startLine: 2 },
+    ]);
   });
 
   it("fails safely when a required baseline file is missing or a target is a symlink", async () => {
