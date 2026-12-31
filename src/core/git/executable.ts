@@ -92,6 +92,46 @@ async function trustedPathDirectories(
   return safeDirectories;
 }
 
+/** The real path of an executable file that no repository content controls. */
+async function trustedExecutable(
+  candidate: string,
+  canonicalRoot: string,
+): Promise<string | undefined> {
+  try {
+    const canonical = await realpath(candidate);
+    const metadata = await stat(canonical);
+    if (
+      !metadata.isFile() ||
+      containsNodeModulesBin(canonical) ||
+      isContainedPath(canonicalRoot, canonical)
+    )
+      return undefined;
+    await access(
+      canonical,
+      process.platform === "win32" ? constants.F_OK : constants.X_OK,
+    );
+    return canonical;
+  } catch {
+    return undefined;
+  }
+}
+
+const APPLE_GIT_LAUNCHER = "/usr/bin/git";
+
+/**
+ * macOS ships a launcher that looks up the developer tools' Git on every call,
+ * which takes longer than most Git commands do. This finds the same Git once.
+ */
+async function behindAppleLauncher(
+  canonicalRoot: string,
+): Promise<string | undefined> {
+  const developerFolder =
+    Environment.current.variables.DEVELOPER_DIR ?? "/var/db/xcode_select_link";
+  return isAbsolute(developerFolder)
+    ? trustedExecutable(join(developerFolder, "usr/bin/git"), canonicalRoot)
+    : undefined;
+}
+
 export async function resolveGitCommand(
   repositoryRoot: string,
 ): Promise<ResolvedGitCommand> {
@@ -101,25 +141,16 @@ export async function resolveGitCommand(
 
   for (const directory of safeDirectories) {
     for (const name of names) {
-      const candidate = join(directory, name);
-      try {
-        const canonical = await realpath(candidate);
-        const metadata = await stat(canonical);
-        if (
-          !metadata.isFile() ||
-          containsNodeModulesBin(canonical) ||
-          isContainedPath(canonicalRoot, canonical)
-        ) {
-          continue;
-        }
-        await access(
-          canonical,
-          process.platform === "win32" ? constants.F_OK : constants.X_OK,
-        );
-        return { executable: canonical, path: safeDirectories.join(delimiter) };
-      } catch {
-        // Continue to the next trusted PATH candidate.
-      }
+      const found = await trustedExecutable(
+        join(directory, name),
+        canonicalRoot,
+      );
+      if (found === undefined) continue;
+      const executable =
+        process.platform === "darwin" && found === APPLE_GIT_LAUNCHER
+          ? ((await behindAppleLauncher(canonicalRoot)) ?? found)
+          : found;
+      return { executable, path: safeDirectories.join(delimiter) };
     }
   }
   throw new Error("No trusted Git executable is available.");
