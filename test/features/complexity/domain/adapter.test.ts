@@ -96,6 +96,37 @@ describe("collectComplexityObservations", () => {
     },
   );
 
+  it.each(complexityAdapters)(
+    "$id needs readable earlier code only for code over the limit",
+    async (adapter) => {
+      const context = await complexityContext(adapter.id as CheckId);
+      const write = (root: string, source: string) =>
+        writeFile(join(root, "src/changed.ts"), source);
+      await write(context.snapshots.baselineDir, "export const bad = ;\n");
+      await expect(adapter.collect(context)).rejects.toMatchObject({
+        code: "COMPLEXITY_FILE_ANALYSIS_FAILED",
+        message:
+          "Complexity analysis could not complete for a baseline source file: Unable to parse source file: src/changed.ts",
+      });
+
+      await write(
+        context.snapshots.targetDir,
+        "export function fixed() {\n  return 0;\n}\n",
+      );
+      await expect(adapter.collect(context)).resolves.toMatchObject({
+        baselineObservations: [],
+      });
+      await expect(
+        adapter.collect({ ...context, baseComparison: true }),
+      ).rejects.toMatchObject({ code: "COMPLEXITY_FILE_ANALYSIS_FAILED" });
+
+      await write(context.snapshots.targetDir, "export const worse = ;\n");
+      await expect(adapter.collect(context)).rejects.toMatchObject({
+        message: expect.stringContaining("for a staged source file") as string,
+      });
+    },
+  );
+
   it("ignores unused disable notices that are not complexity metrics", async () => {
     await expect(
       collectComplexityObservations(

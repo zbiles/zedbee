@@ -53,6 +53,10 @@ describe("contained duplication source evidence", () => {
       );
     },
   );
+  it("records byte offsets, as jscpd does", async () => {
+    const { tokens } = await tokenize("src/a.ts", "/* é🐝 */ const a = 1;");
+    expect(tokens[0]).toMatchObject({ text: "const", start: 13, end: 18 });
+  });
   it("does not treat malformed source as equivalent evidence", async () => {
     expect((await tokenize("src/a.ts", "const x = ;")).valid).toBe(false);
   });

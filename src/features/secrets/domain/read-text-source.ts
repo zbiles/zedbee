@@ -5,6 +5,8 @@ import { LIMITS } from "../../../shared/settings/limits.js";
 import { InvalidUtf8Error } from "../../../shared/utf8.js";
 import { SecretContentError, unsafeSecretFile } from "./content-error.js";
 
+const SIZE_LIMIT = `${LIMITS.secrets.fileBytes / 1024 ** 2} MiB`;
+
 export interface SecretTextSource {
   readonly content: string;
   readonly reportPath: string;
@@ -58,10 +60,9 @@ async function readText(
     if (!(error instanceof ContainedFileSizeError)) throw error;
     throw new SecretContentError({
       code: "SECRET_FILE_TOO_LARGE",
-      message: "A changed text file exceeds the 1 MiB secrets-scanning limit.",
+      message: `A changed text file exceeds the ${SIZE_LIMIT} secrets-scanning limit.`,
       path: repositoryPath,
-      remediation:
-        "Reduce this text file to at most 1 MiB, or intentionally exclude its path from the secrets check with exclusions, then retry.",
+      remediation: `Reduce this text file to at most ${SIZE_LIMIT}, or intentionally exclude its path from the secrets check with exclusions, then retry.`,
     });
   }
 }
