@@ -28,6 +28,7 @@ export function installedContentIdentity(
     });
     let content: string | undefined;
     let failed = false;
+    let cause: unknown;
     worker.on("message", (value: unknown) => {
       if (
         content !== undefined ||
@@ -37,12 +38,13 @@ export function installedContentIdentity(
         failed = true;
       else content = value;
     });
-    worker.once("error", () => {
+    worker.once("error", (error) => {
       failed = true;
+      cause = error;
     });
     worker.once("exit", (code) => {
       if (code !== 0 || failed || content === undefined)
-        reject(new ServiceUnavailableError());
+        reject(new ServiceUnavailableError({ cause }));
       else resolve(content);
     });
   });

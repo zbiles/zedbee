@@ -1,5 +1,6 @@
 import { dirname } from "node:path";
 import { SelectedIndexCleanupError } from "../../../core/git/comparison/selected.js";
+import { removeAbandonedSnapshots } from "../../../core/git/snapshot/abandoned.js";
 import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";
 import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
 import type { SessionResources, SessionRun } from "./session-run.js";
@@ -85,6 +86,7 @@ export async function releaseSessionResources(run: SessionRun): Promise<void> {
   }
   await closeSessionExecution(resources, options.executor === undefined);
   await cleanupSessionSnapshots(resources);
+  if (resources.snapshots !== undefined) await removeAbandonedSnapshots();
   try {
     await resources.selectedComparison?.cleanup();
   } catch {

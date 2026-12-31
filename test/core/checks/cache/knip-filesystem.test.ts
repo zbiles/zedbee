@@ -68,6 +68,42 @@ describe("Knip's shared captured filesystem", () => {
     expect(() => view.fs.readFileSync("/snapshot/src/file.ts")).toThrow();
   });
 
+  it("lays out a build folder only when something looks inside it", async () => {
+    const root = await createInspectionFixture();
+    await root.write("src/a.ts", "export const a = 1;");
+    await root.write("dist/deep/a.js", "export const a = 1;");
+    await root.write("dist/package.json", '{"main":"./deep/a.js"}');
+    await root.write("build/b.js", "export const b = 1;");
+    await root.symlink("../build/b.js", "src/b.js");
+    const canonical = await realpath(root.root);
+    const context = {
+      repositoryRoot: root.root,
+      snapshots: { baselineDir: canonical, targetDir: canonical },
+    };
+    const view = await createKnipFilesystem(context, canonical, {});
+    const seen = () =>
+      view.capture
+        .manifest()!
+        .probes.filter(({ path }) => path.includes("dist/deep")).length;
+    try {
+      expect(view.fs.readFileSync("/snapshot/src/b.js", "utf8")).toBe(
+        "export const b = 1;",
+      );
+      expect(seen()).toBe(0);
+      expect(view.fs.existsSync("/snapshot/dist/deep/a.js")).toBe(true);
+      expect(view.fs.existsSync("/snapshot/dist/absent.js")).toBe(false);
+      expect(view.fs.readFileSync("/snapshot/dist/deep/a.js", "utf8")).toBe(
+        "export const a = 1;",
+      );
+      expect(view.fs.readFileSync("/snapshot/dist/package.json", "utf8")).toBe(
+        '{"main":"./deep/a.js"}',
+      );
+      expect(seen()).toBeGreaterThan(0);
+    } finally {
+      view.close();
+    }
+  });
+
   it("rejects a symlink retargeted after inventory and before its first read", async () => {
     const root = await createInspectionFixture();
     await root.write("src/a.ts", "export const a = 1;");

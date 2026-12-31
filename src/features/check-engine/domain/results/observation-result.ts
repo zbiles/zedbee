@@ -202,7 +202,7 @@ export async function observationCheckResult(
   assertUniqueMetricFingerprints("baseline", set.baseline);
   assertUniqueMetricFingerprints("target", set.target);
   const moves = await movesFor(checkId, set, context);
-  const sources = await captureObservationSources(context, set, moves);
+  const sources = await captureObservationSources(checkId, context, set, moves);
   if (
     context.mergeComparison === true ||
     checkDefinition(checkId)?.pairsByLocation

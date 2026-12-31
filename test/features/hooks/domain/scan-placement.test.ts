@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { installedHookCommand } from "../../../../src/features/hooks/domain/installed-command.js";
 import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
+import { exitBeforeScan } from "../../../../src/features/hooks/domain/managers/scan-placement.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 
 const command = installedHookCommand("./node_modules/zedbee/dist/cli.js");
@@ -50,6 +51,9 @@ describe("a scan added to an existing hook", () => {
       "exec in every branch",
       "if true; then\n  exec echo lint\nelse\n  exit 1\nfi\n",
     ],
+    ["exit in one branch", "echo lint\nif true; then\n  exit 0\nfi\n"],
+    ["exit in braces", "{ echo lint; exit 0; }\n"],
+    ["exit in a loop", "for f in a; do\n  echo lint\n  exit\ndone\n"],
     ["exit with a comment after it", "echo lint\nexit 0\n# end\n"],
     ["exit with a semicolon", "echo lint\nexit 0;\n"],
   ])("runs when the hook ends in %s", async (_name, body) => {
@@ -77,6 +81,25 @@ describe("a scan added to an existing hook", () => {
       expect(updateHuskyHook(once, command)).toBe(once);
     },
   );
+
+  it.each([
+    ['[ -n "$CI" ] && exit 0\nnpm test\n', 3],
+    ["main() {\n  exit\n}\nmain\n", 4],
+  ])("finds where %j can skip the scan", (body, line) => {
+    const hook = updateHuskyHook(`#!/bin/sh\n${body}`, command);
+    expect(exitBeforeScan(hook)).toBe(line);
+  });
+
+  it.each([
+    "npm test || exit\n",
+    "npm test || exit 1\n",
+    "# exit 0\nnpm test\n",
+    "echo exit 0\n",
+    "npm test\nexit 0\n",
+  ])("does not warn about %j", (body) => {
+    const hook = updateHuskyHook(`#!/bin/sh\n${body}`, command);
+    expect(exitBeforeScan(hook)).toBeUndefined();
+  });
 
   it("repairs a hook an earlier release set up", () => {
     const earlier = `#!/bin/sh\nnpm test\n${command} || exit $?\n`;

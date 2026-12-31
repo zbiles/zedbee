@@ -11,9 +11,15 @@ import {
   capturedSourceInput,
   capturedSourcePaths,
 } from "../../files/source-capture.js";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import type {
+  SnapshotRegistry,
+  SnapshotRegistryEntry,
+} from "../../files/snapshot-registry.js";
+import {
+  hasIgnoredDirectorySegment,
+  TOOL_DIRECTORY_SET,
+} from "../../files/ignored-directories.js";
+import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
 import { readContainedFile } from "../../files/read-contained-file.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
@@ -22,6 +28,8 @@ import type * as ts from "typescript";
 
 const preparedInputs = Symbol("validated snapshot compiler inputs");
 export const PROJECT_SOURCE = /\.(?:[cm]?[jt]sx?)$/iu;
+const JAVASCRIPT = /\.[cm]?jsx?$/iu;
+const CHECKS_SCRIPTS = /"(?:allow|check)Js"/u;
 const LOADABLE = /(?:\.(?:[cm]?[jt]sx?|json))$/iu;
 
 export interface PreparedSnapshotProgramFiles {
@@ -119,6 +127,32 @@ async function readLoadableFiles(
     return captured === undefined || captured.text !== undefined;
   });
   const files = new Map<string, string>();
+  const isBuiltScript = ({ repositoryPath }: SnapshotRegistryEntry) =>
+    JAVASCRIPT.test(repositoryPath) &&
+    hasIgnoredDirectorySegment(repositoryPath);
+  await readEntries(
+    files,
+    registry,
+    entries.filter((entry) => !isBuiltScript(entry)),
+  );
+  const scripts = entries.filter(isBuiltScript);
+  // Without these options TypeScript only asks whether a script exists, and
+  // committed build output can be very large.
+  if (
+    [...files].some(
+      ([path, text]) => path.endsWith(".json") && CHECKS_SCRIPTS.test(text),
+    )
+  )
+    await readEntries(files, registry, scripts);
+  else for (const { absolutePath } of scripts) files.set(absolutePath, "");
+  return files;
+}
+
+async function readEntries(
+  files: Map<string, string>,
+  registry: SnapshotRegistry,
+  entries: readonly SnapshotRegistryEntry[],
+): Promise<void> {
   for (
     let start = 0;
     start < entries.length;
@@ -137,7 +171,6 @@ async function readLoadableFiles(
     );
     for (const [path, text] of batch) files.set(path, text);
   }
-  return files;
 }
 
 function overlayCapturedSources(
@@ -147,11 +180,7 @@ function overlayCapturedSources(
   for (const path of capturedSourcePaths(canonicalRoot)) {
     if (
       !PROJECT_SOURCE.test(path) ||
-      path
-        .split("/")
-        .some((part) =>
-          (IGNORED_DIRECTORY_NAMES as readonly string[]).includes(part),
-        )
+      path.split("/").some((part) => TOOL_DIRECTORY_SET.has(part))
     )
       continue;
     const captured = capturedSourceInput(canonicalRoot, path)!;
@@ -255,7 +284,7 @@ async function acquireSnapshotProgramFiles(
   readonly metadata: ReadonlyMap<string, string> | undefined;
   readonly bytes: number;
 }> {
-  const registry = await captureSnapshotRegistry(canonicalRoot);
+  const registry = await captureImportableRegistry(canonicalRoot);
   const before = reusable ? await metadataFor(registry) : undefined;
   const files = await readLoadableFiles(registry, canonicalRoot);
   // Keep the complete live inventory for unselected/config inputs. Selected
