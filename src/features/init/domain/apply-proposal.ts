@@ -2,7 +2,6 @@ import { InitRefusalError } from "../contract/refusal.js";
 import { HOOK_PATHS, hooksPathValue } from "../../hooks/index.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import { resolve } from "node:path";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import { replaceHooksPath } from "../data/hooks-path-setting.js";
 import {
   unsafeTarget,
@@ -11,7 +10,11 @@ import {
   type ValidatedInitChange,
 } from "../data/change-targets.js";
 import { InitTransaction } from "./init-transaction.js";
-import { atomicReplace, removeOwned } from "../data/owned-write.js";
+import {
+  atomicReplace,
+  createParentFolders,
+  removeOwned,
+} from "../data/owned-write.js";
 import { verifyExecutableImportProvenance } from "../data/prettier/import-provenance.js";
 import {
   assertProjectEslintPreflight,
@@ -55,18 +58,12 @@ async function validateProposalFiles(
   return validated;
 }
 
-/** Whether a file setup owns outright already has the proposed contents. */
+/** Whether writing the file would change nothing. */
 function isAlreadyWritten(
   { change, before, mode }: ValidatedInitChange,
   proposedMode: number,
 ): boolean {
-  return (
-    (change.relativePath === CONFIG_FILENAME ||
-      change.relativePath === HOOK_PATHS.huskyAttributes ||
-      change.relativePath.startsWith(".husky/_/")) &&
-    before === change.after &&
-    mode === proposedMode
-  );
+  return before === change.after && mode === proposedMode;
 }
 
 /** Writes each file and returns the repository paths that changed. */
@@ -88,6 +85,8 @@ async function writeValidatedFiles(
       : refreshed.mode;
     if (isAlreadyWritten({ change, before, ...refreshed }, mode)) continue;
     signal?.throwIfAborted();
+    const removeCreatedFolders = await createParentFolders(path);
+    transaction.onRollback(removeCreatedFolders);
     const written = await atomicReplace(path, change.after, mode);
     updatedFiles.push(change.relativePath);
     transaction.onFileRollback(change.relativePath, async () => {
