@@ -1,5 +1,6 @@
 import { UNSAFE_HOOK_TARGET } from "../../contract/hook-paths.js";
 import { lstat, realpath } from "node:fs/promises";
+import { lstatIfPresent } from "../../../../shared/path-errors.js";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
 import { GitClient } from "../../../../core/git/client.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
@@ -35,11 +36,20 @@ export async function resolveRawGitHookPath(
   }
   const canonicalCommon = await realpath(common);
   const hooksDirectory = resolve(canonicalCommon, "hooks");
-  const hooksState = await lstat(hooksDirectory);
-  if (hooksState.isSymbolicLink() || !hooksState.isDirectory()) {
+  // Some Git templates leave this folder out; setup then creates it.
+  const hooksState = await lstatIfPresent(hooksDirectory);
+  if (hooksState?.isSymbolicLink() || hooksState?.isDirectory() === false) {
     throw unsafe();
   }
-  const canonicalHook = resolve(await realpath(dirname(hook)), basename(hook));
+  const directory = dirname(hook);
+  const canonicalHook =
+    hooksState === undefined
+      ? resolve(
+          await realpath(dirname(directory)),
+          basename(directory),
+          basename(hook),
+        )
+      : resolve(await realpath(directory), basename(hook));
   if (canonicalHook !== resolve(hooksDirectory, hookName)) {
     throw unsafe();
   }

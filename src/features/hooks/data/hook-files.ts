@@ -1,5 +1,5 @@
 import { HOOK_PATHS, UNSAFE_HOOK_TARGET } from "../contract/hook-paths.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { ifPresent, isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
@@ -88,8 +88,8 @@ export async function changedFile(
   );
 }
 
-export function hookDirectoryNames(directory: string): Promise<string[]> {
-  return readdir(directory);
+export async function hookDirectoryNames(directory: string): Promise<string[]> {
+  return (await ifPresent(readdir(directory))) ?? [];
 }
 
 export async function lefthookFilename(

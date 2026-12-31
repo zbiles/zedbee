@@ -15,7 +15,7 @@ import type {
   HookIntegration,
 } from "./integrations/integration.js";
 import { lefthookIntegration } from "./integrations/lefthook.js";
-import { noHooksIntegration } from "./integrations/no-hooks.js";
+import { BLOCKED_HOOKS, noHooksIntegration } from "./integrations/no-hooks.js";
 import { sharedHuskyOwner } from "../data/managers/shared-owner.js";
 import { simpleGitHooksIntegration } from "./integrations/simple-git-hooks.js";
 import { newHuskyIntegration } from "./integrations/tracked-husky.js";
@@ -155,5 +155,6 @@ export async function detectHookIntegration(
       undefined
   )
     return integrateDetectedHusky(repositoryRoot, commands);
+  if (requested === "auto" && hook === "none") return BLOCKED_HOOKS;
   return INTEGRATIONS[hook].integrate(repositoryRoot, commands);
 }

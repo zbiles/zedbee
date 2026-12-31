@@ -30,7 +30,7 @@ async function assertRegularDirectories(
   }
 }
 
-/** The hook inside a repository-owned `core.hooksPath`, when one is set. */
+/** The hook inside a repository-owned `core.hooksPath`, when one replaces Git's own. */
 export async function customGitHookPath(
   root: string,
   hookName: ScanHookName = "pre-commit",
@@ -38,12 +38,18 @@ export async function customGitHookPath(
   if (hookName !== "pre-commit" && hookName !== "pre-merge-commit")
     throw unsafeHookTarget();
   const git = new GitClient(root);
-  const configured = await git.run(["config", "--get", HOOKS_PATH_SETTING], {
-    reject: false,
-  });
+  // `--type=path` expands `~` the way Git does when it runs the hook.
+  const configured = await git.run(
+    ["config", "--type=path", "--get", HOOKS_PATH_SETTING],
+    { reject: false },
+  );
   if (configured.exitCode !== 0 || configured.stdout === "") return undefined;
   const canonicalRoot = await realpath(root);
   const directory = resolve(canonicalRoot, configured.stdout);
+  const { stdout: common } = await git.run(["rev-parse", "--git-common-dir"]);
+  // Naming Git's own hooks folder is the same as leaving the setting out.
+  if (directory === join(await realpath(resolve(root, common)), "hooks"))
+    return undefined;
   const fromRoot = relative(canonicalRoot, directory);
   if (
     !isBelowPath(canonicalRoot, directory) ||
