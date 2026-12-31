@@ -14,7 +14,10 @@ const HOOK_LIMITATION_PREFIXES = [
 
 function ActiveHookLines({ proposal, color }: HookActivationProps) {
   const { hookActivation: activation, hook, hookChoices } = proposal;
-  if (activation.worktreeSupport === true) {
+  if (
+    activation.worktreeSupport === true ||
+    (activation.runtimeTracking === undefined && hook !== "husky")
+  ) {
     return (activation.notices ?? []).map((notice) => (
       <Box key={notice} paddingLeft={2}>
         <TonedText tone="warning" color={color}>
@@ -24,12 +27,7 @@ function ActiveHookLines({ proposal, color }: HookActivationProps) {
     ));
   }
   const message = activation.interactiveMessage ?? activation.message;
-  if (
-    message === "" ||
-    (activation.runtimeTracking === undefined && hook !== "husky")
-  ) {
-    return null;
-  }
+  if (message === "") return null;
   return (
     <Box paddingLeft={hookChoices === undefined ? 0 : 2}>
       <TonedText tone="secondary" color={color}>

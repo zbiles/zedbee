@@ -9,6 +9,7 @@ import { isPythonTarget, openPythonSession } from "./python.js";
 import type { SessionRun } from "./session-run.js";
 import { inspectSnapshots } from "./snapshots.js";
 import { reportTimingScope } from "./timing-history.js";
+import { unsupportedNameFailures } from "./unsupported-inputs.js";
 import type { AnalysisSession } from "./session.js";
 
 export async function analyzeSession(
@@ -22,6 +23,10 @@ export async function analyzeSession(
     input.snapshots,
   );
   signal.throwIfAborted();
+  const { config, git, changeSet } = input;
+  const failures = unsupportedNameFailures(input, targetInspection);
+  if (failures.length > 0)
+    return { kind: "unsupported", config, git, signal, changeSet, failures };
   const dispatchContext = buildDispatchContext(
     run,
     input,
@@ -59,10 +64,10 @@ export async function analyzeSession(
     signal.throwIfAborted();
     return {
       kind: "analyzed",
-      config: input.config,
-      git: input.git,
+      config,
+      git,
       signal,
-      changeSet: input.changeSet,
+      changeSet,
       executions,
       targetInspection,
     };
