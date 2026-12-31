@@ -3,6 +3,7 @@ import { ServiceUnavailableError } from "../../../core/platform/service-unavaila
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { ServiceClient } from "../data/client-connection.js";
 import { startCandidate } from "../data/client-startup.js";
+import { assertEndpointFits } from "../data/transport.js";
 import { connectService } from "../data/connect-service.js";
 import {
   type ServiceIdentity,
@@ -107,6 +108,7 @@ export async function acquireServiceClient(options: {
 }): Promise<ServiceClient> {
   const location = await serviceLocation(options.directory);
   const state = new ServiceState(location.directory);
+  assertEndpointFits(state);
   await state.prepare();
   const record = await state.read();
   const pendingIdentity = serviceIdentity(options.directory);

@@ -3,6 +3,7 @@ import {
   analyzerWorkerCount,
 } from "../../check-workers/index.js";
 import type { PreparedCheckDispatch } from "../../check-engine/index.js";
+import { hasUnsupportedName } from "../../../core/project/source-paths.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 import {
@@ -24,24 +25,25 @@ export async function openSessionExecution(
     options.executor ??
     createLocalAnalyzerExecutor({ concurrency: analyzerWorkerCount() });
   resources.executor = executor;
-  resources.executionCleanupProved = false;
   const localChecks = fileLocalChecks(prepared);
   const entryInputs = await entryCaptureInputs(run, dispatchContext, prepared);
+  // From here on, workers may be reading the snapshots.
+  resources.executionCleanupProved = false;
   resources.execution = await executor.openSession({
     sourceSelections: [
       dispatchContext.baselineInspection,
       dispatchContext.targetInspection,
     ].map((inspection, side) => ({
       snapshotRoot: inspection.snapshotRoot,
-      paths:
-        localChecks === undefined
-          ? allSourcePaths(inspection, entryInputs[side] ?? [])
-          : localSourcePaths(
-              dispatchContext,
-              inspection,
-              localChecks,
-              side === 0 ? "baseline" : "target",
-            ),
+      paths: (localChecks === undefined
+        ? allSourcePaths(inspection, entryInputs[side] ?? [])
+        : localSourcePaths(
+            dispatchContext,
+            inspection,
+            localChecks,
+            side === 0 ? "baseline" : "target",
+          )
+      ).filter((path) => !hasUnsupportedName(path)),
     })),
   });
 }

@@ -146,7 +146,7 @@ describe("packaged Zedbee CLI", () => {
     );
     await repository.commitAll("managed lint policy");
     const conflictStaged = "export const conflict = 1;;\n";
-    const conflictWorking = "export const conflict = 1;\n";
+    const conflictWorking = "export const conflict = 2;\n";
     const safeStaged = "export const safe = 1;;\n";
     await repository.write("src/conflict.js", conflictStaged);
     await repository.write("src/safe.js", safeStaged);
@@ -189,7 +189,7 @@ describe("packaged Zedbee CLI", () => {
             kind: "conflict",
             file: "src/conflict.js",
             message: expect.stringMatching(/overlap/i),
-            remediation: expect.stringMatching(/resolve/i),
+            remediation: expect.stringMatching(/unstaged/i),
           },
         ],
       },
