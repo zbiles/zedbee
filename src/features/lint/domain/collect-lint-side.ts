@@ -12,11 +12,11 @@ import {
   validatedBatchResults,
   InvalidEslintBatch,
   convertEslintMessage,
+  type ManagedEslintFactory,
 } from "../../managed-eslint/index.js";
 import {
   type PreparedLintSide,
   type LintBatch,
-  type LintEslintEngineFactory,
   lintEngineOptions,
   lintBatches,
 } from "./lint-batches.js";
@@ -34,7 +34,7 @@ function isLocationlessFatal(message: Linter.LintMessage): boolean {
 }
 
 interface LintRun {
-  readonly engineFactory: LintEslintEngineFactory;
+  readonly engineFactory: ManagedEslintFactory;
   readonly signal: AbortSignal;
   readonly scope: LintBatchScope;
 }
@@ -130,7 +130,7 @@ async function observedSourceFiles(
 /** Lints one snapshot side and keeps the source its observations point at. */
 export async function collectLintSide(
   request: Omit<LintSideRequest, "operation">,
-  engineFactory: LintEslintEngineFactory,
+  engineFactory: ManagedEslintFactory,
   selected?: Set<string>,
 ): Promise<SnapshotLocationObservations> {
   const { context, side } = request;

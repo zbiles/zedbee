@@ -1,3 +1,4 @@
+import { type FileIdentity, fileIdentity } from "./file-identity.js";
 import { isFileNotFound } from "../../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import { lstat, readdir, realpath } from "node:fs/promises";
@@ -9,10 +10,7 @@ import {
 } from "../../shared/repository-path.js";
 import { IGNORED_DIRECTORY_SET } from "./ignored-directories.js";
 import { unsafePath } from "./unsafe-path.js";
-import type {
-  SnapshotIdentity,
-  SnapshotRegistryEntry,
-} from "./snapshot-registry.js";
+import type { SnapshotRegistryEntry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./inspection-error.js";
 
 export function invalidSnapshot(): RepositoryInspectionError {
@@ -22,8 +20,8 @@ export function invalidSnapshot(): RepositoryInspectionError {
   );
 }
 
-function identity(metadata: BigIntStats): SnapshotIdentity {
-  return Object.freeze({ device: metadata.dev, inode: metadata.ino });
+function identity(metadata: BigIntStats): FileIdentity {
+  return Object.freeze(fileIdentity(metadata));
 }
 
 function metadataKind(metadata: BigIntStats): "directory" | "file" | undefined {

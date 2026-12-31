@@ -1,13 +1,15 @@
+import {
+  type FileIdentity,
+  fileIdentity,
+  hasIdentity,
+} from "../../../core/files/file-identity.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import {
-  type FileIdentity,
   MANAGED_CONFIG_NAME,
   MANAGED_CONFIG_PREFIX,
   ManagedConfigError,
   createPrivateTemporaryDirectory,
-  fileIdentity,
-  hasIdentity,
   isUnchangedDirectory,
   validateManagedDirectory,
 } from "./private-temporary-directory.js";

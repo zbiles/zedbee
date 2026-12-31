@@ -1,14 +1,9 @@
-import type { ESLint } from "eslint";
 import type * as ts from "typescript";
 import type {
   ManagedEslintOptions,
   groupFilesByRules,
 } from "../../managed-eslint/index.js";
 import { MANAGED_TYPESCRIPT_PATH } from "../../../core/project/source-paths.js";
-
-export type LintEslintEngineFactory = (
-  options: ManagedEslintOptions,
-) => Pick<ESLint, "lintFiles">;
 
 export interface PreparedLintSide {
   readonly canonicalRoot: string;

@@ -5,7 +5,7 @@ import {
   validateTemporaryReportPath,
   type ScanReport,
 } from "../../reports/index.js";
-import { type TerminalPresentation } from "../domain/report/presentation.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { CURSOR_HOME } from "../../../shared/ui/alternate-screen-render.js";
 import {

@@ -9,6 +9,7 @@ export {
 export { planManagedEslintFixes } from "./domain/fix-provider.js";
 export {
   createManagedEslint,
+  type ManagedEslintFactory,
   type ManagedEslintOptions,
 } from "./domain/load-engine.js";
 export {

@@ -94,6 +94,9 @@ export type CheckApplicability = Readonly<{
       }
   );
 
+/** The answer from a check that has something to do. */
+export type ApplicableCheck = Extract<CheckApplicability, { applies: true }>;
+
 export interface CheckRunContext extends InspectionContext {
   /** Read-only paths only; adapters never receive snapshot cleanup authority. */
   readonly snapshots: Readonly<Omit<SnapshotPair, "cleanup">>;

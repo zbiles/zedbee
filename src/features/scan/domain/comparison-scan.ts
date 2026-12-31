@@ -3,10 +3,7 @@ import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
 } from "../../../core/git/snapshot/cleanup-failure.js";
-import {
-  type DispatchOptions,
-  type ScanEvent,
-} from "../../check-engine/index.js";
+import type { DispatchOptions, ScanEvent } from "../../check-engine/index.js";
 import { summarizeChecks } from "../../../core/findings/summarize.js";
 import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
 import { phaseFailure } from "../../analysis/index.js";

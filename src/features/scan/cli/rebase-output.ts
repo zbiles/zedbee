@@ -2,10 +2,10 @@ import { isFileNotFound } from "../../../shared/path-errors.js";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { GitClient } from "../../../core/git/client.js";
-import { type ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "../../reports/index.js";
 import { checkCoverage } from "../domain/report/sections/check-coverage.js";
 import { pythonCoverageNotices } from "../domain/report/sections/python-coverage.js";
-import { type TerminalPresentation } from "../domain/report/presentation.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 import { countLabel } from "../../../shared/count-label.js";
 
 export async function isRebase(root: string): Promise<boolean> {

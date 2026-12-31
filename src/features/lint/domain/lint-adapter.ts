@@ -25,16 +25,13 @@ import { pairLocationObservations } from "../../../core/findings/attribution/pai
 import {
   createManagedEslint,
   planManagedEslintFixes,
+  type ManagedEslintFactory,
 } from "../../managed-eslint/index.js";
 import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
 import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
-import {
-  type LintEslintEngineFactory,
-  lintBatches,
-  lintEngineOptions,
-} from "./lint-batches.js";
+import { lintBatches, lintEngineOptions } from "./lint-batches.js";
 import { type LintBatchScope, lintBatchFailure } from "./lint-failure.js";
 
 type CompilerChanges = Awaited<ReturnType<typeof classifyCompilerChanges>>;
@@ -46,7 +43,7 @@ function usesProjectEngine(context: CheckRunContext): boolean {
 async function planLintFixes(
   context: CheckRunContext,
   findings: readonly Finding[],
-  engineFactory: LintEslintEngineFactory,
+  engineFactory: ManagedEslintFactory,
 ): Promise<readonly CheckFixCandidate[]> {
   const prepared = await prepareLintSide({
     context,
@@ -141,7 +138,7 @@ async function hasProjectDelta(context: CheckRunContext): Promise<boolean> {
 
 async function collectManagedLint(
   context: CheckRunContext,
-  engineFactory: LintEslintEngineFactory,
+  engineFactory: ManagedEslintFactory,
 ): Promise<CheckObservationSet> {
   const dependencies = captureAnalysisDependencies(context);
   const coverage = createSnapshotProjectCoverage(context, "lint", dependencies);
@@ -201,7 +198,7 @@ async function collectManagedLint(
 }
 
 export function createLintAdapter(
-  engineFactory: LintEslintEngineFactory = createManagedEslint,
+  engineFactory: ManagedEslintFactory = createManagedEslint,
 ): ObservationCheckAdapter {
   return {
     id: "lint",

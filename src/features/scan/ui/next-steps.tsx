@@ -1,5 +1,5 @@
 import { REPORT_PATH_PREFIX, type ScanReport } from "../../reports/index.js";
-import { type TerminalPresentation } from "../domain/report/presentation.js";
+import type { TerminalPresentation } from "../domain/report/presentation.js";
 import { Box, Text } from "ink";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 import { reportPathLines } from "../state/report-path-lines.js";

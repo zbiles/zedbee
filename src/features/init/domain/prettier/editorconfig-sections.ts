@@ -2,15 +2,13 @@ import { posix } from "node:path";
 import {
   editorConfigOptions,
   type EditorProperties,
-  type parseEditorConfig,
+  type EditorSection,
 } from "./editorconfig-syntax.js";
 import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,
 } from "../../../../core/configuration/checks/formatting.js";
-
-type EditorSection = ReturnType<typeof parseEditorConfig>["sections"][number];
 
 const SETTING_FOR_PROPERTY: Record<string, keyof FormattingSettings> = {
   indent_size: "tabWidth",

@@ -1,3 +1,4 @@
+import type { ScanHookName } from "../contract/scan-hook-names.js";
 export const HOOK_UPDATE_TITLE = "HOOK UPDATE NEEDED";
 
 export const HOOK_UPDATE_NOTICE = Object.freeze({
@@ -50,19 +51,18 @@ const MANAGED_UPDATE_REASONS = {
 } as const;
 
 export type ManagedHookUpdateReason = keyof typeof MANAGED_UPDATE_REASONS;
-type ManagedHook = "pre-commit" | "pre-merge-commit";
 
 interface ManagedHookUpdateNotice {
   readonly code: "HOOK_UPDATE_NEEDED";
   readonly message: string;
   readonly remediation: string;
   readonly hookOwner?: "main-checkout";
-  readonly hook: ManagedHook;
+  readonly hook: ScanHookName;
   readonly reason: ManagedHookUpdateReason;
 }
 
 export function managedHookUpdateNotice(
-  hook: ManagedHook,
+  hook: ScanHookName,
   reason: ManagedHookUpdateReason,
   shared = false,
 ): ManagedHookUpdateNotice {

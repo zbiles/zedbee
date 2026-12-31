@@ -5,11 +5,13 @@ import {
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import { displayProse } from "../../../../shared/display-text.js";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import type { CheckApplicability } from "../../../../core/checks/contract/adapter.js";
+import type {
+  CheckApplicability,
+  ApplicableCheck,
+} from "../../../../core/checks/contract/adapter.js";
 
 type Untrusted = Record<string, unknown>;
-type Applicable = Extract<CheckApplicability, { applies: true }>;
-type NetworkDisclosure = NonNullable<Applicable["networkDisclosure"]>;
+type NetworkDisclosure = NonNullable<ApplicableCheck["networkDisclosure"]>;
 
 type SharedScope = Pick<
   CheckApplicability,
@@ -85,7 +87,7 @@ function snapshotSkipReason(reason: unknown): string {
 
 function snapshotNetworkDisclosure(
   raw: unknown,
-  executionClass: Applicable["executionClass"],
+  executionClass: ApplicableCheck["executionClass"],
 ): NetworkDisclosure {
   if (executionClass !== "network" || typeof raw !== "object" || raw === null) {
     throw new TypeError("Adapter returned invalid network disclosure");
@@ -114,7 +116,7 @@ function snapshotNetworkDisclosure(
 function snapshotApplicable(
   candidate: Untrusted,
   scope: SharedScope,
-): Applicable {
+): ApplicableCheck {
   const executionClass = candidate.executionClass;
   const requiresBaseline = candidate.requiresBaseline;
   const rawTargets = candidate.targets;

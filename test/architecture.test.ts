@@ -454,6 +454,48 @@ const HELPER_ENTRIES = [
 const SYSTEM_MODULE =
   /^(?:execa|node:(?:child_process|dgram|fs|http|http2|https|net|os|tls|worker_threads)(?:\/.+)?)$/u;
 
+/** Imports of types alone that would still load the other file when run. */
+function typeImportsThatLoad(name: string, text: string): string[] {
+  const source = ts.createSourceFile(name, text, ts.ScriptTarget.Latest);
+  return source.statements.flatMap((node) => {
+    if (!ts.isImportDeclaration(node)) return [];
+    const clause = node.importClause;
+    const names = clause?.namedBindings;
+    return clause !== undefined &&
+      !clause.isTypeOnly &&
+      clause.name === undefined &&
+      names !== undefined &&
+      ts.isNamedImports(names) &&
+      names.elements.every((element) => element.isTypeOnly) &&
+      ts.isStringLiteral(node.moduleSpecifier)
+      ? [`${name}: ${node.moduleSpecifier.text}`]
+      : [];
+  });
+}
+
+describe("type imports", () => {
+  it("load nothing when Swarm runs", () => {
+    expect(
+      SOURCE_FILES.flatMap((path) =>
+        typeImportsThatLoad(
+          relative(SOURCE_ROOT, path),
+          readFileSync(path, "utf8"),
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("are told apart from imports that load on purpose", () => {
+    const text = [
+      'import { type A } from "./a.js";',
+      'import type { B } from "./b.js";',
+      'import { type C, d } from "./c.js";',
+      'import "./e.js";',
+    ].join("\n");
+    expect(typeImportsThatLoad("x.ts", text)).toEqual(["x.ts: ./a.js"]);
+  });
+});
+
 describe("system access", () => {
   it("stays in the data and command layers", () => {
     const problems = SOURCE_FILES.flatMap((path) => {
