@@ -90,7 +90,8 @@ selected whole-file formatting remain applicable, including on the same file.
 
 Zedbee also runs the same rules on the working text of a file with unstaged
 changes. It skips an exact fix those rules no longer offer, such as `const` for
-a variable that an unstaged line reassigns.
+a variable that an unstaged line reassigns. A fix the working text already has
+is left as it is, so running `zedbee fix` again before staging is safe.
 
 Non-overlapping unstaged edits are preserved. Zedbee skips the remaining actions
 for a file if it changes after the preview or if safe read, formatting, or
@@ -200,11 +201,18 @@ not roll back a different safe file. Files are validated and replaced
 independently.
 Inspect every reported issue before retrying.
 
+When Zedbee cannot build a plan, it changes nothing, exits 2, and names the
+reason on stderr, such as an invalid configuration or an unresolved merge.
+
 A snapshot cleanup or worker shutdown failure exits 2 even when working files
 were already changed. Text and JSON retain source-free applied progress and
 identify the safe temporary path requiring cleanup. If worker shutdown cannot be
 confirmed, Zedbee retains the snapshot rather than removing files a worker may
 still use. Inspect the reported progress and path before retrying.
+
+Zedbee writes the fixed text to a new file, then puts it in place of the old one.
+The file keeps its permissions. It loses extended attributes, and a hard link to
+it elsewhere keeps the old content.
 
 A durability warning can mean the working file was replaced but Zedbee could
 not confirm directory durability. That is partial progress with a nonzero exit;

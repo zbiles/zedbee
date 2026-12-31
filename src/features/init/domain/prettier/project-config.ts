@@ -119,7 +119,11 @@ async function loadProjectConfig(
   const classified = classifyConfigValue(config.value, limitations, prefix);
   // Prettier configuration files win over applicable .editorconfig values;
   // the data-only copy therefore fills only the keys the configuration omits.
-  const editorConfig = await editorConfigImport(registry, editorScope);
+  const editorConfig = await editorConfigImport(
+    registry,
+    editorScope,
+    classified.settings,
+  );
   limitations.push(...editorConfig.limitations);
   const editorOverrides = editorConfig.overrides.map((override) => ({
     ...override,
