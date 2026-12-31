@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { initFileChange } from "../../../../shared/file-change.js";
 import { existingSimpleGitHooksFile, hookFile } from "../../data/hook-files.js";
 import { mentionsZedbeeScan } from "../managers/lefthook.js";
@@ -50,7 +51,9 @@ export const simpleGitHooksIntegration: HookIntegration = {
     if (ownFile !== undefined) return integrateOwnFile(repositoryRoot, ownFile);
     const file = await hookFile(repositoryRoot, "package.json");
     if (file === undefined)
-      throw new Error("simple-git-hooks integration requires package.json.");
+      throw new HookInstallationError(
+        "simple-git-hooks setup needs a package.json in the repository root. Rerun zedbee init with --hook auto.",
+      );
     return Object.freeze({
       hook: "simple-git-hooks",
       activation: await managerActivation({
