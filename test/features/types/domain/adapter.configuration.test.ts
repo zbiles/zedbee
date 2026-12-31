@@ -37,6 +37,80 @@ describe("TypeScript observation adapter", () => {
     );
   });
 
+  it.each([
+    ["the types list", ["runner/globals"], "export {};\n"],
+    [
+      "a reference comment",
+      [],
+      '/// <reference types="runner/globals" />\nexport {};\n',
+    ],
+  ])("loads a package's own types named by %s", async (_, types, env) => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: { strict: true, module: "NodeNext", types },
+        include: ["src"],
+      });
+      await fixture.write("src/env.d.ts", env);
+      await fixture.write("src/value.ts", "export {};\n");
+    }
+    await value.live.writeJson("node_modules/runner/package.json", {
+      name: "runner",
+      version: "1.0.0",
+      exports: { "./globals": { types: "./globals.d.ts" } },
+    });
+    await value.live.write(
+      "node_modules/runner/globals.d.ts",
+      "declare global { function suite(name: string): void }\nexport {};\n",
+    );
+    await value.staged.write(
+      "src/value.ts",
+      'suite("a");\nsuite(1);\nexport {};\n',
+    );
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value),
+    );
+    expect(
+      targetObservations.map(({ rule, location }) => [
+        rule,
+        location?.startLine,
+      ]),
+    ).toEqual([["typescript/TS2345", 2]]);
+  });
+
+  it("looks up a workspace's types list from that workspace", async () => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("package.json", {
+        name: "fixture",
+        private: true,
+        workspaces: ["packages/*"],
+      });
+      await fixture.writeJson("packages/app/package.json", { name: "app" });
+      await fixture.writeJson("packages/app/tsconfig.json", {
+        compilerOptions: { strict: true, types: ["runner/globals"] },
+        include: ["src"],
+      });
+      await fixture.write("packages/app/src/value.ts", "export {};\n");
+    }
+    const runner = "packages/app/node_modules/runner";
+    await value.live.writeJson(`${runner}/package.json`, { name: "runner" });
+    await value.live.write(
+      `${runner}/globals.d.ts`,
+      "declare function suite(name: string): void;\n",
+    );
+    await value.staged.write("packages/app/src/value.ts", 'suite("a");\n');
+    const { targetObservations } = await typescriptAdapter.collect({
+      ...(await context(value, changes("packages/app/src/value.ts"))),
+      target: {
+        id: "packages/app",
+        kind: "workspace",
+        relativeRoot: "packages/app",
+      },
+    });
+    expect(targetObservations).toEqual([]);
+  });
+
   it("does not promote an inherited base config into a source project", async () => {
     const value = await fixtures();
     for (const fixture of [value.baseline, value.staged]) {

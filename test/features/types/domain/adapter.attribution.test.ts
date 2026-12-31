@@ -1,3 +1,4 @@
+import { changeSetOf } from "../../../helpers/change-set.js";
 import { analyzeTypescriptSnapshots } from "../../../helpers/typescript-snapshots.js";
 import { describe, expect, it } from "vitest";
 import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
@@ -30,6 +31,75 @@ describe("TypeScript observation adapter", () => {
         endColumn: 19,
       },
     });
+  });
+
+  it.each([
+    ["is left alone for a commit", false, []],
+    ["is still checked for a base comparison", true, ["src/value.ts"]],
+  ])(
+    "the old side of clean code %s",
+    async (_, baseComparison, checkedFiles) => {
+      const value = await fixtures();
+      for (const fixture of [value.baseline, value.staged, value.live]) {
+        await fixture.writeJson("tsconfig.json", {
+          compilerOptions: { strict: true, noEmit: true },
+          include: ["src/**/*.ts"],
+        });
+      }
+      await value.baseline.write(
+        "src/value.ts",
+        "export const value: number = 'old problem';\n",
+      );
+      await value.staged.write("src/value.ts", "export const value = 1;\n");
+      const { baselineObservations, targetObservations } =
+        await typescriptAdapter.collect({
+          ...(await context(value)),
+          baseComparison,
+        });
+      expect(targetObservations).toEqual([]);
+      expect(
+        baselineObservations.map(({ location }) => location?.file),
+      ).toEqual(checkedFiles);
+    },
+  );
+
+  it("knows an old problem whose wording depends on the files checked before it", async () => {
+    const value = await fixtures();
+    // TypeScript lists a union in the order it first met the members, so
+    // checking only the file with the problem would word it differently.
+    const first = 'export const first: "zebra" | "apple" = "zebra";\n';
+    const old =
+      'const count = Number("1");\nexport const pick: "apple" | "zebra" = count;\n';
+    for (const [fixture, comment] of [
+      [value.baseline, ""],
+      [value.staged, "// comment\n"],
+    ] as const) {
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: { strict: true },
+        include: ["src"],
+      });
+      await fixture.write("src/a-first.ts", first + comment);
+      await fixture.write("src/b-app.ts", old + comment);
+    }
+    const run = await context(
+      value,
+      changeSetOf(
+        ["src/a-first.ts", "src/b-app.ts"].map((path) => ({
+          path,
+          status: "modified",
+          addedRanges: [{ start: 3, end: 3 }],
+        })),
+      ),
+    );
+    const { findings } = await observationCheckResult(
+      "types",
+      await typescriptAdapter.collect(run),
+      run,
+      true,
+    );
+    expect(findings.map(({ attribution }) => attribution.staged)).toEqual([
+      false,
+    ]);
   });
 
   it("reports a new project-level unresolved-module diagnostic", async () => {

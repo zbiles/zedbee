@@ -13,10 +13,9 @@ const dependency = {
   dependencyPath: ["web", "lodash"],
 };
 
-function advisory(score = "8.1"): OsvAdvisory {
+function advisory(): OsvAdvisory {
   return {
     id: "GHSA-35jh-r3h4-6jhm",
-    aliases: [],
     affected: [
       {
         package: { name: "lodash", ecosystem: "npm" },
@@ -29,8 +28,7 @@ function advisory(score = "8.1"): OsvAdvisory {
         versions: [],
       },
     ],
-    severity: [{ type: "CVSS_V3", score }],
-    references: [],
+    severity: "high",
   };
 }
 
@@ -50,9 +48,8 @@ describe("normalizeOsvInventory", () => {
           '["GHSA-35jh-r3h4-6jhm","npm","lodash","4.17.20","packages/web/package-lock.json","packages/web",["web","lodash"]]',
         severity: "error",
         message:
-          "GHSA-35jh-r3h4-6jhm affects npm package lodash@4.17.20; fixed in 4.17.21 (https://osv.dev/GHSA-35jh-r3h4-6jhm)",
+          "GHSA-35jh-r3h4-6jhm (high severity) affects npm package lodash@4.17.20; fixed in 4.17.21 (https://osv.dev/GHSA-35jh-r3h4-6jhm)",
         location: { file: "packages/web/package-lock.json", startLine: 42 },
-        metric: { name: "cvss", value: 8.1 },
         remediation: "Upgrade lodash to 4.17.21 or later.",
       },
     ]);
@@ -88,7 +85,6 @@ describe("normalizeOsvInventory", () => {
     const advisories: OsvAdvisory[] = [
       {
         id: "GHSA-matrix",
-        aliases: [],
         affected: [
           {
             package: { name: "lodash", ecosystem: "npm" },
@@ -108,8 +104,6 @@ describe("normalizeOsvInventory", () => {
             versions: [],
           },
         ],
-        severity: [{ type: "CVSS_V3", score: "8.1" }],
-        references: [],
       },
     ];
     expect(
@@ -130,20 +124,13 @@ describe("normalizeOsvInventory", () => {
     expect(observations[0]?.message).not.toContain("fixed in");
   });
 
-  it("uses the maximum valid numeric CVSS value and ignores invalid values", () => {
-    const multiple = {
-      ...advisory(),
-      severity: [
-        { type: "CVSS_V2", score: "5.5" },
-        { type: "CVSS_V3", score: "9.8" },
-        { type: "CVSS_V4", score: "not-a-number" },
-      ],
-    };
+  it("leaves the severity out when the advisory has none", () => {
+    const { id, affected } = advisory();
     expect(
       normalizeOsvInventory(
         [dependency],
-        new Map([[osvQueryKey(dependency), [multiple]]]),
-      )[0]?.metric,
-    ).toEqual({ name: "cvss", value: 9.8 });
+        new Map([[osvQueryKey(dependency), [{ id, affected }]]]),
+      )[0]?.message,
+    ).toMatch(/^GHSA-35jh-r3h4-6jhm affects npm package/u);
   });
 });

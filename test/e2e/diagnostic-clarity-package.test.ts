@@ -170,9 +170,8 @@ it("prints both local installation problems from a piped automatic merge hook", 
     expect(incomplete).toHaveLength(4);
     for (const check of incomplete) {
       expect(check.error).toMatchObject({
-        diagnostic: { snapshot: "baseline" },
-        snapshot: "last-commit",
-        comparisonParent: firstParent,
+        diagnostic: { snapshot: "target" },
+        snapshot: "staged",
       });
     }
   } finally {

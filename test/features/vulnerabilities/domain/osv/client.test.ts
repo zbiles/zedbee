@@ -48,6 +48,40 @@ const alpha = { name: "alpha", version: "1.0.0", ecosystem: "npm" as const };
 const beta = { name: "beta", version: "2.0.0", ecosystem: "npm" as const };
 
 describe("OsvClient", () => {
+  // The shape of a real GitHub advisory: the score is a vector, not a number.
+  it.each([
+    [{ severity: "HIGH", github_reviewed: true }, "high"],
+    [{ severity: "MODERATE" }, "moderate"],
+    [{ severity: "unheard of" }, undefined],
+    [{ source: "a database without ratings" }, undefined],
+    [undefined, undefined],
+  ])("reads the rating in %j as %s", async (database_specific, severity) => {
+    const recorder = requestRecorder(({ url }) =>
+      json(
+        url.endsWith("/v1/querybatch")
+          ? { results: [{ vulns: [{ id: "GHSA-a" }] }] }
+          : {
+              id: "GHSA-a",
+              affected: [],
+              severity: [
+                {
+                  type: "CVSS_V3",
+                  score: "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+                },
+              ],
+              database_specific,
+            },
+      ),
+    );
+    const client = createOsvClient({ fetch: recorder.fetch, retries: 0 });
+    const result = await client.query([alpha], new AbortController().signal);
+    expect(result.get(osvQueryKey(alpha))).toEqual([
+      severity === undefined
+        ? { id: "GHSA-a", affected: [] }
+        : { id: "GHSA-a", affected: [], severity },
+    ]);
+  });
+
   it("deduplicates stable queries, follows per-result pagination, and bounds detail concurrency", async () => {
     let detailActive = 0;
     let maximumDetailActive = 0;

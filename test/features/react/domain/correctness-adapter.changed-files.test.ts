@@ -1,4 +1,7 @@
-import { cleanEslintResults } from "../../../helpers/eslint-results.js";
+import {
+  cleanEslintResults,
+  failingEslintResults,
+} from "../../../helpers/eslint-results.js";
 import { describe, expect, it } from "vitest";
 import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
 import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
@@ -84,7 +87,7 @@ it.each([
           observed.push(
             typeof patterns === "string" ? [patterns] : [...patterns],
           );
-          return cleanEslintResults(options.cwd, patterns);
+          return failingEslintResults(options.cwd, patterns);
         },
       }),
     });
@@ -92,6 +95,27 @@ it.each([
     expect(observed).toEqual([["src/app.tsx"], ["src/app.tsx"]]);
   },
 );
+
+it("checks the old side of clean code only for a base comparison", async () => {
+  const { run } = await reactContext("react");
+  const roots: string[] = [];
+  const adapter = createReactAdapter("reactCorrectness", "react-correctness", {
+    createEngine: (options) => ({
+      lintFiles: (patterns) => {
+        roots.push(options.cwd);
+        return Promise.resolve(cleanEslintResults(options.cwd, patterns));
+      },
+    }),
+  });
+  await adapter.collect(run);
+  expect(roots).toEqual([run.targetInspection.snapshotRoot]);
+  roots.length = 0;
+  await adapter.collect({ ...run, baseComparison: true });
+  expect(roots).toEqual([
+    run.targetInspection.snapshotRoot,
+    run.baselineInspection.snapshotRoot,
+  ]);
+});
 
 it.each([
   "always",
@@ -135,7 +159,7 @@ it.each([
         observed.push(
           typeof patterns === "string" ? [patterns] : [...patterns],
         );
-        return cleanEslintResults(options.cwd, patterns);
+        return failingEslintResults(options.cwd, patterns);
       },
     }),
   });

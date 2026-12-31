@@ -167,7 +167,8 @@ export const LIMITS = limits({
     htmlBytes: 256 * KIB,
     syntaxNodes: 16_384,
   },
-  secrets: { fileBytes: MIB },
+  /** As large as a readable lockfile, which often passes 1 MiB. */
+  secrets: { fileBytes: 8 * MIB },
   lockfiles: {
     bytes: 8 * MIB,
     dependencies: 10_000,

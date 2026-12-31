@@ -39,8 +39,9 @@ describe("interactive ESLint setup", () => {
         })}
       />,
     );
-    await new Promise<void>((resolve) => setImmediate(resolve));
-    expect(view.lastFrame()).toContain("Use Zedbee's built-in ESLint");
+    await waitForAssertion(() =>
+      expect(view.lastFrame()).toContain("Use Zedbee's built-in ESLint"),
+    );
     view.stdin.write("l");
     await waitForAssertion(() =>
       expect(view.lastFrame()).toContain("[✽] Use my project's ESLint"),

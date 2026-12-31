@@ -185,7 +185,7 @@ describe("lintAdapter", () => {
   it("passes only changed source endpoints to both ESLint snapshots", async () => {
     const fixtures = await pair();
     for (const fixture of [fixtures.baseline, fixtures.staged]) {
-      await fixture.write("src/changed.js", "export const value = 1;\n");
+      await fixture.write("src/changed.js", "debugger;\n");
       await fixture.write("src/unrelated.js", "const unused = 1;\n");
     }
     const run = await context(
@@ -212,10 +212,43 @@ describe("lintAdapter", () => {
     expect(calls).toEqual([["src/changed.js"], ["src/changed.js"]]);
   });
 
+  it("lints the old side of clean code only for a base comparison", async () => {
+    const fixtures = await pair();
+    for (const fixture of [fixtures.baseline, fixtures.staged]) {
+      await fixture.write("src/changed.js", "debugger;\n");
+      await fixture.write("src/unrelated.js", "const unused = 1;\n");
+    }
+    const run = await context(
+      fixtures,
+      changes([
+        {
+          path: "src/changed.js",
+          status: "modified",
+          addedRanges: [{ start: 1, end: 1 }],
+        },
+      ]),
+    );
+    await fixtures.staged.write("src/changed.js", "export {};\n");
+    const calls: string[][] = [];
+    const adapter = createLintAdapter((options) => {
+      const engine = createManagedEslint(options);
+      return {
+        async lintFiles(patterns) {
+          calls.push(typeof patterns === "string" ? [patterns] : [...patterns]);
+          return engine.lintFiles(patterns);
+        },
+      };
+    });
+    await adapter.collect(run);
+    expect(calls).toHaveLength(1);
+    await adapter.collect({ ...run, baseComparison: true });
+    expect(calls).toHaveLength(3);
+  });
+
   it("keeps an ordinary documentation edit from widening source lint", async () => {
     const fixtures = await pair();
     for (const fixture of [fixtures.baseline, fixtures.staged]) {
-      await fixture.write("src/changed.js", "export const value = 1;\n");
+      await fixture.write("src/changed.js", "debugger;\n");
       await fixture.write("src/unrelated.js", "const unused = 1;\n");
       await fixture.write("README.md", "documentation\n");
     }
