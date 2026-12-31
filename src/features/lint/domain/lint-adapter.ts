@@ -29,7 +29,7 @@ import {
 import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import { settleSnapshotSides } from "../../../core/checks/results/settle-snapshot-sides.js";
-import { isAnalyzerWorker } from "../../../core/checks/contract/serialized-context.js";
+import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
 import {
   type LintEslintEngineFactory,
   lintBatches,

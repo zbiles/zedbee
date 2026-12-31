@@ -9,7 +9,7 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
 } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { isAnalyzerWorker } from "../../../core/checks/contract/serialized-context.js";
+import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
 
 const JSCPD_REPORT = "jscpd-report.json";
 

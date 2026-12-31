@@ -1,8 +1,8 @@
 import { isRecord } from "../../../shared/is-record.js";
 import { realpath, lstat } from "node:fs/promises";
 import { posix, resolve, relative, sep } from "node:path";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
+import { readContainedFile } from "../../files/read-contained-file.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
 import type { RepositoryInspection } from "../../project/types.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { isBuiltin } from "node:module";

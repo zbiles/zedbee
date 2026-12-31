@@ -12,7 +12,7 @@ import {
   serviceStatus,
   stopService,
 } from "../../../../src/features/service/domain/client.js";
-import { removeServiceFixture } from "../../service/domain/fixture-cleanup.js";
+import { removeServiceFixture } from "../../service/data/fixture-cleanup.js";
 
 const context = { cwd: "/not-a-repository", environment: {} };
 

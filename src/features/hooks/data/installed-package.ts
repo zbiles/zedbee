@@ -8,8 +8,8 @@ import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { isRecord } from "../../../shared/is-record.js";
-import { readBoundedBytes } from "../../../core/project/read-contained-bytes.js";
-import { captureWorkingTreeRegistry } from "../../../core/project/working-tree-registry.js";
+import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
+import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
 import { discoverWorkspaces } from "../../../core/project/workspaces.js";
 
 /** A usable copy of Zedbee inside the repository. */

@@ -10,7 +10,7 @@ import {
 } from "../../shared/repository-path.js";
 import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
 import { hasIgnoredDirectorySegment } from "./ignored-directories.js";
-import { unsafePath } from "./paths.js";
+import { unsafePath } from "./unsafe-path.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";
 
 async function hasGitMarker(directory: string): Promise<boolean> {

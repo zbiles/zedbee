@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { createTemporaryReportStore } from "../../../../src/features/reports/data/temporary/store.js";
+import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
 
 it("returns only fresh timing history for the same scope", async () => {
   const root = await mkdtemp(join(tmpdir(), "zedbee-timing-test-"));

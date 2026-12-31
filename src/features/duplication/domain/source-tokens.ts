@@ -1,8 +1,8 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import ts from "typescript";
-import { ContainedFileSizeError } from "../../../core/project/open-contained-file.js";
-import { readContainedFile } from "../../../core/project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
+import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
+import { readContainedFile } from "../../../core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { forEachConcurrently } from "./concurrency.js";
 
 export interface SourceToken {

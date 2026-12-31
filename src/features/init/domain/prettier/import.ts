@@ -8,9 +8,9 @@ import {
   type FormattingSettings,
 } from "../../../../core/configuration/checks/formatting.js";
 import type { PathExclusion } from "../../../../core/configuration/resolved-config.js";
-import { canonicalizeSnapshotRoot } from "../../../../core/project/snapshot-root.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
-import { captureWorkingTreeRegistry } from "../../../../core/project/working-tree-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../../core/files/snapshot-root.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
+import { captureWorkingTreeRegistry } from "../../../../core/files/working-tree-registry.js";
 import { readPrettierConfigData } from "./config-data.js";
 import { selectedConfigPaths } from "./config-selection.js";
 import {

@@ -8,12 +8,12 @@ import {
   isContainedPath,
 } from "../../shared/repository-path.js";
 import { IGNORED_DIRECTORY_SET } from "./ignored-directories.js";
-import { unsafePath } from "./paths.js";
+import { unsafePath } from "./unsafe-path.js";
 import type {
   SnapshotIdentity,
   SnapshotRegistryEntry,
 } from "./snapshot-registry.js";
-import { RepositoryInspectionError } from "./types.js";
+import { RepositoryInspectionError } from "./inspection-error.js";
 
 export function invalidSnapshot(): RepositoryInspectionError {
   return new RepositoryInspectionError(

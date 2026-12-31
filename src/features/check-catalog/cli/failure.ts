@@ -4,7 +4,7 @@ import {
   validateReportableSnapshotPath,
   SnapshotError,
 } from "../../../core/git/snapshot/path.js";
-import { metadataSizeFailure } from "../../../core/project/metadata-limit.js";
+import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/index.js";
 import { AnalysisSessionCleanupError } from "../../check-workers/index.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";

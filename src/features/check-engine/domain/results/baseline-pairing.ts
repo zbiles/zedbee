@@ -1,14 +1,14 @@
 import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import type { CheckRunContext } from "../../../../core/checks/contract/adapter.js";
 import type { Observation } from "../../../../core/findings/types.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import type { SourceMoveMap } from "../../../../core/findings/attribution/source-moves.js";
 import { pairLocationObservations } from "../../../../core/findings/attribution/pair-locations.js";
 import {
   pairSourceMoveLocations,
   pairSourceMoveMetrics,
 } from "./pair-source-moves.js";
-import { readContainedFile } from "../../../../core/project/read-contained-file.js";
+import { readContainedFile } from "../../../../core/files/read-contained-file.js";
 import type { ObservationSources } from "./observation-paths.js";
 import type { SnapshotSet } from "./observation-set.js";
 

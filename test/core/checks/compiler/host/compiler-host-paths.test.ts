@@ -3,9 +3,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { createSnapshotProgram } from "../../../../src/core/checks/compiler/host/compiler-host.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { CapturedDependencies } from "../../../../../src/core/checks/cache/captured-dependencies.js";
+import { createSnapshotProgram } from "../../../../../src/core/checks/compiler/host/compiler-host.js";
+import { createInspectionFixture } from "../../../project/fixture.js";
 
 const captured = vi.hoisted(() => ({ hosts: [] as ts.CompilerHost[] }));
 vi.mock("typescript", async (importOriginal) => {

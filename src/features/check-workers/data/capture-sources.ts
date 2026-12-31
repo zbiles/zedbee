@@ -2,17 +2,17 @@ import { isUtf8 } from "node:buffer";
 import { resolve } from "node:path";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { sha256Hex } from "../../../shared/sha256.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
-import { ContainedFileSizeError } from "../../../core/project/open-contained-file.js";
-import { readContainedBytes } from "../../../core/project/read-contained-bytes.js";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../../core/project/snapshot-root.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
+import { readContainedBytes } from "../../../core/files/read-contained-bytes.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import {
   type AnalysisSourceCapture,
   Capture,
   type CapturedSourceInput,
   type RootInput,
-} from "../../../core/project/source-capture.js";
+} from "../../../core/files/source-capture.js";
 
 export interface AnalysisSourceSelection {
   readonly snapshotRoot: string;

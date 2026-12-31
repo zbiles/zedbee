@@ -1,7 +1,7 @@
 import type { Linter } from "eslint";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { Observation } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/project/snapshot-root.js";
+import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import {
