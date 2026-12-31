@@ -1,6 +1,7 @@
 import { defined } from "../../../shared/defined.js";
 import { join } from "node:path";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
+import { currentPaths } from "../../../core/findings/attribution/current-path.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
@@ -159,7 +160,10 @@ async function analyzeSide(
     observations: parseKnipReport(
       result.report,
       new Set([...workspace.sourceFiles, workspace.manifestPath]),
-      aliases.patterns,
+      {
+        shortcutPatterns: aliases.patterns,
+        currentPath: currentPaths(context.changeSet.files)?.[side],
+      },
     ),
     ...defined({ dependencyInputs: result.dependencyInputs }),
   };

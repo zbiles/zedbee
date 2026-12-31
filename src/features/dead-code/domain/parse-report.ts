@@ -6,7 +6,11 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { ISSUE_TYPES } from "../contract/knip-config.js";
-import { sourceEntityName } from "../../../core/findings/attribution/source-identity.js";
+import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
+import {
+  analyzerIdentity,
+  sourceEntityName,
+} from "../../../core/findings/attribution/source-identity.js";
 
 type IssueType = (typeof ISSUE_TYPES)[number];
 
@@ -42,10 +46,15 @@ function message(type: IssueType): string {
   return MESSAGES[type];
 }
 
+function issueName(names: readonly string[]): string {
+  return sourceEntityName(JSON.stringify([...names].sort(compareCodeUnits)));
+}
+
 function itemObservations(
   type: IssueType,
   file: string,
   rawItems: unknown,
+  currentPath: CurrentPath | undefined,
 ): readonly Observation[] {
   if (!Array.isArray(rawItems)) throw new TypeError("Expected Knip issue list");
   const groups =
@@ -65,14 +74,22 @@ function itemObservations(
       names[0] === "zedbee"
     )
       return [];
-    const name = sourceEntityName(
-      JSON.stringify([...names].sort(compareCodeUnits)),
-    );
+    const name = issueName(names);
     return [
       {
         check: "deadCode",
         rule: type,
-        identity: `${type}:${file}:${name}`,
+        identity: analyzerIdentity(type, file, name),
+        ...(currentPath === undefined
+          ? {}
+          : {
+              comparisonIdentity: analyzerIdentity(
+                type,
+                currentPath(file),
+                // An unused file is named by its own path.
+                type === "files" ? issueName(names.map(currentPath)) : name,
+              ),
+            }),
         severity: "error",
         message: message(type),
         entity: {
@@ -127,7 +144,13 @@ function withBrokenShortcuts(
 export function parseKnipReport(
   value: unknown,
   allowedFiles: ReadonlySet<string>,
-  shortcutPatterns: readonly string[] = [],
+  {
+    shortcutPatterns = [],
+    currentPath,
+  }: {
+    readonly shortcutPatterns?: readonly string[];
+    readonly currentPath?: CurrentPath | undefined;
+  } = {},
 ): readonly Observation[] {
   const report = record(value, "Knip report");
   if (!Array.isArray(report.issues))
@@ -146,7 +169,9 @@ export function parseKnipReport(
     }
     for (const type of ISSUE_TYPES) {
       if (row[type] !== undefined) {
-        observations.push(...itemObservations(type, file, row[type]));
+        observations.push(
+          ...itemObservations(type, file, row[type], currentPath),
+        );
       }
     }
   }

@@ -360,3 +360,20 @@ it("uses the same unique identity in metric and changed-entity views", () => {
     }).attribution.staged,
   ).toBe(true);
 });
+
+it("accepts only a renamed file in an analyzer finding's pairing identity", () => {
+  const name = `name-${"a".repeat(64)}`;
+  const observation = {
+    check: "deadCode",
+    rule: "exports",
+    identity: `exports:src/old.ts:${name}`,
+    severity: "error" as const,
+    message: "Export is unused.",
+    entity: { kind: "knip-exports", name, file: "src/old.ts" },
+  };
+  const check = (comparisonIdentity: string) => () =>
+    assertSourceSafeEntityObservation({ ...observation, comparisonIdentity });
+  expect(check(`exports:src/new.ts:${name}`)).not.toThrow();
+  expect(check("exports:src/new.ts:secretName")).toThrow();
+  expect(check(`files:src/new.ts:${name}`)).toThrow();
+});

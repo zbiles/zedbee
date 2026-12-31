@@ -1,5 +1,6 @@
 import { SOURCE_PATH } from "../../../core/project/source-paths.js";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
+import { currentPaths } from "../../../core/findings/attribution/current-path.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
@@ -71,11 +72,11 @@ async function collectSide(
     programInput,
     signal,
   });
-  return normalizeDependencyViolations(
-    graph,
-    canonicalRoot,
-    new Set(sourceFiles),
-    workspaceDeclarations({
+  return normalizeDependencyViolations(graph, {
+    snapshotRoot: canonicalRoot,
+    allowedSources: new Set(sourceFiles),
+    currentPath: currentPaths(context.changeSet.files)?.[side],
+    declarations: workspaceDeclarations({
       inspection,
       workspace,
       aliases,
@@ -84,7 +85,7 @@ async function collectSide(
         ? []
         : workspacePackageNames(context.baselineInspection),
     }),
-  );
+  });
 }
 
 export const dependencyArchitectureAdapter: ObservationCheckAdapter = {

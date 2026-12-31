@@ -5,6 +5,7 @@ import { isAbsolute } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
 import type { Observation } from "../../../core/findings/types.js";
 import {
   DEPENDENCY_RULE_NAMES,
@@ -23,6 +24,14 @@ export interface DependencyDeclarations {
   readonly aliasConfigPath?: string;
   readonly localAliasSpecifiers?: ReadonlySet<string>;
   readonly workspacePackages?: ReadonlySet<string>;
+}
+
+/** What one side's graph is read against. */
+interface GraphScope {
+  readonly snapshotRoot: string;
+  readonly allowedSources: ReadonlySet<string>;
+  readonly declarations: DependencyDeclarations;
+  readonly currentPath?: CurrentPath | undefined;
 }
 
 function repositoryPath(path: string, snapshotRoot: string): string {
@@ -123,16 +132,31 @@ function packageName(specifier: string): string | undefined {
   return name === undefined || name.length === 0 ? undefined : name;
 }
 
+/** One problem's identity, and the one that pairs it across renames. */
+function identities(
+  identity: (currentPath: CurrentPath) => string,
+  currentPath: CurrentPath | undefined,
+): Pick<Observation, "identity" | "comparisonIdentity"> {
+  return {
+    identity: identity((path) => path),
+    ...(currentPath === undefined
+      ? {}
+      : { comparisonIdentity: identity(currentPath) }),
+  };
+}
+
 function observation(
-  rule: string,
-  from: string,
-  to: string,
+  { rule, from, to }: Readonly<Record<"rule" | "from" | "to", string>>,
+  currentPath: CurrentPath | undefined,
   text: string = message(rule),
 ): Observation {
   return {
     check: "dependencyArchitecture",
     rule,
-    identity: `edge:${rule}:${from}->${to}`,
+    ...identities(
+      (current) => `edge:${rule}:${current(from)}->${current(to)}`,
+      currentPath,
+    ),
     severity: "error",
     message: text,
     location: { file: from },
@@ -198,9 +222,7 @@ function declarationRule(
 
 function declarationObservations(
   result: ICruiseResult,
-  snapshotRoot: string,
-  allowedSources: ReadonlySet<string>,
-  declarations: DependencyDeclarations,
+  { snapshotRoot, allowedSources, declarations, currentPath }: GraphScope,
 ): readonly Observation[] {
   const observations: Observation[] = [];
   for (const module of result.modules) {
@@ -225,7 +247,9 @@ function declarationObservations(
       }
       const rule = declarationRule(from, dependencyName, declarations);
       if (rule !== undefined) {
-        observations.push(observation(rule, from, dependencyName));
+        observations.push(
+          observation({ rule, from, to: dependencyName }, currentPath),
+        );
       }
     }
   }
@@ -282,15 +306,18 @@ function unresolvedMessage(
 function cycleObservations(
   rule: string,
   cycle: readonly string[],
-  allowedSources: ReadonlySet<string>,
+  { allowedSources, currentPath }: GraphScope,
 ): readonly Observation[] {
-  const identity = `cycle:${cycle.join(">")}`;
+  const paired = identities(
+    (current) => `cycle:${canonicalCycle(cycle.map(current)).join(">")}`,
+    currentPath,
+  );
   return cycle
     .filter((path) => allowedSources.has(path))
     .map((path) => ({
       check: "dependencyArchitecture",
       rule,
-      identity,
+      ...paired,
       severity: "error" as const,
       message: message(rule),
       location: { file: path },
@@ -299,10 +326,9 @@ function cycleObservations(
 
 function violationObservations(
   violation: IViolation,
-  snapshotRoot: string,
-  allowedSources: ReadonlySet<string>,
-  declarations: DependencyDeclarations,
+  scope: GraphScope,
 ): readonly Observation[] {
+  const { snapshotRoot, allowedSources, declarations, currentPath } = scope;
   const rule = canonicalText(violation.rule?.name, "dependency rule");
   if (!RULES.has(rule)) throw new TypeError("Unsupported dependency rule");
   const reportedFrom = repositoryPath(violation.from, snapshotRoot);
@@ -323,17 +349,12 @@ function violationObservations(
       : reportedCycle[(cycleIndex + 1) % reportedCycle.length]!;
   if (isIgnoredUnresolved(rule, violation, declarations)) return [];
   if (rule === DEPENDENCY_RULE_NAMES.circular) {
-    return cycleObservations(
-      rule,
-      cycleNodes(from, to, reportedCycle),
-      allowedSources,
-    );
+    return cycleObservations(rule, cycleNodes(from, to, reportedCycle), scope);
   }
   return [
     observation(
-      rule,
-      from,
-      to,
+      { rule, from, to },
+      currentPath,
       rule === DEPENDENCY_RULE_NAMES.unresolved
         ? unresolvedMessage(to, declarations)
         : message(rule),
@@ -343,12 +364,7 @@ function violationObservations(
 
 export function normalizeDependencyViolations(
   result: ICruiseResult,
-  snapshotRoot: string,
-  allowedSources: ReadonlySet<string>,
-  declarations: DependencyDeclarations = {
-    production: new Set<string>(),
-    development: new Set<string>(),
-  },
+  scope: GraphScope,
 ): readonly Observation[] {
   if (
     typeof result !== "object" ||
@@ -361,22 +377,12 @@ export function normalizeDependencyViolations(
     throw new TypeError("Expected dependency-cruiser result");
   }
   const observations = result.summary.violations.flatMap((violation) =>
-    violationObservations(
-      violation,
-      snapshotRoot,
-      allowedSources,
-      declarations,
-    ),
+    violationObservations(violation, scope),
   );
   const unique = new Map<string, Observation>();
   for (const observation of [
     ...observations,
-    ...declarationObservations(
-      result,
-      snapshotRoot,
-      allowedSources,
-      declarations,
-    ),
+    ...declarationObservations(result, scope),
   ]) {
     const key = `${observation.rule}:${observation.identity}:${observation.location?.file}`;
     unique.set(key, observation);

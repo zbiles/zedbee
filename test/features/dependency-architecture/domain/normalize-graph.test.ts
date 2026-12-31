@@ -3,6 +3,7 @@ import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import {
   canonicalCycle,
   normalizeDependencyViolations,
+  type DependencyDeclarations,
 } from "../../../../src/features/dependency-architecture/domain/normalize-graph.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
 
@@ -42,6 +43,20 @@ function violation(
   };
 }
 
+function scope(
+  sources: readonly string[],
+  declarations: DependencyDeclarations = {
+    production: new Set(),
+    development: new Set(),
+  },
+) {
+  return {
+    snapshotRoot: "/snapshot",
+    allowedSources: new Set(sources),
+    declarations,
+  };
+}
+
 describe("dependency graph normalization", () => {
   it("canonicalizes cycle rotation and direction", () => {
     expect(canonicalCycle(["b.ts", "c.ts", "a.ts"])).toEqual([
@@ -64,8 +79,7 @@ describe("dependency graph normalization", () => {
           cycle: [{ name: "src/a.ts", dependencyTypes: ["local"] }],
         }),
       ]),
-      "/snapshot",
-      new Set(["src/a.ts"]),
+      scope(["src/a.ts"]),
     );
     expect(observations).toMatchObject([{ identity: "cycle:src/a.ts" }]);
     expect(() => canonicalCycle([])).toThrow();
@@ -91,8 +105,7 @@ describe("dependency graph normalization", () => {
         violation(DEPENDENCY_RULE_NAMES.productionToDev, { to: "vitest" }),
         violation(DEPENDENCY_RULE_NAMES.sourceToTest, { to: "test/helper.ts" }),
       ]),
-      "/snapshot",
-      new Set(["src/a.ts"]),
+      scope(["src/a.ts"]),
     );
 
     expect(observations).toHaveLength(5);
@@ -115,8 +128,7 @@ describe("dependency graph normalization", () => {
     expect(() =>
       normalizeDependencyViolations(
         result([violation("project-rule")]),
-        "/snapshot",
-        new Set(["src/a.ts"]),
+        scope(["src/a.ts"]),
       ),
     ).toThrow(/unsupported dependency rule/i);
     expect(() =>
@@ -124,15 +136,13 @@ describe("dependency graph normalization", () => {
         result([
           violation(DEPENDENCY_RULE_NAMES.unresolved, { from: "../a.ts" }),
         ]),
-        "/snapshot",
-        new Set(["src/a.ts"]),
+        scope(["src/a.ts"]),
       ),
     ).toThrow();
     expect(
       normalizeDependencyViolations(
         result([violation(DEPENDENCY_RULE_NAMES.unresolved)]),
-        "/snapshot",
-        new Set(["src/other.ts"]),
+        scope(["src/other.ts"]),
       ),
     ).toEqual([]);
   });
@@ -151,9 +161,7 @@ describe("dependency graph normalization", () => {
             unresolvedTo: "aba",
           }),
         ]),
-        "/snapshot",
-        new Set(["src/a.ts"]),
-        declarations,
+        scope(["src/a.ts"], declarations),
       ),
     ).toEqual([]);
     expect(
@@ -164,9 +172,7 @@ describe("dependency graph normalization", () => {
             unresolvedTo: "abxba",
           }),
         ]),
-        "/snapshot",
-        new Set(["src/a.ts"]),
-        declarations,
+        scope(["src/a.ts"], declarations),
       ),
     ).toHaveLength(1);
   });
@@ -189,12 +195,43 @@ it.each([
     ] as ICruiseResult["modules"];
     const observations = normalizeDependencyViolations(
       graph,
-      "/snapshot",
-      new Set([file]),
-      { production: new Set(), development: new Set(declared ? ["tool"] : []) },
+      scope([file], {
+        production: new Set(),
+        development: new Set(declared ? ["tool"] : []),
+      }),
     );
     expect(observations.map((entry) => entry.rule)).toEqual(
       expected ? [expected] : [],
     );
   },
 );
+
+it("pairs problems by the current names of their files", () => {
+  const renames = new Map([
+    ["src/a.ts", "src/z.ts"],
+    ["test/helper.ts", "test/tool.ts"],
+  ]);
+  const observations = normalizeDependencyViolations(
+    result([
+      violation(DEPENDENCY_RULE_NAMES.circular, {
+        cycle: [{ name: "src/b.ts", dependencyTypes: ["local"] }],
+      }),
+      violation(DEPENDENCY_RULE_NAMES.sourceToTest, { to: "test/helper.ts" }),
+    ]),
+    {
+      ...scope(["src/a.ts"]),
+      currentPath: (path) => renames.get(path) ?? path,
+    },
+  );
+  expect(observations).toMatchObject([
+    {
+      identity: "cycle:src/a.ts>src/b.ts",
+      // Starts at the first name in order, as the new side's cycle does.
+      comparisonIdentity: "cycle:src/b.ts>src/z.ts",
+    },
+    {
+      identity: `edge:${DEPENDENCY_RULE_NAMES.sourceToTest}:src/a.ts->test/helper.ts`,
+      comparisonIdentity: `edge:${DEPENDENCY_RULE_NAMES.sourceToTest}:src/z.ts->test/tool.ts`,
+    },
+  ]);
+});
