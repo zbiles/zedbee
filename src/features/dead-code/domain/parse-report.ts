@@ -88,16 +88,55 @@ function itemObservations(
   });
 }
 
+/**
+ * True when a package name could be an import through a tsconfig shortcut.
+ * Knip shortens `@lib/deep/file` to `@lib/deep`, so either may be longer.
+ */
+function isShortcut(name: unknown, patterns: readonly string[]): boolean {
+  return patterns.some((pattern) => {
+    const [prefix = "", wildcard] = pattern.split("*");
+    if (typeof name !== "string" || prefix === "") return false;
+    return (
+      prefix === name ||
+      prefix.startsWith(`${name}/`) ||
+      (wildcard !== undefined && name.startsWith(prefix))
+    );
+  });
+}
+
+/** Knip calls a broken shortcut an undeclared package, which it is not. */
+function withBrokenShortcuts(
+  row: Record<string, unknown>,
+  patterns: readonly string[],
+): Record<string, unknown> {
+  if (!Array.isArray(row.unlisted)) return row;
+  const broken = row.unlisted.filter((item) =>
+    isShortcut(record(item, "Knip issue").name, patterns),
+  );
+  if (broken.length === 0) return row;
+  if (row.unresolved !== undefined && !Array.isArray(row.unresolved))
+    throw new TypeError("Expected Knip issue list");
+  return {
+    ...row,
+    unlisted: row.unlisted.filter((item) => !broken.includes(item)),
+    unresolved: [...(row.unresolved ?? []), ...broken],
+  };
+}
+
 export function parseKnipReport(
   value: unknown,
   allowedFiles: ReadonlySet<string>,
+  shortcutPatterns: readonly string[] = [],
 ): readonly Observation[] {
   const report = record(value, "Knip report");
   if (!Array.isArray(report.issues))
     throw new TypeError("Expected Knip issues");
   const observations: Observation[] = [];
   for (const rawRow of report.issues) {
-    const row = record(rawRow, "Knip issue row");
+    const row = withBrokenShortcuts(
+      record(rawRow, "Knip issue row"),
+      shortcutPatterns,
+    );
     const file = normalizeRepositoryRelativePath(text(row.file, "Knip file"));
     if (!allowedFiles.has(file)) {
       throw new TypeError("Knip issue escaped inspected files");

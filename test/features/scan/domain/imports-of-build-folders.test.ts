@@ -78,7 +78,7 @@ it("still reports an import those folders do not have", async () => {
   ).toEqual({
     checks: completed,
     findings: [
-      ["unlisted", "src/index.ts"],
+      ["unresolved", "src/index.ts"],
       ["no-unresolved", "src/index.ts"],
     ],
   });

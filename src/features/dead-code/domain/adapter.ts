@@ -20,7 +20,10 @@ import type {
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { loadSnapshotAliases } from "../../../core/checks/compiler/aliases.js";
+import {
+  loadSnapshotAliases,
+  type SnapshotAliases,
+} from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
@@ -38,7 +41,7 @@ async function validateSnapshotInputs(
   workspace: WorkspaceInspection,
   capture?: CapturedDependencies,
   suppliedRegistry?: SnapshotRegistry,
-): Promise<void> {
+): Promise<SnapshotAliases> {
   const registry =
     suppliedRegistry ?? (await captureImportableRegistry(snapshotRoot));
   const aliases = await loadSnapshotAliases(snapshotRoot, workspace, registry);
@@ -62,6 +65,7 @@ async function validateSnapshotInputs(
     helpers.collectCommentImports,
     validator,
   );
+  return aliases;
 }
 
 interface AnalyzedSide {
@@ -150,11 +154,12 @@ async function analyzeSide(
     };
   const result = await runKnip(run, side, workspace, entryPoints);
   context.signal.throwIfAborted();
-  await validateSnapshotInputs(canonicalRoot, workspace);
+  const aliases = await validateSnapshotInputs(canonicalRoot, workspace);
   return {
     observations: parseKnipReport(
       result.report,
       new Set([...workspace.sourceFiles, workspace.manifestPath]),
+      aliases.patterns,
     ),
     ...defined({ dependencyInputs: result.dependencyInputs }),
   };
