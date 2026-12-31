@@ -14,7 +14,7 @@ import {
 } from "./compiler-host-state.js";
 import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
 import { packageName, typesPackageName } from "../../project/package-name.js";
-import { workspaceLinkHost } from "../workspace-link.js";
+import { linkedPackageHosts } from "../workspace-link.js";
 
 /** Resolves a path the compiler gave relative to the project's lookup base. */
 type AbsolutePath = (path: string) => string;
@@ -157,23 +157,15 @@ interface ModuleRequest {
 
 type ResolvedModule = ts.ResolvedModuleWithFailedLookupLocations;
 
-/** Undefined unless the import names a workspace that is linked and captured. */
-function resolveLinkedWorkspace(
-  { state, snapshotModuleHost }: ModuleResolution,
+/** Undefined unless the host has the linked package's file. */
+function resolveLinked(
   request: ModuleRequest,
-  installedFile: string,
+  host: ts.ModuleResolutionHost,
 ): ResolvedModule | undefined {
-  const { specifier, containingFile, resolutionOptions } = request;
-  const host = workspaceLinkHost(
-    { ...state, snapshotHost: snapshotModuleHost },
-    specifier,
-    installedFile,
-  );
-  if (host === undefined) return undefined;
   const linked = ts.resolveModuleName(
-    specifier,
-    containingFile,
-    { ...resolutionOptions, preserveSymlinks: false },
+    request.specifier,
+    request.containingFile,
+    { ...request.resolutionOptions, preserveSymlinks: false },
     host,
     undefined,
     request.redirectedReference,
@@ -211,10 +203,25 @@ function resolvePackage(
   request: ModuleRequest,
   installedFile: string,
 ): ResolvedModule | undefined {
-  return (
-    resolveLinkedWorkspace(resolution, request, installedFile) ??
-    resolveInstalled(resolution, request, installedFile)
+  const { state, snapshotModuleHost } = resolution;
+  const hosts = linkedPackageHosts(
+    { ...state, snapshotHost: snapshotModuleHost },
+    request.specifier,
+    installedFile,
   );
+  if (hosts !== undefined) {
+    const linked = resolveLinked(request, hosts.snapshot);
+    if (linked !== undefined) return linked;
+    // No version of the package has the file, so the import itself is wrong.
+    // One that only the working copy has, such as build output, goes on to the
+    // installed lookup, which refuses it and leaves the check incomplete.
+    if (
+      hosts.workingCopy !== undefined &&
+      resolveLinked(request, hosts.workingCopy) === undefined
+    )
+      return undefined;
+  }
+  return resolveInstalled(resolution, request, installedFile);
 }
 
 const JAVASCRIPT = /^\.[cm]?jsx?$/u;
@@ -232,9 +239,10 @@ function resolveTypedPackage(
   const { specifier } = request;
   const found = resolvePackage(resolution, request, installedFile);
   const name = packageName(specifier);
+  const extension = found?.resolvedModule?.extension;
   if (
     name === undefined ||
-    !JAVASCRIPT.test(found?.resolvedModule?.extension ?? "")
+    (extension !== undefined && !JAVASCRIPT.test(extension))
   )
     return found;
   const types = typesPackageName(name) + specifier.slice(name.length);
@@ -334,11 +342,11 @@ export function createTypeReferenceResolver(
         !isSnapshotPath(state, containingFile)
       )
         return found;
-      const linkHost = workspaceLinkHost(
+      const linkHost = linkedPackageHosts(
         { ...state, snapshotHost },
         name,
         installedFile,
-      );
+      )?.snapshot;
       const linked =
         linkHost &&
         resolveFrom(

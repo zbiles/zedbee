@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import { runScan } from "../../src/features/scan/domain/run-scan.js";
+import { LIMITS } from "../../src/shared/settings/limits.js";
 
 it("reports only staged deletions after failed staging without touching untracked content", async () => {
   const repo = await createGitRepository();
@@ -48,7 +49,7 @@ it("retains known counts when analysis cannot finish", async () => {
   const repo = await createGitRepository();
   await repo.write("README.md", "baseline\n");
   await repo.commitAll("baseline");
-  await repo.write("large.txt", "x".repeat(1024 * 1024 + 1));
+  await repo.write("large.txt", "x".repeat(LIMITS.secrets.fileBytes + 1));
   await repo.git(["add", "large.txt"]);
   const report = await runScan({ repositoryRoot: repo.root, cache: false });
   expect(report.outcome).toBe("incomplete");

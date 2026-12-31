@@ -6,19 +6,10 @@ import { osvQueryKey } from "./osv/package-query.js";
 import type { OsvAdvisory } from "../contract/osv/types.js";
 import semver from "semver";
 
-const severityByAdvisory = new WeakMap<OsvAdvisory, number | undefined>();
-
 const fixedByAdvisory = new WeakMap<
   OsvAdvisory,
   Map<string, string | undefined>
 >();
-
-function maximumNumericSeverity(advisory: OsvAdvisory): number | undefined {
-  const values = advisory.severity
-    .map(({ score }) => Number(score))
-    .filter((value) => Number.isFinite(value) && value >= 0 && value <= 10);
-  return values.length === 0 ? undefined : Math.max(...values);
-}
 
 function fixedVersion(
   advisory: OsvAdvisory,
@@ -39,15 +30,6 @@ function fixedVersion(
       ? fixedVersions
       : fixedVersions.filter((fixed) => semver.gt(fixed, dependency.version));
   return [...candidates].sort(semver.compare)[0];
-}
-
-function cachedSeverity(advisory: OsvAdvisory): number | undefined {
-  if (severityByAdvisory.has(advisory)) {
-    return severityByAdvisory.get(advisory);
-  }
-  const score = maximumNumericSeverity(advisory);
-  severityByAdvisory.set(advisory, score);
-  return score;
 }
 
 function cachedFixedVersion(
@@ -78,7 +60,10 @@ export function normalizeOsvInventory(
     const advisories = advisoriesByQuery.get(queryKey) ?? [];
     for (const advisory of advisories) {
       const fixed = cachedFixedVersion(advisory, dependency, queryKey);
-      const score = cachedSeverity(advisory);
+      const rating =
+        advisory.severity === undefined
+          ? ""
+          : ` (${advisory.severity} severity)`;
       const reference = `https://osv.dev/${encodeURIComponent(advisory.id)}`;
       const identity = JSON.stringify([
         advisory.id,
@@ -97,14 +82,11 @@ export function normalizeOsvInventory(
         // advisory or dependency occurrence.
         comparisonIdentity: identity,
         severity: "error",
-        message: `${advisory.id} affects npm package ${dependency.name}@${dependency.version}${fixed === undefined ? "" : `; fixed in ${fixed}`} (${reference})`,
+        message: `${advisory.id}${rating} affects npm package ${dependency.name}@${dependency.version}${fixed === undefined ? "" : `; fixed in ${fixed}`} (${reference})`,
         location: {
           file: dependency.lockfilePath,
           ...defined({ startLine: dependency.line }),
         },
-        ...(score === undefined
-          ? {}
-          : { metric: { name: "cvss", value: score } }),
         ...(fixed === undefined
           ? {}
           : {

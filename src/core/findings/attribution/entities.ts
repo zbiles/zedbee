@@ -143,7 +143,7 @@ function assertParses(sourceText: string, file: string): void {
       ({ category }) => category === ts.DiagnosticCategory.Error,
     )
   )
-    throw new SyntaxError(`Unable to parse staged source file: ${file}`);
+    throw new SyntaxError(`Unable to parse source file: ${file}`);
 }
 
 /** Collects every entity of one source file, in visit order. */

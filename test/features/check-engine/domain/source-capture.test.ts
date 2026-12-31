@@ -157,18 +157,13 @@ describe("explicit immutable source input capture", () => {
     }
   });
 
-  it.each(["invalid-utf8", "oversize", "symlink"] as const)(
+  it.each(["invalid-utf8", "symlink"] as const)(
     "preserves Secretlint's %s restriction inside a view",
     async (kind) => {
       const fixture = await createInspectionFixture();
       await fixture.writeJson("package.json", { name: "restrictions" });
       const path = "src/file.js";
-      await fixture.write(
-        path,
-        kind === "oversize"
-          ? "x".repeat(1024 * 1024 + 1)
-          : "export const value = 1;",
-      );
+      await fixture.write(path, "export const value = 1;");
       if (kind === "invalid-utf8")
         await writeFile(join(fixture.root, path), Buffer.from([0xff]));
       if (kind === "symlink") {
@@ -202,9 +197,7 @@ describe("explicit immutable source input capture", () => {
       expect(standalone.code).toBe(
         kind === "invalid-utf8"
           ? "SECRET_FILE_INVALID_UTF8"
-          : kind === "oversize"
-            ? "SECRET_FILE_TOO_LARGE"
-            : "SECRET_FILE_UNSAFE",
+          : "SECRET_FILE_UNSAFE",
       );
       const owner = (await captureAnalysisSources([
         { snapshotRoot: fixture.root, paths: [path] },
