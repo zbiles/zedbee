@@ -97,10 +97,13 @@ interface ChangedPair {
 function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
   const targetPaths = selectedChangedPaths(context, "secrets", "target");
   const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
+  // A link's old text is a path, so the file that replaces it is all new.
+  const baselineLinks = new Set(context.snapshots?.baselineSymlinkPaths);
   const baselinePathFor = (file: ChangedFile): string | undefined => {
     const path = file.previousPath ?? file.path;
     return file.status === "added" ||
       hasUnsupportedName(path) ||
+      baselineLinks.has(path) ||
       !baselinePaths.has(path)
       ? undefined
       : path;
