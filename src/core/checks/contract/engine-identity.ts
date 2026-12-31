@@ -61,7 +61,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   dependencyArchitecture: Object.freeze({
     packages: Object.freeze(["dependency-cruiser", "typescript"]),
-    revision: "zedbee-rules-v2-snapshot-aliases",
+    revision: "zedbee-rules-v3-source-free-messages",
   }),
   reactCorrectness: Object.freeze({
     packages: Object.freeze([
