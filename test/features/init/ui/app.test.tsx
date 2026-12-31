@@ -11,11 +11,7 @@ import {
 } from "../../../../src/shared/ui/alternate-screen-render.js";
 import { pixelBeeWidth } from "../../../../src/shared/ui/pixels/bee.js";
 import { pixelWordmarkWidth } from "../../../../src/shared/ui/pixels/wordmark.js";
-import {
-  proposal,
-  DEFAULT_TEST_ROWS,
-  fileChange,
-} from "../state/app-fixture.js";
+import { proposal, DEFAULT_TEST_ROWS, fileChange } from "./app-fixture.js";
 
 function lastVisibleFrame(view: {
   readonly frames: readonly string[];

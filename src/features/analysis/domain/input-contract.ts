@@ -117,15 +117,3 @@ const INPUT_CONTRACTS: Readonly<Record<CheckId, CheckInputContract>> =
 export function inputContractFor(checkId: CheckId): CheckInputContract {
   return INPUT_CONTRACTS[checkId];
 }
-
-export function cannotAnalyzeArtifact(
-  checkId: CheckId,
-  repositoryPath: string,
-  artifact: ArtifactKind,
-): boolean {
-  const contract = inputContractFor(checkId);
-  return (
-    contract.supportsPath(repositoryPath) &&
-    !contract.acceptedArtifacts.has(artifact)
-  );
-}

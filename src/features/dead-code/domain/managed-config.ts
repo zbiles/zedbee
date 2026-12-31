@@ -1,6 +1,6 @@
 import { posix } from "node:path";
-import type { SnapshotRegistry } from "../../../core/project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/project/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,

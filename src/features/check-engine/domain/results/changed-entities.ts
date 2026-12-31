@@ -3,10 +3,10 @@ import type {
   ChangedEntity,
   Observation,
 } from "../../../../core/findings/types.js";
-import type { SnapshotRegistry } from "../../../../core/project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
 import pLimit from "p-limit";
-import { readContainedFile } from "../../../../core/project/read-contained-file.js";
+import { readContainedFile } from "../../../../core/files/read-contained-file.js";
 import { collectChangedEntities } from "../../../../core/findings/attribution/entities.js";
 
 export async function changedEntities(

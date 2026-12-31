@@ -1,7 +1,7 @@
 import { isAbsolute } from "node:path";
 import type { Linter } from "eslint";
 import { managedConfig } from "./features/managed-eslint/index.js";
-import { IGNORED_DIRECTORY_NAMES } from "./core/project/ignored-directories.js";
+import { IGNORED_DIRECTORY_NAMES } from "./core/files/ignored-directories.js";
 
 export interface SwarmConfigOptions {
   /** Absolute project folder, used to find `tsconfig.json`; the current folder by default. */

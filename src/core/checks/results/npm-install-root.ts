@@ -38,11 +38,11 @@ async function readInstallCandidates(
   related: readonly WorkspaceInspection[],
 ): Promise<readonly InstallCandidate[] | undefined> {
   const { capturedSourceRegistry } =
-    await import("../../project/source-capture.js");
+    await import("../../files/source-capture.js");
   const { captureSnapshotRegistry } =
-    await import("../../project/capture-snapshot-registry.js");
+    await import("../../files/capture-snapshot-registry.js");
   const { readContainedFile } =
-    await import("../../project/read-contained-file.js");
+    await import("../../files/read-contained-file.js");
   const { parsePackageManifest } =
     await import("../../project/package-manifest.js");
   const pnpmControls = related.map(({ relativeRoot }) =>
@@ -166,11 +166,11 @@ async function liveInstallMetadataMatches(
   selectedLock: string,
 ): Promise<boolean> {
   const { captureSnapshotRegistry } =
-    await import("../../project/capture-snapshot-registry.js");
+    await import("../../files/capture-snapshot-registry.js");
   const { canonicalizeSnapshotRoot } =
-    await import("../../project/snapshot-root.js");
+    await import("../../files/snapshot-root.js");
   const { readContainedFile } =
-    await import("../../project/read-contained-file.js");
+    await import("../../files/read-contained-file.js");
   const controls = new Map<string, number>();
   for (let root = target; ; root = posix.dirname(root)) {
     for (const name of ["package.json", ".npmrc", PNPM_WORKSPACE_FILE])

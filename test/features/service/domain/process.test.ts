@@ -11,7 +11,7 @@ import {
   stopService,
 } from "../../../../dist/features/service/domain/client.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { removeServiceFixture } from "./fixture-cleanup.js";
+import { removeServiceFixture } from "../data/fixture-cleanup.js";
 import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
 
 const roots: string[] = [];

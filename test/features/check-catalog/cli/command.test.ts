@@ -19,7 +19,7 @@ import {
   formattingSettingLabels,
   configuredDependencies,
   configWithMutableLintRule,
-} from "../domain/command-fixture.js";
+} from "./command-fixture.js";
 
 describe("executeChecksCommand", () => {
   it.each([

@@ -7,7 +7,7 @@ import { dependencyArchitectureAdapter } from "../../../../src/features/dependen
 import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import * as readJson from "../../../../src/core/project/read-json.js";
+import * as readJson from "../../../../src/core/files/read-json.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,

@@ -1,11 +1,11 @@
 import { collectMetricEntitySpans } from "../../findings/attribution/entities.js";
 import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
 import { analysisStore } from "../../findings/analysis-reuse.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
+import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
+import { readContainedFile } from "../../files/read-contained-file.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 

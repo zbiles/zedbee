@@ -230,12 +230,3 @@ export async function createReactVersionResolver(
       : { version, source: "lockfile" };
   });
 }
-
-export async function resolveReactVersion(
-  inspection: RepositoryInspection,
-  workspace: WorkspaceInspection,
-): Promise<ReactVersionResolution> {
-  return await (
-    await createReactVersionResolver(inspection)
-  )(workspace);
-}

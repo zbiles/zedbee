@@ -11,9 +11,9 @@ import type {
   CheckRunContext,
 } from "../contract/adapter.js";
 import type { DiagnosticDetail } from "../contract/diagnostic-details.js";
-import { capturedSourceRegistry } from "../../project/source-capture.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
+import { capturedSourceRegistry } from "../../files/source-capture.js";
+import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { readContainedFile } from "../../files/read-contained-file.js";
 import {
   type PendingDetail,
   reviewDiagnosticDetail,

@@ -1,5 +1,5 @@
 import { relative } from "node:path";
-import type { SnapshotRegistry } from "../../../project/snapshot-registry.js";
+import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import { isRecord } from "../../../../shared/is-record.js";

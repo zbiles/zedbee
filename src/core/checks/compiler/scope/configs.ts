@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import { parse, type ParseError } from "jsonc-parser";
-import { readContainedFile } from "../../../project/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../project/capture-snapshot-registry.js";
+import { readContainedFile } from "../../../files/read-contained-file.js";
+import { captureSnapshotRegistry } from "../../../files/capture-snapshot-registry.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { configCandidates } from "../config/config-candidates.js";

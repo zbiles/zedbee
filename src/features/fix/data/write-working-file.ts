@@ -2,8 +2,8 @@ import { randomUUID } from "node:crypto";
 import { type BigIntStats, constants } from "node:fs";
 import { type FileHandle, lstat, open, rename, unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { openWithoutFollowing } from "../../../core/project/open-contained-file.js";
-import { readBoundedBytes } from "../../../core/project/read-contained-bytes.js";
+import { openWithoutFollowing } from "../../../core/files/open-contained-file.js";
+import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import {
   isContainedPath,

@@ -1,6 +1,6 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { Environment } from "../../../shared/settings/environment.js";
-import { metadataSizeFailure } from "../../../core/project/metadata-limit.js";
+import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { loadConfig } from "../../../core/configuration/load-config.js";
 import { ConfigError } from "../../../core/configuration/config-error.js";
 import type {

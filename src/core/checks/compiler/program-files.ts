@@ -7,12 +7,12 @@ import {
   capturedSourceRegistry,
   capturedSourceInput,
   capturedSourcePaths,
-} from "../../project/source-capture.js";
-import type { SnapshotRegistry } from "../../project/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../project/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../project/capture-snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../project/snapshot-root.js";
-import { readContainedFile } from "../../project/read-contained-file.js";
+} from "../../files/source-capture.js";
+import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
+import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
+import { readContainedFile } from "../../files/read-contained-file.js";
 import { joinSnapshotReaders } from "../../git/snapshot/work.js";
 import { analysisStore } from "../../findings/analysis-reuse.js";
 import type * as ts from "typescript";

@@ -1,12 +1,25 @@
 import { createInspectionFixture } from "../../../core/project/fixture.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import {
-  cannotAnalyzeArtifact,
+  CHECK_IDS,
+  type CheckId,
+} from "../../../../src/core/catalog/check-ids.js";
+import {
   inputContractFor,
   type ArtifactKind,
 } from "../../../../src/features/analysis/domain/input-contract.js";
+
+function cannotAnalyzeArtifact(
+  checkId: CheckId,
+  path: string,
+  artifact: ArtifactKind,
+): boolean {
+  const contract = inputContractFor(checkId);
+  return (
+    contract.supportsPath(path) && !contract.acceptedArtifacts.has(artifact)
+  );
+}
 
 const JAVASCRIPT_SOURCE_CHECKS = [
   "lint",

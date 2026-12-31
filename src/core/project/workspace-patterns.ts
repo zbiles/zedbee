@@ -2,7 +2,7 @@ import { pathMatcher } from "../../shared/path-matcher.js";
 import { posix } from "node:path";
 import picomatch from "picomatch";
 import { invalidData } from "./package-manifest.js";
-import type { SnapshotRegistry } from "./snapshot-registry.js";
+import type { SnapshotRegistry } from "../files/snapshot-registry.js";
 
 function normalizeWorkspacePattern(pattern: string): string {
   const negated = pattern.startsWith("!");

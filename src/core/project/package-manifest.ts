@@ -1,11 +1,8 @@
 import { defined } from "../../shared/defined.js";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { isRecord } from "../../shared/is-record.js";
-import {
-  type DependencyDeclaration,
-  type DependencySection,
-  RepositoryInspectionError,
-} from "./types.js";
+import type { DependencyDeclaration, DependencySection } from "./types.js";
+import { RepositoryInspectionError } from "../files/inspection-error.js";
 
 const DEPENDENCY_SECTIONS = [
   "dependencies",

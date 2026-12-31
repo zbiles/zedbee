@@ -2,11 +2,14 @@ import { PNPM_WORKSPACE_FILE } from "./package-manager.js";
 import { posix } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { isRecord } from "../../shared/is-record.js";
-import type { ContainedFileReadHooks } from "./open-contained-file.js";
+import type { ContainedFileReadHooks } from "../files/open-contained-file.js";
 import { invalidData, readStringArray } from "./package-manifest.js";
-import { readBoundedRepositoryData } from "./read-json.js";
-import { type SnapshotRegistry, pathExists } from "./snapshot-registry.js";
-import { RepositoryInspectionError } from "./types.js";
+import { readBoundedRepositoryData } from "../files/read-json.js";
+import {
+  type SnapshotRegistry,
+  pathExists,
+} from "../files/snapshot-registry.js";
+import { RepositoryInspectionError } from "../files/inspection-error.js";
 
 export type ReadHooksResolver = (
   repositoryPath: string,
