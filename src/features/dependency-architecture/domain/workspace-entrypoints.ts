@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { join, posix } from "node:path";
 import { readJsonData } from "../../../core/files/read-json.js";
@@ -102,7 +103,7 @@ function containedEntrypoint(
   const root = workspace.relativeRoot === "." ? "" : workspace.relativeRoot;
   const stripped = target.replace(/^\.\//u, "");
   const base = posix.normalize(posix.join(root, stripped));
-  if (base === ".." || base.startsWith("../")) {
+  if (leavesFolder(base)) {
     throw new TypeError("Workspace entrypoint escaped the snapshot");
   }
   const candidates = new Set<string>([

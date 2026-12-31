@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { posix } from "node:path";
 
 export const WINDOWS_PATH = /^[A-Za-z]:[/\\]/u;
@@ -20,5 +21,5 @@ export function isContainedImportSpecifier(
   const resolved = posix.normalize(
     posix.join(posix.dirname(sourcePath), specifier),
   );
-  return resolved !== ".." && !resolved.startsWith("../");
+  return !leavesFolder(resolved);
 }

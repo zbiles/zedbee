@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { posix } from "node:path";
 import type { ICruiseResult } from "dependency-cruiser";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
@@ -28,10 +29,7 @@ export function validateContainedRegistry(registry: SnapshotRegistry): void {
 
 export function validateContainedGraph(result: ICruiseResult): void {
   const unsafe = (path: string): boolean =>
-    path === ".." ||
-    path.startsWith("../") ||
-    posix.isAbsolute(path) ||
-    WINDOWS_PATH.test(path);
+    leavesFolder(path) || posix.isAbsolute(path) || WINDOWS_PATH.test(path);
   for (const module of result.modules) {
     if (unsafe(module.source.replaceAll("\\", "/"))) {
       throw new TypeError("Dependency graph escaped the snapshot");

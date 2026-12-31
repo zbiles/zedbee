@@ -6,7 +6,10 @@ import {
   resolveRawGitHookPath,
 } from "../../hooks/index.js";
 import { lstatIfPresent } from "../../../shared/path-errors.js";
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import {
+  isBelowPath,
+  normalizeRepositoryPath,
+} from "../../../shared/repository-path.js";
 import { readFile, realpath } from "node:fs/promises";
 import {
   basename,
@@ -22,7 +25,6 @@ import {
   initContentHash,
   type InitFileChange,
 } from "../../../shared/file-change.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
 import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
 
 const EXACT_TARGETS = new Set([
@@ -49,10 +51,6 @@ function normalizedPath(path: string): string {
 
 export function unsafeTarget(): Error {
   return new Error("Zedbee refused an unsafe initialization target.");
-}
-
-function contained(root: string, candidate: string): boolean {
-  return relative(root, candidate) !== "" && isContainedPath(root, candidate);
 }
 
 async function validateAncestors(root: string, target: string): Promise<void> {
@@ -149,7 +147,7 @@ export async function validateChange(
       throw unsafeTarget();
     }
     path = resolve(root, portable);
-    if (!contained(root, path)) throw unsafeTarget();
+    if (!isBelowPath(root, path)) throw unsafeTarget();
     await validateAncestors(root, path);
   }
   const before = await currentContents(path);

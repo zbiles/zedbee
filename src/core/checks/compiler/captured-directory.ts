@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import picomatch from "picomatch";
 import { relative } from "node:path";
 
@@ -26,8 +27,7 @@ export function filterCapturedCompilerFiles(
   return [...paths].filter((path) => {
     const relativePath = relative(root, path).replaceAll("\\", "/");
     return (
-      relativePath !== ".." &&
-      !relativePath.startsWith("../") &&
+      !leavesFolder(relativePath) &&
       (depth === undefined || relativePath.split("/").length - 1 <= depth) &&
       extensions.some((extension) => path.endsWith(extension)) &&
       include.some((match) => match(relativePath)) &&

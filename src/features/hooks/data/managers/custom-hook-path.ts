@@ -1,10 +1,11 @@
+import { isBelowPath } from "../../../../shared/repository-path.js";
 import {
   HOOKS_PATH_SETTING,
   UNSAFE_HOOK_TARGET,
 } from "../../contract/hook-paths.js";
 import { isFileNotFound } from "../../../../shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
-import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { join, relative, resolve, sep } from "node:path";
 import { GitClient } from "../../../../core/git/client.js";
 import type { ScanHookName } from "../../contract/scan-hook-names.js";
 
@@ -45,10 +46,7 @@ export async function customGitHookPath(
   const directory = resolve(canonicalRoot, configured.stdout);
   const fromRoot = relative(canonicalRoot, directory);
   if (
-    fromRoot === "" ||
-    isAbsolute(fromRoot) ||
-    fromRoot === ".." ||
-    fromRoot.startsWith(`..${sep}`) ||
+    !isBelowPath(canonicalRoot, directory) ||
     fromRoot.split(sep).includes(".git")
   ) {
     throw unsafeHookTarget();

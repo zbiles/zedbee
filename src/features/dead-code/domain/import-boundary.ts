@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { isBuiltin } from "node:module";
 import { join, posix } from "node:path";
 import { readJsonData } from "../../../core/files/read-json.js";
@@ -175,8 +176,7 @@ export class KnipImportValidator {
     seen = new Set<string>(),
   ): Promise<void> {
     if (
-      path === ".." ||
-      path.startsWith("../") ||
+      leavesFolder(path) ||
       path.split("/").some((part) => part.toLowerCase() === "node_modules")
     )
       rejectImport();

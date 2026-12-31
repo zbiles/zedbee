@@ -1,4 +1,7 @@
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import {
+  leavesFolder,
+  normalizeRepositoryPath,
+} from "../../../shared/repository-path.js";
 import { relative } from "node:path";
 import * as ts from "typescript";
 import { findWorkspace } from "../../../core/project/workspace-owner.js";
@@ -77,7 +80,7 @@ function referencesFilesByPath(
   const path = normalizeRepositoryPath(
     relative(canonicalRoot, source.fileName),
   );
-  return !path.startsWith("../") && source.referencedFiles.length > 0;
+  return !leavesFolder(path) && source.referencedFiles.length > 0;
 }
 
 /** Every file that imports each file, on either snapshot side. */

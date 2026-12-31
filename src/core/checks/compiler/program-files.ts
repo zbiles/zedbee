@@ -1,4 +1,7 @@
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import {
+  leavesFolder,
+  normalizeRepositoryPath,
+} from "../../../shared/repository-path.js";
 import { posix, resolve, relative } from "node:path";
 import { equalMetadata, metadataFor } from "./snapshot-metadata.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
@@ -199,7 +202,7 @@ function sourceRecord(
   const sources: Record<string, string> = {};
   for (const [absolute, source] of files) {
     const path = normalizeRepositoryPath(relative(canonicalRoot, absolute));
-    if (path !== ".." && !path.startsWith("../")) sources[path] = source;
+    if (!leavesFolder(path)) sources[path] = source;
   }
   return Object.freeze(sources);
 }

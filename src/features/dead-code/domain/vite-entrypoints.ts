@@ -1,3 +1,4 @@
+import { leavesFolder } from "../../../shared/repository-path.js";
 import { SOURCE_PATH } from "../../../core/project/source-paths.js";
 import { posix } from "node:path";
 import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
@@ -126,8 +127,7 @@ class ViteEntrypoints {
   #addSource(path: string, origin: string): void {
     const { registry, workspace, capture } = this.#options;
     if (
-      path === ".." ||
-      path.startsWith("../") ||
+      leavesFolder(path) ||
       posix.isAbsolute(path) ||
       !this.#ownsLexically(path)
     )
