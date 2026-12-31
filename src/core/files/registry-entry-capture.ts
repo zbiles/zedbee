@@ -8,7 +8,6 @@ import {
   hasEmptyOrDotSegment,
   isContainedPath,
 } from "../../shared/repository-path.js";
-import { IGNORED_DIRECTORY_SET } from "./ignored-directories.js";
 import { unsafePath } from "./unsafe-path.js";
 import type { SnapshotRegistryEntry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./inspection-error.js";
@@ -34,6 +33,7 @@ function metadataKind(metadata: BigIntStats): "directory" | "file" | undefined {
 export interface CaptureState {
   readonly snapshotRoot: string;
   readonly requestedPaths: readonly string[] | undefined;
+  readonly skippedDirectories: ReadonlySet<string>;
   readonly exactEntries: Map<string, SnapshotRegistryEntry>;
   readonly absoluteEntries: Map<string, SnapshotRegistryEntry>;
   readonly capturedEntries: SnapshotRegistryEntry[];
@@ -118,7 +118,7 @@ async function captureChildren(
   for (const child of children.sort((left, right) =>
     compareCodeUnits(left.name, right.name),
   )) {
-    if (IGNORED_DIRECTORY_SET.has(child.name)) continue;
+    if (state.skippedDirectories.has(child.name)) continue;
     const childPath =
       repositoryPath === "."
         ? child.name

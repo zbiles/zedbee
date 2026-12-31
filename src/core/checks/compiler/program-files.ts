@@ -12,7 +12,7 @@ import {
   capturedSourcePaths,
 } from "../../files/source-capture.js";
 import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
+import { TOOL_DIRECTORY_SET } from "../../files/ignored-directories.js";
 import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
 import { readContainedFile } from "../../files/read-contained-file.js";
@@ -147,11 +147,7 @@ function overlayCapturedSources(
   for (const path of capturedSourcePaths(canonicalRoot)) {
     if (
       !PROJECT_SOURCE.test(path) ||
-      path
-        .split("/")
-        .some((part) =>
-          (IGNORED_DIRECTORY_NAMES as readonly string[]).includes(part),
-        )
+      path.split("/").some((part) => TOOL_DIRECTORY_SET.has(part))
     )
       continue;
     const captured = capturedSourceInput(canonicalRoot, path)!;
@@ -255,7 +251,12 @@ async function acquireSnapshotProgramFiles(
   readonly metadata: ReadonlyMap<string, string> | undefined;
   readonly bytes: number;
 }> {
-  const registry = await captureSnapshotRegistry(canonicalRoot);
+  // TypeScript follows imports into folders like dist and generated.
+  const registry = await captureSnapshotRegistry(
+    canonicalRoot,
+    undefined,
+    TOOL_DIRECTORY_SET,
+  );
   const before = reusable ? await metadataFor(registry) : undefined;
   const files = await readLoadableFiles(registry, canonicalRoot);
   // Keep the complete live inventory for unselected/config inputs. Selected

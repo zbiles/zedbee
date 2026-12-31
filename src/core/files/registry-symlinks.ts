@@ -4,7 +4,6 @@ import {
   isContainedPath,
   normalizeRepositoryPath,
 } from "../../shared/repository-path.js";
-import { IGNORED_DIRECTORY_SET } from "./ignored-directories.js";
 import { unsafePath } from "./unsafe-path.js";
 import {
   type CaptureState,
@@ -53,7 +52,7 @@ function pointsIntoIgnoredDirectory(
 ): boolean {
   return relative(state.snapshotRoot, entry.canonicalPath)
     .split(sep)
-    .some((part) => IGNORED_DIRECTORY_SET.has(part));
+    .some((part) => state.skippedDirectories.has(part));
 }
 
 function excludeSymlink(

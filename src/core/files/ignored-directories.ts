@@ -14,6 +14,16 @@ export const IGNORED_DIRECTORY_NAMES = [
   "out",
 ] as const;
 
+/** Ignored folders that never hold a project's own code. */
+export const TOOL_DIRECTORY_SET: ReadonlySet<string> = new Set([
+  "node_modules",
+  ".venv",
+  ".git",
+  ".zedbee",
+  ".snapshot",
+  ".snapshots",
+] satisfies (typeof IGNORED_DIRECTORY_NAMES)[number][]);
+
 export const IGNORED_DIRECTORY_SET: ReadonlySet<string> = new Set(
   IGNORED_DIRECTORY_NAMES,
 );
