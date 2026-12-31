@@ -36,7 +36,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   lint: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
     revision:
-      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1",
+      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1",
   }),
   types: Object.freeze({
     packages: Object.freeze(["typescript"]),
@@ -72,7 +72,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
       "eslint-plugin-react-hooks",
       "semver",
     ]),
-    revision: `zedbee-react-calibration-v3-source-moves+changed-local-files-v1+diagnostic-privacy-v1+${managedHooksRevision}:${managedHooksProvenanceSha256}`,
+    revision: `zedbee-react-calibration-v3-source-moves+changed-local-files-v1+diagnostic-privacy-v1+managed-rules-only-v1+${managedHooksRevision}:${managedHooksProvenanceSha256}`,
   }),
   reactAccessibility: Object.freeze({
     packages: Object.freeze([
@@ -82,7 +82,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
       "eslint-plugin-jsx-a11y",
     ]),
     revision:
-      "diagnostic-privacy-v1+focusable-separator-v2+changed-local-files-v1",
+      "diagnostic-privacy-v1+focusable-separator-v2+changed-local-files-v1+managed-rules-only-v1",
   }),
 }) satisfies Readonly<
   Record<CacheableObservationCheckId, EngineIdentityMetadata>

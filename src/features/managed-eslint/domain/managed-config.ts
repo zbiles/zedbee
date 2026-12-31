@@ -170,7 +170,7 @@ export function groupFilesByRules(
   );
 }
 
-function ruleCheckId(mode: ManagedEslintMode): RuleCheckId | undefined {
+export function ruleCheckId(mode: ManagedEslintMode): RuleCheckId | undefined {
   switch (mode) {
     case "lint":
       return "lint";

@@ -108,7 +108,7 @@ describe("managed check cache metadata", () => {
     expect(
       createObservationCacheEngineIdentityResolver(() => "6.0.3")("lint"),
     ).toBe(
-      "eslint@6.0.3+typescript-eslint@6.0.3+typescript@6.0.3+captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1",
+      "eslint@6.0.3+typescript-eslint@6.0.3+typescript@6.0.3+captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1",
     );
   });
 
