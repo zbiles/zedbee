@@ -92,7 +92,9 @@ describe("Knip's shared captured filesystem", () => {
       expect(seen()).toBe(0);
       expect(view.fs.existsSync("/snapshot/dist/deep/a.js")).toBe(true);
       expect(view.fs.existsSync("/snapshot/dist/absent.js")).toBe(false);
-      expect(view.fs.readFileSync("/snapshot/dist/deep/a.js", "utf8")).toBe("");
+      expect(view.fs.readFileSync("/snapshot/dist/deep/a.js", "utf8")).toBe(
+        "export const a = 1;",
+      );
       expect(view.fs.readFileSync("/snapshot/dist/package.json", "utf8")).toBe(
         '{"main":"./deep/a.js"}',
       );
