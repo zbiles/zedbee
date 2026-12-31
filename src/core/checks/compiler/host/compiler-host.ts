@@ -270,9 +270,6 @@ function createFreshSnapshotProgram(
     moduleResolution: ts.ModuleResolutionKind.NodeNext,
     skipLibCheck: true,
     ...input.options,
-    noEmit: true,
-    incremental: false,
-    composite: false,
   };
   const state: SnapshotProgramState = {
     repositoryRoot,

@@ -104,6 +104,16 @@ describe("imports from a referenced TypeScript project", () => {
     ).toEqual({ outcome: "blocked", findings: [["typescript/TS2322", APP]] });
   });
 
+  it("reports a declaration error, which composite projects check for", async () => {
+    expect(
+      await scanAfter(
+        UNUSED,
+        APP,
+        "export const hidden = class {\n  private x = 1;\n  get() {\n    return this.x;\n  }\n};\n",
+      ),
+    ).toEqual({ outcome: "blocked", findings: [["typescript/TS4094", APP]] });
+  });
+
   it("allows a first import from a referenced project", async () => {
     expect(await scanAfter(UNUSED, APP, IMPORTS_CORE)).toEqual({
       outcome: "pass",

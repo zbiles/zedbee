@@ -34,10 +34,7 @@ export function scopedProgramDiagnostics(
       ...program.getSyntacticDiagnostics(source),
       ...program.getSemanticDiagnostics(source),
     );
-    if (
-      program.getCompilerOptions().declaration ||
-      program.getCompilerOptions().composite
-    )
+    if (program.getCompilerOptions().declaration)
       diagnostics.push(...program.getDeclarationDiagnostics(source));
   }
   return diagnostics;
