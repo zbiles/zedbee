@@ -6,6 +6,8 @@ import {
 } from "../../../../src/features/lint/domain/lint-adapter.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
+import { composeExactFixes } from "../../../../src/features/fix/domain/exact-edits.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {
@@ -472,7 +474,7 @@ describe("lintAdapter", () => {
     ["escaping relative", "../../outside.ts"],
     ["file URL", "file:///private/outside.ts"],
     ["network URL", "https://example.invalid/outside.ts"],
-  ])("rejects a %s staged TypeScript import", async (_label, specifier) => {
+  ])("lints a file with an unreadable %s import", async (_label, specifier) => {
     const fixtures = await pair();
     await fixtures.staged.writeJson("tsconfig.json", {
       compilerOptions: { strict: true },
@@ -493,10 +495,11 @@ describe("lintAdapter", () => {
       ]),
     );
 
-    await expect(lintAdapter.collect(run)).rejects.toMatchObject({
-      name: "CheckIncompleteError",
-      code: "TYPED_LINT_SETUP_FAILED",
-    });
+    // Its type is unknown, because nothing outside the snapshot was read.
+    const { targetObservations } = await lintAdapter.collect(run);
+    expect(targetObservations.map(({ rule }) => rule)).toContain(
+      "@typescript-eslint/no-unsafe-assignment",
+    );
   });
 
   it("uses the snapshot program for node and installed-package imports", async () => {
@@ -534,4 +537,39 @@ describe("lintAdapter", () => {
       targetObservations: [],
     });
   });
+
+  it.each(["", "\uFEFF"])(
+    "fixes the right text when a file starts with %j",
+    async (marker) => {
+      const fixtures = await pair();
+      const source = `${marker}export function get(): number {\n  let total = 1;\n  return total;\n}\n`;
+      for (const fixture of [fixtures.baseline, fixtures.staged])
+        await fixture.writeJson("tsconfig.json", {
+          compilerOptions: { strict: true, types: [] },
+          include: ["src/**/*.ts"],
+        });
+      await fixtures.staged.write("src/get.ts", source);
+      const run = await context(
+        fixtures,
+        changes([
+          {
+            path: "src/get.ts",
+            status: "added",
+            addedRanges: [{ start: 1, end: 4 }],
+          },
+        ]),
+      );
+      const { findings } = await observationCheckResult(
+        "lint",
+        await lintAdapter.collect(run),
+        run,
+        true,
+      );
+      const [candidate] = await lintAdapter.planFixes!(run, findings);
+      if (candidate?.kind !== "exact-file") throw new Error("Expected a fix");
+      expect(composeExactFixes(source, source, candidate.edits)).toBe(
+        source.replace("let", "const"),
+      );
+    },
+  );
 });

@@ -11,6 +11,7 @@ import {
   escapeLabelControls,
   inspectWorkspaceInstallations,
 } from "./workspace-installation.js";
+import { probeBackgroundService } from "./background-service.js";
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { inspectHookState } from "../../hooks/index.js";
@@ -30,7 +31,6 @@ import { noticesArePresent } from "../data/license-notices.js";
 import { basename } from "node:path";
 import { lintSource } from "@secretlint/core";
 import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
 import { acquireServiceExecutor } from "../../service/index.js";
 import { createOsvClient } from "../../vulnerabilities/index.js";
 import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
@@ -198,51 +198,6 @@ async function probeSnapshotCreation(
     message:
       "Snapshot filesystem only: the staged Git snapshot can be created and cleaned up; this does not verify a full scan.",
   };
-}
-
-async function probeBackgroundService(
-  _context: DiagnosticContext,
-  dependencies: DefaultDiagnosticDependencies,
-): Promise<Diagnostic> {
-  try {
-    const executor = await dependencies.acquireServiceExecutor();
-    try {
-      const session = await executor.openSession();
-      try {
-        const result = await session.run({
-          version: 1,
-          checkId: "formatting",
-          operation: "format-working-source",
-          input: {
-            file: "zedbee-doctor-probe.js",
-            source: "const zedbeeDoctor=true",
-            settings: DEFAULT_FORMATTING_SETTINGS,
-          },
-        });
-        if (result !== "const zedbeeDoctor = true;\n")
-          throw new Error("Unexpected service probe result.");
-      } finally {
-        await session.close();
-      }
-    } finally {
-      await executor.close();
-    }
-    return {
-      id: "background-service",
-      status: "pass",
-      message:
-        "The background service completed a small synthetic formatting task and released its session; this does not verify a full scan.",
-    };
-  } catch {
-    return {
-      id: "background-service",
-      status: "fail",
-      message:
-        "The background service could not complete and clean up its synthetic formatting task.",
-      remediation:
-        "Check zedbee service status and retry zedbee doctor. Use zedbee scan --no-service to bypass the background service.",
-    };
-  }
 }
 
 async function probeWorkspaceInspection(

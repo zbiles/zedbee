@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { join } from "node:path";
 import ts from "typescript";
 import { createSnapshotProgram } from "../../../../../src/core/checks/compiler/host/compiler-host.js";
 import { createInspectionFixture } from "../../../project/fixture.js";
@@ -67,9 +68,40 @@ describe("imports that name no repository file", () => {
     "//server/share/outside",
     "C:/outside",
     "C:\\outside",
-  ])("still refuses %s", async (specifier) => {
-    await expect(programImporting(specifier)).rejects.toThrow(
-      "Unsafe TypeScript module path",
-    );
+  ])("reports %s as missing without reading it", async (specifier) => {
+    const program = await programImporting(specifier);
+    expect(errorCodes(program)).toEqual([2307]);
+  });
+
+  it("never reads files beside the snapshot or in the live repository", async () => {
+    const { root, write } = await createInspectionFixture();
+    const repositoryRoot = join(root, "live");
+    const snapshotRoot = join(root, "snapshots/target");
+    const outside = "export default 'outside';\n";
+    await write("live/value.ts", outside);
+    await write("snapshots/outside.ts", outside);
+    await write("snapshots/baseline/value.ts", outside);
+    const paths = [
+      "../outside",
+      "../baseline/value",
+      join(repositoryRoot, "value"),
+      join(root, "snapshots/outside"),
+    ];
+    const { program, packageReads } = createSnapshotProgram({
+      repositoryRoot,
+      snapshotRoot,
+      files: {
+        "value.ts": [
+          ...paths.map((path) => `/// <reference path="${path}.ts" />`),
+          ...paths.map((path) => `import "${path}";`),
+        ].join("\n"),
+      },
+      rootNames: ["value.ts"],
+      options: { noLib: true, types: [] },
+    });
+    expect(program.getSourceFiles().map(({ fileName }) => fileName)).toEqual([
+      join(snapshotRoot, "value.ts"),
+    ]);
+    expect(packageReads).toEqual([]);
   });
 });

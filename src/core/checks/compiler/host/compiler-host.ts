@@ -4,7 +4,6 @@ import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
   createModuleHost,
   createModuleResolver,
-  isBareSpecifier,
 } from "./compiler-host-resolution.js";
 import {
   captureSnapshotFiles,
@@ -18,11 +17,7 @@ import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
-import {
-  namesNoRepositoryFile,
-  WINDOWS_PATH as WINDOWS_DRIVE_PATH,
-} from "../../project/import-specifier.js";
-import { containedRelativeRequest } from "../config/config-requests.js";
+import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
 import {
   analysisKey,
   analysisStore,
@@ -64,39 +59,6 @@ interface SnapshotProgram {
   readonly localReads: readonly string[];
   readonly packageReads: readonly string[];
   readonly writes: readonly string[];
-}
-
-function validateProjectSpecifier(sourcePath: string, specifier: string): void {
-  if (isBareSpecifier(specifier)) return;
-  if (
-    containedRelativeRequest(normalizeRepositoryPath(sourcePath), specifier) ===
-    undefined
-  ) {
-    throw new TypeError("Unsafe TypeScript module path");
-  }
-}
-
-const validatedSpecifierRecords = new WeakSet<
-  Readonly<Record<string, string>>
->();
-
-/** Rejects unsafe relative specifiers; a frozen record is checked only once. */
-function validateProjectSpecifiers(
-  files: Readonly<Record<string, string>>,
-): void {
-  if (validatedSpecifierRecords.has(files)) return;
-  for (const [path, source] of Object.entries(files)) {
-    const preprocessed = ts.preProcessFile(source, true, true);
-    for (const reference of preprocessed.importedFiles) {
-      if (!namesNoRepositoryFile(reference.fileName))
-        validateProjectSpecifier(path, reference.fileName);
-    }
-    for (const reference of preprocessed.referencedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
-    }
-  }
-  // A mutable record could gain an unsafe specifier later; only cache frozen ones.
-  if (Object.isFrozen(files)) validatedSpecifierRecords.add(files);
 }
 
 export function createSnapshotProgram(
@@ -178,6 +140,10 @@ function createHost(
       "useSourceOfProjectReferenceRedirect"
     > = {
     ...defaultHost,
+    // Captured paths match exactly, whatever the disk does. Otherwise
+    // TypeScript lower-cases some lookups, which then miss the snapshot.
+    useCaseSensitiveFileNames: () => true,
+    getCanonicalFileName: (name) => name,
     // Snapshots hold tracked files, so a referenced project's build output is
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
@@ -302,22 +268,11 @@ function createFreshSnapshotProgram(
     input.dependencies ?? new CapturedDependencies({ repositoryRoot });
   const files = captureSnapshotFiles(snapshotRoot, input.files);
   const snapshotDirectories = indexSnapshotDirectories(files);
-  validateProjectSpecifiers(input.files);
-  const options: ts.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    skipLibCheck: true,
-    ...input.options,
-    noEmit: true,
-    incremental: false,
-    composite: false,
-  };
   const state: SnapshotProgramState = {
     repositoryRoot,
     snapshotRoot,
     packageRoot: resolve(repositoryRoot, "node_modules"),
-    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(options)),
+    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
@@ -332,7 +287,7 @@ function createFreshSnapshotProgram(
   );
   const preparedOptions = prepareProjectOptions(
     state,
-    options,
+    input.options,
     rootNames,
     true,
   );

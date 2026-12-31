@@ -220,6 +220,22 @@ describe("diff-aware TypeScript project coverage", () => {
     );
   });
 
+  it.each([
+    'import("https://example.invalid/x");',
+    'require("../../../outside/thing");',
+    'require(".\\\\win");',
+  ])("is not stopped by %s in a file outside the project", async (source) => {
+    const repo = await fixture();
+    await repo.write("web/public/old.js", `${source}\n`);
+    await repo.commitAll("add an unrelated script");
+    await repo.write("web/src/other.ts", "export const other = 1;\n");
+    await repo.git(["add", "--all"]);
+
+    const report = await runScan({ repositoryRoot: repo.root, cache: false });
+
+    expect(report.outcome, JSON.stringify(report)).toBe("pass");
+  });
+
   it("still checks covered consumers in a workspace with an existing gap", async () => {
     const repo = await fixture();
     await repo.write(
