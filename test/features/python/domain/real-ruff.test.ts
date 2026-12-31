@@ -16,8 +16,8 @@ const parser = fileURLToPath(
 );
 
 interface Edit {
-  readonly before: string;
-  readonly after: string;
+  readonly before: string | Buffer;
+  readonly after: string | Buffer;
   /** One-based lines of `after` that the change added. */
   readonly added: readonly number[];
 }
@@ -69,6 +69,17 @@ async function findings(
 }
 
 describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
+  it("compares a file converted to UTF-8 with its old version", async () => {
+    const text = "import os\nname = 'é'\n";
+    expect(
+      await findings("lint", {
+        before: Buffer.from(text, "latin1"),
+        after: `${text}import sys\n`,
+        added: [2, 3],
+      }),
+    ).toEqual(["new E402 3", "old F401 1", "new F401 3"]);
+  });
+
   it.each([
     "cyclomaticComplexity",
     "readabilityComplexity",
