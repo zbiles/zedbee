@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "jsonc-parser";
-import { configFileSchema } from "../../../core/configuration/schema.js";
+import { parseConfigFile } from "../../../core/configuration/parse-config.js";
+import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
 import { resolveConfig } from "../../../core/configuration/profiles.js";
 import {
   assertProjectEslintConfiguration,
@@ -98,13 +99,15 @@ function effectiveEslintPolicy(
   inspection: RepositoryInspection,
   options: EslintOptions,
 ) {
+  // A setting Zedbee does not know is not an ESLint conflict: stop there.
+  const file = parseConfigFile(source, CONFIG_FILENAME);
   let engine: "managed" | "project" = options.eslintEngine ?? "managed";
   let messages: "redacted" | "full" =
     options.projectEslintMessages ?? "redacted";
   let roots: readonly string[] = [];
   const conflicts: string[] = [];
   try {
-    const resolved = resolveConfig(configFileSchema.parse(parse(source)));
+    const resolved = resolveConfig(file);
     engine = resolved.checks.lint.engine;
     messages = resolved.reporting.projectEslintMessages;
     roots = inspection.workspaces

@@ -16,9 +16,17 @@ import {
 import { invalidPatch } from "./invalid-patch.js";
 import { changeSetFromPatch } from "./patch-parser.js";
 
-function applyAddedRanges(metadata: ChangeSet, patch: ChangeSet): ChangeSet {
+function applyAddedRanges(
+  metadata: ChangeSet,
+  patch: ChangeSet,
+  excludedPaths: ReadonlySet<string>,
+): ChangeSet {
   for (const path of patch.files.keys()) {
     if (!metadata.files.has(path)) return invalidPatch();
+  }
+  // Without its patch, every line of a changed file would count as untouched.
+  for (const file of patchedFiles(metadata, excludedPaths)) {
+    if (!patch.files.has(file.path)) return invalidPatch();
   }
   return changeSetFromFiles(
     [...metadata.files.values()].map((file) => ({
@@ -58,13 +66,22 @@ export function addWholeFileLineRanges(
 // budget also leaves room for the fixed arguments and platform encoding.
 const PATHSPEC_BYTE_BUDGET = (process.platform === "win32" ? 24 : 128) * 1024;
 
+/** The changed files whose patch is read. */
+function patchedFiles(
+  metadata: ChangeSet,
+  excludedPaths: ReadonlySet<string>,
+): readonly ChangedFile[] {
+  return [...metadata.files.values()].filter(
+    (file) => file.status !== "deleted" && !excludedPaths.has(file.path),
+  );
+}
+
 /** Literal pathspecs for each changed text file, renames as a pair. */
 function* textTargets(
   metadata: ChangeSet,
   excludedPaths: ReadonlySet<string>,
 ): Iterable<readonly string[]> {
-  for (const file of metadata.files.values()) {
-    if (file.status === "deleted" || excludedPaths.has(file.path)) continue;
+  for (const file of patchedFiles(metadata, excludedPaths)) {
     yield [file.previousPath, file.path]
       .filter((path): path is string => path !== undefined)
       .map((path) => `:(literal)${path}`);
@@ -87,10 +104,10 @@ async function collectLineRanges(
   git: GitClient,
   request: LineRangeRequest,
 ): Promise<ChangeSet> {
-  const { metadata, args, options } = request;
+  const { metadata, excludedPaths, args, options } = request;
   const patches = new Map<string, ChangedFile>();
   for (const targets of batchesWithinBytes(
-    textTargets(metadata, request.excludedPaths),
+    textTargets(metadata, excludedPaths),
     pathspecBytes,
     request.byteBudget ?? PATHSPEC_BYTE_BUDGET,
   )) {
@@ -100,7 +117,7 @@ async function collectLineRanges(
       patches.set(path, file);
     }
   }
-  return applyAddedRanges(metadata, changeSetFromMap(patches));
+  return applyAddedRanges(metadata, changeSetFromMap(patches), excludedPaths);
 }
 
 interface LineRangeOptions {
