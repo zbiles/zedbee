@@ -207,6 +207,45 @@ function sourceRecord(
   return Object.freeze(sources);
 }
 
+/** The same files, with every config that `configured` has loaded. */
+export function replaceConfigs(
+  prepared: PreparedSnapshotProgramFiles,
+  configured: PreparedSnapshotProgramFiles,
+): PreparedSnapshotProgramFiles {
+  const { canonicalRoot, registry } = prepared;
+  const configs = configured.validatedConfigs;
+  const files = new Map(prepared.files);
+  for (const path of configs)
+    files.set(
+      resolve(canonicalRoot, path),
+      configured.files.get(resolve(configured.canonicalRoot, path))!,
+    );
+  return {
+    ...newProgramFiles(canonicalRoot, files),
+    registry: {
+      ...registry,
+      resolve: (path) =>
+        (configs.has(path) ? configured.registry : registry).resolve(path),
+    },
+  };
+}
+
+function newProgramFiles(
+  canonicalRoot: string,
+  files: Map<string, string>,
+): Omit<PreparedSnapshotProgramFiles, "registry"> {
+  return {
+    canonicalRoot,
+    files,
+    sources: sourceRecord(files, canonicalRoot),
+    parsedConfigs: new Map(),
+    extendedConfigs: new Set(),
+    explicitProjects: new Set(),
+    referencedConfigs: new Set(),
+    validatedConfigs: new Set(),
+  };
+}
+
 async function acquireSnapshotProgramFiles(
   canonicalRoot: string,
   reusable: boolean,
@@ -226,17 +265,7 @@ async function acquireSnapshotProgramFiles(
   // A declared linked workspace's compiler sees the same contained files under
   // its lexical config directory; do not implicitly expose unrelated aliases.
   await addWorkspaceAliasFiles(files, registry, canonicalRoot, workspace);
-  const prepared = {
-    canonicalRoot,
-    registry,
-    files,
-    sources: sourceRecord(files, canonicalRoot),
-    parsedConfigs: new Map<string, Promise<ts.ParsedCommandLine>>(),
-    extendedConfigs: new Set<string>(),
-    explicitProjects: new Set<string>(),
-    referencedConfigs: new Set<string>(),
-    validatedConfigs: new Set<string>(),
-  };
+  const prepared = { ...newProgramFiles(canonicalRoot, files), registry };
   const metadata =
     before !== undefined && equalMetadata(before, await metadataFor(registry))
       ? before

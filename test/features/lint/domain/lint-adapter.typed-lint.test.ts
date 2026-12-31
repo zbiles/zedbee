@@ -104,14 +104,14 @@ describe("lintAdapter", () => {
       name: "CheckIncompleteError",
       code: "TYPESCRIPT_CONFIG_TS5083",
       path: "tsconfig.json",
-      snapshot: "last-commit",
+      snapshot: "staged",
       message: expect.stringContaining("TS5083"),
       remediation:
         "Correct the identified configuration and its contained extends or project references in the failing snapshot, then retry.",
       projectPaths: ["tsconfig.json"],
       diagnostic: {
         category: "startup",
-        snapshot: "baseline",
+        snapshot: "target",
         operation: "collect",
       },
     });
