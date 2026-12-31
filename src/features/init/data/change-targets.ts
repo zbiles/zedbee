@@ -3,7 +3,7 @@ import {
   HOOK_PATHS,
   LEFTHOOK_YAML_FILES,
   TRACKED_HOOK_NAMES,
-  customGitHookPath,
+  customHookScriptPath,
   resolveRawGitHookPath,
 } from "../../hooks/index.js";
 import { lstatIfPresent } from "../../../shared/path-errors.js";
@@ -132,7 +132,7 @@ export async function validateChange(
       const hookName = basename(change.relativePath);
       if (hookName !== "pre-commit" && hookName !== "pre-merge-commit")
         throw unsafeTarget();
-      const configured = await customGitHookPath(root, hookName);
+      const configured = await customHookScriptPath(root, hookName);
       if (
         configured === undefined ||
         configured !== change.absolutePath ||

@@ -6,7 +6,10 @@ import {
   type InitFileChange,
 } from "../../../../shared/file-change.js";
 import { hasHookExecutePermission } from "../../data/hook-files.js";
-import { customGitHookPath } from "../../data/managers/custom-hook-path.js";
+import {
+  customGitHookPath,
+  customHookScriptPath,
+} from "../../data/managers/custom-hook-path.js";
 import { updateRawGitHook } from "../managers/raw-git.js";
 import { resolveRawGitHookPath } from "../../data/managers/raw-hook-path.js";
 import {
@@ -14,6 +17,7 @@ import {
   type ScanHookName,
 } from "../../contract/scan-hook-names.js";
 import { hookFileAt } from "../../data/hook-files.js";
+import type { InitHookActivation } from "../../contract/types.js";
 import {
   activeDirectly,
   type DetectedHookIntegration,
@@ -26,6 +30,8 @@ interface HookLocation {
   readonly relativePath: string;
   /** How the merge hook may refer to the pre-commit hook beside it. */
   readonly preCommitPath: string;
+  /** The generated Husky file through which Git runs this script. */
+  readonly dispatcher?: string;
 }
 
 async function rawHookLocation(
@@ -43,14 +49,16 @@ async function customHookLocation(
   root: string,
   name: ScanHookName,
 ): Promise<HookLocation> {
-  const absolutePath = await customGitHookPath(root, name);
-  if (absolutePath === undefined)
+  const gitPath = await customGitHookPath(root, name);
+  const absolutePath = await customHookScriptPath(root, name);
+  if (gitPath === undefined || absolutePath === undefined)
     throw new Error("No tracked Git hooks path is configured.");
   const relativePath = relativeRepositoryPath(root, absolutePath);
   return {
     absolutePath,
     relativePath,
     preCommitPath: relativePath.replace(/pre-merge-commit$/u, "pre-commit"),
+    ...(gitPath === absolutePath ? {} : { dispatcher: gitPath }),
   };
 }
 
@@ -68,31 +76,56 @@ async function directHookChange(
   );
 }
 
+async function directActivation(
+  hook: "custom" | "raw",
+  locations: readonly HookLocation[],
+  changes: readonly InitFileChange[],
+): Promise<InitHookActivation> {
+  const dispatchers = await Promise.all(
+    locations.flatMap(({ dispatcher }) =>
+      dispatcher === undefined ? [] : [hookFileAt(dispatcher)],
+    ),
+  );
+  if (dispatchers.length > 0)
+    return dispatchers.every(
+      (file) => file !== undefined && hasHookExecutePermission(file.mode),
+    )
+      ? activeDirectly(hook)
+      : {
+          status: "pending",
+          message:
+            "The hooks are configured, but the Husky files that Git runs are missing or not executable.",
+          remediation:
+            "Run this repository's normal Husky setup to activate both hooks.",
+        };
+  const disabled = changes.filter(
+    (change) => !hasHookExecutePermission(change.mode),
+  );
+  return disabled.length === 0
+    ? activeDirectly(hook)
+    : {
+        status: "pending",
+        message: "One or more configured hooks need executable permission.",
+        remediation: `Make ${disabled.map((change) => change.relativePath).join(" and ")} executable to activate both hooks.`,
+      };
+}
+
 async function integrateDirectHooks(
   hook: "custom" | "raw",
   locate: (name: ScanHookName) => Promise<HookLocation>,
   commands: HookCommands,
 ): Promise<DetectedHookIntegration> {
+  const locations = await Promise.all(SCAN_HOOK_NAMES.map(locate));
   const changes = await Promise.all(
-    SCAN_HOOK_NAMES.map(async (name) =>
-      directHookChange(await locate(name), commands[name], name),
+    SCAN_HOOK_NAMES.map((name, index) =>
+      directHookChange(locations[index]!, commands[name], name),
     ),
-  );
-  const disabled = changes.filter(
-    (change) => !hasHookExecutePermission(change.mode),
   );
   return Object.freeze({
     hook,
     change: changes[0]!,
     changes: changes.slice(1),
-    activation:
-      disabled.length === 0
-        ? activeDirectly(hook)
-        : {
-            status: "pending" as const,
-            message: "One or more configured hooks need executable permission.",
-            remediation: `Make ${disabled.map((change) => change.relativePath).join(" and ")} executable to activate both hooks.`,
-          },
+    activation: await directActivation(hook, locations, changes),
   });
 }
 
