@@ -4,6 +4,7 @@ import {
   trackedRuntimeChanges,
   trackedRuntimePolicy,
   validateLocalHookMigration,
+  wouldStopHooksElsewhere,
 } from "../../hooks/index.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import { Environment } from "../../../shared/settings/environment.js";
@@ -43,7 +44,11 @@ export async function installTrackedHooks(root = process.cwd()): Promise<void> {
     throw new TrackedHookActivationError(
       "Zedbee will not replace another configured hook integration.",
     );
-  if (before === null) await validateLocalHookMigration(root);
+  if (before === null) {
+    await validateLocalHookMigration(root);
+    // The local hook keeps scanning here until every checkout has the files.
+    if (await wouldStopHooksElsewhere(root)) return;
+  }
   const runtime = await trackedRuntimeChanges(root);
   if (runtime === undefined)
     throw new TrackedHookActivationError(

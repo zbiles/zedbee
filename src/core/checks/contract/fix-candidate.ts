@@ -5,12 +5,21 @@ import type {
 import type { FormattingSettings } from "../../configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "./project-prettier.js";
 
-export interface ExactFixEdit {
-  readonly findingId: string;
-  readonly severity: "warning" | "error";
+export interface TextReplacement {
   readonly start: number;
   readonly end: number;
   readonly replacement: string;
+}
+
+export interface ExactFixEdit extends TextReplacement {
+  readonly findingId: string;
+  readonly severity: "warning" | "error";
+}
+
+/** Every fix the same rules offer for a file that has unstaged changes. */
+export interface WorkingTextFixes {
+  readonly sha256: string;
+  readonly fixes: readonly TextReplacement[];
 }
 
 export interface ExactFileFixCandidate {
@@ -19,6 +28,8 @@ export interface ExactFileFixCandidate {
   readonly file: string;
   readonly baseSource: string;
   readonly edits: readonly ExactFixEdit[];
+  /** Present when the working file differs from `baseSource`. */
+  readonly working?: WorkingTextFixes;
 }
 
 export interface FormatFileFixCandidate {

@@ -15,19 +15,14 @@ import { sanitizeFixCandidatesOfKind } from "../../../core/checks/results/saniti
 import type {
   ExactFileFixCandidate,
   ExactFixEdit,
+  TextReplacement,
 } from "../../../core/checks/contract/fix-candidate.js";
 
-interface ManagedEslintFixInput {
+export interface ManagedEslintFixInput {
   readonly context: CheckRunContext;
   readonly checkId: "lint" | "reactCorrectness";
   readonly files: readonly string[];
   createEngine(files: readonly string[]): Pick<ESLint, "lintFiles">;
-}
-
-interface ExactFix {
-  readonly start: number;
-  readonly end: number;
-  readonly replacement: string;
 }
 
 function ownData(value: object, key: string): unknown {
@@ -48,7 +43,7 @@ function validOffset(value: unknown, sourceLength: number): value is number {
 function exactFix(
   message: Linter.LintMessage,
   source: string,
-): ExactFix | undefined {
+): TextReplacement | undefined {
   const value = ownData(message, "fix");
   if (value === undefined) return undefined;
   if (!isRecord(value)) {
@@ -121,15 +116,19 @@ function plannedEdit(
   return { findingId, severity: finding.severity, ...fix };
 }
 
-/**
- * Re-runs a managed ESLint group against only the target snapshot and preserves
- * only exact official ESLint fixes that correlate to current attributed findings.
- */
-export async function planManagedEslintFixes(
-  input: ManagedEslintFixInput,
-  findings: readonly Finding[],
-): Promise<readonly ExactFileFixCandidate[]> {
-  const { context, checkId } = input;
+interface LintedSource {
+  readonly file: string;
+  readonly source: string;
+  readonly canonicalRoot: string;
+  readonly messages: readonly Linter.LintMessage[];
+}
+
+/** Lints files of the target snapshot, keeping the text each result is about. */
+async function lintSources({
+  context,
+  files: requested,
+  createEngine,
+}: ManagedEslintFixInput): Promise<readonly LintedSource[]> {
   context.signal.throwIfAborted();
   const canonicalRoot = await canonicalizeSnapshotRoot(
     context.snapshots.targetDir,
@@ -137,28 +136,14 @@ export async function planManagedEslintFixes(
   if (canonicalRoot !== context.targetInspection.snapshotRoot) {
     throw new Error("Managed ESLint fix planning failed.");
   }
-  const files = [...new Set(input.files)].sort(compareCodeUnits);
-  if (files.length === 0) return Object.freeze([]);
+  const files = [...new Set(requested)].sort(compareCodeUnits);
+  if (files.length === 0) return [];
   const registry =
     capturedSourceRegistry(canonicalRoot, files) ??
     (await captureSnapshotRegistry(canonicalRoot));
-  const reported = selectedFindings(findings, checkId);
-  const sources = new Map<string, Promise<string>>();
-  const sourceFor = (file: string): Promise<string> => {
-    let source = sources.get(file);
-    if (source === undefined) {
-      source = readContainedFile(registry, file);
-      sources.set(file, source);
-    }
-    return source;
-  };
-  const edits = new Map<
-    string,
-    { readonly source: string; readonly edits: ExactFixEdit[] }
-  >();
-  const engine = input.createEngine(Object.freeze(files));
-  const results = await engine.lintFiles(files);
+  const results = await createEngine(Object.freeze(files)).lintFiles(files);
   context.signal.throwIfAborted();
+  const linted: LintedSource[] = [];
   for (const { file, result } of validatedBatchResults(
     canonicalRoot,
     files,
@@ -168,31 +153,57 @@ export async function planManagedEslintFixes(
     if (!Array.isArray(result.messages)) {
       throw new TypeError("ESLint returned invalid message metadata");
     }
-    const source = await sourceFor(file);
-    const linted = { file, source, canonicalRoot, checkId, reported };
-    for (const message of result.messages) {
-      const edit = plannedEdit(message, linted);
-      if (edit === undefined) continue;
-      const candidate = edits.get(file);
-      if (candidate === undefined) edits.set(file, { source, edits: [edit] });
-      else candidate.edits.push(edit);
-    }
+    const source = await readContainedFile(registry, file);
+    linted.push({ file, source, canonicalRoot, messages: result.messages });
   }
+  return linted;
+}
+
+/** Every fix the rules offer, whether or not its finding was reported. */
+export async function offeredFixes(
+  input: ManagedEslintFixInput,
+): Promise<ReadonlyMap<string, readonly TextReplacement[]>> {
+  return new Map(
+    (await lintSources(input)).map(({ file, source, messages }) => [
+      file,
+      messages.flatMap((message) => exactFix(message, source) ?? []),
+    ]),
+  );
+}
+
+/**
+ * Re-runs a managed ESLint group against only the target snapshot and preserves
+ * only exact official ESLint fixes that correlate to current attributed findings.
+ */
+export async function planManagedEslintFixes(
+  input: ManagedEslintFixInput,
+  findings: readonly Finding[],
+): Promise<readonly ExactFileFixCandidate[]> {
+  const { checkId } = input;
+  const reported = selectedFindings(findings, checkId);
+  const candidates = (await lintSources(input)).flatMap(
+    ({ file, source, canonicalRoot, messages }) => {
+      const linted = { file, source, canonicalRoot, checkId, reported };
+      const edits = messages.flatMap(
+        (message) => plannedEdit(message, linted) ?? [],
+      );
+      return edits.length === 0
+        ? []
+        : [
+            {
+              kind: "exact-file" as const,
+              checkId,
+              file,
+              baseSource: source,
+              edits,
+            },
+          ];
+    },
+  );
   return sanitizeFixCandidatesOfKind(
     "exact-file",
-    [...edits.entries()]
-      .sort(([left], [right]) => compareCodeUnits(left, right))
-      .map(([file, candidate]) => ({
-        kind: "exact-file" as const,
-        checkId,
-        file,
-        baseSource: candidate.source,
-        edits: candidate.edits,
-      })),
-    {
-      checkId,
-      findingIds: [...reported.keys()],
-    },
+    candidates.sort((left, right) => compareCodeUnits(left.file, right.file)),
+    { checkId, findingIds: [...reported.keys()] },
     "Expected an exact-file ESLint fix candidate",
   );
 }

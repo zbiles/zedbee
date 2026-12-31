@@ -380,7 +380,7 @@ describe("applyInitProposal", () => {
       applyInitProposal(
         proposalFor(root, [[".zedbeerc.jsonc", "outside\n", "changed\n"]]),
       ),
-    ).rejects.toThrow("Zedbee refused an unsafe initialization target.");
+    ).rejects.toThrow("Zedbee refused an unsafe initialization target");
     expect(await readFile(outside, "utf8")).toBe("outside\n");
   });
 });

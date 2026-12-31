@@ -1,3 +1,4 @@
+import { InitRefusalError } from "../contract/refusal.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { CONFIG_VERSION } from "../../../core/configuration/config-version.js";
 import type { ProfileId } from "../../../core/configuration/profile-ids.js";
@@ -16,7 +17,10 @@ import {
   engineOverrideEntries,
   importedOverrideEntries,
 } from "./formatting-overrides.js";
-import { applyFormattingChoice } from "./formatting-update.js";
+import {
+  applyFormattingChoice,
+  copiedExclusions,
+} from "./formatting-update.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import type { InitOsvUnavailable } from "../contract/types.js";
 
@@ -57,9 +61,13 @@ function newChecks({
       : vulnerabilitiesEnabled
         ? { vulnerabilities: { onUnavailable: osvUnavailable } }
         : undefined;
-  return formatting === undefined
-    ? initial
-    : { ...(initial ?? {}), formatting: newFormattingValue(formatting) };
+  if (formatting === undefined) return initial;
+  const severity =
+    checks === undefined || checks.includes("formatting") ? "error" : "off";
+  return {
+    ...(initial ?? {}),
+    formatting: newFormattingValue(formatting, severity),
+  };
 }
 
 function newConfigContents(selection: ConfigSelection): string {
@@ -71,6 +79,7 @@ function newConfigContents(selection: ConfigSelection): string {
       formatting?.choice === "project" ? (formatting.projectRoots ?? []) : [],
     ),
   ];
+  const exclusions = copiedExclusions(formatting);
   return `${JSON.stringify(
     {
       $schema: selection.schemaReference ?? INSTALLED_SCHEMA,
@@ -78,6 +87,7 @@ function newConfigContents(selection: ConfigSelection): string {
       profile,
       ...defined({ checks }),
       ...(overrides.length === 0 ? {} : { overrides }),
+      ...(exclusions.length === 0 ? {} : { exclusions }),
       reporting: {
         agentGuidance: RECOMMENDED_AGENT_GUIDANCE,
       },
@@ -91,8 +101,8 @@ function parsedConfig(before: string): Record<string, unknown> {
   const errors: ParseError[] = [];
   const parsed: unknown = parse(before, errors, { allowTrailingComma: true });
   if (errors.length > 0 || !isRecord(parsed)) {
-    throw new Error(
-      "Zedbee could not safely update the existing configuration.",
+    throw new InitRefusalError(
+      "Zedbee could not update .zedbeerc.jsonc, because it is not a valid JSON object.",
     );
   }
   return parsed;
@@ -163,7 +173,7 @@ function updatedConfigContents(
   if (selection.vulnerabilitiesEnabled)
     updated = applyOsvUnavailable(updated, selection.osvUnavailable);
   if (formatting !== undefined)
-    updated = applyFormattingChoice(updated, parsed, formatting);
+    updated = applyFormattingChoice(updated, parsedConfig(updated), formatting);
   return updated.endsWith("\n") ? updated : `${updated}\n`;
 }
 
