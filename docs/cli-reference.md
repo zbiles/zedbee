@@ -98,7 +98,7 @@ Use `zedbee --version` (or `zedbee -V`) to print the version of the CLI you invo
 | `zedbee checks`         | Explain every configured check, applicability, targets, engine/license, network use, and limitation without running analysis                                 |
 | `zedbee doctor`         | Diagnose Git, Node, configuration, snapshots, workspaces, hooks, Secretlint, lockfile parsing, licenses, and bounded OSV connectivity without running a scan |
 | `zedbee service status` | Inspect the current installation/runtime's local service without starting one                                                                                |
-| `zedbee service stop`   | Drain active sessions and wait for service and worker cleanup                                                                                                |
+| `zedbee service stop`   | Stop this installation's service, including any scan using it, and wait for cleanup                                                                          |
 
 `scan --no-service` and `fix --no-service` use a local executor that closes with the command. Ordinary commands acquire the service only when analysis is needed; empty-index scans and help do not start it. The service stops after five minutes with no active sessions. `service status` and `service stop` support `--format json` for machine-readable state. A service failure makes analysis incomplete; it is never silently retried through another executor.
 
