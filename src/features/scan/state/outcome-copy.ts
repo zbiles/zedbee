@@ -1,16 +1,15 @@
 import { gatesCommit } from "../../../core/catalog/scan-mode.js";
 import { countNoun } from "../../../shared/count-label.js";
+import { type ScanReport, HEADINGS } from "../../reports/index.js";
 import {
-  type ScanReport,
-  HEADINGS,
   scanOutcomeHeading,
   scanOutcomeDetail,
   scanResultCountLine,
-  emptyChangesCopy,
   allowedScanDetail,
   noCompletedChecksText,
   coverageLine,
-} from "../../reports/index.js";
+} from "../domain/report/sections/check-coverage.js";
+import { emptyChangesCopy } from "../domain/report/sections/source-identity.js";
 
 export function copyFor(
   report: ScanReport,

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderJson } from "../../src/features/reports/domain/formats/json.js";
+import { renderJson } from "../../src/features/scan/domain/report/formats/json.js";
 import { createReport } from "../helpers/scan-report.js";
 
 describe("agent JSON", () => {

@@ -14,8 +14,8 @@ import {
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanReport,
-  indexSourceIdentity,
 } from "../../reports/index.js";
+import { indexSourceIdentity } from "./report/source-mode.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

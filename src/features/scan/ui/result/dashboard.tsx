@@ -1,11 +1,10 @@
+import { HEADINGS, type ScanReport } from "../../../reports/index.js";
+import { type TerminalPresentation } from "../../domain/report/presentation.js";
 import {
-  HEADINGS,
-  type TerminalPresentation,
   buildReportCallouts,
   type ReportCalloutLine,
-  buildScanResultSections,
-  type ScanReport,
-} from "../../../reports/index.js";
+} from "../../domain/report/sections/callouts.js";
+import { buildScanResultSections } from "../../domain/report/sections/result-sections.js";
 import { Box } from "ink";
 import {
   brandedCommandContentWidth,

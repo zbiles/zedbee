@@ -4,17 +4,17 @@ import { chmod, realpath, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { managedAutomaticFixFor } from "../../../../src/core/findings/attribution/fingerprint.js";
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
-import { renderSarif } from "../../../../src/features/reports/domain/formats/sarif.js";
-import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
+import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "../../../../src/features/scan/domain/report/formats/sarif.js";
+import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
 import { createFinding, createReport } from "../../../helpers/scan-report.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import {
   resolveHookCommand,
   resolveInstalledCliCommand,
 } from "../../../../src/features/hooks/domain/command.js";
-import { emptyStagedGuidance } from "../../../../src/features/reports/domain/sections/source-identity.js";
-import { fixCommandText } from "../../../../src/features/reports/domain/fix-command.js";
+import { emptyStagedGuidance } from "../../../../src/features/scan/domain/report/sections/source-identity.js";
+import { fixCommandText } from "../../../../src/features/scan/domain/report/fix-command.js";
 import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
 import { createElement } from "react";
 import { render } from "ink-testing-library";

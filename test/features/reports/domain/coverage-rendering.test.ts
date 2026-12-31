@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { renderText } from "../../../../src/features/reports/domain/formats/text.js";
+import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
 import { createReport } from "../../../helpers/scan-report.js";
 it("explains skips in the default text display", () => {
   const report = createReport({
@@ -92,7 +92,7 @@ it("escapes C1 controls and bidi controls in partly staged paths", () => {
 });
 it("includes selected partly staged paths as optional JSON metadata", async () => {
   const { renderJson } =
-    await import("../../../../src/features/reports/domain/formats/json.js");
+    await import("../../../../src/features/scan/domain/report/formats/json.js");
   const report = createReport({ partlyStagedPaths: ["odd\nname.ts"] });
   expect(JSON.parse(renderJson(report)).partlyStagedPaths).toEqual([
     "odd\nname.ts",

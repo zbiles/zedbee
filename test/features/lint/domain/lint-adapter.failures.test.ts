@@ -11,7 +11,7 @@ import { ManagedEslintFailure } from "../../../../src/core/checks/failures/eslin
 import { serializeCheckContext } from "../../../../src/core/checks/contract/serialized-context.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import { renderJson } from "../../../../src/features/reports/domain/formats/json.js";
+import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
 import { createReport } from "../../../helpers/scan-report.js";
 import type { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import {

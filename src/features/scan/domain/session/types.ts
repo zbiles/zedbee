@@ -16,10 +16,8 @@ import type { SelectedIndexComparison } from "../../../../core/git/comparison/se
 import type { ValidatedSnapshotPath } from "../../../../core/git/snapshot/path.js";
 import type { RepositoryInspection } from "../../../../core/project/types.js";
 import type { ActiveScanPhase } from "../analysis-failure.js";
-import type {
-  ChangeSummary,
-  ScanSourceIdentity,
-} from "../../../reports/index.js";
+import type { ChangeSummary } from "../../../reports/index.js";
+import type { ScanSourceIdentity } from "../report/source-mode.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 
 export interface AnalysisSessionState {

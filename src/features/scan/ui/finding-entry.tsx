@@ -2,7 +2,7 @@ import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
 import type { Finding } from "../../../core/findings/types.js";
-import { findingCheckLabel } from "../../reports/index.js";
+import { findingCheckLabel } from "../domain/report/sections/check-label.js";
 import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 

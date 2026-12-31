@@ -4,8 +4,8 @@ import { executeScanCommand } from "../../../src/features/scan/cli/command.js";
 import type { ScanCommandDependencies } from "../../../src/features/scan/cli/run.js";
 import { executeFixCommand } from "../../../src/features/fix/cli/command.js";
 import type { FixCommandDependencies } from "../../../src/features/fix/cli/run.js";
-import { renderJson } from "../../../src/features/reports/domain/formats/json.js";
-import { renderSarif } from "../../../src/features/reports/domain/formats/sarif.js";
+import { renderJson } from "../../../src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "../../../src/features/scan/domain/report/formats/sarif.js";
 import { FixPlanCleanupError } from "../../../src/features/fix/domain/build-plan.js";
 import { renderFixPlanJson } from "../../../src/features/fix/domain/public-plan.js";
 import {

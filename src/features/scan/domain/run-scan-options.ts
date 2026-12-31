@@ -12,7 +12,7 @@ import { captureWorkingTreeComparison } from "../data/comparison/working-tree.js
 import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
 import { UserDirectories } from "../../../shared/settings/directories.js";
 import { type PolicyDecision, evaluatePolicy } from "./policy.js";
-import type { SourceExcerptOverride } from "../../reports/index.js";
+import type { SourceExcerptOverride } from "./report/reporting-options.js";
 import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,

@@ -9,10 +9,8 @@ import {
 } from "../../../core/performance/scan-performance.js";
 import { freezeResult } from "../../../shared/freeze-result.js";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import {
-  reportForComparisonRepairs,
-  type ScanReport,
-} from "../../reports/index.js";
+import { type ScanReport } from "../../reports/index.js";
+import { reportForComparisonRepairs } from "./report/comparison-repair.js";
 import { ComparisonScan } from "./comparison-scan.js";
 import { runMergeScan } from "./merge-scan.js";
 import { type RunScanOptions, scanDependencies } from "./run-scan-options.js";
