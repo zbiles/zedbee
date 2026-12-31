@@ -17,7 +17,7 @@ import {
   trackedRuntimePolicy,
   validateLocalHookMigration,
 } from "../install.js";
-import { parseManifest } from "../manifest.js";
+import { parseManifest, setManifestText } from "../manifest.js";
 import { generatedCliPath, shellQuote } from "../installed-command.js";
 import { updateHuskyHook } from "../managers/husky.js";
 import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
@@ -44,11 +44,11 @@ function withTrackedPrepare(contents: string): string {
     throw new HookInstallationError(
       "scripts.prepare in package.json must be text.",
     );
-  scripts.prepare = prepare
-    ? `${prepare} && ${TRACKED_PREPARE}`
-    : TRACKED_PREPARE;
-  data.scripts = scripts;
-  return `${JSON.stringify(data, null, 2)}\n`;
+  return setManifestText(
+    contents,
+    ["scripts", "prepare"],
+    prepare ? `${prepare} && ${TRACKED_PREPARE}` : TRACKED_PREPARE,
+  );
 }
 
 /** The prepare script and installer that activate hooks after an install. */

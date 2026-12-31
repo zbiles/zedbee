@@ -98,6 +98,9 @@ describe("executeInitCommand", () => {
     );
 
     expect(exitCode).toBe(2);
+    expect(io.stderr.join("")).toContain(
+      "\n- Configured Prettier plugins cannot be copied into managed settings.\n",
+    );
     await expect(
       readFile(join(repository.root, ".zedbeerc.jsonc"), "utf8"),
     ).rejects.toThrow();
