@@ -153,6 +153,33 @@ describe("workspaces linked into node_modules", () => {
     expect(await checkApp(value, MAIN)).toEqual(["typescript/TS2322"]);
   });
 
+  it.each([
+    ["a mistyped file", "@org/lib/nope", ["typescript/TS2307"]],
+    ["a stylesheet", "@org/lib/theme.css", []],
+  ])("reports %s as TypeScript does", async (_, specifier, expected) => {
+    const value = await linkedWorkspaces();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("packages/app/package.json", {
+        name: "app",
+        dependencies: { "@org/lib": "*" },
+      });
+      await fixture.writeJson("packages/lib/package.json", {
+        name: "@org/lib",
+        exports: {
+          "./theme.css": "./src/theme.css",
+          "./*": "./src/*.ts",
+        },
+      });
+      await fixture.write("packages/lib/src/theme.css", "body {}\n");
+      await fixture.write(
+        "packages/app/src/css.d.ts",
+        'declare module "*.css";\n',
+      );
+    }
+    await value.staged.write(MAIN, `export * from "${specifier}";\n`);
+    expect(await checkApp(value, MAIN)).toEqual(expected);
+  });
+
   it("stays incomplete when the package's types are not committed", async () => {
     const value = await linkedWorkspaces();
     await value.staged.write(MAIN, USES_WIDTH);

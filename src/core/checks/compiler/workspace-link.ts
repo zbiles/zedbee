@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
 import { isContainedPath } from "../../../shared/repository-path.js";
@@ -44,28 +45,39 @@ function findWorkspaceLink(
   return undefined;
 }
 
+/** A linked package, resolved against two versions of its folder. */
+export interface LinkedPackageHosts {
+  /** Reads the snapshot's copy. */
+  readonly snapshot: ts.ModuleResolutionHost;
+  /**
+   * Finds files of the working copy, without reading any. Undefined when the
+   * snapshot does not have the package, as before a workspace was moved.
+   */
+  readonly workingCopy: ts.ModuleResolutionHost | undefined;
+}
+
 /**
- * The snapshot's files as seen when `node_modules` links the package to a folder
- * of the repository; undefined when it does not. The folder in the working copy
- * is never read, because it can hold unstaged edits.
+ * Undefined unless `node_modules` links the package to a folder of the
+ * repository. Contents come only from the snapshot, because the working copy can
+ * hold unstaged edits.
  */
-export function workspaceLinkHost(
+export function linkedPackageHosts(
   lookup: WorkspaceLinkLookup,
   specifier: string,
   installedFile: string,
-): ts.ModuleResolutionHost | undefined {
+): LinkedPackageHosts | undefined {
   const found = findWorkspaceLink(lookup, specifier, installedFile);
   if (found === undefined) return undefined;
-  const { snapshotHost: host, snapshotRoot } = lookup;
+  const { snapshotHost: host, snapshotRoot, repositoryRoot } = lookup;
   const link = resolve(snapshotRoot, "node_modules", found.name);
   const target = resolve(snapshotRoot, found.folder);
-  const follow = (path: string) => {
+  const follow = (path: string, folder = target) => {
     const absolute = resolve(path);
     return isContainedPath(link, absolute)
-      ? target + absolute.slice(link.length)
+      ? folder + absolute.slice(link.length)
       : absolute;
   };
-  return {
+  const snapshot: ts.ModuleResolutionHost = {
     ...host,
     fileExists: (path) => host.fileExists(follow(path)),
     readFile: (path) => host.readFile(follow(path)),
@@ -73,5 +85,19 @@ export function workspaceLinkHost(
       isContainedPath(resolve(path), link) ||
       (host.directoryExists?.(follow(path)) ?? false),
     realpath: (path) => follow(path),
+  };
+  if (!host.fileExists(resolve(target, "package.json")))
+    return { snapshot, workingCopy: undefined };
+  const live = resolve(repositoryRoot, found.folder);
+  return {
+    snapshot,
+    workingCopy: {
+      fileExists: (path) =>
+        isContainedPath(link, resolve(path)) &&
+        (statSync(follow(path, live), { throwIfNoEntry: false })?.isFile() ??
+          false),
+      readFile: (path) => snapshot.readFile(path),
+      realpath: (path) => follow(path),
+    },
   };
 }
