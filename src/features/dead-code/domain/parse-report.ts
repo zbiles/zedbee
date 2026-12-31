@@ -1,3 +1,4 @@
+import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { defined } from "../../../shared/defined.js";
 import { canonicalText as text } from "../../../shared/canonical-text.js";
@@ -138,6 +139,8 @@ export function parseKnipReport(
       shortcutPatterns,
     );
     const file = normalizeRepositoryRelativePath(text(row.file, "Knip file"));
+    // Knip reads code in folders like dist to see what it uses.
+    if (hasIgnoredDirectorySegment(file)) continue;
     if (!allowedFiles.has(file)) {
       throw new TypeError("Knip issue escaped inspected files");
     }

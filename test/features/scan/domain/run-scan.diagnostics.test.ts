@@ -13,7 +13,7 @@ describe("runScan", () => {
       expected: {
         code: "CONFIG_INVALID",
         message: "Zedbee could not load a valid configuration.",
-        remediation: "Fix the Zedbee configuration and run the scan again.",
+        remediation: "Fix the Zedbee configuration and try again.",
       },
     },
     {
@@ -21,7 +21,7 @@ describe("runScan", () => {
       expected: {
         code: "CHANGE_DISCOVERY_FAILED",
         message: "Zedbee could not read the staged changes.",
-        remediation: "Resolve the Git index problem and run the scan again.",
+        remediation: "Resolve the Git index problem and try again.",
       },
     },
     {
@@ -29,7 +29,7 @@ describe("runScan", () => {
       expected: {
         code: "UNRESOLVED_INDEX",
         message: "Zedbee cannot scan an index with unresolved entries.",
-        remediation: "Resolve the staged merge entries and run the scan again.",
+        remediation: "Resolve the staged merge entries and try again.",
       },
     },
     {
@@ -38,7 +38,7 @@ describe("runScan", () => {
         code: "INVALID_INDEX_PATH",
         message: "Zedbee refused an invalid staged repository path.",
         remediation:
-          "Repair or remove the invalid Git index entry and run the scan again.",
+          "Repair or remove the invalid Git index entry and try again.",
       },
     },
     {
@@ -55,8 +55,7 @@ describe("runScan", () => {
       expected: {
         code: "BASELINE_INSPECTION_FAILED",
         message: "Zedbee could not inspect the baseline snapshot.",
-        remediation:
-          "Check the baseline repository metadata and run the scan again.",
+        remediation: "Check the baseline repository metadata and try again.",
       },
     },
     {
@@ -64,8 +63,7 @@ describe("runScan", () => {
       expected: {
         code: "TARGET_INSPECTION_FAILED",
         message: "Zedbee could not inspect the staged snapshot.",
-        remediation:
-          "Check the staged repository metadata and run the scan again.",
+        remediation: "Check the staged repository metadata and try again.",
       },
     },
     {

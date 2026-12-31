@@ -55,6 +55,7 @@ async function applicableEditorConfigs(
 export async function editorConfigImport(
   registry: SnapshotRegistry,
   projectRoot: string,
+  decided: Partial<FormattingSettings> = {},
 ): Promise<EditorConfigImport> {
   const limitations: string[] = [];
   const parsed = await applicableEditorConfigs(
@@ -62,7 +63,7 @@ export async function editorConfigImport(
     projectRoot,
     limitations,
   );
-  const sections = new EditorConfigSections(projectRoot, limitations);
+  const sections = new EditorConfigSections(projectRoot, limitations, decided);
   for (const { directory, config } of parsed.reverse())
     for (const section of config.sections) sections.add(directory, section);
   return Object.freeze({

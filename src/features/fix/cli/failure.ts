@@ -3,7 +3,12 @@ import {
   SNAPSHOT_CLEANUP_WARNING,
 } from "../../reports/index.js";
 import { cleanupFailureDetails } from "../../analysis/index.js";
-import { renderFixJson } from "../domain/presentation.js";
+import {
+  REPOSITORY_NOT_FOUND,
+  RepositoryNotFoundError,
+} from "../../../core/git/repository-root.js";
+import { FixPlanFailedError } from "../contract/plan-failure.js";
+import { renderFixJson, renderPlanFailure } from "../domain/presentation.js";
 import { FixApplyCleanupError } from "../contract/apply-errors.js";
 import { FixApplyInterruptedError } from "../contract/apply-errors.js";
 import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
@@ -73,5 +78,9 @@ export function reportFixFailure(run: FixRun, error: unknown): void {
     io.writeStderr("Zedbee fix was interrupted.\n");
   } else {
     io.writeStderr("Zedbee could not complete the managed fix.\n");
+    if (error instanceof FixPlanFailedError)
+      io.writeStderr(renderPlanFailure(error.reasons));
+    if (error instanceof RepositoryNotFoundError)
+      io.writeStderr(REPOSITORY_NOT_FOUND);
   }
 }

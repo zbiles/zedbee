@@ -33,11 +33,13 @@ import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
   type AnalysisSession,
+  type AnalysisSessionState,
 } from "../../analysis/index.js";
 import { freezeResult } from "../../../shared/freeze-result.js";
 import { readonlyMap } from "../../../shared/immutable-map.js";
 import { planCandidates } from "./plan-candidates.js";
 import { createPublicPlan, planChecks } from "./public-plan.js";
+import { FixPlanFailedError } from "../contract/plan-failure.js";
 import type { PreparedFixPlan } from "../contract/types.js";
 import {
   type WorkingPreviewDependencies,
@@ -160,9 +162,17 @@ function collectCandidates(
   );
 }
 
-function unsupportedInputError(): Error {
-  return new Error(
-    "Zedbee cannot build a fix plan for unsupported staged input.",
+/** Names the failed step. Cancellation and errors from planning keep theirs. */
+function planFailure(
+  error: unknown,
+  { phase, source }: AnalysisSessionState,
+  signal: AbortSignal | undefined,
+): unknown {
+  if (signal?.aborted === true || phase === "policy-evaluation") return error;
+  if (error instanceof FixPlanFailedError) return error;
+  return new FixPlanFailedError(
+    [phaseFailure(error, phase, source.mode)],
+    error,
   );
 }
 
@@ -205,22 +215,26 @@ async function preparePlan(
   session: AnalysisSession,
 ): Promise<PreparedFixPlan> {
   const { config, git, signal } = session;
-  if (session.kind === "unsupported") throw unsupportedInputError();
+  if (session.kind === "unsupported")
+    throw new FixPlanFailedError(session.failures);
   const executions = session.kind === "empty" ? [] : session.executions;
   let decision: PolicyDecision | undefined;
   let workingFiles: PreparedFixPlan["workingFiles"] = readonlyMap([]);
+  let unreadable: ReadonlyMap<string, string> = new Map();
   let candidates: readonly CheckFixCandidate[] = [];
   if (session.kind === "analyzed") {
     decision = dependencies.evaluate(executions, config);
     signal.throwIfAborted();
     candidates = collectCandidates(executions, new Set(selected));
-    workingFiles = await workingFilePreviews(repositoryRoot, candidates, {
+    const previews = await workingFilePreviews(repositoryRoot, candidates, {
       git,
       signal,
       dependencies,
     });
+    workingFiles = previews.files;
+    unreadable = previews.unreadable;
   }
-  const planned = planCandidates(candidates, workingFiles);
+  const planned = planCandidates(candidates, workingFiles, unreadable);
   return freezeResult({
     publicPlan: createPublicPlan({
       selected,
@@ -278,6 +292,7 @@ export async function buildFixPlan(
           },
     );
   }
-  if (!outcome.completed) throw outcome.error;
+  if (!outcome.completed)
+    throw planFailure(outcome.error, outcome.state, options.signal);
   return outcome.value;
 }

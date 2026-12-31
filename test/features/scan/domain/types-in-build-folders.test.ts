@@ -97,3 +97,31 @@ it("does not report errors inside a generated folder", async () => {
     ),
   ).toEqual({ outcome: "pass", findings: [] });
 });
+
+it("reads built scripts when the project checks JavaScript", async () => {
+  const config = (allowJs: boolean) => ({
+    "tsconfig.json": JSON.stringify({
+      compilerOptions: {
+        strict: true,
+        module: "nodenext",
+        types: [],
+        noEmit: true,
+        allowJs,
+      },
+      include: ["src/*.ts"],
+    }),
+    "src/dist/size.js": "export const size = 1;\n",
+  });
+  const change = {
+    "src/user.ts":
+      'import { size } from "./dist/size.js";\n\nexport const text: string = size;\n',
+  };
+  expect(await scanChange(config(true), change)).toEqual({
+    outcome: "blocked",
+    findings: [["typescript/TS2322", "src/user.ts"]],
+  });
+  expect(await scanChange(config(false), change)).toEqual({
+    outcome: "blocked",
+    findings: [["typescript/TS7016", "src/user.ts"]],
+  });
+});
