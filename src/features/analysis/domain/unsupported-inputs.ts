@@ -145,6 +145,27 @@ export function unsupportedEntryFailures(
   );
 }
 
+function withVisibleCharacters(name: string): string {
+  return [...name]
+    .map((character) =>
+      UNSAFE_PATH_CHARACTER.test(character)
+        ? `<U+${character.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}>`
+        : character,
+    )
+    .join("");
+}
+
+export function unsupportedNameFailure(name: string): ScanFailureInput {
+  const [found, character] = UNSAFE_PATH_CHARACTER.test(name)
+    ? ["an invisible character, shown here by its code", "that character"]
+    : ["a backslash", "the backslash"];
+  return {
+    code: "UNSUPPORTED_FILE_NAME",
+    message: `Zedbee cannot check ${withVisibleCharacters(name)} because its path contains ${found}.`,
+    remediation: `Rename the file or folder without ${character}, stage the change, and try again.`,
+  };
+}
+
 /**
  * Refuses source files, and changed files the secrets check would read. The name
  * is in the message because a report path cannot hold a backslash.
@@ -168,10 +189,5 @@ export function unsupportedNameFailures(
     )
     .map(({ path }) => path);
   const names = [...new Set([...unsupportedSourceNames, ...changed])];
-  return names.sort(compareCodeUnits).map((name) => ({
-    code: "UNSUPPORTED_FILE_NAME",
-    message: `Zedbee cannot check ${UNSAFE_PATH_CHARACTER.test(name) ? "a file" : name} because its path contains a backslash.`,
-    remediation:
-      "Rename the file or folder without the backslash, stage the change, and try again.",
-  }));
+  return names.sort(compareCodeUnits).map(unsupportedNameFailure);
 }

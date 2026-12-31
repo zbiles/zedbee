@@ -152,7 +152,7 @@ describe("executeInitCommand", () => {
 
     expect(exitCode).toBe(2);
     expect(io.stderr.join("")).toBe(
-      "Zedbee could not initialize this repository safely.\n",
+      "Zedbee could not initialize this repository safely.\nRun zedbee doctor to check this repository.\n",
     );
     expect(io.stderr.join("")).not.toContain("private unknown failure");
   });

@@ -5,6 +5,7 @@ import {
   type BaseComparisonErrorCode,
 } from "../data/base.js";
 import { WorkingTreeCaptureError } from "../data/working-tree.js";
+import { GitResourcePolicyError } from "../../../core/git/resource-policy.js";
 import { GitCommandError } from "../../../core/git/errors.js";
 import { SnapshotError } from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
@@ -303,6 +304,14 @@ export function phaseFailure(
     return WORKING_TREE_CAPTURE_FAILURE;
   if (error instanceof BaseComparisonError) {
     return BASE_COMPARISON_FAILURES[error.code];
+  }
+  if (error instanceof GitResourcePolicyError) {
+    return {
+      code: "GIT_LIMITS_INVALID",
+      message: `Zedbee cannot use the limits set for Git commands: ${error.message}`,
+      remediation:
+        "Correct --timeout or the git settings in .zedbeerc.jsonc, then retry.",
+    };
   }
   if (error instanceof GitCommandError) {
     const failure = gitCommandFailure(error);
