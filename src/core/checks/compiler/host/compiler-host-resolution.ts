@@ -31,7 +31,7 @@ interface ModuleResolution {
   readonly cachesFor: (options: ts.CompilerOptions) => ResolutionCaches;
 }
 
-export function isBareSpecifier(specifier: string): boolean {
+function isBareSpecifier(specifier: string): boolean {
   if (specifier.startsWith("node:")) return true;
   return (
     !specifier.startsWith(".") &&

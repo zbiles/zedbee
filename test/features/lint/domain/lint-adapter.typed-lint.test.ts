@@ -472,7 +472,7 @@ describe("lintAdapter", () => {
     ["escaping relative", "../../outside.ts"],
     ["file URL", "file:///private/outside.ts"],
     ["network URL", "https://example.invalid/outside.ts"],
-  ])("rejects a %s staged TypeScript import", async (_label, specifier) => {
+  ])("lints a file with an unreadable %s import", async (_label, specifier) => {
     const fixtures = await pair();
     await fixtures.staged.writeJson("tsconfig.json", {
       compilerOptions: { strict: true },
@@ -493,10 +493,11 @@ describe("lintAdapter", () => {
       ]),
     );
 
-    await expect(lintAdapter.collect(run)).rejects.toMatchObject({
-      name: "CheckIncompleteError",
-      code: "TYPED_LINT_SETUP_FAILED",
-    });
+    // Its type is unknown, because nothing outside the snapshot was read.
+    const { targetObservations } = await lintAdapter.collect(run);
+    expect(targetObservations.map(({ rule }) => rule)).toContain(
+      "@typescript-eslint/no-unsafe-assignment",
+    );
   });
 
   it("uses the snapshot program for node and installed-package imports", async () => {
