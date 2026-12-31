@@ -1,4 +1,4 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { pathBelowRoot } from "../../../shared/repository-path.js";
 import { compareObservations } from "../../../core/findings/observation-order.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { resolve } from "node:path";
@@ -15,10 +15,11 @@ import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-e
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 
+/** Diagnostics for repository files, or only for some of them. */
 export function scopedProgramDiagnostics(
   program: ts.Program,
   root: string,
-  paths: ReadonlySet<string>,
+  paths: ReadonlySet<string> | undefined,
   selected?: Set<string>,
 ): readonly ts.Diagnostic[] {
   const diagnostics: ts.Diagnostic[] = [
@@ -27,8 +28,8 @@ export function scopedProgramDiagnostics(
     ...program.getGlobalDiagnostics(),
   ];
   for (const source of program.getSourceFiles()) {
-    const path = relativeRepositoryPath(root, source.fileName);
-    if (!paths.has(path)) continue;
+    const path = pathBelowRoot(root, source.fileName);
+    if (path === undefined || paths?.has(path) === false) continue;
     selected?.add(path);
     diagnostics.push(
       ...program.getSyntacticDiagnostics(source),
@@ -40,6 +41,14 @@ export function scopedProgramDiagnostics(
   return diagnostics;
 }
 
+/**
+ * TypeScript checks installed declaration files unless told to skip them. That
+ * can double a scan, so it happens only when a project asks for it.
+ */
+function checksInstalledTypes(program: ts.Program): boolean {
+  return program.getCompilerOptions().skipLibCheck === false;
+}
+
 export function programObservations(
   programs: readonly ts.Program[],
   snapshotRoot: string,
@@ -49,7 +58,7 @@ export function programObservations(
   const { requestedPaths, selected } = scope;
   return programs
     .flatMap((program) =>
-      requestedPaths === undefined
+      requestedPaths === undefined && checksInstalledTypes(program)
         ? ts.getPreEmitDiagnostics(program)
         : scopedProgramDiagnostics(
             program,
