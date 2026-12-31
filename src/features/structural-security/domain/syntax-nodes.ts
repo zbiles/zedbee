@@ -34,6 +34,6 @@ export function staticString(
   node: SgNode | undefined,
 ): string | undefined {
   if (node?.kind() !== "string") return undefined;
-  const text = context.text(node)!;
+  const text = context.text(node);
   return text.length >= 2 ? text.slice(1, -1) : undefined;
 }

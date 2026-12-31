@@ -50,7 +50,7 @@ async function emptySession(
   return { kind: "empty", ...source };
 }
 
-function recordChanges(
+function recordPaths(
   state: AnalysisSessionState,
   changeSet: ChangeSet,
   policyForFile: FilePolicyResolver,
@@ -59,8 +59,6 @@ function recordChanges(
     changeSet,
     policyForFile,
   );
-  state.changedFileCount = changeSet.files.size;
-  state.changeSummary = summarizeChanges(changeSet);
   if (state.source.mode === "base")
     state.changedPaths = [...changeSet.files.values()]
       .map(({ path }) => path)
@@ -126,15 +124,21 @@ export async function prepareSession(
   state.configuredPathExclusions = config.exclusions;
   const git = createSessionGit(run, config);
   const split = usesSplitChangeDiscovery(dependencies, baseComparison);
-  const changeSet = withoutRemovedUnprintableNames(
-    await readSessionChangeSet(run, git, baseComparison, split),
+  const allChanges = await readSessionChangeSet(
+    run,
+    git,
+    baseComparison,
+    split,
   );
+  const changeSet = withoutRemovedUnprintableNames(allChanges);
   const source: PreparedSource = { config, git, signal, changeSet };
   const nameFailures = unprintableNameFailures(changeSet);
   if (nameFailures.length > 0)
     return { kind: "unsupported", ...source, failures: nameFailures };
   const policyForFile = createFilePolicyResolver(config, changeSet);
-  recordChanges(state, changeSet, policyForFile);
+  state.changedFileCount = allChanges.files.size;
+  state.changeSummary = summarizeChanges(allChanges);
+  recordPaths(state, changeSet, policyForFile);
   await recordPartlyStagedPaths(run, source);
   signal.throwIfAborted();
   if (changeSet.isEmpty) return emptySession(run, source, baseComparison);

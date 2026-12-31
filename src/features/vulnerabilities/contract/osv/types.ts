@@ -25,16 +25,8 @@ interface OsvAffectedPackage {
 
 export interface OsvAdvisory {
   readonly id: string;
-  readonly aliases: readonly string[];
   readonly affected: readonly OsvAffectedPackage[];
-  readonly severity: readonly {
-    readonly type: string;
-    readonly score: string;
-  }[];
-  readonly references: readonly {
-    readonly type: string;
-    readonly url: string;
-  }[];
+  readonly severity?: "low" | "moderate" | "high" | "critical";
 }
 
 export interface OsvClient {

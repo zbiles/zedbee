@@ -1,4 +1,7 @@
-import { cleanEslintResults } from "../../../helpers/eslint-results.js";
+import {
+  cleanEslintResults,
+  failingEslintResults,
+} from "../../../helpers/eslint-results.js";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
@@ -214,7 +217,8 @@ describe("lintAdapter", () => {
               : run.targetInspection.snapshotRoot)
           )
             throw new Error("secret source snippet /private/path token=hidden");
-          return cleanEslintResults(options.cwd, patterns);
+          // The old side is linted only when the new one has a problem.
+          return failingEslintResults(options.cwd, patterns);
         },
       }));
       const error = await adapter
@@ -287,7 +291,7 @@ describe("lintAdapter", () => {
       path: "src/value.ts",
       paths: ["src/value.ts"],
       projectPaths: ["tsconfig.json"],
-      diagnostic: { snapshot: "baseline", category: "execution" },
+      diagnostic: { snapshot: "target", category: "execution" },
     });
     expect((error as Error).message).toContain("parser rejected");
     expect(JSON.stringify(error)).not.toContain("private source snippet");
@@ -312,31 +316,27 @@ describe("lintAdapter", () => {
     ]);
     const run = await context(fixtures, changeSet);
     let factoryCalls = 0;
-    let releaseFactories: () => void = () => undefined;
-    const bothFactoriesReady = new Promise<void>((resolve) => {
-      releaseFactories = resolve;
-    });
     const adapter = createLintAdapter((options) => {
       factoryCalls += 1;
-      if (factoryCalls === 2) releaseFactories();
       return {
-        async lintFiles(patterns) {
-          await bothFactoriesReady;
-          return options.cwd === run.targetInspection.snapshotRoot
-            ? [
-                {
-                  filePath: join(options.cwd, "src/unrequested.ts"),
-                  messages: [],
-                  suppressedMessages: [],
-                  errorCount: 0,
-                  fatalErrorCount: 0,
-                  warningCount: 0,
-                  fixableErrorCount: 0,
-                  fixableWarningCount: 0,
-                  usedDeprecatedRules: [],
-                },
-              ]
-            : cleanEslintResults(options.cwd, patterns);
+        lintFiles(patterns) {
+          return Promise.resolve(
+            options.cwd === run.targetInspection.snapshotRoot
+              ? [
+                  {
+                    filePath: join(options.cwd, "src/unrequested.ts"),
+                    messages: [],
+                    suppressedMessages: [],
+                    errorCount: 0,
+                    fatalErrorCount: 0,
+                    warningCount: 0,
+                    fixableErrorCount: 0,
+                    fixableWarningCount: 0,
+                    usedDeprecatedRules: [],
+                  },
+                ]
+              : cleanEslintResults(options.cwd, patterns),
+          );
         },
       };
     });
@@ -353,6 +353,6 @@ describe("lintAdapter", () => {
         operation: "collect",
       },
     });
-    expect(factoryCalls).toBe(2);
+    expect(factoryCalls).toBe(1);
   });
 });

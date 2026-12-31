@@ -69,7 +69,7 @@ export const CATALOG: Readonly<Record<CheckId, CatalogEntry>> = Object.freeze({
       license: "MIT",
     },
     limitation:
-      "Scans changed regular UTF-8 files up to 1 MiB, not repository history; pattern matches can require human confirmation.",
+      "Scans changed regular UTF-8 files up to 8 MiB, not repository history; pattern matches can require human confirmation.",
   },
   duplication: {
     description: "Detects new and enlarged code clones.",

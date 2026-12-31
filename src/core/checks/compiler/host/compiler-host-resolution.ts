@@ -13,6 +13,8 @@ import {
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
 import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
+import { packageName, typesPackageName } from "../../project/package-name.js";
+import { linkedPackageHosts } from "../workspace-link.js";
 
 /** Resolves a path the compiler gave relative to the project's lookup base. */
 type AbsolutePath = (path: string) => string;
@@ -144,69 +146,219 @@ function rememberEdge(
   edges.set(from, targets);
 }
 
-/** Resolves one import: captured files first, then installed packages. */
+/** One import, as TypeScript asks for it. */
+interface ModuleRequest {
+  readonly specifier: string;
+  readonly containingFile: string;
+  readonly redirectedReference: ts.ResolvedProjectReference | undefined;
+  readonly resolutionOptions: ts.CompilerOptions;
+  readonly mode: ts.ResolutionMode;
+}
+
+type ResolvedModule = ts.ResolvedModuleWithFailedLookupLocations;
+
+/** Undefined unless the host has the linked package's file. */
+function resolveLinked(
+  request: ModuleRequest,
+  host: ts.ModuleResolutionHost,
+): ResolvedModule | undefined {
+  const linked = ts.resolveModuleName(
+    request.specifier,
+    request.containingFile,
+    { ...request.resolutionOptions, preserveSymlinks: false },
+    host,
+    undefined,
+    request.redirectedReference,
+    request.mode,
+  );
+  return linked.resolvedModule === undefined ? undefined : linked;
+}
+
+/** Undefined unless the import names an installed package. */
+function resolveInstalled(
+  { state, moduleHost, cachesFor }: ModuleResolution,
+  { specifier, resolutionOptions, redirectedReference, mode }: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const installed = ts.resolveModuleName(
+    specifier,
+    installedFile,
+    resolutionOptions,
+    moduleHost,
+    cachesFor(resolutionOptions).installed,
+    redirectedReference,
+    mode,
+  );
+  return installed.resolvedModule !== undefined &&
+    state.dependencies.packageFileExists(
+      resolve(installed.resolvedModule.resolvedFileName),
+    )
+    ? installed
+    : undefined;
+}
+
+/** Finds a package that is not among the captured files. */
+function resolvePackage(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const { state, snapshotModuleHost } = resolution;
+  const hosts = linkedPackageHosts(
+    { ...state, snapshotHost: snapshotModuleHost },
+    request.specifier,
+    installedFile,
+  );
+  if (hosts !== undefined) {
+    const linked = resolveLinked(request, hosts.snapshot);
+    if (linked !== undefined) return linked;
+    // No version of the package has the file, so the import itself is wrong.
+    // One that only the working copy has, such as build output, goes on to the
+    // installed lookup, which refuses it and leaves the check incomplete.
+    if (
+      hosts.workingCopy !== undefined &&
+      resolveLinked(request, hosts.workingCopy) === undefined
+    )
+      return undefined;
+  }
+  return resolveInstalled(resolution, request, installedFile);
+}
+
+const JAVASCRIPT = /^\.[cm]?jsx?$/u;
+
+/**
+ * Prefers a package's separate `@types` over its JavaScript, as TypeScript does.
+ * A linked package and its types are found in different places, so one lookup
+ * cannot see both.
+ */
+function resolveTypedPackage(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+  installedFile: string,
+): ResolvedModule | undefined {
+  const { specifier } = request;
+  const found = resolvePackage(resolution, request, installedFile);
+  const name = packageName(specifier);
+  const extension = found?.resolvedModule?.extension;
+  if (
+    name === undefined ||
+    (extension !== undefined && !JAVASCRIPT.test(extension))
+  )
+    return found;
+  const types = typesPackageName(name) + specifier.slice(name.length);
+  return (
+    resolvePackage(
+      resolution,
+      { ...request, specifier: types },
+      installedFile,
+    ) ?? found
+  );
+}
+
+/** Resolves one import: captured files first, then linked workspaces, then
+ * installed packages. */
 function resolveSpecifier(
   resolution: ModuleResolution,
-  {
-    specifier,
-    containingFile,
-    redirectedReference,
-    resolutionOptions,
-    mode,
-  }: {
-    readonly specifier: string;
-    readonly containingFile: string;
-    readonly redirectedReference: ts.ResolvedProjectReference | undefined;
-    readonly resolutionOptions: ts.CompilerOptions;
-    readonly mode: ts.ResolutionMode;
-  },
-): ts.ResolvedModuleWithFailedLookupLocations {
+  request: ModuleRequest,
+): ResolvedModule {
   const { state, absolutePath, moduleHost, snapshotModuleHost } = resolution;
+  const { specifier, containingFile, resolutionOptions } = request;
   const caches = resolution.cachesFor(resolutionOptions);
   const fromSnapshot = state.files.has(absolutePath(containingFile));
-  const localResolution = ts.resolveModuleName(
+  let resolved: ResolvedModule | undefined = ts.resolveModuleName(
     specifier,
     containingFile,
     resolutionOptions,
     fromSnapshot ? snapshotModuleHost : moduleHost,
     fromSnapshot ? caches.snapshot : caches.installed,
-    redirectedReference,
-    mode,
+    request.redirectedReference,
+    request.mode,
   );
-  if (localResolution.resolvedModule !== undefined) {
-    rememberEdge(
-      state,
+  if (resolved.resolvedModule === undefined) {
+    if (!isBareSpecifier(specifier)) return resolved;
+    const installedFile = dependencyResolutionContainingFile(
+      state.repositoryRoot,
+      state.snapshotRoot,
       containingFile,
-      localResolution.resolvedModule.resolvedFileName,
+      state.workspaceAlias,
     );
-    return localResolution;
+    resolved = fromSnapshot
+      ? resolveTypedPackage(resolution, request, installedFile)
+      : resolveInstalled(resolution, request, installedFile);
   }
-  if (!isBareSpecifier(specifier)) return localResolution;
-  const syntheticContaining = dependencyResolutionContainingFile(
-    state.repositoryRoot,
-    state.snapshotRoot,
-    containingFile,
-    state.workspaceAlias,
-  );
-  const resolved = ts.resolveModuleName(
-    specifier,
-    syntheticContaining,
-    resolutionOptions,
-    moduleHost,
-    caches.installed,
-    redirectedReference,
-    mode,
-  );
-  if (
-    resolved.resolvedModule === undefined ||
-    !state.dependencies.packageFileExists(
-      resolve(resolved.resolvedModule.resolvedFileName),
-    )
-  ) {
+  if (resolved?.resolvedModule === undefined)
     return { resolvedModule: undefined };
-  }
   rememberEdge(state, containingFile, resolved.resolvedModule.resolvedFileName);
   return resolved;
+}
+
+/**
+ * Resolves the `types` list and `/// <reference types>` comments. A snapshot has
+ * no `node_modules`, so names it cannot find are looked up from the project.
+ */
+export function createTypeReferenceResolver(
+  state: SnapshotProgramState,
+  absolutePath: AbsolutePath,
+  moduleHost: ts.ModuleResolutionHost,
+  setsTypeRoots: boolean,
+): NonNullable<ts.CompilerHost["resolveTypeReferenceDirectiveReferences"]> {
+  const snapshotHost = createSnapshotModuleHost(state, absolutePath);
+  return (references, containingFile, redirectedReference, options, source) => {
+    // TypeScript looks for the `types` list among installed packages only when
+    // the project has no `typeRoots`. Ours stand in for the default ones.
+    const installedOptions = { ...options };
+    if (!setsTypeRoots) delete installedOptions.typeRoots;
+    const installedFile = dependencyResolutionContainingFile(
+      state.repositoryRoot,
+      state.snapshotRoot,
+      containingFile,
+      state.workspaceAlias,
+    );
+    return references.map((reference) => {
+      const [name, mode] =
+        typeof reference === "string"
+          ? [reference, undefined]
+          : [
+              reference.fileName,
+              reference.resolutionMode ?? source?.impliedNodeFormat,
+            ];
+      const resolveFrom = (
+        from: string,
+        lookupOptions: ts.CompilerOptions,
+        host = moduleHost,
+      ) =>
+        ts.resolveTypeReferenceDirective(
+          name,
+          from,
+          lookupOptions,
+          host,
+          redirectedReference,
+          undefined,
+          mode,
+        );
+      const found = resolveFrom(containingFile, options);
+      if (
+        found.resolvedTypeReferenceDirective !== undefined ||
+        !isSnapshotPath(state, containingFile)
+      )
+        return found;
+      const linkHost = linkedPackageHosts(
+        { ...state, snapshotHost },
+        name,
+        installedFile,
+      )?.snapshot;
+      const linked =
+        linkHost &&
+        resolveFrom(
+          containingFile,
+          { ...installedOptions, preserveSymlinks: false },
+          linkHost,
+        );
+      return linked?.resolvedTypeReferenceDirective === undefined
+        ? resolveFrom(installedFile, installedOptions)
+        : linked;
+    });
+  };
 }
 
 /** Builds one program's `resolveModuleNameLiterals`, with its own caches. */

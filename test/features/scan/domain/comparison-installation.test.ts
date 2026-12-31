@@ -345,7 +345,8 @@ it("accounts for installation declarations inherited from an intermediate worksp
   );
 });
 
-it("withholds an install command when the checkout changed its baseline install inputs", async () => {
+/** Removes React from a project whose last commit still uses it. */
+async function removeReact(value: string) {
   const repo = await fixture(true);
   await repo.write(
     "package-lock.json",
@@ -363,9 +364,17 @@ it("withholds an install command when the checkout changed its baseline install 
     "package-lock.json",
     JSON.stringify({ lockfileVersion: 3, packages: { "": {} } }),
   );
-  await repo.write("src/value.tsx", "export const value = 1;\n");
+  await repo.write("src/value.tsx", `export const value: number = ${value};\n`);
   await repo.git(["add", "."]);
-  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  return runScan({ repositoryRoot: repo.root, cache: false });
+}
+
+it("does not need the last commit's packages when the new code is clean", async () => {
+  expect((await removeReact("1")).outcome).toBe("pass");
+});
+
+it("withholds an install command when the checkout changed its baseline install inputs", async () => {
+  const report = await removeReact('"text"');
   expect(report.outcome).toBe("incomplete");
   expect(
     report.checks.find(({ checkId }) => checkId === "types")?.error,
