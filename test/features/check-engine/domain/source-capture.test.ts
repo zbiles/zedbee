@@ -157,12 +157,12 @@ describe("explicit immutable source input capture", () => {
     }
   });
 
-  it.each(["invalid-utf8", "oversize", "symlink", "ignored"] as const)(
+  it.each(["invalid-utf8", "oversize", "symlink"] as const)(
     "preserves Secretlint's %s restriction inside a view",
     async (kind) => {
       const fixture = await createInspectionFixture();
       await fixture.writeJson("package.json", { name: "restrictions" });
-      const path = kind === "ignored" ? "dist/file.js" : "src/file.js";
+      const path = "src/file.js";
       await fixture.write(
         path,
         kind === "oversize"

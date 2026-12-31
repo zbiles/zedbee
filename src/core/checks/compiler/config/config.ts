@@ -6,6 +6,7 @@ import {
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { relative } from "node:path";
 import type * as ts from "typescript";
+import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
 import { SnapshotConfigurationError } from "./config-validation.js";
@@ -73,7 +74,9 @@ async function programInputForConfig(
   );
   const parsedRoots = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
-    .filter((path) => allowedRoots.has(path));
+    .filter(
+      (path) => allowedRoots.has(path) || hasIgnoredDirectorySegment(path),
+    );
   const rootNames = parsedRoots;
   return {
     repositoryRoot,

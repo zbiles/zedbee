@@ -140,6 +140,10 @@ function createHost(
       "useSourceOfProjectReferenceRedirect"
     > = {
     ...defaultHost,
+    // Captured paths match exactly, whatever the disk does. Otherwise
+    // TypeScript lower-cases some lookups, which then miss the snapshot.
+    useCaseSensitiveFileNames: () => true,
+    getCanonicalFileName: (name) => name,
     // Snapshots hold tracked files, so a referenced project's build output is
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
@@ -264,21 +268,11 @@ function createFreshSnapshotProgram(
     input.dependencies ?? new CapturedDependencies({ repositoryRoot });
   const files = captureSnapshotFiles(snapshotRoot, input.files);
   const snapshotDirectories = indexSnapshotDirectories(files);
-  const options: ts.CompilerOptions = {
-    target: ts.ScriptTarget.ES2022,
-    module: ts.ModuleKind.NodeNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeNext,
-    skipLibCheck: true,
-    ...input.options,
-    noEmit: true,
-    incremental: false,
-    composite: false,
-  };
   const state: SnapshotProgramState = {
     repositoryRoot,
     snapshotRoot,
     packageRoot: resolve(repositoryRoot, "node_modules"),
-    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(options)),
+    typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
@@ -293,7 +287,7 @@ function createFreshSnapshotProgram(
   );
   const preparedOptions = prepareProjectOptions(
     state,
-    options,
+    input.options,
     rootNames,
     true,
   );

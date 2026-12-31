@@ -1,5 +1,6 @@
 import { defined } from "../../../shared/defined.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import { offeredOnWorkingText } from "./working-text-check.js";
 import {
   createExactEditMapping,
   overlappingExactEdits,
@@ -54,6 +55,7 @@ function itemForExact(
 
 function itemForFormatting(
   candidate: FormatFileFixCandidate,
+  reason?: string,
 ): FixPlanItemDraft {
   return Object.freeze({
     checkId: candidate.checkId,
@@ -61,7 +63,9 @@ function itemForFormatting(
     findingIds: Object.freeze([...new Set(candidate.findingIds)]),
     scope: "working-file" as const,
     fixes: 1,
-    status: "applicable" as const,
+    status:
+      reason === undefined ? ("applicable" as const) : ("skipped" as const),
+    ...defined({ reason }),
     severities: Object.freeze(
       candidate.findingIds.map((findingId, index) => ({
         findingId,
@@ -125,6 +129,8 @@ interface PlannedCandidates {
 }
 
 const WORKING_OVERLAP_REASON = "Working changes overlap a managed exact fix.";
+const OUTDATED_FIX_REASON =
+  "Unstaged changes mean this fix may no longer be right.";
 const MAPPING_LIMIT_REASON =
   "Managed exact fixes could not be mapped within the preview time limit.";
 const MANAGED_OVERLAP_REASON = "Managed exact fixes overlap each other.";
@@ -168,10 +174,15 @@ function markFileReasons(
     preview !== undefined && mapping === undefined
       ? MAPPING_LIMIT_REASON
       : WORKING_OVERLAP_REASON;
-  for (const edit of edits) {
-    if (reasons.has(edit)) continue;
-    if (mapping?.mapEdit(edit) === undefined) {
-      reasons.set(edit, unmappedReason);
+  for (const candidate of exactCandidates) {
+    const isOffered = offeredOnWorkingText(candidate, preview);
+    for (const edit of candidate.edits) {
+      if (reasons.has(edit)) continue;
+      const place = mapping?.mapEdit(edit);
+      if (preview === undefined || place === undefined)
+        reasons.set(edit, unmappedReason);
+      else if (!place.isApplied && !isOffered({ ...edit, ...place }))
+        reasons.set(edit, OUTDATED_FIX_REASON);
     }
   }
 }
@@ -204,11 +215,22 @@ function partitionByReason(
 export function planCandidates(
   candidates: readonly CheckFixCandidate[],
   workingFiles: ReadonlyMap<string, WorkingFilePreview>,
+  /** Why a file's working copy cannot be fixed, for each such file. */
+  unreadable: ReadonlyMap<string, string> = new Map(),
 ): PlannedCandidates {
   const reasons = exactEditReasons(candidates, workingFiles);
   const itemDrafts: FixPlanItemDraft[] = [];
   const applicable: CheckFixCandidate[] = [];
   for (const candidate of candidates) {
+    const fileReason = unreadable.get(candidate.file);
+    if (fileReason !== undefined) {
+      itemDrafts.push(
+        candidate.kind === "format-file"
+          ? itemForFormatting(candidate, fileReason)
+          : itemForExact(candidate, candidate.edits, fileReason),
+      );
+      continue;
+    }
     if (candidate.kind === "format-file") {
       itemDrafts.push(itemForFormatting(candidate));
       applicable.push(candidate);
