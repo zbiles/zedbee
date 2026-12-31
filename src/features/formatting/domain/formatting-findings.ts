@@ -1,12 +1,12 @@
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
 import type { Finding } from "../../../core/findings/types.js";
-import type { ChangedFile } from "../../../core/git/change-set.js";
+import {
+  type ChangedFile,
+  intersectRanges,
+} from "../../../core/git/change-set.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { formattingFingerprint } from "./fingerprint.js";
-import {
-  formattingTransformationRanges,
-  intersectRanges,
-} from "../data/format-diff.js";
+import { formattingTransformationRanges } from "../data/format-diff.js";
 
 function stagedRanges(
   context: CheckRunContext,
