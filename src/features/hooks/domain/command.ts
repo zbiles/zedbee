@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../contract/installation-error.js";
 import { folderLabel } from "../../../shared/repository-path.js";
 import {
   firstInstallation,
@@ -6,15 +7,6 @@ import {
 } from "../data/installed-package.js";
 import { installedHookCommand } from "./installed-command.js";
 import type { ScanHookName } from "../contract/scan-hook-names.js";
-
-export class HookInstallationError extends Error {
-  constructor(
-    message: string,
-    readonly projectRoots: readonly string[] = [],
-  ) {
-    super(message);
-  }
-}
 
 export async function resolveHookCommand(
   repositoryRoot: string,
