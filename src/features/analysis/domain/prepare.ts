@@ -24,6 +24,10 @@ import {
 import type { BaseComparison, SessionRun } from "./session-run.js";
 import { buildSessionSnapshots } from "./snapshots.js";
 import { addSplitLineRanges } from "./split-line-ranges.js";
+import {
+  unprintableNameFailures,
+  withoutRemovedUnprintableNames,
+} from "./unprintable-names.js";
 import type {
   AnalysisSession,
   AnalysisSessionState,
@@ -122,8 +126,13 @@ export async function prepareSession(
   state.configuredPathExclusions = config.exclusions;
   const git = createSessionGit(run, config);
   const split = usesSplitChangeDiscovery(dependencies, baseComparison);
-  const changeSet = await readSessionChangeSet(run, git, baseComparison, split);
+  const changeSet = withoutRemovedUnprintableNames(
+    await readSessionChangeSet(run, git, baseComparison, split),
+  );
   const source: PreparedSource = { config, git, signal, changeSet };
+  const nameFailures = unprintableNameFailures(changeSet);
+  if (nameFailures.length > 0)
+    return { kind: "unsupported", ...source, failures: nameFailures };
   const policyForFile = createFilePolicyResolver(config, changeSet);
   recordChanges(state, changeSet, policyForFile);
   await recordPartlyStagedPaths(run, source);
