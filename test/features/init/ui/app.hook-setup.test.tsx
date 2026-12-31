@@ -5,6 +5,28 @@ import { InitApp } from "../../../../src/features/init/ui/app.js";
 import { proposal, settleInput } from "./app-fixture.js";
 
 describe("hook setup choices", () => {
+  it("warns when a plain Git hook can exit before the scan", async () => {
+    const notice = "pre-commit can exit on line 5, before the scan.";
+    const warned: InitProposal = {
+      ...proposal,
+      hook: "raw",
+      hookActivation: { status: "active", message: "", notices: [notice] },
+    };
+    const view = render(
+      <InitApp
+        proposal={warned}
+        proposalForSelection={() => warned}
+        width={130}
+        terminalSize={{ columns: 130, rows: 120 }}
+        color={false}
+        animations={false}
+        onDecision={vi.fn()}
+      />,
+    );
+    await settleInput();
+    expect(view.lastFrame()).toContain(notice);
+    view.unmount();
+  });
   it.each([false, true])(
     "respects a saved opt-out and an environment override (%s)",
     async (override) => {

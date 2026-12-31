@@ -4,7 +4,7 @@ import {
   type InitFileChange,
 } from "../../../../shared/file-change.js";
 import { isRecord } from "../../../../shared/is-record.js";
-import { HookInstallationError } from "../command.js";
+import { HookInstallationError } from "../../contract/installation-error.js";
 import { hooksPathValue } from "../../data/git-hook-state.js";
 import { hookFile } from "../../data/hook-files.js";
 import {
@@ -17,6 +17,7 @@ import {
   trackedRuntimePolicy,
   validateLocalHookMigration,
 } from "../install.js";
+import { parseManifest, setManifestText } from "../manifest.js";
 import { generatedCliPath, shellQuote } from "../installed-command.js";
 import { updateHuskyHook } from "../managers/husky.js";
 import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
@@ -24,25 +25,30 @@ import type { InitHookActivation } from "../../contract/types.js";
 import { changedFile } from "../../data/hook-files.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
-const TRACKED_PREPARE = "node .husky/install.mjs";
+/**
+ * Container builds often install with only package.json copied in, so a missing
+ * installer must not fail the install. Works in sh and in cmd.
+ */
+const TRACKED_PREPARE = `node -e "require('fs').existsSync('${HOOK_PATHS.huskyInstaller}')&&import('./${HOOK_PATHS.huskyInstaller}')"`;
 
 /** package.json with the tracked installer appended to its prepare script. */
 function withTrackedPrepare(contents: string): string {
-  const data: unknown = JSON.parse(contents);
-  if (!isRecord(data))
-    throw new Error(
-      "Zedbee could not inspect package.json for hook integration.",
-    );
+  const data = parseManifest(contents);
   const scripts = data.scripts ?? {};
-  if (!isRecord(scripts)) throw new Error("Invalid package scripts.");
+  if (!isRecord(scripts))
+    throw new HookInstallationError(
+      "scripts in package.json must be an object.",
+    );
   const prepare = scripts.prepare;
   if (prepare !== undefined && typeof prepare !== "string")
-    throw new Error("Invalid prepare script.");
-  scripts.prepare = prepare
-    ? `${prepare} && ${TRACKED_PREPARE}`
-    : TRACKED_PREPARE;
-  data.scripts = scripts;
-  return `${JSON.stringify(data, null, 2)}\n`;
+    throw new HookInstallationError(
+      "scripts.prepare in package.json must be text.",
+    );
+  return setManifestText(
+    contents,
+    ["scripts", "prepare"],
+    prepare ? `${prepare} && ${TRACKED_PREPARE}` : TRACKED_PREPARE,
+  );
 }
 
 /** The prepare script and installer that activate hooks after an install. */
@@ -57,7 +63,9 @@ async function installerChanges(
   const manifestAfter = withTrackedPrepare(manifest.contents);
   const installer = await hookFile(repositoryRoot, HOOK_PATHS.huskyInstaller);
   if (installer !== undefined && installer.contents !== TRACKED_INSTALL_SCRIPT)
-    throw new Error("Existing hook installer must be preserved.");
+    throw new HookInstallationError(
+      `Zedbee will not replace the existing ${HOOK_PATHS.huskyInstaller}. Rename it, or rerun zedbee init with --hook raw.`,
+    );
   return [
     initFileChange(
       "package.json",
@@ -125,11 +133,13 @@ export async function newHuskyIntegration(
     !shareRuntime &&
     (await trackedRuntimePolicy(repositoryRoot)) !== "untracked"
   )
-    throw new Error(
+    throw new HookInstallationError(
       "Repository-only setup cannot safely change an existing tracked Husky runtime.",
     );
   if (beforePath !== null)
-    throw new Error("Zedbee will not replace an existing hook integration.");
+    throw new HookInstallationError(
+      `Git already runs its hooks from ${beforePath}, and Zedbee will not replace that. Rerun zedbee init with --hook auto to add the scan there.`,
+    );
   const changes = await installerChanges(repositoryRoot);
   await validateLocalHookMigration(repositoryRoot);
   for (const name of SCAN_HOOK_NAMES) {
@@ -149,7 +159,9 @@ export async function newHuskyIntegration(
   }
   const runtime = await trackedRuntimeChanges(repositoryRoot);
   if (runtime === undefined)
-    throw new Error("Zedbee will not replace a customized Husky dispatcher.");
+    throw new HookInstallationError(
+      "Zedbee will not replace a customized Husky dispatcher. Rerun zedbee init with --hook husky to keep it.",
+    );
   if (shareRuntime) changes.push(await huskyLineEndingChange(repositoryRoot));
   changes.push(...runtime);
   return Object.freeze({

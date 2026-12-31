@@ -69,7 +69,6 @@ export const LIMITS = limits({
   },
   /** Analysis kept in memory and shared between checks in one scan. */
   analysisReuse: { retainedBytes: 384 * MIB },
-  syntaxReuse: { sourceLength: MIB, nodes: 50_000, fields: 500_000 },
   analyzerJobs: { requestBytes: 64 * MIB, requestFields: 100_000 },
   diagnosticDetails: {
     messageLength: 4_096,
@@ -198,6 +197,12 @@ export const LIMITS = limits({
     confirmationFiles: 12,
     compactDetails: 25,
   },
+  abandonedSnapshots: {
+    /** Far longer than any scan, so a running one never loses its files. */
+    ageMs: DAY,
+    /** How many one scan removes, so a large backlog does not delay it. */
+    perScan: 4,
+  },
   doctor: {
     workspaces: 512,
     declarations: 8_192,
@@ -225,6 +230,8 @@ export const LIMITS = limits({
     progressIntervalMs: 30 * SECOND,
   },
   service: {
+    /** What Unix allows for a socket path, without its closing zero byte. */
+    socketPathBytes: 103,
     startupMs: 30 * SECOND,
     handshakeMs: 10 * SECOND,
     pollMs: 25,
@@ -235,7 +242,9 @@ export const LIMITS = limits({
     retainedResultBytes: 256 * MIB,
     resultChunkBytes: 256 * KIB,
     writeChunkBytes: MIB,
-    installedFiles: 4_096,
+    /** Hash in several threads from this many files. */
+    parallelHashingFiles: 4_096,
+    installedFiles: 100_000,
     installedPackages: 2_048,
     installedDirectories: 20_000,
     installedManifestBytes: MIB,
