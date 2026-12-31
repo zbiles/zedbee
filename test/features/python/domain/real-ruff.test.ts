@@ -103,4 +103,45 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
       ) as unknown,
     });
   });
+
+  it.each([
+    ["a byte order mark", "\uFEFFx = 1\n"],
+    ["an empty yield", "def g():\n    x = yield\n    return x\n"],
+    ["a yield on its own line", "def g():\n    yield  # wait\n"],
+    ["a number that ends in a dot", "x = 360./2\ny = 1. if x else 2.\n"],
+    [
+      "a with statement that unpacks",
+      "with a() as (\n    b,\n    c,\n):\n    pass\n",
+    ],
+    ["a decorator from a list", "@buttons[0].clicked\ndef g():\n    pass\n"],
+    ["a decorator expression", "@(a or b)\ndef g():\n    pass\n"],
+    [
+      "alternative class patterns",
+      "match x:\n    case str() | int():\n        pass\n",
+    ],
+    ["a type parameter default", "class A[T = int]:\n    pass\n"],
+    ["an unpacked index", "a[*b]\n"],
+    ["a template string", "x = t'{y}'\n"],
+  ])("scores the functions around %s", async (_name, valid) => {
+    const after = `${valid}\ndef f(a):\n    if a:\n        if a:\n            return 1\n`;
+    const line = after.split("\n").indexOf("def f(a):") + 1;
+    const edit = { before: "", after, added: [line] };
+    expect(await findings("cyclomaticComplexity", edit, 2)).toEqual([
+      `new C901 ${line}`,
+    ]);
+    expect(await findings("readabilityComplexity", edit, 2)).toEqual([
+      `new readability-complexity ${line}`,
+    ]);
+  });
+
+  it.each(["cyclomaticComplexity", "readabilityComplexity"] as const)(
+    "does not score syntax that Python rejects: %s",
+    async (id) => {
+      // The parser recovers from this one, so only Ruff can reject it.
+      const after = "def f(a):\n    return a[*]\n";
+      await expect(
+        findings(id, { before: "", after, added: [2] }),
+      ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
+    },
+  );
 });

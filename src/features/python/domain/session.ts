@@ -58,7 +58,8 @@ function requireParsedTarget(id: PythonCheckId, target: PythonSide): void {
       code: "PYTHON_PARSE_INCOMPLETE",
       message: "Python analysis could not parse a selected file.",
       path,
-      remediation: "Fix the syntax or exclude the file, then scan again.",
+      remediation:
+        "Fix the syntax, then scan again. If Python accepts the file, exclude it from this check.",
     });
 }
 

@@ -2,7 +2,9 @@ import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
 import { sep } from "node:path";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import {
+  isSyntaxCheck,
   selectedChecks,
+  type PythonCheck,
   type PythonDiagnostic,
   type PythonFileResult,
   type PythonSnapshotFile,
@@ -69,9 +71,17 @@ function repositoryPath(filename: string, root: string): string {
   return normalizeRepositoryPath(relative);
 }
 
+function markIncomplete(
+  result: PythonFileResult,
+  checks: readonly PythonCheck[],
+): void {
+  result.incompleteChecks = [
+    ...new Set([...(result.incompleteChecks ?? []), ...checks]),
+  ];
+}
+
 /** Attach Ruff's cyclomatic value to the innermost function defined there. */
 function recordComplexity(d: RuffDiagnostic, result: PythonFileResult): void {
-  if (result.incompleteChecks?.includes("complexity")) return;
   if (typeof d.message !== "string") throw incompletePythonAnalysis();
   const match = /\((\d+) > \d+\)$/u.exec(d.message);
   if (!match) throw incompletePythonAnalysis();
@@ -84,7 +94,10 @@ function recordComplexity(d: RuffDiagnostic, result: PythonFileResult): void {
   );
   candidates.sort((a, b) => b.entity!.startLine - a.entity!.startLine);
   const target = candidates[0];
-  if (!target) throw incompletePythonAnalysis();
+  if (!target) {
+    markIncomplete(result, ["complexity"]);
+    return;
+  }
   (target as { metric: number }).metric = Number(match[1]);
 }
 
@@ -122,13 +135,13 @@ export function recordRuffReport(
     const file = batch.get(path);
     if (!result || !file) throw incompletePythonAnalysis();
     const checks = selectedChecks(file);
-    if (d.code === "invalid-syntax" && checks.includes("security")) {
-      const incompleteChecks = (result.incompleteChecks ??= []);
-      if (!incompleteChecks.includes("security"))
-        incompleteChecks.push("security");
-    }
+    if (d.code === "invalid-syntax")
+      markIncomplete(
+        result,
+        checks.filter((check) => check === "security" || isSyntaxCheck(check)),
+      );
     if (d.code === "C901") {
-      recordComplexity(d, result);
+      if (checks.includes("complexity")) recordComplexity(d, result);
       continue;
     }
     const check = d.code.startsWith("S") ? "security" : "lint";
