@@ -18,7 +18,10 @@ import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
-import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
+import {
+  URL_SCHEME,
+  WINDOWS_PATH as WINDOWS_DRIVE_PATH,
+} from "../../project/import-specifier.js";
 import { containedRelativeRequest } from "../config/config-requests.js";
 import {
   analysisKey,
@@ -63,6 +66,20 @@ interface SnapshotProgram {
   readonly writes: readonly string[];
 }
 
+const FILE_OR_NETWORK_URL = /^(?:file|https?|data):/iu;
+
+/**
+ * Names given meaning by a bundler or runtime, such as `/logo.svg` in Vite or
+ * `virtual:routes`. They match no captured file, and nothing is read for them:
+ * the compiler uses a matching module declaration or reports them as missing.
+ */
+function namesNoRepositoryFile(specifier: string): boolean {
+  if (specifier.includes("\\") || WINDOWS_DRIVE_PATH.test(specifier))
+    return false;
+  if (specifier.startsWith("/")) return !specifier.startsWith("//");
+  return URL_SCHEME.test(specifier) && !FILE_OR_NETWORK_URL.test(specifier);
+}
+
 function validateProjectSpecifier(sourcePath: string, specifier: string): void {
   if (isBareSpecifier(specifier)) return;
   if (
@@ -85,7 +102,8 @@ function validateProjectSpecifiers(
   for (const [path, source] of Object.entries(files)) {
     const preprocessed = ts.preProcessFile(source, true, true);
     for (const reference of preprocessed.importedFiles) {
-      validateProjectSpecifier(path, reference.fileName);
+      if (!namesNoRepositoryFile(reference.fileName))
+        validateProjectSpecifier(path, reference.fileName);
     }
     for (const reference of preprocessed.referencedFiles) {
       validateProjectSpecifier(path, reference.fileName);
