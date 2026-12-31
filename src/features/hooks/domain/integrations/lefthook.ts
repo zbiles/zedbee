@@ -1,30 +1,54 @@
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
-import { lefthookFilename } from "../../data/hook-files.js";
-import { updateLefthookConfig } from "../managers/lefthook.js";
+import {
+  DEFAULT_LEFTHOOK_FILE,
+  LEFTHOOK_OTHER_FILES,
+} from "../../contract/hook-paths.js";
+import { existingLefthookFile, hookFile } from "../../data/hook-files.js";
+import { commandsToAdd } from "./commands-to-add.js";
+import {
+  hasZedbeeLefthookConfig,
+  updateLefthookConfig,
+} from "../managers/lefthook.js";
 import { hasLefthookRunCommand } from "../state.js";
-import { changedFile, exists } from "../../data/hook-files.js";
+import { changedFile } from "../../data/hook-files.js";
 import type { HookIntegration } from "./integration.js";
 import { managerActivation } from "./manager-activation.js";
+
+/** Lefthook uses one file, so a second one could replace the project's hooks. */
+async function assertAlreadyConfigured(
+  root: string,
+  path: string,
+): Promise<void> {
+  const contents = (await hookFile(root, path))?.contents ?? "";
+  if (hasZedbeeLefthookConfig(contents, "pre-commit", path)) return;
+  throw commandsToAdd(
+    `Zedbee can only edit Lefthook files written in YAML, and this repository uses ${path}.`,
+  );
+}
 
 export const lefthookIntegration: HookIntegration = {
   async detects({ root, dependencies }) {
     return (
-      (await exists(root, HOOK_PATHS.lefthookYml)) ||
-      (await exists(root, HOOK_PATHS.lefthookYaml)) ||
-      dependencies.has("lefthook")
+      dependencies.has("lefthook") ||
+      (await existingLefthookFile(root)) !== undefined
     );
   },
 
   async integrate(repositoryRoot, commands) {
-    const relativePath = await lefthookFilename(repositoryRoot);
+    const relativePath =
+      (await existingLefthookFile(repositoryRoot)) ?? DEFAULT_LEFTHOOK_FILE;
+    const activation = await managerActivation({
+      root: repositoryRoot,
+      manager: "lefthook",
+      installCommand: "lefthook install",
+      invokesZedbee: hasLefthookRunCommand,
+    });
+    if (LEFTHOOK_OTHER_FILES.includes(relativePath)) {
+      await assertAlreadyConfigured(repositoryRoot, relativePath);
+      return Object.freeze({ hook: "lefthook", activation });
+    }
     return Object.freeze({
       hook: "lefthook",
-      activation: await managerActivation({
-        root: repositoryRoot,
-        manager: "lefthook",
-        installCommand: "lefthook install",
-        invokesZedbee: hasLefthookRunCommand,
-      }),
+      activation,
       change: await changedFile(
         repositoryRoot,
         relativePath,

@@ -1,10 +1,8 @@
 import { sha256Hex } from "../../../shared/sha256.js";
 import type { Finding } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import {
-  formattingTransformationRanges,
-  intersectRanges,
-} from "../../formatting/index.js";
+import { formattingTransformationRanges } from "../../formatting/index.js";
+import { intersectRanges } from "../../../core/git/change-set.js";
 import { isEnabled, type PythonSide } from "./analysis-side.js";
 
 function formatFinding(
@@ -16,7 +14,7 @@ function formatFinding(
     check: "formatting",
     rule: "ruff-format",
     severity: "error",
-    message: "Staged Python code does not match the managed format.",
+    message: "This Python code does not match the managed format.",
     location: { file, startLine: range.start, endLine: range.end },
     attribution: {
       kind: "transformation-diff",

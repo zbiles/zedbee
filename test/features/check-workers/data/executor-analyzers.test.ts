@@ -21,7 +21,7 @@ it("runs every real analyzer through reused supervised sessions", async () => {
   });
   await fixture.write(
     "src/app.tsx",
-    "export function App({ready}: {ready: boolean}) { if (ready) return <img />; return <main />; }\n",
+    'export function App({ready}: {ready: boolean}) { if (ready) return <img />; return <main />; }\nexport const count: number = "text";\n',
   );
   await fixture.writeJson("tsconfig.json", {
     compilerOptions: {
@@ -130,7 +130,9 @@ it("runs every real analyzer through reused supervised sessions", async () => {
               result.targetObservations.map((item) => item.rule),
             ).toContain("jsx-a11y/alt-text");
           if (checkId === "types")
-            expect(result.targetObservations.length).toBeGreaterThan(0);
+            expect(result.targetObservations.map((item) => item.rule)).toEqual([
+              "typescript/TS2322",
+            ]);
         }
       } finally {
         await session.close();

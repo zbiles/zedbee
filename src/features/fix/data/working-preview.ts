@@ -158,6 +158,50 @@ export async function mapPreviewFiles<T>(
   return results;
 }
 
+interface WorkingPreviews {
+  readonly files: ReadonlyMap<string, WorkingFilePreview>;
+  /** Why each remaining file cannot be fixed. The other files still can. */
+  readonly unreadable: ReadonlyMap<string, string>;
+}
+
+/** One working file cannot be fixed. Its message is shown to the user. */
+class UnreadableWorkingFile extends Error {}
+
+async function readWorkingFile(
+  root: string,
+  file: string,
+  reserveBytes: (size: number) => void,
+): Promise<{ bytes: Buffer; content: string; mode: number }> {
+  // One at a time: a link that leads nowhere fails the whole capture.
+  const registry = await captureSnapshotRegistry(root, [file]).catch(() => {
+    throw new UnreadableWorkingFile("The working file could not be read.");
+  });
+  const entry = registry.exact(file);
+  if (entry === undefined)
+    throw new UnreadableWorkingFile("The working file is missing.");
+  if (entry.kind !== "file" || entry.targetKind !== "file")
+    throw new UnreadableWorkingFile("The working file is not a regular file.");
+  const metadata = await lstat(entry.canonicalPath).catch(() => {
+    throw new UnreadableWorkingFile("The working file could not be read.");
+  });
+  if (!metadata.isFile())
+    throw new UnreadableWorkingFile("The working file is not a regular file.");
+  if (metadata.size > LIMITS.fixes.fileBytes)
+    throw new UnreadableWorkingFile("The working file is too large to fix.");
+  reserveBytes(metadata.size);
+  const bytes = await readContainedBytes(registry, file, {
+    maxBytes: metadata.size,
+  }).catch(() => {
+    throw new UnreadableWorkingFile("The working file could not be read.");
+  });
+  try {
+    const content = decodeLosslessUtf8(bytes);
+    return { bytes, content, mode: metadata.mode & 0o777 };
+  } catch {
+    throw new UnreadableWorkingFile("The working file is not valid UTF-8.");
+  }
+}
+
 export async function workingFilePreviews(
   repositoryRoot: string,
   candidates: readonly CheckFixCandidate[],
@@ -170,58 +214,57 @@ export async function workingFilePreviews(
     readonly signal: AbortSignal;
     readonly dependencies: WorkingPreviewDependencies;
   },
-): Promise<ReadonlyMap<string, WorkingFilePreview>> {
+): Promise<WorkingPreviews> {
   const files = [
     ...new Set(candidates.map((candidate) => candidate.file)),
   ].sort(compareCodeUnits);
-  if (files.length === 0) return readonlyMap([]);
+  if (files.length === 0)
+    return { files: readonlyMap([]), unreadable: new Map() };
   signal.throwIfAborted();
-  const registry = await captureSnapshotRegistry(
-    await canonicalizeSnapshotRoot(repositoryRoot),
-    files,
-  );
+  const root = await canonicalizeSnapshotRoot(repositoryRoot);
   let reservedBytes = 0;
-  const previews = await mapPreviewFiles(files, signal, async (file) => {
-    const entry = registry.exact(file);
-    if (entry?.kind !== "file" || entry.targetKind !== "file")
-      throw new TypeError("Zedbee refused an unsafe working-file path.");
-    const metadata = await lstat(entry.canonicalPath);
-    if (!metadata.isFile() || metadata.isSymbolicLink())
-      throw new TypeError("Zedbee refused an unsafe working-file path.");
-    if (
-      metadata.size > LIMITS.fixes.fileBytes ||
-      reservedBytes + metadata.size > LIMITS.fixes.previewBytes
-    )
-      throw previewBudgetError();
-    // Reserve before reading, and reject growth beyond the reserved size.
-    reservedBytes += metadata.size;
-    const bytes = await readContainedBytes(registry, file, {
-      maxBytes: metadata.size,
-    });
-    const content = decodeLosslessUtf8(bytes);
-    signal.throwIfAborted();
-    const preview: WorkingFilePreview = Object.freeze({
-      path: file,
-      sha256: sha256Hex(bytes),
-      content,
-      mode: metadata.mode & 0o777,
-      hasUnstagedChanges:
-        dependencies.changedWorkingFiles === undefined &&
-        dependencies.hasUnstagedChanges !== undefined
-          ? await dependencies.hasUnstagedChanges(git, file, signal)
-          : false,
-    });
-    return [file, preview] as const;
+  const unreadable = new Map<string, string>();
+  const read = await mapPreviewFiles(files, signal, async (file) => {
+    try {
+      const { bytes, content, mode } = await readWorkingFile(
+        root,
+        file,
+        // Reserve before reading, and reject growth beyond the reserved size.
+        (size) => {
+          reservedBytes += size;
+          if (reservedBytes > LIMITS.fixes.previewBytes)
+            throw previewBudgetError();
+        },
+      );
+      signal.throwIfAborted();
+      const preview: WorkingFilePreview = Object.freeze({
+        path: file,
+        sha256: sha256Hex(bytes),
+        content,
+        mode,
+        hasUnstagedChanges:
+          dependencies.changedWorkingFiles === undefined &&
+          dependencies.hasUnstagedChanges !== undefined
+            ? await dependencies.hasUnstagedChanges(git, file, signal)
+            : false,
+      });
+      return [[file, preview] as const];
+    } catch (error) {
+      if (!(error instanceof UnreadableWorkingFile)) throw error;
+      unreadable.set(file, error.message);
+      return [];
+    }
   });
+  const previews = read.flat();
   const captured = readonlyMap(previews);
   const status =
     dependencies.changedWorkingFiles ??
     (dependencies.hasUnstagedChanges === undefined
       ? changedWorkingFiles
       : undefined);
-  if (status === undefined) return captured;
+  if (status === undefined) return { files: captured, unreadable };
   const changed = await status(git, captured, signal);
-  return readonlyMap(
+  const compared = readonlyMap(
     previews.map(
       ([file, preview]) =>
         [
@@ -230,4 +273,5 @@ export async function workingFilePreviews(
         ] as const,
     ),
   );
+  return { files: compared, unreadable };
 }

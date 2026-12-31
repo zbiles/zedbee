@@ -54,8 +54,7 @@ function WorktreeSharing({
       ))}
       {details.prepareScript ? (
         <TonedText tone="primary" color={color}>
-          Commit the prepare script in package.json too. Teammates activate
-          hooks during normal dependency installation.
+          Commit the prepare script in package.json too. {details.teammates}
         </TonedText>
       ) : null}
     </Box>
