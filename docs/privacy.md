@@ -228,8 +228,9 @@ The updater stores only the check timestamp, release name/version, and optional
 Node.js engine requirement in `zedbee/update.json` beneath `XDG_CACHE_HOME`
 (when absolute), or `~/.cache` otherwise. This cache is separate from scan
 observations. Checks are attempted at most daily during ordinary use, including
-after a failed request; concurrent workers share a refresh lock. Cached notices
-older than seven days are ignored. No update is automatically installed.
+after a failed request; concurrent workers share a refresh lock. A failed check
+keeps the release that was already known. The cache is ignored when the last
+check was more than seven days ago. No update is automatically installed.
 
 Set `ZEDBEE_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER=1` to prevent both requests
 and notices. CI, redirected output, JSON, SARIF, and help/version-only invocations
