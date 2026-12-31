@@ -1,20 +1,23 @@
-import {
-  HOOK_PATHS,
-  HOOKS_PATH_SETTING,
-  hasZedbeeScanCommand,
-  readHuskyHook,
-  trackedRuntimePolicy,
-  shellQuote,
-  lefthookFilename,
-  hasZedbeeLefthookConfig,
-  readHookData,
-  hasZedbeeSimpleGitHooksConfig,
-  hasLefthookRunCommand,
-  inspectHookMaintenance,
-} from "../../hooks/index.js";
+import { HOOK_PATHS, HOOKS_PATH_SETTING } from "../contract/hook-paths.js";
+import { lefthookFilename } from "../data/hook-files.js";
+import { readHookData } from "../data/read-hook-data.js";
+import { trackedRuntimePolicy } from "./install.js";
+import { shellQuote } from "./installed-command.js";
+import { hasZedbeeScanCommand } from "./managers/husky.js";
+import { readHuskyHook } from "./managers/husky-state.js";
+import { hasZedbeeLefthookConfig } from "./managers/lefthook.js";
+import { hasZedbeeSimpleGitHooksConfig } from "./managers/simple-git-hooks.js";
+import { hasLefthookRunCommand } from "./state.js";
+import { inspectHookMaintenance } from "./update-notice.js";
 import { isAbsolute, join, resolve } from "node:path";
 import { GitClient } from "../../../core/git/client.js";
-import type { Diagnostic } from "../contract/diagnostic-types.js";
+
+/** What Git would do on the next commit, in words a user can act on. */
+interface HookState {
+  readonly status: "pass" | "warning";
+  readonly message: string;
+  readonly remediation?: string;
+}
 
 type HuskyPreCommit = NonNullable<
   Awaited<ReturnType<typeof inspectHookMaintenance>>["huskyPreCommit"]
@@ -28,10 +31,10 @@ interface HuskySetup {
   readonly trackedAdvice: string;
 }
 
-async function inactiveDispatcherDiagnostic({
+async function inactiveDispatcherState({
   root,
   trackedAdvice,
-}: HuskySetup): Promise<Diagnostic | undefined> {
+}: HuskySetup): Promise<HookState | undefined> {
   const state = await readHuskyHook(
     root,
     join(root, HOOK_PATHS.huskyRuntimePreCommit),
@@ -39,7 +42,6 @@ async function inactiveDispatcherDiagnostic({
   );
   if (state?.source !== undefined && state.verification === "inactive")
     return {
-      id: "hook-state",
       status: "warning",
       message:
         "The Husky dispatcher is missing or inactive; commits may skip hooks.",
@@ -48,17 +50,16 @@ async function inactiveDispatcherDiagnostic({
   return undefined;
 }
 
-async function huskyPreCommitDiagnostic(
+async function huskyPreCommitState(
   huskyPreCommit: HuskyPreCommit,
   { root, huskyOptedOut, relativeHusky, trackedAdvice }: HuskySetup,
-): Promise<Diagnostic> {
+): Promise<HookState> {
   const owner = huskyPreCommit.shared ? "shared Husky" : "Husky";
   if (huskyPreCommit.active && !huskyPreCommit.shared) {
     if (relativeHusky) {
       const policy = await trackedRuntimePolicy(root);
       if (policy !== "tracked")
         return {
-          id: "hook-state",
           status: "warning",
           message: `The Husky hook is active here, but its dispatcher runtime is ${policy === "partial" ? "only partially tracked" : "not tracked"}; fresh worktrees may accept commits without running Swarm.`,
           remediation: trackedAdvice,
@@ -67,12 +68,10 @@ async function huskyPreCommitDiagnostic(
   }
   return huskyPreCommit.active
     ? {
-        id: "hook-state",
         status: "pass",
         message: `The ${owner} pre-commit hook invokes Zedbee.`,
       }
     : {
-        id: "hook-state",
         status: "warning",
         message: huskyOptedOut
           ? "Husky is explicitly disabled in this environment."
@@ -106,18 +105,17 @@ async function readPreCommitSources(root: string) {
 }
 
 /** Classifies the hook Git would run when Husky does not own it. */
-function preCommitSourcesDiagnostic({
+function preCommitSourcesState({
   installedHook,
   huskyHook,
   lefthook,
   manifest,
-}: Awaited<ReturnType<typeof readPreCommitSources>>): Diagnostic {
+}: Awaited<ReturnType<typeof readPreCommitSources>>): HookState {
   if (
     installedHook !== undefined &&
     hasZedbeeScanCommand(installedHook, "pre-commit")
   ) {
     return {
-      id: "hook-state",
       status: "pass",
       message: "The active pre-commit path invokes Zedbee.",
     };
@@ -130,7 +128,6 @@ function preCommitSourcesDiagnostic({
     hasLefthookRunCommand(installedHook)
   ) {
     return {
-      id: "hook-state",
       status: "pass",
       message:
         "The active Lefthook pre-commit path invokes the configured Zedbee command.",
@@ -140,7 +137,6 @@ function preCommitSourcesDiagnostic({
     manifest !== undefined && hasZedbeeSimpleGitHooksConfig(manifest);
   if (lefthookConfigured) {
     return {
-      id: "hook-state",
       status: "warning",
       message: "Zedbee is configured but is not active in Git (Lefthook).",
       remediation:
@@ -149,7 +145,6 @@ function preCommitSourcesDiagnostic({
   }
   if (simpleGitHooksConfigured) {
     return {
-      id: "hook-state",
       status: "warning",
       message:
         "Zedbee is configured but is not active in Git (simple-git-hooks).",
@@ -159,24 +154,23 @@ function preCommitSourcesDiagnostic({
   }
   if (installedHook !== undefined || huskyHook !== undefined) {
     return {
-      id: "hook-state",
       status: "warning",
       message: "A pre-commit hook exists but does not invoke Zedbee.",
       remediation: "Run zedbee init to add Zedbee to the existing hook.",
     };
   }
   return {
-    id: "hook-state",
     status: "warning",
     message: "No active Zedbee pre-commit hook is installed.",
     remediation: "Run zedbee init to configure a hook.",
   };
 }
 
-export async function hookStateDiagnostic(
+/** Whether commits here run Zedbee, and what to do when they do not. */
+export async function inspectHookState(
   root: string,
   huskyOptedOut: boolean,
-): Promise<Diagnostic> {
+): Promise<HookState> {
   const { hookUpdate, huskyPreCommit, installedCliCommand } =
     await inspectHookMaintenance(root, huskyOptedOut);
   const hooksPath = await new GitClient(root).run(
@@ -202,18 +196,17 @@ export async function hookStateDiagnostic(
     (hookUpdate === undefined ||
       hookUpdate.code === "HUSKY_DISPATCHER_INACTIVE")
   ) {
-    const inactive = await inactiveDispatcherDiagnostic(setup);
+    const inactive = await inactiveDispatcherState(setup);
     if (inactive !== undefined) return inactive;
   }
   if (hookUpdate !== undefined) {
     return {
-      id: "hook-state",
       status: "warning",
       message: hookUpdate.message,
       remediation: hookUpdate.remediation,
     };
   }
   if (huskyPreCommit !== undefined)
-    return huskyPreCommitDiagnostic(huskyPreCommit, setup);
-  return preCommitSourcesDiagnostic(await readPreCommitSources(root));
+    return huskyPreCommitState(huskyPreCommit, setup);
+  return preCommitSourcesState(await readPreCommitSources(root));
 }
