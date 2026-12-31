@@ -198,7 +198,7 @@ describe("detectHookIntegration", () => {
     );
     await applyInitProposal(proposal);
     expect(await repository.read("scripts/hooks/pre-commit")).toContain(
-      "printf before\nnpx --no-install zedbee scan",
+      "printf before\n(exit $?) || exit $?\nnpx --no-install zedbee scan",
     );
     expect((await repository.git(["config", "core.hooksPath"])).stdout).toBe(
       "scripts/hooks",
