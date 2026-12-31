@@ -3,10 +3,7 @@ export {
   type ScanSourceIdentity,
   sanitizeScanSourceIdentity,
 } from "./contract/source-identity.js";
-export {
-  WorkingTreeCaptureError,
-  captureWorkingTreeComparison,
-} from "./data/working-tree.js";
+export { captureWorkingTreeComparison } from "./data/working-tree.js";
 export { phaseFailure } from "./domain/analysis-failure.js";
 export { withAnalysisSession } from "./domain/analysis-session.js";
 export {

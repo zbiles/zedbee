@@ -15,7 +15,12 @@ export async function discoverStagedChangeSet(
   signal?: AbortSignal,
 ): Promise<ChangeSet> {
   const metadata = await git.run(
-    [...stagedDiffCommand(git), ...NAME_STATUS_DIFF_OPTIONS, "--find-renames"],
+    [
+      ...stagedDiffCommand(git),
+      ...NAME_STATUS_DIFF_OPTIONS,
+      "--find-renames",
+      "-l0",
+    ],
     signal === undefined ? {} : { signal },
   );
   return changeSetFromNameStatus(metadata.stdout);
