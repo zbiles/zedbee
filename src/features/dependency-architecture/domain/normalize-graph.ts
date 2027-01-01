@@ -164,6 +164,7 @@ function declarationObservations(
   const { snapshotRoot, allowedSources, declarations } = scope;
   const observations: Observation[] = [];
   for (const module of result.modules) {
+    if (module.couldNotResolve === true) continue;
     const from = repositoryPath(module.source, snapshotRoot);
     if (
       !allowedSources.has(from) ||
