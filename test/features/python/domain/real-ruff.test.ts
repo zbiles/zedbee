@@ -16,8 +16,8 @@ const parser = fileURLToPath(
 );
 
 interface Edit {
-  readonly before: string;
-  readonly after: string;
+  readonly before: string | Buffer;
+  readonly after: string | Buffer;
   /** One-based lines of `after` that the change added. */
   readonly added: readonly number[];
 }
@@ -69,6 +69,17 @@ async function findings(
 }
 
 describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
+  it("compares a file converted to UTF-8 with its old version", async () => {
+    const text = "import os\nname = 'é'\n";
+    expect(
+      await findings("lint", {
+        before: Buffer.from(text, "latin1"),
+        after: `${text}import sys\n`,
+        added: [2, 3],
+      }),
+    ).toEqual(["new E402 3", "old F401 1", "new F401 3"]);
+  });
+
   it.each([
     "cyclomaticComplexity",
     "readabilityComplexity",
@@ -102,5 +113,92 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
         "earlier version has invalid syntax",
       ) as unknown,
     });
+  });
+
+  it.each([
+    ["a byte order mark", "\uFEFFx = 1\n"],
+    ["an empty yield", "def g():\n    x = yield\n    return x\n"],
+    ["a yield on its own line", "def g():\n    yield  # wait\n"],
+    ["a number that ends in a dot", "x = 360./2\ny = 1. if x else 2.\n"],
+    [
+      "a with statement that unpacks",
+      "with a() as (\n    b,\n    c,\n):\n    pass\n",
+    ],
+    ["a decorator from a list", "@buttons[0].clicked\ndef g():\n    pass\n"],
+    ["a decorator expression", "@(a or b)\ndef g():\n    pass\n"],
+    [
+      "alternative class patterns",
+      "match x:\n    case str() | int():\n        pass\n",
+    ],
+    ["a type parameter default", "class A[T = int]:\n    pass\n"],
+    ["an unpacked index", "a[*b]\n"],
+    ["a template string", "x = t'{y}'\n"],
+  ])("scores the functions around %s", async (_name, valid) => {
+    const after = `${valid}\ndef f(a):\n    if a:\n        if a:\n            return 1\n`;
+    const line = after.split("\n").indexOf("def f(a):") + 1;
+    const edit = { before: "", after, added: [line] };
+    expect(await findings("cyclomaticComplexity", edit, 2)).toEqual([
+      `new C901 ${line}`,
+    ]);
+    expect(await findings("readabilityComplexity", edit, 2)).toEqual([
+      `new readability-complexity ${line}`,
+    ]);
+  });
+
+  it.each(["cyclomaticComplexity", "readabilityComplexity"] as const)(
+    "does not score syntax that Python rejects: %s",
+    async (id) => {
+      // The parser recovers from this one, so only Ruff can reject it.
+      const after = "def f(a):\n    return a[*]\n";
+      await expect(
+        findings(id, { before: "", after, added: [2] }),
+      ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
+    },
+  );
+
+  const use = "def f(x):\n    return json.loads(x)\n";
+
+  it("blames a deleted import for the name it leaves undefined", async () => {
+    const edit = { before: `import json\n\n\n${use}`, after: use, added: [] };
+    expect(await findings("lint", edit)).toEqual(["new F821 2"]);
+  });
+
+  it("blames a deleted use for the import it leaves unused", async () => {
+    const edit = {
+      before: `import json\n\n\n${use}`,
+      after: "import json\n",
+      added: [],
+    };
+    expect(await findings("lint", edit)).toEqual(["new F401 1"]);
+  });
+
+  it("does not blame a change for problems the file already had", async () => {
+    const edit = {
+      before: `import os\nx = 1\n\n\n${use}`,
+      after: `import os\n\n\n${use}`,
+      added: [],
+    };
+    expect((await findings("lint", edit)).sort()).toEqual([
+      "old F401 1",
+      "old F821 5",
+    ]);
+  });
+
+  it("does not blame a repair for problems broken syntax had hidden", async () => {
+    const edit = {
+      before: `x = (\n\n\n${use}`,
+      after: `x = ()\n\n\n${use}`,
+      added: [1],
+    };
+    expect(await findings("lint", edit)).toEqual(["old F821 5"]);
+  });
+
+  it("does not blame a deletion inside an old problem that spans lines", async () => {
+    const edit = {
+      before: "eval(\n    # why\n    '1'\n)\n",
+      after: "eval(\n    '1'\n)\n",
+      added: [],
+    };
+    expect(await findings("structuralSecurity", edit)).toEqual(["old S307 1"]);
   });
 });

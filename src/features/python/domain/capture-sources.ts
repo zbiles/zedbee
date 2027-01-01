@@ -4,6 +4,7 @@ import { ContainedFileSizeError } from "../../../core/files/open-contained-file.
 import { readContainedFile } from "../../../core/files/read-contained-file.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { InvalidUtf8Error } from "../../../shared/utf8.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -64,8 +65,18 @@ function sourceTooLarge(path: string): CheckIncompleteError {
   });
 }
 
+function invalidEncoding(path: string): CheckIncompleteError {
+  return new CheckIncompleteError({
+    code: "PYTHON_SOURCE_INVALID_UTF8",
+    message: "A selected Python file is not valid UTF-8.",
+    path,
+    remediation:
+      "Save the file as UTF-8 or exclude it from the Python checks, then scan again.",
+  });
+}
+
 async function readSource(
-  registry: SnapshotRegistry,
+  { registry, side }: { registry: SnapshotRegistry; side: SnapshotSide },
   path: string,
   usedBytes: number,
 ): Promise<string> {
@@ -81,10 +92,13 @@ async function readSource(
   try {
     return await readContainedFile(registry, path, {
       maxBytes: Math.max(1, Math.min(LIMITS.python.sourceBytes, remaining)),
-      requireValidUtf8: true,
+      // Unreadable characters in old code become placeholders, so a commit that
+      // converts a file to UTF-8 can still be compared with it.
+      requireValidUtf8: side === "target",
     });
   } catch (error) {
     if (error instanceof ContainedFileSizeError) throw sourceTooLarge(path);
+    if (error instanceof InvalidUtf8Error) throw invalidEncoding(path);
     throw error;
   }
 }
@@ -107,7 +121,7 @@ export async function capturePythonSources(
   const sources: PythonSnapshotFile[] = [];
   let bytes = 0;
   for (const { path, checks } of selected) {
-    const text = await readSource(registry, path, bytes);
+    const text = await readSource({ registry, side }, path, bytes);
     bytes += Buffer.byteLength(text, "utf8");
     if (bytes > LIMITS.python.sessionBytes) throw sourceTooLarge(path);
     sources.push({
