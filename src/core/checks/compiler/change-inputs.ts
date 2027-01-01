@@ -94,8 +94,7 @@ class CompilerChanges {
     const inspections = [baselineInspection, targetInspection];
     if (
       inspections.some(
-        ({ workspaces }) =>
-          workspaces.length > LIMITS.compilerProof.classifiedWorkspaces,
+        ({ workspaces }) => workspaces.length > LIMITS.compilerScope.workspaces,
       )
     )
       return this.incomplete();

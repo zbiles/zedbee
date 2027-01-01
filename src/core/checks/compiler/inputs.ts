@@ -11,7 +11,7 @@ import {
 } from "./paths.js";
 import { compilerPolicyInputPaths } from "./change-inputs.js";
 import { recordChangeCategory } from "../../performance/scan-performance.js";
-import { proveCompilerWorkspaceIndependence } from "./scope/graph.js";
+import { isIndependentOfChanges } from "./reach/independence.js";
 import { posix } from "node:path";
 import type {
   RepositoryInspection,
@@ -76,9 +76,7 @@ async function workspaceRelevance(
     context.targetInspection,
   ])) {
     context.signal?.throwIfAborted();
-    if (
-      inspection.workspaces.length > LIMITS.compilerProof.classifiedWorkspaces
-    )
+    if (inspection.workspaces.length > LIMITS.compilerScope.workspaces)
       return { relevant: true, reason: "unknown" };
     if (inspection.lockfiles.some((path) => paths.has(path)))
       return { relevant: true, reason: "dependency" };
@@ -171,10 +169,7 @@ export function compilerInputRelevance(
   if (previous !== undefined)
     return previous.then(async (result) => {
       if (result.reason === "independent") {
-        if (
-          !(await proveCompilerWorkspaceIndependence(context, workspace))
-            .independent
-        )
+        if (!(await isIndependentOfChanges(context, workspace)))
           return await decision!;
       }
       return result;
@@ -182,11 +177,7 @@ export function compilerInputRelevance(
   const narrowed = decision.then(
     async (result): Promise<CompilerInputRelevance> => {
       if (!result.relevant || result.reason === "configuration") return result;
-      if (
-        !(await proveCompilerWorkspaceIndependence(context, workspace))
-          .independent
-      )
-        return result;
+      if (!(await isIndependentOfChanges(context, workspace))) return result;
       return { relevant: false, reason: "independent" };
     },
   );

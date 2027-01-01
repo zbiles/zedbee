@@ -4,6 +4,7 @@ import {
 } from "../../../shared/repository-path.js";
 import { posix, resolve, relative } from "node:path";
 import { addNextEnvironments } from "./next-environment.js";
+import { findLinkedFolders, type LinkedFolders } from "./linked-folders.js";
 import { equalMetadata, metadataFor } from "./snapshot-metadata.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { WorkspaceInspection } from "../../project/types.js";
@@ -37,6 +38,7 @@ export interface PreparedSnapshotProgramFiles {
   readonly canonicalRoot: string;
   readonly registry: SnapshotRegistry;
   readonly files: Map<string, string>;
+  readonly linkedFolders: LinkedFolders;
   sources: Readonly<Record<string, string>>;
   readonly parsedConfigs: Map<string, Promise<ts.ParsedCommandLine>>;
   readonly extendedConfigs: Set<string>;
@@ -252,6 +254,7 @@ export function replaceConfigs(
     );
   return {
     ...newProgramFiles(canonicalRoot, files),
+    linkedFolders: prepared.linkedFolders,
     registry: {
       ...registry,
       resolve: (path) =>
@@ -263,7 +266,7 @@ export function replaceConfigs(
 function newProgramFiles(
   canonicalRoot: string,
   files: Map<string, string>,
-): Omit<PreparedSnapshotProgramFiles, "registry"> {
+): Omit<PreparedSnapshotProgramFiles, "registry" | "linkedFolders"> {
   return {
     canonicalRoot,
     files,
@@ -296,7 +299,16 @@ async function acquireSnapshotProgramFiles(
   // its lexical config directory; do not implicitly expose unrelated aliases.
   await addWorkspaceAliasFiles(files, registry, canonicalRoot, workspace);
   addNextEnvironments(files);
-  const prepared = { ...newProgramFiles(canonicalRoot, files), registry };
+  const prepared = {
+    ...newProgramFiles(canonicalRoot, files),
+    registry,
+    linkedFolders: findLinkedFolders(
+      registry,
+      workspace.canonicalRelativeRoot === undefined
+        ? undefined
+        : resolve(canonicalRoot, workspace.relativeRoot),
+    ),
+  };
   const metadata =
     before !== undefined && equalMetadata(before, await metadataFor(registry))
       ? before
