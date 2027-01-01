@@ -252,7 +252,10 @@ it("preserves every structural parse failure through local and service hook scan
     expect((await scan("--no-service")).exitCode).toBe(1);
 
     await repository.write("a.ts", 'const label = "🐝";\r\nconst value = ;');
-    await repository.write("b.tsx", 'export type * as example from "fixture";');
+    await repository.write(
+      "b.tsx",
+      'import defer * as example from "fixture";',
+    );
     await repository.write("c.ts", "function broken() {\n");
     await repository.git(["add", "--", "a.ts", "b.tsx", "c.ts"]);
     const local = await scan("--no-service");
