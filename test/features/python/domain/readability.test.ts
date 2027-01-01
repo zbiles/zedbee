@@ -99,3 +99,34 @@ it("refuses to score when an unknown block header may hide the code below", asyn
     ),
   ).rejects.toThrow("Python source could not be parsed.");
 });
+
+it.each([40, 400])(
+  "scores a function that opens a bracketed group of %i arguments",
+  async (count) => {
+    const values = Array.from({ length: count }, (_, at) => `v${at}`);
+    const source = `def first(a):
+    with (
+        patch(${values.join(", ")}) as one,
+        patch(a),
+    ):
+        pass
+
+def second(a):
+    if a:
+        pass
+`;
+    expect(
+      (await scorePythonReadability(source)).map(
+        ({ name, score, startLine, endLine }) => [
+          name,
+          score,
+          startLine,
+          endLine,
+        ],
+      ),
+    ).toEqual([
+      ["first", 0, 1, 6],
+      ["second", 1, 8, 10],
+    ]);
+  },
+);

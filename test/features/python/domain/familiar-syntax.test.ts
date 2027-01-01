@@ -7,6 +7,12 @@ it.each([
   ["    yield\n", "    None \n"],
   ["x = (yield)", "x = (None )"],
   ["with a() as (b, c):", "with a()    (b, c):"],
+  ["with a() as b.c, d:", "with a()       , d:"],
+  ["with (a() as b, c):", "with-(a()     , c):"],
+  ["with (a or b)():", "with-(a or b)():"],
+  ["for a, *b in c:", "for a,  b in c:"],
+  ["x[a, *b]", "x[a,  b]"],
+  ["    case A() | b.C() as d:", "    case A   | b.C       :"],
   ["with a() as [b, c]:", "with a()    [b, c]:"],
 ])("rewrites %j without moving anything", (source, familiar) => {
   expect(familiarSyntax(source)).toBe(familiar);
@@ -18,8 +24,11 @@ it.each([
   "yield x",
   "yield from (a)",
   "yielded = 1",
-  "import a as b",
-  "with a as b, c as d: pass",
+  "else:\n    *a, b = c",
+  "f(a, *, b, **c)",
+  "a * b",
+  "from a import *",
+  "with a, b: pass",
   "assert (a)",
 ])("leaves %j alone", (source) => {
   expect(familiarSyntax(source)).toBe(source);
