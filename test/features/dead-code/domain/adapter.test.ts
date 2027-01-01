@@ -150,7 +150,7 @@ describe("deadCodeAdapter", () => {
       "import '../../outside.js'; export const used = 1;\n",
     );
     await expect(deadCodeAdapter.collect(runContext)).rejects.toThrow(
-      "Dead-code analysis failed.",
+      "This file has an import that leaves the repository",
     );
   });
 
@@ -160,7 +160,7 @@ describe("deadCodeAdapter", () => {
       "type Escaped = import('../../outside.js').Value; export const used: Escaped | number = 1;\n",
     );
     await expect(deadCodeAdapter.collect(runContext)).rejects.toThrow(
-      "Dead-code analysis failed.",
+      "This file has an import that leaves the repository",
     );
   });
 

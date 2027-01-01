@@ -21,6 +21,7 @@ import { collectOldSide } from "../../../core/checks/results/old-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
 import { prepareSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
 import { loadSnapshotProgramInput } from "../../../core/checks/compiler/config/config.js";
 import { validateContainedRegistry, validateSpecifier } from "./containment.js";
@@ -103,16 +104,23 @@ export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
       const old = await collectOldSide(context, () =>
-        collectSide(context, "baseline"),
+        analyzeSide("dependencyArchitecture", "baseline", () =>
+          collectSide(context, "baseline"),
+        ),
       );
       const baselineObservations = old.side ?? [];
-      const targetObservations = await collectSide(
-        context,
+      const targetObservations = await analyzeSide(
+        "dependencyArchitecture",
         "target",
-        recordNewNamedMessages(
-          baselineObservations,
-          context.snapshots.targetDir,
-        ),
+        () =>
+          collectSide(
+            context,
+            "target",
+            recordNewNamedMessages(
+              baselineObservations,
+              context.snapshots.targetDir,
+            ),
+          ),
       );
       old.compareWith(targetObservations);
       return {

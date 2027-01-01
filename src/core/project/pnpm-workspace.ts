@@ -31,8 +31,9 @@ function parseWorkspacePatterns(
       { path: repositoryPath, reason: "invalid-yaml" },
     );
   }
-  if (!isRecord(parsed) || parsed.packages === undefined) {
-    throw invalidData(repositoryPath);
-  }
+  // pnpm also keeps settings here, so the file may be empty or list no packages.
+  if (parsed === null) return [];
+  if (!isRecord(parsed)) throw invalidData(repositoryPath);
+  if (parsed.packages === undefined || parsed.packages === null) return [];
   return readStringArray(parsed.packages, repositoryPath);
 }

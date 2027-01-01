@@ -22,6 +22,7 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
+import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -146,7 +147,7 @@ async function ownEntryPoints(
   });
 }
 
-async function analyzeSide(
+async function analyzeEntries(
   run: AnalysisRun,
   side: SnapshotSide,
   entryPoints: readonly string[],
@@ -207,12 +208,12 @@ function isEntryPointProblem(error: unknown): boolean {
 async function analyzeBaseline(run: AnalysisRun): Promise<AnalyzedSide> {
   try {
     const own = await ownEntryPoints(run, "baseline");
-    return await analyzeSide(run, "baseline", own);
+    return await analyzeEntries(run, "baseline", own);
   } catch (error) {
     if (!isEntryPointProblem(error)) throw error;
   }
   const current = await ownEntryPoints(run, "target");
-  return analyzeSide(run, "baseline", current);
+  return analyzeEntries(run, "baseline", current);
 }
 
 async function collectDeadCode(
@@ -227,13 +228,17 @@ async function collectDeadCode(
   };
   const guards = new CapturedDependencies(captureContext, "knip");
   const run: AnalysisRun = { context, captureContext, guards };
-  const old = await collectOldSide(context, () => analyzeBaseline(run));
+  const old = await collectOldSide(context, () =>
+    analyzeSide("deadCode", "baseline", () => analyzeBaseline(run)),
+  );
   const oldProblems = old.side?.observations ?? [];
-  const target = await analyzeSide(
-    run,
-    "target",
-    await ownEntryPoints(run, "target"),
-    recordNewNamedMessages(oldProblems, context.snapshots.targetDir),
+  const target = await analyzeSide("deadCode", "target", async () =>
+    analyzeEntries(
+      run,
+      "target",
+      await ownEntryPoints(run, "target"),
+      recordNewNamedMessages(oldProblems, context.snapshots.targetDir),
+    ),
   );
   old.compareWith(target.observations);
   const dependencyInputs = mergeDependencyInputs([
