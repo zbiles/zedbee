@@ -1,4 +1,5 @@
 import { sha256Hex } from "../../../shared/sha256.js";
+import { checkLabel } from "../../../core/catalog/check-label.js";
 import type { Finding } from "../../../core/findings/types.js";
 import type { ChangedFile } from "../../../core/git/change-set.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
@@ -62,7 +63,7 @@ function complexityFinding(
     check: id,
     rule: diagnostic.ruleId,
     severity: "error",
-    message: `Python complexity is ${diagnostic.metric}; the configured limit is ${max}.`,
+    message: `${checkLabel(id)} of '${diagnostic.entity.name}' is ${diagnostic.metric}; the configured limit is ${max}.`,
     location: {
       file: path,
       startLine: diagnostic.line,

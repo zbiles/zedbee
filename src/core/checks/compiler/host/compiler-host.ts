@@ -1,11 +1,8 @@
 import { defined } from "../../../../shared/defined.js";
 import { filterCapturedCompilerFiles } from "../captured-directory.js";
 import { prepareProjectOptions } from "./compiler-host-options.js";
-import {
-  createModuleHost,
-  createModuleResolver,
-} from "./compiler-host-resolution.js";
-import { createTypeReferenceResolver } from "./type-reference-resolution.js";
+import { createModuleHost } from "./module-host.js";
+import { createImportResolvers } from "./import-resolution.js";
 import { installedPath, listInstalledFiles } from "./installed-paths.js";
 import {
   captureSnapshotFiles,
@@ -14,6 +11,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { rememberOutputs } from "./project-outputs.js";
 import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
@@ -106,11 +104,6 @@ function createHost(
   const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
   const absolutePath = (path: string): string =>
     linkedFolders.realPath(resolve(lookupDirectory, path));
-  /** Also follows paths that a file or setting gives through `node_modules`. */
-  const readablePath = (path: string): string => {
-    const absolute = absolutePath(path);
-    return installedPath(state, absolute) ?? absolute;
-  };
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
   // `createProgram` reads this switch, though only the watch host declares it.
@@ -120,6 +113,7 @@ function createHost(
       "useSourceOfProjectReferenceRedirect"
     > = {
     ...defaultHost,
+    ...moduleHost,
     // Captured paths match exactly, whatever the disk does. Otherwise
     // TypeScript lower-cases some lookups, which then miss the snapshot.
     useCaseSensitiveFileNames: () => true,
@@ -128,8 +122,7 @@ function createHost(
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
-    fileExists: (path) => moduleHost.fileExists(readablePath(path)),
-    readFile: (path) => readProgramFile(state, readablePath(path)),
+    readFile: (path) => readProgramFile(state, moduleHost.realpath(path)),
     getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
@@ -140,9 +133,6 @@ function createHost(
         true,
       );
     },
-    directoryExists: (path) => moduleHost.directoryExists?.(path) ?? false,
-    getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
-    realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
       const root = resolve(lookupDirectory, rootDir);
       const query = { extensions, excludes, includes, depth };
@@ -158,20 +148,11 @@ function createHost(
     writeFile(path) {
       state.writes.push(path);
     },
-    resolveModuleNameLiterals: createModuleResolver(
-      state,
-      lookupDirectory,
-      absolutePath,
-      moduleHost,
-    ),
-    resolveTypeReferenceDirectiveReferences: createTypeReferenceResolver(
-      state,
-      absolutePath,
-      moduleHost,
-      setsTypeRoots,
-    ),
   };
-  return host;
+  return Object.assign(
+    host,
+    createImportResolvers({ state, lookupDirectory, host, setsTypeRoots }),
+  );
 }
 
 /** Maps a root name to its captured file, rejecting any path that could leave
@@ -231,6 +212,7 @@ function addReferencedPrograms(
     const configPath = reference.sourceFile.fileName;
     if (visitedReferences.has(configPath)) continue;
     visitedReferences.add(configPath);
+    rememberOutputs(state, reference.commandLine);
     const referencedOptions = prepareProjectOptions(
       state,
       reference.commandLine.options,
