@@ -1,0 +1,204 @@
+import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it, onTestFinished } from "vitest";
+import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
+import type { PythonCheckId } from "../../../../src/features/python/domain/adapters.js";
+import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
+
+const parser = fileURLToPath(
+  new URL(
+    "../../../../node_modules/@lezer/python/dist/index.js",
+    import.meta.url,
+  ),
+);
+
+interface Edit {
+  readonly before: string | Buffer;
+  readonly after: string | Buffer;
+  /** One-based lines of `after` that the change added. */
+  readonly added: readonly number[];
+}
+
+/** Each finding of one check on an edited file, and whether it is blamed. */
+async function findings(
+  id: PythonCheckId,
+  { before, after, added }: Edit,
+  max = 1,
+) {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "python-ruff-")));
+  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  const snapshots = {
+    baselineDir: join(root, "before"),
+    targetDir: join(root, "after"),
+  };
+  await mkdir(snapshots.baselineDir);
+  await mkdir(snapshots.targetDir);
+  await writeFile(join(snapshots.baselineDir, "app.py"), before);
+  await writeFile(join(snapshots.targetDir, "app.py"), after);
+  const addedRanges = added.map((line) => ({ start: line, end: line }));
+  const context = {
+    snapshots,
+    changeSet: changeSetFromMap(
+      new Map([
+        ["app.py", { path: "app.py", status: "modified", addedRanges }],
+      ]),
+      false,
+    ),
+    target: { id: "python", kind: "repository", relativeRoot: "." },
+    signal: new AbortController().signal,
+    policyForFile: (check: string) => ({
+      severity: check === id ? "error" : "off",
+      engine: "managed",
+      max,
+      blockWorsening: true,
+    }),
+  } as unknown as CheckRunContext;
+  const run = createPythonAnalysis({
+    status: "available",
+    executable: process.env.ZEDBEE_TEST_RUFF!,
+    parser,
+    cleanup: async () => {},
+  });
+  return (await run(id, context)).findings.map(
+    ({ rule, location, attribution }) =>
+      `${attribution.staged ? "new" : "old"} ${rule} ${location?.startLine}`,
+  );
+}
+
+describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
+  it("compares a file converted to UTF-8 with its old version", async () => {
+    const text = "import os\nname = 'é'\n";
+    expect(
+      await findings("lint", {
+        before: Buffer.from(text, "latin1"),
+        after: `${text}import sys\n`,
+        added: [2, 3],
+      }),
+    ).toEqual(["new E402 3", "old F401 1", "new F401 3"]);
+  });
+
+  it.each([
+    "cyclomaticComplexity",
+    "readabilityComplexity",
+    "structuralSecurity",
+  ] as const)("lets a commit repair broken syntax: %s", async (id) => {
+    const before = "def f(:\n    return 1\n";
+    const after = "def f():\n    return 1\n";
+    expect(await findings(id, { before, after, added: [1] })).toEqual([]);
+  });
+
+  it("does not blame a repair for a problem it did not touch", async () => {
+    const before = "def f(:\n    return 1\n\n\neval('1')\n";
+    const after = "def f():\n    return 1\n\n\neval('1')\n";
+    expect(
+      await findings("structuralSecurity", { before, after, added: [1] }),
+    ).toEqual(["old S307 5"]);
+  });
+
+  it("stays incomplete when a repaired function is over the limit", async () => {
+    const body = "    if a:\n        if a:\n            return 1\n";
+    await expect(
+      findings("cyclomaticComplexity", {
+        before: `def f(a:\n${body}`,
+        after: `def f(a):\n${body}`,
+        added: [1],
+      }),
+    ).rejects.toMatchObject({
+      code: "PYTHON_PARSE_INCOMPLETE",
+      path: "app.py",
+      message: expect.stringContaining(
+        "earlier version has invalid syntax",
+      ) as unknown,
+    });
+  });
+
+  it.each([
+    ["a byte order mark", "\uFEFFx = 1\n"],
+    ["an empty yield", "def g():\n    x = yield\n    return x\n"],
+    ["a yield on its own line", "def g():\n    yield  # wait\n"],
+    ["a number that ends in a dot", "x = 360./2\ny = 1. if x else 2.\n"],
+    [
+      "a with statement that unpacks",
+      "with a() as (\n    b,\n    c,\n):\n    pass\n",
+    ],
+    ["a decorator from a list", "@buttons[0].clicked\ndef g():\n    pass\n"],
+    ["a decorator expression", "@(a or b)\ndef g():\n    pass\n"],
+    [
+      "alternative class patterns",
+      "match x:\n    case str() | int():\n        pass\n",
+    ],
+    ["a type parameter default", "class A[T = int]:\n    pass\n"],
+    ["an unpacked index", "a[*b]\n"],
+    ["a template string", "x = t'{y}'\n"],
+  ])("scores the functions around %s", async (_name, valid) => {
+    const after = `${valid}\ndef f(a):\n    if a:\n        if a:\n            return 1\n`;
+    const line = after.split("\n").indexOf("def f(a):") + 1;
+    const edit = { before: "", after, added: [line] };
+    expect(await findings("cyclomaticComplexity", edit, 2)).toEqual([
+      `new C901 ${line}`,
+    ]);
+    expect(await findings("readabilityComplexity", edit, 2)).toEqual([
+      `new readability-complexity ${line}`,
+    ]);
+  });
+
+  it.each(["cyclomaticComplexity", "readabilityComplexity"] as const)(
+    "does not score syntax that Python rejects: %s",
+    async (id) => {
+      // The parser recovers from this one, so only Ruff can reject it.
+      const after = "def f(a):\n    return a[*]\n";
+      await expect(
+        findings(id, { before: "", after, added: [2] }),
+      ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
+    },
+  );
+
+  const use = "def f(x):\n    return json.loads(x)\n";
+
+  it("blames a deleted import for the name it leaves undefined", async () => {
+    const edit = { before: `import json\n\n\n${use}`, after: use, added: [] };
+    expect(await findings("lint", edit)).toEqual(["new F821 2"]);
+  });
+
+  it("blames a deleted use for the import it leaves unused", async () => {
+    const edit = {
+      before: `import json\n\n\n${use}`,
+      after: "import json\n",
+      added: [],
+    };
+    expect(await findings("lint", edit)).toEqual(["new F401 1"]);
+  });
+
+  it("does not blame a change for problems the file already had", async () => {
+    const edit = {
+      before: `import os\nx = 1\n\n\n${use}`,
+      after: `import os\n\n\n${use}`,
+      added: [],
+    };
+    expect((await findings("lint", edit)).sort()).toEqual([
+      "old F401 1",
+      "old F821 5",
+    ]);
+  });
+
+  it("does not blame a repair for problems broken syntax had hidden", async () => {
+    const edit = {
+      before: `x = (\n\n\n${use}`,
+      after: `x = ()\n\n\n${use}`,
+      added: [1],
+    };
+    expect(await findings("lint", edit)).toEqual(["old F821 5"]);
+  });
+
+  it("does not blame a deletion inside an old problem that spans lines", async () => {
+    const edit = {
+      before: "eval(\n    # why\n    '1'\n)\n",
+      after: "eval(\n    '1'\n)\n",
+      added: [],
+    };
+    expect(await findings("structuralSecurity", edit)).toEqual(["old S307 1"]);
+  });
+});
