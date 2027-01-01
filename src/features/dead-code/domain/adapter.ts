@@ -22,6 +22,7 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
+import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -30,6 +31,7 @@ import {
   type SnapshotAliases,
 } from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
+import { collectOldSide } from "../../../core/checks/results/old-side.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
 import {
@@ -128,14 +130,13 @@ async function runKnip(
   );
 }
 
-async function analyzeSide(
-  run: AnalysisRun,
+/** The starting files that one side's own settings name. */
+async function ownEntryPoints(
+  { context, guards }: AnalysisRun,
   side: SnapshotSide,
-  onNamed?: NamedMessageListener,
-): Promise<AnalyzedSide> {
-  const { context, guards } = run;
+): Promise<readonly string[]> {
   const inspection = inspectionFor(context, side);
-  const entryPoints = await snapshotEntryPoints({
+  return snapshotEntryPoints({
     inspection,
     config: context.config,
     repositoryRoot: context.repositoryRoot,
@@ -144,6 +145,16 @@ async function analyzeSide(
       guards.fileExists(join(inspection.snapshotRoot, path));
     },
   });
+}
+
+async function analyzeEntries(
+  run: AnalysisRun,
+  side: SnapshotSide,
+  entryPoints: readonly string[],
+  onNamed?: NamedMessageListener,
+): Promise<AnalyzedSide> {
+  const { context, guards } = run;
+  const inspection = inspectionFor(context, side);
   context.signal.throwIfAborted();
   const canonicalRoot = await canonicalizeSnapshotRoot(
     side === "baseline"
@@ -177,6 +188,34 @@ async function analyzeSide(
   };
 }
 
+/** Codes for starting files that settings or HTML do not make clear. */
+const ENTRY_POINT_PROBLEMS: ReadonlySet<string> = new Set([
+  "DEAD_CODE_ENTRYPOINT_UNSUPPORTED",
+  "DEAD_CODE_ENTRY_CONFIGURATION_UNSUPPORTED",
+]);
+
+function isEntryPointProblem(error: unknown): boolean {
+  return (
+    error instanceof CheckIncompleteError &&
+    ENTRY_POINT_PROBLEMS.has(error.code)
+  );
+}
+
+/**
+ * Analyzes the old code with its own starting files. When those are not clear,
+ * the change may be what fixes them, so the new ones are used instead.
+ */
+async function analyzeBaseline(run: AnalysisRun): Promise<AnalyzedSide> {
+  try {
+    const own = await ownEntryPoints(run, "baseline");
+    return await analyzeEntries(run, "baseline", own);
+  } catch (error) {
+    if (!isEntryPointProblem(error)) throw error;
+  }
+  const current = await ownEntryPoints(run, "target");
+  return analyzeEntries(run, "baseline", current);
+}
+
 async function collectDeadCode(
   context: CheckRunContext,
 ): Promise<CheckObservationSet> {
@@ -189,24 +228,31 @@ async function collectDeadCode(
   };
   const guards = new CapturedDependencies(captureContext, "knip");
   const run: AnalysisRun = { context, captureContext, guards };
-  const baseline = await analyzeSide(run, "baseline");
-  const target = await analyzeSide(
-    run,
-    "target",
-    recordNewNamedMessages(baseline.observations, context.snapshots.targetDir),
+  const old = await collectOldSide(context, () =>
+    analyzeSide("deadCode", "baseline", () => analyzeBaseline(run)),
   );
+  const oldProblems = old.side?.observations ?? [];
+  const target = await analyzeSide("deadCode", "target", async () =>
+    analyzeEntries(
+      run,
+      "target",
+      await ownEntryPoints(run, "target"),
+      recordNewNamedMessages(oldProblems, context.snapshots.targetDir),
+    ),
+  );
+  old.compareWith(target.observations);
   const dependencyInputs = mergeDependencyInputs([
     guards.manifest(),
-    baseline.dependencyInputs,
+    old.side?.dependencyInputs,
     target.dependencyInputs,
   ]);
   return {
     checkId: "deadCode",
     target: context.target,
     baselineObservations: [
-      ...baseline.observations,
+      ...oldProblems,
       ...hiddenExportProblems(
-        baseline.observations,
+        oldProblems,
         target.observations,
         context.changeSet,
       ),

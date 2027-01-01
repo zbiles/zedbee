@@ -17,9 +17,11 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
+import { collectOldSide } from "../../../core/checks/results/old-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
 import { prepareSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
 import { loadSnapshotProgramInput } from "../../../core/checks/compiler/config/config.js";
 import { validateContainedRegistry, validateSpecifier } from "./containment.js";
@@ -101,15 +103,26 @@ export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
     inspectManagedCheck("dependencyArchitecture", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
-      const baselineObservations = await collectSide(context, "baseline");
-      const targetObservations = await collectSide(
-        context,
-        "target",
-        recordNewNamedMessages(
-          baselineObservations,
-          context.snapshots.targetDir,
+      const old = await collectOldSide(context, () =>
+        analyzeSide("dependencyArchitecture", "baseline", () =>
+          collectSide(context, "baseline"),
         ),
       );
+      const baselineObservations = old.side ?? [];
+      const targetObservations = await analyzeSide(
+        "dependencyArchitecture",
+        "target",
+        () =>
+          collectSide(
+            context,
+            "target",
+            recordNewNamedMessages(
+              baselineObservations,
+              context.snapshots.targetDir,
+            ),
+          ),
+      );
+      old.compareWith(targetObservations);
       return {
         checkId: "dependencyArchitecture",
         target: context.target,

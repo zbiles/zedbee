@@ -4,7 +4,7 @@ import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
 import { captureSnapshotRegistry } from "../files/capture-snapshot-registry.js";
 import { inferEnvironments } from "./environments.js";
-import type { ContainedFileReadHooks } from "../files/open-contained-file.js";
+import type { ReadHooksResolver } from "./project-data.js";
 import {
   detectPackageManager,
   lockfileManager,
@@ -180,14 +180,24 @@ export async function inspectRepository(
   snapshotRoot: string,
   dependencies: {
     registry?: SnapshotRegistry;
-    readHooks?(repositoryPath: string): ContainedFileReadHooks | undefined;
+    readHooks?: ReadHooksResolver;
+    /** The new version, for an old one that may have broken project files. */
+    repairedRoot?: string;
   } = {},
 ): Promise<RepositoryInspection> {
   const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
   const registry =
     dependencies.registry ?? (await captureSnapshotRegistry(canonicalRoot));
   const readHooks = dependencies.readHooks ?? (() => undefined);
-  const discovered = await discoverWorkspaces(registry, readHooks);
+  const { repairedRoot } = dependencies;
+  const discovered = await discoverWorkspaces(
+    registry,
+    readHooks,
+    repairedRoot === undefined
+      ? undefined
+      : async () =>
+          captureSnapshotRegistry(await canonicalizeSnapshotRoot(repairedRoot)),
+  );
   assertRequiredPathsAvailable(registry, discovered);
   const sources = discoverRepositoryFiles(registry, (path) =>
     MANAGED_SOURCE_PATH.test(path),
