@@ -19,15 +19,6 @@ import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
-import {
-  analysisKey,
-  analysisStore,
-} from "../../../findings/analysis-reuse.js";
-import {
-  captureAnalysisDependencies,
-  compilerPrograms,
-  isRetainedCompilerCapture,
-} from "../reuse-inputs.js";
 
 const resolvedDependencies = new WeakMap<
   ts.Program,
@@ -40,10 +31,7 @@ export function programResolvedDependencies(
   return resolvedDependencies.get(program);
 }
 
-export type CompilerProgramPurpose = "types" | "lint" | "standalone";
-
 export interface SnapshotProgramInput {
-  readonly reusePurpose?: CompilerProgramPurpose;
   readonly repositoryRoot: string;
   readonly snapshotRoot?: string;
   readonly workspaceAlias?: WorkspaceDirectoryAlias;
@@ -60,47 +48,6 @@ interface SnapshotProgram {
   readonly localReads: readonly string[];
   readonly packageReads: readonly string[];
   readonly writes: readonly string[];
-}
-
-export function createSnapshotProgram(
-  input: SnapshotProgramInput,
-): SnapshotProgram {
-  const dependencies =
-    input.dependencies ??
-    captureAnalysisDependencies({ repositoryRoot: input.repositoryRoot });
-  const store = isRetainedCompilerCapture(dependencies)
-    ? analysisStore<{
-        result: SnapshotProgram;
-        dependencies: CapturedDependencies;
-      }>(compilerPrograms)
-    : undefined;
-  const key =
-    store === undefined
-      ? undefined
-      : analysisKey({ ...input, dependencies: undefined });
-  if (key !== undefined) {
-    const previous = store!.get(key);
-    const manifest = dependencies.manifest();
-    if (
-      previous?.dependencies === dependencies &&
-      manifest !== undefined &&
-      dependencies.validate(manifest)
-    )
-      return previous.result;
-  }
-  const result = createFreshSnapshotProgram({ ...input, dependencies });
-  if (key !== undefined && dependencies.manifest() !== undefined) {
-    const estimatedBytes = result.programs.reduce(
-      (bytes, program) =>
-        bytes +
-        program
-          .getSourceFiles()
-          .reduce((size, source) => size + source.text.length * 32 + 4096, 0),
-      0,
-    );
-    store!.set(key, { result, dependencies }, estimatedBytes);
-  }
-  return result;
 }
 
 /**
@@ -271,7 +218,7 @@ function addReferencedPrograms(
   }
 }
 
-function createFreshSnapshotProgram(
+export function createSnapshotProgram(
   input: SnapshotProgramInput,
 ): SnapshotProgram {
   const repositoryRoot = resolve(input.repositoryRoot);

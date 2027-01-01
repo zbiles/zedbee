@@ -7,10 +7,7 @@ import type { WorkspaceInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
 import { analyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
 import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
-import {
-  createSnapshotProgram,
-  type CompilerProgramPurpose,
-} from "./host/compiler-host.js";
+import { createSnapshotProgram } from "./host/compiler-host.js";
 import {
   loadProjectsWithConfigsFrom,
   loadSnapshotProgramProjects,
@@ -33,7 +30,6 @@ export async function loadSnapshotProjectSet({
   workspace,
   configsFrom,
   dependencies,
-  reusePurpose = "standalone",
 }: {
   readonly snapshotRoot: string;
   readonly repositoryRoot: string;
@@ -41,7 +37,6 @@ export async function loadSnapshotProjectSet({
   /** Uses this snapshot's configuration in place of the workspace's own. */
   readonly configsFrom?: WorkspaceSnapshot;
   readonly dependencies?: CapturedDependencies | undefined;
-  readonly reusePurpose?: CompilerProgramPurpose;
 }): Promise<SnapshotProjectSet> {
   const projects =
     configsFrom === undefined
@@ -60,7 +55,6 @@ export async function loadSnapshotProjectSet({
     ({ input }) =>
       createSnapshotProgram({
         ...input,
-        reusePurpose,
         ...defined({ dependencies }),
       }).programs,
   );
