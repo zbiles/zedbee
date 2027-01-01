@@ -81,6 +81,43 @@ it.each<[string, Layout]>([
     },
   ],
   [
+    "has an alias that goes through its link",
+    {
+      files: {
+        [APP]: 'import "~core/index";',
+        "packages/app/tsconfig.json": {
+          compilerOptions: {
+            types: [],
+            paths: { "~core/*": ["../../node_modules/@x/core/src/*"] },
+          },
+          include: ["src"],
+        },
+      },
+    },
+  ],
+  [
+    "includes files through its link",
+    {
+      files: {
+        "packages/app/tsconfig.json": {
+          compilerOptions: { types: [] },
+          include: ["src", "../../node_modules/@x/core/src"],
+        },
+      },
+    },
+  ],
+  [
+    "loads one of its files as global types",
+    {
+      files: {
+        "packages/app/tsconfig.json": {
+          compilerOptions: { types: ["../core/src/globals.d.ts"] },
+          include: ["src"],
+        },
+      },
+    },
+  ],
+  [
     "has a link to one of its folders",
     { files: {}, links: { "packages/app/src/core": "../../core/src" } },
   ],

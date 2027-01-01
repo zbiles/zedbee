@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import * as ts from "typescript";
 import type { LinkedFolders } from "./linked-folders.js";
 
-interface DirectoryEntries {
+export interface DirectoryEntries {
   readonly files: string[];
   readonly directories: string[];
 }
@@ -11,7 +11,7 @@ interface DirectoryEntries {
  * The matcher behind `ts.sys.readDirectory`. It is not in TypeScript's public
  * types, but Zedbee pins an exact version, and a test compares the results.
  */
-const { matchFiles } = ts as unknown as {
+export const { matchFiles } = ts as unknown as {
   matchFiles: (
     ...query: [
       root: string,
@@ -28,7 +28,7 @@ const { matchFiles } = ts as unknown as {
 };
 
 /** The filters TypeScript passes to a host's `readDirectory`. */
-interface CapturedDirectoryQuery {
+export interface CapturedDirectoryQuery {
   readonly extensions: readonly string[];
   readonly excludes: readonly string[] | undefined;
   readonly includes: readonly string[] | undefined;
@@ -42,7 +42,7 @@ interface CapturedTree {
 }
 
 /** Every directory above the files, with its direct entries. */
-function directoryEntries({
+export function directoryEntries({
   paths,
   linkedFolders,
 }: CapturedTree): ReadonlyMap<string, DirectoryEntries> {
