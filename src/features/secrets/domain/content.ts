@@ -99,6 +99,8 @@ function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
   const baselinePaths = selectedChangedPaths(context, "secrets", "baseline");
   // A link's old text is a path, so the file that replaces it is all new.
   const baselineLinks = new Set(context.snapshots?.baselineSymlinkPaths);
+  // A link holds only a path. The file it names is scanned when it changes.
+  const targetLinks = new Set(context.snapshots?.symlinkPaths);
   const baselinePathFor = (file: ChangedFile): string | undefined => {
     const path = file.previousPath ?? file.path;
     return file.status === "added" ||
@@ -109,7 +111,10 @@ function changedPairs(context: CheckRunContext): readonly ChangedPair[] {
       : path;
   };
   return [...context.changeSet.files.values()]
-    .filter(({ path, status }) => status !== "deleted" && targetPaths.has(path))
+    .filter(
+      ({ path, status }) =>
+        status !== "deleted" && targetPaths.has(path) && !targetLinks.has(path),
+    )
     .sort((left, right) => compareCodeUnits(left.path, right.path))
     .map((file) => ({
       targetPath: file.path,

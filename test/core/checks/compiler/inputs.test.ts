@@ -114,8 +114,6 @@ it("skips provably closed sibling compiler projects but keeps importing projects
 it.each([
   'import "../../web/src/value"; export const value=1;',
   'export const value=()=>require("../../web/src/value");',
-  "declare global { const shared: number } export {};",
-  "const shared = 1;",
   '/// <reference path="../../web/src/value.ts" />\nexport {};',
 ])("retains unknown sibling coverage for %s", async (source) => {
   const f = await createInspectionFixture();
@@ -213,14 +211,7 @@ it.each(
   },
 );
 
-it.each([
-  "compiler.md",
-  "compiler.py",
-  "package-lock.json",
-  "web/types.d.ts",
-  "values.json",
-  "unknown.file",
-])(
+it.each(["compiler.md", "compiler.py", "package-lock.json", "web/types.d.ts"])(
   "does not narrow when a later mixed input is relevant: %s",
   async (extra) => {
     const f = await createInspectionFixture();

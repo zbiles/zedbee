@@ -96,6 +96,12 @@ export function localSourcePaths(
     (workspace) => workspace.sourceFiles,
   );
   const sourceSet = new Set(sources);
+  const { snapshots } = dispatchContext;
+  const links = new Set(
+    snapshotSide === "baseline"
+      ? snapshots?.baselineSymlinkPaths
+      : snapshots?.symlinkPaths,
+  );
   return [
     ...new Set(
       localChecks.flatMap((checkId) => {
@@ -114,7 +120,8 @@ export function localSourcePaths(
             snapshotSide,
           ),
         ];
-        if (checkDefinition(checkId)?.files === "any") return changed;
+        if (checkDefinition(checkId)?.files === "any")
+          return changed.filter((path) => !links.has(path));
         return [
           ...changed.filter(
             (path) => MANAGED_SOURCE_PATH.test(path) && sourceSet.has(path),

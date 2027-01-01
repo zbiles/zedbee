@@ -65,6 +65,8 @@ export const LIMITS = limits({
     valuePreviewCodePoints: 240,
     patternPreviews: 3,
     patternPreviewCodePoints: 80,
+    /** Patterns in the settings that match nothing. */
+    unmatchedPatterns: 10,
     lineDiffMs: 2 * SECOND,
   },
   /** Analysis kept in memory and shared between checks in one scan. */
@@ -104,21 +106,16 @@ export const LIMITS = limits({
     metadataBytes: 32 * MIB,
   },
   installedPackages: { configBytes: 64 * KIB },
-  /** Work allowed when proving a change cannot affect a TypeScript project. */
-  compilerProof: {
-    configBytes: 64 * KIB,
-    sourceBytes: MIB,
-    totalBytes: 8 * MIB,
-    lockfileBytes: 2 * MIB,
-    witnessBytes: 32 * MIB,
-    inventoryFiles: 20_000,
-    inventoryBytes: 4 * MIB,
-    edges: 4_096,
+  /** Work allowed when deciding which TypeScript projects a change affects. */
+  compilerScope: {
+    workspaces: 1_000,
+    /** For each workspace, as are the lookups below. */
     configFiles: 64,
     /** Includes candidate paths that turn out not to exist. */
     configLookups: 192,
-    sourceFiles: 500,
-    projects: 32,
+    configBytes: 64 * KIB,
+    totalConfigBytes: 4 * MIB,
+    sourceBytes: MIB,
   },
   duplication: { sourceBytes: 8 * MIB },
   observationCache: { entries: 256, bytes: 64 * MIB, lookupBytes: 4 * MIB },

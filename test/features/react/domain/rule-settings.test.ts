@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  managedRuleInventory,
+  managedRuleIds,
   validateManagedRuleConfiguration,
 } from "../../../../src/core/configuration/checks/eslint-rules.js";
 
@@ -46,14 +46,14 @@ describe("managed React rule settings", () => {
     ).toThrow(/control character/u);
   });
 
-  it("exposes separate correctness and accessibility inventories", () => {
-    const correctness = managedRuleInventory("reactCorrectness");
-    const accessibility = managedRuleInventory("reactAccessibility");
+  it("keeps correctness and accessibility rules apart", () => {
+    const correctness = managedRuleIds("reactCorrectness");
+    const accessibility = managedRuleIds("reactAccessibility");
 
-    expect(correctness.has("react/prop-types")).toBe(true);
-    expect(correctness.has("react-hooks/rules-of-hooks")).toBe(true);
-    expect(correctness.has("jsx-a11y/no-autofocus")).toBe(false);
-    expect(accessibility.has("jsx-a11y/no-autofocus")).toBe(true);
-    expect(accessibility.has("react/prop-types")).toBe(false);
+    expect(correctness).toContain("react/prop-types");
+    expect(correctness).toContain("react-hooks/rules-of-hooks");
+    expect(correctness).not.toContain("jsx-a11y/no-autofocus");
+    expect(accessibility).toContain("jsx-a11y/no-autofocus");
+    expect(accessibility).not.toContain("react/prop-types");
   });
 });

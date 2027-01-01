@@ -1,6 +1,11 @@
 import { defined } from "../../../shared/defined.js";
 import { PYTHON_TARGET_ID, PYTHON_CHECKS } from "../../python/index.js";
 import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
+import {
+  FIXABLE_CHECK_IDS,
+  isExactFixCheck,
+} from "../../../core/catalog/fixable-checks.js";
+import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
@@ -28,6 +33,36 @@ function describeLimitation(
   if (formatting.usesProject)
     return "Uses the project's installed Prettier, native configuration, and plugins under explicit trust.";
   return limitation;
+}
+
+/** The command that fixes some of this check's findings in the selected files. */
+function describeAutomaticFix(
+  id: CheckId,
+  selected: SelectedAnalyzers,
+  { lintUsesProject }: ChecksDescriptionContext,
+): string | undefined {
+  const pythonOnly = selected.python && !selected.native;
+  const projectRules = lintUsesProject && isExactFixCheck(id);
+  return FIXABLE_CHECK_IDS.some((fixable) => fixable === id) &&
+    !pythonOnly &&
+    !projectRules
+    ? `zedbee fix ${id}`
+    : undefined;
+}
+
+/** Who turned a check off, when no override turns it on for some files. */
+function turnedOffReason(
+  id: CheckId,
+  config: ResolvedConfig,
+): string | undefined {
+  const enabledSomewhere = [
+    config.checks[id],
+    ...config.overrides.map(({ checks }) => checks[id]),
+  ].some((policy) => (policy?.severity ?? "off") !== "off");
+  if (enabledSomewhere) return undefined;
+  return config.configurationOrigins[id].severity?.kind === "repository"
+    ? "Turned off in the repository settings."
+    : `Turned off in the ${config.profile} profile.`;
 }
 
 export function describeCheck(
@@ -83,11 +118,8 @@ export function describeCheck(
         }
       : {}),
     limitation: describeLimitation(id, selected, context),
-    ...(CATALOG[id].automaticFix === undefined ||
-    (selected.python && !selected.native)
-      ? {}
-      : { automaticFix: CATALOG[id].automaticFix }),
+    ...defined({ automaticFix: describeAutomaticFix(id, selected, context) }),
     configuration: describeConfiguration(id, config),
-    ...defined({ reason: runtime.reason }),
+    ...defined({ reason: turnedOffReason(id, config) ?? runtime.reason }),
   });
 }
