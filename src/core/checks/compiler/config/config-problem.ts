@@ -19,6 +19,10 @@ const CONFIG_PROBLEMS = {
     issue: "One of its settings has the wrong kind of value",
     fix: "Correct the value, then rerun the scan. Running tsc --noEmit -p with this file shows which one.",
   },
+  absent: {
+    issue: "There is no tsconfig.json in its folder or in any folder above",
+    fix: "Add a tsconfig.json that covers these TypeScript files to Git, or turn off this check for them.",
+  },
   missing: {
     issue:
       "This file, or one that it extends or references, is not in the checked version",

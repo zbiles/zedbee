@@ -1,6 +1,8 @@
 import { posix } from "node:path";
 import { isRecord } from "../../../../shared/is-record.js";
+import type { WorkspaceInspection } from "../../../project/types.js";
 import { workspaceContainsFile } from "../../../project/workspace-owner.js";
+import { canonicalWorkspaceConfig } from "../config/config-candidates.js";
 import { fixedPart, jsxRuntimes, pathFrom, strings } from "./mentions.js";
 
 /** One `paths` entry. Both parts can hold a `*`. */
@@ -12,7 +14,9 @@ interface Alias {
 
 /** How a workspace's `tsconfig` files widen what its project loads. */
 export interface ProjectOptions {
-  /** Folders whose whole contents the project can include. */
+  /** What the project lists as its files, whether or not they are imported. */
+  readonly included: ReadonlySet<string>;
+  /** Other folders that the project can load any file from. */
   readonly folders: ReadonlySet<string>;
   /** Specifiers loaded without an import. */
   readonly packages: ReadonlySet<string>;
@@ -21,7 +25,13 @@ export interface ProjectOptions {
   readonly aliases: readonly Alias[];
 }
 
+type ProjectWorkspace = Pick<
+  WorkspaceInspection,
+  "relativeRoot" | "tsconfigPaths"
+>;
+
 interface ConfigFile {
+  readonly path: string;
   readonly folder: string;
   readonly config: Record<string, unknown>;
   readonly compiler: Record<string, unknown>;
@@ -48,28 +58,35 @@ function includedPart(pattern: string): string {
 }
 
 function includedFolders(
-  { folder, config, compiler }: ConfigFile,
-  workspaceRoot: string,
+  { path, folder, config }: ConfigFile,
+  workspace: ProjectWorkspace,
   resolveRequest: ResolveRequest,
 ): readonly string[] {
-  const requests = strings([
-    config.include,
-    config.files,
-    compiler.rootDirs,
-    compiler.typeRoots,
-    strings(compiler.types).filter((type) => type.startsWith(".")),
-  ]).map(includedPart);
   // Without a list, a project covers its own folder. A shared config that it
   // extends from elsewhere does not add the folder that config is in.
   const coversItsFolder =
     config.include === undefined &&
     config.files === undefined &&
-    workspaceContainsFile(workspaceRoot, `${folder}/tsconfig.json`);
+    (path === canonicalWorkspaceConfig(workspace) ||
+      workspaceContainsFile(workspace.relativeRoot, `${folder}/tsconfig.json`));
   return [
-    ...requests,
-    ...referencedFolders(config.references),
+    ...strings([config.include, config.files]).map(includedPart),
     ...(coversItsFolder ? ["."] : []),
   ].flatMap((request) => resolveRequest(folder, request) ?? []);
+}
+
+function loadedFolders(
+  { folder, config, compiler }: ConfigFile,
+  resolveRequest: ResolveRequest,
+): readonly string[] {
+  const requests = strings([
+    compiler.rootDirs,
+    compiler.typeRoots,
+    strings(compiler.types).filter((type) => type.startsWith(".")),
+  ]).map(includedPart);
+  return [...requests, ...referencedFolders(config.references)].flatMap(
+    (request) => resolveRequest(folder, request) ?? [],
+  );
 }
 
 function aliasesIn(
@@ -92,14 +109,18 @@ function aliasesIn(
  * kept as well, which can only widen the result.
  */
 export function readProjectOptions(
-  workspaceRoot: string,
+  workspace: ProjectWorkspace,
   configs: ReadonlyMap<string, Record<string, unknown>>,
 ): ProjectOptions {
   const resolveRequest: ResolveRequest = (folder, request) =>
     request.startsWith(CONFIG_FOLDER)
-      ? pathFrom(workspaceRoot, `.${request.slice(CONFIG_FOLDER.length)}`)
+      ? pathFrom(
+          workspace.relativeRoot,
+          `.${request.slice(CONFIG_FOLDER.length)}`,
+        )
       : pathFrom(folder, request);
   const files: readonly ConfigFile[] = [...configs].map(([path, config]) => ({
+    path,
     folder: posix.dirname(path),
     config,
     compiler: isRecord(config.compilerOptions) ? config.compilerOptions : {},
@@ -112,10 +133,11 @@ export function readProjectOptions(
     ),
   );
   return {
+    included: new Set(
+      files.flatMap((file) => includedFolders(file, workspace, resolveRequest)),
+    ),
     folders: new Set(
-      files.flatMap((file) =>
-        includedFolders(file, workspaceRoot, resolveRequest),
-      ),
+      files.flatMap((file) => loadedFolders(file, resolveRequest)),
     ),
     packages: new Set([
       "tslib",

@@ -1,12 +1,29 @@
 import { LIMITS } from "./settings/limits.js";
 import { isAbsolute, relative, sep } from "node:path";
 
+const POSIX = sep === "/";
+
+/** An empty, "." or ".." part, or a slash at the end. */
+const UNRESOLVED_PART = /\/\.{0,2}(?:\/|$)/;
+
+function isResolved(path: string): boolean {
+  return path.startsWith("/") && !UNRESOLVED_PART.test(path);
+}
+
+/** Whether comparing the text of two paths is enough. Node's `relative` resolves
+ * both first, which adds up over the many thousand lookups of one type check. */
+function areResolved(root: string, path: string): boolean {
+  return POSIX && isResolved(path) && isResolved(root);
+}
+
 export function normalizeRepositoryPath(path: string): string {
-  return path.split(sep).join("/");
+  return POSIX ? path : path.replaceAll(sep, "/");
 }
 
 /** The path from `root` to `path`, with forward slashes on every platform. */
 export function relativeRepositoryPath(root: string, path: string): string {
+  if (areResolved(root, path) && path.startsWith(`${root}/`))
+    return path.slice(root.length + 1);
   return normalizeRepositoryPath(relative(root, path));
 }
 
@@ -39,6 +56,8 @@ export function hasEmptyOrDotSegment(path: string): boolean {
 }
 
 export function isContainedPath(root: string, candidate: string): boolean {
+  if (areResolved(root, candidate))
+    return candidate === root || candidate.startsWith(`${root}/`);
   const pathFromRoot = relative(root, candidate);
   return (
     pathFromRoot === "" ||

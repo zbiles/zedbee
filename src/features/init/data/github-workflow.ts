@@ -8,7 +8,11 @@ import {
   type InitFileChange,
 } from "../../../shared/file-change.js";
 import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { type Step, dependencySteps } from "./workflow-dependencies.js";
+import {
+  dependencySteps,
+  type Step,
+  WorkflowRefusal,
+} from "./workflow-dependencies.js";
 
 export const GITHUB_WORKFLOW_PATH = ".github/workflows/zedbee.yml";
 
@@ -128,11 +132,14 @@ export async function prepareGithubWorkflow(
   let steps: Step[];
   try {
     steps = await dependencySteps(root, inspection);
-  } catch {
+  } catch (error) {
+    const reason =
+      error instanceof WorkflowRefusal
+        ? error.message
+        : "Swarm could not work out how this project installs its dependencies. Check that each package.json is valid.";
     return {
       status: "unsupported",
-      message:
-        "A dependency installation could not be inferred safely. Configure package-manager declarations and one lockfile per project folder, then add the GitHub workflow.",
+      message: `${reason} Then add the GitHub workflow.`,
     };
   }
   const after =
