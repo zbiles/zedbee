@@ -12,6 +12,10 @@ import {
   URL_SCHEME,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
+import {
+  publishedSource,
+  publishedSources,
+} from "../../../core/checks/project/built-source.js";
 import { packageExportTargetsForConditions } from "../../../core/checks/project/package-export-targets.js";
 
 function entrypointRecord(value: unknown): Record<string, unknown> {
@@ -49,7 +53,10 @@ function manifestEntrypoints(
     ) {
       const exportsRecord = exportsValue as Record<string, unknown>;
       for (const key of Object.keys(exportsRecord).sort(compareCodeUnits)) {
-        if (key === "." || (/^\.\/[^*]+$/u.test(key) && !key.includes(".."))) {
+        if (
+          key === "." ||
+          (/^\.\/[^*]*\*?[^*]*$/u.test(key) && !key.includes(".."))
+        ) {
           result.set(
             key,
             packageExportTargetsForConditions(
@@ -86,11 +93,10 @@ const ENTRY_EXTENSIONS = [
   ".cjs",
 ] as const;
 
-function containedEntrypoint(
+function containedTarget(
   workspace: WorkspaceInspection,
-  sourceFiles: ReadonlySet<string>,
   target: string,
-): string | undefined {
+): string {
   if (
     target.length === 0 ||
     target.includes("\\") ||
@@ -106,21 +112,53 @@ function containedEntrypoint(
   if (leavesFolder(base)) {
     throw new TypeError("Workspace entrypoint escaped the snapshot");
   }
-  const candidates = new Set<string>([
-    base,
-    base.replace(/(^|\/)dist\//u, "$1src/"),
-  ]);
-  for (const candidate of [...candidates]) {
-    const withoutExtension = candidate.replace(
-      /\.(?:[cm]?js|jsx|d\.ts)$/iu,
-      "",
-    );
-    for (const extension of ENTRY_EXTENSIONS) {
-      candidates.add(`${withoutExtension}${extension}`);
-      candidates.add(`${candidate}/index${extension}`);
-    }
-  }
-  return [...candidates].find((candidate) => sourceFiles.has(candidate));
+  return base;
+}
+
+/** The export pattern Node applies: the one with the longest part before `*`. */
+function patternFor(key: string, patterns: readonly string[]) {
+  return patterns
+    .filter((pattern) => {
+      const [before = "", after = ""] = pattern.split("*");
+      return (
+        key.length >= pattern.length &&
+        key.startsWith(before) &&
+        key.endsWith(after)
+      );
+    })
+    .sort(
+      (left, right) =>
+        right.indexOf("*") - left.indexOf("*") || right.length - left.length,
+    )[0];
+}
+
+/** Each import a workspace's `*` exports allow, with the source it reaches. */
+function patternEntries(
+  workspace: WorkspaceInspection,
+  sourceFiles: ReadonlySet<string>,
+  entrypoints: ReturnType<typeof manifestEntrypoints>,
+): readonly (readonly [string, string])[] {
+  const patterns = [...entrypoints.keys()].filter((key) => key.includes("*"));
+  const reached = (pattern: string) =>
+    (entrypoints.get(pattern) ?? [])
+      .filter((target): target is string => target?.includes("*") === true)
+      .flatMap((target) => [
+        ...publishedSources(containedTarget(workspace, target), sourceFiles),
+      ])
+      .map(([capture, source]) => ({
+        key: pattern.replace("*", () => capture),
+        source,
+      }))
+      .filter(
+        ({ key }) =>
+          !entrypoints.has(key) && patternFor(key, patterns) === pattern,
+      );
+  // Later entries replace earlier ones, and the first target listed wins.
+  return patterns.flatMap((pattern) =>
+    reached(pattern)
+      .reverse()
+      .map(({ key, source }) => [key, source] as const),
+  );
 }
 
 function workspaceAliasEntries(
@@ -142,19 +180,30 @@ function workspaceAliasEntries(
     ]),
     ...(workspace.sourceFiles.length === 1 ? workspace.sourceFiles : []),
   ];
-  for (const exportKey of [".", ...entrypoints.keys()].sort(compareCodeUnits)) {
+  const add = (exportKey: string, entry: string): void => {
+    const specifier =
+      exportKey === "." ? name : `${name}/${exportKey.slice(2)}`;
+    entries.push([`${specifier}$`, join(snapshotRoot, entry)]);
+  };
+  for (const [key, entry] of patternEntries(
+    workspace,
+    sourceFiles,
+    entrypoints,
+  ))
+    add(key, entry);
+  const exact = [...entrypoints.keys()].filter((key) => !key.includes("*"));
+  for (const exportKey of [".", ...exact].sort(compareCodeUnits)) {
     const entry =
       (entrypoints.get(exportKey) ?? [])
         .filter((target): target is string => target !== null)
-        .map((target) => containedEntrypoint(workspace, sourceFiles, target))
+        .map((target) =>
+          publishedSource(containedTarget(workspace, target), sourceFiles),
+        )
         .find((candidate) => candidate !== undefined) ??
       (exportKey === "." && manifest.exports === undefined
         ? rootFallbacks.find((candidate) => sourceFiles.has(candidate))
         : undefined);
-    if (entry === undefined) continue;
-    const specifier =
-      exportKey === "." ? name : `${name}/${exportKey.slice(2)}`;
-    entries.push([`${specifier}$`, join(snapshotRoot, entry)]);
+    if (entry !== undefined) add(exportKey, entry);
   }
   return entries;
 }

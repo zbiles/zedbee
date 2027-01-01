@@ -13,6 +13,12 @@ import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker
 
 const JSCPD_REPORT = "jscpd-report.json";
 
+/**
+ * Files that use the same modules repeat the same imports, and no shared code
+ * could replace them. An alias such as `import A = B.C` is not matched.
+ */
+const IMPORT_DECLARATION = String.raw`(?m)^import\s[^;=]*?["'][^"']*["'];?`;
+
 interface JscpdRun {
   readonly root: string;
   /** Repository-relative files to compare. */
@@ -70,6 +76,7 @@ export async function withJscpdReport<T>(
       // Listed here because a command line cannot hold a large workspace.
       path: run.files.map((path) => join(run.root, path)),
       format: ["javascript", "jsx", "typescript", "tsx"],
+      ignorePattern: [IMPORT_DECLARATION],
       reporters: ["json"],
       output: output.path,
       threshold: run.threshold,

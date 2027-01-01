@@ -1,3 +1,4 @@
+import type { Observation } from "../../findings/types.js";
 import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
 
 // Only reviewed built-in vocabulary is interpolated into package-owned templates.
@@ -60,6 +61,7 @@ const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
           message,
         ),
     ],
+    ["no-undef", (message) => /^'[^'\r\n]+' is not defined\.$/u.test(message)],
     [
       "no-unused-vars",
       (message) =>
@@ -126,16 +128,52 @@ const CONTEXTUAL_TEMPLATES: ReadonlyMap<string, (message: string) => boolean> =
     ],
   ]);
 
+/**
+ * Rules whose stored message is a whole sentence without the name of what it is
+ * about. The name is only added to the message a person reads.
+ */
+const NAMED_SUBJECT_RULES: ReadonlySet<string> = new Set([
+  "dependencies",
+  "devDependencies",
+  "unlisted",
+  "unresolved",
+  "exports",
+  "types",
+  "nsExports",
+  "nsTypes",
+  "duplicates",
+  "no-circular",
+  "no-unresolved",
+  "no-missing-dependency",
+  "no-production-to-dev-dependency",
+  "no-source-to-test",
+]);
+
+const NAMED_SUBJECT = /^[A-Z][^'\r\n]* '[^'\r\n]+'[^'\r\n]*\.$/u;
+
+export function namesItsSubject(rule: string): boolean {
+  return NAMED_SUBJECT_RULES.has(rule);
+}
+
+/** Matches such a problem with the same one before the change. */
+export function namedSubjectKey(observation: Observation): string {
+  const { check, rule, identity, comparisonIdentity } = observation;
+  return JSON.stringify([check, rule, comparisonIdentity ?? identity]);
+}
+
 export function matchesContextualTemplate(
   rule: string,
   message: string,
 ): boolean {
-  return CONTEXTUAL_TEMPLATES.get(rule)?.(message) === true;
+  return namesItsSubject(rule)
+    ? NAMED_SUBJECT.test(message)
+    : CONTEXTUAL_TEMPLATES.get(rule)?.(message) === true;
 }
 
 export function supportsContextualRule(rule: string): boolean {
   return (
     CONTEXTUAL_TEMPLATES.has(rule) ||
+    namesItsSubject(rule) ||
     rule === "@typescript-eslint/no-redundant-type-constituents"
   );
 }

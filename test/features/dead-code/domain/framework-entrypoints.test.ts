@@ -43,6 +43,8 @@ it("selects captured default Next conventions without rooting helpers or shadowe
     "app/(group)/robots.ts",
     "app/@slot/default.tsx",
     "app/global-error.tsx",
+    // Loaded by the test runner, not by Next.js.
+    "app/page.test.tsx",
     "app/sub/icon.tsx",
     "app/sub/sitemap.ts",
     "instrumentation.ts",

@@ -91,3 +91,11 @@ it("does not nest finally under except", async () => {
 `);
   expect(metric?.score).toBe(4);
 });
+
+it("refuses to score when an unknown block header may hide the code below", async () => {
+  await expect(
+    scorePythonReadability(
+      "def f(x):\n    match x:\n        case 'a' 'b':\n            pass\n    if x:\n        pass\n",
+    ),
+  ).rejects.toThrow("Python source could not be parsed.");
+});

@@ -200,6 +200,10 @@ export function missingCloneFragmentLocations(
   );
 }
 
+function duplicateMessage(copy: NormalizedCloneFragment): string {
+  return `This code is also in ${copy.file}:${copy.startLine}-${copy.endLine}, and the project is over its duplication limit.`;
+}
+
 export function cloneObservations(
   report: NormalizedDuplicationReport,
   threshold: number,
@@ -215,9 +219,10 @@ export function cloneObservations(
         rule: "duplicate-fragment",
         identity: `${clone.identity}/fragment=${index + 1}`,
         severity: "error",
-        message: "Duplicated code exceeds the configured project threshold.",
+        message: duplicateMessage(clone.fragments[index === 0 ? 1 : 0]),
         location,
-        remediation: "Extract shared logic or remove the duplicated fragment.",
+        remediation:
+          "Move the shared code to one place, or remove one of the copies.",
       })),
     ),
   );

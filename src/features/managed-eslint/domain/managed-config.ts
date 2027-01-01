@@ -18,10 +18,12 @@ import type { CheckId } from "../../../core/catalog/check-ids.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { markUnresettableAnalyzerState } from "../../../core/checks/processes/retention.js";
 import { cyclomaticHotspotRule } from "./cyclomatic-hotspot-rule.js";
+import { KNOWN_GLOBALS } from "./known-globals.js";
 import { readabilityComplexityRule } from "./readability-rule.js";
 import {
   managedReactAccessibilityConfig,
   managedReactCorrectnessConfig,
+  type ReactRenderer,
 } from "./react-config.js";
 import {
   validateManagedRuleConfiguration,
@@ -43,6 +45,7 @@ export type ManagedEslintMode =
 
 export type ReactCorrectnessConfigFactory = (
   reactVersion: string,
+  renderer?: ReactRenderer,
 ) => Linter.Config;
 
 export interface ManagedConfigOptions {
@@ -51,6 +54,7 @@ export interface ManagedConfigOptions {
   readonly accessibilitySettings?: Readonly<AccessibilitySettings>;
   readonly ruleOverrides?: Readonly<Record<string, EslintRuleConfiguration>>;
   readonly reactVersion?: string;
+  readonly reactRenderer?: ReactRenderer;
   readonly reactCorrectnessConfigFactory?: ReactCorrectnessConfigFactory;
   readonly typedProject?: {
     readonly programs: readonly ts.Program[];
@@ -170,7 +174,7 @@ export function groupFilesByRules(
   );
 }
 
-function ruleCheckId(mode: ManagedEslintMode): RuleCheckId | undefined {
+export function ruleCheckId(mode: ManagedEslintMode): RuleCheckId | undefined {
   switch (mode) {
     case "lint":
       return "lint";
@@ -198,7 +202,7 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
       }
       return (
         options.reactCorrectnessConfigFactory ?? managedReactCorrectnessConfig
-      )(options.reactVersion);
+      )(options.reactVersion, options.reactRenderer);
     case "react-accessibility":
       return managedReactAccessibilityConfig(options.accessibilitySettings);
     case "complexity":
@@ -364,7 +368,12 @@ export function managedConfig(
   if (options.mode === "lint") {
     config.push({
       files: JAVASCRIPT_FILES,
-      rules: { ...js.configs.recommended.rules },
+      languageOptions: { globals: { ...KNOWN_GLOBALS } },
+      rules: {
+        ...js.configs.recommended.rules,
+        // A `global process` comment is harmless when the name is known.
+        "no-redeclare": ["error", { builtinGlobals: false }],
+      },
     });
     config.push(...lintPresetConfigs(options));
   }
