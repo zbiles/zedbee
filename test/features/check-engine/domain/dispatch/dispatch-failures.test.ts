@@ -124,6 +124,24 @@ describe("observation result preparation failures", () => {
     });
   });
 
+  it("says a check was stopped, not that its installation is broken", async () => {
+    const { execution } = await prepareFailure(
+      new AnalyzerJobError({
+        checkId: "types",
+        operation: "collect",
+        category: "cancellation",
+        engine: { name: "typescript", version: "1.2.3" },
+      }),
+    );
+    const error = execution.result.error;
+    expect(error?.code).toBe("ADAPTER_EXECUTION_FAILED");
+    expect(error?.message).toBe(
+      "TypeScript was stopped before it finished with the repository root.",
+    );
+    expect(error?.remediation).toContain("zedbee service stop");
+    expect(error?.remediation).not.toContain("installation");
+  });
+
   it.each(["types", "custom-analyzer"])(
     "keeps malformed %s preparation exceptions private with only managed phase metadata",
     async (checkId) => {
