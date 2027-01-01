@@ -7,6 +7,8 @@ import {
   previousOrdinal,
   type FileContinuity,
 } from "./file-continuity.js";
+import { editedCopy, tokenRuns, type OldCopy } from "./edited-clones.js";
+import type { LineRun } from "../../../shared/line-runs.js";
 import { cloneObservations } from "./normalize-clone.js";
 import { tokenSpan, type TokenSpan } from "./token-span.js";
 import type {
@@ -106,6 +108,77 @@ function pairedIndex(
   return index === undefined || used.has(index) ? undefined : index;
 }
 
+/** The old copies in each file, with the code they hold. */
+function copiesByFile(
+  old: readonly Observation[],
+  sources: DuplicationSourceIndex,
+): ReadonlyMap<string, readonly OldCopy[]> {
+  const copies = new Map<string, OldCopy[]>();
+  old.forEach((item, index) => {
+    const loc = item.location as NormalizedCloneFragment;
+    const span = tokenSpan(loc, sources);
+    if (span === undefined) return;
+    copies.set(loc.file, [...(copies.get(loc.file) ?? []), { ...span, index }]);
+  });
+  return copies;
+}
+
+type FindOldCopy = (
+  location: NormalizedCloneFragment,
+  used: ReadonlySet<number>,
+) => number | undefined;
+
+/** Finds the old copies that edited ones came from. */
+function editedCopies(
+  { canPair, mode, targetSources, previousPath }: Comparison,
+  old: readonly Observation[],
+  baselineSources: DuplicationSourceIndex,
+): FindOldCopy {
+  if (!canPair || mode !== "mild") return () => undefined;
+  const copies = copiesByFile(old, baselineSources);
+  const runsByFile = new Map<string, readonly LineRun[]>();
+  return (location, used) => {
+    const found = tokenSpan(location, targetSources);
+    const file = previousPath(location.file);
+    const left = copies.get(file)?.filter(({ index }) => !used.has(index));
+    if (found === undefined || left === undefined || left.length === 0)
+      return undefined;
+    const runs =
+      runsByFile.get(location.file) ??
+      tokenRuns(
+        baselineSources.get(file)!.tokens,
+        targetSources.get(location.file)!.tokens,
+      );
+    runsByFile.set(location.file, runs);
+    return editedCopy(runs, left, found)?.index;
+  };
+}
+
+/** The old copy that each current one was, where there is one. */
+function pairOccurrences(
+  comparison: Comparison,
+  current: readonly Observation[],
+  old: readonly Observation[],
+  baselineSources: DuplicationSourceIndex,
+): ReadonlyMap<Observation, number> {
+  const pairs = new Map<Observation, number>();
+  const used = new Set<number>();
+  const untouched: FindOldCopy = (location, taken) =>
+    pairedIndex(comparison, location, taken);
+  const edited = editedCopies(comparison, old, baselineSources);
+  // Untouched copies claim their old ones before edited copies may.
+  for (const find of [untouched, edited]) {
+    for (const item of current) {
+      if (pairs.has(item)) continue;
+      const index = find(item.location as NormalizedCloneFragment, used);
+      if (index === undefined) continue;
+      used.add(index);
+      pairs.set(item, index);
+    }
+  }
+  return pairs;
+}
+
 /** One side's clones and the tokenized sources they were found in. */
 interface CloneSide {
   readonly report: NormalizedDuplicationReport;
@@ -159,15 +232,12 @@ export function compareCloneOccurrences(
   const old = occurrences(baseline.report);
   const baselineOver = baseline.report.percentage > threshold;
   const comparison = createComparison(options, old, baselineOver);
-  const used = new Set<number>();
+  const current = occurrences(target.report);
+  const pairs = pairOccurrences(comparison, current, old, baseline.sources);
   const oldOutput: Observation[] = baselineOver ? [...old] : [];
   const newOutput: Observation[] = [];
-  for (const item of occurrences(target.report)) {
-    const index = pairedIndex(
-      comparison,
-      item.location as NormalizedCloneFragment,
-      used,
-    );
+  for (const item of current) {
+    const index = pairs.get(item);
     if (index === undefined) {
       newOutput.push({
         ...item,
@@ -175,7 +245,6 @@ export function compareCloneOccurrences(
       });
       continue;
     }
-    used.add(index);
     const key = `dup-occurrence:${sha256Hex(
       JSON.stringify([index, old[index]!.identity]),
     )}`;

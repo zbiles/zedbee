@@ -1,5 +1,6 @@
 import type { Observation } from "../../../core/findings/types.js";
-import { functionLines, mostlySame } from "./function-lines.js";
+import { mostlySame } from "../../../shared/line-similarity.js";
+import { functionLines } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 
 /**

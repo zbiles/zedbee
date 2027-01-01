@@ -1,3 +1,7 @@
+import {
+  countLines,
+  type LineCounts,
+} from "../../../shared/line-similarity.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import * as ts from "typescript";
 import type { LIMITS } from "../../../shared/settings/limits.js";
@@ -18,6 +22,8 @@ interface Token {
 
 export interface SourceMoveEntity extends MetricEntitySpan {
   readonly tokens: readonly Token[];
+  /** Read only when nothing simpler matches it. */
+  readonly lines: () => LineCounts;
 }
 
 export type SourceMoveLimits = Record<keyof typeof LIMITS.sourceMoves, number>;
@@ -151,7 +157,14 @@ function collectFile(
   return value.entities.map((span) => {
     state.signal?.throwIfAborted();
     assertWithinTime(state);
-    const entity = { ...span, tokens: spanTokens(tokens, span, state) };
+    const entity = {
+      ...span,
+      tokens: spanTokens(tokens, span, state),
+      lines: () =>
+        countLines(
+          value.source.slice(span.startOffset, span.endOffset).split(/\r?\n/u),
+        ),
+    };
     const key = sha256Hex(
       JSON.stringify([
         span.entity.kind,

@@ -260,7 +260,10 @@ async function inspectSnapshots(
   snapshots: Awaited<ReturnType<typeof buildSnapshotPair>>,
 ): Promise<SelectedCheckApplicability> {
   const [baselineInspection, targetInspection] = await settleSnapshotWork(
-    () => inspectRepository(snapshots.baselineDir),
+    () =>
+      inspectRepository(snapshots.baselineDir, {
+        repairedRoot: snapshots.targetDir,
+      }),
     () => inspectRepository(snapshots.targetDir),
   );
   const inspection: ChecksInspection = {

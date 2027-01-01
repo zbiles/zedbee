@@ -37,23 +37,36 @@ async function readLocationSources(
   return files;
 }
 
+async function pairLocations(
+  { baseline, target }: Pick<SnapshotSet, "baseline" | "target">,
+  sources: ObservationSources,
+  changeSet: CheckRunContext["changeSet"],
+) {
+  return pairLocationObservations(
+    {
+      observations: baseline,
+      files: await readLocationSources(baseline, sources.baselineRegistry),
+    },
+    {
+      observations: target,
+      files: await readLocationSources(target, sources.targetRegistry),
+    },
+    changeSet,
+  );
+}
+
 /** Matches observations known only by position through the lines around them. */
 export async function pairByLocation(
   set: SnapshotSet,
   sources: ObservationSources,
   changeSet: CheckRunContext["changeSet"],
 ): Promise<SnapshotSet> {
-  const before = set.baseline.filter(isLocationOnly);
-  const after = set.target.filter(isLocationOnly);
-  const paired = pairLocationObservations(
+  const paired = await pairLocations(
     {
-      observations: before,
-      files: await readLocationSources(before, sources.baselineRegistry),
+      baseline: set.baseline.filter(isLocationOnly),
+      target: set.target.filter(isLocationOnly),
     },
-    {
-      observations: after,
-      files: await readLocationSources(after, sources.targetRegistry),
-    },
+    sources,
     changeSet,
   );
   return {
@@ -85,35 +98,59 @@ async function readMovedSources(
   return result;
 }
 
-/** Matches observations whose surrounding code moved to another place. */
-export async function pairBySourceMove(
+/** Gives old measurements the names their functions moved to. */
+export function pairMovedMetrics(
+  set: SnapshotSet,
+  moves: SourceMoveMap,
+): SnapshotSet {
+  return {
+    ...set,
+    baseline: pairSourceMoveMetrics(set.baseline, set.target, moves),
+  };
+}
+
+/** Matches problems of movable rules, which may be in code that moved. */
+export async function pairMovableRules(
   set: SnapshotSet,
   moves: SourceMoveMap,
   sources: ObservationSources,
-  { checkId, signal }: { checkId: string; signal: AbortSignal },
+  context: Pick<CheckRunContext, "changeSet" | "signal">,
 ): Promise<SnapshotSet> {
-  if (checkDefinition(checkId)?.movableRules === undefined)
-    return {
-      ...set,
-      baseline: pairSourceMoveMetrics(set.baseline, set.target, moves),
-    };
-  const paired = pairSourceMoveLocations(set.baseline, set.target, moves, {
-    baseline: await readMovedSources(
-      moves.pairs.map((pair) => pair.baseline.entity.file),
-      sources.baselinePaths,
-      sources.baselineRegistry,
-      signal,
-    ),
-    target: await readMovedSources(
-      moves.pairs.map((pair) => pair.target.entity.file),
-      sources.targetPaths,
-      sources.targetRegistry,
-      signal,
-    ),
-  });
+  const isMovable = ({ check, rule }: Observation) =>
+    checkDefinition(check)?.movableRules?.includes(rule) === true;
+  const { moved, left } = pairSourceMoveLocations(
+    {
+      baseline: set.baseline.filter(isMovable),
+      target: set.target.filter(isMovable),
+    },
+    moves,
+    {
+      baseline: await readMovedSources(
+        moves.pairs.map((pair) => pair.baseline.entity.file),
+        sources.baselinePaths,
+        sources.baselineRegistry,
+        context.signal,
+      ),
+      target: await readMovedSources(
+        moves.pairs.map((pair) => pair.target.entity.file),
+        sources.targetPaths,
+        sources.targetRegistry,
+        context.signal,
+      ),
+    },
+  );
+  const paired = await pairLocations(left, sources, context.changeSet);
   return {
     ...set,
-    baseline: paired.baselineObservations,
-    target: paired.targetObservations,
+    baseline: [
+      ...set.baseline.filter((observation) => !isMovable(observation)),
+      ...moved.baseline,
+      ...paired.baselineObservations,
+    ],
+    target: [
+      ...set.target.filter((observation) => !isMovable(observation)),
+      ...moved.target,
+      ...paired.targetObservations,
+    ],
   };
 }
