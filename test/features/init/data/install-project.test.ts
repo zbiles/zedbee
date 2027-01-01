@@ -95,6 +95,29 @@ describe("project installation targets", () => {
     },
   );
 
+  it.each([
+    ["the root's, in a workspace it lists", "packages/a", {}, "pnpm"],
+    ["its own, in a separate project", "docs", {}, "npm"],
+    ["the one it names", "packages/a", { packageManager: "npm@11.0.0" }, "npm"],
+  ])("uses %s, beside an npm lockfile", async (_, root, manifest, expected) => {
+    const repo = await createGitRepository();
+    await repo.write("package.json", "{}");
+    await repo.write("pnpm-workspace.yaml", "packages: [packages/*]");
+    await repo.write(`${root}/package.json`, JSON.stringify(manifest));
+    await repo.write(`${root}/package-lock.json`, "");
+    const [target] = await projectInstallTargets(repo.root, [root]);
+    expect(target?.manager).toBe(expected);
+  });
+
+  it("uses a workspace's own manager when its root shows none", async () => {
+    const repo = await createGitRepository();
+    await repo.write("package.json", '{"workspaces":["packages/*"]}');
+    await repo.write("packages/a/package.json", "{}");
+    await repo.write("packages/a/pnpm-lock.yaml", "");
+    const [target] = await projectInstallTargets(repo.root, ["packages/a"]);
+    expect(target?.manager).toBe("pnpm");
+  });
+
   it("does not name a pnpm workspace root that pnpm does not see", async () => {
     const repo = await createGitRepository();
     await repo.write(
