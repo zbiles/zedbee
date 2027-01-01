@@ -13,6 +13,7 @@ import {
   wrapTerminalWords,
 } from "../../../../../shared/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
+import { checkName } from "./check-label.js";
 import { checkLabel } from "../../../../../core/catalog/check-label.js";
 import type { ScanReport } from "../../../../reports/index.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
@@ -42,17 +43,12 @@ export function skippedCheckSummaries(
   for (const check of checks) {
     if (check.status !== "skipped") continue;
     const reason = check.skipReason ?? "Not applicable";
-    const label = checkLabel(check.checkId);
-    const name =
-      check.target === undefined || check.target === "."
-        ? label
-        : `${label} (${check.target})`;
     let checksForReason = groups.get(reason);
     if (checksForReason === undefined) {
       checksForReason = new Set();
       groups.set(reason, checksForReason);
     }
-    checksForReason.add(name);
+    checksForReason.add(checkName(check));
   }
   return [...groups].map(
     ([reason, names]) => `${reason} — ${[...names].join(", ")}`,
@@ -206,14 +202,6 @@ export function scanResultCountLine(
       ? noCompletedChecksText(report)
       : `${passed} passed`;
   return `${passedText} · ${countLabel(warnings, "warning")}${includeFailed ? ` · ${failed} failed` : ""}`;
-}
-
-function checkName(check: CheckResult): string {
-  const target =
-    check.target === undefined || check.target === "."
-      ? ""
-      : ` (${check.target})`;
-  return `${checkLabel(check.checkId)}${target}`;
 }
 
 /** Joins the listed paths, then counts any that were left out. */

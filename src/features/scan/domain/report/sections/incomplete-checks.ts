@@ -1,12 +1,11 @@
-import { INSTALLATION_CONTEXTUAL_PREFIX } from "../../../../../core/checks/results/installation-diagnostic.js";
 import type {
   CheckResult,
   StructuralParseFailures,
 } from "../../../../../core/findings/types.js";
 import type { ScanReport } from "../../../../reports/index.js";
 import { countNoun } from "../../../../../shared/count-label.js";
-import { findingCheckLabel } from "./check-label.js";
-import { checkLabel } from "../../../../../core/catalog/check-label.js";
+import { checkName, findingCheckLabel } from "./check-label.js";
+import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
 
 interface DiagnosticField {
   readonly label: string;
@@ -72,7 +71,6 @@ function parseFailureFields(
 
 function problemFields(
   check: CheckResult,
-  checkIds: ReadonlySet<string>,
   comparison: Comparison,
 ): DiagnosticField[] {
   const fields: DiagnosticField[] = [];
@@ -82,8 +80,6 @@ function problemFields(
   const error = check.error;
   if (error === undefined) return fields;
   add("Issue", error.message);
-  if (error.code === "COMPARISON_INSTALLATION_UNAVAILABLE")
-    add("Checks", [...checkIds].map(checkLabel).join(", "));
   if (error.parseFailures === undefined) add("Path", error.path);
   add("Checked version", comparisonLabel(error, comparison));
   if (error.projectPaths !== undefined) {
@@ -113,46 +109,42 @@ function problemFields(
   return fields;
 }
 
+/** Problems of the scan itself belong to no check. */
+function isNamedCheck({ checkId, error }: CheckResult): boolean {
+  return error !== undefined && checkDefinition(checkId) !== undefined;
+}
+
+/** Describes each problem once, with every check that it stopped. */
 export function presentIncompleteChecks(
   checks: readonly CheckResult[],
   comparison: Comparison = { mode: "index" },
 ): IncompleteCheckPresentation[] {
-  const grouped = new Map<
-    string | number,
-    { check: CheckResult; checkIds: Set<string> }
+  const problems = new Map<
+    string,
+    IncompleteCheckPresentation & { readonly names: Set<string> }
   >();
-  for (const [index, check] of checks.entries()) {
+  for (const check of checks) {
     if (check.status !== "incomplete") continue;
-    const { error } = check;
-    // Redacted errors may name different packages. Only combine known causes.
-    const key =
-      error?.code === "COMPARISON_INSTALLATION_UNAVAILABLE" &&
-      error.message.startsWith(INSTALLATION_CONTEXTUAL_PREFIX) &&
-      error.path !== undefined &&
-      (comparison.mergeParents === undefined ||
-        error.snapshot !== "last-commit" ||
-        error.comparisonParent !== undefined)
-        ? JSON.stringify([
-            check.target,
-            error.message,
-            error.path,
-            error.remediation,
-            error.snapshot,
-            error.comparisonParent,
-            check.incompleteDisposition,
-          ])
-        : index;
-    const matching = grouped.get(key);
-    if (matching === undefined) {
-      grouped.set(key, { check, checkIds: new Set([check.checkId]) });
-    } else {
-      matching.checkIds.add(check.checkId);
-    }
-  }
-  return [...grouped.values()].map(({ check, checkIds }) => ({
-    title:
+    const title =
       check.error?.code.replaceAll("_", " ") ??
-      `${findingCheckLabel(check.checkId).toUpperCase()} INCOMPLETE`,
-    fields: problemFields(check, checkIds, comparison),
+      `${findingCheckLabel(check.checkId).toUpperCase()} INCOMPLETE`;
+    const fields = problemFields(check, comparison);
+    const key = JSON.stringify([title, fields]);
+    const problem = problems.get(key) ?? { title, fields, names: new Set() };
+    if (isNamedCheck(check)) problem.names.add(checkName(check));
+    problems.set(key, problem);
+  }
+  return [...problems.values()].map(({ title, fields, names }) => ({
+    title,
+    fields:
+      names.size === 0
+        ? fields
+        : [
+            {
+              label: countNoun(names.size, "Check"),
+              value: [...names].join(", "),
+            },
+            ...fields,
+          ],
   }));
 }
