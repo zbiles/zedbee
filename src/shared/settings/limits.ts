@@ -65,6 +65,8 @@ export const LIMITS = limits({
     valuePreviewCodePoints: 240,
     patternPreviews: 3,
     patternPreviewCodePoints: 80,
+    /** Patterns in the settings that match nothing. */
+    unmatchedPatterns: 10,
     lineDiffMs: 2 * SECOND,
   },
   /** Analysis kept in memory and shared between checks in one scan. */
