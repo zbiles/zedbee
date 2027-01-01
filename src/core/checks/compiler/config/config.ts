@@ -8,6 +8,7 @@ import { posix, relative, resolve } from "node:path";
 import type * as ts from "typescript";
 import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
+import { workspaceContainsFile } from "../../../project/workspace-owner.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
 import { strings } from "../reach/mentions.js";
 import { record, SnapshotConfigurationError } from "./config-validation.js";
@@ -93,15 +94,17 @@ async function programInputForConfig(
     const absolute = resolve(canonicalRoot, path);
     return linkedFolders.realPath(absolute) !== absolute;
   };
-  const parsedRoots = parsed.fileNames
+  const rootNames = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
     .filter(
       (path) =>
         allowedRoots.has(path) ||
+        // Nested workspaces have projects of their own, but a file elsewhere
+        // is only here because this project lists it.
+        !workspaceContainsFile(workspace.relativeRoot, path) ||
         hasIgnoredDirectorySegment(path) ||
         isLinked(path),
     );
-  const rootNames = parsedRoots;
   return {
     repositoryRoot,
     snapshotRoot: canonicalRoot,
