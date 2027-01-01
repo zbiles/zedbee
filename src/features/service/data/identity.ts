@@ -4,9 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { identityWorkerEntry } from "./identity-parallel.js";
-import { SHA256_HEX } from "../../../shared/sha256.js";
+import { SHA256_HEX, sha256Hex } from "../../../shared/sha256.js";
 
 export interface ServiceIdentity {
   readonly key: string;
@@ -15,8 +13,17 @@ export interface ServiceIdentity {
   readonly directory: string;
 }
 
-/** A fresh worker hashes every acquisition; settlement includes worker exit. */
-export function installedContentIdentity(
+/** The metadata worker entry: the .mjs shim under tsx, the built .js otherwise. */
+function identityWorkerEntry(): URL {
+  const source = new URL(import.meta.url).pathname.endsWith(".ts");
+  return new URL(
+    source ? "./identity-source-worker.mjs" : "./identity-worker.js",
+    import.meta.url,
+  );
+}
+
+/** Describes the installation in a worker; settlement includes worker exit. */
+export function installationIdentity(
   root: string,
   tree: string,
 ): Promise<string> {
@@ -91,7 +98,7 @@ export async function serviceIdentity(
     content: sha256Hex(
       JSON.stringify([
         location.key,
-        await installedContentIdentity(location.root, location.tree),
+        await installationIdentity(location.root, location.tree),
       ]),
     ),
   };
