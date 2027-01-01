@@ -168,6 +168,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     typescriptParser: false,
     messagesQuoteSource: false,
     urgent: true,
+    pairsByLocation: true,
   },
   secrets: {
     label: "Secrets",
@@ -246,6 +247,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     typescriptParser: true,
     messagesQuoteSource: true,
     movableRules: ["react/no-unescaped-entities"],
+    pairsByLocation: true,
     fixes: "exact-file",
     replacedByProjectEslint: true,
   },
