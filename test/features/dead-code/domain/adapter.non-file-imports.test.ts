@@ -36,7 +36,7 @@ describe("unused code with imports that name no file", () => {
     async (specifier) => {
       await expect(
         deadCodeAdapter.collect(await importing(specifier)),
-      ).rejects.toThrow("Dead-code analysis failed.");
+      ).rejects.toThrow("This file has an import that leaves the repository");
     },
   );
 });

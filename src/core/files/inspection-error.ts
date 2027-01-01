@@ -1,32 +1,38 @@
 type RepositoryInspectionErrorCode =
   "INVALID_SNAPSHOT_DATA" | "UNSAFE_SNAPSHOT_PATH";
 
-type SymlinkFailureReason =
-  "unresolved-symlink" | "external-symlink" | "excluded-symlink";
+export type InspectionFailureReason =
+  | "unresolved-symlink"
+  | "external-symlink"
+  | "excluded-symlink"
+  | "invalid-json"
+  | "invalid-yaml"
+  | "invalid-value";
 
 export class RepositoryInspectionError extends Error {
   readonly code: RepositoryInspectionErrorCode;
 
   readonly path?: string;
-  readonly reason?: SymlinkFailureReason;
+  readonly reason?: InspectionFailureReason;
   readonly targetKind?: "directory" | "file";
 
   constructor(
     code: RepositoryInspectionErrorCode,
     message: string,
-    link?: {
+    details?: {
       path: string;
-      reason: SymlinkFailureReason;
+      reason: InspectionFailureReason;
       targetKind?: "directory" | "file";
     },
   ) {
     super(message);
     this.name = "RepositoryInspectionError";
     this.code = code;
-    if (link !== undefined) {
-      this.path = link.path;
-      this.reason = link.reason;
-      if (link.targetKind !== undefined) this.targetKind = link.targetKind;
+    if (details !== undefined) {
+      this.path = details.path;
+      this.reason = details.reason;
+      if (details.targetKind !== undefined)
+        this.targetKind = details.targetKind;
     }
   }
 }
