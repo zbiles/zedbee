@@ -39,6 +39,7 @@ import {
 import { loadKnipHelpers } from "./knip-helpers.js";
 import { createManagedKnipConfig } from "./managed-config.js";
 import { mergeDependencyInputs } from "./merge-dependency-inputs.js";
+import { hiddenExportProblems } from "./hidden-exports.js";
 import { parseKnipReport } from "./parse-report.js";
 
 async function validateSnapshotInputs(
@@ -202,7 +203,14 @@ async function collectDeadCode(
   return {
     checkId: "deadCode",
     target: context.target,
-    baselineObservations: baseline.observations,
+    baselineObservations: [
+      ...baseline.observations,
+      ...hiddenExportProblems(
+        baseline.observations,
+        target.observations,
+        context.changeSet,
+      ),
+    ],
     targetObservations: target.observations,
     ...defined({ dependencyInputs }),
     projectDelta: await projectInputsMayHaveChanged(
