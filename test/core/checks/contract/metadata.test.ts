@@ -103,7 +103,7 @@ describe("managed check cache metadata", () => {
     expect(
       createObservationCacheEngineIdentityResolver(() => "6.0.3")("types"),
     ).toBe(
-      "typescript@6.0.3+captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1+shifted-lines-v1",
+      "typescript@6.0.3+captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1+shifted-lines-v1+one-per-problem-v1",
     );
     expect(
       createObservationCacheEngineIdentityResolver(() => "6.0.3")("lint"),

@@ -60,6 +60,19 @@ function isInIgnoredDirectory({ location }: Observation): boolean {
   return location !== undefined && hasIgnoredDirectorySegment(location.file);
 }
 
+/** Two projects that include the same file both report its problems. */
+function withoutRepeats(
+  observations: readonly Observation[],
+): readonly Observation[] {
+  const byProblem = new Map<string, Observation>();
+  for (const observation of observations) {
+    const { identity, comparisonIdentity, location } = observation;
+    const problem = JSON.stringify([identity, comparisonIdentity, location]);
+    if (!byProblem.has(problem)) byProblem.set(problem, observation);
+  }
+  return [...byProblem.values()];
+}
+
 export function programObservations(
   programs: readonly ts.Program[],
   snapshotRoot: string,
@@ -142,11 +155,13 @@ export async function collectSide({
       projectPaths,
       snapshot: side === "baseline" ? "last-commit" : "staged",
     });
-  const observations = programObservations(
-    programs,
-    resolve(canonicalRoot),
-    resolve(repositoryRoot),
-    { requestedPaths, selected },
-  ).sort(compareObservations);
+  const observations = withoutRepeats(
+    programObservations(
+      programs,
+      resolve(canonicalRoot),
+      resolve(repositoryRoot),
+      { requestedPaths, selected },
+    ),
+  ).toSorted(compareObservations);
   return { observations: Object.freeze(observations), files };
 }
