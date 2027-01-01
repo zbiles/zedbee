@@ -77,7 +77,7 @@ describe("managed check cache metadata", () => {
     );
 
     expect(identity("readabilityComplexity")).toBe(
-      "eslint@101.2.3+typescript-eslint@102.3.4+typescript@103.4.5+zedbee-readability-v11-python-with-blocks",
+      "eslint@101.2.3+typescript-eslint@102.3.4+typescript@103.4.5+zedbee-readability-v12-python-generators",
     );
     expect(identity("structuralSecurity")).toBe(
       "@ast-grep/napi@104.5.6+typescript@103.4.5+zedbee-structural-rules-v5",
