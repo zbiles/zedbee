@@ -205,12 +205,23 @@ it("never borrows installation results from another repository with the same sou
 });
 
 it.each([
-  ["independent npm project", false, false, "npm --prefix e2e ci"],
-  ["npm workspace", true, false, "Run npm ci from the repository root"],
-  ["conflicting package manager", false, true, undefined],
+  ["independent npm project", false, {}, "npm --prefix e2e ci"],
+  ["npm workspace", true, {}, "Run npm ci from the repository root"],
+  [
+    "project whose devEngines names a range of npm",
+    false,
+    { devEngines: { packageManager: { name: "npm", version: "^11.0.0" } } },
+    "npm --prefix e2e ci",
+  ],
+  [
+    "conflicting package manager",
+    false,
+    { packageManager: "pnpm@10.0.0" },
+    undefined,
+  ],
 ] as const)(
   "describes the local installation for a %s",
-  async (_, shared, conflicting, command) => {
+  async (_, shared, declaration, command) => {
     const repo = await createGitRepository("zedbee-install-advice-");
     const placement = shared ? "" : "e2e/";
     if (shared) {
@@ -226,7 +237,7 @@ it.each([
       "e2e/package.json",
       JSON.stringify({
         name: "e2e",
-        ...(conflicting ? { packageManager: "pnpm@10.0.0" } : {}),
+        ...declaration,
         dependencies: { "fixture-missing-module": "1.0.0" },
       }),
     );

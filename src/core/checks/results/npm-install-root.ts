@@ -102,10 +102,8 @@ async function selectInstall(
 }
 
 function usesAnotherManager({ manifest }: InstallCandidate): boolean {
-  return (
-    manifest.packageManager !== undefined &&
-    !/^npm@\d+\.\d+\.\d+(?:[-+][0-9a-z.+-]+)?$/iu.test(manifest.packageManager)
-  );
+  const { packageManager } = manifest;
+  return packageManager !== undefined && !packageManager.startsWith("npm@");
 }
 
 /** True when one npm lockfile, and no nested one, governs the installation. */

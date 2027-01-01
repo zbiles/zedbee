@@ -484,3 +484,30 @@ it("gives files to their deepest project including one-character workspaces", as
     }
   }
 });
+
+it("gives a TypeScript workspace without a config the nearest one above it", async () => {
+  const fixture = await createInspectionFixture();
+  await fixture.writeJson("package.json", { workspaces: ["apps/*", "libs/*"] });
+  for (const root of ["apps/web", "apps/own", "apps/script", "libs/core"])
+    await fixture.writeJson(`${root}/package.json`, {
+      name: root.replace("/", "-"),
+    });
+  for (const path of ["", "apps/", "apps/own/"])
+    await fixture.writeJson(`${path}tsconfig.json`, {});
+  await fixture.writeJson("libs/tsconfig.base.json", {});
+  for (const root of ["apps/web", "apps/own", "libs/core"])
+    await fixture.write(`${root}/x.ts`, "export {};");
+  await fixture.write("apps/script/x.js", "export {};");
+  const { workspaces } = await inspectRepository(fixture.root);
+  expect(
+    Object.fromEntries(
+      workspaces.map((each) => [each.relativeRoot, each.tsconfigPaths]),
+    ),
+  ).toEqual({
+    ".": ["apps/tsconfig.json", "libs/tsconfig.base.json", "tsconfig.json"],
+    "apps/own": ["apps/own/tsconfig.json"],
+    "apps/script": [],
+    "apps/web": ["apps/tsconfig.json"],
+    "libs/core": ["tsconfig.json"],
+  });
+});
