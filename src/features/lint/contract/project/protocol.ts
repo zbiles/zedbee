@@ -42,6 +42,7 @@ const DIAGNOSTIC_OPTIONAL_KEYS = [
   ...DIAGNOSTIC_POSITION_KEYS,
   "fatal",
   "comparisonIdentity",
+  "amount",
 ] as const;
 
 function protocolInvalid(): ProjectEslintFailureError {
@@ -99,6 +100,8 @@ function isValidDiagnostic(
     isValidRuleId(raw.ruleId) &&
     hasValidPositions(raw) &&
     (raw.fatal === undefined || typeof raw.fatal === "boolean") &&
+    (raw.amount === undefined ||
+      (Number.isSafeInteger(raw.amount) && (raw.amount as number) >= 0)) &&
     (raw.comparisonIdentity === undefined ||
       (typeof raw.comparisonIdentity === "string" &&
         /^[a-f0-9]{64}$/u.test(raw.comparisonIdentity)))

@@ -42,7 +42,10 @@ export function inspectSnapshots(run: SessionRun, snapshots: SnapshotPair) {
   state.phase = "baseline-inspection";
   run.announcePhase("project-inspection");
   return settleSnapshotWork(
-    () => dependencies.inspectRepository(snapshots.baselineDir),
+    () =>
+      dependencies.inspectRepository(snapshots.baselineDir, {
+        repairedRoot: snapshots.targetDir,
+      }),
     () => dependencies.inspectRepository(snapshots.targetDir),
     {
       signal,

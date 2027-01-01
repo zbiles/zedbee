@@ -98,15 +98,15 @@ function addedRanges(context: CheckRunContext) {
 
 interface PairingScope {
   readonly compareAllObservations: boolean;
-  /** Old problems were matched to where they are now. */
-  readonly pairedByLocation: boolean;
+  /** Every old problem was looked for in the new code, so the rest are new. */
+  readonly followsOldProblems: boolean;
 }
 
 function identityFindings(
   set: SnapshotSet,
   entities: readonly ChangedEntity[],
   context: CheckRunContext,
-  { compareAllObservations, pairedByLocation }: PairingScope,
+  { compareAllObservations, followsOldProblems }: PairingScope,
 ): readonly Finding[] {
   return compareObservationSets(
     set.baseline.filter(
@@ -125,7 +125,7 @@ function identityFindings(
       repositoryDelta:
         context.target.kind === "repository" && !context.changeSet.isEmpty,
       projectDelta: context.mergeComparison === true || set.projectDelta,
-      fileDelta: pairedByLocation,
+      fileDelta: followsOldProblems,
       addedRanges: addedRanges(context),
       syntaxOwnership: true,
     },
@@ -233,7 +233,8 @@ export async function observationCheckResult(
     compareAllObservations:
       checkDefinition(checkId)?.metric === "severity" &&
       metricPolicy === undefined,
-    pairedByLocation,
+    followsOldProblems:
+      pairedByLocation || checkDefinition(checkId)?.pairsByValue === true,
   });
   const metrics = metricFindings(checkId, set, entities, context);
   return completedResult(checkId, rawSet, {

@@ -1,4 +1,8 @@
 import {
+  similarity,
+  type LineCounts,
+} from "../../../shared/line-similarity.js";
+import {
   family,
   payload,
   type Entity,
@@ -190,4 +194,54 @@ export function pairBySyntax(
       ambiguous.push(group);
   }
   return ambiguous;
+}
+
+/** The item that scores highest above one half, unless two score the same. */
+function clearBest<Item>(
+  items: readonly Item[],
+  score: (item: Item) => number,
+): Item | undefined {
+  let best: Item | undefined;
+  let bestScore = 0.5;
+  for (const item of items) {
+    const value = score(item);
+    if (value < bestScore || value <= 0.5) continue;
+    best = value === bestScore ? undefined : item;
+    bestScore = value;
+  }
+  return best;
+}
+
+/** Pairs functions of a renamed file that were given another name as well. */
+export function pairRenamedEntities(
+  pairing: Pairing,
+  baseline: readonly SourceMoveEntity[],
+  target: readonly SourceMoveEntity[],
+): void {
+  const lines = new Map<SourceMoveEntity, LineCounts>();
+  const linesOf = (item: SourceMoveEntity): LineCounts => {
+    const counts = lines.get(item) ?? item.lines();
+    lines.set(item, counts);
+    return counts;
+  };
+  for (const [previous, current] of pairing.renames) {
+    const gone = baseline.filter(
+      (old) => old.entity.file === previous && !pairing.usedBefore.has(old),
+    );
+    const appeared = target.filter(
+      (next) => next.entity.file === current && !pairing.usedAfter.has(next),
+    );
+    const alike = (old: SourceMoveEntity, next: SourceMoveEntity): number =>
+      old.entity.kind === next.entity.kind
+        ? similarity(linesOf(old), linesOf(next))
+        : 0;
+    const pairs = appeared.flatMap((next) => {
+      const old = clearBest(gone, (item) => alike(item, next));
+      return old !== undefined &&
+        clearBest(appeared, (item) => alike(old, item)) === next
+        ? [{ old, next }]
+        : [];
+    });
+    for (const { old, next } of pairs) addPair(pairing, old, next);
+  }
 }
