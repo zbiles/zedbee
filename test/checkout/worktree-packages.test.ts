@@ -163,26 +163,56 @@ describe("installWorktreePackages", () => {
 });
 
 describe("an install that did not finish", () => {
-  it.runIf(process.platform !== "win32")(
-    "limits Bun's downloads, which fail when it runs many at once",
-    async () => {
+  it.runIf(process.platform !== "win32").each([
+    // Bun's downloads fail when it runs many at once.
+    ["bun", "bun.lock", "install --frozen-lockfile --network-concurrency=8\n"],
+    ["pnpm", "pnpm-lock.yaml", "install --frozen-lockfile --prefer-offline\n"],
+  ])(
+    "uses %s even when npm left a lockfile behind",
+    async (manager, lockfile, expected) => {
       const repo = await installedRepository();
-      await repo.git(["rm", "--quiet", "package-lock.json"]);
-      await repo.write("bun.lock", "{}\n");
+      await repo.write(lockfile, "{}\n");
       await repo.git(["add", "--all"]);
-      await repo.git(["commit", "-m", "use bun"]);
+      await repo.git(["commit", "-m", "use another manager"]);
       const worktree = await addWorktree(repo);
       const tools = `${repo.root}-tools`;
       worktrees.push(tools);
       await mkdir(tools);
-      const bun = '#!/bin/sh\necho "$@" > bun-arguments\n';
-      await writeFile(join(tools, "bun"), bun, { mode: 0o755 });
+      const script = '#!/bin/sh\necho "$@" > manager-arguments\n';
+      await writeFile(join(tools, manager), script, { mode: 0o755 });
       await installWorktreePackages(worktree, {
         env: { ...env, PATH: `${tools}:${process.env.PATH}` },
       });
-      expect(await readFile(join(worktree, "bun-arguments"), "utf8")).toBe(
-        "install --frozen-lockfile --network-concurrency=8\n",
+      expect(await readFile(join(worktree, "manager-arguments"), "utf8")).toBe(
+        expected,
       );
+    },
+  );
+
+  it.each([
+    ["packageManager", { packageManager: "npm@11.0.0" }],
+    ["devEngines", { devEngines: { packageManager: { name: "npm" } } }],
+  ])(
+    "uses npm when %s names it beside an old lockfile",
+    async (_, manifest) => {
+      const repo = await installedRepository();
+      const before = JSON.parse(
+        await readFile(join(repo.root, "package.json"), "utf8"),
+      ) as object;
+      await repo.write(
+        "package.json",
+        JSON.stringify({ ...before, ...manifest }),
+      );
+      await repo.write("yarn.lock", "# yarn lockfile v1\n");
+      await repo.git(["add", "--all"]);
+      await repo.git(["commit", "-m", "name npm"]);
+      const worktree = await addWorktree(repo);
+      await expect(installWorktreePackages(worktree, { env })).resolves.toEqual(
+        ["."],
+      );
+      await expect(
+        readFile(join(worktree, "node_modules/.package-lock.json"), "utf8"),
+      ).resolves.toContain("zedbee");
     },
   );
 

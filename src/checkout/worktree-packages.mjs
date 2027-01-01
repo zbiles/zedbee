@@ -2,7 +2,7 @@
 // Node built-ins only: this runs before any package in the worktree exists.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readFileSync } from "node:fs";
-import { delimiter, dirname, join, resolve } from "node:path";
+import { delimiter, dirname, join, posix, resolve } from "node:path";
 import { InstallRecord } from "./install-record.mjs";
 
 const INSTALL_DEADLINE_MS = 10 * 60_000;
@@ -16,22 +16,18 @@ const BUN_INSTALL = [
   "--network-concurrency=8",
 ];
 
-/** Lockfile name to the command that installs exactly what it records. */
+const NPM_INSTALL = [
+  "npm",
+  "ci",
+  "--prefer-offline",
+  "--no-audit",
+  "--no-fund",
+];
+
+/** Lockfile name to the command that installs exactly what it records. When a
+ * folder has several, the first counts, as in `zedbee init`. npm's come last,
+ * because a stray `npm install` leaves one beside another manager's. */
 const INSTALLERS = {
-  "package-lock.json": [
-    "npm",
-    "ci",
-    "--prefer-offline",
-    "--no-audit",
-    "--no-fund",
-  ],
-  "npm-shrinkwrap.json": [
-    "npm",
-    "ci",
-    "--prefer-offline",
-    "--no-audit",
-    "--no-fund",
-  ],
   "pnpm-lock.yaml": [
     "pnpm",
     "install",
@@ -41,6 +37,8 @@ const INSTALLERS = {
   "yarn.lock": ["yarn", "install", "--frozen-lockfile", "--prefer-offline"],
   "bun.lock": BUN_INSTALL,
   "bun.lockb": BUN_INSTALL,
+  "package-lock.json": NPM_INSTALL,
+  "npm-shrinkwrap.json": NPM_INSTALL,
 };
 
 /** Git exports these to hooks; an install must not inherit the open commit. */
@@ -108,6 +106,18 @@ function otherCheckouts(root, env) {
     .filter((path) => path !== root);
 }
 
+/** The package manager that a folder's package.json names, if it does. */
+function declaredManager(folder) {
+  try {
+    const { packageManager, devEngines } = JSON.parse(
+      readFileSync(join(folder, "package.json"), "utf8"),
+    );
+    return packageManager?.split("@")[0] ?? devEngines?.packageManager?.name;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Folder to lockfile, for every install the repository tracks. */
 function trackedInstalls(root, env) {
   const names = Object.keys(INSTALLERS);
@@ -115,16 +125,23 @@ function trackedInstalls(root, env) {
     root,
     ["ls-files", "-z", "--", ...names.map((name) => `:(glob)**/${name}`)],
     env,
+  )
+    .split("\0")
+    .filter(Boolean);
+  const lockfiles = new Set(tracked);
+  return new Map(
+    [...new Set(tracked.map((path) => posix.dirname(path)))].map((folder) => {
+      const found = names.filter((name) =>
+        lockfiles.has(posix.join(folder, name)),
+      );
+      const declared =
+        found.length > 1 ? declaredManager(join(root, folder)) : undefined;
+      return [
+        folder,
+        found.find((name) => INSTALLERS[name][0] === declared) ?? found[0],
+      ];
+    }),
   );
-  const installs = new Map();
-  for (const path of tracked.split("\0").filter(Boolean)) {
-    const folder = path.includes("/")
-      ? path.slice(0, path.lastIndexOf("/"))
-      : ".";
-    const name = path.slice(path.lastIndexOf("/") + 1);
-    if (!installs.has(folder)) installs.set(folder, name);
-  }
-  return installs;
 }
 
 /**
