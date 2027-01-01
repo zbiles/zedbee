@@ -95,7 +95,7 @@ describe("managed check cache metadata", () => {
         versions.get(name),
       )("duplication"),
     ).toBe(
-      "jscpd@201.2.3+typescript@202.3.4+zedbee-clone-normalization-v3-occurrences",
+      "jscpd@201.2.3+typescript@202.3.4+zedbee-clone-normalization-v3-occurrences+without-imports-v1+names-copy-v1",
     );
   });
 
@@ -103,12 +103,12 @@ describe("managed check cache metadata", () => {
     expect(
       createObservationCacheEngineIdentityResolver(() => "6.0.3")("types"),
     ).toBe(
-      "typescript@6.0.3+captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1",
+      "typescript@6.0.3+captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1",
     );
     expect(
       createObservationCacheEngineIdentityResolver(() => "6.0.3")("lint"),
     ).toBe(
-      "eslint@6.0.3+typescript-eslint@6.0.3+typescript@6.0.3+captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1",
+      "eslint@6.0.3+typescript-eslint@6.0.3+typescript@6.0.3+captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1+next-environment-v1",
     );
   });
 
