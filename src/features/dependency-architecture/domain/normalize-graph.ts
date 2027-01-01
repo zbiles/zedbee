@@ -5,6 +5,8 @@ import { isAbsolute } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
+import type { NamedMessageListener } from "../../../core/checks/results/diagnostic-capture.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
 import type { Observation } from "../../../core/findings/types.js";
 import {
@@ -27,6 +29,7 @@ interface GraphScope {
   readonly allowedSources: ReadonlySet<string>;
   readonly declarations: DependencyDeclarations;
   readonly currentPath?: CurrentPath | undefined;
+  readonly onNamed?: NamedMessageListener | undefined;
 }
 
 function repositoryPath(path: string, snapshotRoot: string): string {
@@ -90,21 +93,35 @@ function violationTarget(violation: IViolation, snapshotRoot: string): string {
   return to;
 }
 
-function message(rule: string): string {
-  switch (rule) {
-    case DEPENDENCY_RULE_NAMES.circular:
-      return "Dependency cycle introduced or enlarged.";
-    case DEPENDENCY_RULE_NAMES.unresolved:
-      return "Import cannot be resolved.";
-    case DEPENDENCY_RULE_NAMES.missingDependency:
-      return "Imported package is not declared as a production dependency.";
-    case DEPENDENCY_RULE_NAMES.productionToDev:
-      return "Production source imports a development-only dependency.";
-    case DEPENDENCY_RULE_NAMES.sourceToTest:
-      return "Production source imports test-only code.";
-    default:
-      throw new TypeError("Unsupported dependency rule");
-  }
+/** What each rule found, with a place for the name of what it is about. */
+const MESSAGES: ReadonlyMap<string, (quotedName: string) => string> = new Map([
+  [
+    DEPENDENCY_RULE_NAMES.circular,
+    (name) => `Dependency cycle${name} introduced or enlarged.`,
+  ],
+  [
+    DEPENDENCY_RULE_NAMES.unresolved,
+    (name) => `Import${name} cannot be resolved.`,
+  ],
+  [
+    DEPENDENCY_RULE_NAMES.missingDependency,
+    (name) =>
+      `Imported package${name} is not declared as a production dependency.`,
+  ],
+  [
+    DEPENDENCY_RULE_NAMES.productionToDev,
+    (name) => `Production source imports a development-only dependency${name}.`,
+  ],
+  [
+    DEPENDENCY_RULE_NAMES.sourceToTest,
+    (name) => `Production source imports test-only code${name}.`,
+  ],
+]);
+
+function message(rule: string, name?: string): string {
+  const text = MESSAGES.get(rule);
+  if (text === undefined) throw new TypeError("Unsupported dependency rule");
+  return text(name === undefined ? "" : ` '${name}'`);
 }
 
 /** One problem's identity, and the one that pairs it across renames. */
@@ -122,10 +139,10 @@ function identities(
 
 function observation(
   { rule, from, to }: Readonly<Record<"rule" | "from" | "to", string>>,
-  currentPath: CurrentPath | undefined,
-  text: string = message(rule),
+  { currentPath, onNamed }: GraphScope,
+  hint = "",
 ): Observation {
-  return {
+  const found: Observation = {
     check: "dependencyArchitecture",
     rule,
     ...identities(
@@ -133,15 +150,18 @@ function observation(
       currentPath,
     ),
     severity: "error",
-    message: text,
+    message: `${message(rule)}${hint}`,
     location: { file: from },
   };
+  onNamed?.(found, `${message(rule, to)}${hint}`);
+  return found;
 }
 
 function declarationObservations(
   result: ICruiseResult,
-  { snapshotRoot, allowedSources, declarations, currentPath }: GraphScope,
+  scope: GraphScope,
 ): readonly Observation[] {
+  const { snapshotRoot, allowedSources, declarations } = scope;
   const observations: Observation[] = [];
   for (const module of result.modules) {
     const from = repositoryPath(module.source, snapshotRoot);
@@ -158,20 +178,17 @@ function declarationObservations(
       if (name === undefined) continue;
       const rule = declarationRule(from, name, dependency, declarations);
       if (rule !== undefined) {
-        observations.push(observation({ rule, from, to: name }, currentPath));
+        observations.push(observation({ rule, from, to: name }, scope));
       }
     }
   }
   return observations;
 }
 
-function cycleNodes(
-  from: string,
-  to: string,
-  reportedCycle: readonly string[],
-): readonly string[] {
-  const nodes = [...new Set([from, to, ...reportedCycle])];
-  return canonicalCycle(nodes);
+/** The files of a cycle, each importing the next, beginning with one of them. */
+function startingAt(file: string, cycle: readonly string[]): readonly string[] {
+  const start = cycle.indexOf(file);
+  return [...cycle.slice(start), ...cycle.slice(0, start)];
 }
 
 function violationSource(
@@ -200,44 +217,52 @@ function isIgnoredUnresolved(
   );
 }
 
-function unresolvedMessage(
-  to: string,
-  declarations: DependencyDeclarations,
-): string {
-  return `Import "${to}" cannot be resolved.${
-    declarations.aliasConfigPath !== undefined &&
+/** Points at the file to fix when a TypeScript path alias is broken. */
+function aliasHint(to: string, declarations: DependencyDeclarations): string {
+  return declarations.aliasConfigPath !== undefined &&
     matchesAlias(to, declarations.aliases ?? [])
-      ? ` TypeScript configuration: ${declarations.aliasConfigPath}.`
-      : ""
-  }`;
+    ? ` TypeScript configuration: ${declarations.aliasConfigPath}.`
+    : "";
+}
+
+/** Names a cycle's files in order, without listing a huge one in full. */
+function cycleName(cycle: readonly string[]): string {
+  const { cycleFiles } = LIMITS.diagnosticDetails;
+  if (cycle.length <= cycleFiles) return [...cycle, cycle[0]].join(" > ");
+  const hidden = cycle.length - cycleFiles;
+  return `${cycle.slice(0, cycleFiles).join(" > ")} > ${hidden} more`;
 }
 
 function cycleObservations(
   rule: string,
   cycle: readonly string[],
-  { allowedSources, currentPath }: GraphScope,
+  { allowedSources, currentPath, onNamed }: GraphScope,
 ): readonly Observation[] {
   const paired = identities(
     (current) => `cycle:${canonicalCycle(cycle.map(current)).join(">")}`,
     currentPath,
   );
-  return cycle
+  return canonicalCycle(cycle)
     .filter((path) => allowedSources.has(path))
-    .map((path) => ({
-      check: "dependencyArchitecture",
-      rule,
-      ...paired,
-      severity: "error" as const,
-      message: message(rule),
-      location: { file: path },
-    }));
+    .map((path) => {
+      const found: Observation = {
+        check: "dependencyArchitecture",
+        rule,
+        ...paired,
+        severity: "error",
+        message: message(rule),
+        location: { file: path },
+      };
+      onNamed?.(found, message(rule, cycleName(startingAt(path, cycle))));
+      return found;
+    });
 }
 
 function violationObservations(
   violation: IViolation,
   scope: GraphScope,
 ): readonly Observation[] {
-  const { snapshotRoot, allowedSources, declarations, currentPath } = scope;
+  const { snapshotRoot, allowedSources, declarations } = scope;
   const rule = canonicalText(violation.rule?.name, "dependency rule");
   if (!RULES.has(rule)) throw new TypeError("Unsupported dependency rule");
   const reportedFrom = repositoryPath(violation.from, snapshotRoot);
@@ -258,15 +283,21 @@ function violationObservations(
       : reportedCycle[(cycleIndex + 1) % reportedCycle.length]!;
   if (isIgnoredUnresolved(rule, violation, declarations)) return [];
   if (rule === DEPENDENCY_RULE_NAMES.circular) {
-    return cycleObservations(rule, cycleNodes(from, to, reportedCycle), scope);
+    return cycleObservations(
+      rule,
+      cycleIndex === -1
+        ? [...new Set([from, to, ...reportedCycle])]
+        : [...new Set(reportedCycle)],
+      scope,
+    );
   }
   return [
     observation(
       { rule, from, to },
-      currentPath,
+      scope,
       rule === DEPENDENCY_RULE_NAMES.unresolved
-        ? unresolvedMessage(to, declarations)
-        : message(rule),
+        ? aliasHint(to, declarations)
+        : "",
     ),
   ];
 }

@@ -72,7 +72,7 @@ Changed `.py` and `.pyi` files receive managed Ruff lint, structural security, c
 
 The Python readability metric counts decisions and nesting in functions and lambdas. It includes conditionals, loops, exception handlers, matches, comprehensions, conditional expressions and contiguous boolean operator segments; nesting resets at function and lambda boundaries. It is Zedbee's own metric and is not interchangeable with other complexity scores.
 
-Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins.
+Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins. A change is also blamed for a one-line problem it causes elsewhere in the same file, such as a name left undefined when its import is deleted. If the earlier version of a file has invalid syntax, the check is incomplete only when the new version has a problem on a changed line, so a commit that repairs broken syntax can pass.
 
 ## Incomplete staged inputs
 
@@ -162,6 +162,12 @@ existing diagnostic at the same location. This applies to both staged and
 `--base` scans.
 
 ## Snapshot import resolution
+
+Files that Git ignores are not part of a commit, so Swarm does not see them. One
+is supplied: `next-env.d.ts`, which Next.js writes into each project and ignores
+by default. When a project that depends on `next` does not commit it, Swarm uses
+the standard Next.js declarations in its place, so imported images and styles
+have types. Your `tsconfig.json` still decides whether the file is included.
 
 `dependencyArchitecture` expects production source to import only packages listed
 in `dependencies`. An import used only for types may also come from
@@ -298,6 +304,8 @@ Duplication uses these workspace-wide values:
 
 The bundled jscpd 5.3.2 counts both endpoints of a cloned line range. Compared with jscpd 5.2.1, duplicated-line totals can increase by one line per clone, which can raise the reported percentage near a configured threshold.
 
+Import declarations are never reported as copies, because files that use the same modules have to repeat them. Their lines still count towards the size of the project.
+
 Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
 
 ### Bundled ESLint and React rules
@@ -405,6 +413,10 @@ Run `zedbee checks` to inspect effective settings and configured overrides. Its 
 
 By default Zedbee runs a managed boundary: it does not load a project's native analyzer config. It ignores native ESLint, plugin, parser, and executable analyzer configuration in favor of its pinned engines and inert managed settings, and native Prettier configuration is ignored unless the project formatting engine is explicitly trusted. Teams with native configs may see different Zedbee results because those files are not loaded. Adopt Zedbee by calibrating the supported `.zedbeerc.jsonc` settings and rule inventory, not by assuming identical results from an existing native tool invocation.
 
+Managed lint follows `eslint-disable` comments for the rules it runs. Comments about other rules are left for the project's own ESLint: Zedbee does not report them as unused or unknown, and `zedbee fix lint` does not remove them.
+
+In JavaScript files, `no-undef` knows the names that browsers, workers, Node.js, CommonJS, and the Jest, Mocha, Jasmine, and Vitest test runners provide. Browser names that read like ordinary variables, such as `name`, `status`, and `event`, are still reported: write `window.name` instead. Declare any other global with a `/* global name */` comment.
+
 The single exception is formatting: with `checks.formatting.engine` set to `"project"` plus an explicit trust decision, Zedbee runs the project's installed Prettier, its native configuration, and its plugins in a supervised worker. This exception never applies to ESLint, Secretlint, or any other managed analyzer. See [formatting engines](#formatting-engines).
 
 The generated `.husky/install.mjs` installer may import declared development dependencies. This exception does not exempt missing declarations, classify hook files as tests, or apply to other hook scripts.
@@ -428,6 +440,11 @@ Framework entries use Knip's entry-export exemption, so their exports are not
 checked for exact framework consumption. Reachable library exports still receive
 normal analysis. Custom `pageExtensions`, MDX/custom compilers and
 `next <command> <subdirectory>` discovery are outside these default conventions.
+
+Files that `package.json` publishes through `main`, `module`, `types`, `bin` or
+`exports` are entries. When a published file is build output that is not
+committed, its source is the entry instead: `dist/cli.js` stands for
+`src/cli.ts`. This covers the output folders `dist`, `build`, `lib` and `out`.
 
 Dead code also counts files that development tools load by name as used:
 `*.test.*` and `*.spec.*` files, and tool configuration at a workspace's root

@@ -1,3 +1,7 @@
+import {
+  recordNewNamedMessages,
+  type NamedMessageListener,
+} from "../../../core/checks/results/diagnostic-capture.js";
 import { defined } from "../../../shared/defined.js";
 import { join } from "node:path";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
@@ -126,6 +130,7 @@ async function runKnip(
 async function analyzeSide(
   run: AnalysisRun,
   side: SnapshotSide,
+  onNamed?: NamedMessageListener,
 ): Promise<AnalyzedSide> {
   const { context, guards } = run;
   const inspection = inspectionFor(context, side);
@@ -163,6 +168,7 @@ async function analyzeSide(
       {
         shortcutPatterns: aliases.patterns,
         currentPath: currentPaths(context.changeSet.files)?.[side],
+        onNamed,
       },
     ),
     ...defined({ dependencyInputs: result.dependencyInputs }),
@@ -182,7 +188,11 @@ async function collectDeadCode(
   const guards = new CapturedDependencies(captureContext, "knip");
   const run: AnalysisRun = { context, captureContext, guards };
   const baseline = await analyzeSide(run, "baseline");
-  const target = await analyzeSide(run, "target");
+  const target = await analyzeSide(
+    run,
+    "target",
+    recordNewNamedMessages(baseline.observations, context.snapshots.targetDir),
+  );
   const dependencyInputs = mergeDependencyInputs([
     guards.manifest(),
     baseline.dependencyInputs,

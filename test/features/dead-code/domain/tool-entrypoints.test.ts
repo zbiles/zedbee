@@ -88,3 +88,16 @@ it("counts declared packages that a script runs as used", async () => {
     "tsx",
   ]);
 });
+
+it("roots the sources of published files that are built, not committed", async () => {
+  const sources = ["src/cli.ts", "src/index.ts", "src/utils.ts"];
+  const { entry } = await rootConfig(
+    [...sources, "src/orphan.ts"].map((path) => [path, "export {};"]),
+    {
+      main: "./dist/index.js",
+      bin: { app: "./dist/cli.js" },
+      exports: { "./utils": "./dist/utils.js", "./gone": "./dist/gone.js" },
+    },
+  );
+  expect(entry).toEqual(sources);
+});

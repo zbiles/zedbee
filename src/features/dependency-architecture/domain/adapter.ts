@@ -1,3 +1,7 @@
+import {
+  recordNewNamedMessages,
+  type NamedMessageListener,
+} from "../../../core/checks/results/diagnostic-capture.js";
 import { SOURCE_PATH } from "../../../core/project/source-paths.js";
 import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import { currentPaths } from "../../../core/findings/attribution/current-path.js";
@@ -29,6 +33,7 @@ import { normalizeDependencyViolations } from "./normalize-graph.js";
 async function collectSide(
   context: CheckRunContext,
   side: SnapshotSide,
+  onNamed?: NamedMessageListener,
 ): Promise<readonly Observation[]> {
   const { signal, snapshots } = context;
   const baseline = side === "baseline";
@@ -76,6 +81,7 @@ async function collectSide(
     snapshotRoot: canonicalRoot,
     allowedSources: new Set(sourceFiles),
     currentPath: currentPaths(context.changeSet.files)?.[side],
+    onNamed,
     declarations: workspaceDeclarations({
       inspection,
       workspace,
@@ -96,7 +102,14 @@ export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
       const baselineObservations = await collectSide(context, "baseline");
-      const targetObservations = await collectSide(context, "target");
+      const targetObservations = await collectSide(
+        context,
+        "target",
+        recordNewNamedMessages(
+          baselineObservations,
+          context.snapshots.targetDir,
+        ),
+      );
       return {
         checkId: "dependencyArchitecture",
         target: context.target,
