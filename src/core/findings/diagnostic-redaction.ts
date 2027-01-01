@@ -26,3 +26,6 @@ export function isDiagnosticRedaction(value: unknown): value is {
     DIAGNOSTIC_REDACTION_REASONS.has(reason as string),
   );
 }
+
+/** Stands for a part of a message that came from the source. */
+export const SOURCE_PLACEHOLDER = "[source]";

@@ -1,3 +1,4 @@
+import { escapeRegExp } from "../../../shared/escape-regexp.js";
 import type { SgNode } from "@ast-grep/napi";
 import { parseImportClause } from "./import-clause.js";
 import { hasNonImportBinding } from "./local-bindings.js";
@@ -33,9 +34,7 @@ export function moduleBindings(
 ): ModuleBindings {
   const namespaces = new Set<string>();
   const named = new Map<string, string>();
-  const modulePattern = modules
-    .map((name) => name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"))
-    .join("|");
+  const modulePattern = modules.map(escapeRegExp).join("|");
   const importPattern = new RegExp(`from\\s*['"](?:${modulePattern})['"]`, "u");
   for (const text of context.importStatements())
     addImportBindings(text, importPattern, namespaces, named);

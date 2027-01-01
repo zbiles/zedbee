@@ -235,12 +235,27 @@ export function compareObservationSets(
     ranges.push({ start: candidate.start, end: candidate.end });
     addedRanges.set(file, ranges);
   }
-  const remainingBaseline = baselineCounts(baseline);
+  const comparable = {
+    changedPaths,
+    changedEntityIdentities,
+    repositoryDelta: evidence.repositoryDelta,
+    addedRanges,
+  };
   const normalizedTargets = target
     .map(normalizeTarget)
-    .sort((left, right) => compareCodeUnits(left.sortKey, right.sortKey));
+    .map((normalized) => ({
+      normalized,
+      untouched: scopeEvidence(normalized, comparable) === undefined,
+    }))
+    // Of several equal problems, one the change did not touch is the old one.
+    .sort(
+      (left, right) =>
+        Number(right.untouched) - Number(left.untouched) ||
+        compareCodeUnits(left.normalized.sortKey, right.normalized.sortKey),
+    );
+  const remainingBaseline = baselineCounts(baseline);
 
-  const findings = normalizedTargets.map((normalized): Finding => {
+  const findings = normalizedTargets.map(({ normalized }): Finding => {
     const remaining =
       remainingBaseline.get(normalized.comparisonFingerprint) ?? 0;
     if (remaining > 0) {
@@ -250,10 +265,7 @@ export function compareObservationSets(
     return finding(
       normalized,
       comparisonAttribution(normalized, {
-        changedPaths,
-        changedEntityIdentities,
-        repositoryDelta: evidence.repositoryDelta,
-        addedRanges,
+        ...comparable,
         syntaxOwnership: evidence.syntaxOwnership === true,
         projectDelta: evidence.projectDelta === true,
       }),

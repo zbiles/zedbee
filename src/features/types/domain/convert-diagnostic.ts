@@ -114,7 +114,10 @@ export function convertTypescriptDiagnostic(
   };
   recordDiagnosticDetail(
     observation,
-    flattened,
+    // The sentences below the first repeat it for the parts of a type.
+    typeof diagnostic.messageText === "string"
+      ? diagnostic.messageText
+      : diagnostic.messageText.messageText,
     snapshotRoot,
     diagnostic.file?.text,
   );

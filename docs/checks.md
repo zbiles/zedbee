@@ -105,8 +105,13 @@ snapshots. An untouched lint workspace is skipped when its inputs do not require
 broader analysis. Existing baseline findings remain non-blocking when their
 supported comparison identities remain unchanged. File renames and unchanged
 spans retain location pairing.
+A problem is also followed when lines are added above or inside it, or when its
+own line is edited in place. A similar problem added next to it counts as new.
 Dead code and dependency architecture also follow a file that Git reports as
 renamed within its workspace, so its existing problems do not count as new.
+For complexity, a function renamed within its file also keeps its old problems:
+the old name must be gone, and most of its lines must be the same in exactly one
+new function. It still blocks if it became more complex.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires

@@ -169,11 +169,3 @@ export function matchesContextualTemplate(
     ? NAMED_SUBJECT.test(message)
     : CONTEXTUAL_TEMPLATES.get(rule)?.(message) === true;
 }
-
-export function supportsContextualRule(rule: string): boolean {
-  return (
-    CONTEXTUAL_TEMPLATES.has(rule) ||
-    namesItsSubject(rule) ||
-    rule === "@typescript-eslint/no-redundant-type-constituents"
-  );
-}

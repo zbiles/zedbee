@@ -1,8 +1,10 @@
+import { SOURCE_PLACEHOLDER } from "../../../core/findings/diagnostic-redaction.js";
 import { PARSING_ERROR_RULE } from "../../../core/findings/rule-names.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { defined } from "../../../shared/defined.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
+import { hooksMessageTemplate } from "./hooks-message.js";
 import type { Linter } from "eslint";
 import type {
   Observation,
@@ -32,7 +34,7 @@ function ruleTemplates(
     Object.fromEntries(
       Object.entries(metadata?.messages ?? {}).map(([id, template]) => [
         id,
-        template.replace(/\{\{[^{}]+\}\}/gu, "[source]"),
+        template.replace(/\{\{[^{}]+\}\}/gu, SOURCE_PLACEHOLDER),
       ]),
     ),
   );
@@ -57,6 +59,10 @@ export function eslintDiagnosticMessage(
       return templates[messageId]!;
     if (message !== undefined && Object.values(templates).includes(message))
       return message;
+    if (message !== undefined && rule.startsWith("react-hooks/")) {
+      const sentence = hooksMessageTemplate(message);
+      if (sentence !== undefined) return sentence;
+    }
     return metadata?.docs?.description ?? "The analyzer reported a diagnostic.";
   } catch {
     return "The analyzer reported a diagnostic.";

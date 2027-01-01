@@ -13,6 +13,7 @@ import type {
 import * as sourceReads from "../../../../src/core/files/read-contained-file.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { createInspectionFixtures } from "../../../core/project/fixture.js";
+import { changeSetOf } from "../../../helpers/change-set.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 
 async function structuralSecurityContext() {
@@ -70,6 +71,34 @@ async function structuralSecurityContext() {
 }
 
 describe("structuralSecurityAdapter", () => {
+  it("reports a new problem directly above a similar old one", async () => {
+    const { fixtures, run } = await structuralSecurityContext();
+    await fixtures.staged.write(
+      "src/security.ts",
+      "export const incoming = eval(incomingInput);\nexport const existing = eval(existingInput);\n",
+    );
+    const changeSet = changeSetOf([
+      {
+        path: "src/security.ts",
+        status: "modified",
+        addedRanges: [{ start: 1, end: 1 }],
+      },
+    ]);
+    const context = { ...run, changeSet };
+    const set = await structuralSecurityAdapter.collect(context);
+    const { findings } = await observationCheckResult(
+      "structuralSecurity",
+      set,
+      context,
+      true,
+    );
+    expect(
+      findings
+        .filter(({ attribution }) => attribution.staged)
+        .map(({ location }) => location?.startLine),
+    ).toEqual([1]);
+  });
+
   it("reads one selected source at a time without retaining a batch", async () => {
     const { run } = await structuralSecurityContext();
     const read = sourceReads.readContainedFile;
