@@ -20,6 +20,7 @@ import type {
   FixPlan,
   FixPlanCheckIssue,
   FixResult,
+  PreparedFixPlan,
 } from "../contract/types.js";
 import { countLabel } from "../../../shared/count-label.js";
 
@@ -164,6 +165,19 @@ export function renderPlanText(
       secondary(`Complete plan: ${opaqueTemporaryReportPath(reportPath)}`),
     );
   return `${lines.join("\n")}\n`;
+}
+
+/** Why there is nothing to apply, and what to do about it. */
+export function renderNothingToApply({
+  hasStagedChanges,
+  publicPlan: { checks, summary },
+}: PreparedFixPlan): string {
+  if (!hasStagedChanges)
+    return "Nothing is staged. zedbee fix works on staged changes, so run git add on the files you want fixed, then run it again.\n";
+  return summary.skipped > 0 ||
+    checks.some(({ status }) => status === "incomplete")
+    ? "No fixes can be applied yet. The reasons are listed above.\n"
+    : "There is nothing Zedbee can fix automatically in the staged changes.\n";
 }
 
 /** The JSON output of a fix run that ends with `exitCode`. */

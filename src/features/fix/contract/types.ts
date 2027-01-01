@@ -77,6 +77,7 @@ export interface WorkingFilePreview {
 }
 
 export interface PreparedFixPlan {
+  readonly hasStagedChanges: boolean;
   readonly publicPlan: FixPlan;
   readonly repositoryRoot: string;
   readonly candidates: readonly CheckFixCandidate[];

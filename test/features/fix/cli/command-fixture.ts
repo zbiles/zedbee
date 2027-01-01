@@ -15,6 +15,7 @@ export function plan(
     repositoryRoot: "/repo",
     candidates: [],
     workingFiles: new Map(),
+    hasStagedChanges: true,
     temporaryReportMaxAgeMs: 86_400_000,
     publicPlan: {
       target: "index",

@@ -15,6 +15,7 @@ export function prepared(
   return {
     repositoryRoot: root,
     candidates,
+    hasStagedChanges: true,
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
       target: "index",
