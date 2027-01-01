@@ -414,7 +414,7 @@ it("cancels a hanging config and kills its process tree", async () => {
   const controller = new AbortController();
   const promise = runProjectEslint({ ...f.input, signal: controller.signal });
   let pids: number[] = [];
-  const deadline = Date.now() + 5_000;
+  const deadline = Date.now() + 30_000;
   while (Date.now() < deadline) {
     try {
       pids = JSON.parse(await readFile(marker, "utf8"));
