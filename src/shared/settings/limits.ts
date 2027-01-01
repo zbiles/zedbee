@@ -116,11 +116,16 @@ export const LIMITS = limits({
     inventoryFiles: 20_000,
     inventoryBytes: 4 * MIB,
     edges: 4_096,
+    /** For each workspace, as are the lookups below. */
     configFiles: 64,
     /** Includes candidate paths that turn out not to exist. */
     configLookups: 192,
     sourceFiles: 500,
     projects: 32,
+    /** Following imports reads every workspace's manifest for each workspace. */
+    workspaces: 32,
+    /** Sorting changed files only reads each workspace's configuration. */
+    classifiedWorkspaces: 1_000,
   },
   duplication: { sourceBytes: 8 * MIB },
   observationCache: { entries: 256, bytes: 64 * MIB, lookupBytes: 4 * MIB },

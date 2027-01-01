@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { SOURCE_PATH } from "../../project/source-paths.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
@@ -75,7 +76,9 @@ async function workspaceRelevance(
     context.targetInspection,
   ])) {
     context.signal?.throwIfAborted();
-    if (inspection.workspaces.length > 32)
+    if (
+      inspection.workspaces.length > LIMITS.compilerProof.classifiedWorkspaces
+    )
       return { relevant: true, reason: "unknown" };
     if (inspection.lockfiles.some((path) => paths.has(path)))
       return { relevant: true, reason: "dependency" };

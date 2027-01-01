@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../../shared/settings/limits.js";
 import { resolve, dirname } from "node:path";
 import type {
   RepositoryInspection,
@@ -73,7 +74,7 @@ export async function captureWorkspaceSignature(
 ): Promise<Map<string, string> | WorkspaceIndependenceProof> {
   const { signal } = session.context;
   signal?.throwIfAborted();
-  if (inspection.workspaces.length > 32)
+  if (inspection.workspaces.length > LIMITS.compilerProof.workspaces)
     return { independent: false, reason: "limit" };
   const side = inspection.workspaces.find(
     (w) => w.relativeRoot === workspace.relativeRoot,

@@ -15,6 +15,7 @@ export class ConfigurationInputReader {
   >();
   private readonly configurations = new Map<string, Promise<unknown>>();
   private retainedBytes = 0;
+  private allowedLookups = 0;
   exhausted = false;
 
   constructor(
@@ -23,15 +24,17 @@ export class ConfigurationInputReader {
     readonly signal?: AbortSignal,
   ) {}
 
+  /** Call once for each workspace whose configurations will be read. */
+  allowWorkspace(): void {
+    this.allowedLookups += LIMITS.compilerProof.configLookups;
+  }
+
   /** The path's own registry, or undefined unless it names a usable file. */
   file(path: string): Promise<SnapshotRegistry | undefined> {
     this.signal?.throwIfAborted();
     let pending = this.files.get(path);
     if (pending === undefined) {
-      if (
-        this.bounded &&
-        this.files.size >= LIMITS.compilerProof.configLookups
-      ) {
+      if (this.bounded && this.files.size >= this.allowedLookups) {
         this.exhausted = true;
         return Promise.resolve(undefined);
       }

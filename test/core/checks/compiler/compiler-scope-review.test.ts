@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { expect, it, vi } from "vitest";
 import { realpath } from "node:fs/promises";
 import { createInspectionFixture } from "../../project/fixture.js";
@@ -355,15 +356,18 @@ it("cancels a queued proof before an unrelated active proof finishes", async () 
   }
 });
 
-it("falls back before acquiring metadata for more than 32 workspaces", async () => {
+it("falls back before acquiring metadata for too many workspaces", async () => {
   const { context, workspace } = await comparison("workspace-limit");
   const inspection = {
     ...context.targetInspection,
-    workspaces: Array.from({ length: 33 }, (_, i) => ({
-      ...workspace,
-      relativeRoot: `group-${i}`,
-      manifestPath: `group-${i}/package.json`,
-    })),
+    workspaces: Array.from(
+      { length: LIMITS.compilerProof.classifiedWorkspaces + 1 },
+      (_, i) => ({
+        ...workspace,
+        relativeRoot: `group-${i}`,
+        manifestPath: `group-${i}/package.json`,
+      }),
+    ),
   };
   const result = await classifyCompilerChanges({
     ...context,
