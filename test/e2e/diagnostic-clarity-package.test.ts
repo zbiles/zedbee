@@ -150,7 +150,10 @@ it("prints both local installation problems from a piped automatic merge hook", 
     expect(output.match(/COMPARISON INSTALLATION UNAVAILABLE/gu)).toHaveLength(
       2,
     );
-    expect(output.match(/Checks: Lint, TypeScript/gu)).toHaveLength(2);
+    for (const target of ["e2e", "extension"])
+      expect(output).toContain(
+        `Checks: Lint (${target}), TypeScript (${target})`,
+      );
     for (const folder of ["e2e", "extension"]) {
       expect(output).toContain(`npm --prefix ${folder} ci`);
     }
