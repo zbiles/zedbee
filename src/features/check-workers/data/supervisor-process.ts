@@ -3,7 +3,7 @@ import {
   type ChildProcess,
   type Serializable,
 } from "node:child_process";
-import { dirname } from "node:path";
+import { LASTING_DIRECTORY } from "../../../core/platform/lasting-directory.js";
 import { fileURLToPath } from "node:url";
 
 const source = import.meta.url.endsWith(".ts");
@@ -24,7 +24,7 @@ export function spawnSupervisor(): ChildProcess {
   return spawn(process.execPath, [...execArgv, supervisorEntry], {
     // Retained local/API workers can outlive the caller's repository directory.
     // Analysis still uses only the explicit inspected roots in each request.
-    cwd: dirname(supervisorEntry),
+    cwd: LASTING_DIRECTORY,
     stdio: ["ignore", "ignore", "ignore", "ipc"],
     windowsHide: true,
     serialization: "advanced",

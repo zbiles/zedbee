@@ -1,8 +1,10 @@
+import { SOURCE_PLACEHOLDER } from "../../../core/findings/diagnostic-redaction.js";
 import { PARSING_ERROR_RULE } from "../../../core/findings/rule-names.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { defined } from "../../../shared/defined.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
+import { hooksMessageTemplate } from "./hooks-message.js";
 import type { Linter } from "eslint";
 import type {
   Observation,
@@ -11,7 +13,7 @@ import type {
 } from "../../../core/findings/types.js";
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
-import { managedRuleInventory } from "../../../core/configuration/checks/eslint-rules.js";
+import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
@@ -27,12 +29,12 @@ function ruleTemplates(
   const key = `${check}\u0000${rule}`;
   const cached = templatesByRule.get(key);
   if (cached !== undefined) return cached;
-  const metadata = managedRuleInventory(check).get(rule)?.meta;
+  const metadata = managedRule(check, rule)?.meta;
   const templates = Object.freeze(
     Object.fromEntries(
       Object.entries(metadata?.messages ?? {}).map(([id, template]) => [
         id,
-        template.replace(/\{\{[^{}]+\}\}/gu, "[source]"),
+        template.replace(/\{\{[^{}]+\}\}/gu, SOURCE_PLACEHOLDER),
       ]),
     ),
   );
@@ -51,12 +53,16 @@ export function eslintDiagnosticMessage(
   if (!isConfigurableRuleCheckId(check))
     return "The analyzer reported a diagnostic.";
   try {
-    const metadata = managedRuleInventory(check).get(rule)?.meta;
+    const metadata = managedRule(check, rule)?.meta;
     const templates = ruleTemplates(check, rule);
     if (messageId !== undefined && Object.hasOwn(templates, messageId))
       return templates[messageId]!;
     if (message !== undefined && Object.values(templates).includes(message))
       return message;
+    if (message !== undefined && rule.startsWith("react-hooks/")) {
+      const sentence = hooksMessageTemplate(message);
+      if (sentence !== undefined) return sentence;
+    }
     return metadata?.docs?.description ?? "The analyzer reported a diagnostic.";
   } catch {
     return "The analyzer reported a diagnostic.";

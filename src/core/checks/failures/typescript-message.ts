@@ -1,6 +1,8 @@
 import { createRequire } from "node:module";
 import type { DiagnosticMessage } from "typescript";
 
+import { SOURCE_PLACEHOLDER } from "../../findings/diagnostic-redaction.js";
+
 const require = createRequire(import.meta.url);
 
 let messageTemplates: ReadonlyMap<number, string> | undefined;
@@ -20,7 +22,7 @@ export function typescriptDiagnosticMessage(code: number): string {
         )
         .map((entry) => [
           entry.code,
-          entry.message.replace(/\{\d+\}/gu, "[source]"),
+          entry.message.replace(/\{\d+\}/gu, SOURCE_PLACEHOLDER),
         ]),
     );
   }

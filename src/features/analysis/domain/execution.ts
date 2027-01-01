@@ -27,6 +27,7 @@ export async function openSessionExecution(
   resources.executor = executor;
   const localChecks = fileLocalChecks(prepared);
   const entryInputs = await entryCaptureInputs(run, dispatchContext, prepared);
+  await options.executor?.ready?.();
   // From here on, workers may be reading the snapshots.
   resources.executionCleanupProved = false;
   resources.execution = await executor.openSession({

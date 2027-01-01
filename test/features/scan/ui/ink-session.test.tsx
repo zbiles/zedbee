@@ -145,6 +145,8 @@ describe("runInkScan", () => {
           findings: [finding],
         },
       });
+      // A slow computer must not use up the minimum display time before the wait.
+      const clock = vi.spyOn(performance, "now").mockReturnValue(1000);
       let scans = 0;
       let preparations = 0;
       let waits = 0;
@@ -219,6 +221,7 @@ describe("runInkScan", () => {
           JSON.parse(output.join("").split("ZEDBEE DIAGNOSTICS\n")[1]!),
         ).toMatchObject({ cancelled: true, renderingFailed: false });
       } finally {
+        clock.mockRestore();
         stdout.mockRestore();
       }
     },

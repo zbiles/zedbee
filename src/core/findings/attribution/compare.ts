@@ -23,6 +23,11 @@ interface ObservationComparisonEvidence {
   readonly changedEntityIdentities: readonly string[];
   readonly repositoryDelta: boolean;
   readonly projectDelta?: boolean;
+  /**
+   * Whether a problem the old version lacks is new wherever it is in a changed
+   * file, as when removing one line causes a problem reported on another.
+   */
+  readonly fileDelta?: boolean;
   readonly addedRanges?: readonly {
     readonly file: string;
     readonly start: number;
@@ -175,14 +180,20 @@ function comparisonAttribution(
   {
     syntaxOwnership,
     projectDelta,
+    fileDelta,
     ...changes
   }: ScopeChanges & {
     readonly syntaxOwnership: boolean;
     readonly projectDelta: boolean;
+    readonly fileDelta: boolean;
   },
 ): Attribution {
+  const file = target.location?.file;
   const reason =
     scopeEvidence(target, changes) ??
+    (fileDelta && file !== undefined && changes.changedPaths.has(file)
+      ? `changed-path:${file}`
+      : undefined) ??
     (projectDelta ? "project-delta" : undefined);
   if (reason === undefined) return NO_ATTRIBUTION;
   return {
@@ -235,12 +246,27 @@ export function compareObservationSets(
     ranges.push({ start: candidate.start, end: candidate.end });
     addedRanges.set(file, ranges);
   }
-  const remainingBaseline = baselineCounts(baseline);
+  const comparable = {
+    changedPaths,
+    changedEntityIdentities,
+    repositoryDelta: evidence.repositoryDelta,
+    addedRanges,
+  };
   const normalizedTargets = target
     .map(normalizeTarget)
-    .sort((left, right) => compareCodeUnits(left.sortKey, right.sortKey));
+    .map((normalized) => ({
+      normalized,
+      untouched: scopeEvidence(normalized, comparable) === undefined,
+    }))
+    // Of several equal problems, one the change did not touch is the old one.
+    .sort(
+      (left, right) =>
+        Number(right.untouched) - Number(left.untouched) ||
+        compareCodeUnits(left.normalized.sortKey, right.normalized.sortKey),
+    );
+  const remainingBaseline = baselineCounts(baseline);
 
-  const findings = normalizedTargets.map((normalized): Finding => {
+  const findings = normalizedTargets.map(({ normalized }): Finding => {
     const remaining =
       remainingBaseline.get(normalized.comparisonFingerprint) ?? 0;
     if (remaining > 0) {
@@ -250,12 +276,10 @@ export function compareObservationSets(
     return finding(
       normalized,
       comparisonAttribution(normalized, {
-        changedPaths,
-        changedEntityIdentities,
-        repositoryDelta: evidence.repositoryDelta,
-        addedRanges,
+        ...comparable,
         syntaxOwnership: evidence.syntaxOwnership === true,
         projectDelta: evidence.projectDelta === true,
+        fileDelta: evidence.fileDelta === true,
       }),
     );
   });

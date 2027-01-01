@@ -206,6 +206,26 @@ describe("collectComplexityObservations", () => {
   );
 
   it.each(complexityAdapters)(
+    "$id does not blame a rename for an old complex function",
+    async (adapter) => {
+      const run = await complexityContext(adapter.id as CheckId);
+      const write = (root: string, name: string) =>
+        writeFile(join(root, "src/changed.ts"), branchySource(name));
+      await write(run.snapshots.baselineDir, "before");
+      await write(run.snapshots.targetDir, "after");
+      const set = await adapter.collect(run);
+      const { findings } = await observationCheckResult(
+        adapter.id,
+        set,
+        run,
+        true,
+      );
+      expect(findings).toHaveLength(1);
+      expect(findings[0]?.attribution.staged).toBe(false);
+    },
+  );
+
+  it.each(complexityAdapters)(
     "$id stores file-scoped metric limits on both snapshot sides",
     async (adapter) => {
       const { baseline, staged, live } = await createInspectionFixtures();

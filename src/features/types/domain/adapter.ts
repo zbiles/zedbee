@@ -16,7 +16,7 @@ import type {
 import { selectAffectedScope } from "./affected-scope.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
+import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
 
 import { collectSide } from "./collect-side.js";
@@ -51,7 +51,7 @@ async function hasProjectDelta(context: CheckRunContext): Promise<boolean> {
 async function collectTypes(
   context: CheckRunContext,
 ): Promise<CheckObservationSet> {
-  const dependencies = captureAnalysisDependencies(context);
+  const dependencies = new CapturedDependencies(context);
   const coverage = createSnapshotProjectCoverage(
     context,
     "types",

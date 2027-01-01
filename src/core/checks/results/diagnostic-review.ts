@@ -1,5 +1,12 @@
 import type { Observation } from "../../findings/types.js";
-import type { DiagnosticRedactionReason } from "../../findings/diagnostic-redaction.js";
+import {
+  type DiagnosticRedactionReason,
+  SOURCE_PLACEHOLDER,
+} from "../../findings/diagnostic-redaction.js";
+import {
+  fillReviewedTemplate,
+  HIDDEN_VALUE,
+} from "./reviewed-substitutions.js";
 import {
   type DiagnosticDetail,
   safeText,
@@ -8,7 +15,6 @@ import { fingerprintObservation } from "../../findings/attribution/fingerprint.j
 import {
   reviewedReactEntityMessage,
   matchesContextualTemplate,
-  supportsContextualRule,
 } from "./diagnostic-templates.js";
 
 /** Raw analyzer prose waiting for review, with its source when supplied. */
@@ -38,7 +44,7 @@ function withheld(
     findingId: fingerprintObservation(observation),
     message:
       WITHHELD_EXPLANATIONS[observation.rule] ??
-      observation.message.replaceAll("[source]", "[redacted detail]"),
+      observation.message.replaceAll(SOURCE_PLACEHOLDER, "[redacted detail]"),
     redaction: { redacted: true, reasons: [reason] },
   };
 }
@@ -46,7 +52,7 @@ function withheld(
 export function withheldForContext(observation: Observation): DiagnosticDetail {
   return withheld(
     observation,
-    supportsContextualRule(observation.rule)
+    observation.message.includes(SOURCE_PLACEHOLDER)
       ? "context-unavailable"
       : "unsupported-template",
   );
@@ -141,8 +147,7 @@ function reviewWithoutSource({
         redaction: { redacted: true, reasons: ["unsupported-template"] },
       };
   }
-  if (!matchesContextualTemplate(observation.rule, original))
-    return withheld(observation, "unsupported-template");
+  if (!matchesContextualTemplate(observation.rule, original)) return undefined;
   // Pure upstream function-category vocabulary does not require source access.
   if (
     observation.rule === "@typescript-eslint/require-await" &&
@@ -184,6 +189,11 @@ export async function reviewDiagnosticDetail(
   const decided = reviewWithoutSource(item);
   if (decided !== undefined) return decided;
   const { observation, original } = item;
+  const reviewed = matchesContextualTemplate(observation.rule, original)
+    ? original
+    : fillReviewedTemplate(observation.message, original);
+  if (reviewed === undefined)
+    return withheld(observation, "unsupported-template");
   if (source === undefined) return withheldForContext(observation);
   // JSX import source can come from configuration or a declaration outside this
   // diagnostic's captured file. Do not treat an arbitrary runtime name as proven.
@@ -194,21 +204,17 @@ export async function reviewDiagnosticDetail(
     )
   )
     return withheldForContext(observation);
-  const modules = redactModuleSpecifiers(original);
+  const modules = redactModuleSpecifiers(reviewed);
   const review = await redactSecretValues(
     { observation, original, source, secretCache },
     modules.rendered,
   );
   if ("withheld" in review) return review.withheld;
+  const reasons: DiagnosticRedactionReason[] = [];
+  if (modules.redacted || review.redacted) reasons.push("sensitive-value");
+  if (reviewed.includes(HIDDEN_VALUE)) reasons.push("unsupported-template");
   return {
     ...unredacted(observation, safeText(review.rendered)),
-    ...(modules.redacted || review.redacted
-      ? {
-          redaction: {
-            redacted: true as const,
-            reasons: ["sensitive-value" as const],
-          },
-        }
-      : {}),
+    ...(reasons.length > 0 ? { redaction: { redacted: true, reasons } } : {}),
   };
 }

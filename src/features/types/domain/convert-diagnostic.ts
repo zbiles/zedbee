@@ -81,6 +81,8 @@ export function convertTypescriptDiagnostic(
   diagnostic: ts.Diagnostic,
   snapshotRoot: string,
   repositoryRoot: string,
+  /** Where the file really is. */
+  fileName = diagnostic.file?.fileName,
 ): Observation | undefined {
   const rule = `typescript/TS${diagnostic.code}`;
   const sanitized = typescriptDiagnosticMessage(diagnostic.code);
@@ -94,10 +96,8 @@ export function convertTypescriptDiagnostic(
     repositoryRoot,
   );
   const path =
-    diagnostic.file === undefined
-      ? undefined
-      : repositoryPath(snapshotRoot, diagnostic.file.fileName);
-  if (diagnostic.file !== undefined && path === undefined) return undefined;
+    fileName === undefined ? undefined : repositoryPath(snapshotRoot, fileName);
+  if (fileName !== undefined && path === undefined) return undefined;
   const location = diagnosticLocation(diagnostic, path);
   const scope =
     location === undefined
@@ -114,7 +114,10 @@ export function convertTypescriptDiagnostic(
   };
   recordDiagnosticDetail(
     observation,
-    flattened,
+    // The sentences below the first repeat it for the parts of a type.
+    typeof diagnostic.messageText === "string"
+      ? diagnostic.messageText
+      : diagnostic.messageText.messageText,
     snapshotRoot,
     diagnostic.file?.text,
   );

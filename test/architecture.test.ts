@@ -520,6 +520,15 @@ describe("system access", () => {
     expect(problems.sort()).toEqual([]);
   });
 
+  it("names every temporary folder from the list a later scan cleans up", () => {
+    // The .mjs helpers run alone during setup, so they cannot load the list.
+    const named = SOURCE_FILES.filter((path) => !path.endsWith(".mjs")).filter(
+      (path) =>
+        /\bmkdtemp(?:Sync)?\([^;]*["'`]/u.test(readFileSync(path, "utf8")),
+    );
+    expect(named.map((path) => relative(SOURCE_ROOT, path))).toEqual([]);
+  });
+
   it("runs Git from the data layer", () => {
     const client = join(SOURCE_ROOT, "core/git/client.ts");
     const users = SOURCE_FILES.filter(
@@ -621,9 +630,9 @@ const WHOLE_FILES: Readonly<Record<string, string>> = {
 /** Signatures TypeScript's compiler host fixes. */
 const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
 
-/** Returns TypeScript's unnamed `resolveModuleNameLiterals` callback. */
+/** Return TypeScript's own unnamed resolver callbacks. */
 const CONTEXTUAL_CALLBACK_FILES = [
-  "core/checks/compiler/host/compiler-host-resolution.ts",
+  "core/checks/compiler/host/import-resolution.ts",
 ];
 
 /** Describes each function longer than the limit. */

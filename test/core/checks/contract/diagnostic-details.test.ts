@@ -82,7 +82,7 @@ it("does not reuse details across scan sessions", async () => {
   });
 });
 
-it("retains warm-cache eligibility for clean and unsupported diagnostics", async () => {
+it("retains warm-cache eligibility for clean results and messages without names", async () => {
   const { needsContextualDiagnosticDetails } =
     await import("../../../../src/core/checks/results/diagnostic-session.js");
   const set = {
@@ -94,10 +94,10 @@ it("retains warm-cache eligibility for clean and unsupported diagnostics", async
   expect(needsContextualDiagnosticDetails(set)).toBe(false);
   const observation = {
     check: "types",
-    rule: "typescript/TS2322",
+    rule: "typescript/TS2532",
     identity: "type",
     severity: "error" as const,
-    message: "Type '[source]' is not assignable to type '[source]'.",
+    message: "Object is possibly 'undefined'.",
   };
   expect(
     needsContextualDiagnosticDetails({
@@ -108,7 +108,13 @@ it("retains warm-cache eligibility for clean and unsupported diagnostics", async
   expect(
     needsContextualDiagnosticDetails({
       ...set,
-      targetObservations: [{ ...observation, rule: "typescript/TS2305" }],
+      targetObservations: [
+        {
+          ...observation,
+          rule: "typescript/TS2322",
+          message: "Type '[source]' is not assignable to type '[source]'.",
+        },
+      ],
     }),
   ).toBe(true);
 });

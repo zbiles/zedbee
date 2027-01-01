@@ -40,9 +40,11 @@ function filePolicyFor(
     (policyForFile.pathExclusionsForFile?.(checkId, file, "target").length ??
       0) > 0;
   if (excluded) return undefined;
-  return checkDefinition(checkId)?.metric === "cloned-share"
+  const filePolicy = policyForFile(checkId, file, "target");
+  return checkDefinition(checkId)?.metric === "cloned-share" &&
+    filePolicy.severity !== "off"
     ? policy
-    : policyForFile(checkId, file, "target");
+    : filePolicy;
 }
 
 function findingPolicyLookup(

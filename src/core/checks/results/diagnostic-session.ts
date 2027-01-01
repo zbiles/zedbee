@@ -12,12 +12,9 @@ import {
   WITHHELD_EXPLANATIONS,
   withheldForContext,
 } from "./diagnostic-review.js";
+import { SOURCE_PLACEHOLDER } from "../../findings/diagnostic-redaction.js";
 import type { Finding, Observation } from "../../findings/types.js";
-import {
-  namedSubjectKey,
-  namesItsSubject,
-  supportsContextualRule,
-} from "./diagnostic-templates.js";
+import { namedSubjectKey, namesItsSubject } from "./diagnostic-templates.js";
 
 const sessions = new AsyncLocalStorage<
   Map<string, DiagnosticDetail & { sourceFreeMessage: string }>
@@ -35,7 +32,7 @@ export function retainDiagnosticDetails(set: CheckObservationSet): void {
   for (const [id, observation] of targets)
     if (store.size < LIMITS.diagnosticDetails.entries)
       store.set(id, {
-        ...(observation.message.includes("[source]") ||
+        ...(observation.message.includes(SOURCE_PLACEHOLDER) ||
         WITHHELD_EXPLANATIONS[observation.rule] !== undefined
           ? withheldForContext(observation)
           : { findingId: id, message: observation.message }),
@@ -79,7 +76,7 @@ export function applyDiagnosticDetails<
       return {
         ...finding,
         message: detail.sourceFreeMessage,
-        ...(detail.sourceFreeMessage.includes("[source]")
+        ...(detail.sourceFreeMessage.includes(SOURCE_PLACEHOLDER)
           ? {
               messageRedaction: {
                 redacted: true as const,
@@ -115,8 +112,7 @@ export function needsContextualDiagnosticDetails(
   allowPaired = true,
 ): boolean {
   const needsDetail = (o: Observation) =>
-    namesItsSubject(o.rule) ||
-    (supportsContextualRule(o.rule) && o.message.includes("[source]"));
+    namesItsSubject(o.rule) || o.message.includes(SOURCE_PLACEHOLDER);
   if (!set.targetObservations.some(needsDetail)) return false;
   const pairsByIdentity = set.targetObservations.every(({ rule }) =>
     namesItsSubject(rule),

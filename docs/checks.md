@@ -39,7 +39,8 @@ Secrets is language-independent: a new secret in Python, Markdown or
 secrets-only scan captures changed target files and their baseline counterparts,
 including previous rename paths, rather than unrelated workspace source.
 It also reads changed files in folders other checks skip, such as `dist`,
-`build` and `vendor`.
+`build` and `vendor`. Any folder with such a name counts, including
+`src/build`. A scan lists changed source it skips there under **Skipped checks**.
 Profiles, overrides, exclusions and explicit `always` timing can change the
 selected checks. Project Prettier support is determined within the explicitly
 trusted formatter boundary, including its plugins, so an unfamiliar extension
@@ -105,8 +106,15 @@ snapshots. An untouched lint workspace is skipped when its inputs do not require
 broader analysis. Existing baseline findings remain non-blocking when their
 supported comparison identities remain unchanged. File renames and unchanged
 spans retain location pairing.
+A problem is also followed when lines are added above or inside it, or when its
+own line is edited in place. A similar problem added next to it counts as new.
 Dead code and dependency architecture also follow a file that Git reports as
 renamed within its workspace, so its existing problems do not count as new.
+For complexity, a function renamed within its file also keeps its old problems:
+the old name must be gone, and most of its lines must be the same in exactly one
+new function. It still blocks if it became more complex.
+Functions without a name, such as route handlers and callbacks, are matched by
+their code first, then by their place in the file.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires
@@ -405,7 +413,9 @@ File overrides are evaluated in array order independently for every repository-r
 
 For `packages/legacy/view.ts`, the example resolves formatting `printWidth` to 120, complexity `max` to 18, and `blockWorsening` to false. A file outside `packages/**` keeps the repository values. This is true per-file last-match behavior, not one merged workspace policy.
 
-Duplication analysis is workspace-wide because jscpd compares clone regions and the duplication percentage across a whole workspace. Configure `threshold`, `minLines`, `minTokens`, and `mode` only under the root `checks.duplication`; putting them in `overrides` is rejected. Overrides may still supply duplication severity or timing, but Zedbee resolves those patches conservatively for the whole workspace target rather than per clone finding. OSV availability policy is also repository-wide: `checks.vulnerabilities.onUnavailable` accepts `block` or `warn`, while file-scoped availability overrides are rejected.
+Duplication analysis is workspace-wide because jscpd compares clone regions and the duplication percentage across a whole workspace. Configure `threshold`, `minLines`, `minTokens`, and `mode` only under the root `checks.duplication`; putting them in `overrides` is rejected. Overrides may still supply duplication severity or timing. Copies found in a file that turns duplication off are not reported; every other copy uses the strictest severity set for any file in the workspace.
+
+Types, duplication, dependency architecture, dead code and vulnerabilities each look at a whole workspace or repository. They still run when an override turns them off for some files, and are skipped only when every file they report on turns them off. OSV availability policy is also repository-wide: `checks.vulnerabilities.onUnavailable` accepts `block` or `warn`, while file-scoped availability overrides are rejected.
 
 Run `zedbee checks` to inspect effective settings and configured overrides. Its output identifies whether each root value came from the selected profile or repository configuration and includes the primary managed engine summary; it is not an inventory of every supporting package version. `zedbee checks --format json` returns the complete deterministic settings metadata.
 

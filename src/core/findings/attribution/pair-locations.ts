@@ -1,8 +1,8 @@
 import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { diffLines } from "diff";
+import { lineRuns, type LineRun } from "../../../shared/line-runs.js";
 import type { Observation, SourceLocation } from "../types.js";
 import type { ChangeSet } from "../../git/change-set.js";
+import { SOURCE_PLACEHOLDER } from "../diagnostic-redaction.js";
 import { renamedPaths } from "./renamed-paths.js";
 
 export interface SnapshotLocationObservations {
@@ -12,6 +12,11 @@ export interface SnapshotLocationObservations {
 
 function anchoredOpening(observation: Observation): boolean {
   return observation.rule === "jsx-a11y/no-noninteractive-element-interactions";
+}
+
+/** A sentence with names can change with every edit, such as a list of them. */
+function fixedMessage({ message }: Observation): string | null {
+  return message.includes(SOURCE_PLACEHOLDER) ? null : message;
 }
 
 function comparisonIdentity(
@@ -26,43 +31,25 @@ function comparisonIdentity(
       location?.startColumn,
       anchoredOpening(observation) ? null : location?.endLine,
       anchoredOpening(observation) ? null : location?.endColumn,
-      observation.comparisonIdentity ?? observation.message,
+      observation.comparisonIdentity ?? fixedMessage(observation),
     ]),
   );
 }
 
-interface UnchangedLineSpan {
-  readonly baselineStart: number;
-  readonly targetStart: number;
-  readonly count: number;
-}
-
-/** Line runs that `diffLines` reports as unchanged between two snapshots. */
-function unchangedLineSpans(
-  before: string,
-  after: string,
-): readonly UnchangedLineSpan[] {
-  const components = diffLines(before, after, {
-    timeout: LIMITS.results.lineDiffMs,
-  });
-  if (components === undefined)
-    throw new Error("Diagnostic comparison timed out.");
-  const mapped: UnchangedLineSpan[] = [];
-  let baselineLine = 1;
-  let targetLine = 1;
-  for (const component of components) {
-    const count = component.count ?? 0;
-    if (!component.added && !component.removed) {
-      mapped.push({
-        baselineStart: baselineLine,
-        targetStart: targetLine,
-        count,
-      });
-    }
-    if (!component.added) baselineLine += count;
-    if (!component.removed) targetLine += count;
-  }
-  return mapped;
+/** Where an old line is now, or undefined when nothing took its place. */
+function currentLine(
+  runs: readonly LineRun[],
+  line: number,
+  mustBeUnchanged: boolean,
+): number | undefined {
+  const run = runs.find(
+    ({ baselineStart, baselineCount }) =>
+      baselineStart <= line && line < baselineStart + baselineCount,
+  );
+  if (run === undefined || (mustBeUnchanged && !run.unchanged))
+    return undefined;
+  const offset = line - run.baselineStart;
+  return offset < run.targetCount ? run.targetStart + offset : undefined;
 }
 
 /** Pair existing diagnostics across unchanged source spans and Git file renames. */
@@ -75,49 +62,43 @@ export function pairLocationObservations(
   readonly targetObservations: readonly Observation[];
 } {
   const renames = renamedPaths(changeSet.files);
-  const lineMaps = new Map<string, readonly UnchangedLineSpan[]>();
-  const spansFor = (
+  const runsByFile = new Map<string, readonly LineRun[]>();
+  const runsFor = (
     file: string,
     before: string,
     after: string,
-  ): readonly UnchangedLineSpan[] => {
-    let spans = lineMaps.get(file);
-    if (spans === undefined) {
-      spans = unchangedLineSpans(before, after);
-      lineMaps.set(file, spans);
+  ): readonly LineRun[] => {
+    let runs = runsByFile.get(file);
+    if (runs === undefined) {
+      runs = lineRuns(before, after);
+      runsByFile.set(file, runs);
     }
-    return spans;
+    return runs;
   };
   const targetLocation = (
     location: SourceLocation,
     anchor: boolean,
   ): SourceLocation | undefined => {
-    const targetPath = renames.get(location.file) ?? location.file;
-    const unchangedPosition = { ...location, file: targetPath };
+    const file = renames.get(location.file) ?? location.file;
+    const samePosition = { ...location, file };
     const before = baseline.files[location.file];
-    const after = target.files[targetPath];
-    if (before !== undefined && before === after) return unchangedPosition;
-    const fallback = anchor ? undefined : unchangedPosition;
-    const startLine = location.startLine;
-    if (before === undefined || after === undefined || startLine === undefined)
-      return fallback;
-    const oldEnd = anchor ? startLine : (location.endLine ?? startLine);
-    // Every line in a multiline diagnostic must still belong to the same unchanged span.
-    const span = spansFor(location.file, before, after).find(
-      (range) =>
-        range.baselineStart <= startLine &&
-        oldEnd < range.baselineStart + range.count,
-    );
-    // Harmless edits may change a whole line while leaving the diagnostic itself identical.
-    if (span === undefined) return fallback;
-    const offset = span.targetStart - span.baselineStart;
-    return {
-      ...unchangedPosition,
-      startLine: startLine + offset,
-      ...(location.endLine === undefined
-        ? {}
-        : { endLine: location.endLine + offset }),
-    };
+    const after = target.files[file];
+    if (before !== undefined && before === after) return samePosition;
+    if (
+      before === undefined ||
+      after === undefined ||
+      location.startLine === undefined
+    )
+      return anchor ? undefined : samePosition;
+    const runs = runsFor(location.file, before, after);
+    const startLine = currentLine(runs, location.startLine, anchor);
+    if (startLine === undefined) return undefined;
+    if (location.endLine === undefined || anchor)
+      return { ...samePosition, startLine };
+    const endLine = currentLine(runs, location.endLine, false);
+    return endLine === undefined
+      ? undefined
+      : { ...samePosition, startLine, endLine };
   };
   return {
     baselineObservations: baseline.observations.map((observation) => {
@@ -128,7 +109,7 @@ export function pairLocationObservations(
       return {
         ...observation,
         comparisonIdentity:
-          anchoredOpening(observation) && location === undefined
+          observation.location !== undefined && location === undefined
             ? `unmapped-baseline:${comparisonIdentity(observation)}`
             : comparisonIdentity(observation, location),
       };

@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -113,7 +114,7 @@ export async function createProjectWorkspace(
   signal: AbortSignal = new AbortController().signal,
 ): Promise<ProjectWorkspace> {
   const root = await realpath(
-    await mkdtemp(join(tmpdir(), "zedbee-project-workspace-")),
+    await mkdtemp(join(tmpdir(), TEMPORARY_FOLDERS.projectWorkspace)),
   );
   const treeRoot = join(root, "tree");
   const capture = input.captureImportSources

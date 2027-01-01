@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { dirname } from "node:path";
+import { LASTING_DIRECTORY } from "./lasting-directory.js";
 import { fileURLToPath } from "node:url";
 
 export function launchBackgroundNode(
@@ -8,7 +8,7 @@ export function launchBackgroundNode(
 ): void {
   const path = fileURLToPath(entry);
   const child = spawn(process.execPath, [path], {
-    cwd: dirname(path),
+    cwd: LASTING_DIRECTORY,
     detached: true,
     stdio: "ignore",
     windowsHide: true,

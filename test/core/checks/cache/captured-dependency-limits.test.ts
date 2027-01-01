@@ -2,6 +2,7 @@ import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
+import { rename, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
 import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cache/dependency-inputs.js";
@@ -160,6 +161,38 @@ it("normalizes repeated dependency lookups once per captured view and still vali
     "export const value: string;",
   );
   expect(view.readFile(path)).toBe("export const value: number;");
+  expect(view.validate(manifest)).toBe(false);
+});
+
+it("resolves a folder once for all the missing files looked up in it", async () => {
+  const f = await createInspectionFixture();
+  const folder = "node_modules/example/lib";
+  await f.write(`${folder}/index.d.ts`, "export const value: number;");
+  const view = new CapturedDependencies({ repositoryRoot: f.root });
+  const resolved = vi.spyOn(fs, "realpathSync");
+  syncBuiltinESMExports();
+  let timesResolved: number;
+  try {
+    for (let i = 0; i < 50; i++) {
+      expect(view.fileExists(join(f.root, folder, `no${i}.ts`))).toBe(false);
+      expect(view.fileExists(join(f.root, folder, `no/${i}.ts`))).toBe(false);
+    }
+    timesResolved = resolved.mock.calls.filter(
+      ([path]) => path === join(f.root, folder),
+    ).length;
+  } finally {
+    resolved.mockRestore();
+    syncBuiltinESMExports();
+  }
+  expect(timesResolved).toBe(1);
+
+  const manifest = view.manifest()!;
+  expect(view.validate(manifest)).toBe(true);
+  // The answer belongs to this capture only: a folder that now leads
+  // elsewhere must still be noticed.
+  const outside = await createInspectionFixture();
+  await rename(join(f.root, folder), join(f.root, "node_modules/moved"));
+  await symlink(outside.root, join(f.root, folder));
   expect(view.validate(manifest)).toBe(false);
 });
 
