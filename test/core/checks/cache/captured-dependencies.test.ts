@@ -17,7 +17,7 @@ describe("captured dependency view", () => {
     const file = "web/node_modules/example/index.d.ts";
     await live.write(file, "export const value: number;");
     const view = new CapturedDependencies({ repositoryRoot: live.root });
-    expect(view.packageFileExists(join(live.root, file))).toBe(true);
+    expect(view.fileExists(join(live.root, file))).toBe(true);
     expect(view.readFile(join(live.root, file))).toBe(
       "export const value: number;",
     );
@@ -45,7 +45,7 @@ describe("captured dependency view", () => {
       live.root,
       "node_modules/typescript/lib/typescript.d.ts",
     );
-    expect(view.packageFileExists(declarations)).toBe(true);
+    expect(view.fileExists(declarations)).toBe(true);
     expect(
       validateDependencyInputs(view.manifest(), { repositoryRoot: live.root }),
     ).toBe(true);

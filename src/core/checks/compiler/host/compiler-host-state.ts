@@ -106,6 +106,7 @@ export function isSnapshotPath(
   );
 }
 
+/** Whether a file that is not captured may be read from the installation. */
 export function dependencyFileAllowed(
   state: SnapshotProgramState,
   candidate: string,
