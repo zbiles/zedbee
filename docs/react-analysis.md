@@ -20,7 +20,8 @@ snapshot: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`,
 `yarn.lock`, or `bun.lock`. An exact workspace importer wins; otherwise a
 lockfile-wide record may be used only when that lockfile owns the workspace.
 This prevents a sibling workspace's lockfile record from calibrating the wrong
-package in a monorepo.
+package in a monorepo. When `package.json` takes React from a shared catalog
+(`"react": "catalog:"`), the lockfile version is used.
 
 If a supporting lockfile cannot be parsed, no matching record is unambiguous,
 or the record belongs to another workspace, Zedbee silently uses the resolvable

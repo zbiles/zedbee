@@ -22,7 +22,8 @@ On Windows, snapshots containing Git symbolic links require permission to create
 A repository can contain independent JavaScript projects in folders such as
 `web/` and `extension/`, without a root `package.json`. Zedbee discovers their
 manifests from the selected Git snapshot and assigns source files to the nearest
-discovered project. Explicit workspace patterns still control workspace discovery.
+discovered project. Explicit workspace patterns still control workspace discovery,
+except that a folder with its own `package.json` and lockfile is always a project.
 Dependency, generated, and vendor directories remain excluded.
 Within an existing project, a nested manifest containing only module-resolution
 settings stays part of that project unless workspace patterns select it separately.
@@ -100,6 +101,8 @@ If the upgrading command is interrupted, existing sessions can still finish, but
 Unix service sockets require a sufficiently short canonical OS temporary path and owner-only permissions; Windows uses owner-restricted local named pipes and native process jobs. An unsuitable temporary directory or unverifiable identity fails closed. Use `--no-service` when a service cannot operate in the current environment. Missing permissions, rejected native cleanup, a disconnected client or a socket closing are never treated as proof that analysis stopped: unproved cleanup retains snapshots and reports incomplete.
 
 Zedbee does not load a project's native analyzer config unless a project formatting engine is explicitly trusted (see [formatting engines](checks.md#formatting-engines)). Prettier, ESLint, React, Hooks, and JSX accessibility behavior comes from Zedbee's managed settings and bundled rules; custom plugins and executable project configuration are outside the supported boundary, except that trusted project mode runs the project's own Prettier, configuration, and plugins at the supported version boundary. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and can change when Zedbee upgrades its managed engines. `zedbee checks` displays effective formatting settings and reports the detected project Prettier version whenever the root policy or a path override selects the project engine.
+
+Lint and TypeScript checks read installed packages from `node_modules` folders. Yarn Plug'n'Play projects have none, so those checks are incomplete for code that imports packages until Yarn uses `nodeLinker: node-modules`.
 
 Trusted project formatting supports declared Prettier 3 installations resolved through ordinary npm or Yarn `node_modules` layouts and pnpm installations whose repository link points into the pnpm store. Yarn Plug'n'Play, custom Prettier wrapper commands, and CLI-only options such as a custom `--ignore-path` are not reproduced. Configuration files and relative helpers must be contained in the selected Git snapshot; a configuration resolved outside the disposable mirror is rejected before it is imported. Project mode uses the project's root `.prettierignore` and `.gitignore`. Copy mode imports project-root ignore files once as formatting-only exclusions; custom ignore paths are not imported, and later changes to the original ignore files are not synchronized.
 
