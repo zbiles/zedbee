@@ -54,6 +54,38 @@ describe("compareObservationSets", () => {
     });
   });
 
+  it.each([
+    ["a.ts", "b.ts"],
+    ["b.ts", "a.ts"],
+    ["x/c.ts", "d.ts"],
+    ["d.ts", "x/c.ts"],
+  ])("reports the copy of a problem from %s added to %s", (original, copy) => {
+    const problemIn = (file: string) =>
+      createObservation({
+        ...target,
+        identity: `problem:${file}`,
+        comparisonIdentity: "same-problem",
+        location: { file, startLine: 2 },
+      });
+    const findings = compareObservationSets(
+      [problemIn(original)],
+      [problemIn(original), problemIn(copy)],
+      {
+        ...noChangeEvidence,
+        changedPaths: [original, copy],
+        addedRanges: [
+          { file: original, start: 9, end: 9 },
+          { file: copy, start: 2, end: 2 },
+        ],
+      },
+    );
+    expect(
+      findings
+        .filter(({ attribution }) => attribution.staged)
+        .map(({ location }) => location?.file),
+    ).toEqual([copy]);
+  });
+
   it("leaves an equal baseline observation unattributed despite changed-path evidence", () => {
     const findings = compareObservationSets([target], [target], {
       ...noChangeEvidence,
