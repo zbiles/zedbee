@@ -1,36 +1,6 @@
 import type { Observation } from "../../../core/findings/types.js";
+import { functionLines, mostlySame } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
-
-/** Lines such as `}` are in every function, so they say nothing about it. */
-const MEANINGFUL = /[\p{L}\p{N}]/u;
-
-function countedLines(
-  { location }: Observation,
-  source: string,
-): ReadonlyMap<string, number> {
-  const counts = new Map<string, number>();
-  const { startLine = 1, endLine = startLine } = location ?? {};
-  for (const line of source.split(/\r?\n/u).slice(startLine - 1, endLine)) {
-    const text = line.trim();
-    if (MEANINGFUL.test(text)) counts.set(text, (counts.get(text) ?? 0) + 1);
-  }
-  return counts;
-}
-
-function total(counts: ReadonlyMap<string, number>): number {
-  return [...counts.values()].reduce((sum, count) => sum + count, 0);
-}
-
-/** True when most of both functions is the same lines. */
-function mostlySame(
-  before: ReadonlyMap<string, number>,
-  after: ReadonlyMap<string, number>,
-): boolean {
-  let shared = 0;
-  for (const [line, count] of before)
-    shared += Math.min(count, after.get(line) ?? 0);
-  return shared * 2 > Math.max(total(before), total(after));
-}
 
 /**
  * Gives a function's old measurement its new name when only the name went
@@ -51,15 +21,15 @@ export function pairRenamedFunctions(
   if (appeared.length === 0) return paired;
   const after = new Set(target.observations.map(({ identity }) => identity));
   const gone = paired.filter(({ identity }) => !after.has(identity));
-  const lines = ({ files }: ComplexitySnapshot, observation: Observation) =>
-    countedLines(observation, files[observation.entity?.file ?? ""] ?? "");
+  const linesBefore = functionLines(baseline);
+  const linesAfter = functionLines(target);
   const matches = appeared.map((next) => ({
     next,
     old: gone.filter(
       (old) =>
         old.entity?.file === next.entity?.file &&
         old.entity?.kind === next.entity?.kind &&
-        mostlySame(lines(baseline, old), lines(target, next)),
+        mostlySame(linesBefore(old), linesAfter(next)),
     ),
   }));
   const renamed = new Map<Observation, Observation>();

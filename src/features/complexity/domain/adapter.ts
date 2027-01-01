@@ -19,6 +19,7 @@ import {
   pairClassMetricObservations,
   type ComplexitySnapshot,
 } from "./pair-class-metrics.js";
+import { pairUnnamedFunctions } from "./pair-unnamed-functions.js";
 import { pairRenamedFunctions } from "./pair-renamed-functions.js";
 import {
   collectSnapshotMetrics,
@@ -119,7 +120,12 @@ function pairObservations(
     baselineObservations: [
       ...pairRenamedFunctions(
         baseline,
-        paired.baselineObservations,
+        pairUnnamedFunctions(
+          baseline,
+          paired.baselineObservations,
+          target,
+          exceedsLimit,
+        ),
         target,
         exceedsLimit,
       ),

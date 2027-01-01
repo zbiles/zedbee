@@ -112,6 +112,8 @@ renamed within its workspace, so its existing problems do not count as new.
 For complexity, a function renamed within its file also keeps its old problems:
 the old name must be gone, and most of its lines must be the same in exactly one
 new function. It still blocks if it became more complex.
+Functions without a name, such as route handlers and callbacks, are matched by
+their code first, then by their place in the file.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires

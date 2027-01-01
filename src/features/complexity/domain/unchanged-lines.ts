@@ -7,12 +7,15 @@ export type LineDelta = (
   endLine: number,
 ) => number | undefined;
 
-export function unchangedLineMap(before: string, after: string): LineDelta {
+/** Undefined when the two texts differ too much to compare in time. */
+export function unchangedLineMapInTime(
+  before: string,
+  after: string,
+): LineDelta | undefined {
   const components = diffLines(before, after, {
     timeout: LIMITS.results.lineDiffMs,
   });
-  if (components === undefined)
-    throw new Error("Complexity comparison timed out.");
+  if (components === undefined) return undefined;
   const unchanged: { before: number; after: number; count: number }[] = [];
   let baselineLine = 1;
   let targetLine = 1;
@@ -36,4 +39,10 @@ export function unchangedLineMap(before: string, after: string): LineDelta {
       ? range.after - range.before
       : undefined;
   };
+}
+
+export function unchangedLineMap(before: string, after: string): LineDelta {
+  const map = unchangedLineMapInTime(before, after);
+  if (map === undefined) throw new Error("Complexity comparison timed out.");
+  return map;
 }
