@@ -71,6 +71,8 @@ export const LIMITS = limits({
   analysisReuse: { retainedBytes: 384 * MIB },
   analyzerJobs: { requestBytes: 64 * MIB, requestFields: 100_000 },
   diagnosticDetails: {
+    /** Files named in the message about one import cycle. */
+    cycleFiles: 8,
     messageLength: 4_096,
     entries: 4_096,
     proseBytes: MIB,

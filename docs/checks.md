@@ -163,6 +163,12 @@ existing diagnostic at the same location. This applies to both staged and
 
 ## Snapshot import resolution
 
+Files that Git ignores are not part of a commit, so Swarm does not see them. One
+is supplied: `next-env.d.ts`, which Next.js writes into each project and ignores
+by default. When a project that depends on `next` does not commit it, Swarm uses
+the standard Next.js declarations in its place, so imported images and styles
+have types. Your `tsconfig.json` still decides whether the file is included.
+
 `dependencyArchitecture` expects production source to import only packages listed
 in `dependencies`. An import used only for types may also come from
 `devDependencies`, including through the package's `@types` package, because
@@ -298,6 +304,8 @@ Duplication uses these workspace-wide values:
 
 The bundled jscpd 5.3.2 counts both endpoints of a cloned line range. Compared with jscpd 5.2.1, duplicated-line totals can increase by one line per clone, which can raise the reported percentage near a configured threshold.
 
+Import declarations are never reported as copies, because files that use the same modules have to repeat them. Their lines still count towards the size of the project.
+
 Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
 
 ### Bundled ESLint and React rules
@@ -404,6 +412,10 @@ Run `zedbee checks` to inspect effective settings and configured overrides. Its 
 ## Configuration boundary
 
 By default Zedbee runs a managed boundary: it does not load a project's native analyzer config. It ignores native ESLint, plugin, parser, and executable analyzer configuration in favor of its pinned engines and inert managed settings, and native Prettier configuration is ignored unless the project formatting engine is explicitly trusted. Teams with native configs may see different Zedbee results because those files are not loaded. Adopt Zedbee by calibrating the supported `.zedbeerc.jsonc` settings and rule inventory, not by assuming identical results from an existing native tool invocation.
+
+Managed lint follows `eslint-disable` comments for the rules it runs. Comments about other rules are left for the project's own ESLint: Zedbee does not report them as unused or unknown, and `zedbee fix lint` does not remove them.
+
+In JavaScript files, `no-undef` knows the names that browsers, workers, Node.js, CommonJS, and the Jest, Mocha, Jasmine, and Vitest test runners provide. Browser names that read like ordinary variables, such as `name`, `status`, and `event`, are still reported: write `window.name` instead. Declare any other global with a `/* global name */` comment.
 
 The single exception is formatting: with `checks.formatting.engine` set to `"project"` plus an explicit trust decision, Zedbee runs the project's installed Prettier, its native configuration, and its plugins in a supervised worker. This exception never applies to ESLint, Secretlint, or any other managed analyzer. See [formatting engines](#formatting-engines).
 
