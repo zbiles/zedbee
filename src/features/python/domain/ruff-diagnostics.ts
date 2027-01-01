@@ -136,7 +136,7 @@ export function recordRuffReport(
     if (!result || !file) throw incompletePythonAnalysis();
     const checks = selectedChecks(file);
     if (d.code === "invalid-syntax") {
-      result.invalidSyntax = true;
+      result.invalidSyntaxLine ??= d.location.row;
       markIncomplete(
         result,
         checks.filter((check) => check === "security" || isSyntaxCheck(check)),

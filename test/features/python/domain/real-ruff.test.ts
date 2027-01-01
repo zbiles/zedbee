@@ -152,9 +152,43 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
       const after = "def f(a):\n    return a[*]\n";
       await expect(
         findings(id, { before: "", after, added: [2] }),
-      ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
+      ).rejects.toMatchObject({
+        code: "PYTHON_PARSE_INCOMPLETE",
+        message: "This file has invalid Python syntax on line 2.",
+      });
     },
   );
+
+  // Valid, but the parser that scores functions does not know it.
+  const unscored = 'def f(a):\n    if a:\n        print(f"{a:=}")\n';
+
+  it.each(["cyclomaticComplexity", "readabilityComplexity"] as const)(
+    "says that a file it cannot score is valid: %s",
+    async (id) => {
+      const edit = { before: "", after: unscored, added: [1, 2, 3] };
+      await expect(findings(id, edit)).rejects.toMatchObject({
+        code: "PYTHON_PARSE_INCOMPLETE",
+        message: expect.stringContaining("is valid Python") as unknown,
+        remediation: expect.stringContaining(id) as unknown,
+      });
+      expect(await findings("lint", edit)).toEqual([]);
+    },
+  );
+
+  it("does not call an earlier version it cannot score invalid", async () => {
+    const after = "def f(a):\n    if a:\n        print(a)\n";
+    await expect(
+      findings(
+        "cyclomaticComplexity",
+        { before: unscored, after, added: [3] },
+        1,
+      ),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining(
+        "earlier version uses syntax that Zedbee cannot score yet",
+      ) as unknown,
+    });
+  });
 
   const use = "def f(x):\n    return json.loads(x)\n";
 
