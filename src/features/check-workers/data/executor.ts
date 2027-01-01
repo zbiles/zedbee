@@ -149,14 +149,7 @@ class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
   private pump(): void {
     if (this.pumping || this.closed) return;
     this.pumping = true;
-    void (async () => {
-      try {
-        let more = true;
-        while (more && !this.closed) more = await this.pumpOnce();
-      } finally {
-        this.pumping = false;
-      }
-    })().catch((error) => {
+    void this.runQueue().catch((error) => {
       for (const job of this.queue.splice(0))
         this.settle(job, {
           error:
@@ -167,8 +160,20 @@ class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
     });
   }
 
-  /** One scheduling step; false when nothing more can be scheduled now. */
-  private async pumpOnce(): Promise<boolean> {
+  private async runQueue(): Promise<void> {
+    try {
+      let step: Promise<void> | undefined;
+      while ((step = this.nextStep()) !== undefined) await step;
+      // Nothing may be awaited between the last look at the queue and here: a
+      // job that arrived in between would find no one to start it.
+    } finally {
+      this.pumping = false;
+    }
+  }
+
+  /** Starts one scheduling step, or nothing when none is possible now. */
+  private nextStep(): Promise<void> | undefined {
+    if (this.closed) return undefined;
     const networkBusy = [...this.slots].some(
       (slot) =>
         slot.job && executionClassFor(slot.job.request.checkId) === "network",
@@ -179,7 +184,7 @@ class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
           executionClassFor(job.request.checkId) !== "network") &&
         !waitsForSharedResults(job, this.slots),
     );
-    if (index < 0) return false;
+    if (index < 0) return undefined;
     const job = this.queue[index]!;
     const entry = job.options.workerEntry ?? defaultWorkerEntry;
     const idle = [...this.slots].filter(
@@ -189,17 +194,14 @@ class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
     if (!slot && this.slots.size < this.concurrency) slot = this.newSlot(entry);
     if (!slot) {
       const victim = idle[0];
-      if (!victim) return false;
-      await evictIdleSlot(victim, entry);
-      return true;
+      return victim && evictIdleSlot(victim, entry);
     }
     this.queue.splice(index, 1);
-    if (this.cancelledBeforeDispatch(job)) return true;
+    if (this.cancelledBeforeDispatch(job)) return Promise.resolve();
     reportJobTiming(job.options, "queue", job.queuedAt);
     // Observers may synchronously abort or close their owning session.
-    if (this.cancelledBeforeDispatch(job)) return true;
-    await dispatchToSlot(slot, job);
-    return true;
+    if (this.cancelledBeforeDispatch(job)) return Promise.resolve();
+    return dispatchToSlot(slot, job);
   }
 
   /** Settle a dequeued job whose signal aborted or whose session closed. */
