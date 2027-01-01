@@ -201,7 +201,7 @@ if (${JSON.stringify(manager)} === "yarn") {
   if (args[0] === "--version") { if (process.cwd() === ${JSON.stringify(project)}) managerSafe = false; }
   else managerSafe = managerSafe && args.includes("--no-default-rc") && args.includes("--ignore-scripts");
 }
-if (${JSON.stringify(manager)} === "pnpm") managerSafe = args.includes("--ignore-pnpmfile") && args.includes("--manage-package-manager-versions=false") && args.includes("--ignore-scripts") && args.includes("--workspace-root");
+if (${JSON.stringify(manager)} === "pnpm") managerSafe = args.includes("--ignore-pnpmfile") && env.npm_config_manage_package_manager_versions === "false" && env.pnpm_config_pm_on_fail === "ignore" && args.includes("--ignore-scripts") && args.includes("--workspace-root");
 if (!safe || !managerSafe) { fs.writeFileSync(${JSON.stringify(sentinel)}, "unsafe"); process.exit(71); }
 if (args[0] === "--version") console.log("1.22.22");
 else if (!args.includes("zedbee@0.1.0-beta.13")) process.exit(72);

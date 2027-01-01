@@ -58,7 +58,6 @@ export function installArguments(
       "--save-exact",
       "--ignore-scripts",
       "--ignore-pnpmfile",
-      "--manage-package-manager-versions=false",
       packageSpec,
     ];
   return [
@@ -297,6 +296,11 @@ function installationEnvironment(path) {
     COREPACK_ENABLE_AUTO_PIN: "0",
     npm_config_ignore_scripts: "true",
     NPM_CONFIG_IGNORE_SCRIPTS: "true",
+    // Keep pnpm from downloading and running the version the project names. The
+    // first name is for pnpm 10, the second for newer ones. The option for this
+    // cannot be used instead: pnpm 12 refuses it.
+    npm_config_manage_package_manager_versions: "false",
+    pnpm_config_pm_on_fail: "ignore",
     YARN_IGNORE_PATH: "1",
     YARN_RC_FILENAME: `.zedbee-${randomUUID()}.yarnrc.yml`,
     YARN_ENABLE_SCRIPTS: "false",
