@@ -53,7 +53,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   structuralSecurity: Object.freeze({
     packages: Object.freeze(["@ast-grep/napi", "typescript"]),
-    revision: "zedbee-structural-rules-v4",
+    revision: "zedbee-structural-rules-v5",
   }),
   duplication: Object.freeze({
     packages: Object.freeze(["jscpd", "typescript"]),

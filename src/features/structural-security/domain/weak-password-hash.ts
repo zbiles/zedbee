@@ -5,10 +5,23 @@ import {
   type ModuleBindings,
 } from "./module-bindings.js";
 import type { ContextualStructuralRule, RuleContext } from "./rule-context.js";
-import { callArguments, callCallee, namedChildren } from "./syntax-nodes.js";
+import {
+  callArguments,
+  callCallee,
+  namedChildren,
+  staticString,
+} from "./syntax-nodes.js";
 
-const PASSWORD_VALUE = /\b(?:password|passwd|pwd)\b/iu;
-const WEAK_HASH = /^(?:['"])(?:md5|sha-?1)(?:['"])$/iu;
+const WEAK_HASH = /^(?:md5|sha-?1)$/iu;
+/** `password`, `user_password` and `userPassword`, but not `passwordPage`. */
+const PASSWORD_NAME = /^[\w$-]*(?:password|passwd|pwd)\d*$/iu;
+/** The shell's names for the current and the previous folder. */
+const FOLDER_NAME = /^(?:OLD)?PWD$/u;
+const NAME_KINDS: ReadonlySet<string> = new Set([
+  "identifier",
+  "property_identifier",
+  "string_fragment",
+]);
 
 const CREATE_HASH = new Set(["createHash"]);
 
@@ -19,8 +32,17 @@ function isWeakHashCall(
 ): boolean {
   return (
     isModuleCallee(context, callCallee(node), bindings, CREATE_HASH) &&
-    WEAK_HASH.test(context.text(callArguments(node)[0]) ?? "")
+    WEAK_HASH.test(staticString(context, callArguments(node)[0]) ?? "")
   );
+}
+
+/** Whether a value, or anything it is made from, is named as a password. */
+function namesPassword(context: RuleContext, node: SgNode): boolean {
+  if (NAME_KINDS.has(String(node.kind()))) {
+    const name = context.text(node);
+    return PASSWORD_NAME.test(name) && !FOLDER_NAME.test(name);
+  }
+  return node.children().some((child) => namesPassword(context, child));
 }
 
 export const weakPasswordHash: ContextualStructuralRule = {
@@ -37,10 +59,12 @@ export const weakPasswordHash: ContextualStructuralRule = {
       const parts = namedChildren(callee);
       if (context.text(parts.at(-1)) !== "update") return false;
       const receiver = parts[0];
+      const value = callArguments(node)[0];
       return (
         receiver !== undefined &&
+        value !== undefined &&
         isWeakHashCall(context, receiver, bindings) &&
-        PASSWORD_VALUE.test(context.text(callArguments(node)[0]) ?? "")
+        namesPassword(context, value)
       );
     });
   },
