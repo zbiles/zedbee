@@ -142,9 +142,7 @@ describe("temporary report store", () => {
     const reports = [
       { fileName: basename(created.reportPath!), createdGeneration: 1 },
       ...Array.from({ length: 10_000 }, (_, index) => ({
-        fileName: `00000000-0000-4000-8000-${index
-          .toString(16)
-          .padStart(12, "0")}.json`,
+        fileName: `zedbee-scan-report-19700101000000-${index + 2}.json`,
         createdGeneration: 1,
       })),
     ];
@@ -272,6 +270,27 @@ describe("temporary report store", () => {
     expect((await lstat(state.path)).isDirectory()).toBe(true);
   });
 
+  it("treats a report listed twice as corrupt without deleting it", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const store = createTemporaryReportStore({ temporaryRoot });
+    const created = await store.maintain({
+      repositoryRoot,
+      maxAgeMs: 0,
+      json: "listed twice",
+    });
+    const state = await storedState(created.reportPath!);
+    const [report] = state.value.reports;
+    await writeFile(
+      state.path,
+      JSON.stringify({ schemaVersion: 2, reports: [report, report] }),
+    );
+
+    const maintained = await store.maintain({ repositoryRoot, maxAgeMs: 0 });
+
+    expect(maintained.warnings).toHaveLength(1);
+    expect(await readFile(created.reportPath!, "utf8")).toBe("listed twice");
+  });
+
   it("refuses a report that would exceed the lifecycle record bound", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
     const store = createTemporaryReportStore({ temporaryRoot });
@@ -295,8 +314,10 @@ describe("temporary report store", () => {
       repositoryRoot,
       maxAgeMs: 86_400_000,
       json: "must not become untracked\n",
+      diagnostics: true,
     });
 
+    expect(maintained.diagnostics?.write).toBe("capacity-refused");
     expect(maintained.reportPath).toBeUndefined();
     expect(maintained.warnings).toEqual(
       expect.arrayContaining([

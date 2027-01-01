@@ -1,5 +1,6 @@
 import type { SyntaxNode, Tree } from "@lezer/common";
 import type { LRParser } from "@lezer/lr";
+import { familiarSyntax } from "./familiar-syntax.js";
 import { FunctionIdentities } from "./function-identity.js";
 import { SourceLines } from "./source-lines.js";
 
@@ -155,25 +156,53 @@ class ReadabilityScorer {
   }
 }
 
-function hasSyntaxError(tree: Tree): boolean {
-  let invalid = false;
+/** Syntax whose errors stay inside one expression or header the score skips. */
+const CONTAINED = new Set([
+  "Subscript",
+  "Decorator",
+  "DecoratedStatement",
+  "TypeDef",
+  "TypeParam",
+  "LiteralPattern",
+  "PatternArgList",
+]);
+
+/**
+ * Whether the parser kept the structure of the source. It does not know some
+ * valid syntax, such as `@(a or b)`, but recovers around it. An error in a
+ * block or its header can detach the code below, which would score too low.
+ */
+function keepsStructure(tree: Tree): boolean {
+  let kept = true;
   tree.iterate({
-    enter(node) {
-      if (node.type.isError) invalid = true;
+    enter({ type, from, to, node }) {
+      if (!type.isError) return;
+      const parent = node.parent;
+      if (parent !== null && CONTAINED.has(parent.name)) return;
+      // An empty error after a statement only marks where the next one starts.
+      const separates =
+        from === to &&
+        (parent?.name === "Script" || parent?.name === "Body") &&
+        node.prevSibling?.name.endsWith("Statement") === true;
+      if (!separates) kept = false;
     },
   });
-  return invalid;
+  return kept;
 }
 
-/** Score parsed Python syntax. The parser is supplied by the verified companion. */
+/**
+ * Score Python syntax. The parser is supplied by the verified companion. Source
+ * that Ruff rejects may still get a score here, so Ruff has the final word.
+ */
 export async function scorePythonReadability(
   source: string,
   parser: LRParser,
 ): Promise<PythonMetric[]> {
-  const tree = parser.parse(source);
-  if (hasSyntaxError(tree))
+  const text = familiarSyntax(source);
+  const tree = parser.parse(text);
+  if (!keepsStructure(tree))
     throw new Error("Python source could not be parsed.");
-  const scorer = new ReadabilityScorer(source);
+  const scorer = new ReadabilityScorer(text);
   scorer.visit(tree.topNode);
   return scorer.metrics;
 }

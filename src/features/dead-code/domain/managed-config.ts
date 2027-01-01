@@ -19,8 +19,14 @@ import { pinnedKnipModuleUrl } from "../../../core/checks/contract/managed-knip.
 import type { MissingProbe } from "../data/missing-dependencies.js";
 import {
   declaredPackageEntrypoints,
+  readManifest,
   relativeToWorkspace,
 } from "./package-entrypoints.js";
+import {
+  scriptPackages,
+  scriptWords,
+  toolEntrypoints,
+} from "./tool-entrypoints.js";
 import {
   ISSUE_TYPES,
   type WorkspacePaths,
@@ -148,7 +154,8 @@ async function validateAliasedImports(
   );
 }
 
-async function viteEntrypoints(
+/** Entries that take reading files to find, so only for what is analyzed. */
+async function analyzedEntrypoints(
   { inspection, registry, options }: ConfigInputs,
   workspace: WorkspaceInspection,
 ) {
@@ -158,7 +165,7 @@ async function viteEntrypoints(
     selectedWorkspace.relativeRoot !== workspace.relativeRoot
   )
     return { entry: [], ignoreDependencies: [] };
-  return resolveViteEntrypoints({
+  const vite = await resolveViteEntrypoints({
     inspection,
     workspace,
     registry,
@@ -166,6 +173,10 @@ async function viteEntrypoints(
     capture: options.sourceCapture,
     allowMissingExplicit: options.allowMissingExplicit,
   });
+  return {
+    entry: [...vite.entry, ...(await toolEntrypoints(workspace, registry))],
+    ignoreDependencies: vite.ignoreDependencies,
+  };
 }
 
 function relativePaths(
@@ -181,12 +192,29 @@ function relativePaths(
   );
 }
 
+/** What every workspace's manifest says about the files and packages it uses. */
+async function readManifests({ inspection, registry }: ConfigInputs) {
+  const manifests = await Promise.all(
+    inspection.workspaces.map((workspace) => readManifest(workspace, registry)),
+  );
+  return {
+    declared: new Map(
+      inspection.workspaces.map((workspace, index) => [
+        workspace,
+        declaredPackageEntrypoints(workspace, registry, manifests[index]!),
+      ]),
+    ),
+    // A workspace's scripts may run a tool that only the root declares.
+    words: new Set(manifests.flatMap((manifest) => [...scriptWords(manifest)])),
+  };
+}
+
 async function configureWorkspace(
   inputs: ConfigInputs,
   workspace: WorkspaceInspection,
+  manifests: Awaited<ReturnType<typeof readManifests>>,
   paths: WorkspacePaths | undefined,
 ): Promise<ManagedKnipWorkspace> {
-  const declared = await declaredPackageEntrypoints(workspace, inputs.registry);
   const sourceEntries = workspace.sourceFiles
     .filter((path) => /(^|\/)src\/index\.(?:[cm]?[jt]sx?)$/iu.test(path))
     .map((path) => relativeToWorkspace(workspace, path));
@@ -194,19 +222,20 @@ async function configureWorkspace(
     .map((path) => relativeToWorkspace(workspace, path))
     .sort(compareCodeUnits);
   const framework = resolveFrameworkEntrypoints(workspace, inputs.registry);
-  const vite = await viteEntrypoints(inputs, workspace);
+  const analyzed = await analyzedEntrypoints(inputs, workspace);
   return {
     entry: [
       ...new Set([
-        ...declared,
+        ...(manifests.declared.get(workspace) ?? []),
         ...sourceEntries,
         ...framework.entry,
-        ...vite.entry,
+        ...analyzed.entry,
       ]),
     ].sort(compareCodeUnits),
     ignoreDependencies: [
       ...framework.ignoreDependencies,
-      ...vite.ignoreDependencies,
+      ...analyzed.ignoreDependencies,
+      ...scriptPackages(workspace, manifests.words),
     ],
     project,
     ignore: [...IGNORE],
@@ -230,6 +259,7 @@ export async function createManagedKnipConfig(
   const helpers = await loadKnipHelpers();
   const inputs: ConfigInputs = { inspection, registry, helpers, options };
   const { aliases, paths } = await prepareAliases(inputs);
+  const manifests = await readManifests(inputs);
   const workspaces: Record<string, ManagedKnipWorkspace> = {};
   for (const workspace of inspection.workspaces) {
     const root = workspace.relativeRoot;
@@ -239,6 +269,7 @@ export async function createManagedKnipConfig(
     workspaces[root] = await configureWorkspace(
       inputs,
       workspace,
+      manifests,
       paths.get(root),
     );
   }

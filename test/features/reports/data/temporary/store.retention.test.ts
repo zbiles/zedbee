@@ -393,6 +393,30 @@ describe("temporary report store", () => {
       code: "ENOENT",
     });
   });
+
+  it("dates a run-based report from today when its file time is in the future", async () => {
+    const { repositoryRoot, temporaryRoot } = await fixture();
+    const now = Date.UTC(2026, 7, 20, 12);
+    const store = createTemporaryReportStore({ temporaryRoot, now: () => now });
+    const request = { repositoryRoot, maxAgeMs: 86_400_000 };
+    const { reportPath } = await store.maintain({ ...request, json: "legacy" });
+    await utimes(reportPath!, now / 1000 + 500, now / 1000 + 500);
+    const fileName = basename(reportPath!);
+    await writeFile(
+      (await storedState(reportPath!)).path,
+      JSON.stringify({
+        schemaVersion: 1,
+        generation: 1,
+        reports: [{ fileName, createdGeneration: 1 }],
+      }),
+    );
+
+    await store.maintain(request);
+
+    expect((await storedState(reportPath!)).value.reports).toEqual([
+      { fileName, createdAtMs: now },
+    ]);
+  });
 });
 
 it("accepts a validated rollback report disappearing before removal", async () => {

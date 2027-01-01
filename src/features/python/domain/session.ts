@@ -45,20 +45,47 @@ async function analyzeSide(
   return { result, files };
 }
 
-function requireComplete(
-  id: PythonCheckId,
-  { baseline, target }: PythonSides,
-): void {
-  const incomplete = [
-    ...(comparesBaseline(id) ? baseline.result.files : []),
-    ...target.result.files,
-  ].find((file) => file.incompleteChecks?.includes(engineCheck[id]));
-  if (incomplete)
+function unparsedPaths(id: PythonCheckId, side: PythonSide): readonly string[] {
+  return side.result.files
+    .filter((file) => file.incompleteChecks?.includes(engineCheck[id]))
+    .map((file) => file.path);
+}
+
+function requireParsedTarget(id: PythonCheckId, target: PythonSide): void {
+  const [path] = unparsedPaths(id, target);
+  if (path !== undefined)
     throw new CheckIncompleteError({
       code: "PYTHON_PARSE_INCOMPLETE",
       message: "Python analysis could not parse a selected file.",
-      path: incomplete.path,
-      remediation: "Fix the syntax or exclude the file, then scan again.",
+      path,
+      remediation:
+        "Fix the syntax, then scan again. If Python accepts the file, exclude it from this check.",
+    });
+}
+
+/**
+ * Old code that cannot be parsed only matters when the new code has a problem
+ * to blame, so a commit that repairs broken syntax still completes.
+ */
+function requireParsedBaseline(
+  id: PythonCheckId,
+  { changeSet }: CheckRunContext,
+  baseline: PythonSide,
+  findings: readonly Finding[],
+): void {
+  if (!comparesBaseline(id)) return;
+  const unparsed = new Set(unparsedPaths(id, baseline));
+  const blamed = findings.find(({ attribution, location }) => {
+    if (!attribution.staged || location === undefined) return false;
+    const previousPath = changeSet.files.get(location.file)?.previousPath;
+    return unparsed.has(previousPath ?? location.file);
+  });
+  if (blamed !== undefined)
+    throw new CheckIncompleteError({
+      code: "PYTHON_PARSE_INCOMPLETE",
+      message: `This file has a problem on line ${blamed.location?.startLine}, but its earlier version has invalid syntax, so the problem may not be new.`,
+      path: blamed.location!.file,
+      remediation: "Fix that problem or exclude the file, then scan again.",
     });
 }
 
@@ -110,8 +137,9 @@ export function createPythonAnalysis(installation: AvailableInstallation) {
       analyzeSide(installation, context, side),
     );
     const sides = await batch();
-    requireComplete(id, sides);
+    requireParsedTarget(id, sides.target);
     const findings = await collectFindings(id, context, sides);
+    requireParsedBaseline(id, context, sides.baseline, findings);
     return {
       checkId: id,
       ...(context.baseComparison === true
