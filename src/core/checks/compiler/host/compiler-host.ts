@@ -21,6 +21,8 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
 
+const DECLARATION_FILE = /\.d\.[cm]?ts$/u;
+
 const programStates = new WeakMap<ts.Program, SnapshotProgramState>();
 
 export function programResolvedDependencies(
@@ -131,20 +133,22 @@ function createHost(
       const source = host.readFile(path);
       if (source === undefined) return undefined;
       const absolute = absolutePath(path);
-      const format =
-        typeof parseOptions === "object"
-          ? parseOptions.impliedNodeFormat
-          : undefined;
-      return parseOnce({ name: path, absolute, source, format }, () =>
+      const isOwnFile = files.has(absolute);
+      const parse = () =>
         ts.createSourceFile(
           absolute,
           source,
           parseOptions,
           // Lint reads parents before the checker sets them. It never lints the
           // installed files, which are most of a program.
-          files.has(absolute),
-        ),
-      );
+          isOwnFile,
+        );
+      if (isOwnFile || !DECLARATION_FILE.test(absolute)) return parse();
+      const format =
+        typeof parseOptions === "object"
+          ? parseOptions.impliedNodeFormat
+          : undefined;
+      return parseOnce({ name: path, absolute, source, format }, parse);
     },
     readDirectory(rootDir, extensions, excludes, includes, depth) {
       const root = resolve(lookupDirectory, rootDir);

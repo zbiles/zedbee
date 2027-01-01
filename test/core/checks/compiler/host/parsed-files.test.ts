@@ -33,6 +33,9 @@ export const box: Box = { value: 1 };
 ${main}`,
     "augment.ts":
       'declare module "sample" { interface Box { extra: string } }\nexport {};\n',
+    "main.test.ts": `import { Safe } from "./main.js";
+export const read = new Safe()["secret"];
+`,
   };
   const create = (rootNames: string[], options: ts.CompilerOptions) =>
     createSnapshotProgram({
@@ -48,6 +51,8 @@ ${main}`,
   return {
     first: create(["main.ts"], OPTIONS),
     second: create(["main.ts"], { ...OPTIONS, ...second }),
+    withTest: create(["main.test.ts", "main.ts"], OPTIONS),
+    build: create(["main.ts"], { ...OPTIONS, noUnusedLocals: true }),
     augmented: create(["main.ts", "augment.ts"], OPTIONS),
     file,
   };
@@ -57,9 +62,9 @@ const codes = (program: ts.Program) =>
   ts.getPreEmitDiagnostics(program).map(({ code }) => code);
 
 describe("files shared by the projects of one check", () => {
-  it("parses a file once when the options that affect parsing match", async () => {
+  it("parses an installed file once when the options that affect parsing match", async () => {
     const { first, second, file } = await programs({ outDir: "dist" });
-    for (const name of ["sample/index.d.ts", "main.ts"]) {
+    for (const name of ["sample/index.d.ts", "lib.es2022.d.ts"]) {
       expect(file(first, name)).toBeDefined();
       expect(file(second, name)).toBe(file(first, name));
     }
@@ -83,6 +88,16 @@ describe("files shared by the projects of one check", () => {
     expect(codes(first)).toEqual([]);
     expect(codes(augmented)).toEqual([2741]);
     expect(codes(second)).toEqual([]);
+  });
+
+  // The checker marks what is used on the parsed file itself.
+  it("reports what a project leaves unused when another uses it", async () => {
+    const { withTest, build } = await programs(
+      {},
+      "export class Safe { private secret = 1; }\n",
+    );
+    expect(codes(withTest)).toEqual([]);
+    expect(codes(build)).toEqual([6133]);
   });
 
   it("applies each project's own rule for unreachable code", async () => {

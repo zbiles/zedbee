@@ -21,10 +21,13 @@ const parsedFiles = new WeakMap<
 >();
 
 /**
- * Parses each file once for all the programs of one check. A repository often
- * has several configs that lead to the same few thousand installed files.
- * Programs share one only when every option that affects parsing is the same,
- * which is TypeScript's own rule for the projects open in an editor.
+ * Parses each installed declaration file once for all the programs of one
+ * check. A repository often has several configs that lead to the same few
+ * thousand of them. Programs share one only when every option that affects
+ * parsing is the same, which is TypeScript's own rule for projects in an editor.
+ *
+ * Never share the project's own sources. The checker marks on the parsed file
+ * what is used, so one project would hide what another leaves unused.
  */
 export function sharedParser(
   dependencies: CapturedDependencies,
