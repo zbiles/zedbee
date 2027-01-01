@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join, posix } from "node:path";
 import { defined } from "../../../shared/defined.js";
 import { relatedWorkspaces } from "../project/related-workspaces.js";
 import type {
@@ -14,6 +16,25 @@ export const INSTALLATION_CONTEXTUAL_PREFIX = "This checkout cannot resolve '";
 
 export const INSTALLATION_REMEDIATION =
   "Restore dependencies in this checkout using the repository's package-manager instructions, then rerun the scan.";
+
+const PLUG_N_PLAY_REMEDIATION =
+  "This project uses Yarn Plug'n'Play, which Zedbee cannot read: it needs packages in node_modules folders. Switch Yarn to them (nodeLinker: node-modules in .yarnrc.yml, or remove installConfig.pnp for Yarn 1) and run yarn install, or turn this check off.";
+
+/** What to do about a missing package when npm cannot simply restore it. */
+export function installationRemediation(
+  repositoryRoot: string,
+  workspaceRoot: string,
+): string {
+  for (let folder = workspaceRoot; ; folder = posix.dirname(folder)) {
+    if (
+      [".pnp.cjs", ".pnp.js"].some((name) =>
+        existsSync(join(repositoryRoot, folder, name)),
+      )
+    )
+      return PLUG_N_PLAY_REMEDIATION;
+    if (folder === ".") return INSTALLATION_REMEDIATION;
+  }
+}
 
 /** Only final local reports receive identifiers. Review immutable declaration
  * context and the proposed labels before crossing the analyzer result boundary.
