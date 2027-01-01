@@ -13,7 +13,11 @@ import {
   withheldForContext,
 } from "./diagnostic-review.js";
 import type { Finding, Observation } from "../../findings/types.js";
-import { supportsContextualRule } from "./diagnostic-templates.js";
+import {
+  namedSubjectKey,
+  namesItsSubject,
+  supportsContextualRule,
+} from "./diagnostic-templates.js";
 
 const sessions = new AsyncLocalStorage<
   Map<string, DiagnosticDetail & { sourceFreeMessage: string }>
@@ -111,13 +115,20 @@ export function needsContextualDiagnosticDetails(
   allowPaired = true,
 ): boolean {
   const needsDetail = (o: Observation) =>
-    supportsContextualRule(o.rule) && o.message.includes("[source]");
+    namesItsSubject(o.rule) ||
+    (supportsContextualRule(o.rule) && o.message.includes("[source]"));
   if (!set.targetObservations.some(needsDetail)) return false;
-  if (!allowPaired || !usesCompiler(set.checkId)) return true;
-  const key = (o: Observation): string | undefined =>
-    o.comparisonIdentity === undefined
+  const pairsByIdentity = set.targetObservations.every(({ rule }) =>
+    namesItsSubject(rule),
+  );
+  if (!allowPaired || !(pairsByIdentity || usesCompiler(set.checkId)))
+    return true;
+  const key = (o: Observation): string | undefined => {
+    if (pairsByIdentity) return namedSubjectKey(o);
+    return o.comparisonIdentity === undefined
       ? undefined
       : JSON.stringify([o.check, o.rule, o.comparisonIdentity]);
+  };
   const counts = (items: readonly Observation[]) => {
     const result = new Map<string, number>();
     for (const item of items) {

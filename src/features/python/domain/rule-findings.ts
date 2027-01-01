@@ -40,6 +40,27 @@ function observations(
   );
 }
 
+/** Target paths whose earlier version this check read and Ruff could parse. */
+function analyzedBefore(
+  id: RuleCheckId,
+  context: CheckRunContext,
+  baseline: PythonSide,
+): ReadonlySet<string> {
+  const parsed = new Set(
+    baseline.result.files
+      .filter(
+        ({ path, invalidSyntax }) =>
+          invalidSyntax !== true && isEnabled(context, id, path, "baseline"),
+      )
+      .map(({ path }) => path),
+  );
+  return new Set(
+    [...context.changeSet.files.values()]
+      .filter(({ path, previousPath }) => parsed.has(previousPath ?? path))
+      .map(({ path }) => path),
+  );
+}
+
 /** Attribute lint and security diagnostics by comparing both snapshots. */
 export function pythonRuleFindings(
   id: RuleCheckId,
@@ -51,6 +72,7 @@ export function pythonRuleFindings(
     target: observations(id, context, target, "target"),
     baselineFiles: baseline.files,
     targetFiles: target.files,
+    analyzedBefore: analyzedBefore(id, context, baseline),
     changes: context.changeSet,
   });
 }

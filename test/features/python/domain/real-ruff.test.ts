@@ -16,8 +16,8 @@ const parser = fileURLToPath(
 );
 
 interface Edit {
-  readonly before: string;
-  readonly after: string;
+  readonly before: string | Buffer;
+  readonly after: string | Buffer;
   /** One-based lines of `after` that the change added. */
   readonly added: readonly number[];
 }
@@ -69,6 +69,17 @@ async function findings(
 }
 
 describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
+  it("compares a file converted to UTF-8 with its old version", async () => {
+    const text = "import os\nname = 'é'\n";
+    expect(
+      await findings("lint", {
+        before: Buffer.from(text, "latin1"),
+        after: `${text}import sys\n`,
+        added: [2, 3],
+      }),
+    ).toEqual(["new E402 3", "old F401 1", "new F401 3"]);
+  });
+
   it.each([
     "cyclomaticComplexity",
     "readabilityComplexity",
@@ -144,4 +155,50 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
       ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
     },
   );
+
+  const use = "def f(x):\n    return json.loads(x)\n";
+
+  it("blames a deleted import for the name it leaves undefined", async () => {
+    const edit = { before: `import json\n\n\n${use}`, after: use, added: [] };
+    expect(await findings("lint", edit)).toEqual(["new F821 2"]);
+  });
+
+  it("blames a deleted use for the import it leaves unused", async () => {
+    const edit = {
+      before: `import json\n\n\n${use}`,
+      after: "import json\n",
+      added: [],
+    };
+    expect(await findings("lint", edit)).toEqual(["new F401 1"]);
+  });
+
+  it("does not blame a change for problems the file already had", async () => {
+    const edit = {
+      before: `import os\nx = 1\n\n\n${use}`,
+      after: `import os\n\n\n${use}`,
+      added: [],
+    };
+    expect((await findings("lint", edit)).sort()).toEqual([
+      "old F401 1",
+      "old F821 5",
+    ]);
+  });
+
+  it("does not blame a repair for problems broken syntax had hidden", async () => {
+    const edit = {
+      before: `x = (\n\n\n${use}`,
+      after: `x = ()\n\n\n${use}`,
+      added: [1],
+    };
+    expect(await findings("lint", edit)).toEqual(["old F821 5"]);
+  });
+
+  it("does not blame a deletion inside an old problem that spans lines", async () => {
+    const edit = {
+      before: "eval(\n    # why\n    '1'\n)\n",
+      after: "eval(\n    '1'\n)\n",
+      added: [],
+    };
+    expect(await findings("structuralSecurity", edit)).toEqual(["old S307 1"]);
+  });
 });

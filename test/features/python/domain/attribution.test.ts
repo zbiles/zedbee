@@ -30,6 +30,7 @@ it("does not attribute a preexisting diagnostic shifted by added lines", () => {
     target: [diagnostic(2)],
     baselineFiles: { "app.py": "import x\n" },
     targetFiles: { "app.py": "# comment\nimport x\n" },
+    analyzedBefore: new Set(),
     changes,
   });
   expect(findings).toHaveLength(1);
@@ -55,6 +56,7 @@ it("attributes a newly introduced diagnostic on an edited line", () => {
     target: [diagnostic(1)],
     baselineFiles: { "app.py": "" },
     targetFiles: { "app.py": "import x\n" },
+    analyzedBefore: new Set(),
     changes,
   });
   expect(findings[0]?.attribution.staged).toBe(true);
