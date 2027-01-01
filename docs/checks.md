@@ -149,7 +149,9 @@ Types and typed lint share project discovery and validated compiler inputs withi
 an analysis session, with separate mutable TypeScript programs for each check.
 They load contained snapshot projects, including sibling
 configurations and project references. A workspace with TypeScript files and no
-configuration uses the nearest `tsconfig.json` above it. Errors in a file are
+configuration uses the nearest `tsconfig.json` above it. Changed files that it
+does not cover, such as a shared folder outside the packages, are checked with
+the project of the first workspace that loads them. Errors in a file are
 reported by the workspace that contains it, not by others that import it. An option-only configuration used through
 `extends` is a helper. Canonical `tsconfig.json`, configurations declaring their
 own source selectors or project references, and explicitly referenced

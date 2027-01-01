@@ -24,6 +24,8 @@ export interface SnapshotProjectSet {
   readonly canonicalRoot: string;
   readonly programs: readonly ts.Program[];
   readonly covered: ReadonlySet<string>;
+  /** Whether the problems this program finds in the file count. */
+  readonly decides: (program: ts.Program, path: string) => boolean;
   readonly projectPaths: readonly string[];
   readonly files: Readonly<Record<string, string>>;
 }
@@ -81,6 +83,7 @@ export async function loadSnapshotProjectSet({
     canonicalRoot,
     programs: Object.freeze(programs),
     covered,
+    decides: (program) => programs.includes(program),
     projectPaths: Object.freeze(projects.map(({ configPath }) => configPath)),
     files: projects.at(-1)!.input.files,
   };

@@ -91,7 +91,7 @@ function withoutRepeats(
 
 interface ObservationScope {
   /** Whether problems in this repository file belong to the result. */
-  readonly owns?: OwnsPath;
+  readonly owns?: (path: string, program: ts.Program) => boolean;
   readonly requestedPaths?: ReadonlySet<string> | undefined;
   readonly selected?: Set<string> | undefined;
 }
@@ -105,11 +105,14 @@ export function programObservations(
   return programs
     .flatMap((program) =>
       (requestedPaths === undefined && checksInstalledTypes(program)
-        ? ownedPreEmitDiagnostics(program, snapshotRoot, owns)
+        ? ownedPreEmitDiagnostics(program, snapshotRoot, (path) =>
+            owns(path, program),
+          )
         : scopedProgramDiagnostics(
             program,
             snapshotRoot,
-            (path) => owns(path) && requestedPaths?.has(path) !== false,
+            (path) =>
+              owns(path, program) && requestedPaths?.has(path) !== false,
             selected,
           )
       ).map((diagnostic) =>
@@ -190,9 +193,9 @@ export async function collectSide({
       {
         // A program also holds the source it imports from other workspaces.
         // Their own run reports that, with their own TypeScript settings.
-        owns: (path) =>
+        owns: (path, program) =>
           owningWorkspace(inspection.workspaces, path)?.relativeRoot ===
-          target.relativeRoot,
+            target.relativeRoot && projectSet.decides(program, path),
         requestedPaths,
         selected,
       },
