@@ -163,6 +163,12 @@ existing diagnostic at the same location. This applies to both staged and
 
 ## Snapshot import resolution
 
+Files that Git ignores are not part of a commit, so Swarm does not see them. One
+is supplied: `next-env.d.ts`, which Next.js writes into each project and ignores
+by default. When a project that depends on `next` does not commit it, Swarm uses
+the standard Next.js declarations in its place, so imported images and styles
+have types. Your `tsconfig.json` still decides whether the file is included.
+
 `dependencyArchitecture` expects production source to import only packages listed
 in `dependencies`. An import used only for types may also come from
 `devDependencies`, including through the package's `@types` package, because
