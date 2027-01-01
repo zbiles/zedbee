@@ -57,7 +57,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   duplication: Object.freeze({
     packages: Object.freeze(["jscpd", "typescript"]),
-    revision: "zedbee-clone-normalization-v3-occurrences+without-imports-v1",
+    revision: "zedbee-clone-normalization-v3-occurrences+without-imports-v1+names-copy-v1",
   }),
   dependencyArchitecture: Object.freeze({
     packages: Object.freeze(["dependency-cruiser", "typescript"]),
