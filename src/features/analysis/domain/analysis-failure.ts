@@ -7,6 +7,7 @@ import {
 import { WorkingTreeCaptureError } from "../data/working-tree.js";
 import { GitResourcePolicyError } from "../../../core/git/resource-policy.js";
 import { GitCommandError } from "../../../core/git/errors.js";
+import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { SnapshotError } from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
@@ -66,6 +67,13 @@ const PHASE_FAILURES = {
     remediation: "Check the Zedbee policy configuration and retry.",
   },
 } as const satisfies Readonly<Record<ActiveScanPhase, ScanFailureInput>>;
+
+const SERVICE_FAILURE: ScanFailureInput = {
+  ...PHASE_FAILURES.dispatch,
+  message: "Zedbee could not start or reach its background analyzer service.",
+  remediation:
+    "Retry with --no-service to check without it. If this keeps happening, run zedbee service stop, and make sure other users cannot change the system temporary directory.",
+};
 
 const BASE_COMPARISON_FAILURES: Readonly<
   Record<BaseComparisonErrorCode, ScanFailureInput>
@@ -291,6 +299,26 @@ function snapshotPhaseFailure(
   return sourcePhaseFailure("snapshot-construction", mode);
 }
 
+/** Failures whose message is the same whenever they happen. */
+function typedFailure(error: unknown): ScanFailureInput | undefined {
+  if (error instanceof ServiceUnavailableError) return SERVICE_FAILURE;
+  if (error instanceof WorkingTreeCaptureError)
+    return WORKING_TREE_CAPTURE_FAILURE;
+  if (error instanceof BaseComparisonError)
+    return BASE_COMPARISON_FAILURES[error.code];
+  if (error instanceof GitResourcePolicyError) {
+    return {
+      code: "GIT_LIMITS_INVALID",
+      message: `Zedbee cannot use the limits set for Git commands: ${error.message}`,
+      remediation:
+        "Correct --timeout or the git settings in .zedbeerc.jsonc, then retry.",
+    };
+  }
+  return error instanceof GitCommandError
+    ? gitCommandFailure(error)
+    : undefined;
+}
+
 export function phaseFailure(
   error: unknown,
   phase: ActiveScanPhase,
@@ -300,23 +328,8 @@ export function phaseFailure(
     const failure = inspectionPhaseFailure(error, phase, mode);
     if (failure !== undefined) return failure;
   }
-  if (error instanceof WorkingTreeCaptureError)
-    return WORKING_TREE_CAPTURE_FAILURE;
-  if (error instanceof BaseComparisonError) {
-    return BASE_COMPARISON_FAILURES[error.code];
-  }
-  if (error instanceof GitResourcePolicyError) {
-    return {
-      code: "GIT_LIMITS_INVALID",
-      message: `Zedbee cannot use the limits set for Git commands: ${error.message}`,
-      remediation:
-        "Correct --timeout or the git settings in .zedbeerc.jsonc, then retry.",
-    };
-  }
-  if (error instanceof GitCommandError) {
-    const failure = gitCommandFailure(error);
-    if (failure !== undefined) return failure;
-  }
+  const typed = typedFailure(error);
+  if (typed !== undefined) return typed;
   if (phase === "configuration" && error instanceof ConfigError) {
     return configPhaseFailure(error);
   }
