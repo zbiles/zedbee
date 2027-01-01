@@ -173,7 +173,7 @@ it("reports export, signature, type, and deletion breakages in unchanged TypeScr
         result.stdout,
       ).toMatchObject({
         target: "extension",
-        status: "completed",
+        status: "skipped",
         findings: [],
       });
       const types = typeChecks.find(

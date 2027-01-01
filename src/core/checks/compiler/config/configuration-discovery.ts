@@ -108,7 +108,7 @@ export class ConfigurationDiscovery {
     reader.signal?.throwIfAborted();
     if (
       reader.bounded &&
-      workspace.tsconfigPaths.length > LIMITS.compilerProof.configFiles
+      workspace.tsconfigPaths.length > LIMITS.compilerScope.configFiles
     )
       return Object.freeze({
         paths: new Set<string>(),
@@ -127,7 +127,7 @@ export class ConfigurationDiscovery {
       reader.signal?.throwIfAborted();
       if (
         reader.bounded &&
-        (walk.parsed.size >= LIMITS.compilerProof.configFiles ||
+        (walk.parsed.size >= LIMITS.compilerScope.configFiles ||
           reader.exhausted)
       ) {
         reader.exhausted = true;
