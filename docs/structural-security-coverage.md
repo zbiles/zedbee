@@ -24,7 +24,9 @@ replacement for Semgrep Pro or an enterprise SAST platform.
 For precision, global-looking APIs are ignored when their names are rebound in
 the file. Request-option matching is limited to imports from Node's HTTP(S)
 modules and the `request` package, and statically empty credential values are
-ignored. These conservative boundaries can produce false negatives when aliases
+ignored. So are requests to this computer, such as `http://localhost:3000`. A
+value counts as password-named when a name in it ends in `password`, `passwd` or
+`pwd`; the shell's `PWD` is a folder and does not count. These conservative boundaries can produce false negatives when aliases
 are assembled dynamically.
 
 Teams that need broader coverage can enable the separately managed Semgrep check
