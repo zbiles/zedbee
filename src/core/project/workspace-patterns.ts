@@ -5,26 +5,28 @@ import picomatch from "picomatch";
 import { invalidData } from "./package-manifest.js";
 import type { SnapshotRegistry } from "../files/snapshot-registry.js";
 
-function normalizeWorkspacePattern(pattern: string): string {
+/** The pattern from the project root, or undefined when it points outside. */
+function normalizeWorkspacePattern(pattern: string): string | undefined {
   const negated = pattern.startsWith("!");
-  const rawPattern = negated ? pattern.slice(1) : pattern;
-  const normalized = rawPattern
-    .replaceAll("\\", "/")
-    .replace(/^\.\//, "")
-    .replace(/\/+$/, "");
-  if (
-    normalized === "" ||
-    normalized.startsWith("/") ||
-    /^[A-Za-z]:\//.test(normalized) ||
-    normalized.split("/").includes("..")
-  ) {
+  const rawPattern = (negated ? pattern.slice(1) : pattern).replaceAll(
+    "\\",
+    "/",
+  );
+  if (rawPattern === "" || /^[A-Za-z]:\//.test(rawPattern)) {
     throw invalidData("workspace configuration");
   }
+  // npm reads a leading slash as the project root.
+  const normalized = posix
+    .normalize(rawPattern.replace(/^\/+/u, "./"))
+    .replace(/(?<=.)\/+$/u, "");
+  if (normalized === ".." || normalized.startsWith("../")) return undefined;
   return negated ? `!${normalized}` : normalized;
 }
 
 export function compileWorkspacePatterns(input: readonly string[]) {
-  const normalized = input.map(normalizeWorkspacePattern);
+  const normalized = input
+    .map(normalizeWorkspacePattern)
+    .filter((pattern) => pattern !== undefined);
   const positive = normalized.filter((pattern) => !pattern.startsWith("!"));
   const negative = normalized
     .filter((pattern) => pattern.startsWith("!"))
