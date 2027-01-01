@@ -27,6 +27,8 @@ export function installedPath(
   }: SnapshotProgramState,
   path: string,
 ): string | undefined {
+  // Most lookups are for the project's own files.
+  if (!path.includes(INSTALLED)) return undefined;
   const segments = repositoryPath(snapshotRoot, path)?.split("/") ?? [];
   const start = segments.indexOf(INSTALLED) + 1;
   if (start === 0) return undefined;

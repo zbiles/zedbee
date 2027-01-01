@@ -46,12 +46,9 @@ async function planLintFixes(
 ): Promise<readonly ExactFileFixCandidate[]> {
   const prepared = await prepareLintSide({
     context,
-    coverage: createSnapshotProjectCoverage(
-      context,
-      "lint",
-      undefined,
-      "planFixes",
-    ),
+    coverage: createSnapshotProjectCoverage(context, "lint", {
+      operation: "planFixes",
+    }),
     target: context.target,
     side: "target",
     operation: "planFixes",
@@ -137,7 +134,9 @@ async function collectManagedLint(
   engineFactory: ManagedEslintFactory,
 ): Promise<CheckObservationSet> {
   const dependencies = new CapturedDependencies(context);
-  const coverage = createSnapshotProjectCoverage(context, "lint", dependencies);
+  const coverage = createSnapshotProjectCoverage(context, "lint", {
+    dependencies,
+  });
   const narrow = await isChangedSourceLintScope(context);
   const selected =
     context.baseComparison && narrow ? new Set<string>() : undefined;

@@ -12,7 +12,7 @@ import { packageName } from "../../project/package-name.js";
 import { compilerConfigurationInputsForInspection } from "../config/configuration-paths.js";
 import { ConfigurationInputReader } from "../config/configuration-input-reader.js";
 import type { InstalledPackages } from "./installed-packages.js";
-import { pathFrom } from "./mentions.js";
+import { pathFrom, type SourceMentions } from "./mentions.js";
 import {
   configuredPaths,
   foldersForPackage,
@@ -52,6 +52,8 @@ export class WorkspaceReach {
   constructor(
     private readonly inspection: RepositoryInspection,
     private readonly installed: InstalledPackages,
+    /** Whether the change could affect files that do not import it. */
+    private readonly changesGlobals: () => Promise<boolean>,
     private readonly signal: AbortSignal | undefined,
   ) {
     for (const { name, relativeRoot } of inspection.workspaces)
@@ -86,17 +88,44 @@ export class WorkspaceReach {
   ): Promise<boolean> {
     const options = await this.optionsOf(workspace);
     const reached = this.directlyIncluded(workspace, options);
+    const listed = new Set<string>();
+    for (const folder of options.included) this.addFolder(listed, folder);
+    if ([...listed].some((root) => !reached.has(root))) {
+      if (await this.changesGlobals())
+        for (const root of listed) reached.add(root);
+      else await this.addGlobals(reached, options);
+    }
     // A set also visits what is added to it during the loop.
     for (const root of reached) {
       if (owners.has(root)) return true;
-      const { folders, paths, specifiers } =
-        await this.sources.mentionsOf(root);
-      for (const folder of folders) this.addFolder(reached, folder);
-      for (const path of paths) this.addPath(reached, path);
-      for (const specifier of specifiers)
-        this.addSpecifier(reached, options, specifier);
+      this.addMentions(reached, options, await this.sources.mentionsOf(root));
     }
     return false;
+  }
+
+  /**
+   * A project that lists other workspaces' files sees the globals in them. The
+   * types of those can come from a file that only they import.
+   */
+  private async addGlobals(
+    reached: Set<string>,
+    options: ProjectOptions,
+  ): Promise<void> {
+    for (const { relativeRoot } of this.inspection.workspaces) {
+      const { byGlobals } = await this.sources.mentionsOf(relativeRoot);
+      this.addMentions(reached, options, byGlobals);
+    }
+  }
+
+  private addMentions(
+    reached: Set<string>,
+    options: ProjectOptions,
+    { folders, paths, specifiers }: SourceMentions,
+  ): void {
+    for (const folder of folders) this.addFolder(reached, folder);
+    for (const path of paths) this.addPath(reached, path);
+    for (const specifier of specifiers)
+      this.addSpecifier(reached, options, specifier);
   }
 
   private addName(name: string, root: string): void {
@@ -190,6 +219,6 @@ export class WorkspaceReach {
     }
     if (this.configurations.exhausted)
       throw new Error("Too much configuration to follow");
-    return readProjectOptions(workspace.relativeRoot, configs);
+    return readProjectOptions(workspace, configs);
   }
 }

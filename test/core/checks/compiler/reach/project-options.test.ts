@@ -5,30 +5,44 @@ import {
 } from "../../../../../src/core/checks/compiler/reach/project-options.js";
 
 const options = (configs: Record<string, Record<string, unknown>>) =>
-  readProjectOptions("packages/app", new Map(Object.entries(configs)));
+  readProjectOptions(
+    {
+      relativeRoot: "packages/app",
+      tsconfigPaths: ["packages/app/tsconfig.json"],
+    },
+    new Map(Object.entries(configs)),
+  );
 
 it("covers the project's own folder when it lists no files", () => {
-  const { folders } = options({ "packages/app/tsconfig.json": {} });
-  expect([...folders]).toEqual(["packages/app"]);
+  const { included } = options({ "packages/app/tsconfig.json": {} });
+  expect([...included]).toEqual(["packages/app"]);
 });
 
 it("does not cover the folder of a shared config it extends", () => {
-  const { folders } = options({
+  const { included } = options({
     "packages/app/tsconfig.json": { include: ["src/**/*.ts"] },
     "tsconfig.base.json": { compilerOptions: { strict: true } },
   });
-  expect([...folders]).toEqual(["packages/app/src"]);
+  expect([...included]).toEqual(["packages/app/src"]);
+});
+
+it("covers the folder of a config it takes from above", () => {
+  const { included } = readProjectOptions(
+    { relativeRoot: "packages/app", tsconfigPaths: ["tsconfig.json"] },
+    new Map([["tsconfig.json", {}]]),
+  );
+  expect([...included]).toEqual(["."]);
 });
 
 it("follows includes, references and root folders out of the workspace", () => {
-  const { folders } = options({
+  const { folders, included } = options({
     "packages/app/tsconfig.json": {
       include: ["src", "../shared/*.d.ts"],
       references: [{ path: "../web/tsconfig.build.json" }, { path: "../api" }],
       compilerOptions: { rootDirs: ["../generated"] },
     },
   });
-  expect([...folders].sort()).toEqual([
+  expect([...folders, ...included].sort()).toEqual([
     "packages/api",
     "packages/app/src",
     "packages/generated",
@@ -38,10 +52,10 @@ it("follows includes, references and root folders out of the workspace", () => {
 });
 
 it("reads ${configDir} as the workspace, not the shared config's folder", () => {
-  const { folders } = options({
+  const { included } = options({
     "config/tsconfig.json": { include: ["${configDir}/src"] },
   });
-  expect([...folders]).toEqual(["packages/app/src"]);
+  expect([...included]).toEqual(["packages/app/src"]);
 });
 
 it.each([

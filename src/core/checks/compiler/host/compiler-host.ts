@@ -11,6 +11,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { sharedParser } from "./parsed-files.js";
 import { rememberOutputs } from "./project-outputs.js";
 import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
@@ -19,6 +20,8 @@ import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
+
+const DECLARATION_FILE = /\.d\.[cm]?ts$/u;
 
 const programStates = new WeakMap<ts.Program, SnapshotProgramState>();
 
@@ -46,6 +49,7 @@ export interface SnapshotProgramInput {
   readonly exclude?: readonly string[];
   readonly options: ts.CompilerOptions;
   readonly projectReferences?: readonly ts.ProjectReference[];
+  readonly jsDocParsingMode?: ts.JSDocParsingMode | undefined;
   readonly dependencies?: CapturedDependencies;
 }
 
@@ -106,6 +110,7 @@ function createHost(
     linkedFolders.realPath(resolve(lookupDirectory, path));
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
+  const parseOnce = sharedParser(state.dependencies, projectOptions);
   // `createProgram` reads this switch, though only the watch host declares it.
   const host: ts.CompilerHost &
     Pick<
@@ -114,6 +119,7 @@ function createHost(
     > = {
     ...defaultHost,
     ...moduleHost,
+    ...defined({ jsDocParsingMode: state.jsDocParsingMode }),
     // Captured paths match exactly, whatever the disk does. Otherwise
     // TypeScript lower-cases some lookups, which then miss the snapshot.
     useCaseSensitiveFileNames: () => true,
@@ -123,15 +129,26 @@ function createHost(
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
     readFile: (path) => readProgramFile(state, moduleHost.realpath(path)),
-    getSourceFile(path, languageVersion) {
+    getSourceFile(path, parseOptions) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
-      return ts.createSourceFile(
-        absolutePath(path),
-        source,
-        languageVersion,
-        true,
-      );
+      const absolute = absolutePath(path);
+      const isOwnFile = files.has(absolute);
+      const parse = () =>
+        ts.createSourceFile(
+          absolute,
+          source,
+          parseOptions,
+          // Lint reads parents before the checker sets them. It never lints the
+          // installed files, which are most of a program.
+          isOwnFile,
+        );
+      if (isOwnFile || !DECLARATION_FILE.test(absolute)) return parse();
+      const format =
+        typeof parseOptions === "object"
+          ? parseOptions.impliedNodeFormat
+          : undefined;
+      return parseOnce({ name: path, absolute, source, format }, parse);
     },
     readDirectory(rootDir, extensions, excludes, includes, depth) {
       const root = resolve(lookupDirectory, rootDir);
@@ -256,6 +273,7 @@ export function createSnapshotProgram(
     typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
+    jsDocParsingMode: input.jsDocParsingMode,
     files,
     // Packages are looked up from the working copy, which has the same links.
     linkedFolders: (input.linkedFolders ?? new LinkedFolders()).alsoBelow(

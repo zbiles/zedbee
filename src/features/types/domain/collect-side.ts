@@ -8,7 +8,10 @@ import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
 import type { SnapshotLocationObservations as TypescriptSnapshotObservations } from "../../../core/findings/attribution/pair-locations.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
+import {
+  findWorkspace,
+  owningWorkspace,
+} from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
 import { TYPESCRIPT_SOURCE } from "../../../core/checks/compiler/paths.js";
@@ -17,11 +20,13 @@ import { programRealPath } from "../../../core/checks/compiler/host/compiler-hos
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 
-/** Diagnostics for repository files, or only for some of them. */
+type OwnsPath = (path: string) => boolean;
+
+/** Diagnostics for the repository files that `owns` accepts. */
 export function scopedProgramDiagnostics(
   program: ts.Program,
   root: string,
-  paths: ReadonlySet<string> | undefined,
+  owns: OwnsPath,
   selected?: Set<string>,
 ): readonly ts.Diagnostic[] {
   const diagnostics: ts.Diagnostic[] = [
@@ -31,11 +36,7 @@ export function scopedProgramDiagnostics(
   ];
   for (const source of program.getSourceFiles()) {
     const path = pathBelowRoot(root, programRealPath(program, source.fileName));
-    if (
-      path === undefined ||
-      paths?.has(path) === false ||
-      hasIgnoredDirectorySegment(path)
-    )
+    if (path === undefined || !owns(path) || hasIgnoredDirectorySegment(path))
       continue;
     selected?.add(path);
     diagnostics.push(
@@ -61,6 +62,20 @@ function isInIgnoredDirectory({ location }: Observation): boolean {
   return location !== undefined && hasIgnoredDirectorySegment(location.file);
 }
 
+/** All that `tsc` reports, except in source files that `owns` rejects. */
+function ownedPreEmitDiagnostics(
+  program: ts.Program,
+  root: string,
+  owns: OwnsPath,
+): readonly ts.Diagnostic[] {
+  return ts.getPreEmitDiagnostics(program).filter(({ file }) => {
+    if (file === undefined || !program.getSourceFile(file.fileName))
+      return true;
+    const path = pathBelowRoot(root, programRealPath(program, file.fileName));
+    return path === undefined || owns(path);
+  });
+}
+
 /** Two projects that include the same file both report its problems. */
 function withoutRepeats(
   observations: readonly Observation[],
@@ -74,21 +89,30 @@ function withoutRepeats(
   return [...byProblem.values()];
 }
 
+interface ObservationScope {
+  /** Whether problems in this repository file belong to the result. */
+  readonly owns?: (path: string, program: ts.Program) => boolean;
+  readonly requestedPaths?: ReadonlySet<string> | undefined;
+  readonly selected?: Set<string> | undefined;
+}
+
 export function programObservations(
   programs: readonly ts.Program[],
   snapshotRoot: string,
   repositoryRoot: string,
-  scope: Partial<Pick<TypesSideRequest, "requestedPaths" | "selected">> = {},
+  { owns = () => true, requestedPaths, selected }: ObservationScope = {},
 ): Observation[] {
-  const { requestedPaths, selected } = scope;
   return programs
     .flatMap((program) =>
       (requestedPaths === undefined && checksInstalledTypes(program)
-        ? ts.getPreEmitDiagnostics(program)
+        ? ownedPreEmitDiagnostics(program, snapshotRoot, (path) =>
+            owns(path, program),
+          )
         : scopedProgramDiagnostics(
             program,
             snapshotRoot,
-            requestedPaths,
+            (path) =>
+              owns(path, program) && requestedPaths?.has(path) !== false,
             selected,
           )
       ).map((diagnostic) =>
@@ -166,7 +190,15 @@ export async function collectSide({
       programs,
       resolve(canonicalRoot),
       resolve(repositoryRoot),
-      { requestedPaths, selected },
+      {
+        // A program also holds the source it imports from other workspaces.
+        // Their own run reports that, with their own TypeScript settings.
+        owns: (path, program) =>
+          owningWorkspace(inspection.workspaces, path)?.relativeRoot ===
+            target.relativeRoot && projectSet.decides(program, path),
+        requestedPaths,
+        selected,
+      },
     ),
   ).toSorted(compareObservations);
   return { observations: Object.freeze(observations), files };

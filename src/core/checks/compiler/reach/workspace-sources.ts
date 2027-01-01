@@ -10,6 +10,7 @@ import { SOURCE_PATH } from "../../../project/source-paths.js";
 import {
   addManifestMentions,
   addSourceMentions,
+  mayDeclareGlobals,
   noMentions,
   type SourceMentions,
 } from "./mentions.js";
@@ -31,12 +32,17 @@ function addTo(
   lists.set(owner, paths);
 }
 
+interface WorkspaceMentions extends SourceMentions {
+  /** What the files that may declare globals mention. */
+  readonly byGlobals: SourceMentions;
+}
+
 const isManifest = (path: string) => posix.basename(path) === "package.json";
 
 /** Reads what each workspace's files import, once per workspace. */
 export class WorkspaceSources {
   private files: Promise<ImportableFiles> | undefined;
-  private readonly mentions = new Map<string, Promise<SourceMentions>>();
+  private readonly mentions = new Map<string, Promise<WorkspaceMentions>>();
 
   constructor(
     private readonly snapshotRoot: string,
@@ -44,7 +50,7 @@ export class WorkspaceSources {
     private readonly signal: AbortSignal | undefined,
   ) {}
 
-  mentionsOf(owner: string): Promise<SourceMentions> {
+  mentionsOf(owner: string): Promise<WorkspaceMentions> {
     let pending = this.mentions.get(owner);
     if (pending === undefined) {
       pending = this.readMentions(owner);
@@ -74,18 +80,20 @@ export class WorkspaceSources {
     return { registry, byOwner, linkedFolders };
   }
 
-  private async readMentions(owner: string): Promise<SourceMentions> {
+  private async readMentions(owner: string): Promise<WorkspaceMentions> {
     this.files ??= this.listFiles();
     const { registry, byOwner, linkedFolders } = await this.files;
-    const mentions = noMentions();
+    const mentions = { ...noMentions(), byGlobals: noMentions() };
     for (const folder of linkedFolders.get(owner) ?? [])
       mentions.folders.add(folder);
     const read = async (path: string) => {
       const text = await readContainedFile(registry, path, {
         maxBytes: LIMITS.compilerScope.sourceBytes,
       });
-      const add = isManifest(path) ? addManifestMentions : addSourceMentions;
-      add(mentions, path, text);
+      if (isManifest(path)) return addManifestMentions(mentions, path, text);
+      addSourceMentions(mentions, path, text);
+      if (mayDeclareGlobals(path, text))
+        addSourceMentions(mentions.byGlobals, path, text);
     };
     const paths = byOwner.get(owner) ?? [];
     const batch = LIMITS.concurrency.fileReads;
