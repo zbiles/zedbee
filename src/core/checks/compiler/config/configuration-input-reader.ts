@@ -26,7 +26,7 @@ export class ConfigurationInputReader {
 
   /** Call once for each workspace whose configurations will be read. */
   allowWorkspace(): void {
-    this.allowedLookups += LIMITS.compilerProof.configLookups;
+    this.allowedLookups += LIMITS.compilerScope.configLookups;
   }
 
   /** The path's own registry, or undefined unless it names a usable file. */
@@ -83,13 +83,13 @@ export class ConfigurationInputReader {
       const text = await readContainedFile(
         registry,
         path,
-        this.bounded ? { maxBytes: LIMITS.compilerProof.configBytes } : {},
+        this.bounded ? { maxBytes: LIMITS.compilerScope.configBytes } : {},
       );
       this.signal?.throwIfAborted();
       this.retainedBytes += text.length * 2;
       if (
         this.bounded &&
-        this.retainedBytes > LIMITS.compilerProof.inventoryBytes
+        this.retainedBytes > LIMITS.compilerScope.totalConfigBytes
       ) {
         this.exhausted = true;
         return undefined;

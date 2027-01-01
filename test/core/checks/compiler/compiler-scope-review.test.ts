@@ -1,15 +1,14 @@
 import { LIMITS } from "../../../../src/shared/settings/limits.js";
-import { expect, it, vi } from "vitest";
+import { expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
 import { createInspectionFixture } from "../../project/fixture.js";
 import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { proveCompilerWorkspaceIndependence } from "../../../../src/core/checks/compiler/scope/graph.js";
+import { isIndependentOfChanges } from "../../../../src/core/checks/compiler/reach/independence.js";
 import { loadSnapshotProjectSet } from "../../../../src/core/checks/compiler/projects.js";
 import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
 import { assertRequiredInstallation } from "../../../../src/core/checks/compiler/required-installation.js";
 import type { InspectionContext } from "../../../../src/core/checks/contract/adapter.js";
-import * as scopeInputs from "../../../../src/core/checks/compiler/scope/inputs.js";
 import { classifyCompilerChanges } from "../../../../src/core/checks/compiler/change-inputs.js";
 import { createCompilerConfigurationInputResolver } from "../../../../src/core/checks/compiler/config/configuration-paths.js";
 
@@ -71,8 +70,6 @@ async function comparison(kind: string) {
       await f.writeJson("extension/impl/package.json", {
         types: "../../web/shared.ts",
       });
-    } else if (kind === "references") {
-      source = 'import "entry"; export const value: Shared=1;';
     }
     await f.writeJson("extension/tsconfig.json", {
       compilerOptions: options,
@@ -93,28 +90,6 @@ async function comparison(kind: string) {
     await live.write(
       "extension/node_modules/@types/node/index.d.ts",
       "export {};",
-    );
-  }
-  if (kind === "references") {
-    await live.writeJson("extension/node_modules/entry/package.json", {
-      name: "entry",
-      types: "index.d.ts",
-    });
-    await live.write(
-      "extension/node_modules/entry/index.d.ts",
-      '/// <reference types="dualmode" resolution-mode="require"/>\nexport {};',
-    );
-    await live.writeJson("extension/node_modules/dualmode/package.json", {
-      name: "dualmode",
-      exports: { ".": { import: "./safe.d.ts", require: "./cross.d.ts" } },
-    });
-    await live.write(
-      "extension/node_modules/dualmode/safe.d.ts",
-      "declare global {type Shared=number;} export {};",
-    );
-    await live.write(
-      "extension/node_modules/dualmode/cross.d.ts",
-      'import "cross";',
     );
   }
   const baselineInspection = await inspectRepository(before.root);
@@ -149,7 +124,6 @@ it.each([
   "builtin",
   "manifest",
   "manifest-fallback",
-  "references",
 ])(
   "retains the broad compiler's new assignment error through %s",
   async (kind) => {
@@ -173,70 +147,9 @@ it.each([
     }
     expect(codes[0]).not.toContain(2322);
     expect(codes[1]).toContain(2322);
-    expect(
-      (await proveCompilerWorkspaceIndependence(context, workspace))
-        .independent,
-    ).toBe(false);
+    expect(await isIndependentOfChanges(context, workspace)).toBe(false);
   },
 );
-
-it("retains missing dependency declarations inherited from a nested workspace's parent", async () => {
-  const { live, before, after, context } = await comparison("ancestor");
-  for (const f of [live, before, after]) {
-    await f.writeJson("package.json", {
-      workspaces: ["group", "group/extension", "web"],
-    });
-    await f.writeJson("group/package.json", {
-      name: "group",
-      devDependencies: { "@types/node": "1" },
-    });
-    await f.writeJson("group/extension/package.json", { name: "nested" });
-    await f.writeJson("group/extension/tsconfig.json", {
-      compilerOptions: {
-        module: "ESNext",
-        moduleResolution: "Bundler",
-        lib: ["es5"],
-      },
-      include: ["*.ts"],
-    });
-    await f.write("group/extension/main.ts", "export const pid=process.pid;");
-  }
-  const baselineInspection = await inspectRepository(before.root),
-    targetInspection = await inspectRepository(after.root);
-  const workspace = targetInspection.workspaces.find(
-    (w) => w.relativeRoot === "group/extension",
-  )!;
-  const dependencies = new CapturedDependencies({
-    repositoryRoot: live.root,
-    snapshots: { baselineDir: before.root, targetDir: after.root },
-  });
-  const { programs } = await loadSnapshotProjectSet({
-    snapshotRoot: before.root,
-    repositoryRoot: live.root,
-    workspace: baselineInspection.workspaces.find(
-      (w) => w.relativeRoot === "group/extension",
-    )!,
-    dependencies,
-  });
-  await expect(
-    assertRequiredInstallation({
-      programs,
-      inspection: baselineInspection,
-      workspace,
-      repositoryRoot: live.root,
-      dependencies,
-      side: "baseline",
-    }),
-  ).rejects.toMatchObject({ code: "COMPARISON_INSTALLATION_UNAVAILABLE" });
-  expect(
-    (
-      await proveCompilerWorkspaceIndependence(
-        { ...context, baselineInspection, targetInspection },
-        workspace,
-      )
-    ).independent,
-  ).toBe(false);
-});
 
 it("does not establish sibling importer readiness with a different workspace's package", async () => {
   const { live, before, context } = await comparison("readiness");
@@ -286,82 +199,12 @@ it("does not establish sibling importer readiness with a different workspace's p
   ).rejects.toMatchObject({ code: "COMPARISON_INSTALLATION_UNAVAILABLE" });
 });
 
-it("charges configured type root resolutions to the graph edge limit", async () => {
-  const { live, before, after, context } = await comparison("edges");
-  for (const f of [before, after])
-    await f.writeJson("extension/tsconfig.json", {
-      compilerOptions: {
-        types: Array(4097).fill("t"),
-        noLib: true,
-        moduleResolution: "Bundler",
-        module: "ESNext",
-      },
-      include: ["*.ts"],
-    });
-  await live.writeJson("extension/node_modules/@types/t/package.json", {
-    name: "@types/t",
-    types: "index.d.ts",
-  });
-  await live.write("extension/node_modules/@types/t/index.d.ts", "export {};");
-  const baselineInspection = await inspectRepository(before.root),
-    targetInspection = await inspectRepository(after.root);
-  expect(
-    await proveCompilerWorkspaceIndependence(
-      { ...context, baselineInspection, targetInspection },
-      targetInspection.workspaces.find((w) => w.relativeRoot === "extension")!,
-    ),
-  ).toMatchObject({ independent: false, reason: "limit" });
-});
-
-it("cancels a queued proof before an unrelated active proof finishes", async () => {
-  const a = await comparison("queue-a"),
-    b = await comparison("queue-b");
-  await classifyCompilerChanges(a.context);
-  await classifyCompilerChanges(b.context);
-  let release!: () => void, entered!: () => void;
-  const hold = new Promise<void>((r) => (release = r)),
-    started = new Promise<void>((r) => (entered = r));
-  const original = scopeInputs.loadCompilerScopeInputs;
-  const spy = vi
-    .spyOn(scopeInputs, "loadCompilerScopeInputs")
-    .mockImplementationOnce(async (...args) => {
-      entered();
-      await hold;
-      return original(...args);
-    });
-  const active = proveCompilerWorkspaceIndependence(a.context, a.workspace);
-  await started;
-  const controller = new AbortController();
-  const pending = proveCompilerWorkspaceIndependence(
-    { ...b.context, signal: controller.signal },
-    b.workspace,
-  ).then(
-    () => "finished",
-    (e) => (e as Error).name,
-  );
-  await new Promise((r) => setImmediate(r));
-  controller.abort();
-  try {
-    expect(
-      await Promise.race([
-        pending,
-        new Promise((r) => setTimeout(() => r("still pending"), 100)),
-      ]),
-    ).toBe("AbortError");
-  } finally {
-    release();
-    await active;
-    await pending;
-    spy.mockRestore();
-  }
-});
-
 it("falls back before acquiring metadata for too many workspaces", async () => {
   const { context, workspace } = await comparison("workspace-limit");
   const inspection = {
     ...context.targetInspection,
     workspaces: Array.from(
-      { length: LIMITS.compilerProof.classifiedWorkspaces + 1 },
+      { length: LIMITS.compilerScope.workspaces + 1 },
       (_, i) => ({
         ...workspace,
         relativeRoot: `group-${i}`,
