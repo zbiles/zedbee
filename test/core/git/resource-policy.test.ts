@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest";
 import { resolveGitResourcePolicy } from "../../../src/core/git/resource-policy.js";
 
 describe("resolveGitResourcePolicy", () => {
+  it("says that a bare number needs a unit", () => {
+    expect(() => resolveGitResourcePolicy({}, { timeout: "5" })).toThrow(
+      /timeout must be a whole number with a unit, such as/u,
+    );
+  });
+
   it("uses an unbounded hard timeout and bounded Git output by default", () => {
     expect(resolveGitResourcePolicy({}, {})).toEqual({
       warnAfterMs: undefined,

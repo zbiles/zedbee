@@ -22,6 +22,30 @@ it.each(["--version", "-V"])(
   },
 );
 
+it.each([
+  [["scna"], "error: unknown command 'scna'", "Run zedbee --help"],
+  [["scan", "--fromat"], "unknown option '--fromat'", "Run zedbee scan --help"],
+  [
+    ["service", "stop", "now"],
+    "too many arguments",
+    "Run zedbee service stop --help",
+  ],
+])("answers the mistake in %j without the whole help", async (...row) => {
+  const [args, mistake, hint] = row;
+  const stderr = vi
+    .spyOn(process.stderr, "write")
+    .mockImplementation(() => true);
+  try {
+    expect(await main(["node", "zedbee", ...args])).toBe(1);
+    const output = stderr.mock.calls.map(([text]) => String(text)).join("");
+    expect(output).toContain(mistake);
+    expect(output).toContain(hint);
+    expect(output).not.toContain("Options:");
+  } finally {
+    stderr.mockRestore();
+  }
+});
+
 it("also skips a pull when the merge hook delegates to the generated pre-commit command", async () => {
   vi.stubEnv("GIT_REFLOG_ACTION", "pull");
   vi.stubEnv(`GITHEAD_${"a".repeat(40)}`, "incoming");
