@@ -30,6 +30,7 @@ import {
   type SnapshotAliases,
 } from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
+import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
 import {
@@ -128,14 +129,13 @@ async function runKnip(
   );
 }
 
-async function analyzeSide(
-  run: AnalysisRun,
+/** The starting files that one side's own settings name. */
+async function ownEntryPoints(
+  { context, guards }: AnalysisRun,
   side: SnapshotSide,
-  onNamed?: NamedMessageListener,
-): Promise<AnalyzedSide> {
-  const { context, guards } = run;
+): Promise<readonly string[]> {
   const inspection = inspectionFor(context, side);
-  const entryPoints = await snapshotEntryPoints({
+  return snapshotEntryPoints({
     inspection,
     config: context.config,
     repositoryRoot: context.repositoryRoot,
@@ -144,6 +144,16 @@ async function analyzeSide(
       guards.fileExists(join(inspection.snapshotRoot, path));
     },
   });
+}
+
+async function analyzeSide(
+  run: AnalysisRun,
+  side: SnapshotSide,
+  entryPoints: readonly string[],
+  onNamed?: NamedMessageListener,
+): Promise<AnalyzedSide> {
+  const { context, guards } = run;
+  const inspection = inspectionFor(context, side);
   context.signal.throwIfAborted();
   const canonicalRoot = await canonicalizeSnapshotRoot(
     side === "baseline"
@@ -177,6 +187,44 @@ async function analyzeSide(
   };
 }
 
+/** Codes for starting files that settings or HTML do not make clear. */
+const ENTRY_POINT_PROBLEMS: ReadonlySet<string> = new Set([
+  "DEAD_CODE_ENTRYPOINT_UNSUPPORTED",
+  "DEAD_CODE_ENTRY_CONFIGURATION_UNSUPPORTED",
+]);
+
+function isEntryPointProblem(error: unknown): error is CheckIncompleteError {
+  return (
+    error instanceof CheckIncompleteError &&
+    ENTRY_POINT_PROBLEMS.has(error.code)
+  );
+}
+
+interface OldSide extends AnalyzedSide {
+  /** Why there is nothing to compare with. */
+  readonly failure?: CheckIncompleteError;
+}
+
+/**
+ * Analyzes the old code with its own starting files. When those are not clear,
+ * the change may be what fixes them, so the new ones are tried as well.
+ */
+async function analyzeOldSide(run: AnalysisRun): Promise<OldSide> {
+  try {
+    const own = await ownEntryPoints(run, "baseline");
+    return await analyzeSide(run, "baseline", own);
+  } catch (error) {
+    if (!isEntryPointProblem(error)) throw error;
+  }
+  try {
+    const current = await ownEntryPoints(run, "target");
+    return await analyzeSide(run, "baseline", current);
+  } catch (error) {
+    if (!isEntryPointProblem(error)) throw error;
+    return { observations: [], failure: error };
+  }
+}
+
 async function collectDeadCode(
   context: CheckRunContext,
 ): Promise<CheckObservationSet> {
@@ -189,12 +237,18 @@ async function collectDeadCode(
   };
   const guards = new CapturedDependencies(captureContext, "knip");
   const run: AnalysisRun = { context, captureContext, guards };
-  const baseline = await analyzeSide(run, "baseline");
+  const baseline = await analyzeOldSide(run);
   const target = await analyzeSide(
     run,
     "target",
+    await ownEntryPoints(run, "target"),
     recordNewNamedMessages(baseline.observations, context.snapshots.targetDir),
   );
+  if (
+    baseline.failure !== undefined &&
+    needsOldSide(context, target.observations)
+  )
+    throw baseline.failure;
   const dependencyInputs = mergeDependencyInputs([
     guards.manifest(),
     baseline.dependencyInputs,
