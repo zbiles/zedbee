@@ -27,7 +27,7 @@ import {
   type BatchFixPlanner,
   type ManagedEslintFactory,
 } from "../../managed-eslint/index.js";
-import { captureAnalysisDependencies } from "../../../core/checks/compiler/reuse-inputs.js";
+import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
 import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
 import { lintBatches, lintEngineOptions } from "./lint-batches.js";
@@ -136,7 +136,7 @@ async function collectManagedLint(
   context: CheckRunContext,
   engineFactory: ManagedEslintFactory,
 ): Promise<CheckObservationSet> {
-  const dependencies = captureAnalysisDependencies(context);
+  const dependencies = new CapturedDependencies(context);
   const coverage = createSnapshotProjectCoverage(context, "lint", dependencies);
   const narrow = await isChangedSourceLintScope(context);
   const selected =

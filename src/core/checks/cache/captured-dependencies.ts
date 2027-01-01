@@ -6,10 +6,7 @@ import {
   type DependencyCaptureFailure,
 } from "./capture-failure.js";
 import { readUncaptured } from "./dependency-files.js";
-import {
-  isInstalledDependencyPath,
-  sanitizeDependencyInputManifest,
-} from "./dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "./dependency-inputs.js";
 import type { DependencyInputManifest } from "../contract/dependency-manifest.js";
 import {
   DependencyRoots,
@@ -71,17 +68,13 @@ export class CapturedDependencies {
     return entry.bytes;
   }
 
-  packageFileExists(path: string): boolean {
-    const probe = this.entries.capture(path).probe;
-    return (
-      probe.kind === "file" &&
-      (probe.realPath.startsWith("packages:") ||
-        (!this.snapshotOnly &&
-          probe.realPath.startsWith("repository:") &&
-          isInstalledDependencyPath(
-            probe.realPath.slice("repository:".length),
-          )))
-    );
+  /** Records a file the analysis needs but may not read, such as an unstaged
+   * one, so that its results are not used. */
+  refuse(path: string): void {
+    this.failures.fail({
+      reason: "unreadable-input",
+      lookup: this.roots.identify(path),
+    });
   }
 
   /** Optional proofs may only consume bounded captured bytes, never analyzer

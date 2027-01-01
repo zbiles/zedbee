@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ConfigError } from "../../../../src/core/configuration/config-error.js";
+import { parseConfigSource } from "../../../../src/core/configuration/parse-config.js";
 import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
 import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
@@ -12,8 +12,9 @@ describe("runScan", () => {
       phase: "configuration",
       expected: {
         code: "CONFIG_INVALID",
-        message: "Zedbee could not load a valid configuration.",
-        remediation: "Fix the Zedbee configuration and try again.",
+        message:
+          'Invalid Zedbee configuration at .zedbeerc.jsonc:1:30 (checks.lint): expected "off", "warn", "error" or an object.',
+        remediation: "Correct .zedbeerc.jsonc, stage it, and try again.",
       },
     },
     {
@@ -80,13 +81,11 @@ describe("runScan", () => {
     const deps = dependencies(calls, {
       ...(phase === "configuration"
         ? {
-            loadIndexConfig: async () => {
-              throw new ConfigError(
-                "CONFIG_INVALID",
-                "private-token-123",
+            loadIndexConfig: async () =>
+              parseConfigSource(
+                '{"schemaVersion":2,"checks":{"lint":"private-token-123"}}',
                 "/repo/.zedbeerc.jsonc",
-              );
-            },
+              ),
           }
         : {}),
       ...(phase === "change discovery"

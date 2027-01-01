@@ -1,13 +1,9 @@
-import { isRecord } from "../../../shared/is-record.js";
-import { copyStrictJson, isUnsafeJsonKey } from "../strict-json.js";
-import {
-  CONFIGURABLE_RULE_CHECK_IDS,
-  type ConfigurableRuleCheckId,
-} from "../settings-registry.js";
+import { copyStrictJson } from "../strict-json.js";
+import type { ConfigurableRuleCheckId } from "../settings-registry.js";
 import { managedHooksPlugin } from "../react-hooks/managed-hooks-plugin.js";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import type { ESLint, Rule } from "eslint";
+import type { Rule } from "eslint";
 import type { EslintRuleConfiguration } from "../settings-definition.js";
 import { freezeRuleSettings } from "../freeze-rule-settings.js";
 
@@ -15,12 +11,6 @@ const require = createRequire(import.meta.url);
 const eslintRoot = dirname(require.resolve("eslint/package.json"));
 
 export type RuleCheckId = ConfigurableRuleCheckId;
-
-type RuleInventory = ReadonlyMap<string, Rule.RuleModule>;
-
-type ManagedRulePlugin = ESLint.Plugin & {
-  readonly rules?: Record<string, Rule.RuleModule>;
-};
 
 export class ManagedRuleConfigurationError extends TypeError {
   readonly ruleId?: string;
@@ -32,315 +22,183 @@ export class ManagedRuleConfigurationError extends TypeError {
   }
 }
 
-function isRuleModule(value: unknown): value is Rule.RuleModule {
-  return typeof value === "object" && value !== null && "create" in value;
+type RuleModules = Readonly<Record<string, Rule.RuleModule>>;
+
+/** One package's rules, loaded only when something asks about one of them. */
+interface RuleSource {
+  readonly checkId: RuleCheckId;
+  readonly rule: (name: string) => Rule.RuleModule | undefined;
+  readonly names: () => Iterable<string>;
 }
 
-function prefixedRules(
-  prefix: string,
-  rules: Readonly<Record<string, Rule.RuleModule>> | undefined,
-): [string, Rule.RuleModule][] {
-  if (rules === undefined) return [];
-  return Object.entries(rules).map(([ruleName, rule]) => [
-    `${prefix}/${ruleName}`,
-    rule,
-  ]);
-}
-
-function buildInventory(
-  checkId: RuleCheckId,
-  entries: readonly [string, Rule.RuleModule][],
-): Map<string, Rule.RuleModule> {
-  const inventory = new Map<string, Rule.RuleModule>();
-  for (const [ruleId, rule] of entries) {
-    if (!isRuleModule(rule)) {
-      throw new ManagedRuleConfigurationError(
-        `Managed ${checkId} rule "${ruleId}" cannot be validated.`,
-        ruleId,
-      );
-    }
-    if (inventory.has(ruleId)) {
-      throw new ManagedRuleConfigurationError(
-        `Managed rule "${ruleId}" has duplicate ${checkId} ownership.`,
-        ruleId,
-      );
-    }
-    inventory.set(ruleId, rule);
-  }
-  return inventory;
-}
-
-class ReadonlyRuleInventory implements RuleInventory {
-  readonly #inventory: RuleInventory;
-
-  constructor(inventory: RuleInventory) {
-    this.#inventory = inventory;
-  }
-
-  get size(): number {
-    return this.#inventory.size;
-  }
-
-  [Symbol.iterator](): MapIterator<[string, Rule.RuleModule]> {
-    return this.#inventory[Symbol.iterator]();
-  }
-
-  entries(): MapIterator<[string, Rule.RuleModule]> {
-    return this.#inventory.entries();
-  }
-
-  forEach(
-    callbackfn: (
-      value: Rule.RuleModule,
-      key: string,
-      map: ReadonlyMap<string, Rule.RuleModule>,
-    ) => void,
-    thisArg?: unknown,
-  ): void {
-    this.#inventory.forEach((value, key) => {
-      callbackfn.call(thisArg, value, key, this);
-    });
-  }
-
-  get(key: string): Rule.RuleModule | undefined {
-    return this.#inventory.get(key);
-  }
-
-  has(key: string): boolean {
-    return this.#inventory.has(key);
-  }
-
-  keys(): MapIterator<string> {
-    return this.#inventory.keys();
-  }
-
-  values(): MapIterator<Rule.RuleModule> {
-    return this.#inventory.values();
-  }
-}
-
-interface ManagedRuleResources {
-  readonly inventory: RuleInventory;
-  readonly plugins: Readonly<Record<string, unknown>>;
-}
-
-// Only package-owned rule metadata is retained. No repository inputs or results
-// enter this cache. Session release clears input-bearing parser state separately;
-// trusted package rule modules can remain loaded in a reusable worker.
-const resourcesByCheckId = new Map<RuleCheckId, ManagedRuleResources>();
-
-function managedRuleResources(checkId: RuleCheckId): ManagedRuleResources {
-  const existing = resourcesByCheckId.get(checkId);
-  if (existing !== undefined) return existing;
-  // Default policy metadata needs no ESLint engine. Explicit rule settings
-  // still load and validate against the exact pinned inventory in their owner.
-  const { builtinRules } = require("eslint/use-at-your-own-risk") as {
-    readonly builtinRules: ReadonlyMap<string, Rule.RuleModule>;
+function pluginSource(checkId: RuleCheckId, load: () => unknown): RuleSource {
+  const rules = () => (load() as { readonly rules: RuleModules }).rules;
+  return {
+    checkId,
+    rule: (name) => (Object.hasOwn(rules(), name) ? rules()[name] : undefined),
+    names: () => Object.keys(rules()),
   };
-  const jsLanguage = require(
-    join(eslintRoot, "lib/languages/js/index.js"),
-  ) as unknown;
-  const coreRules = Object.fromEntries(builtinRules) as Record<
-    string,
-    Rule.RuleModule
-  >;
-  const plugins: Record<string, ManagedRulePlugin> = {};
-  switch (checkId) {
-    case "lint":
-      plugins["@typescript-eslint"] = (
-        require("typescript-eslint") as typeof import("typescript-eslint")
-      ).plugin as ManagedRulePlugin;
-      break;
-    case "reactCorrectness":
-      plugins.react = require("eslint-plugin-react") as ManagedRulePlugin;
-      plugins["react-hooks"] = managedHooksPlugin() as ManagedRulePlugin;
-      break;
-    case "reactAccessibility":
-      plugins["jsx-a11y"] =
-        require("eslint-plugin-jsx-a11y") as ManagedRulePlugin;
-      break;
-  }
-  const inventory = buildInventory(checkId, [
-    ...(checkId === "lint" ? Object.entries(coreRules) : []),
-    ...Object.entries(plugins).flatMap(([prefix, plugin]) =>
-      prefixedRules(prefix, plugin.rules),
+}
+
+/** ESLint loads each of its own rules on first use. */
+function coreRules(): ReadonlyMap<string, Rule.RuleModule> {
+  return (
+    require("eslint/use-at-your-own-risk") as {
+      readonly builtinRules: ReadonlyMap<string, Rule.RuleModule>;
+    }
+  ).builtinRules;
+}
+
+/** ESLint's own rules have no prefix in their names. */
+const CORE_PREFIX = undefined;
+
+const RULE_SOURCES: ReadonlyMap<string | undefined, RuleSource> = new Map<
+  string | undefined,
+  RuleSource
+>([
+  [
+    CORE_PREFIX,
+    {
+      checkId: "lint",
+      rule: (name) => coreRules().get(name),
+      names: () => coreRules().keys(),
+    },
+  ],
+  [
+    "@typescript-eslint",
+    pluginSource(
+      "lint",
+      () =>
+        (require("typescript-eslint") as typeof import("typescript-eslint"))
+          .plugin,
     ),
-  ]);
-  for (const [owner, resources] of resourcesByCheckId) {
-    for (const ruleId of inventory.keys()) {
-      if (resources.inventory.has(ruleId)) {
+  ],
+  [
+    "react",
+    pluginSource("reactCorrectness", () => require("eslint-plugin-react")),
+  ],
+  ["react-hooks", pluginSource("reactCorrectness", managedHooksPlugin)],
+  [
+    "jsx-a11y",
+    pluginSource("reactAccessibility", () => require("eslint-plugin-jsx-a11y")),
+  ],
+]);
+
+function splitRuleId(ruleId: string): {
+  readonly prefix: string | undefined;
+  readonly name: string;
+} {
+  const slash = ruleId.lastIndexOf("/");
+  return slash === -1
+    ? { prefix: CORE_PREFIX, name: ruleId }
+    : { prefix: ruleId.slice(0, slash), name: ruleId.slice(slash + 1) };
+}
+
+/** The check a rule belongs to, and its code. Undefined for an unknown rule. */
+function findRule(ruleId: string) {
+  const { prefix, name } = splitRuleId(ruleId);
+  const source = RULE_SOURCES.get(prefix);
+  const rule = source?.rule(name);
+  return source === undefined || rule === undefined
+    ? undefined
+    : { checkId: source.checkId, rule };
+}
+
+/** One of a check's rules, without loading the packages of the others. */
+export function managedRule(
+  checkId: RuleCheckId,
+  ruleId: string,
+): Rule.RuleModule | undefined {
+  const found = findRule(ruleId);
+  return found?.checkId === checkId ? found.rule : undefined;
+}
+
+/** Every rule of a check. This loads all of them. */
+export function managedRuleIds(checkId: RuleCheckId): readonly string[] {
+  return [...RULE_SOURCES].flatMap(([prefix, source]) =>
+    source.checkId === checkId
+      ? Array.from(source.names(), (name) =>
+          prefix === CORE_PREFIX ? name : `${prefix}/${name}`,
+        )
+      : [],
+  );
+}
+
+const SEVERITIES: readonly unknown[] = ["off", "warn", "error", 0, 1, 2];
+
+/**
+ * ESLint skips the options of a rule that is off, and writes defaults into the
+ * ones it checks. So every rule is checked as switched on, in a copy.
+ */
+function checkableRules(
+  checkId: RuleCheckId,
+  rules: Readonly<Record<string, EslintRuleConfiguration>>,
+): Record<string, unknown> {
+  return Object.fromEntries(
+    Object.entries(rules).map(([ruleId, configuration]) => {
+      const [severity, ...options] = [configuration].flat();
+      if (!SEVERITIES.includes(severity)) {
         throw new ManagedRuleConfigurationError(
-          `Managed rule "${ruleId}" is owned by both ${owner} and ${checkId}.`,
+          `invalid rule configuration for managed ${checkId} rules.`,
           ruleId,
         );
       }
-    }
-  }
-  const resources = Object.freeze({
-    inventory: Object.freeze(new ReadonlyRuleInventory(inventory)),
-    plugins: Object.freeze({
-      "@": Object.freeze({
-        languages: Object.freeze({ js: jsLanguage }),
-        rules: coreRules,
-      }),
-      ...plugins,
+      return [ruleId, ["error", ...structuredClone(options)]];
     }),
-  });
-  resourcesByCheckId.set(checkId, resources);
-  return resources;
-}
-
-function jsonCompatibilityError(
-  ruleId?: string,
-): ManagedRuleConfigurationError {
-  return new ManagedRuleConfigurationError(
-    "Managed rule options must contain only JSON-compatible data.",
-    ruleId,
   );
 }
 
-function cloneJsonCompatibleRules(
-  input: Readonly<Record<string, EslintRuleConfiguration>>,
-): Record<string, EslintRuleConfiguration> {
-  if (!isRecord(input)) {
-    throw jsonCompatibilityError();
+/** ESLint wants each rule inside the plugin its name starts with. */
+function pluginsWithRules(ruleIds: readonly string[]) {
+  const plugins: Record<string, { rules: Record<string, Rule.RuleModule> }> =
+    {};
+  for (const ruleId of ruleIds) {
+    const { prefix, name } = splitRuleId(ruleId);
+    const plugin = (plugins[prefix ?? "@"] ??= {
+      rules: {},
+    });
+    plugin.rules[name] = findRule(ruleId)!.rule;
   }
-  const prototype = Object.getPrototypeOf(input);
-  if (prototype !== Object.prototype && prototype !== null) {
-    throw jsonCompatibilityError();
-  }
-  const clone: Record<string, EslintRuleConfiguration> = {};
-  for (const key of Reflect.ownKeys(input)) {
-    if (typeof key !== "string" || isUnsafeJsonKey(key)) {
-      throw jsonCompatibilityError(typeof key === "string" ? key : undefined);
-    }
-    const descriptor = Object.getOwnPropertyDescriptor(input, key);
-    if (
-      descriptor === undefined ||
-      descriptor.enumerable !== true ||
-      !("value" in descriptor)
-    ) {
-      throw jsonCompatibilityError(key);
-    }
-    clone[key] = copyStrictJson(
-      descriptor.value,
-      new Set([input]),
-      () => jsonCompatibilityError(key),
-      false,
-    ) as EslintRuleConfiguration;
-  }
-  return clone;
-}
-
-function clonePlainValidationValue(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item) => clonePlainValidationValue(item));
-  }
-
-  if (typeof value === "object" && value !== null) {
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return value;
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        clonePlainValidationValue(item),
-      ]),
-    );
-  }
-
-  return value;
-}
-
-function validationRuleConfiguration(
-  configuration: EslintRuleConfiguration,
-): EslintRuleConfiguration {
-  const clone = clonePlainValidationValue(configuration);
-  if (!Array.isArray(clone)) return 2;
-  return [2, ...clone.slice(1)] as EslintRuleConfiguration;
-}
-
-function isValidSeverity(value: unknown): boolean {
-  return (
-    value === "off" ||
-    value === "warn" ||
-    value === "error" ||
-    value === 0 ||
-    value === 1 ||
-    value === 2
-  );
-}
-
-function assertValidSeverity(
-  checkId: RuleCheckId,
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): void {
-  for (const [ruleId, configuration] of Object.entries(rules)) {
-    const severity = Array.isArray(configuration)
-      ? configuration[0]
-      : configuration;
-    if (!isValidSeverity(severity)) {
-      throw new ManagedRuleConfigurationError(
-        `invalid rule configuration for managed ${checkId} rules.`,
-        ruleId,
-      );
-    }
-  }
-}
-
-function validationRuleSettings(
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): Record<string, EslintRuleConfiguration> {
-  return Object.fromEntries(
-    Object.entries(rules).map(([ruleId, configuration]) => [
-      ruleId,
-      validationRuleConfiguration(configuration),
-    ]),
-  );
+  return plugins;
 }
 
 function validateWithPinnedEslintConfig(
-  checkId: RuleCheckId,
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
+  rules: Readonly<Record<string, unknown>>,
 ): void {
   const { Config } = require(join(eslintRoot, "lib/config/config.js")) as {
     readonly Config: new (config: unknown) => unknown;
   };
+  const js: unknown = require(join(eslintRoot, "lib/languages/js/index.js"));
+  const plugins = pluginsWithRules(Object.keys(rules));
   new Config({
     language: "@/js",
-    plugins: managedRuleResources(checkId).plugins,
-    rules: validationRuleSettings(rules),
+    plugins: { ...plugins, "@": { ...plugins["@"], languages: { js } } },
+    rules,
   });
 }
 
-function ruleConfigurationSummary(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  if (/Expected severity/u.test(message)) return "invalid rule configuration";
-  return "invalid rule options";
+/**
+ * What ESLint expects instead. Its message starts with the value that was
+ * written, which is never repeated.
+ */
+function expectedOptions(message: string): string {
+  const expected = /^\s*Value .* (should .*?)\.?$/mu.exec(message)?.[1];
+  return expected === undefined ? "" : `: ${expected}`;
 }
 
 function validateRuleId(checkId: RuleCheckId, ruleId: string): void {
   if (/[\p{Cc}\p{Cf}]/u.test(ruleId)) {
     throw new ManagedRuleConfigurationError(
-      `Managed rule "${ruleId}" contains a control character.`,
+      "A managed rule name contains a control character.",
       ruleId,
     );
   }
-
-  if (managedRuleInventory(checkId).has(ruleId)) return;
-
-  const owner = CONFIGURABLE_RULE_CHECK_IDS.find(
-    (candidate) =>
-      candidate !== checkId && managedRuleInventory(candidate).has(ruleId),
-  );
-  if (owner !== undefined) {
-    throw new ManagedRuleConfigurationError(
-      `Managed rule "${ruleId}" belongs to ${owner}, not ${checkId}.`,
-      ruleId,
-    );
-  }
-
+  const owner = findRule(ruleId)?.checkId;
+  if (owner === checkId) return;
   throw new ManagedRuleConfigurationError(
-    `Managed rule "${ruleId}" is an unsupported rule.`,
+    owner === undefined
+      ? `Managed rule "${ruleId}" is an unsupported rule.`
+      : `Managed rule "${ruleId}" belongs to ${owner}, not ${checkId}.`,
     ruleId,
   );
 }
@@ -349,33 +207,31 @@ function validateRuleOptions(
   checkId: RuleCheckId,
   rules: Readonly<Record<string, EslintRuleConfiguration>>,
 ): void {
+  const checkable = checkableRules(checkId, rules);
   try {
-    assertValidSeverity(checkId, rules);
-    validateWithPinnedEslintConfig(checkId, rules);
+    validateWithPinnedEslintConfig(checkable);
   } catch (error) {
-    if (error instanceof ManagedRuleConfigurationError) throw error;
-    const ruleId =
-      error instanceof Error
-        ? Object.keys(rules).find((candidate) =>
-            error.message.includes(`"${candidate}"`),
-          )
-        : undefined;
+    const message = error instanceof Error ? error.message : "";
     throw new ManagedRuleConfigurationError(
-      `${ruleConfigurationSummary(error)} for managed ${checkId} rules.`,
-      ruleId,
+      `invalid rule options for managed ${checkId} rules${expectedOptions(message)}.`,
+      Object.keys(rules).find((ruleId) => message.includes(`Key "${ruleId}":`)),
     );
   }
-}
-
-export function managedRuleInventory(checkId: RuleCheckId): RuleInventory {
-  return managedRuleResources(checkId).inventory;
 }
 
 export function validateManagedRuleConfiguration(
   checkId: RuleCheckId,
   input: Readonly<Record<string, EslintRuleConfiguration>>,
 ): Readonly<Record<string, EslintRuleConfiguration>> {
-  const detached = cloneJsonCompatibleRules(input);
+  const detached = copyStrictJson(
+    input,
+    new Set(),
+    () =>
+      new ManagedRuleConfigurationError(
+        "Managed rule options must contain only JSON-compatible data.",
+      ),
+    false,
+  ) as Record<string, EslintRuleConfiguration>;
   for (const ruleId of Object.keys(detached)) {
     validateRuleId(checkId, ruleId);
   }

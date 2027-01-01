@@ -163,6 +163,29 @@ describe("installWorktreePackages", () => {
 });
 
 describe("an install that did not finish", () => {
+  it.runIf(process.platform !== "win32")(
+    "limits Bun's downloads, which fail when it runs many at once",
+    async () => {
+      const repo = await installedRepository();
+      await repo.git(["rm", "--quiet", "package-lock.json"]);
+      await repo.write("bun.lock", "{}\n");
+      await repo.git(["add", "--all"]);
+      await repo.git(["commit", "-m", "use bun"]);
+      const worktree = await addWorktree(repo);
+      const tools = `${repo.root}-tools`;
+      worktrees.push(tools);
+      await mkdir(tools);
+      const bun = '#!/bin/sh\necho "$@" > bun-arguments\n';
+      await writeFile(join(tools, "bun"), bun, { mode: 0o755 });
+      await installWorktreePackages(worktree, {
+        env: { ...env, PATH: `${tools}:${process.env.PATH}` },
+      });
+      expect(await readFile(join(worktree, "bun-arguments"), "utf8")).toBe(
+        "install --frozen-lockfile --network-concurrency=8\n",
+      );
+    },
+  );
+
   it("accepts packages the user then installed another way", async () => {
     const worktree = await addWorktree(await installedRepository());
     await writeFile(join(worktree, "package-lock.json"), "{}\n");

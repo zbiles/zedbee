@@ -92,11 +92,17 @@ function addedRanges(context: CheckRunContext) {
   );
 }
 
+interface PairingScope {
+  readonly compareAllObservations: boolean;
+  /** Old problems were matched to where they are now. */
+  readonly pairedByLocation: boolean;
+}
+
 function identityFindings(
   set: SnapshotSet,
   entities: readonly ChangedEntity[],
   context: CheckRunContext,
-  compareAllObservations: boolean,
+  { compareAllObservations, pairedByLocation }: PairingScope,
 ): readonly Finding[] {
   return compareObservationSets(
     set.baseline.filter(
@@ -115,6 +121,7 @@ function identityFindings(
       repositoryDelta:
         context.target.kind === "repository" && !context.changeSet.isEmpty,
       projectDelta: context.mergeComparison === true || set.projectDelta,
+      fileDelta: pairedByLocation,
       addedRanges: addedRanges(context),
       syntaxOwnership: true,
     },
@@ -203,10 +210,10 @@ export async function observationCheckResult(
   assertUniqueMetricFingerprints("target", set.target);
   const moves = await movesFor(checkId, set, context);
   const sources = await captureObservationSources(checkId, context, set, moves);
-  if (
+  const pairedByLocation =
     context.mergeComparison === true ||
-    checkDefinition(checkId)?.pairsByLocation
-  )
+    checkDefinition(checkId)?.pairsByLocation === true;
+  if (pairedByLocation)
     set = await pairByLocation(set, sources, context.changeSet);
   if (moves !== undefined)
     set = await pairBySourceMove(set, moves, sources, {
@@ -218,13 +225,12 @@ export async function observationCheckResult(
     set.target,
     sources.targetRegistry,
   );
-  const nonMetricFindings = identityFindings(
-    set,
-    entities,
-    context,
-    checkDefinition(checkId)?.metric === "severity" &&
+  const nonMetricFindings = identityFindings(set, entities, context, {
+    compareAllObservations:
+      checkDefinition(checkId)?.metric === "severity" &&
       metricPolicy === undefined,
-  );
+    pairedByLocation,
+  });
   const metrics = metricFindings(checkId, set, entities, context);
   return completedResult(checkId, rawSet, {
     comparison,
