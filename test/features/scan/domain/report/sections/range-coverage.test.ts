@@ -52,11 +52,11 @@ describe("committed range coverage", () => {
       'Selected paths (baseline and target): "src/dependent.ts", "src/x.ts"',
     );
     expect(lines).toContain(
-      'Changed paths requiring broader analysis: "tsconfig.json"',
+      'Changed files that can affect others: "tsconfig.json"',
     );
-    expect(
-      lines.match(/Changed paths requiring broader analysis/g),
-    ).toHaveLength(1);
+    expect(lines.match(/Changed files that can affect others/g)).toHaveLength(
+      1,
+    );
     expect(lines).toContain("skipped; coverage is not complete");
   });
   it("labels cached results and preserves old broad-scope records", () => {
@@ -134,10 +134,38 @@ describe("staged broad scope explanations", () => {
       },
     ]).join("\n");
     expect(lines).toContain(
-      'Changed paths requiring broader analysis: "tsconfig.json", +1 more',
+      'Changed files that can affect others: "tsconfig.json", +1 more',
     );
     expect(lines).toContain("--no-cache");
     expect(lines).not.toContain("ignored.json");
     expect(lines).not.toContain("src/a\n.ts");
   });
+});
+
+it("gives one reason once for every check that shares it", async () => {
+  const { broadScopeSummaries } =
+    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+  const check = (checkId: string, path: string) => ({
+    checkId,
+    target: "app",
+    status: "completed" as const,
+    durationMs: 1,
+    findings: [],
+    scopeReason: "inputs" as const,
+    coverageEvidence: coverageEvidence("trigger", [path]),
+  });
+  const reason =
+    "Whole workspace, because a changed file can affect any other file in it.";
+  expect(
+    broadScopeSummaries([
+      check("lint", "tsconfig.json"),
+      check("types", "tsconfig.json"),
+      check("deadCode", "package.json"),
+    ]),
+  ).toEqual([
+    `Lint (app), TypeScript (app): ${reason}`,
+    '  Changed files that can affect others: "tsconfig.json"',
+    `Dead code (app): ${reason}`,
+    '  Changed files that can affect others: "package.json"',
+  ]);
 });
