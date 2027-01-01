@@ -7,6 +7,8 @@ const HOOK_INSTALLER = new RegExp(HOOK_INSTALLER_PATH);
 export interface DependencyDeclarations {
   /** The workspace's own package name, which its files may import. */
   readonly ownName?: string | undefined;
+  /** Tool configuration files, which are not production source. */
+  readonly toolConfigs?: ReadonlySet<string>;
   readonly production: ReadonlySet<string>;
   readonly development: ReadonlySet<string>;
   readonly aliases?: readonly string[];
