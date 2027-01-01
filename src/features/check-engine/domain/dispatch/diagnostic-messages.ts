@@ -5,6 +5,9 @@ import {
 import type { CheckObservationSet } from "../../../../core/checks/contract/adapter.js";
 import type { Observation } from "../../../../core/findings/types.js";
 
+/** Engines that write their own messages; Swarm writes the others itself. */
+const PROSE_ENGINES = new Set<string | undefined>(["typescript", "eslint"]);
+
 /** Revalidate old/custom cache prose as well as freshly collected diagnostics. */
 export function createDiagnosticMessageSanitizer() {
   const messages = new Map<string, string>();
@@ -45,6 +48,7 @@ export function createDiagnosticMessageSanitizer() {
   return async (set: CheckObservationSet): Promise<CheckObservationSet> => {
     if (
       !SOURCE_BEARING_MESSAGES.has(set?.checkId) ||
+      !PROSE_ENGINES.has(checkDefinition(set.checkId)?.engine) ||
       !Array.isArray(set.baselineObservations) ||
       !Array.isArray(set.targetObservations)
     )

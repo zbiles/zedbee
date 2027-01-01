@@ -6,6 +6,7 @@ import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js"
 import type { WorkspaceInspection } from "../../../core/project/types.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import { URL_SCHEME } from "../../../core/checks/project/import-specifier.js";
+import { publishedSource } from "../../../core/checks/project/built-source.js";
 import { packageExportTargets } from "../../../core/checks/project/package-export-targets.js";
 
 function manifestRecord(value: unknown): Record<string, unknown> {
@@ -13,6 +14,13 @@ function manifestRecord(value: unknown): Record<string, unknown> {
     throw new TypeError("Invalid package manifest");
   }
   return value;
+}
+
+export async function readManifest(
+  workspace: WorkspaceInspection,
+  registry: SnapshotRegistry,
+): Promise<Record<string, unknown>> {
+  return manifestRecord(await readJsonData(registry, workspace.manifestPath));
 }
 
 function strings(value: unknown, depth = 0): readonly string[] {
@@ -83,16 +91,22 @@ export function relativeToWorkspace(
     : path.slice(workspace.relativeRoot.length + 1);
 }
 
-/** Workspace-relative files the manifest publishes and the snapshot holds. */
-export async function declaredPackageEntrypoints(
+/**
+ * Workspace-relative files the manifest publishes: those the snapshot holds, and
+ * the sources that the rest are built from.
+ */
+export function declaredPackageEntrypoints(
   workspace: WorkspaceInspection,
   registry: SnapshotRegistry,
-): Promise<string[]> {
-  const manifest = manifestRecord(
-    await readJsonData(registry, workspace.manifestPath),
-  );
+  manifest: Record<string, unknown>,
+): readonly string[] {
+  const sourceFiles = new Set(workspace.sourceFiles);
   return entrypointStrings(manifest)
     .map((path) => workspacePath(workspace, path))
-    .filter((path) => registry.resolve(path)?.targetKind === "file")
+    .flatMap((path) =>
+      registry.resolve(path)?.targetKind === "file"
+        ? path
+        : (publishedSource(path, sourceFiles) ?? []),
+    )
     .map((path) => relativeToWorkspace(workspace, path));
 }

@@ -45,7 +45,7 @@ describe("parseKnipReport", () => {
       parseKnipReport(
         { issues: [{ file: "src/a.ts", unlisted: [{ name }] }] },
         new Set(["src/a.ts"]),
-        patterns,
+        { shortcutPatterns: patterns },
       ).map(({ rule }) => rule);
 
     expect(rules("@lib/absent", ["@lib/*"])).toEqual(["unresolved"]);
