@@ -30,7 +30,10 @@ import {
   selectCompilerWorkspaces,
   usesProjectEslint,
 } from "./compiler-workspaces.js";
-import { uncoveredChanges } from "./uncovered-paths.js";
+import {
+  changedPathsInOutputFolders,
+  uncoveredChanges,
+} from "./uncovered-paths.js";
 import {
   REPOSITORY_TARGET,
   workspaceTarget,
@@ -64,6 +67,16 @@ export function hasDependencyStateDelta(context: InspectionContext): boolean {
 }
 
 const NO_CHANGED_SOURCE = "No supported changed source files";
+
+function withOutputFolderPaths(
+  applicability: CheckApplicability,
+  { checkId, context }: InspectionRequest,
+): CheckApplicability {
+  const outputFolderPaths = changedPathsInOutputFolders(checkId, context);
+  return outputFolderPaths.length === 0
+    ? applicability
+    : { ...applicability, outputFolderPaths };
+}
 
 function applicable(
   checkId: CheckId,
@@ -191,17 +204,20 @@ const inspectCompilerCheck: Inspect<"lint" | "types"> = async (request) => {
   const { checkId, context } = request;
   const { workspaces, independentTargets, unchangedLintTargets } =
     await selectCompilerWorkspaces(request);
-  return {
-    ...applicableWorkspaces(
-      checkId,
-      workspaces,
-      checkDefinition(checkId)?.compiler === "program"
-        ? "No supported changed TypeScript source files"
-        : sourceSkipReason(context),
-    ),
-    independentTargets,
-    unchangedLintTargets,
-  };
+  return withOutputFolderPaths(
+    {
+      ...applicableWorkspaces(
+        checkId,
+        workspaces,
+        checkDefinition(checkId)?.compiler === "program"
+          ? "No supported changed TypeScript source files"
+          : sourceSkipReason(context),
+      ),
+      independentTargets,
+      unchangedLintTargets,
+    },
+    request,
+  );
 };
 
 function sourceSkipReason(context: InspectionContext): string {
@@ -223,10 +239,13 @@ function withChangedSource(
 
 const inspectChangedSource: Inspect = (request) => {
   const { checkId, context } = request;
-  return applicableWorkspaces(
-    checkId,
-    withChangedSource(context.targetInspection.workspaces, request),
-    sourceSkipReason(context),
+  return withOutputFolderPaths(
+    applicableWorkspaces(
+      checkId,
+      withChangedSource(context.targetInspection.workspaces, request),
+      sourceSkipReason(context),
+    ),
+    request,
   );
 };
 
@@ -254,10 +273,13 @@ function inspectReact(
     );
     if (rendering.length === 0)
       return { applies: false, reason: missingRenderer };
-    return applicableWorkspaces(
-      checkId,
-      withChangedSource(rendering, request),
-      NO_CHANGED_SOURCE,
+    return withOutputFolderPaths(
+      applicableWorkspaces(
+        checkId,
+        withChangedSource(rendering, request),
+        NO_CHANGED_SOURCE,
+      ),
+      request,
     );
   };
 }

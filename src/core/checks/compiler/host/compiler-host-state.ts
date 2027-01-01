@@ -3,6 +3,7 @@ import { dirname, relative, resolve, sep } from "node:path";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
 import { isContainedPath } from "../../../../shared/repository-path.js";
 import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import type { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 
 /** Everything the programs built from one snapshot share: the captured files,
@@ -16,6 +17,7 @@ export interface SnapshotProgramState {
   readonly dependencies: CapturedDependencies;
   /** Captured sources by absolute path. */
   readonly files: ReadonlyMap<string, string>;
+  readonly linkedFolders: LinkedFolders;
   /** Directory keys of every captured file and its ancestors. */
   readonly snapshotDirectories: ReadonlySet<string>;
   readonly localReads: Set<string>;
@@ -59,6 +61,22 @@ export function indexSnapshotDirectories(
   return snapshotDirectories;
 }
 
+/** The names of the folders directly inside a captured one. */
+export function capturedDirectories(
+  files: ReadonlyMap<string, string>,
+  directory: string,
+): string[] {
+  const names = new Set<string>();
+  for (const file of files.keys()) {
+    const [name, inside] = normalizeRepositoryPath(
+      relative(directory, file),
+    ).split("/");
+    if (name !== undefined && name !== ".." && inside !== undefined)
+      names.add(name);
+  }
+  return [...names];
+}
+
 export function repositoryPath(
   snapshotRoot: string,
   path: string,
@@ -88,6 +106,7 @@ export function isSnapshotPath(
   );
 }
 
+/** Whether a file that is not captured may be read from the installation. */
 export function dependencyFileAllowed(
   state: SnapshotProgramState,
   candidate: string,

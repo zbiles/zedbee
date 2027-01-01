@@ -182,6 +182,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
       "esm.mts",
       "main.cts",
       "main.mts",
+      "package.json",
     ]);
   });
 

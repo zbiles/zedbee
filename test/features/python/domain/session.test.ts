@@ -190,8 +190,9 @@ it("blocks crossing the complexity limit even when worsening is disabled", async
     });
     const result = await run("cyclomaticComplexity", context);
     expect(result.findings[0]?.attribution.staged).toBe(true);
-    expect(result.findings[0]?.message).toContain("11");
-    expect(result.findings[0]?.message).toContain("10");
+    expect(result.findings[0]?.message).toBe(
+      "Cyclomatic complexity of 'f' is 11; the configured limit is 10.",
+    );
   } finally {
     await rm(root, { recursive: true, force: true });
     vi.mocked(analyzePythonSnapshot).mockReset();
