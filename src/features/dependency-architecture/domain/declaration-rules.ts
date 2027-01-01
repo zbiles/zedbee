@@ -13,6 +13,8 @@ export interface DependencyDeclarations {
   readonly development: ReadonlySet<string>;
   readonly aliases?: readonly string[];
   readonly aliasConfigPath?: string;
+  /** Whether an alias gives the import a path inside `node_modules`. */
+  readonly isInstalledAlias?: (specifier: string) => boolean;
   readonly localAliasSpecifiers?: ReadonlySet<string>;
   readonly workspacePackages?: ReadonlySet<string>;
 }

@@ -19,7 +19,7 @@ export interface CheckDefinition {
    */
   readonly unit: "file" | "file-in-project" | "project";
   readonly executionClass: "lightweight" | "project-analysis" | "network";
-  /** Files in a workspace whose policy decides whether the check runs there. */
+  /** Files the check can report on. Their policies decide whether it runs. */
   readonly workspaceFiles: readonly (
     "manifest" | "tsconfig" | "source" | "javascript" | "typescript"
   )[];
@@ -197,7 +197,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     target: "workspace",
     unit: "project",
     executionClass: "project-analysis",
-    workspaceFiles: [],
+    workspaceFiles: ["source"],
     observationInputs: "snapshot-only",
     typescriptParser: false,
     messagesQuoteSource: false,
@@ -212,7 +212,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     target: "workspace",
     unit: "project",
     executionClass: "project-analysis",
-    workspaceFiles: ["manifest", "tsconfig", "javascript"],
+    workspaceFiles: ["javascript"],
     observationInputs: "snapshot-only",
     typescriptParser: false,
     messagesQuoteSource: true,
