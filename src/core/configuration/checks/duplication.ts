@@ -1,11 +1,16 @@
 import { z } from "zod";
-import type { ManagedSettingsDefinition } from "../settings-definition.js";
 
 export const duplicationSettingsSchema = z
   .object({
-    minLines: z.number().int().positive(),
-    minTokens: z.number().int().positive(),
-    mode: z.enum(["strict", "mild", "weak"]),
+    minLines: z.number().int().positive().meta({
+      description: "Minimum duplicate fragment length in source lines.",
+    }),
+    minTokens: z.number().int().positive().meta({
+      description: "Minimum duplicate fragment length in parsed tokens.",
+    }),
+    mode: z
+      .enum(["strict", "mild", "weak"])
+      .meta({ description: "jscpd matching strictness." }),
   })
   .strict();
 
@@ -27,16 +32,3 @@ export function jscpdOptions(
     mode: settings.mode,
   };
 }
-
-export const DUPLICATION_SETTINGS_DEFINITION: ManagedSettingsDefinition<DuplicationSettings> =
-  Object.freeze({
-    scope: "workspace",
-    schema: duplicationSettingsSchema,
-    defaults: DEFAULT_DUPLICATION_SETTINGS,
-    describe: Object.freeze({
-      minLines: "Minimum duplicate fragment length in source lines.",
-      minTokens: "Minimum duplicate fragment length in parsed tokens.",
-      mode: "jscpd matching strictness.",
-    }),
-    toEngineOptions: jscpdOptions,
-  });

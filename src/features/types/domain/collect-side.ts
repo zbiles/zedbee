@@ -13,6 +13,7 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
 import { TYPESCRIPT_SOURCE } from "../../../core/checks/compiler/paths.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { programRealPath } from "../../../core/checks/compiler/host/compiler-host.js";
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 
@@ -29,7 +30,7 @@ export function scopedProgramDiagnostics(
     ...program.getGlobalDiagnostics(),
   ];
   for (const source of program.getSourceFiles()) {
-    const path = pathBelowRoot(root, source.fileName);
+    const path = pathBelowRoot(root, programRealPath(program, source.fileName));
     if (
       path === undefined ||
       paths?.has(path) === false ||
@@ -60,6 +61,19 @@ function isInIgnoredDirectory({ location }: Observation): boolean {
   return location !== undefined && hasIgnoredDirectorySegment(location.file);
 }
 
+/** Two projects that include the same file both report its problems. */
+function withoutRepeats(
+  observations: readonly Observation[],
+): readonly Observation[] {
+  const byProblem = new Map<string, Observation>();
+  for (const observation of observations) {
+    const { identity, comparisonIdentity, location } = observation;
+    const problem = JSON.stringify([identity, comparisonIdentity, location]);
+    if (!byProblem.has(problem)) byProblem.set(problem, observation);
+  }
+  return [...byProblem.values()];
+}
+
 export function programObservations(
   programs: readonly ts.Program[],
   snapshotRoot: string,
@@ -69,17 +83,22 @@ export function programObservations(
   const { requestedPaths, selected } = scope;
   return programs
     .flatMap((program) =>
-      requestedPaths === undefined && checksInstalledTypes(program)
+      (requestedPaths === undefined && checksInstalledTypes(program)
         ? ts.getPreEmitDiagnostics(program)
         : scopedProgramDiagnostics(
             program,
             snapshotRoot,
             requestedPaths,
             selected,
-          ),
-    )
-    .map((diagnostic) =>
-      convertTypescriptDiagnostic(diagnostic, snapshotRoot, repositoryRoot),
+          )
+      ).map((diagnostic) =>
+        convertTypescriptDiagnostic(
+          diagnostic,
+          snapshotRoot,
+          repositoryRoot,
+          diagnostic.file && programRealPath(program, diagnostic.file.fileName),
+        ),
+      ),
     )
     .filter(
       (observation): observation is Observation =>
@@ -134,19 +153,21 @@ export async function collectSide({
     throw new CheckIncompleteError({
       code: "TYPESCRIPT_PROJECT_MISMATCH",
       message:
-        "TypeScript analysis could not cover requested files with the loaded TypeScript projects.",
+        "No TypeScript project includes the changed files below, so their types could not be checked.",
       remediation:
-        'Add the requested files to "files" or "include" in the appropriate contained TypeScript configuration, or disable the types check for files intentionally outside a project.',
+        'Add them to "files" or "include" in the right tsconfig.json. If they belong to no project on purpose, turn off the types check for them.',
       path: uncovered[0]!,
       paths: uncovered,
       projectPaths,
       snapshot: side === "baseline" ? "last-commit" : "staged",
     });
-  const observations = programObservations(
-    programs,
-    resolve(canonicalRoot),
-    resolve(repositoryRoot),
-    { requestedPaths, selected },
-  ).sort(compareObservations);
+  const observations = withoutRepeats(
+    programObservations(
+      programs,
+      resolve(canonicalRoot),
+      resolve(repositoryRoot),
+      { requestedPaths, selected },
+    ),
+  ).toSorted(compareObservations);
   return { observations: Object.freeze(observations), files };
 }

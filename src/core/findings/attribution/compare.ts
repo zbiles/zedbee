@@ -23,6 +23,11 @@ interface ObservationComparisonEvidence {
   readonly changedEntityIdentities: readonly string[];
   readonly repositoryDelta: boolean;
   readonly projectDelta?: boolean;
+  /**
+   * Whether a problem the old version lacks is new wherever it is in a changed
+   * file, as when removing one line causes a problem reported on another.
+   */
+  readonly fileDelta?: boolean;
   readonly addedRanges?: readonly {
     readonly file: string;
     readonly start: number;
@@ -175,14 +180,20 @@ function comparisonAttribution(
   {
     syntaxOwnership,
     projectDelta,
+    fileDelta,
     ...changes
   }: ScopeChanges & {
     readonly syntaxOwnership: boolean;
     readonly projectDelta: boolean;
+    readonly fileDelta: boolean;
   },
 ): Attribution {
+  const file = target.location?.file;
   const reason =
     scopeEvidence(target, changes) ??
+    (fileDelta && file !== undefined && changes.changedPaths.has(file)
+      ? `changed-path:${file}`
+      : undefined) ??
     (projectDelta ? "project-delta" : undefined);
   if (reason === undefined) return NO_ATTRIBUTION;
   return {
@@ -268,6 +279,7 @@ export function compareObservationSets(
         ...comparable,
         syntaxOwnership: evidence.syntaxOwnership === true,
         projectDelta: evidence.projectDelta === true,
+        fileDelta: evidence.fileDelta === true,
       }),
     );
   });

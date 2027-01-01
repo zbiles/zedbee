@@ -31,17 +31,17 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
       "@emnapi/runtime",
       "prettier",
     ]),
-    revision: "knip-snapshot-wasi-11.24.2-07f08138-v11-vite-policy-snapshots",
+    revision: "knip-snapshot-wasi-11.24.2-07f08138-v12-installed-aliases",
   }),
   lint: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
     revision:
-      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1+next-environment-v1+shifted-lines-v1",
+      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1+next-environment-v1+shifted-lines-v1+linked-and-installed-paths-v1",
   }),
   types: Object.freeze({
     packages: Object.freeze(["typescript"]),
     revision:
-      "captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1+shifted-lines-v1",
+      "captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1+shifted-lines-v1+one-per-problem-v1+linked-and-installed-paths-v1",
   }),
   cyclomaticComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
@@ -62,7 +62,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   dependencyArchitecture: Object.freeze({
     packages: Object.freeze(["dependency-cruiser", "typescript"]),
-    revision: "zedbee-rules-v3-source-free-messages",
+    revision: "zedbee-rules-v4-installed-aliases",
   }),
   reactCorrectness: Object.freeze({
     packages: Object.freeze([

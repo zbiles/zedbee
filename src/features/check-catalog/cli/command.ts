@@ -1,10 +1,10 @@
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { jsonDocument } from "../../../shared/json-document.js";
 import { Environment } from "../../../shared/settings/environment.js";
 import { deliverDashboard, useStaticDashboard } from "../../reports/index.js";
 import type { CheckDescription } from "../contract/description.js";
 import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
 import { unstagedConfigPath } from "../../../core/configuration/unstaged-config.js";
-import { displayRepositoryPath } from "../../../shared/display-text.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import { GitClient } from "../../../core/git/client.js";
 import { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
@@ -22,9 +22,20 @@ import type {
   ChecksCommandDependencies,
   ChecksDescriptionContext,
 } from "../domain/contract.js";
+import {
+  noteUnmatchedPatterns,
+  noteUnstagedSettings,
+} from "./settings-notes.js";
 import { renderText } from "./text.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
+
+async function listStagedPaths(git: GitClient): Promise<readonly string[]> {
+  const { stdout } = await git.run(["ls-files", "-z"], {
+    maxOutputBytes: LIMITS.git.outputBytes,
+  });
+  return stdout.split("\0").filter((path) => path !== "");
+}
 
 const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,
@@ -32,6 +43,7 @@ const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {
     loadConfigFromIndex(repositoryRoot, git, configPath),
   inspectChecks: inspectConfiguredChecks,
   unstagedConfigPath,
+  listStagedPaths,
   captureIndexComparison: captureSelectedIndexComparison,
 };
 
@@ -54,7 +66,8 @@ async function inspectSelectedChecks(
       config,
       git,
     );
-    return { config, applicability };
+    const stagedPaths = await dependencies.listStagedPaths?.(git);
+    return { config, applicability, stagedPaths };
   } finally {
     await selected?.cleanup();
   }
@@ -95,26 +108,6 @@ async function writeChecks(
   } else writeText();
 }
 
-/** Someone who just edited the settings would otherwise see the old ones. */
-async function noteUnstagedSettings(
-  repositoryRoot: string,
-  configPath: string | undefined,
-  io: CommandIO,
-  dependencies: ChecksCommandDependencies,
-): Promise<void> {
-  const path = await dependencies
-    .unstagedConfigPath?.(
-      repositoryRoot,
-      new GitClient(repositoryRoot),
-      configPath,
-    )
-    .catch(() => undefined);
-  if (path !== undefined)
-    io.writeStderr(
-      `Changes to ${displayRepositoryPath(path)} are not staged, so they are not used here. Stage the file to use them.\n`,
-    );
-}
-
 export async function executeChecksCommand(
   options: ChecksCommandOptions,
   io: CommandIO,
@@ -123,7 +116,7 @@ export async function executeChecksCommand(
   let repositoryRoot: string | undefined;
   try {
     repositoryRoot = await dependencies.resolveRepositoryRoot(options.cwd);
-    const { config, applicability } = await inspectSelectedChecks(
+    const { config, applicability, stagedPaths } = await inspectSelectedChecks(
       repositoryRoot,
       options.configPath,
       dependencies,
@@ -147,6 +140,8 @@ export async function executeChecksCommand(
     );
     const result = Object.freeze({ exitCode: 0 as const, checks });
     await writeChecks(result, options, io, dependencies);
+    if (stagedPaths !== undefined)
+      noteUnmatchedPatterns(config, stagedPaths, io);
     return result;
   } catch (error) {
     reportChecksFailure(error, io);

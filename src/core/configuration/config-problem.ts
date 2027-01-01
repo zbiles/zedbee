@@ -8,6 +8,7 @@ import type { z } from "zod";
 import { displayRepositoryPath } from "../../shared/display-text.js";
 import { CHECK_IDS, isCheckId } from "../catalog/check-ids.js";
 import { configFileSchema } from "./schema.js";
+import { compareCodeUnits } from "../../shared/compare.js";
 import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
 
 type Issue = z.core.$ZodIssue;
@@ -100,7 +101,7 @@ function knownNames(path: JSONPath): readonly string[] {
   if (checkId === undefined) return CHECK_IDS;
   if (typeof checkId !== "string" || !isCheckId(checkId)) return [];
   return section === "settings"
-    ? managedSettingKeys(checkId)
+    ? [...managedSettingKeys(checkId)].sort(compareCodeUnits)
     : managedPolicyKeys(checkId);
 }
 
