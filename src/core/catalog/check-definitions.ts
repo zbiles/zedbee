@@ -51,6 +51,8 @@ export interface CheckDefinition {
   readonly movableRules?: readonly string[];
   /** Always pairs findings by where they are, not only in merges. */
   readonly pairsByLocation?: true;
+  /** Pairs findings by what was found, wherever it is. */
+  readonly pairsByValue?: true;
   /** Source shown beside a finding must be hidden. */
   readonly redactsSource?: true;
   /** Error findings are listed ahead of ordinary ones. */
@@ -187,6 +189,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     readsIgnoredDirectories: true,
     redactsSource: true,
     urgent: true,
+    pairsByValue: true,
   },
   duplication: {
     label: "Duplication",

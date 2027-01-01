@@ -269,7 +269,7 @@ describe("dependencyArchitectureAdapter", () => {
     );
     await expect(
       dependencyArchitectureAdapter.collect(context),
-    ).rejects.toThrow("Dependency architecture analysis failed.");
+    ).rejects.toThrow("This file has an import that leaves the repository");
   });
 
   it("fails closed on a TypeScript config that extends outside the snapshot", async () => {
@@ -280,7 +280,7 @@ describe("dependencyArchitectureAdapter", () => {
     );
     await expect(
       dependencyArchitectureAdapter.collect(context),
-    ).rejects.toThrow("Dependency architecture analysis failed.");
+    ).rejects.toThrow("It names a path that is outside the repository");
   });
 
   it.each(["deleted", "renamed"] as const)(

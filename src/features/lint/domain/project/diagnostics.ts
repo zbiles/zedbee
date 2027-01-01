@@ -1,4 +1,5 @@
 import { PARSING_ERROR_RULE } from "../../../../core/findings/rule-names.js";
+import { defined } from "../../../../shared/defined.js";
 import { sha256Hex } from "../../../../shared/sha256.js";
 import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
 import type { Observation } from "../../../../core/findings/types.js";
@@ -48,5 +49,6 @@ export function convertProjectEslintDiagnostic(
     message,
     location,
     comparisonIdentity: input.comparisonIdentity ?? sha256Hex(input.message),
+    ...defined({ amount: input.amount }),
   };
 }

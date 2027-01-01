@@ -11,6 +11,7 @@ import type {
   Severity,
   SourceLocation,
 } from "../../../core/findings/types.js";
+import { comparedMessage } from "../../../core/findings/attribution/compared-message.js";
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
 import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
@@ -119,6 +120,19 @@ function identity(rule: string, value: SourceLocation): string {
   return `${rule}:${value.file}${range.length === 0 ? "" : `:${range.join(":")}`}`;
 }
 
+function comparedText(
+  check: string,
+  rule: string,
+  message: string,
+  snapshotRoot: string,
+): Pick<Observation, "comparisonIdentity" | "amount"> {
+  if (check === "lint")
+    return comparedMessage(sanitizeMessage(message, snapshotRoot));
+  return checkDefinition(check)?.movableRules?.includes(rule)
+    ? { comparisonIdentity: sha256Hex(message) }
+    : {};
+}
+
 export function convertEslintMessage(
   repositoryPath: string,
   message: Linter.LintMessage,
@@ -136,15 +150,7 @@ export function convertEslintMessage(
     check,
     rule,
     identity: identity(rule, normalizedLocation),
-    ...(check === "lint" || checkDefinition(check)?.movableRules?.includes(rule)
-      ? {
-          comparisonIdentity: sha256Hex(
-            check === "lint"
-              ? sanitizeMessage(message.message, snapshotRoot)
-              : message.message,
-          ),
-        }
-      : {}),
+    ...comparedText(check, rule, message.message, snapshotRoot),
     severity,
     message: sanitizeMessage(
       eslintDiagnosticMessage(rule, check, message.message, message.messageId),

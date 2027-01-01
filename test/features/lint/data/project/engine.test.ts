@@ -516,6 +516,19 @@ it("retains source-free comparison identity while messages are redacted", async 
   expect(result.diagnostics[0]?.comparisonIdentity).toMatch(/^[a-f0-9]{64}$/u);
 });
 
+it("reports what a rule with a limit counted, even while redacted", async () => {
+  const f = await fixture("export default [{rules:{'max-params':'error'}}];");
+  await f.put(
+    f.snapshotRoot,
+    "value.js",
+    "export const f = (a, b, c, d) => 1;",
+  );
+  const { diagnostics } = await runProjectEslint(f.input);
+  expect(diagnostics).toEqual([
+    expect.objectContaining({ ruleId: "max-params", amount: 4 }),
+  ]);
+});
+
 it("rejects file traversal before executing project code", async () => {
   const f = await fixture("throw new Error('PRIVATE');");
   await expect(

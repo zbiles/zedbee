@@ -19,7 +19,11 @@ import type {
   CheckRunContext,
 } from "../../../../core/checks/contract/adapter.js";
 import { sanitizeComparisonContext } from "../../../../core/checks/contract/comparison-context.js";
-import { pairByLocation, pairBySourceMove } from "./baseline-pairing.js";
+import {
+  pairByLocation,
+  pairMovableRules,
+  pairMovedMetrics,
+} from "./baseline-pairing.js";
 import { changedEntities } from "./changed-entities.js";
 import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import { effectiveMetricPolicy, metricFindings } from "./metric-findings.js";
@@ -94,15 +98,15 @@ function addedRanges(context: CheckRunContext) {
 
 interface PairingScope {
   readonly compareAllObservations: boolean;
-  /** Old problems were matched to where they are now. */
-  readonly pairedByLocation: boolean;
+  /** Every old problem was looked for in the new code, so the rest are new. */
+  readonly followsOldProblems: boolean;
 }
 
 function identityFindings(
   set: SnapshotSet,
   entities: readonly ChangedEntity[],
   context: CheckRunContext,
-  { compareAllObservations, pairedByLocation }: PairingScope,
+  { compareAllObservations, followsOldProblems }: PairingScope,
 ): readonly Finding[] {
   return compareObservationSets(
     set.baseline.filter(
@@ -121,7 +125,7 @@ function identityFindings(
       repositoryDelta:
         context.target.kind === "repository" && !context.changeSet.isEmpty,
       projectDelta: context.mergeComparison === true || set.projectDelta,
-      fileDelta: pairedByLocation,
+      fileDelta: followsOldProblems,
       addedRanges: addedRanges(context),
       syntaxOwnership: true,
     },
@@ -216,10 +220,10 @@ export async function observationCheckResult(
   if (pairedByLocation)
     set = await pairByLocation(set, sources, context.changeSet);
   if (moves !== undefined)
-    set = await pairBySourceMove(set, moves, sources, {
-      checkId,
-      signal: context.signal,
-    });
+    set =
+      checkDefinition(checkId)?.movableRules === undefined
+        ? pairMovedMetrics(set, moves)
+        : await pairMovableRules(set, moves, sources, context);
   const entities = await changedEntities(
     context,
     set.target,
@@ -229,7 +233,8 @@ export async function observationCheckResult(
     compareAllObservations:
       checkDefinition(checkId)?.metric === "severity" &&
       metricPolicy === undefined,
-    pairedByLocation,
+    followsOldProblems:
+      pairedByLocation || checkDefinition(checkId)?.pairsByValue === true,
   });
   const metrics = metricFindings(checkId, set, entities, context);
   return completedResult(checkId, rawSet, {

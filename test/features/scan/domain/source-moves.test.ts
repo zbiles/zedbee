@@ -311,3 +311,22 @@ it("keeps a copied function new when the retained source gains directive-like te
     ]),
   );
 });
+
+it("follows old JSX text when its component gains a line", async () => {
+  const repo = await fixture();
+  const edited = (line: string) =>
+    debt.replace(
+      "return <p>It's debt</p>;",
+      `return <ul>${line}
+      <li>It's debt</li></ul>;`,
+    );
+  const apostrophes = async (line: string) => {
+    await repo.write("old.jsx", edited(line) + other);
+    await repo.git(["add", "."]);
+    const result = await scan(repo.root);
+    const findings = result.findings as readonly { readonly check: string }[];
+    return findings.filter(({ check }) => check === "reactCorrectness");
+  };
+  expect(await apostrophes("<li>{a}</li>")).toEqual([]);
+  expect(await apostrophes("<li>It's new</li>")).toHaveLength(1);
+});
