@@ -384,6 +384,55 @@ describe("collectStructuralSecurityObservations", () => {
     },
   );
 
+  it.each([
+    ["userPassword", true],
+    ["user_password + salt", true],
+    ["`${form.password}:${salt}`", true],
+    ['form.get("password")', true],
+    ["/* from the form */ password", true],
+    ['"The forgot password page"', false],
+    ["passwordPageUrl", false],
+    ["process.env.PWD", false],
+  ])("looks for a password by name in a weak hash of %s", (value, isFound) => {
+    const source = `import { createHash } from "node:crypto"; createHash("md5").update(${value});`;
+    expect(
+      collectStructuralSecurityObservations("src/hash.ts", source).map(
+        ({ rule }) => rule,
+      ),
+    ).toEqual(isFound ? ["weak-password-hash"] : []);
+  });
+
+  it.each([
+    ['"http://api.example.test"', true],
+    ["`http://api.example.test/users/${id}`", true],
+    ['"http://localhost.example.test"', true],
+    ['"http://localhost:3000/users"', false],
+    ["`http://localhost:${port}/users`", false],
+    ['"http://app.localhost/"', false],
+    ['"http://127.0.0.1:8080"', false],
+    ['"http://[::1]:8080"', false],
+    ["`http://${host}/users`", false],
+  ])("finds credentials sent in plain text to %s: %s", (url, isFound) => {
+    for (const source of [
+      `import http from "node:http"; http.get(${url}, { headers: { authorization: token } });`,
+      `import request from "request"; request({ url: ${url}, headers: { cookie } , token: secret });`,
+    ])
+      expect(
+        collectStructuralSecurityObservations("src/request.ts", source).map(
+          ({ rule }) => rule,
+        ),
+      ).toEqual(isFound ? ["credential-over-insecure-http"] : []);
+  });
+
+  it.each([
+    'import * as cp from "node:child_process"; cp?.exec(command);',
+    'import * as cp from "node:child_process"; cp /* shell */.exec(command);',
+  ])("finds a shell command in %s", (source) => {
+    expect(
+      collectStructuralSecurityObservations("src/run.ts", source),
+    ).toMatchObject([{ rule: "child-process-string-exec" }]);
+  });
+
   it.each(["js", "jsx", "mjs", "cjs", "ts", "tsx", "mts", "cts"])(
     "parses managed .%s source",
     (extension) => {

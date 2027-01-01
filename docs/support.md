@@ -131,7 +131,7 @@ When enabled, vulnerability analysis sends package name, exact version, and the 
 
 ## Secret scanning inputs
 
-Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular UTF-8 text files up to 8 MiB are supported. Binary files containing NUL bytes are skipped. Symbolic links are skipped too: Git stores only the path they point to, and a linked file in the repository is scanned when it changes. Invalid UTF-8, oversized files, and missing required snapshot content make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
+Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular text files up to 8 MiB are supported, including text in older encodings such as Latin-1. Binary files containing NUL bytes are skipped. Symbolic links are skipped too: Git stores only the path they point to, and a linked file in the repository is scanned when it changes. Oversized files and missing required snapshot content make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
 
 Secret findings and overlapping source excerpts are always redacted. Zedbee never loads project Secretlint configuration.
 
