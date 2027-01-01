@@ -415,6 +415,39 @@ describe("snapshot TypeScript aliases", () => {
     ).toEqual([["exports", sourceEntityName(JSON.stringify(["unused"]))]]);
   });
 
+  it("leaves an alias for an installed package to the package", async () => {
+    const { context } = await aliasContext(
+      {
+        "src/index.ts":
+          "import { h } from 'react'; import { icon } from '~icons/x'; import { used } from '~/value'; console.log(h, icon, used);",
+        "src/value.ts": "export const used = 1; export const unused = 2;",
+      },
+      {
+        paths: {
+          react: ["./node_modules/preact/compat"],
+          "~icons/*": ["./node_modules/icons/*"],
+          "~/*": ["./node_modules/other/*", "./src/*"],
+        },
+      },
+    );
+    const result = await observations(context);
+    expect(result.architecture).toEqual([]);
+    expect(
+      result.deadCode.map(({ rule, entity }) => [rule, entity?.name]),
+    ).toEqual([["exports", sourceEntityName(JSON.stringify(["unused"]))]]);
+  });
+
+  it("keeps reporting missing files beside a catch-all alias", async () => {
+    const { context } = await aliasContext(
+      { "src/index.ts": "import { gone } from './gone'; console.log(gone);" },
+      { paths: { "*": ["./node_modules/*", "./src/types/*"] } },
+    );
+    const result = await observations(context);
+    expect(result.architecture.map(({ rule }) => rule)).toEqual([
+      "no-unresolved",
+    ]);
+  });
+
   it("does not require an unrelated workspace package for a captured local alias", async () => {
     const { context, fixture, root } = await aliasContext(
       {

@@ -47,7 +47,7 @@ describe("project installation targets", () => {
     ["pnpm@10.0.0", ["--ignore-scripts", "--ignore-pnpmfile"]],
     ["yarn@1.22.22", ["--ignore-scripts", "--no-default-rc"]],
     ["yarn@4.0.0", ["--mode=skip-build"]],
-    ["bun@1.4.0", ["--ignore-scripts"]],
+    ["bun@1.4.0", ["--ignore-scripts", "--network-concurrency=8"]],
   ])("suppresses install-time code for %s", async (packageManager, flags) => {
     const repo = await createGitRepository();
     await repo.write(
