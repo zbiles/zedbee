@@ -1,5 +1,6 @@
 import { dirname, resolve } from "node:path";
 import * as ts from "typescript";
+import type { LinkedFolders } from "./linked-folders.js";
 
 interface DirectoryEntries {
   readonly files: string[];
@@ -34,10 +35,17 @@ interface CapturedDirectoryQuery {
   readonly depth: number | undefined;
 }
 
+/** Files and folder links by absolute path. */
+interface CapturedTree {
+  readonly paths: Iterable<string>;
+  readonly linkedFolders: LinkedFolders;
+}
+
 /** Every directory above the files, with its direct entries. */
-function directoryEntries(
-  paths: Iterable<string>,
-): ReadonlyMap<string, DirectoryEntries> {
+function directoryEntries({
+  paths,
+  linkedFolders,
+}: CapturedTree): ReadonlyMap<string, DirectoryEntries> {
   const entries = new Map<string, DirectoryEntries>();
   const entriesOf = (directory: string): DirectoryEntries => {
     const known = entries.get(directory);
@@ -53,6 +61,10 @@ function directoryEntries(
     const directory = dirname(path);
     entriesOf(directory).files.push(nameIn(directory, path));
   }
+  for (const link of linkedFolders.targets.keys()) {
+    const directory = dirname(link);
+    entriesOf(directory).directories.push(nameIn(directory, link));
+  }
   return entries;
 }
 
@@ -62,11 +74,12 @@ function nameIn(directory: string, path: string): string {
 
 /** Lists captured files the way TypeScript would list them on disk. */
 export function filterCapturedCompilerFiles(
-  paths: Iterable<string>,
+  tree: CapturedTree,
   root: string,
   { extensions, excludes, includes, depth }: CapturedDirectoryQuery,
 ): string[] {
-  const entries = directoryEntries(paths);
+  const { linkedFolders } = tree;
+  const entries = directoryEntries(tree);
   return matchFiles(
     root,
     extensions,
@@ -76,7 +89,10 @@ export function filterCapturedCompilerFiles(
     root,
     depth,
     (directory) =>
-      entries.get(resolve(directory)) ?? { files: [], directories: [] },
-    (path) => path,
+      entries.get(linkedFolders.realPath(resolve(directory))) ?? {
+        files: [],
+        directories: [],
+      },
+    (path) => linkedFolders.realPath(resolve(path)),
   );
 }

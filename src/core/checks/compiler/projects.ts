@@ -7,7 +7,10 @@ import type { WorkspaceInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
 import { analyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
 import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
-import { createSnapshotProgram } from "./host/compiler-host.js";
+import {
+  createSnapshotProgram,
+  programRealPath,
+} from "./host/compiler-host.js";
 import {
   loadProjectsWithConfigsFrom,
   loadSnapshotProgramProjects,
@@ -63,7 +66,10 @@ export async function loadSnapshotProjectSet({
       program
         .getSourceFiles()
         .map((source) =>
-          relativeRepositoryPath(canonicalRoot, source.fileName),
+          relativeRepositoryPath(
+            canonicalRoot,
+            programRealPath(program, source.fileName),
+          ),
         ),
     ),
   );

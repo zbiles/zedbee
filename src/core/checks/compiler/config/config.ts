@@ -4,7 +4,7 @@ import {
   referencedConfigPath,
 } from "./config-candidates.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
-import { posix, relative } from "node:path";
+import { posix, relative, resolve } from "node:path";
 import type * as ts from "typescript";
 import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
@@ -75,10 +75,18 @@ async function programInputForConfig(
     // Present even when the commit does not have it.
     posix.join(workspace.relativeRoot, NEXT_ENVIRONMENT),
   ]);
+  const { linkedFolders } = prepared;
+  const isLinked = (path: string) => {
+    const absolute = resolve(canonicalRoot, path);
+    return linkedFolders.realPath(absolute) !== absolute;
+  };
   const parsedRoots = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
     .filter(
-      (path) => allowedRoots.has(path) || hasIgnoredDirectorySegment(path),
+      (path) =>
+        allowedRoots.has(path) ||
+        hasIgnoredDirectorySegment(path) ||
+        isLinked(path),
     );
   const rootNames = parsedRoots;
   return {
@@ -93,6 +101,7 @@ async function programInputForConfig(
           },
         }),
     files: prepared.sources,
+    linkedFolders,
     rootNames,
     options: parsed.options,
     ...defined({ projectReferences: parsed.projectReferences }),

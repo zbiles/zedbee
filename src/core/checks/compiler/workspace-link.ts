@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
 import { isContainedPath } from "../../../shared/repository-path.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { LinkedFolders } from "./linked-folders.js";
 import { packageName } from "../project/package-name.js";
 
 /** A package that `node_modules` links to a folder of the repository itself. */
@@ -15,6 +16,7 @@ interface WorkspaceLink {
 /** Where to look for a package, and for the snapshot's copy of it. */
 interface WorkspaceLinkLookup {
   readonly dependencies: CapturedDependencies;
+  readonly linkedFolders: LinkedFolders;
   readonly repositoryRoot: string;
   readonly snapshotRoot: string;
   /** Sees only the captured snapshot. */
@@ -26,7 +28,7 @@ interface WorkspaceLinkLookup {
  * means it is really installed, or not there at all.
  */
 function findWorkspaceLink(
-  { dependencies, repositoryRoot }: WorkspaceLinkLookup,
+  { dependencies, linkedFolders, repositoryRoot }: WorkspaceLinkLookup,
   specifier: string,
   installedFile: string,
 ): WorkspaceLink | undefined {
@@ -34,7 +36,9 @@ function findWorkspaceLink(
   if (name === undefined) return undefined;
   let directory = dirname(installedFile);
   while (isContainedPath(repositoryRoot, directory)) {
-    const candidate = resolve(directory, "node_modules", name);
+    const candidate = linkedFolders.realPath(
+      resolve(directory, "node_modules", name),
+    );
     if (dependencies.directoryExists(candidate)) {
       const folder = dependencies.repositoryFolder(candidate);
       return folder === undefined ? undefined : { name, folder };

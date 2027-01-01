@@ -13,6 +13,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
@@ -20,15 +21,18 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
 
-const resolvedDependencies = new WeakMap<
-  ts.Program,
-  ReadonlyMap<string, ReadonlySet<string>>
->();
+const programStates = new WeakMap<ts.Program, SnapshotProgramState>();
 
 export function programResolvedDependencies(
   program: ts.Program,
 ): ReadonlyMap<string, ReadonlySet<string>> | undefined {
-  return resolvedDependencies.get(program);
+  return programStates.get(program)?.edges;
+}
+
+/** Where a program's file really is, when a linked folder led to it. */
+export function programRealPath(program: ts.Program, fileName: string): string {
+  const path = resolve(fileName);
+  return programStates.get(program)?.linkedFolders.realPath(path) ?? path;
 }
 
 export interface SnapshotProgramInput {
@@ -36,6 +40,7 @@ export interface SnapshotProgramInput {
   readonly snapshotRoot?: string;
   readonly workspaceAlias?: WorkspaceDirectoryAlias;
   readonly files: Readonly<Record<string, string>>;
+  readonly linkedFolders?: LinkedFolders;
   readonly rootNames: readonly string[];
   readonly options: ts.CompilerOptions;
   readonly projectReferences?: readonly ts.ProjectReference[];
@@ -72,14 +77,31 @@ function programDirectory(
   );
 }
 
+/** Reads a file for a program, and records that the program used it. */
+function readProgramFile(
+  state: SnapshotProgramState,
+  path: string,
+): string | undefined {
+  const local = state.files.get(path);
+  if (local !== undefined) {
+    const relativePath = repositoryPath(state.snapshotRoot, path);
+    if (relativePath !== undefined) state.localReads.add(relativePath);
+    return local;
+  }
+  if (!dependencyFileAllowed(state, path)) return undefined;
+  state.packageReads.add(path);
+  return state.dependencies.readFile(path);
+}
+
 function createHost(
   state: SnapshotProgramState,
   projectOptions: ts.CompilerOptions,
   setsTypeRoots: boolean,
 ): ts.CompilerHost {
-  const { snapshotRoot, files, dependencies } = state;
+  const { snapshotRoot, files, linkedFolders } = state;
   const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
-  const absolutePath = (path: string): string => resolve(lookupDirectory, path);
+  const absolutePath = (path: string): string =>
+    linkedFolders.realPath(resolve(lookupDirectory, path));
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
   // `createProgram` reads this switch, though only the watch host declares it.
@@ -98,20 +120,7 @@ function createHost(
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
     fileExists: moduleHost.fileExists,
-    readFile(path) {
-      const absolute = absolutePath(path);
-      const local = files.get(absolute);
-      if (local !== undefined) {
-        const relativePath = repositoryPath(snapshotRoot, absolute);
-        if (relativePath !== undefined) state.localReads.add(relativePath);
-        return local;
-      }
-      if (dependencyFileAllowed(state, absolute)) {
-        state.packageReads.add(absolute);
-        return dependencies.readFile(absolute);
-      }
-      return undefined;
-    },
+    readFile: (path) => readProgramFile(state, absolutePath(path)),
     getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
@@ -126,12 +135,16 @@ function createHost(
     getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
     realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(files.keys(), absolutePath(rootDir), {
-        extensions,
-        excludes,
-        includes,
-        depth,
-      });
+      return filterCapturedCompilerFiles(
+        { paths: files.keys(), linkedFolders },
+        resolve(lookupDirectory, rootDir),
+        {
+          extensions,
+          excludes,
+          includes,
+          depth,
+        },
+      );
     },
     writeFile(path) {
       state.writes.push(path);
@@ -155,7 +168,7 @@ function createHost(
 /** Maps a root name to its captured file, rejecting any path that could leave
  * the snapshot. */
 function capturedRootName(
-  { snapshotRoot, files }: SnapshotProgramState,
+  { snapshotRoot, files, linkedFolders }: SnapshotProgramState,
   path: string,
 ): string {
   const normalizedPath = normalizeRepositoryPath(path);
@@ -169,7 +182,7 @@ function capturedRootName(
     throw new TypeError("Unsafe TypeScript source path");
   }
   const absolute = resolve(snapshotRoot, ...normalizedPath.split("/"));
-  if (!files.has(absolute)) {
+  if (!files.has(linkedFolders.realPath(absolute))) {
     throw new TypeError("Unavailable TypeScript source path");
   }
   return absolute;
@@ -235,6 +248,11 @@ export function createSnapshotProgram(
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
+    // Packages are looked up from the working copy, which has the same links.
+    linkedFolders: (input.linkedFolders ?? new LinkedFolders()).alsoBelow(
+      snapshotRoot,
+      repositoryRoot,
+    ),
     snapshotDirectories,
     localReads: new Set(),
     packageReads: new Set(),
@@ -270,7 +288,7 @@ export function createSnapshotProgram(
     program.getResolvedProjectReferences(),
   );
   programs.push(program);
-  for (const item of programs) resolvedDependencies.set(item, state.edges);
+  for (const item of programs) programStates.set(item, state);
   return {
     program,
     programs: Object.freeze(programs),

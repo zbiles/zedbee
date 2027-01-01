@@ -16,7 +16,8 @@ import { dependencyResolutionContainingFile } from "../dependency-resolution-pat
 import { packageName, typesPackageName } from "../../project/package-name.js";
 import { linkedPackageHosts } from "../workspace-link.js";
 
-/** Resolves a path the compiler gave relative to the project's lookup base. */
+/** The real path for one the compiler gave, which can be relative to the
+ * project's lookup base and go through linked folders. */
 type AbsolutePath = (path: string) => string;
 
 interface ResolutionCaches {
@@ -135,12 +136,13 @@ function createResolutionCaches(
 }
 
 function rememberEdge(
-  { snapshotRoot, edges }: SnapshotProgramState,
+  { snapshotRoot, edges, linkedFolders }: SnapshotProgramState,
   containingFile: string,
   resolvedFileName: string,
 ): void {
-  const from = compilerNodeIdentity(snapshotRoot, containingFile);
-  const to = compilerNodeIdentity(snapshotRoot, resolvedFileName);
+  const [from, to] = [containingFile, resolvedFileName].map((path) =>
+    compilerNodeIdentity(snapshotRoot, linkedFolders.realPath(resolve(path))),
+  ) as [string, string];
   const targets = edges.get(from) ?? new Set<string>();
   targets.add(to);
   edges.set(from, targets);
@@ -176,7 +178,7 @@ function resolveLinked(
 
 /** Undefined unless the import names an installed package. */
 function resolveInstalled(
-  { state, moduleHost, cachesFor }: ModuleResolution,
+  { state, absolutePath, moduleHost, cachesFor }: ModuleResolution,
   { specifier, resolutionOptions, redirectedReference, mode }: ModuleRequest,
   installedFile: string,
 ): ResolvedModule | undefined {
@@ -189,10 +191,9 @@ function resolveInstalled(
     redirectedReference,
     mode,
   );
-  return installed.resolvedModule !== undefined &&
-    state.dependencies.packageFileExists(
-      resolve(installed.resolvedModule.resolvedFileName),
-    )
+  const file = installed.resolvedModule?.resolvedFileName;
+  return file !== undefined &&
+    state.dependencies.packageFileExists(absolutePath(file))
     ? installed
     : undefined;
 }

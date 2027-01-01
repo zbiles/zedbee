@@ -4,6 +4,8 @@ import { captureImportableRegistry } from "../../../files/capture-snapshot-regis
 import { readContainedFile } from "../../../files/read-contained-file.js";
 import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
 import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
+import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
+import { findLinkedFolders } from "../linked-folders.js";
 import { SOURCE_PATH } from "../../../project/source-paths.js";
 import {
   addManifestMentions,
@@ -15,6 +17,18 @@ import {
 interface ImportableFiles {
   readonly registry: SnapshotRegistry;
   readonly byOwner: ReadonlyMap<string, readonly string[]>;
+  /** Folders that each workspace has links to. */
+  readonly linkedFolders: ReadonlyMap<string, readonly string[]>;
+}
+
+function addTo(
+  lists: Map<string, string[]>,
+  owner: string,
+  path: string,
+): void {
+  const paths = lists.get(owner) ?? [];
+  paths.push(path);
+  lists.set(owner, paths);
 }
 
 const isManifest = (path: string) => posix.basename(path) === "package.json";
@@ -43,22 +57,29 @@ export class WorkspaceSources {
   private async listFiles(): Promise<ImportableFiles> {
     const registry = await captureImportableRegistry(this.snapshotRoot);
     const byOwner = new Map<string, string[]>();
+    const linkedFolders = new Map<string, string[]>();
+    const { targets } = findLinkedFolders(registry, undefined);
+    for (const [link, folder] of targets)
+      addTo(
+        linkedFolders,
+        this.ownerOf(relativeRepositoryPath(registry.snapshotRoot, link)),
+        relativeRepositoryPath(registry.snapshotRoot, folder) || ".",
+      );
     for (const { kind, repositoryPath } of registry.entries()) {
       if (kind !== "file") continue;
       if (!SOURCE_PATH.test(repositoryPath) && !isManifest(repositoryPath))
         continue;
-      const owner = this.ownerOf(repositoryPath);
-      const paths = byOwner.get(owner) ?? [];
-      paths.push(repositoryPath);
-      byOwner.set(owner, paths);
+      addTo(byOwner, this.ownerOf(repositoryPath), repositoryPath);
     }
-    return { registry, byOwner };
+    return { registry, byOwner, linkedFolders };
   }
 
   private async readMentions(owner: string): Promise<SourceMentions> {
     this.files ??= this.listFiles();
-    const { registry, byOwner } = await this.files;
+    const { registry, byOwner, linkedFolders } = await this.files;
     const mentions = noMentions();
+    for (const folder of linkedFolders.get(owner) ?? [])
+      mentions.folders.add(folder);
     const read = async (path: string) => {
       const text = await readContainedFile(registry, path, {
         maxBytes: LIMITS.compilerScope.sourceBytes,

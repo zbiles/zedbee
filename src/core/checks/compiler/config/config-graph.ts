@@ -112,7 +112,7 @@ export async function parsePreparedConfig(
   }
   const parsed = ts.parseJsonConfigFileContent(
     parsedText.config,
-    configHost(files),
+    configHost(files, prepared.linkedFolders),
     resolve(configAbsolute, ".."),
     undefined,
     configAbsolute,
