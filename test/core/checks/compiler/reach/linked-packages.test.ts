@@ -11,12 +11,18 @@ const CHANGED = "packages/core";
 interface Layout {
   /** Files to add to, or replace in, three packages without imports. */
   readonly files: Record<string, string | object>;
+  /** Folder links to add, by path. */
+  readonly links?: Record<string, string>;
   /** The package that holds the change, when it is not `core`. */
   readonly changed?: string;
 }
 
 /** Packages `app`, `lib` and `core`, linked as npm does. `core` changes. */
-async function isAppIndependent({ files, changed = CHANGED }: Layout) {
+async function isAppIndependent({
+  files,
+  links = {},
+  changed = CHANGED,
+}: Layout) {
   const fixture = await createInspectionFixture();
   const roots = ["packages/app", "packages/lib", changed];
   const defaults: Record<string, string | object> = {
@@ -35,6 +41,8 @@ async function isAppIndependent({ files, changed = CHANGED }: Layout) {
       path,
       typeof content === "string" ? content : JSON.stringify(content),
     );
+  for (const [path, target] of Object.entries(links))
+    await fixture.symlink(target, path);
   for (const root of roots) {
     const link = join(fixture.root, `node_modules/@x/${root.split("/").pop()}`);
     await mkdir(dirname(link), { recursive: true });
@@ -70,6 +78,54 @@ it.each<[string, Layout]>([
         [APP]: 'import "@x/lib";',
         "packages/lib/src/index.ts": 'export * from "@x/core";',
       },
+    },
+  ],
+  [
+    "has an alias that goes through its link",
+    {
+      files: {
+        [APP]: 'import "~core/index";',
+        "packages/app/tsconfig.json": {
+          compilerOptions: {
+            types: [],
+            paths: { "~core/*": ["../../node_modules/@x/core/src/*"] },
+          },
+          include: ["src"],
+        },
+      },
+    },
+  ],
+  [
+    "includes files through its link",
+    {
+      files: {
+        "packages/app/tsconfig.json": {
+          compilerOptions: { types: [] },
+          include: ["src", "../../node_modules/@x/core/src"],
+        },
+      },
+    },
+  ],
+  [
+    "loads one of its files as global types",
+    {
+      files: {
+        "packages/app/tsconfig.json": {
+          compilerOptions: { types: ["../core/src/globals.d.ts"] },
+          include: ["src"],
+        },
+      },
+    },
+  ],
+  [
+    "has a link to one of its folders",
+    { files: {}, links: { "packages/app/src/core": "../../core/src" } },
+  ],
+  [
+    "imports from a folder that links to it",
+    {
+      files: { [APP]: 'import "../../../shared/core";' },
+      links: { "shared/core": "../packages/core/src" },
     },
   ],
   [

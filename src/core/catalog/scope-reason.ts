@@ -1,15 +1,15 @@
+/** Why a check covers a whole workspace rather than only what changed. */
 export const SCOPE_REASONS = {
-  policy: "Whole workspace: the check is configured to always run.",
-  merge:
-    "Whole workspace: the merge comparison requires project-wide coverage.",
+  policy: "Whole workspace, because this check is set to always run.",
+  merge: "Whole workspace, because a merge can affect any file.",
   inputs:
-    "Whole workspace: configuration, dependency, other changed inputs, or unclassified paths require broader analysis.",
+    "Whole workspace, because a changed file can affect any other file in it.",
   projectConfig:
-    "Whole workspace: narrow project ESLint coverage could not be established.",
+    "Whole workspace, because the project's own ESLint setup does not show which files the change affects.",
   global:
-    "Whole workspace: global declarations or local reference directives can affect unrelated files.",
+    "Whole workspace, because global declarations or reference comments can affect any file.",
   unavailable:
-    "Whole workspace: affected-file coverage could not be established for both snapshots.",
+    "Whole workspace, because the files that the change affects could not be worked out.",
 } as const;
 export type ScopeReason = keyof typeof SCOPE_REASONS;
 export function sanitizeScopeReason(value: unknown): ScopeReason {

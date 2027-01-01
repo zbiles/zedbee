@@ -13,6 +13,7 @@ import {
   wrapTerminalWords,
 } from "../../../../../shared/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
+import { checkName } from "./check-label.js";
 import { checkLabel } from "../../../../../core/catalog/check-label.js";
 import type { ScanReport } from "../../../../reports/index.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
@@ -42,17 +43,12 @@ export function skippedCheckSummaries(
   for (const check of checks) {
     if (check.status !== "skipped") continue;
     const reason = check.skipReason ?? "Not applicable";
-    const label = checkLabel(check.checkId);
-    const name =
-      check.target === undefined || check.target === "."
-        ? label
-        : `${label} (${check.target})`;
     let checksForReason = groups.get(reason);
     if (checksForReason === undefined) {
       checksForReason = new Set();
       groups.set(reason, checksForReason);
     }
-    checksForReason.add(name);
+    checksForReason.add(checkName(check));
   }
   return [...groups].map(
     ([reason, names]) => `${reason} — ${[...names].join(", ")}`,
@@ -208,14 +204,6 @@ export function scanResultCountLine(
   return `${passedText} · ${countLabel(warnings, "warning")}${includeFailed ? ` · ${failed} failed` : ""}`;
 }
 
-function checkName(check: CheckResult): string {
-  const target =
-    check.target === undefined || check.target === "."
-      ? ""
-      : ` (${check.target})`;
-  return `${checkLabel(check.checkId)}${target}`;
-}
-
 /** Joins the listed paths, then counts any that were left out. */
 function pathList(paths: readonly string[], total: number): string {
   const more = total - paths.length;
@@ -225,29 +213,50 @@ function pathList(paths: readonly string[], total: number): string {
   ].join(", ");
 }
 
-const BROADENING_PATHS = "Changed paths requiring broader analysis";
+const BROADENING_PATHS = "Changed files that can affect others";
 
+function broadScopeLines({
+  scopeReason,
+  coverageEvidence: evidence,
+}: CheckResult): readonly string[] {
+  if (scopeReason === undefined) return [];
+  const reason = SCOPE_REASONS[scopeReason];
+  if (scopeReason !== "inputs" || evidence === undefined) return [reason];
+  if (evidence.kind === "cached")
+    return [
+      reason,
+      "  Cached; run again with --no-cache to list those files, where available.",
+    ];
+  return evidence.kind === "trigger" && evidence.total > 0
+    ? [
+        reason,
+        `  ${BROADENING_PATHS}: ${pathList(evidence.paths, evidence.total)}`,
+      ]
+    : [reason];
+}
+
+/** Gives each reason once, with every check that it applies to. */
 export function broadScopeSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
-  return checks.flatMap((check) => {
-    if (check.scopeReason === undefined) return [];
-    const summary = `${checkName(check)}: ${SCOPE_REASONS[check.scopeReason]}`;
-    const evidence = check.coverageEvidence;
-    if (check.scopeReason !== "inputs" || evidence === undefined)
-      return [summary];
-    if (evidence.kind === "cached")
-      return [
-        summary,
-        "  Cached; run again with --no-cache to list broadening paths, where available.",
-      ];
-    return evidence.kind === "trigger" && evidence.total > 0
-      ? [
-          summary,
-          `  ${BROADENING_PATHS}: ${pathList(evidence.paths, evidence.total)}`,
-        ]
-      : [summary];
-  });
+  const groups = new Map<
+    string,
+    { readonly lines: readonly string[]; readonly names: string[] }
+  >();
+  for (const check of checks) {
+    const lines = broadScopeLines(check);
+    if (lines.length === 0) continue;
+    const key = JSON.stringify(lines);
+    const group = groups.get(key) ?? { lines, names: [] };
+    group.names.push(checkName(check));
+    groups.set(key, group);
+  }
+  return [...groups.values()].flatMap(
+    ({ lines: [reason, ...details], names }) => [
+      `${names.join(", ")}: ${reason}`,
+      ...details,
+    ],
+  );
 }
 
 function rangeCheckLines(check: CheckResult): readonly string[] {
