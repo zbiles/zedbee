@@ -216,6 +216,20 @@ describe("an install that did not finish", () => {
     },
   );
 
+  it("leaves a folder alone when npm did not install it elsewhere", async () => {
+    const repo = await installedRepository();
+    await repo.write("packages/a/package.json", '{"name":"a"}');
+    await repo.write("packages/a/package-lock.json", "{}");
+    // As pnpm leaves it, after installing from the root.
+    await repo.write("packages/a/node_modules/.bin/tool", "");
+    await repo.git(["add", "--all"]);
+    await repo.git(["commit", "-m", "add a package"]);
+    const worktree = await addWorktree(repo);
+    await expect(installWorktreePackages(worktree, { env })).resolves.toEqual([
+      ".",
+    ]);
+  });
+
   it("accepts packages the user then installed another way", async () => {
     const worktree = await addWorktree(await installedRepository());
     await writeFile(join(worktree, "package-lock.json"), "{}\n");

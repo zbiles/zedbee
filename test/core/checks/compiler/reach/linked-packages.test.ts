@@ -96,9 +96,10 @@ it.each<[string, Layout]>([
     },
   ],
   [
-    "includes files through its link",
+    "includes files through its link, when they may declare globals",
     {
       files: {
+        "packages/core/src/index.ts": "var shared = 1;",
         "packages/app/tsconfig.json": {
           compilerOptions: { types: [] },
           include: ["src", "../../node_modules/@x/core/src"],

@@ -3,7 +3,10 @@ import { typescriptAdapter } from "../../../../src/features/types/domain/adapter
 import { changes, context, fixtures } from "./adapter-fixture.js";
 
 /** An `app` package using `@org/lib`, which npm links to `packages/lib`. */
-async function linkedWorkspaces(types: readonly string[] = []) {
+async function linkedWorkspaces(
+  types: readonly string[] = [],
+  appConfig = "packages/app/tsconfig.json",
+) {
   const value = await fixtures();
   for (const fixture of [value.baseline, value.staged, value.live]) {
     await fixture.writeJson("package.json", {
@@ -12,14 +15,14 @@ async function linkedWorkspaces(types: readonly string[] = []) {
       workspaces: ["packages/*"],
     });
     await fixture.writeJson("packages/app/package.json", { name: "app" });
-    await fixture.writeJson("packages/app/tsconfig.json", {
+    await fixture.writeJson(appConfig, {
       compilerOptions: {
         strict: true,
         module: "ESNext",
         moduleResolution: "Bundler",
         types,
       },
-      include: ["src"],
+      include: ["**/src"],
     });
     await fixture.write("packages/app/src/main.ts", "export {};\n");
     await fixture.writeJson("packages/lib/package.json", {
@@ -102,6 +105,36 @@ describe("workspaces linked into node_modules", () => {
       ]);
     },
   );
+
+  it.each([
+    ["one config for the whole repository", undefined],
+    // Extending a config otherwise marks it as only a helper.
+    ["a config that another workspace extends", "../../tsconfig.json"],
+  ])("checks a workspace under %s", async (_, libraryExtends) => {
+    const value = await linkedWorkspaces([], "tsconfig.json");
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      if (libraryExtends !== undefined)
+        await fixture.writeJson("packages/lib/tsconfig.json", {
+          extends: libraryExtends,
+          include: ["src"],
+        });
+      await fixture.write(MAIN, USES_WIDTH);
+    }
+    await value.staged.write(LIBRARY, "export const width: number = 2;\n");
+    expect(await checkApp(value, LIBRARY)).toEqual([]);
+    await value.staged.write(LIBRARY, 'export const width = "2";\n');
+    expect(await checkApp(value, LIBRARY)).toEqual(["typescript/TS2322"]);
+  });
+
+  it("says when no config covers a workspace", async () => {
+    const value = await linkedWorkspaces([], "packages/lib/tsconfig.json");
+    await value.staged.write(MAIN, USES_WIDTH);
+    await expect(checkApp(value, MAIN)).rejects.toMatchObject({
+      code: "TYPESCRIPT_CONFIG_TS5083",
+      message: expect.stringContaining("There is no tsconfig.json") as string,
+      path: "packages/app/tsconfig.json",
+    });
+  });
 
   it("prefers a package really installed closer to the code", async () => {
     const value = await linkedWorkspaces();

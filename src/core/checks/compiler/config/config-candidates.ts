@@ -1,13 +1,19 @@
 import { posix } from "node:path";
 import type { WorkspaceInspection } from "../../../project/types.js";
+import { workspaceContainsFile } from "../../../project/workspace-owner.js";
 
-/** The config a workspace is expected to declare, whether or not it exists. */
-export function canonicalWorkspaceConfig(
-  workspace: Pick<WorkspaceInspection, "relativeRoot">,
-): string {
-  return workspace.relativeRoot === "."
-    ? "tsconfig.json"
-    : `${workspace.relativeRoot}/tsconfig.json`;
+/**
+ * The config that decides a workspace's settings: one from a folder above, or
+ * else the one it is expected to declare, whether or not it exists.
+ */
+export function canonicalWorkspaceConfig({
+  relativeRoot,
+  tsconfigPaths,
+}: Pick<WorkspaceInspection, "relativeRoot" | "tsconfigPaths">): string {
+  return (
+    tsconfigPaths.find((path) => !workspaceContainsFile(relativeRoot, path)) ??
+    posix.join(relativeRoot, "tsconfig.json")
+  );
 }
 
 export function referencedConfigPath(base: string): string {
