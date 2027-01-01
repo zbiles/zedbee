@@ -52,7 +52,14 @@ export function addSourceMentions(
   text: string,
 ): void {
   const folder = posix.dirname(path);
-  for (const [, word] of text.matchAll(/["'`]([^"'`\r\n]+)/gu)) {
+  for (const [, typesPackage, word] of text.matchAll(
+    /\breference\s+types=["']([^."'\r\n][^"'\r\n]*)["']|["'`]([^"'`\r\n]+)/gu,
+  )) {
+    // `/// <reference types="name" />` names a package, not a file.
+    if (typesPackage !== undefined) {
+      mentions.specifiers.add(typesPackage);
+      continue;
+    }
     const target = pathFrom(folder, word!);
     if (target !== undefined) mentions.paths.add(target);
     if (!word!.startsWith(".")) mentions.specifiers.add(word!);
@@ -60,6 +67,19 @@ export function addSourceMentions(
   for (const [, source] of text.matchAll(/@jsxImportSource\s+(\S+)/gu))
     for (const specifier of jsxRuntimes(source!))
       mentions.specifiers.add(specifier);
+}
+
+const MODULE = /^(?:import|export)\b/mu;
+const SCRIPT_MODULE = /\b(?:module\.exports|exports\.|require\()/u;
+const GLOBAL_DECLARATION =
+  /\bdeclare\s+(?:global|module|namespace)\b|\/\/\/\s*<reference\b/u;
+
+/** Whether a file might add names that other files see without importing it. */
+export function mayDeclareGlobals(path: string, text: string): boolean {
+  const isModule =
+    MODULE.test(text) ||
+    (/\.[cm]?jsx?$/iu.test(path) && SCRIPT_MODULE.test(text));
+  return !isModule || GLOBAL_DECLARATION.test(text);
 }
 
 /** The `package.json` fields that decide which file an import gets. */
