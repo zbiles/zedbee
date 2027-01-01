@@ -331,6 +331,31 @@ describe("secretsAdapter", () => {
     expect(collected.targetObservations).toHaveLength(1);
   });
 
+  it("finds secrets in text that is not UTF-8", async () => {
+    const run = await context([
+      {
+        path: "messages.properties",
+        status: "modified",
+        addedRanges: [{ start: 2, end: 2 }],
+      },
+    ]);
+    const greeting = Buffer.from("greeting=caf\u00e9\n", "latin1");
+    const token = Buffer.from(`token=ghp_${"a".repeat(36)}\n`);
+    await writeFile(
+      `${run.snapshots.baselineDir}/messages.properties`,
+      greeting,
+    );
+    await writeFile(
+      `${run.snapshots.targetDir}/messages.properties`,
+      Buffer.concat([greeting, token]),
+    );
+    const result = await createSecretsAdapter().collect(run);
+    expect(result.baselineObservations).toEqual([]);
+    expect(result.targetObservations).toMatchObject([
+      { location: { file: "messages.properties", startLine: 2 } },
+    ]);
+  });
+
   it("skips binary files and fails safely for invalid UTF-8 and over-limit text", async () => {
     const binaryRun = await context([
       {
@@ -352,30 +377,6 @@ describe("secretsAdapter", () => {
         comparisonKey: () => new Uint8Array(32),
       }).collect(binaryRun),
     ).resolves.toMatchObject({ targetObservations: [] });
-
-    const invalidRun = await context([
-      {
-        path: "invalid.txt",
-        status: "added",
-        addedRanges: [{ start: 1, end: 1 }],
-      },
-    ]);
-    await writeFile(
-      `${invalidRun.snapshots.targetDir}/invalid.txt`,
-      Buffer.from([0xc3, 0x28]),
-    );
-    const invalidFailure = await createSecretsAdapter({
-      lintSource,
-      comparisonKey: () => new Uint8Array(32),
-    })
-      .collect(invalidRun)
-      .catch((error: unknown) => error);
-    expect(invalidFailure).toMatchObject({
-      code: "SECRET_FILE_INVALID_UTF8",
-      path: "invalid.txt",
-      remediation: expect.stringContaining("valid UTF-8"),
-    });
-    expect(JSON.stringify(invalidFailure)).not.toMatch(/staged|Git index/iu);
 
     const largeRun = await context([
       {

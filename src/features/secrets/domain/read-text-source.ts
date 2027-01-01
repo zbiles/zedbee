@@ -2,7 +2,6 @@ import { ContainedFileSizeError } from "../../../core/files/open-contained-file.
 import { readContainedFile } from "../../../core/files/read-contained-file.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
-import { InvalidUtf8Error } from "../../../shared/utf8.js";
 import { SecretContentError, unsafeSecretFile } from "./content-error.js";
 
 const SIZE_LIMIT = `${LIMITS.secrets.fileBytes / 1024 ** 2} MiB`;
@@ -37,6 +36,10 @@ function requireRegularFile(
   }
 }
 
+/**
+ * Text in an older encoding reads with a few odd characters. Credentials are
+ * plain ASCII, so they still show.
+ */
 async function readText(
   registry: SnapshotRegistry,
   repositoryPath: string,
@@ -44,19 +47,8 @@ async function readText(
   try {
     return await readContainedFile(registry, repositoryPath, {
       maxBytes: LIMITS.secrets.fileBytes,
-      requireValidUtf8: true,
     });
   } catch (error) {
-    if (error instanceof InvalidUtf8Error) {
-      throw new SecretContentError({
-        code: "SECRET_FILE_INVALID_UTF8",
-        message:
-          "A changed file is not valid UTF-8 and cannot be scanned safely.",
-        path: repositoryPath,
-        remediation:
-          "Convert the selected target file to valid UTF-8 text and retry.",
-      });
-    }
     if (!(error instanceof ContainedFileSizeError)) throw error;
     throw new SecretContentError({
       code: "SECRET_FILE_TOO_LARGE",
