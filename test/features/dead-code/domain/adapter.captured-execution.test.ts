@@ -16,7 +16,7 @@ import { validateDependencyInputs } from "../../../../src/core/checks/cache/capt
 import { knipName, context } from "./adapter-fixture.js";
 
 describe("Knip source validation", () => {
-  it("stops before reading another source when validation cannot read a file", async () => {
+  it("stops each side at the first source that validation cannot read", async () => {
     const run = await context(
       "export const used = 1;",
       "export const used = 2;",
@@ -34,7 +34,7 @@ describe("Knip source validation", () => {
     await expect(deadCodeAdapter.collect(run)).rejects.toThrow(
       "Dead-code analysis failed.",
     );
-    expect(attempted).toHaveLength(1);
+    expect(attempted).toHaveLength(2);
   });
 });
 

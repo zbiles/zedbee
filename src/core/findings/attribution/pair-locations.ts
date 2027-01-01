@@ -21,7 +21,8 @@ function fixedMessage({ message }: Observation): string | null {
   return message.includes(SOURCE_PLACEHOLDER) ? null : message;
 }
 
-function comparisonIdentity(
+/** The problem by exactly where it is. */
+function placeIdentity(
   observation: Observation,
   location = observation.location,
 ): string {
@@ -38,6 +39,16 @@ function comparisonIdentity(
   );
 }
 
+function comparisonIdentity(
+  observation: Observation,
+  location = observation.location,
+): string {
+  const place = placeIdentity(observation, location);
+  return observation.amount === undefined
+    ? place
+    : `${place}:${observation.amount}`;
+}
+
 /** The problem by where it starts, since an edit inside it can move its end. */
 function startIdentity(
   observation: Observation,
@@ -52,17 +63,22 @@ function startIdentity(
   ]);
 }
 
+/** True unless the new problem is a worse one, such as a longer function. */
+function isNoWorse(old: Observation, next: Observation): boolean {
+  return (next.amount ?? 0) <= (old.amount ?? 0);
+}
+
 /** Target observations that no baseline observation has claimed yet. */
 class Unclaimed {
-  private readonly byStart = new Map<string, string[]>();
+  private readonly byStart = new Map<string, Observation[]>();
 
   constructor(targets: readonly Observation[]) {
     for (const target of targets) {
       if (target.location === undefined) continue;
       const start = startIdentity(target, target.location);
-      const identities = this.byStart.get(start) ?? [];
-      identities.push(comparisonIdentity(target));
-      this.byStart.set(start, identities);
+      const sameStart = this.byStart.get(start) ?? [];
+      sameStart.push(target);
+      this.byStart.set(start, sameStart);
     }
   }
 
@@ -72,12 +88,17 @@ class Unclaimed {
     location: SourceLocation,
     sameEnd: boolean,
   ): string | undefined {
-    const identities = this.byStart.get(startIdentity(observation, location));
-    if (identities === undefined) return undefined;
-    const index = sameEnd
-      ? identities.indexOf(comparisonIdentity(observation, location))
-      : 0;
-    return index < 0 ? undefined : identities.splice(index, 1)[0];
+    const sameStart = this.byStart.get(startIdentity(observation, location));
+    if (sameStart === undefined) return undefined;
+    const place = placeIdentity(observation, location);
+    const index = sameStart.findIndex(
+      (target) =>
+        isNoWorse(observation, target) &&
+        (!sameEnd || placeIdentity(target) === place),
+    );
+    return index < 0
+      ? undefined
+      : comparisonIdentity(sameStart.splice(index, 1)[0]!);
   }
 }
 

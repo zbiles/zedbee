@@ -12,6 +12,7 @@ import {
 import {
   pairBySyntax,
   pairContinuations,
+  pairRenamedEntities,
   pairUniqueSiblings,
   type Pairing,
   type SourceMovePair,
@@ -116,6 +117,7 @@ export function buildSourceMoveMap(input: {
   pairUniqueSiblings(pairing, baseline, target);
   pairContinuations(pairing, baseline, target);
   const ambiguous = pairBySyntax(pairing, baseline, target);
+  pairRenamedEntities(pairing, baseline, target);
   const matchedTargets = new Set(pairing.pairs.map((pair) => pair.target));
   return {
     pairs: pairing.pairs,

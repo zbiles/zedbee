@@ -16,23 +16,29 @@ export async function readBoundedRepositoryData(
   });
 }
 
+export function parseJsonData(
+  contents: string,
+  repositoryPath: string,
+): unknown {
+  try {
+    return JSON.parse(contents) as unknown;
+  } catch {
+    const path = normalizeRepositoryPath(repositoryPath);
+    throw new RepositoryInspectionError(
+      "INVALID_SNAPSHOT_DATA",
+      `Zedbee could not parse ${path} as JSON.`,
+      { path, reason: "invalid-json" },
+    );
+  }
+}
+
 export async function readJsonData(
   registry: SnapshotRegistry,
   repositoryPath: string,
   hooks: ContainedFileReadHooks = {},
 ): Promise<unknown> {
-  const contents = await readBoundedRepositoryData(
-    registry,
+  return parseJsonData(
+    await readBoundedRepositoryData(registry, repositoryPath, hooks),
     repositoryPath,
-    hooks,
   );
-
-  try {
-    return JSON.parse(contents) as unknown;
-  } catch {
-    throw new RepositoryInspectionError(
-      "INVALID_SNAPSHOT_DATA",
-      `Zedbee could not parse ${normalizeRepositoryPath(repositoryPath)} as JSON.`,
-    );
-  }
 }

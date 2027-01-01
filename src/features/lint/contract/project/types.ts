@@ -56,6 +56,8 @@ export interface ProjectEslintDiagnostic {
   readonly message: string;
   /** Internal attribution only; never include source-derived identities in telemetry. */
   readonly comparisonIdentity?: string;
+  /** What a rule with a limit counted. */
+  readonly amount?: number;
   readonly line?: number;
   readonly column?: number;
   readonly endLine?: number;

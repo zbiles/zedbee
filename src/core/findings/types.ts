@@ -95,6 +95,11 @@ export interface Observation {
    * and target observations. It must never affect a public finding id.
    */
   readonly comparisonIdentity?: string;
+  /**
+   * What a rule with a limit counted, used only for the same pairing. An old
+   * problem stays old while this does not grow.
+   */
+  readonly amount?: number;
   readonly severity: Severity;
   readonly message: string;
   readonly location?: SourceLocation;

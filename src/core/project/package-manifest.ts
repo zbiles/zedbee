@@ -25,6 +25,7 @@ export function invalidData(path: string): RepositoryInspectionError {
   return new RepositoryInspectionError(
     "INVALID_SNAPSHOT_DATA",
     `Zedbee found invalid repository data in ${path}.`,
+    { path, reason: "invalid-value" },
   );
 }
 
