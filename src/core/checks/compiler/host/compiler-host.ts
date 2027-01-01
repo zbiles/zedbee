@@ -14,6 +14,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { rememberOutputs } from "./project-outputs.js";
 import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
@@ -158,12 +159,6 @@ function createHost(
     writeFile(path) {
       state.writes.push(path);
     },
-    resolveModuleNameLiterals: createModuleResolver(
-      state,
-      lookupDirectory,
-      absolutePath,
-      moduleHost,
-    ),
     resolveTypeReferenceDirectiveReferences: createTypeReferenceResolver(
       state,
       absolutePath,
@@ -171,6 +166,13 @@ function createHost(
       setsTypeRoots,
     ),
   };
+  host.resolveModuleNameLiterals = createModuleResolver({
+    state,
+    lookupDirectory,
+    absolutePath,
+    moduleHost,
+    programHost: host,
+  });
   return host;
 }
 
@@ -231,6 +233,7 @@ function addReferencedPrograms(
     const configPath = reference.sourceFile.fileName;
     if (visitedReferences.has(configPath)) continue;
     visitedReferences.add(configPath);
+    rememberOutputs(state, reference.commandLine);
     const referencedOptions = prepareProjectOptions(
       state,
       reference.commandLine.options,

@@ -14,6 +14,7 @@ import {
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
 import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
+import { withProjectOutputs } from "./project-outputs.js";
 import { installedImportPaths } from "./installed-paths.js";
 import { packageName, typesPackageName } from "../../project/package-name.js";
 import { linkedPackageHosts } from "../workspace-link.js";
@@ -336,17 +337,29 @@ function resolveSpecifier(
 }
 
 /** Builds one program's `resolveModuleNameLiterals`, with its own caches. */
-export function createModuleResolver(
-  state: SnapshotProgramState,
-  lookupDirectory: string,
-  absolutePath: AbsolutePath,
-  moduleHost: ts.ModuleResolutionHost,
-): NonNullable<ts.CompilerHost["resolveModuleNameLiterals"]> {
+export function createModuleResolver({
+  state,
+  lookupDirectory,
+  absolutePath,
+  moduleHost,
+  programHost,
+}: {
+  readonly state: SnapshotProgramState;
+  readonly lookupDirectory: string;
+  readonly absolutePath: AbsolutePath;
+  readonly moduleHost: ts.ModuleResolutionHost;
+  /** The host of the program itself, which knows the referenced projects. */
+  readonly programHost: ts.CompilerHost;
+}): NonNullable<ts.CompilerHost["resolveModuleNameLiterals"]> {
   const resolution: ModuleResolution = {
     state,
     absolutePath,
-    moduleHost,
-    snapshotModuleHost: createSnapshotModuleHost(state, absolutePath),
+    moduleHost: withProjectOutputs(state, programHost, moduleHost),
+    snapshotModuleHost: withProjectOutputs(
+      state,
+      programHost,
+      createSnapshotModuleHost(state, absolutePath),
+    ),
     cachesFor: createResolutionCaches(lookupDirectory),
   };
   return (
