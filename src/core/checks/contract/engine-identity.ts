@@ -36,20 +36,20 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   lint: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
     revision:
-      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1+next-environment-v1",
+      "captured-inputs-v4-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+changed-lint-scope-v1+managed-rules-only-v1+known-globals-v1+next-environment-v1+shifted-lines-v1",
   }),
   types: Object.freeze({
     packages: Object.freeze(["typescript"]),
     revision:
-      "captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1",
+      "captured-inputs-v5-consumer-isolated-programs+project-relative-probes-v1+comparison-capacity-v1+diagnostic-privacy-v1+comparison-context-v1+affected-diagnostics-v1+next-environment-v1+shifted-lines-v1",
   }),
   cyclomaticComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
-    revision: "complexity-v8-decision-hotspot",
+    revision: "complexity-v9-renamed-functions",
   }),
   readabilityComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
-    revision: "zedbee-readability-v8-decision-hotspot",
+    revision: "zedbee-readability-v9-renamed-functions",
   }),
   structuralSecurity: Object.freeze({
     packages: Object.freeze(["@ast-grep/napi", "typescript"]),
