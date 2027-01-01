@@ -3,6 +3,8 @@ import { Environment } from "../../../shared/settings/environment.js";
 import { deliverDashboard, useStaticDashboard } from "../../reports/index.js";
 import type { CheckDescription } from "../contract/description.js";
 import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
+import { unstagedConfigPath } from "../../../core/configuration/unstaged-config.js";
+import { displayRepositoryPath } from "../../../shared/display-text.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
 import { GitClient } from "../../../core/git/client.js";
 import { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
@@ -29,6 +31,7 @@ const DEFAULT_DEPENDENCIES: ChecksCommandDependencies = {
   loadConfig: (repositoryRoot, configPath, git) =>
     loadConfigFromIndex(repositoryRoot, git, configPath),
   inspectChecks: inspectConfiguredChecks,
+  unstagedConfigPath,
   captureIndexComparison: captureSelectedIndexComparison,
 };
 
@@ -92,15 +95,34 @@ async function writeChecks(
   } else writeText();
 }
 
+/** Someone who just edited the settings would otherwise see the old ones. */
+async function noteUnstagedSettings(
+  repositoryRoot: string,
+  configPath: string | undefined,
+  io: CommandIO,
+  dependencies: ChecksCommandDependencies,
+): Promise<void> {
+  const path = await dependencies
+    .unstagedConfigPath?.(
+      repositoryRoot,
+      new GitClient(repositoryRoot),
+      configPath,
+    )
+    .catch(() => undefined);
+  if (path !== undefined)
+    io.writeStderr(
+      `Changes to ${displayRepositoryPath(path)} are not staged, so they are not used here. Stage the file to use them.\n`,
+    );
+}
+
 export async function executeChecksCommand(
   options: ChecksCommandOptions,
   io: CommandIO,
   dependencies: ChecksCommandDependencies = DEFAULT_DEPENDENCIES,
 ): Promise<ChecksCommandResult> {
+  let repositoryRoot: string | undefined;
   try {
-    const repositoryRoot = await dependencies.resolveRepositoryRoot(
-      options.cwd,
-    );
+    repositoryRoot = await dependencies.resolveRepositoryRoot(options.cwd);
     const { config, applicability } = await inspectSelectedChecks(
       repositoryRoot,
       options.configPath,
@@ -129,5 +151,13 @@ export async function executeChecksCommand(
   } catch (error) {
     reportChecksFailure(error, io);
     return Object.freeze({ exitCode: 2, checks: Object.freeze([]) });
+  } finally {
+    if (repositoryRoot !== undefined)
+      await noteUnstagedSettings(
+        repositoryRoot,
+        options.configPath,
+        io,
+        dependencies,
+      );
   }
 }

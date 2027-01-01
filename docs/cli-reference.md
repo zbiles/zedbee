@@ -305,7 +305,7 @@ An entry can instead use `"syntax": "gitignore"` with a repository-relative `bas
 
 `overrides[].excludeFiles` has a different purpose: it prevents that override from applying while leaving normal checks enabled. Its patterns use the same repository-relative glob syntax as `overrides[].files`.
 
-Run `zedbee checks` to inspect effective settings, their profile or repository source, and configured file overrides without running analysis. Use `zedbee checks --format json` for the complete machine-readable view. `zedbee init` deliberately writes only the selected profile/checks and existing guidance; the shipped editor schema, this documentation, and `zedbee checks` are the settings discovery surface.
+Run `zedbee checks` to inspect effective settings, their profile or repository source, and configured file overrides without running analysis. It reads the staged settings, and says on standard error when the saved file has changes that are not staged. Use `zedbee checks --format json` for the complete machine-readable view. `zedbee init` deliberately writes only the selected profile/checks and existing guidance; the shipped editor schema, this documentation, and `zedbee checks` are the settings discovery surface.
 
 `reporting.source` accepts `never`, `interactive`, or `always` and defaults to `interactive`. `never` omits ordinary source from every format, `interactive` includes it only in Ink, and `always` includes it in Ink, text, JSON, and SARIF. An explicit `--source include` or `--source omit` overrides repository policy for that scan.
 
