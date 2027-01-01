@@ -67,6 +67,12 @@ export function writeSnapshotInventory(
   }
 }
 
+/** Knip does not start without one, even when every package is in a folder. */
+export function writeRootManifest(fs: typeof NodeFs): void {
+  fs.mkdirSync(VIRTUAL_ROOT, { recursive: true });
+  fs.writeFileSync(virtualPath("package.json"), '{"private":true}');
+}
+
 export function writeManagedConfig(fs: typeof NodeFs, config: unknown): void {
   const managed = JSON.stringify(config);
   if (Buffer.byteLength(managed) > LIMITS.dependencyInputs.fileBytes)
