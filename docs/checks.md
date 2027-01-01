@@ -148,7 +148,9 @@ scope rules.
 Types and typed lint share project discovery and validated compiler inputs within
 an analysis session, with separate mutable TypeScript programs for each check.
 They load contained snapshot projects, including sibling
-configurations and project references. An option-only configuration used through
+configurations and project references. A workspace with TypeScript files and no
+configuration uses the nearest `tsconfig.json` above it. Errors in a file are
+reported by the workspace that contains it, not by others that import it. An option-only configuration used through
 `extends` is a helper. Canonical `tsconfig.json`, configurations declaring their
 own source selectors or project references, and explicitly referenced
 configurations retain their project role. In the default `when: "relevant"` mode,

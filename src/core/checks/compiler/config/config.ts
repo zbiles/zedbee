@@ -185,7 +185,7 @@ async function projectsFromPreparedFiles(
       ]
     : [...workspace.tsconfigPaths];
   if (configPaths.length === 0)
-    throw new SnapshotConfigurationError(preferred, "missing", [5083]);
+    throw new SnapshotConfigurationError(preferred, "absent", [5083]);
   // First discover graph roles, including a base reached from a later sibling.
   // Only the canonical config or an explicit project declaration can promote
   // an inherited helper into an independent root. Sorted fallback order cannot

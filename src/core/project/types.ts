@@ -30,6 +30,10 @@ export interface WorkspaceInspection {
   readonly canonicalRelativeRoot?: string;
   readonly manifestPath: string;
   readonly sourceFiles: readonly string[];
+  /**
+   * The workspace's own TypeScript configs. One with TypeScript files and no
+   * config has the nearest `tsconfig.json` above it instead, as in an editor.
+   */
   readonly tsconfigPaths: readonly string[];
   readonly environments: readonly Environment[];
   readonly dependencyDeclarations: readonly DependencyDeclaration[];
