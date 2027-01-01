@@ -107,7 +107,9 @@ broader analysis. Existing baseline findings remain non-blocking when their
 supported comparison identities remain unchanged. File renames and unchanged
 spans retain location pairing.
 A problem is also followed when lines are added above or inside it, or when its
-own line is edited in place. A similar problem added next to it counts as new.
+own line is indented, wrapped, renamed or otherwise edited in place. Within
+edited lines, it is matched by the words around it rather than by its column. A
+similar problem added next to it counts as new.
 Dead code and dependency architecture also follow a file that Git reports as
 renamed within its workspace, so its existing problems do not count as new.
 For complexity, a function renamed within its file also keeps its old problems:
