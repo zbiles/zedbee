@@ -115,6 +115,8 @@ renamed within its workspace, so its existing problems do not count as new.
 For complexity, a function renamed within its file also keeps its old problems:
 the old name must be gone, and most of its lines must be the same in exactly one
 new function. It still blocks if it became more complex.
+In Python, a function also keeps its old problems when it moves to another changed
+file without edits.
 Functions without a name, such as route handlers and callbacks, are matched by
 their code first, then by their place in the file.
 For complexity and `react/no-unescaped-entities`, selected source deletions and

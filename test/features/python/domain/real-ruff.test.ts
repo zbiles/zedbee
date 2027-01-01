@@ -190,6 +190,88 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     });
   });
 
+  describe("keeps old complexity old", () => {
+    const body = (indent = "    ") =>
+      ["if a:", "    if b:", "        call(a)", "        call(b)", "other(a)"]
+        .map((line) => `${indent}${line}\n`)
+        .join("");
+    const method = `    def run(a, b):\n${body("        ")}`;
+    const register = (type: string, code: string) =>
+      `@f.register\ndef _(a: ${type}, b):\n${code}`;
+
+    it.each([
+      [
+        "a renamed function",
+        `def old(a, b):\n${body()}`,
+        `def new(a, b):\n${body()}`,
+        [1],
+      ],
+      [
+        "a renamed class",
+        `class Old:\n${method}`,
+        `class New:\n${method.replace("other", "changed")}`,
+        [1, 7],
+      ],
+      [
+        "a function that becomes a method",
+        `def run(a, b):\n${body()}`,
+        `class New:\n${method}`,
+        [1, 2, 3, 4, 5, 6, 7],
+      ],
+      [
+        "a new decorator role",
+        `class A:\n${method}`,
+        `class A:\n    @property\n${method.replace("other", "changed")}`,
+        [2, 8],
+      ],
+      [
+        "a namesake added above",
+        register("int", body()),
+        register("str", "    pass\n") +
+          register("int", body().replace("other", "changed")),
+        [1, 2, 3, 9],
+      ],
+      [
+        "a nested function whose parent is renamed",
+        `def old():\n${method}`,
+        `def new():\n${method.replace("other", "changed")}`,
+        [1, 7],
+      ],
+    ])("for %s", async (_name, before, after, added) => {
+      for (const id of [
+        "cyclomaticComplexity",
+        "readabilityComplexity",
+      ] as const) {
+        const found = await findings(id, { before, after, added }, 2);
+        expect(found.length).toBeGreaterThan(0);
+        expect(found.filter((line) => line.startsWith("new"))).toEqual([]);
+      }
+    });
+
+    it.each([
+      [
+        "a copy",
+        `def old(a, b):\n${body()}`,
+        `def old(a, b):\n${body()}def new(a, b):\n${body()}`,
+        [7, 8, 9, 10, 11, 12],
+        7,
+      ],
+      [
+        "a rename that adds a branch",
+        `def old(a, b):\n${body()}`,
+        `def new(a, b):\n${body()}    if b:\n        pass\n`,
+        [1, 7, 8],
+        1,
+      ],
+    ])("but not for %s", async (_name, before, after, added, line) => {
+      expect(
+        (
+          await findings("cyclomaticComplexity", { before, after, added }, 2)
+        ).filter((found) => found.startsWith("new")),
+      ).toEqual([`new C901 ${line}`]);
+    });
+  });
+
   const use = "def f(x):\n    return json.loads(x)\n";
 
   it("blames a deleted import for the name it leaves undefined", async () => {
