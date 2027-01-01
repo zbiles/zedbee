@@ -10,33 +10,53 @@ import { parsePackageManifest } from "../../../core/project/package-manifest.js"
 import { matchesWorkspacePattern } from "../../../core/project/workspace-patterns.js";
 import { readPnpmWorkspacePatterns } from "../../../core/project/pnpm-workspace.js";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { folderLabel } from "../../../shared/repository-path.js";
 import { isRecord } from "../../../shared/is-record.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 
 const BUN = "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6";
+
+/** Reads every lockfile Bun has written so far; releases before 1.4 do not. */
+const DEFAULT_BUN = "1.5.0";
 
 const LOCK_MANAGERS: Readonly<Record<string, InstallManager>> =
   LOCKFILE_MANAGERS;
 
 export type Step = Record<string, unknown>;
 
+/** Why a workflow cannot be written, worded for the person running setup. */
+export class WorkflowRefusal extends Error {
+  override readonly name = "WorkflowRefusal";
+}
+
 function safeWorkflowValue(value: string): string {
   if (value.includes("${{") || /[\x00-\x1f\x7f]/u.test(value))
-    throw new Error(
-      "A project folder cannot be represented safely in the GitHub workflow.",
+    throw new WorkflowRefusal(
+      "A project folder's name cannot be written safely in a GitHub workflow. Rename the folder.",
     );
   return value;
 }
 
-function managerVersion(value: unknown, manager: string): string | undefined {
-  if (typeof value !== "string" || !value.startsWith(`${manager}@`))
-    return undefined;
+const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u;
+/** Ranges that are safe to write in a shell command, such as ^10 or ~4.9. */
+const SIMPLE_RANGE = /^[\^~]?\d+(?:\.\d+){0,2}$/u;
+
+/** The manager's version from `packageManager`, or else from `devEngines`. */
+function declaredVersion(
+  directory: string,
+  manifest: Record<string, unknown> | undefined,
+  manager: InstallManager,
+): string | undefined {
+  if (manifest === undefined) return undefined;
+  const value = parsePackageManifest(manifest, directory).packageManager;
+  if (value === undefined || !value.startsWith(`${manager}@`)) return undefined;
   const version = value.slice(manager.length + 1).split("+")[0]!;
-  if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u.test(version))
-    throw new Error(
-      "The declared package manager must have an exact version for GitHub setup.",
-    );
-  return version;
+  if (EXACT_VERSION.test(version)) return version;
+  if (manifest.packageManager === undefined)
+    return SIMPLE_RANGE.test(version) ? version : undefined;
+  throw new WorkflowRefusal(
+    `"packageManager" in the package.json of ${folderLabel(directory)} needs an exact version, such as ${manager}@1.2.3.`,
+  );
 }
 
 interface ProjectManifests {
@@ -79,20 +99,47 @@ interface Install {
   readonly locked: boolean;
 }
 
-function lockedInstalls(lockfiles: readonly string[]): Map<string, Install> {
-  const installs = new Map<string, Install>();
+/** The manager whose lockfile counts when a folder has several. */
+function lockfileOwner(
+  directory: string,
+  managers: ReadonlySet<InstallManager>,
+  declared: InstallManager | undefined,
+): InstallManager {
+  if (declared !== undefined && managers.has(declared)) return declared;
+  // A stray `npm install` leaves an npm lockfile beside another manager's.
+  const [first, second] = [...managers].filter(
+    (manager) => managers.size === 1 || manager !== "npm",
+  );
+  if (second !== undefined)
+    throw new WorkflowRefusal(
+      `There are lockfiles from ${first} and ${second} in ${folderLabel(directory)}. Keep one, or name the package manager in "packageManager" in its package.json.`,
+    );
+  return first!;
+}
+
+function lockedInstalls(
+  lockfiles: readonly string[],
+  declaredManager: (directory: string) => InstallManager | undefined,
+): Map<string, Install> {
+  const managers = new Map<string, Set<InstallManager>>();
   for (const lock of lockfiles) {
-    const directory = posix.dirname(lock);
+    const directory = safeWorkflowValue(posix.dirname(lock));
     const manager = LOCK_MANAGERS[posix.basename(lock)];
     if (manager === undefined) continue;
-    const previous = installs.get(directory);
-    if (previous !== undefined && previous.manager !== manager)
-      throw new Error(
-        "Multiple package-manager lockfiles share a folder; choose one before generating a workflow.",
-      );
-    installs.set(directory, { manager, locked: true });
+    managers.set(
+      directory,
+      (managers.get(directory) ?? new Set()).add(manager),
+    );
   }
-  return installs;
+  return new Map(
+    [...managers].map(([directory, found]) => [
+      directory,
+      {
+        manager: lockfileOwner(directory, found, declaredManager(directory)),
+        locked: true,
+      },
+    ]),
+  );
 }
 
 /** Whether an install in a parent folder already covers this workspace. */
@@ -116,7 +163,15 @@ function requiredInstalls(
   inspection: RepositoryInspection,
   { manifests, workspacePatterns }: ProjectManifests,
 ): ReadonlyMap<string, Install> {
-  const installs = lockedInstalls(inspection.lockfiles);
+  const declaredManager = (directory: string) => {
+    const manifest = manifests.get(directory);
+    return manifest === undefined
+      ? undefined
+      : namedPackageManager(
+          parsePackageManifest(manifest, directory).packageManager ?? "",
+        );
+  };
+  const installs = lockedInstalls(inspection.lockfiles, declaredManager);
   const fallback =
     inspection.packageManager === "unknown" ? "npm" : inspection.packageManager;
   for (const {
@@ -133,13 +188,8 @@ function requiredInstalls(
       (workspacePatterns.get(relativeRoot)?.length ?? 0) === 0
     )
       continue;
-    const { packageManager } = manifests.get(relativeRoot)!;
-    const declared =
-      typeof packageManager === "string"
-        ? namedPackageManager(packageManager)
-        : undefined;
     installs.set(relativeRoot, {
-      manager: declared ?? fallback,
+      manager: declaredManager(relativeRoot) ?? fallback,
       locked: false,
     });
   }
@@ -157,7 +207,7 @@ function yarnCommand(
   locked: boolean,
   version: string | undefined,
 ): InstallCommand {
-  const major = version === undefined ? 1 : Number(version.split(".")[0]);
+  const major = version === undefined ? 1 : Number(/\d+/u.exec(version)![0]);
   if (major < 2)
     return {
       run: `yarn install${locked ? " --frozen-lockfile" : ""} --ignore-scripts`,
@@ -202,19 +252,26 @@ async function assertYarnVersionKnown(
   const path = posix.join(directory, "yarn.lock");
   if (registry.resolve(path)?.targetKind !== "file") return;
   if (/^__metadata:\s*$/mu.test(await readContainedFile(registry, path)))
-    throw new Error("Modern Yarn needs an exact packageManager version.");
+    throw new WorkflowRefusal(
+      `The yarn.lock in ${folderLabel(directory)} needs Yarn 2 or later. Name the exact version in "packageManager" in its package.json, such as yarn@4.9.2.`,
+    );
 }
 
-/** A pnpm release that reads the lockfile; from pnpm 9, older ones fail. */
+/** pnpm writes its own version in the lockfile of a project that names one. */
+const RECORDED_PNPM =
+  /^ +packageManagerDependencies:[^]*?^ +pnpm:\s+specifier:.*\s+version: ['"]?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/mu;
+
+/** A pnpm release that reads the lockfile. Older ones than wrote it can fail. */
 async function pnpmVersionForLockfile(
   registry: SnapshotRegistry,
   directory: string,
 ): Promise<string | undefined> {
   const path = posix.join(directory, "pnpm-lock.yaml");
   if (registry.resolve(path)?.targetKind !== "file") return undefined;
-  const format = /^lockfileVersion:\s*['"]?(\d+)/mu.exec(
-    await readContainedFile(registry, path),
-  )?.[1];
+  const lockfile = await readContainedFile(registry, path);
+  const recorded = RECORDED_PNPM.exec(lockfile)?.[1];
+  if (recorded !== undefined) return recorded;
+  const format = /^lockfileVersion:\s*['"]?(\d+)/mu.exec(lockfile)?.[1];
   if (format === "5") return "7.33.7";
   return format === "6" ? "8.15.9" : undefined;
 }
@@ -231,7 +288,7 @@ function installSteps(
           {
             name: `Use Bun (${directory})`,
             uses: BUN,
-            with: { "bun-version": version ?? "1.2.23" },
+            with: { "bun-version": version ?? DEFAULT_BUN },
           },
         ]
       : []),
@@ -239,7 +296,11 @@ function installSteps(
       name: `Install project dependencies (${directory})`,
       "working-directory": directory,
       run:
-        tool === undefined ? run : `npm exec --yes --package=${tool} -- ${run}`,
+        tool === undefined
+          ? run
+          : // From outside the project: npm refuses to run in one whose
+            // `devEngines` names another package manager.
+            `npm exec --yes --prefix "$RUNNER_TEMP" --package=${tool} -- ${run}`,
       ...defined({ env }),
     },
   ];
@@ -256,8 +317,9 @@ export async function dependencySteps(
     ...requiredInstalls(inspection, project),
   ].sort(([a], [b]) => compareCodeUnits(a, b))) {
     safeWorkflowValue(directory);
-    let version = managerVersion(
-      project.manifests.get(directory)?.packageManager,
+    let version = declaredVersion(
+      directory,
+      project.manifests.get(directory),
       install.manager,
     );
     if (install.manager === "yarn" && version === undefined)

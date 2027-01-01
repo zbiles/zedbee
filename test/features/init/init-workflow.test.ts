@@ -85,7 +85,9 @@ describe("GitHub workflow initialization", () => {
     await repo.write("yarn.lock", "__metadata:\n  version: 8\n");
     const result = await setup(repo.root, "github");
     expect(result.code).toBe(2);
-    expect(result.stderr).toMatch(/package.manager|dependency installation/i);
+    expect(result.stderr).toContain(
+      "The yarn.lock in the repository root needs Yarn 2 or later.",
+    );
     await expect(access(join(repo.root, path))).rejects.toThrow();
     expect((await setup(repo.root, "none")).code).toBe(0);
   });
@@ -146,10 +148,10 @@ describe("GitHub workflow initialization", () => {
       (step: any) => step["working-directory"] === "modern",
     );
     expect(classic.run).toBe(
-      "npm exec --yes --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts",
+      'npm exec --yes --prefix "$RUNNER_TEMP" --package=yarn@1.22.22 -- yarn install --frozen-lockfile --ignore-scripts',
     );
     expect(modern).toMatchObject({
-      run: "npm exec --yes --package=@yarnpkg/cli-dist@4.9.2 -- yarn install --immutable --mode=skip-build",
+      run: 'npm exec --yes --prefix "$RUNNER_TEMP" --package=@yarnpkg/cli-dist@4.9.2 -- yarn install --immutable --mode=skip-build',
       env: { YARN_ENABLE_SCRIPTS: "false", YARN_NODE_LINKER: "node-modules" },
     });
     expect(steps.filter((step: any) => step.run?.includes("--global"))).toEqual(
@@ -174,7 +176,7 @@ describe("GitHub workflow initialization", () => {
     expect(steps).toContainEqual(
       expect.objectContaining({
         "working-directory": "app",
-        run: "npm exec --yes --package=pnpm@10.18.0 -- pnpm install --ignore-scripts",
+        run: 'npm exec --yes --prefix "$RUNNER_TEMP" --package=pnpm@10.18.0 -- pnpm install --ignore-scripts',
       }),
     );
   });
@@ -191,7 +193,7 @@ describe("GitHub workflow initialization", () => {
       .scan;
     expect(steps).toContainEqual(
       expect.objectContaining({
-        run: `npm exec --yes --package=pnpm@${version} -- pnpm install --frozen-lockfile --ignore-scripts`,
+        run: `npm exec --yes --prefix "$RUNNER_TEMP" --package=pnpm@${version} -- pnpm install --frozen-lockfile --ignore-scripts`,
       }),
     );
   });

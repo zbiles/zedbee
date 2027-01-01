@@ -1,7 +1,11 @@
 import { withoutByteOrderMark } from "../../../../shared/utf8.js";
+import type * as ts from "typescript";
 import { dirname, relative, resolve, sep } from "node:path";
-import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
-import { isContainedPath } from "../../../../shared/repository-path.js";
+import {
+  isContainedPath,
+  normalizeRepositoryPath,
+  relativeRepositoryPath,
+} from "../../../../shared/repository-path.js";
 import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import type { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
@@ -15,6 +19,8 @@ export interface SnapshotProgramState {
   readonly typescriptLibraryRoot: string;
   readonly workspaceAlias: WorkspaceDirectoryAlias | undefined;
   readonly dependencies: CapturedDependencies;
+  /** Which documentation comments to parse; all of them by default. */
+  readonly jsDocParsingMode: ts.JSDocParsingMode | undefined;
   /** Captured sources by absolute path. */
   readonly files: ReadonlyMap<string, string>;
   readonly linkedFolders: LinkedFolders;
@@ -83,8 +89,7 @@ export function repositoryPath(
 ): string | undefined {
   const absolute = resolve(path);
   if (!isContainedPath(snapshotRoot, absolute)) return undefined;
-  const result = normalizeRepositoryPath(relative(snapshotRoot, absolute));
-  return result.length === 0 ? "." : result;
+  return relativeRepositoryPath(snapshotRoot, absolute) || ".";
 }
 
 export function compilerNodeIdentity(

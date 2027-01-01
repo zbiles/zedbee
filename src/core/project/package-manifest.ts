@@ -58,6 +58,17 @@ function readWorkspacePatterns(
     : readStringArray(workspaces.packages, path);
 }
 
+/** The newer place to name a package manager, written like the older one. */
+function developmentManager(
+  value: Record<string, unknown>,
+): string | undefined {
+  const engines = value.devEngines;
+  const manager = isRecord(engines) ? engines.packageManager : undefined;
+  return isRecord(manager) && typeof manager.name === "string"
+    ? `${manager.name}@${typeof manager.version === "string" ? manager.version : "*"}`
+    : undefined;
+}
+
 interface DependencySets {
   readonly names: Set<string>;
   readonly production: Set<string>;
@@ -103,7 +114,8 @@ export function parsePackageManifest(
     throw invalidData(path);
   }
   const name = optionalString(value.name, path);
-  const packageManager = optionalString(value.packageManager, path);
+  const packageManager =
+    optionalString(value.packageManager, path) ?? developmentManager(value);
   const workspacePatterns = readWorkspacePatterns(value, path);
   const sets: DependencySets = {
     names: new Set(),

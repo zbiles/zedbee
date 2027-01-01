@@ -43,6 +43,103 @@ describe("project installation targets", () => {
   });
 
   it.each([
+    [
+      "an npm lockfile beside pnpm's",
+      {},
+      ["pnpm-lock.yaml", "package-lock.json"],
+      "pnpm",
+    ],
+    [
+      "an npm lockfile beside Yarn's",
+      {},
+      ["yarn.lock", "package-lock.json"],
+      "yarn",
+    ],
+    ["only an npm lockfile", {}, ["package-lock.json"], "npm"],
+    [
+      "devEngines",
+      { devEngines: { packageManager: { name: "pnpm", version: "^10.0.0" } } },
+      [],
+      "pnpm",
+    ],
+  ])(
+    "picks the manager from %s",
+    async (_name, manifest, lockfiles, expected) => {
+      const repo = await createGitRepository();
+      await repo.write("package.json", JSON.stringify(manifest));
+      for (const lockfile of lockfiles) await repo.write(lockfile, "");
+      const [target] = await projectInstallTargets(repo.root, ["."]);
+      expect(target?.manager).toBe(expected);
+    },
+  );
+
+  it.each([
+    ["pnpm-workspace.yaml", "packages: [packages/*]", {}, "--workspace-root"],
+    [
+      "yarn.lock",
+      "",
+      { workspaces: ["packages/*"] },
+      "--ignore-workspace-root-check",
+    ],
+  ])(
+    "installs in a workspace root inside a folder (%s)",
+    async (file, text, manifest, flag) => {
+      const repo = await createGitRepository();
+      await repo.write(
+        "web/package.json",
+        JSON.stringify({ name: "web", ...manifest }),
+      );
+      await repo.write(`web/${file}`, text);
+      const [target] = await projectInstallTargets(repo.root, ["web"]);
+      expect(target?.args).toContain(flag);
+    },
+  );
+
+  it.each([
+    ["the root's, in a workspace it lists", "packages/a", {}, "pnpm"],
+    ["its own, in a separate project", "docs", {}, "npm"],
+    ["the one it names", "packages/a", { packageManager: "npm@11.0.0" }, "npm"],
+  ])("uses %s, beside an npm lockfile", async (_, root, manifest, expected) => {
+    const repo = await createGitRepository();
+    await repo.write("package.json", "{}");
+    await repo.write("pnpm-workspace.yaml", "packages: [packages/*]");
+    await repo.write(`${root}/package.json`, JSON.stringify(manifest));
+    await repo.write(`${root}/package-lock.json`, "");
+    const [target] = await projectInstallTargets(repo.root, [root]);
+    expect(target?.manager).toBe(expected);
+  });
+
+  it("uses a workspace's own manager when its root shows none", async () => {
+    const repo = await createGitRepository();
+    await repo.write("package.json", '{"workspaces":["packages/*"]}');
+    await repo.write("packages/a/package.json", "{}");
+    await repo.write("packages/a/pnpm-lock.yaml", "");
+    const [target] = await projectInstallTargets(repo.root, ["packages/a"]);
+    expect(target?.manager).toBe("pnpm");
+  });
+
+  it("does not name a pnpm workspace root that pnpm does not see", async () => {
+    const repo = await createGitRepository();
+    await repo.write(
+      "package.json",
+      '{"packageManager":"pnpm@10.0.0","workspaces":["packages/*"]}',
+    );
+    const [target] = await projectInstallTargets(repo.root, ["."]);
+    expect(target?.args).not.toContain("--workspace-root");
+  });
+
+  it("uses newer Yarn's options only when its settings file is there", async () => {
+    const repo = await createGitRepository();
+    await repo.write("package.json", '{"name":"app"}');
+    await repo.write("yarn.lock", "");
+    const [classic] = await projectInstallTargets(repo.root, ["."]);
+    expect(classic?.args).toContain("--ignore-scripts");
+    await repo.write(".yarnrc.yml", "nodeLinker: node-modules\n");
+    const [modern] = await projectInstallTargets(repo.root, ["."]);
+    expect(modern?.args).toContain("--mode=skip-build");
+  });
+
+  it.each([
     ["npm@11.0.0", ["--ignore-scripts"]],
     ["pnpm@10.0.0", ["--ignore-scripts", "--ignore-pnpmfile"]],
     ["yarn@1.22.22", ["--ignore-scripts", "--no-default-rc"]],
