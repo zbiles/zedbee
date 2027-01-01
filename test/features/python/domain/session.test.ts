@@ -1,7 +1,7 @@
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, it, vi } from "vitest";
+import { expect, it, onTestFinished, vi } from "vitest";
 import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
 import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
@@ -303,5 +303,36 @@ it("rejects oversized selections before reading snapshot files", async () => {
   });
   await expect(run("lint", context)).rejects.toMatchObject({
     code: "PYTHON_SOURCE_LIMIT",
+  });
+});
+
+it("names a new file that is not UTF-8", async () => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "python-latin1-")));
+  onTestFinished(() => rm(root, { recursive: true, force: true }));
+  await writeFile(
+    join(root, "app.py"),
+    Buffer.from("x = '\u00e9'\n", "latin1"),
+  );
+  const context = {
+    snapshots: { baselineDir: root, targetDir: root },
+    changeSet: changeSetFromMap(
+      new Map([
+        ["app.py", { path: "app.py", status: "added", addedRanges: [] }],
+      ]),
+      false,
+    ),
+    target: { id: "Python (managed)", kind: "repository", relativeRoot: "." },
+    signal: new AbortController().signal,
+    policyForFile: () => ({ severity: "error", engine: "managed" }),
+  } as unknown as CheckRunContext;
+  const run = createPythonAnalysis({
+    status: "available",
+    executable: "/verified/ruff",
+    parser: "data:text/javascript,",
+    cleanup: async () => {},
+  });
+  await expect(run("lint", context)).rejects.toMatchObject({
+    code: "PYTHON_SOURCE_INVALID_UTF8",
+    path: "app.py",
   });
 });
