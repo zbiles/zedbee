@@ -382,6 +382,34 @@ describe("resolveReactVersion lockfile association", () => {
     ).resolves.toEqual({ version: "18.3.1", source: "lockfile" });
   });
 
+  it.each(["catalog:", "catalog:legacy"])(
+    "uses the locked version when the range is in a catalog (%s)",
+    async (specifier) => {
+      const currentInspection = await inspectFixture(
+        { packageManager: "pnpm@10.0.0", dependencies: { react: specifier } },
+        {
+          "pnpm-lock.yaml": `lockfileVersion: '9.0'
+importers:
+  .:
+    dependencies:
+      react:
+        specifier: '${specifier}'
+        version: 17.0.2
+packages:
+  react@17.0.2: {}
+`,
+        },
+      );
+
+      await expect(
+        resolveReactVersion(
+          currentInspection,
+          inspectedWorkspace(currentInspection, "."),
+        ),
+      ).resolves.toEqual({ version: "17.0.2", source: "lockfile" });
+    },
+  );
+
   it("uses one exact Bun direct version", async () => {
     const currentInspection = await inspectFixture(
       {

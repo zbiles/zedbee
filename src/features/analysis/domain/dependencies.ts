@@ -46,7 +46,10 @@ export interface AnalysisSessionDependencies {
   buildMergeBaseline?: typeof buildMergeBaselineSnapshot;
   inspectRepository(
     snapshotRoot: string,
-    options?: { readonly repairedRoot?: string },
+    options?: {
+      readonly repairedRoot?: string;
+      readonly previousRoot?: string;
+    },
   ): Promise<RepositoryInspection>;
   baselineForEmptyChange(
     git: GitClient,

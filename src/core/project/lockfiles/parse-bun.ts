@@ -11,6 +11,7 @@ import {
   validateDependencyRecordCount,
   validateExactVersion,
   validateLockfileInput,
+  splitLocator,
   validatePackageName,
 } from "./normalize.js";
 import { lineAt, lineStarts } from "../../../shared/line-starts.js";
@@ -26,28 +27,24 @@ function locator(
       "The Bun lockfile contains an invalid package locator.",
     );
   }
-  const delimiter = value.lastIndexOf("@");
-  if (delimiter <= 0) {
+  const parts = splitLocator(value);
+  if (parts === undefined) {
     throw inventoryError(
       "LOCKFILE_VERSION_MISSING",
       "The Bun lockfile contains an ambiguous package locator.",
     );
   }
-  const version = value.slice(delimiter + 1);
+  const { name, rest: version } = parts;
   if (version.startsWith("workspace:") || version.startsWith("link:"))
     return undefined;
   return {
-    name: validatePackageName(value.slice(0, delimiter)),
+    name: validatePackageName(name),
     version: validateExactVersion(version),
   };
 }
 
 function dependencyPath(key: string): readonly string[] {
-  const parts = key.split("/");
-  const path =
-    key.startsWith("@") && parts.length > 1
-      ? [`${parts[0]}/${parts[1]}`, ...parts.slice(2)]
-      : parts;
+  const path = key.match(/@[^/]+\/[^/]+|[^/]+/gu) ?? [];
   path.forEach((name) => validatePackageName(name));
   return Object.freeze(path);
 }
@@ -89,7 +86,7 @@ export function parseBunLockfile(
   const rawData = getNodeValue(root);
   validateParsedStructure(rawData, "Bun");
   const data = plainRecord(rawData);
-  if (data.lockfileVersion !== 1) {
+  if (data.lockfileVersion !== 1 && data.lockfileVersion !== 2) {
     throw inventoryError(
       "LOCKFILE_VERSION_UNSUPPORTED",
       "The Bun text lockfile version is not supported by this Zedbee release.",

@@ -9,6 +9,7 @@ import {
   validateDependencyRecordCount,
   validateExactVersion,
   validateLockfileInput,
+  splitLocator,
   validatePackageName,
 } from "./normalize.js";
 import { lineAt, lineStarts } from "../../../shared/line-starts.js";
@@ -33,14 +34,14 @@ function locatorName(descriptor: string): string {
       delimiter > 0 ? actual.slice(0, delimiter) : actual,
     );
   }
-  const delimiter = descriptor.lastIndexOf("@");
-  if (delimiter <= 0) {
+  const locator = splitLocator(descriptor);
+  if (locator === undefined) {
     throw inventoryError(
       "LOCKFILE_INVALID",
       "The Yarn lockfile contains an ambiguous descriptor.",
     );
   }
-  return validatePackageName(descriptor.slice(0, delimiter));
+  return validatePackageName(locator.name);
 }
 
 function classicLineIndex(contents: string): ReadonlyMap<string, number> {
@@ -82,6 +83,7 @@ function parseClassic(
   const lines = classicLineIndex(contents);
   const records: DependencyRecord[] = [];
   for (const [descriptor, raw] of Object.entries(parsed.object)) {
+    if (/^(?:file|link):/u.test(splitLocator(descriptor)?.rest ?? "")) continue;
     const entry = plainRecord(raw);
     const line = lines.get(descriptor);
     const name = locatorName(descriptor);
@@ -98,11 +100,21 @@ function parseClassic(
   return finalizeDependencyRecords(records);
 }
 
+/** Code that lives on this computer, which no advisory can describe. */
+const LOCAL_RESOLUTION =
+  /^(?:@[^/]+\/)?[^@]+@(?:workspace|link|portal|file|exec):/u;
+/** A Git repository or a package file behind a web address. */
+const REMOTE_RESOLUTION = /^((?:@[^/]+\/)?[^@]+)@(?:https?:|ssh:|git[:+@])/u;
+/** The newest `yarn.lock` format Yarn 4 writes. */
+const NEWEST_MODERN_VERSION = 10;
+
 function modernNpmLocator(
   resolution: string,
   version: unknown,
 ): string | undefined {
-  if (/^(?:@[^/]+\/)?[^@]+@workspace:/u.test(resolution)) return undefined;
+  if (LOCAL_RESOLUTION.test(resolution)) return undefined;
+  const remote = REMOTE_RESOLUTION.exec(resolution);
+  if (remote !== null) return validatePackageName(remote[1]);
   const plain = /^((?:@[^/]+\/)?[^@]+)@npm:/u.exec(resolution);
   if (plain !== null) return validatePackageName(plain[1]);
   const patch = /^((?:@[^/]+\/)?[^@]+)@patch:([^#]+)#(.+)$/u.exec(resolution);
@@ -144,7 +156,7 @@ function parseModern(
   if (
     typeof metadata.version !== "number" ||
     metadata.version < 4 ||
-    metadata.version > 8
+    metadata.version > NEWEST_MODERN_VERSION
   ) {
     throw inventoryError(
       "LOCKFILE_VERSION_UNSUPPORTED",

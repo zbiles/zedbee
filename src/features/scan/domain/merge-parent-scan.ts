@@ -96,8 +96,10 @@ function parentDependencies(
     async inspectRepository(root, options) {
       if (root !== run.sharedTarget?.targetDir)
         return dependencies.inspectRepository(root, options);
-      return (run.targetInspection ??=
-        await dependencies.inspectRepository(root));
+      return (run.targetInspection ??= await dependencies.inspectRepository(
+        root,
+        options,
+      ));
     },
   };
 }

@@ -176,6 +176,12 @@ function inspectWorkspace(
   });
 }
 
+function snapshotOpener(root: string | undefined) {
+  return root === undefined
+    ? undefined
+    : async () => captureSnapshotRegistry(await canonicalizeSnapshotRoot(root));
+}
+
 export async function inspectRepository(
   snapshotRoot: string,
   dependencies: {
@@ -183,21 +189,19 @@ export async function inspectRepository(
     readHooks?: ReadHooksResolver;
     /** The new version, for an old one that may have broken project files. */
     repairedRoot?: string;
+    /** The old version, for a new one that may have broken project files. */
+    previousRoot?: string;
   } = {},
 ): Promise<RepositoryInspection> {
   const canonicalRoot = await canonicalizeSnapshotRoot(snapshotRoot);
   const registry =
     dependencies.registry ?? (await captureSnapshotRegistry(canonicalRoot));
   const readHooks = dependencies.readHooks ?? (() => undefined);
-  const { repairedRoot } = dependencies;
-  const discovered = await discoverWorkspaces(
-    registry,
+  const discovered = await discoverWorkspaces(registry, {
     readHooks,
-    repairedRoot === undefined
-      ? undefined
-      : async () =>
-          captureSnapshotRegistry(await canonicalizeSnapshotRoot(repairedRoot)),
-  );
+    openRepaired: snapshotOpener(dependencies.repairedRoot),
+    openPrevious: snapshotOpener(dependencies.previousRoot),
+  });
   assertRequiredPathsAvailable(registry, discovered);
   const sources = discoverRepositoryFiles(registry, (path) =>
     MANAGED_SOURCE_PATH.test(path),

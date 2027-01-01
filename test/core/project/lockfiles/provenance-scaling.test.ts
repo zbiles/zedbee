@@ -10,10 +10,13 @@ vi.mock("yaml", async (importOriginal) => {
   const actual = await importOriginal<typeof import("yaml")>();
   return {
     ...actual,
-    parseDocument: (...args: Parameters<typeof actual.parseDocument>) => {
-      const document = actual.parseDocument(...args);
-      if (actual.isMap(document.contents)) {
-        for (const pair of document.contents.items) {
+    parseAllDocuments: (
+      ...args: Parameters<typeof actual.parseAllDocuments>
+    ) => {
+      const documents = actual.parseAllDocuments(...args);
+      for (const { contents } of documents) {
+        if (!actual.isMap(contents)) continue;
+        for (const pair of contents.items) {
           if (!actual.isScalar(pair.key)) continue;
           const value = pair.key.value;
           Object.defineProperty(pair.key, "value", {
@@ -24,7 +27,7 @@ vi.mock("yaml", async (importOriginal) => {
           });
         }
       }
-      return document;
+      return documents;
     },
   };
 });

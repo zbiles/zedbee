@@ -1,3 +1,4 @@
+import { isRecord } from "../../../shared/is-record.js";
 import { defined } from "../../../shared/defined.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { isCollection, isMap, isNode, isPair, isScalar, type Node } from "yaml";
@@ -8,6 +9,7 @@ import {
   validateDependencyRecordCount,
   validateExactVersion,
   validateLockfileInput,
+  splitLocator,
   validatePackageName,
 } from "./normalize.js";
 import { lineAt, lineStarts } from "../../../shared/line-starts.js";
@@ -53,17 +55,26 @@ function validateYamlTree(root: Node | null): void {
 
 function locatorPackage(value: string): { name: string; version: string } {
   const cleaned = value.replace(/^\//u, "").replace(/\(.+\)$/u, "");
-  const delimiter = cleaned.lastIndexOf("@");
-  if (delimiter <= 0 || delimiter === cleaned.length - 1) {
+  const locator = splitLocator(cleaned);
+  if (locator === undefined || locator.rest === "") {
     throw inventoryError(
       "LOCKFILE_VERSION_MISSING",
       "The pnpm lockfile contains an ambiguous package key.",
     );
   }
   return {
-    name: validatePackageName(cleaned.slice(0, delimiter)),
-    version: validateExactVersion(cleaned.slice(delimiter + 1)),
+    name: validatePackageName(locator.name),
+    version: validateExactVersion(locator.rest),
   };
+}
+
+/** The version of a package, which Git and URL packages record separately. */
+function packageVersion(locatorVersion: string, rawPackage: unknown): string {
+  return !locatorVersion.startsWith("file:") &&
+    isRecord(rawPackage) &&
+    typeof rawPackage.version === "string"
+    ? validateExactVersion(rawPackage.version)
+    : locatorVersion;
 }
 
 function directDependency(
@@ -174,7 +185,7 @@ export function parsePnpmLockfile(
   const offsets = packageValueOffsets(document);
   const contexts = directContexts(data, format);
   const records: DependencyRecord[] = [];
-  for (const key of Object.keys(packages)) {
+  for (const [key, rawPackage] of Object.entries(packages)) {
     const { name, version } = locatorPackage(key);
     const offset = offsets.get(key);
     const line = offset === undefined ? undefined : lineAt(starts, offset);
@@ -186,7 +197,7 @@ export function parsePnpmLockfile(
     for (const scope of scopes) {
       records.push({
         name,
-        version,
+        version: packageVersion(version, rawPackage),
         ecosystem: "npm",
         lockfilePath,
         ...defined({ line }),
