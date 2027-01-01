@@ -61,6 +61,44 @@ describe("executeInitCommand", () => {
     },
   );
 
+  it("sets up with tracking off when the saved choice is damaged", async () => {
+    const repository = await createGitRepository("zedbee-init-damaged-");
+    await repository.write("package.json", '{"name":"fixture"}');
+    const stateRoot = await mkdtemp(join(tmpdir(), "zedbee-init-preference-"));
+    roots.push(stateRoot);
+    const store = new TelemetryStore(join(stateRoot, "state"));
+    store.setEnabled(true);
+    await writeFile(join(store.directory, "state-v2.json"), '{"vers');
+    const deps = dependencies(repository.root);
+    deps.readTelemetryPreference = () => store.read()?.enabled !== false;
+    deps.saveTelemetryPreference = (_env, enabled) => store.setEnabled(enabled);
+    const offered: (boolean | undefined)[] = [];
+    deps.confirm = (proposal) => {
+      offered.push(proposal.telemetryEnabled);
+      return Promise.resolve(proposal);
+    };
+    const io = terminal(true);
+
+    const result = await executeInitCommand(
+      {
+        cwd: repository.root,
+        profile: "fast",
+        hook: "none",
+        yes: false,
+        format: "text",
+        color: false,
+        animations: false,
+      },
+      io,
+      deps,
+    );
+
+    expect(result).toBe(0);
+    expect(offered).toEqual([false]);
+    expect(io.stderr.join("")).toBe("");
+    expect(store.read()?.enabled).toBe(false);
+  });
+
   it("requires independent ESLint execution consent and defaults diagnostic messages to redacted", async () => {
     const repository = await createGitRepository("zedbee-init-project-eslint-");
     await repository.write("package.json", '{"name":"fixture"}');

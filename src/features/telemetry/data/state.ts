@@ -56,6 +56,10 @@ function unavailable(): Error {
   );
 }
 
+function isDamagedState(error: unknown): boolean {
+  return error instanceof SyntaxError || error instanceof z.ZodError;
+}
+
 function owned(stat: Stats): void {
   if (!hasPrivateOwnership(stat))
     throw new Error("Unsafe telemetry permissions");
@@ -207,13 +211,25 @@ export class TelemetryStore {
     }
     return () => lease.close();
   }
+  /** An opt-out replaces saved state that can no longer be understood. */
+  private snapshotForChoice(
+    choice: boolean | undefined,
+  ): ReturnType<TelemetryStore["snapshot"]> {
+    try {
+      return this.snapshot();
+    } catch (error) {
+      if (choice === false && isDamagedState(error))
+        return { persisted: undefined, legacyFingerprint: undefined };
+      throw error;
+    }
+  }
   private update(
     change: (state: TelemetryState) => void,
-    explicitlyEnable = false,
+    choice?: boolean,
   ): TelemetryState {
     const release = this.lock();
     try {
-      const snapshot = this.snapshot();
+      const snapshot = this.snapshotForChoice(choice);
       const persisted: PersistedState = snapshot.persisted ?? {
         version: 2,
         state: {
@@ -224,7 +240,7 @@ export class TelemetryStore {
         },
       };
       const state = persisted.state;
-      if (explicitlyEnable && snapshot.legacyFingerprint !== undefined)
+      if (choice === true && snapshot.legacyFingerprint !== undefined)
         persisted.acknowledged_legacy_optout = snapshot.legacyFingerprint;
       change(state);
       stateSchema.parse(state);

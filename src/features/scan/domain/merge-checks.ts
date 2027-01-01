@@ -30,12 +30,21 @@ function countFindingKeys(findings: readonly Finding[]): Map<string, number> {
   return count;
 }
 
-/** The first result for each check and target in one parent report. */
+/**
+ * Each parent's results by check and target. Files a check left out are listed
+ * beside what it found at the same target, so the two are kept apart.
+ */
 function indexChecks(report: ScanReport): Map<string, CheckResult> {
   const index = new Map<string, CheckResult>();
-  for (const check of report.checks) {
-    const key = checkKey(check);
+  const add = (key: string, check: CheckResult) => {
     if (!index.has(key)) index.set(key, check);
+  };
+  const ran = report.checks.filter(({ status }) => status !== "skipped");
+  for (const check of ran) add(checkKey(check), check);
+  for (const check of report.checks) {
+    if (check.status !== "skipped") continue;
+    const key = checkKey(check);
+    add(index.has(key) ? `${key}:left-out` : key, check);
   }
   return index;
 }
