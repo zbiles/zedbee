@@ -126,7 +126,7 @@ async function missingInstallationError(
     reviewedInstallationLabels,
     INSTALLATION_MESSAGE,
     INSTALLATION_CONTEXTUAL_PREFIX,
-    INSTALLATION_REMEDIATION,
+    installationRemediation,
   } = await import("../results/installation-diagnostic.js");
   const labels =
     options.diagnosticMessages === "source-free"
@@ -145,7 +145,7 @@ async function missingInstallationError(
         : `${INSTALLATION_CONTEXTUAL_PREFIX}${labels.name}' for workspace '${labels.workspace}'.`,
     remediation:
       labels?.npmInstallRoot === undefined
-        ? INSTALLATION_REMEDIATION
+        ? installationRemediation(repositoryRoot, workspace.relativeRoot)
         : `Run npm${labels.npmInstallRoot === "." ? "" : ` --prefix ${labels.npmInstallRoot}`} ci from the repository root, then rerun the scan.`,
     path: workspace.manifestPath,
     snapshot: options.side === "baseline" ? "last-commit" : "staged",
