@@ -48,20 +48,25 @@ function summarizePaths(paths: readonly string[]): string {
   return `${visiblePaths.join(", ")}${remaining > 0 ? ` (+${remaining} more)` : ""}`;
 }
 
-function settleUnownedPaths(
+/** Records changed source that is left unchecked, and why. */
+function settleSkippedPaths(
   schedule: DispatchSchedule,
   { adapter, applicability, executionPolicy }: InspectedAdapter,
 ): void {
-  const unownedPaths = applicability.unownedPaths ?? [];
-  if (unownedPaths.length === 0) return;
-  settleSkipped(
-    schedule,
-    {
-      checkId: adapter.id,
-      skipReason: `No project owner for changed source: ${summarizePaths(unownedPaths)}`,
-    },
-    executionPolicy,
-  );
+  const { unownedPaths = [], outputFolderPaths = [] } = applicability;
+  for (const [why, paths] of [
+    ["No project owner for changed source", unownedPaths],
+    ["Not checked, in a build or generated folder", outputFolderPaths],
+  ] as const)
+    if (paths.length > 0)
+      settleSkipped(
+        schedule,
+        {
+          checkId: adapter.id,
+          skipReason: `${why}: ${summarizePaths(paths)}`,
+        },
+        executionPolicy,
+      );
 }
 
 function settleIndependentTargets(
@@ -138,7 +143,8 @@ function settleNotApplicable(
     hasIndependentTargets ||
     applicability.unchangedLintTargets?.length ||
     hasUncoveredPaths ||
-    applicability.unownedPaths?.length
+    applicability.unownedPaths?.length ||
+    applicability.outputFolderPaths?.length
   )
     return;
   settleSkipped(
@@ -154,7 +160,7 @@ export function settleInspectionCoverage(
   inspected: InspectedAdapter,
 ): void {
   settleUncoveredPaths(schedule, inspected);
-  settleUnownedPaths(schedule, inspected);
+  settleSkippedPaths(schedule, inspected);
   settleIndependentTargets(schedule, inspected);
   const suppressVacantNative = pythonCoversNativeCheck(schedule, inspected);
   if (!suppressVacantNative) settleUnchangedLintTargets(schedule, inspected);

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { proveCompilerWorkspaceIndependence } from "../../../../../src/core/checks/compiler/scope/graph.js";
+import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
 import { changeSetOf } from "../../../../helpers/change-set.js";
@@ -35,7 +35,7 @@ async function appIsIndependentOf(changed: string) {
   await live.write("lib/src/index.ts", "export const value = 1;\n");
   await live.symlink("../../lib", "node_modules/@org/lib");
   const inspection = await inspectRepository(snapshot.root);
-  return proveCompilerWorkspaceIndependence(
+  return isIndependentOfChanges(
     {
       repositoryRoot: live.root,
       baselineInspection: inspection,
@@ -50,7 +50,5 @@ async function appIsIndependentOf(changed: string) {
 }
 
 it("keeps a workspace that imports the changed one by name", async () => {
-  expect(await appIsIndependentOf("lib/src/index.ts")).toMatchObject({
-    independent: false,
-  });
+  expect(await appIsIndependentOf("lib/src/index.ts")).toBe(false);
 });

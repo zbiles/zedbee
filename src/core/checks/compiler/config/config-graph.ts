@@ -7,6 +7,7 @@ import { configCandidates } from "./config-candidates.js";
 import { configExtensions } from "./config-requests.js";
 import {
   containedRepositoryPath,
+  ConfigContentError,
   SnapshotConfigurationError,
   validateConfigPaths,
   record,
@@ -33,7 +34,7 @@ async function readConfigRequests(
       (candidate) => registry.resolve(candidate)?.targetKind === "file",
     );
     if (resolvedPath === undefined)
-      throw new SnapshotConfigurationError(configPath, [5083]);
+      throw new SnapshotConfigurationError(configPath, "missing", [5083]);
     const configs =
       kind === "reference"
         ? prepared.referencedConfigs
@@ -57,11 +58,15 @@ async function readConfigGraph(
   loaded.set(absolute, source);
   const errors: ParseError[] = [];
   const data = parse(source, errors, { allowTrailingComma: true });
-  if (errors.length > 0) throw new SnapshotConfigurationError(configPath);
+  if (errors.length > 0)
+    throw new SnapshotConfigurationError(configPath, "syntax");
   try {
     validateConfigPaths(configPath, data);
-  } catch {
-    throw new SnapshotConfigurationError(configPath);
+  } catch (error) {
+    throw new SnapshotConfigurationError(
+      configPath,
+      error instanceof ConfigContentError ? error.problem : "shape",
+    );
   }
   const config = record(data);
   if (
@@ -79,6 +84,7 @@ async function readConfigGraph(
   if (optionErrors.length > 0)
     throw new SnapshotConfigurationError(
       configPath,
+      "rejected",
       optionErrors.map(({ code }) => code),
     );
   await readConfigRequests(prepared, configPath, config, seen);
@@ -107,12 +113,13 @@ export async function parsePreparedConfig(
   if (parsedText.error !== undefined || parsedText.config === undefined) {
     throw new SnapshotConfigurationError(
       configPath,
+      "syntax",
       parsedText.error === undefined ? [] : [parsedText.error.code],
     );
   }
   const parsed = ts.parseJsonConfigFileContent(
     parsedText.config,
-    configHost(files),
+    configHost(files, prepared.linkedFolders),
     resolve(configAbsolute, ".."),
     undefined,
     configAbsolute,
@@ -125,6 +132,7 @@ export async function parsePreparedConfig(
   if (errors.length > 0)
     throw new SnapshotConfigurationError(
       configPath,
+      "rejected",
       errors.map(({ code }) => code),
     );
   return parsed;

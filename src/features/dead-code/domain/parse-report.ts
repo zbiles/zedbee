@@ -136,22 +136,34 @@ function isShortcut(name: unknown, patterns: readonly string[]): boolean {
   });
 }
 
+interface Shortcuts {
+  readonly shortcutPatterns?: readonly string[];
+  /** The ones that lead to an installed package, which Knip cannot see. */
+  readonly installedPatterns?: readonly string[];
+}
+
+function issueList(value: unknown = []): readonly unknown[] {
+  if (!Array.isArray(value)) throw new TypeError("Expected Knip issue list");
+  return value;
+}
+
 /** Knip calls a broken shortcut an undeclared package, which it is not. */
 function withBrokenShortcuts(
   row: Record<string, unknown>,
-  patterns: readonly string[],
+  { shortcutPatterns = [], installedPatterns = [] }: Shortcuts,
 ): Record<string, unknown> {
-  if (!Array.isArray(row.unlisted)) return row;
-  const broken = row.unlisted.filter((item) =>
-    isShortcut(record(item, "Knip issue").name, patterns),
-  );
-  if (broken.length === 0) return row;
-  if (row.unresolved !== undefined && !Array.isArray(row.unresolved))
-    throw new TypeError("Expected Knip issue list");
+  const unlisted = issueList(row.unlisted);
+  const unresolved = issueList(row.unresolved);
+  const isNamedBy = (patterns: readonly string[]) => (item: unknown) =>
+    isShortcut(record(item, "Knip issue").name, patterns);
+  const isBroken = isNamedBy(shortcutPatterns);
+  const isInstalled = isNamedBy(installedPatterns);
   return {
     ...row,
-    unlisted: row.unlisted.filter((item) => !broken.includes(item)),
-    unresolved: [...(row.unresolved ?? []), ...broken],
+    unlisted: unlisted.filter((item) => !isBroken(item)),
+    unresolved: [...unresolved, ...unlisted.filter(isBroken)].filter(
+      (item) => !isInstalled(item),
+    ),
   };
 }
 
@@ -159,9 +171,10 @@ export function parseKnipReport(
   value: unknown,
   allowedFiles: ReadonlySet<string>,
   {
-    shortcutPatterns = [],
+    shortcutPatterns,
+    installedPatterns,
     ...reading
-  }: ReportReading & { readonly shortcutPatterns?: readonly string[] } = {},
+  }: ReportReading & Shortcuts = {},
 ): readonly Observation[] {
   const report = record(value, "Knip report");
   if (!Array.isArray(report.issues))
@@ -170,7 +183,7 @@ export function parseKnipReport(
   for (const rawRow of report.issues) {
     const row = withBrokenShortcuts(
       record(rawRow, "Knip issue row"),
-      shortcutPatterns,
+      defined({ shortcutPatterns, installedPatterns }),
     );
     const file = normalizeRepositoryRelativePath(text(row.file, "Knip file"));
     // Knip reads code in folders like dist to see what it uses.
