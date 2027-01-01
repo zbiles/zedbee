@@ -41,16 +41,19 @@ the changes under review in both staged and `--base` modes.
 
 ## Dependency vulnerability inventories
 
-| Package manager | Supported lockfile    | Status                                                                     |
-| --------------- | --------------------- | -------------------------------------------------------------------------- |
-| npm             | `package-lock.json`   | Supported lockfile versions are parsed locally.                            |
-| npm             | `npm-shrinkwrap.json` | Supported lockfile versions are parsed locally.                            |
-| pnpm            | `pnpm-lock.yaml`      | Parsed locally with bounded YAML input.                                    |
-| Yarn Classic    | `yarn.lock`           | Parsed locally through the pinned `@yarnpkg/lockfile` package.             |
-| Bun             | `bun.lock`            | The text lockfile is parsed locally.                                       |
-| Bun legacy      | `bun.lockb`           | The binary format is not supported. Generate and stage `bun.lock` instead. |
+| Package manager  | Supported lockfile    | Status                                                                     |
+| ---------------- | --------------------- | -------------------------------------------------------------------------- |
+| npm              | `package-lock.json`   | Supported lockfile versions are parsed locally.                            |
+| npm              | `npm-shrinkwrap.json` | Supported lockfile versions are parsed locally.                            |
+| pnpm             | `pnpm-lock.yaml`      | Parsed locally with bounded YAML input.                                    |
+| Yarn 2 and later | `yarn.lock`           | Lockfile formats 4 through 10 are parsed locally.                          |
+| Yarn Classic     | `yarn.lock`           | Parsed locally through the pinned `@yarnpkg/lockfile` package.             |
+| Bun              | `bun.lock`            | Text lockfile versions 1 and 2 are parsed locally.                         |
+| Bun legacy       | `bun.lockb`           | The binary format is not supported. Generate and stage `bun.lock` instead. |
 
 Text lockfiles are limited to 8 MiB and are rejected before an oversized body is loaded into memory. Parsed structure, nesting, strings, dependency records, and OSV query counts have additional fixed safety limits. pnpm and modern Yarn YAML alias references—including anchor-based reuse—are deliberately rejected rather than expanded, so the vulnerability check reports incomplete. Regenerate the lockfile with the package manager instead of hand-authoring reusable YAML nodes.
+
+Packages from a local folder or file have no published version, so they are not checked. A package from a Git repository or a web address is checked only when the lockfile records its npm version; Bun lockfiles do not.
 
 React correctness can also use these supported lockfiles to refine a
 workspace's direct `react` declaration in each selected snapshot. It uses only

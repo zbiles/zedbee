@@ -29,7 +29,7 @@ describe("parseBunLockfile", () => {
 
   it("rejects unknown text versions and legacy binary lockfiles actionably", async () => {
     expect(() =>
-      parseBunLockfile('{"lockfileVersion":2,"packages":{}}', "bun.lock"),
+      parseBunLockfile('{"lockfileVersion":3,"packages":{}}', "bun.lock"),
     ).toThrowError(
       expect.objectContaining({ code: "LOCKFILE_VERSION_UNSUPPORTED" }),
     );
