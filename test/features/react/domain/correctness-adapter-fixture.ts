@@ -14,6 +14,8 @@ export async function reactContext(
     readonly filePath?: string;
     readonly cleanSource?: string;
     readonly stagedSource?: string;
+    readonly dependencies?: Readonly<Record<string, string>>;
+    readonly rules?: Readonly<Record<string, "error" | "off">>;
   } = {},
 ) {
   const filePath = options.filePath ?? "src/app.tsx";
@@ -34,15 +36,23 @@ export async function reactContext(
     await fixture.writeJson("package.json", {
       name: "fixture",
       private: true,
-      dependencies:
-        environment === "ink"
+      dependencies: {
+        ...(environment === "ink"
           ? { react: "19.0.0", ink: "7.0.0" }
-          : { react: "19.0.0", "react-dom": "19.0.0" },
+          : { react: "19.0.0", "react-dom": "19.0.0" }),
+        ...options.dependencies,
+      },
     });
     await fixture.write(filePath, cleanSource);
   }
   await staged.write(filePath, stagedSource);
-  const config = resolveConfig({ schemaVersion: 2, profile: "recommended" });
+  const config = resolveConfig({
+    schemaVersion: 2,
+    profile: "recommended",
+    ...(options.rules === undefined
+      ? {}
+      : { checks: { reactCorrectness: { rules: options.rules } } }),
+  });
   const changedFiles = new Map<string, ChangedFile>([
     [
       filePath,

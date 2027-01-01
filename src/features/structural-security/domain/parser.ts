@@ -1,6 +1,7 @@
 import { defined } from "../../../shared/defined.js";
 import { Lang, parse, type SgNode, type SgRoot } from "@ast-grep/napi";
 import * as ts from "typescript";
+import { familiarSource } from "./familiar-source.js";
 import { safeExpectedToken } from "../../../core/checks/failures/structural-parse-failures.js";
 
 interface ParsePosition {
@@ -36,49 +37,6 @@ function errorIndex(nodes: readonly SgNode[]): number | undefined {
   return error?.range().start.index;
 }
 
-function compatibleSource(parsed: ts.SourceFile, source: string): string {
-  const parts: string[] = [];
-  let offset = 0;
-  const replace = (start: number, end: number, replacement: string): void => {
-    parts.push(source.slice(offset, start), replacement);
-    offset = end;
-  };
-  const supportsImportTypes = /\.(?:ts|tsx|mts|cts)$/iu.test(parsed.fileName);
-  const visit = (node: ts.Node): void => {
-    if (supportsImportTypes && ts.isImportTypeNode(node)) {
-      const start = node.getStart(parsed);
-      const end = node.getEnd();
-      // This type-only expression has no runtime code to inspect.
-      replace(
-        start,
-        end,
-        `any${source.slice(start + 3, end).replace(/[^\r\n\u2028\u2029]/g, " ")}`,
-      );
-      return;
-    }
-    if (ts.isJsxText(node)) {
-      const text = source.slice(node.pos, node.end);
-      if (text.includes("&"))
-        replace(node.pos, node.end, text.replace(/&/gu, " "));
-      return;
-    }
-    if (
-      ts.isIdentifier(node) &&
-      node.escapedText === "using" &&
-      node.getText(parsed) === "using"
-    ) {
-      // A resource declaration keyword is not an Identifier in the TS tree.
-      // The spelling is only for parsing. Rules read the original source.
-      replace(node.getStart(parsed), node.end, "z____");
-      return;
-    }
-    ts.forEachChild(node, visit);
-  };
-  visit(parsed);
-  parts.push(source.slice(offset));
-  return parts.join("");
-}
-
 export function parseStructuralSource(
   language: Lang,
   file: string,
@@ -106,7 +64,7 @@ export function parseStructuralSource(
     syntaxError?.start ?? error,
   );
   if (syntaxError === undefined) {
-    const compatible = compatibleSource(parsed, source);
+    const compatible = familiarSource(parsed);
     if (compatible !== source) {
       const retried = structuralNodes(parse(language, compatible));
       if (errorIndex(retried) === undefined)
