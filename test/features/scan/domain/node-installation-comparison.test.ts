@@ -306,8 +306,7 @@ it.each([
     expect(sibling).toHaveLength(2);
     if (
       change === "cross-workspace source" ||
-      change === "upgrade with changed sibling JSON" ||
-      change === "upgrade introducing a workspace link"
+      change === "upgrade with changed sibling JSON"
     ) {
       expect(report.outcome).toBe("incomplete");
     } else {
@@ -317,7 +316,7 @@ it.each([
   },
 );
 
-it("keeps a sibling whose installed declaration resolves through the compiler fallback", async () => {
+it("compares a project whose installed declaration resolves through the compiler fallback", async () => {
   const repo = await createGitRepository("zedbee-npm-fallback-");
   await repo.write(".gitignore", "node_modules/\n");
   await repo.write(
@@ -325,7 +324,10 @@ it("keeps a sibling whose installed declaration resolves through the compiler fa
     JSON.stringify({
       schemaVersion: 2,
       checks: Object.fromEntries(
-        CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
+        CHECK_IDS.map((id) => [
+          id,
+          id === "types" ? { severity: "error", when: "always" } : "off",
+        ]),
       ),
     }),
   );

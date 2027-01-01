@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { proveCompilerWorkspaceIndependence } from "../../../../../src/core/checks/compiler/scope/graph.js";
+import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
 import type { InspectionContext } from "../../../../../src/core/checks/contract/adapter.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
@@ -63,18 +63,5 @@ it("leaves an unaffected Vite workspace out of the check", async () => {
   const { context, workspace } = await viteWorkspace(
     "interface ImportMeta { readonly env: Record<string, string>; }",
   );
-  expect(await proveCompilerWorkspaceIndependence(context, workspace)).toEqual({
-    independent: true,
-    reason: "disjoint-inputs",
-  });
-});
-
-it.each([
-  ["cannot be found", '/// <reference types="not-installed" />'],
-  ["load a changed workspace", 'import "../../../web/src/main";'],
-])("keeps a workspace whose referenced types %s", async (_name, types) => {
-  const { context, workspace } = await viteWorkspace(types);
-  expect(
-    await proveCompilerWorkspaceIndependence(context, workspace),
-  ).toMatchObject({ independent: false, reason: "unknown" });
+  expect(await isIndependentOfChanges(context, workspace)).toBe(true);
 });

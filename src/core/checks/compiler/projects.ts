@@ -9,13 +9,14 @@ import { analyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
 import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,
-  type CompilerProgramPurpose,
+  programRealPath,
 } from "./host/compiler-host.js";
 import {
   loadProjectsWithConfigsFrom,
   loadSnapshotProgramProjects,
   type WorkspaceSnapshot,
 } from "./config/config.js";
+import { describeConfigProblem } from "./config/config-problem.js";
 import { SnapshotConfigurationError } from "./config/config-validation.js";
 
 export interface SnapshotProjectSet {
@@ -33,7 +34,6 @@ export async function loadSnapshotProjectSet({
   workspace,
   configsFrom,
   dependencies,
-  reusePurpose = "standalone",
 }: {
   readonly snapshotRoot: string;
   readonly repositoryRoot: string;
@@ -41,7 +41,6 @@ export async function loadSnapshotProjectSet({
   /** Uses this snapshot's configuration in place of the workspace's own. */
   readonly configsFrom?: WorkspaceSnapshot;
   readonly dependencies?: CapturedDependencies | undefined;
-  readonly reusePurpose?: CompilerProgramPurpose;
 }): Promise<SnapshotProjectSet> {
   const projects =
     configsFrom === undefined
@@ -60,7 +59,6 @@ export async function loadSnapshotProjectSet({
     ({ input }) =>
       createSnapshotProgram({
         ...input,
-        reusePurpose,
         ...defined({ dependencies }),
       }).programs,
   );
@@ -69,7 +67,10 @@ export async function loadSnapshotProjectSet({
       program
         .getSourceFiles()
         .map((source) =>
-          relativeRepositoryPath(canonicalRoot, source.fileName),
+          relativeRepositoryPath(
+            canonicalRoot,
+            programRealPath(program, source.fileName),
+          ),
         ),
     ),
   );
@@ -89,12 +90,12 @@ export function configurationIncompleteError(
   operation: AnalyzerOperation = "collect",
 ): CheckIncompleteError | undefined {
   if (!(error instanceof SnapshotConfigurationError)) return undefined;
+  const { issue, fix } = describeConfigProblem(error.problem);
   const codes = error.codes.map((code) => `TS${code}`);
   return new CheckIncompleteError({
     code: `TYPESCRIPT_CONFIG_${codes.length === 0 ? "INVALID" : codes.join("_")}`,
-    message: `TypeScript configuration could not be loaded${codes.length === 0 ? "" : ` (${codes.join(", ")})`}.`,
-    remediation:
-      "Correct the identified configuration and its contained extends or project references in the failing snapshot, then retry.",
+    message: `This TypeScript configuration could not be used. ${issue}${codes.length === 0 ? "" : ` (${codes.join(", ")})`}.`,
+    remediation: fix,
     path: error.configPath,
     projectPaths: [error.configPath],
     snapshot: side === "baseline" ? "last-commit" : "staged",

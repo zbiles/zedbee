@@ -64,6 +64,13 @@ async function fixture(when: "relevant" | "always" = "relevant") {
   return repo;
 }
 
+/** The folders with a completed check, when every other one was skipped. */
+function checkedFolders({ checks }: Awaited<ReturnType<typeof runScan>>) {
+  expect(checks.map(({ status }) => status)).not.toContain("incomplete");
+  const completed = checks.filter(({ status }) => status === "completed");
+  return [...new Set(completed.map(({ target }) => target))].sort();
+}
+
 describe("diff-aware TypeScript project coverage", () => {
   it.each(["index", "base"] as const)(
     "allows a JSON-only %s change despite an untouched project's existing gap",
@@ -88,9 +95,7 @@ describe("diff-aware TypeScript project coverage", () => {
         exitCode: 0,
         changedFileCount: 1,
       });
-      expect(report.checks.every((check) => check.status === "completed")).toBe(
-        true,
-      );
+      expect(checkedFolders(report)).toEqual(["web"]);
     },
   );
 
@@ -104,10 +109,7 @@ describe("diff-aware TypeScript project coverage", () => {
 
     const report = await runScan({ repositoryRoot: repo.root, cache: false });
 
-    expect(
-      report.checks.every((check) => check.status === "completed"),
-      JSON.stringify(report),
-    ).toBe(true);
+    expect(checkedFolders(report)).toEqual(["web"]);
     expect(report.outcome).toBe("blocked");
     expect(report.summary.findings).toContainEqual(
       expect.objectContaining({
@@ -251,10 +253,7 @@ describe("diff-aware TypeScript project coverage", () => {
 
     const report = await runScan({ repositoryRoot: repo.root, cache: false });
 
-    expect(
-      report.checks.every((check) => check.status === "completed"),
-      JSON.stringify(report),
-    ).toBe(true);
+    expect(checkedFolders(report)).toEqual(["extension", "web"]);
     expect(report.summary.findings).toContainEqual(
       expect.objectContaining({
         check: "types",

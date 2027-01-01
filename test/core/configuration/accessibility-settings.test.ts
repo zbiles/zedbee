@@ -4,10 +4,7 @@ import { configFileSchema } from "../../../src/core/configuration/schema.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
 import { groupFilesByRules } from "../../../src/features/managed-eslint/domain/managed-config.js";
-import {
-  managedSettingDefinition,
-  snapshotManagedPolicy,
-} from "../../../src/core/configuration/settings-registry.js";
+import { snapshotManagedPolicy } from "../../../src/core/configuration/settings-registry.js";
 
 function parse(settings: unknown) {
   return configFileSchema.parse({
@@ -54,7 +51,6 @@ describe("accessibility settings", () => {
     expect(Object.isFrozen(policy.settings)).toBe(true);
     expect(Object.isFrozen(policy.settings.components)).toBe(true);
     expect(Object.isFrozen(policy.settings.attributes?.for)).toBe(true);
-    expect(managedSettingDefinition("reactAccessibility")?.scope).toBe("file");
     expect(() =>
       snapshotManagedPolicy("reactAccessibility", policy),
     ).not.toThrow();

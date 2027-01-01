@@ -36,8 +36,8 @@ it("says that the configuration is invalid", async () => {
   expect(await fixFailure(repository.root)).toBe(
     [
       "Zedbee could not complete the managed fix.",
-      "Issue: CONFIG INVALID — Zedbee could not load a valid configuration.",
-      "Remediation: Fix the Zedbee configuration and try again.",
+      "Issue: CONFIG INVALID — Invalid Zedbee configuration at .zedbeerc.jsonc:1:20 (nope): unknown setting. Supported settings include schemaVersion, profile, checks, overrides, exclusions, reporting, git, failOnIncomplete.",
+      "Remediation: Correct .zedbeerc.jsonc, stage it, and try again.",
       "",
     ].join("\n"),
   );
