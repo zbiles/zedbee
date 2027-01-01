@@ -3,6 +3,7 @@ import type { Finding } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { formattingTransformationRanges } from "../../formatting/index.js";
 import { intersectRanges } from "../../../core/git/change-set.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { isEnabled, type PythonSide } from "./analysis-side.js";
 
 function formatFinding(
@@ -24,6 +25,19 @@ function formatFinding(
   };
 }
 
+function comparisonTimeout(
+  { code }: CheckIncompleteError,
+  path: string,
+): CheckIncompleteError {
+  return new CheckIncompleteError({
+    code,
+    message: `The formatting comparison for ${path} exceeded its time limit.`,
+    path,
+    remediation:
+      "Format the file with Ruff directly, then review and stage it and scan again.",
+  });
+}
+
 /** Report the staged lines that the formatter would change. */
 export async function pythonFormatFindings(
   context: CheckRunContext,
@@ -40,7 +54,11 @@ export async function pythonFormatFindings(
       target.files[path]!,
       formattedText,
       { signal: context.signal },
-    );
+    ).catch((error: unknown) => {
+      throw error instanceof CheckIncompleteError
+        ? comparisonTimeout(error, path)
+        : error;
+    });
     const added = context.changeSet.files.get(path)?.addedRanges ?? [];
     for (const range of intersectRanges(ranges, added))
       findings.push(formatFinding(path, range));

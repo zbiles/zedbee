@@ -309,6 +309,27 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     ).toEqual(["new F821 3"]);
   });
 
+  it("does not blame new code for the old format above it", async () => {
+    const before = "import os\n\ndef f(a,b):\n    return {'k':a}\n";
+    const after = `${before}\n\ndef g(a, b):\n    return b\n`;
+    const added = [5, 6, 7, 8];
+    expect(await findings("formatting", { before, after, added })).toEqual([]);
+  });
+
+  it("names the file whose formats take too long to compare", async () => {
+    const after = Array.from(
+      { length: 30_000 },
+      (_, at) => `v${at} = '${at}'\nw${at} = ${at}\n`,
+    ).join("");
+    await expect(
+      findings("formatting", { before: "", after, added: [1] }),
+    ).rejects.toMatchObject({
+      code: "FORMATTING_DIFF_TIMEOUT",
+      path: "app.py",
+      remediation: expect.stringContaining("Ruff") as unknown,
+    });
+  });
+
   const use = "def f(x):\n    return json.loads(x)\n";
 
   it("blames a deleted import for the name it leaves undefined", async () => {
