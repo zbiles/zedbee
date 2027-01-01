@@ -1,5 +1,4 @@
-import { isRecord } from "../../../shared/is-record.js";
-import { copyStrictJson, isUnsafeJsonKey } from "../strict-json.js";
+import { copyStrictJson } from "../strict-json.js";
 import type { ConfigurableRuleCheckId } from "../settings-registry.js";
 import { managedHooksPlugin } from "../react-hooks/managed-hooks-plugin.js";
 import { createRequire } from "node:module";
@@ -125,111 +124,27 @@ export function managedRuleIds(checkId: RuleCheckId): readonly string[] {
   );
 }
 
-function jsonCompatibilityError(
-  ruleId?: string,
-): ManagedRuleConfigurationError {
-  return new ManagedRuleConfigurationError(
-    "Managed rule options must contain only JSON-compatible data.",
-    ruleId,
-  );
-}
+const SEVERITIES: readonly unknown[] = ["off", "warn", "error", 0, 1, 2];
 
-function cloneJsonCompatibleRules(
-  input: Readonly<Record<string, EslintRuleConfiguration>>,
-): Record<string, EslintRuleConfiguration> {
-  if (!isRecord(input)) {
-    throw jsonCompatibilityError();
-  }
-  const prototype = Object.getPrototypeOf(input);
-  if (prototype !== Object.prototype && prototype !== null) {
-    throw jsonCompatibilityError();
-  }
-  const clone: Record<string, EslintRuleConfiguration> = {};
-  for (const key of Reflect.ownKeys(input)) {
-    if (typeof key !== "string" || isUnsafeJsonKey(key)) {
-      throw jsonCompatibilityError(typeof key === "string" ? key : undefined);
-    }
-    const descriptor = Object.getOwnPropertyDescriptor(input, key);
-    if (
-      descriptor === undefined ||
-      descriptor.enumerable !== true ||
-      !("value" in descriptor)
-    ) {
-      throw jsonCompatibilityError(key);
-    }
-    clone[key] = copyStrictJson(
-      descriptor.value,
-      new Set([input]),
-      () => jsonCompatibilityError(key),
-      false,
-    ) as EslintRuleConfiguration;
-  }
-  return clone;
-}
-
-function clonePlainValidationValue(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map((item) => clonePlainValidationValue(item));
-  }
-
-  if (typeof value === "object" && value !== null) {
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype !== Object.prototype && prototype !== null) return value;
-    return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        clonePlainValidationValue(item),
-      ]),
-    );
-  }
-
-  return value;
-}
-
-function validationRuleConfiguration(
-  configuration: EslintRuleConfiguration,
-): EslintRuleConfiguration {
-  const clone = clonePlainValidationValue(configuration);
-  if (!Array.isArray(clone)) return 2;
-  return [2, ...clone.slice(1)] as EslintRuleConfiguration;
-}
-
-function isValidSeverity(value: unknown): boolean {
-  return (
-    value === "off" ||
-    value === "warn" ||
-    value === "error" ||
-    value === 0 ||
-    value === 1 ||
-    value === 2
-  );
-}
-
-function assertValidSeverity(
+/**
+ * ESLint skips the options of a rule that is off, and writes defaults into the
+ * ones it checks. So every rule is checked as switched on, in a copy.
+ */
+function checkableRules(
   checkId: RuleCheckId,
   rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): void {
-  for (const [ruleId, configuration] of Object.entries(rules)) {
-    const severity = Array.isArray(configuration)
-      ? configuration[0]
-      : configuration;
-    if (!isValidSeverity(severity)) {
-      throw new ManagedRuleConfigurationError(
-        `invalid rule configuration for managed ${checkId} rules.`,
-        ruleId,
-      );
-    }
-  }
-}
-
-function validationRuleSettings(
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): Record<string, EslintRuleConfiguration> {
+): Record<string, unknown> {
   return Object.fromEntries(
-    Object.entries(rules).map(([ruleId, configuration]) => [
-      ruleId,
-      validationRuleConfiguration(configuration),
-    ]),
+    Object.entries(rules).map(([ruleId, configuration]) => {
+      const [severity, ...options] = [configuration].flat();
+      if (!SEVERITIES.includes(severity)) {
+        throw new ManagedRuleConfigurationError(
+          `invalid rule configuration for managed ${checkId} rules.`,
+          ruleId,
+        );
+      }
+      return [ruleId, ["error", ...structuredClone(options)]];
+    }),
   );
 }
 
@@ -248,7 +163,7 @@ function pluginsWithRules(ruleIds: readonly string[]) {
 }
 
 function validateWithPinnedEslintConfig(
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
+  rules: Readonly<Record<string, unknown>>,
 ): void {
   const { Config } = require(join(eslintRoot, "lib/config/config.js")) as {
     readonly Config: new (config: unknown) => unknown;
@@ -258,7 +173,7 @@ function validateWithPinnedEslintConfig(
   new Config({
     language: "@/js",
     plugins: { ...plugins, "@": { ...plugins["@"], languages: { js } } },
-    rules: validationRuleSettings(rules),
+    rules,
   });
 }
 
@@ -292,15 +207,14 @@ function validateRuleOptions(
   checkId: RuleCheckId,
   rules: Readonly<Record<string, EslintRuleConfiguration>>,
 ): void {
+  const checkable = checkableRules(checkId, rules);
   try {
-    assertValidSeverity(checkId, rules);
-    validateWithPinnedEslintConfig(rules);
+    validateWithPinnedEslintConfig(checkable);
   } catch (error) {
-    if (error instanceof ManagedRuleConfigurationError) throw error;
     const message = error instanceof Error ? error.message : "";
     throw new ManagedRuleConfigurationError(
       `invalid rule options for managed ${checkId} rules${expectedOptions(message)}.`,
-      Object.keys(rules).find((ruleId) => message.includes(`"${ruleId}"`)),
+      Object.keys(rules).find((ruleId) => message.includes(`Key "${ruleId}":`)),
     );
   }
 }
@@ -309,7 +223,15 @@ export function validateManagedRuleConfiguration(
   checkId: RuleCheckId,
   input: Readonly<Record<string, EslintRuleConfiguration>>,
 ): Readonly<Record<string, EslintRuleConfiguration>> {
-  const detached = cloneJsonCompatibleRules(input);
+  const detached = copyStrictJson(
+    input,
+    new Set(),
+    () =>
+      new ManagedRuleConfigurationError(
+        "Managed rule options must contain only JSON-compatible data.",
+      ),
+    false,
+  ) as Record<string, EslintRuleConfiguration>;
   for (const ruleId of Object.keys(detached)) {
     validateRuleId(checkId, ruleId);
   }
