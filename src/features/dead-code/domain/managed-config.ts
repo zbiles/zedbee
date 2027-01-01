@@ -213,7 +213,7 @@ async function configureWorkspace(
   inputs: ConfigInputs,
   workspace: WorkspaceInspection,
   manifests: Awaited<ReturnType<typeof readManifests>>,
-  paths: WorkspacePaths | undefined,
+  { aliases, paths }: Awaited<ReturnType<typeof prepareAliases>>,
 ): Promise<ManagedKnipWorkspace> {
   const sourceEntries = workspace.sourceFiles
     .filter((path) => /(^|\/)src\/index\.(?:[cm]?[jt]sx?)$/iu.test(path))
@@ -236,10 +236,12 @@ async function configureWorkspace(
       ...framework.ignoreDependencies,
       ...analyzed.ignoreDependencies,
       ...scriptPackages(workspace, manifests.words),
+      // Knip cannot follow an alias into a package, so it sees no use.
+      ...(aliases.get(workspace.relativeRoot)?.installed.packages ?? []),
     ],
     project,
     ignore: [...IGNORE],
-    paths: relativePaths(workspace, paths),
+    paths: relativePaths(workspace, paths.get(workspace.relativeRoot)),
   };
 }
 
@@ -258,19 +260,19 @@ export async function createManagedKnipConfig(
   assertEntryPoints(inspection, options.entryPoints ?? []);
   const helpers = await loadKnipHelpers();
   const inputs: ConfigInputs = { inspection, registry, helpers, options };
-  const { aliases, paths } = await prepareAliases(inputs);
+  const prepared = await prepareAliases(inputs);
   const manifests = await readManifests(inputs);
   const workspaces: Record<string, ManagedKnipWorkspace> = {};
   for (const workspace of inspection.workspaces) {
     const root = workspace.relativeRoot;
-    const workspaceAliases = aliases.get(root);
+    const workspaceAliases = prepared.aliases.get(root);
     if (workspaceAliases !== undefined)
       await validateAliasedImports(inputs, workspace, workspaceAliases);
     workspaces[root] = await configureWorkspace(
       inputs,
       workspace,
       manifests,
-      paths.get(root),
+      prepared,
     );
   }
   return Object.freeze({

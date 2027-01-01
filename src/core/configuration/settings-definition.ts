@@ -1,7 +1,5 @@
-import type { z } from "zod";
 import type { CheckId } from "../catalog/check-ids.js";
 
-type SettingScope = "repository" | "workspace" | "file";
 type EslintRuleSeverity = "off" | "warn" | "error" | 0 | 1 | 2;
 
 export type EslintRuleConfiguration =
@@ -15,11 +13,3 @@ export type SettingOrigin =
 export type ResolvedConfigurationOrigins = Readonly<
   Record<CheckId, Readonly<Record<string, SettingOrigin>>>
 >;
-
-export interface ManagedSettingsDefinition<TSettings extends object> {
-  readonly scope: SettingScope;
-  readonly schema: z.ZodType<TSettings>;
-  readonly defaults: Readonly<TSettings>;
-  readonly describe: Readonly<Record<keyof TSettings, string>>;
-  readonly toEngineOptions: (settings: Readonly<TSettings>) => unknown;
-}

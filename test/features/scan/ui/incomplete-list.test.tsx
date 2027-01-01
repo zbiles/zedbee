@@ -238,10 +238,10 @@ it("groups matching installation failures in the final Ink dashboard", async () 
     }),
   ).lastFrame()!;
   expect(frame.match(/COMPARISON INSTALLATION UNAVAILABLE/gu)).toHaveLength(2);
-  expect(
-    stripAnsi(frame).match(/Checks:\s+Lint, TypeScript/gu),
-    frame,
-  ).toHaveLength(2);
+  for (const target of ["e2e", "extension"])
+    expect(stripAnsi(frame).replaceAll(/\s+/gu, " ")).toContain(
+      `Checks: Lint (${target}), TypeScript (${target})`,
+    );
   expect(frame).toContain("npm --prefix e2e ci");
   expect(frame).toContain("npm --prefix extension ci");
   expect(frame).toContain("4 incomplete");

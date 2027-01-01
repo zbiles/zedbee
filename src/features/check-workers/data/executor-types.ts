@@ -19,6 +19,8 @@ export interface AnalyzerExecutionSessionOptions {
 export interface AnalyzerExecutor {
   /** Optional source-free preparation; the caller still owns close before open. */
   prepare?(): void;
+  /** Settles before any source is shared, so its failure leaves none in use. */
+  ready?(): Promise<unknown>;
   openSession(
     options?: AnalyzerExecutionSessionOptions,
   ): Promise<AnalyzerExecutionSession>;

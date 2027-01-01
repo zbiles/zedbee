@@ -46,7 +46,6 @@ function createProjectLoader(
       repositoryRoot: context.repositoryRoot,
       workspace,
       dependencies,
-      reusePurpose: checkId,
       ...defined({ configsFrom }),
     });
     if (dependencies !== undefined)

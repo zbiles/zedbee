@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import {
   type FileIdentity,
   fileIdentity,
@@ -6,7 +7,6 @@ import {
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import {
   MANAGED_CONFIG_NAME,
-  MANAGED_OUTPUT_PREFIX,
   ManagedConfigError,
   createPrivateTemporaryDirectory,
   isUnchangedDirectory,
@@ -172,7 +172,7 @@ export async function createManagedOutputDirectory(
   }
   const allowed = validateArtifactNames(expectedArtifacts);
   const { path, identity } = await createPrivateTemporaryDirectory(
-    `${MANAGED_OUTPUT_PREFIX}${name}-`,
+    `${TEMPORARY_FOLDERS.duplicationOutput}${name}-`,
   );
   return new PrivateOutputDirectory(path, identity, allowed);
 }

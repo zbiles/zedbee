@@ -6,7 +6,7 @@ import {
   ruleCheckId,
   type ManagedConfigOptions,
 } from "./managed-config.js";
-import { managedRuleInventory } from "../../../core/configuration/checks/eslint-rules.js";
+import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
 import { ManagedEslintFailure } from "../../../core/checks/failures/eslint-failure.js";
 import {
   analysisKey,
@@ -41,11 +41,11 @@ function withoutOtherRules(
 ): ESLint.LintResult[] {
   const checkId = ruleCheckId(mode);
   if (checkId === undefined) return results;
-  const rules = managedRuleInventory(checkId);
   return results.map((result) => ({
     ...result,
     messages: result.messages.filter(
-      ({ ruleId }) => ruleId === null || rules.has(ruleId),
+      ({ ruleId }) =>
+        ruleId === null || managedRule(checkId, ruleId) !== undefined,
     ),
   }));
 }

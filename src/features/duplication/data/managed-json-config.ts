@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import {
   type FileIdentity,
   fileIdentity,
@@ -7,7 +8,6 @@ import { isFileNotFound } from "../../../shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import {
   MANAGED_CONFIG_NAME,
-  MANAGED_CONFIG_PREFIX,
   ManagedConfigError,
   createPrivateTemporaryDirectory,
   isUnchangedDirectory,
@@ -144,7 +144,7 @@ export async function writeManagedJsonConfig(
   }
   const contents = encodeConfig(value);
   const { path, identity } = await createPrivateTemporaryDirectory(
-    MANAGED_CONFIG_PREFIX,
+    TEMPORARY_FOLDERS.duplicationConfig,
   );
   const file = new PrivateConfigFile(path, identity, name, contents);
   try {

@@ -25,6 +25,7 @@ import {
   dispatchToSlot,
   evictIdleSlot,
   idleSlotFor,
+  waitsForSharedResults,
 } from "./slot-assignment.js";
 import { defaultWorkerEntry } from "./supervisor-process.js";
 import type { WorkerOutcome } from "./worker-job.js";
@@ -174,7 +175,9 @@ class LocalExecutor implements AnalyzerExecutor, LocalSessionOwner {
     );
     const index = this.queue.findIndex(
       (job) =>
-        !networkBusy || executionClassFor(job.request.checkId) !== "network",
+        (!networkBusy ||
+          executionClassFor(job.request.checkId) !== "network") &&
+        !waitsForSharedResults(job, this.slots),
     );
     if (index < 0) return false;
     const job = this.queue[index]!;
