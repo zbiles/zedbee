@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../shared/settings/limits.js";
 import { SOURCE_PATH } from "../../project/source-paths.js";
 import { pathBelowRoot } from "../../../shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
@@ -91,7 +92,11 @@ class CompilerChanges {
   async classify(): Promise<CompilerChangeClassification> {
     const { baselineInspection, targetInspection } = this.context;
     const inspections = [baselineInspection, targetInspection];
-    if (inspections.some(({ workspaces }) => workspaces.length > 32))
+    if (
+      inspections.some(
+        ({ workspaces }) => workspaces.length > LIMITS.compilerScope.workspaces,
+      )
+    )
       return this.incomplete();
     this.separateNpmRoots = findSeparateNpmRoots(targetInspection, inspections);
     const inputs = await this.collectInputs(new Set(inspections));

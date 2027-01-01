@@ -1,11 +1,20 @@
+import type { ConfigProblem } from "./config-problem.js";
 import { isRecord } from "../../../../shared/is-record.js";
 import { containedRelativeRequest } from "./config-requests.js";
+
+/** What is wrong with a file's contents, before it is known which file. */
+export class ConfigContentError extends TypeError {
+  constructor(readonly problem: ConfigProblem) {
+    super("Invalid TypeScript configuration");
+  }
+}
 
 /** Internal config failures retain only repository paths and numeric TS codes. */
 export class SnapshotConfigurationError extends Error {
   readonly codes: readonly number[];
   constructor(
     readonly configPath: string,
+    readonly problem: ConfigProblem,
     codes: readonly number[] = [],
   ) {
     super("Invalid TypeScript configuration");
@@ -19,23 +28,19 @@ export function containedRepositoryPath(
   requested: string,
 ): string {
   const result = containedRelativeRequest(from, requested);
-  if (result === undefined) {
-    throw new TypeError("Unsafe TypeScript configuration path");
-  }
+  if (result === undefined) throw new ConfigContentError("outside");
   return result;
 }
 
 export function record(value: unknown): Record<string, unknown> {
-  if (!isRecord(value)) {
-    throw new TypeError("Invalid TypeScript configuration");
-  }
+  if (!isRecord(value)) throw new ConfigContentError("shape");
   return value;
 }
 
 function stringList(configPath: string, value: unknown): void {
   if (value === undefined) return;
   if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new TypeError("Invalid TypeScript configuration path list");
+    throw new ConfigContentError("shape");
   }
   for (const item of value as string[]) {
     containedRepositoryPath(configPath, item.replaceAll("*", "placeholder"));
@@ -51,23 +56,23 @@ export function validateConfigPaths(configPath: string, value: unknown): void {
   if (extension !== undefined) {
     const values = Array.isArray(extension) ? extension : [extension];
     if (values.some((item) => typeof item !== "string")) {
-      throw new TypeError("Invalid TypeScript configuration extension");
+      throw new ConfigContentError("shape");
     }
     for (const item of values as string[]) {
       if (!item.startsWith(".")) {
-        throw new TypeError("Package TypeScript configuration is not allowed");
+        throw new ConfigContentError("package-extends");
       }
       containedRepositoryPath(configPath, item);
     }
   }
   if (config.references !== undefined) {
     if (!Array.isArray(config.references)) {
-      throw new TypeError("Invalid TypeScript project references");
+      throw new ConfigContentError("shape");
     }
     for (const reference of config.references) {
       const path = record(reference).path;
       if (typeof path !== "string") {
-        throw new TypeError("Invalid TypeScript project reference");
+        throw new ConfigContentError("shape");
       }
       containedRepositoryPath(configPath, path);
     }
@@ -84,8 +89,7 @@ export function validateConfigPaths(configPath: string, value: unknown): void {
   ] as const) {
     const path = options[field];
     if (path === undefined) continue;
-    if (typeof path !== "string")
-      throw new TypeError("Invalid TypeScript path");
+    if (typeof path !== "string") throw new ConfigContentError("shape");
     containedRepositoryPath(configPath, path);
   }
   stringList(configPath, options.typeRoots);

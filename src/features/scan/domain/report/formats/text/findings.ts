@@ -7,7 +7,7 @@ import {
   truncateTerminalCells,
   wrapLabeledTerminalWords,
 } from "../../../../../../shared/text/cells.js";
-import { findingCheckLabel } from "../../sections/check-label.js";
+import { findingTool } from "../../sections/check-label.js";
 
 export function descriptionLines(
   label: "Issue" | "Fix" | "Attribution" | "Path",
@@ -19,7 +19,7 @@ export function descriptionLines(
 }
 
 function findingHeader(finding: Finding, width: number): string[] {
-  const left = `${findingCheckLabel(finding.check)}  ${finding.rule}`;
+  const left = `${findingTool(finding)}  ${finding.rule}`;
   const location = finding.location;
   if (location === undefined) return chunkTerminalCells(left, width);
   const right = `${location.file}:${location.startLine ?? 1}`;
