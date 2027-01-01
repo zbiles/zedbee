@@ -2,7 +2,7 @@ import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
 import type { Finding } from "../../../core/findings/types.js";
-import { findingCheckLabel } from "../domain/report/sections/check-label.js";
+import { findingTool } from "../domain/report/sections/check-label.js";
 import type { ThemeTone } from "../../../shared/ui/theme.js";
 import { TonedText } from "../../../shared/ui/toned-text.js";
 
@@ -112,7 +112,7 @@ function FindingHeader({
   readonly width: number;
   readonly color: boolean;
 }) {
-  const header = `${findingCheckLabel(finding.check)}  ${finding.rule}`;
+  const header = `${findingTool(finding)}  ${finding.rule}`;
   const location =
     finding.location === undefined
       ? undefined

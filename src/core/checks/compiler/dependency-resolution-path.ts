@@ -1,8 +1,5 @@
-import {
-  isContainedPath,
-  normalizeRepositoryPath,
-} from "../../../shared/repository-path.js";
-import { posix, relative, resolve } from "node:path";
+import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import { posix } from "node:path";
 
 export interface WorkspaceDirectoryAlias {
   readonly relativeRoot: string;
@@ -25,21 +22,5 @@ export function physicalWorkspaceRelativePath(
   return posix.join(
     alias.canonicalRelativeRoot,
     normalized.slice(alias.relativeRoot.length),
-  );
-}
-
-/** The package lookup for a snapshot source starts at its live counterpart. */
-export function dependencyResolutionContainingFile(
-  repositoryRoot: string,
-  snapshotRoot: string,
-  containingFile: string,
-  alias?: WorkspaceDirectoryAlias,
-): string {
-  const file = resolve(containingFile);
-  return resolve(
-    repositoryRoot,
-    isContainedPath(snapshotRoot, file)
-      ? physicalWorkspaceRelativePath(relative(snapshotRoot, file), alias)
-      : "src/index.ts",
   );
 }

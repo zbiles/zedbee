@@ -1,4 +1,4 @@
-import { dirname, resolve } from "node:path";
+import { dirname } from "node:path";
 import * as ts from "typescript";
 import { packageName } from "../project/package-name.js";
 
@@ -82,22 +82,5 @@ export function leadsToInstalledPackage(
     selectedTypeScriptPathMapping(paths, specifier)?.targets.some(
       (target) => installedPart(target) !== undefined,
     ) === true
-  );
-}
-
-/** The absolute paths that `paths` gives an import, in the order to try them. */
-export function typeScriptPathTargets(
-  snapshotRoot: string,
-  options: ts.CompilerOptions,
-  specifier: string,
-): readonly string[] {
-  const mapping = selectedTypeScriptPathMapping(options.paths ?? {}, specifier);
-  if (mapping === undefined) return [];
-  const base = pathMappingBase(snapshotRoot, options);
-  return mapping.targets.map((target) =>
-    resolve(
-      base,
-      target.replace("*", () => mapping.capture ?? "*"),
-    ),
   );
 }

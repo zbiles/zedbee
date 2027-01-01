@@ -92,14 +92,25 @@ describe("build output of a referenced project", () => {
     expect(await checkApp(MAIN)).toEqual([["typescript/TS2307", MAIN]]);
   });
 
-  it("is still required without a reference to the project", async () => {
-    for (const fixture of [value.baseline, value.staged])
-      await fixture.writeJson("packages/app/tsconfig.json", {
-        compilerOptions: { module: "ESNext", moduleResolution: "Bundler" },
+  it.each(["@org/lib", "~lib/size/width"])(
+    "is still required without a reference to the project (%s)",
+    async (from) => {
+      await value.live.write(
+        "packages/lib/dist/size/width.d.ts",
+        "export declare const width: number;\n",
+      );
+      for (const fixture of [value.baseline, value.staged])
+        await fixture.writeJson("packages/app/tsconfig.json", {
+          compilerOptions: {
+            module: "ESNext",
+            moduleResolution: "Bundler",
+            paths: { "~lib/*": ["../../node_modules/@org/lib/dist/*"] },
+          },
+        });
+      await value.staged.write(MAIN, usesWidth(from));
+      await expect(checkApp(MAIN)).rejects.toMatchObject({
+        code: "COMPARISON_INPUTS_UNVERIFIED",
       });
-    await value.staged.write(MAIN, usesWidth("@org/lib"));
-    await expect(checkApp(MAIN)).rejects.toMatchObject({
-      code: "COMPARISON_INPUTS_UNVERIFIED",
-    });
-  });
+    },
+  );
 });

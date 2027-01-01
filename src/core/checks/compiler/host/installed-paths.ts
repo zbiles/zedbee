@@ -1,5 +1,4 @@
-import { dirname, resolve } from "node:path";
-import * as ts from "typescript";
+import { resolve } from "node:path";
 import {
   directoryEntries,
   matchFiles,
@@ -7,7 +6,6 @@ import {
   type DirectoryEntries,
 } from "../captured-directory.js";
 import { physicalWorkspaceRelativePath } from "../dependency-resolution-path.js";
-import { typeScriptPathTargets } from "../path-mapping.js";
 import {
   repositoryPath,
   type SnapshotProgramState,
@@ -45,25 +43,6 @@ export function installedPath(
   return linked === undefined
     ? resolve(folder, ...rest)
     : resolve(snapshotRoot, linked, ...rest);
-}
-
-interface ImportRequest {
-  readonly specifier: string;
-  readonly containingFile: string;
-  readonly resolutionOptions: ts.CompilerOptions;
-}
-
-/** The real paths for an import that is written through `node_modules`, itself or
- * in `paths`, in the order to try them. Empty for other imports. */
-export function installedImportPaths(
-  state: SnapshotProgramState,
-  { specifier, containingFile, resolutionOptions }: ImportRequest,
-): readonly string[] {
-  const written = ts.isExternalModuleNameRelative(specifier)
-    ? [resolve(dirname(containingFile), specifier)]
-    : typeScriptPathTargets(state.snapshotRoot, resolutionOptions, specifier);
-  const real = written.map((path) => installedPath(state, path) ?? path);
-  return real.every((path, index) => path === written[index]) ? [] : real;
 }
 
 /** Lists the installed files that a project names a `node_modules` folder for.

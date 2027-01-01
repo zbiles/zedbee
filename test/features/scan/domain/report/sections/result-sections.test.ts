@@ -135,6 +135,7 @@ describe("buildScanResultSections", () => {
       {
         title: "OSV UNAVAILABLE",
         fields: [
+          { label: "Check", value: "Vulnerabilities" },
           { label: "Issue", value: "OSV is unavailable." },
           {
             label: "Availability",
