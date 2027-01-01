@@ -1,6 +1,9 @@
 import { checkDefinition } from "../../catalog/check-definitions.js";
 import type { CheckId } from "../../catalog/check-ids.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
+import {
+  IGNORED_DIRECTORY_SET,
+  TOOL_DIRECTORY_SET,
+} from "../../files/ignored-directories.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
@@ -13,17 +16,19 @@ import type {
   InspectionContext,
 } from "../contract/adapter.js";
 
-const IGNORED_DIRECTORIES: ReadonlySet<string> = new Set(
-  IGNORED_DIRECTORY_NAMES,
-);
-
 type FilePolicy = ReturnType<typeof workspaceComparisonFilePolicy>;
 
-function isIgnored(path: string): boolean {
+function isInside(folders: ReadonlySet<string>, path: string): boolean {
   return path
     .split("/")
     .slice(0, -1)
-    .some((part) => IGNORED_DIRECTORIES.has(part));
+    .some((part) => folders.has(part));
+}
+
+function supportedSource(checkId: CheckId): RegExp {
+  return checkDefinition(checkId)?.compiler === "program"
+    ? MANAGED_TYPESCRIPT_PATH
+    : MANAGED_SOURCE_PATH;
 }
 
 /** Changed source the check would analyze if some workspace contained it. */
@@ -34,17 +39,14 @@ function changedPathsOutsideWorkspaces(
 ): readonly string[] {
   const { unownedSourceFiles, workspaces } = context.targetInspection;
   const unowned = new Set(unownedSourceFiles ?? []);
-  const supported =
-    checkDefinition(checkId)?.compiler === "program"
-      ? MANAGED_TYPESCRIPT_PATH
-      : MANAGED_SOURCE_PATH;
+  const supported = supportedSource(checkId);
   return [...context.changeSet.files.values()]
     .filter(
       ({ path, status }) =>
         status !== "deleted" &&
         (workspaces.length === 0 || unowned.has(path)) &&
         supported.test(path) &&
-        !isIgnored(path) &&
+        !isInside(IGNORED_DIRECTORY_SET, path) &&
         policyForFile(checkId, path, "target").severity !== "off",
     )
     .map(({ path }) => path)
@@ -76,6 +78,29 @@ function losesCoverage(
       policy.typeInformation === "required" &&
       MANAGED_TYPESCRIPT_PATH.test(path))
   );
+}
+
+/**
+ * Changed source in folders such as build and generated, which are taken to
+ * hold output. They can hold handwritten code too, so skipping it is reported.
+ */
+export function changedPathsInOutputFolders(
+  checkId: CheckId,
+  context: InspectionContext,
+): readonly string[] {
+  const policyForFile = workspaceComparisonFilePolicy(context);
+  const supported = supportedSource(checkId);
+  return [...context.changeSet.files.values()]
+    .filter(
+      ({ path, status }) =>
+        status !== "deleted" &&
+        supported.test(path) &&
+        isInside(IGNORED_DIRECTORY_SET, path) &&
+        !isInside(TOOL_DIRECTORY_SET, path) &&
+        policyForFile(checkId, path, "target").severity !== "off",
+    )
+    .map(({ path }) => path)
+    .sort(compareCodeUnits);
 }
 
 /** Sorts changed source no workspace contains into lost and merely unowned. */

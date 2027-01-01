@@ -12,6 +12,15 @@ import { resolveInteractiveHookChoices } from "./hook-choices.js";
 import type { InitPreparation } from "./preparation.js";
 import type { InitRun } from "./run.js";
 
+/** Tracking is only offered as on when the saved choice can be read. */
+function savedTelemetryChoice({ io, dependencies }: InitRun): boolean {
+  try {
+    return dependencies.readTelemetryPreference?.(io.env) ?? true;
+  } catch {
+    return false;
+  }
+}
+
 /** Asks the user to review the setup. False means they cancelled. */
 export async function promptForInitProposal(
   run: InitRun,
@@ -23,8 +32,7 @@ export async function promptForInitProposal(
   const telemetryDisabledByEnvironment = new Environment(io.env)
     .telemetryDisabled;
   const telemetryEnabled =
-    !telemetryDisabledByEnvironment &&
-    (dependencies.readTelemetryPreference?.(io.env) ?? true);
+    !telemetryDisabledByEnvironment && savedTelemetryChoice(run);
   const { integrations, selection, choices, limitations } =
     await resolveInteractiveHookChoices({
       repositoryRoot,
