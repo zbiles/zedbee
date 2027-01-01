@@ -1,6 +1,7 @@
 import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
 import { sep } from "node:path";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
+import { ruleMessage } from "./rule-messages.js";
 import {
   isSyntaxCheck,
   selectedChecks,
@@ -9,20 +10,6 @@ import {
   type PythonFileResult,
   type PythonSnapshotFile,
 } from "./snapshot-contract.js";
-
-const messages: Record<string, string> = {
-  F401: "An imported name is unused.",
-  F821: "A name is undefined.",
-  F841: "A local variable is assigned but never used.",
-  E402: "An import appears after other statements.",
-  E722: "A bare except catches all exceptions.",
-  E999: "Python syntax is invalid.",
-  "invalid-syntax": "Python syntax is invalid.",
-  S102: "Dynamic execution can run untrusted code.",
-  S307: "Dynamic evaluation can run untrusted code.",
-  S501: "TLS certificate verification is disabled.",
-  S506: "Unsafe YAML loading can execute code.",
-};
 
 interface RuffDiagnostic {
   readonly filename: string;
@@ -108,11 +95,7 @@ function ruleDiagnostic(
   return {
     check,
     ruleId: d.code,
-    message:
-      messages[d.code] ??
-      (check === "security"
-        ? "Python structural security rule reported a finding."
-        : "Python lint rule reported a finding."),
+    message: ruleMessage(d.code, check),
     line: d.location.row,
     endLine: d.end_location.row,
     column: d.location.column,

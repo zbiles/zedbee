@@ -2,10 +2,16 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
 import type { PythonCheckId } from "../../../../src/features/python/domain/adapters.js";
+import { ruleMessage } from "../../../../src/features/python/domain/rule-messages.js";
+import {
+  lintDefaults,
+  securityDefaults,
+} from "../../../../src/features/python/domain/ruff-rules.js";
 import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
 
 const parser = fileURLToPath(
@@ -270,6 +276,37 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
         ).filter((found) => found.startsWith("new")),
       ).toEqual([`new C901 ${line}`]);
     });
+  });
+
+  it("says what each rule it selects reports", async () => {
+    const { stdout } = await execa(process.env.ZEDBEE_TEST_RUFF!, [
+      ...["rule", "--all", "--output-format", "json"],
+    ]);
+    const rules = JSON.parse(stdout) as { code: string | null }[];
+    const selected = rules
+      .map(({ code }) => code ?? "")
+      .filter((code) =>
+        [...lintDefaults, ...securityDefaults].some(
+          (prefix) =>
+            code.startsWith(prefix) && /^(?:[ES]\d|F\d{3}$)/u.test(code),
+        ),
+      );
+    expect(selected.length).toBeGreaterThan(50);
+    expect(
+      selected.filter((code) =>
+        ruleMessage(code, "lint").includes("rule reported"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("knows the names and annotations of new Python versions", async () => {
+    const after = `class A:
+    def copy(self) -> A:
+        raise ExceptionGroup("x", [PythonFinalizationError(missing)])
+`;
+    expect(
+      await findings("lint", { before: "", after, added: [1, 2, 3] }),
+    ).toEqual(["new F821 3"]);
   });
 
   const use = "def f(x):\n    return json.loads(x)\n";
