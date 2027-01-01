@@ -3,7 +3,7 @@ import {
   CONFIGURABLE_CHECK_IDS,
   CONFIGURABLE_RULE_CHECK_IDS,
   isConfigurableRuleCheckId,
-  managedSettingDefinition,
+  managedSettingKeys,
 } from "../../../src/core/configuration/settings-registry.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 
@@ -18,7 +18,12 @@ describe("managed settings registry", () => {
       "reactCorrectness",
       "reactAccessibility",
     ]);
-    expect(managedSettingDefinition("types")).toBeUndefined();
+    expect(managedSettingKeys("types")).toEqual([]);
+    expect(managedSettingKeys("duplication")).toEqual([
+      "minLines",
+      "minTokens",
+      "mode",
+    ]);
     expect(CONFIGURABLE_RULE_CHECK_IDS).toEqual([
       "lint",
       "reactCorrectness",

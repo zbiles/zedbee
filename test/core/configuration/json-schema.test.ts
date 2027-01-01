@@ -129,6 +129,29 @@ function rulePropertiesFor(checkId: string): Record<string, unknown> {
 }
 
 describe("Zedbee configuration JSON Schema", () => {
+  it("explains every formatting, duplication and accessibility setting", async () => {
+    type Node = Readonly<Record<string, unknown>>;
+    const undescribed: string[] = [];
+    const explained = new Set<string>();
+    const visit = (node: unknown, insideSettings: boolean): void => {
+      if (typeof node !== "object" || node === null) return;
+      for (const [key, value] of Object.entries(node as Node)) {
+        if (insideSettings && key === "properties")
+          for (const [name, setting] of Object.entries(value as Node))
+            if (typeof (setting as Node).description === "string")
+              explained.add(name);
+            else undescribed.push(name);
+        visit(value, key === "settings");
+      }
+    };
+    visit(JSON.parse(await serializeConfigJsonSchema()), false);
+
+    expect(undescribed).toEqual([]);
+    expect([...explained]).toEqual(
+      expect.arrayContaining(["printWidth", "minTokens", "components"]),
+    );
+  });
+
   it("publishes each runtime check as one editor-visible property", () => {
     const schema = generateConfigJsonSchema() as {
       properties: {

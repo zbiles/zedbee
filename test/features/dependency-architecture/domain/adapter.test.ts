@@ -147,6 +147,34 @@ describe("dependencyArchitectureAdapter", () => {
     );
   });
 
+  it.each(["../missing.js", "../other/missing.js"])(
+    "attributes an unresolved import of %s from a parent folder",
+    async (specifier) => {
+      const context = await edgeContext(
+        `import missing from '${specifier}'; export const changed = missing;\n`,
+        () => Promise.resolve(),
+      );
+      expect(await stagedFindings(context)).toEqual([
+        expect.objectContaining({
+          rule: DEPENDENCY_RULE_NAMES.unresolved,
+          location: { file: "src/changed.ts" },
+        }),
+      ]);
+    },
+  );
+
+  it("leaves an old unresolved import from a parent folder alone", async () => {
+    const context = await edgeContext(
+      "export const changed = 2;\n",
+      (fixture) =>
+        fixture.write(
+          "src/old.ts",
+          "import { made } from '../generated/made.js'; export const old = made;\n",
+        ),
+    );
+    expect(await stagedFindings(context)).toEqual([]);
+  });
+
   it("attributes a new production-to-test edge", async () => {
     const context = await edgeContext(
       "import { helper } from '../test/helper.js'; export const changed = helper;\n",
