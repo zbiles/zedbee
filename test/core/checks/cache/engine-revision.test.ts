@@ -264,7 +264,7 @@ it("does not reuse a completed dead-code observation from before snapshot-specif
   );
   if (current === undefined) throw new Error("Missing dead-code identity");
   const legacy = current.replace(
-    "v11-vite-policy-snapshots",
+    "v12-installed-aliases",
     "v10-vite-html-entries",
   );
   await fixture.writeJson("package.json", {

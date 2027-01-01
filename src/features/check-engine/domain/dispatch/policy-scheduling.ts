@@ -1,5 +1,9 @@
 import { SOURCE_PATH } from "../../../../core/project/source-paths.js";
-import { hasPythonChange, PYTHON_TARGET_ID } from "../../../python/index.js";
+import {
+  hasPythonChange,
+  PYTHON_TARGET_ID,
+  pythonChangedPaths,
+} from "../../../python/index.js";
 import { usesProjectEngine } from "../../../../core/configuration/project-engine.js";
 import {
   checksWhere,
@@ -84,7 +88,7 @@ function workspacePaths(
     typescript: () =>
       sourceFiles.filter((path) => TYPESCRIPT_SOURCE.test(path)),
   };
-  return CHECK_DEFINITIONS[checkId].workspaceFiles.flatMap((kind) =>
+  return (checkDefinition(checkId)?.workspaceFiles ?? []).flatMap((kind) =>
     paths[kind](),
   );
 }
@@ -196,6 +200,49 @@ export async function shouldScheduleTarget({
   );
 }
 
+const SEVERITY_ORDER = ["off", "warn", "error"] as const;
+
+function changesRunPolicy(config: ResolvedConfig, checkId: CheckId): boolean {
+  return (
+    config.exclusions.some(({ checks }) => checks.includes(checkId)) ||
+    config.overrides.some(({ checks }) => {
+      const patch = checks[checkId];
+      return patch?.severity !== undefined || patch?.when !== undefined;
+    })
+  );
+}
+
+/**
+ * One run covers many files, so it takes the strictest severity and timing any
+ * of them asks for. Turning a check off for the tests must not turn it off for
+ * everything else. Each finding still gets its own file's severity later.
+ */
+function strictestPolicy(
+  policy: ResolvedCheckPolicy,
+  filePolicies: readonly Readonly<ResolvedCheckPolicy>[],
+): ResolvedCheckPolicy {
+  if (filePolicies.length === 0) return policy;
+  const severities = new Set(filePolicies.map(({ severity }) => severity));
+  return {
+    ...policy,
+    severity: SEVERITY_ORDER.findLast((severity) => severities.has(severity))!,
+    when: filePolicies.some(({ when }) => when === "always")
+      ? "always"
+      : "relevant",
+  };
+}
+
+/** The files a run can report on. */
+function reportablePaths({
+  checkId,
+  target,
+  context: { changeSet, targetInspection },
+}: Pick<ScheduledTarget, "checkId" | "target" | "context">) {
+  return target.id === PYTHON_TARGET_ID
+    ? pythonChangedPaths(changeSet, "target")
+    : actualRelevantPaths(checkId, target, targetInspection, changeSet);
+}
+
 export async function resolveScheduledTargetPolicy(
   config: ResolvedConfig,
   {
@@ -210,12 +257,20 @@ export async function resolveScheduledTargetPolicy(
     readonly policyForFile: FilePolicyResolver;
   },
 ): Promise<Readonly<ResolvedCheckPolicy> | undefined> {
-  const policy = resolveTargetPolicy(
+  const targetPolicy = resolveTargetPolicy(
     config,
     checkId,
     target,
     context.targetInspection,
   );
+  const policy = changesRunPolicy(config, checkId)
+    ? strictestPolicy(
+        targetPolicy,
+        reportablePaths({ checkId, target, context }).map((path) =>
+          policyForFile(checkId, path, "target"),
+        ),
+      )
+    : targetPolicy;
   return (await shouldScheduleTarget({
     checkId,
     target,

@@ -102,6 +102,50 @@ describe("TypeScript observation adapter", () => {
     ]);
   });
 
+  const project = (...include: readonly string[]) => ({
+    compilerOptions: { strict: true, noEmit: true, types: [] },
+    include,
+  });
+  const broken = "export const value: number = 'text';\n";
+
+  it("reports a problem once when two projects include its file", async () => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("tsconfig.json", project("src"));
+      await fixture.writeJson("tsconfig.test.json", project("src", "test"));
+      await fixture.write("test/value.ts", "export {};\n");
+      await fixture.write("src/value.ts", "export const value = 1;\n");
+    }
+    await value.staged.write("src/value.ts", broken);
+
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value),
+    );
+    expect(targetObservations.map(({ rule }) => rule)).toEqual([
+      "typescript/TS2322",
+    ]);
+  });
+
+  it("keeps an old problem old when another project starts including its file", async () => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("tsconfig.json", project("src"));
+      await fixture.write("src/value.ts", broken);
+    }
+    await value.staged.writeJson("tsconfig.test.json", project("src", "test"));
+    const run = await context(value, changes("tsconfig.test.json"));
+
+    const { findings } = await observationCheckResult(
+      "types",
+      await typescriptAdapter.collect(run),
+      run,
+      true,
+    );
+    expect(findings.map(({ attribution }) => attribution.staged)).toEqual([
+      false,
+    ]);
+  });
+
   it("reports a new project-level unresolved-module diagnostic", async () => {
     const observations = await analyzeTypescriptSnapshots({
       baseline: { "src/main.ts": "export {};" },

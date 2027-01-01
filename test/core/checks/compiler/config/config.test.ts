@@ -8,6 +8,7 @@ import {
   loadSnapshotProgramInput,
   loadSnapshotProgramProjects,
 } from "../../../../../src/core/checks/compiler/config/config.js";
+import { LinkedFolders } from "../../../../../src/core/checks/compiler/linked-folders.js";
 import { configHost } from "../../../../../src/core/checks/compiler/config/config-host.js";
 import {
   createAnalysisReuseSession,
@@ -61,7 +62,7 @@ describe("validated compiler input preparation", () => {
     ).fileNames;
     const actual = ts.parseJsonConfigFileContent(
       options,
-      configHost(captured),
+      configHost(captured, new LinkedFolders()),
       value.root,
     ).fileNames;
     expect(actual.sort()).toEqual(expected.sort());

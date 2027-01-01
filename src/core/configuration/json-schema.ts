@@ -1,10 +1,7 @@
 import { CONFIGURABLE_RULE_CHECK_IDS } from "./settings-registry.js";
 import { format } from "prettier";
 import { z } from "zod";
-import {
-  managedRuleInventory,
-  type RuleCheckId,
-} from "./checks/eslint-rules.js";
+import { managedRuleIds, type RuleCheckId } from "./checks/eslint-rules.js";
 import { configFileSchema } from "./schema.js";
 
 type ConfigJsonSchema = Record<string, unknown>;
@@ -52,7 +49,7 @@ function boundedRuleSettingsJsonSchema(checkId: RuleCheckId): ConfigJsonSchema {
   return {
     type: "object",
     properties: Object.fromEntries(
-      [...managedRuleInventory(checkId).keys()]
+      [...managedRuleIds(checkId)]
         .sort()
         .map((ruleId) => [ruleId, ruleConfigurationJsonSchemaReference()]),
     ),
