@@ -92,6 +92,7 @@ function prepared(): PreparedFixPlan {
     repositoryRoot: "/private/fixture-secret-marker",
     candidates: [],
     workingFiles: new Map(),
+    hasStagedChanges: true,
     temporaryReportMaxAgeMs: 1000,
     publicPlan: {
       target: "index",

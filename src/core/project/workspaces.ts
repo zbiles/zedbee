@@ -9,7 +9,12 @@ import {
 } from "./package-manifest.js";
 import { readPnpmWorkspacePatterns } from "./pnpm-workspace.js";
 import { parseJsonData } from "../files/read-json.js";
-import { type ProjectSources, readProjectData } from "./project-data.js";
+import {
+  type ProjectSources,
+  isInvalidData,
+  readProjectData,
+  wasReadableBefore,
+} from "./project-data.js";
 import {
   type SnapshotRegistry,
   pathExists,
@@ -19,7 +24,9 @@ import {
   allPackageManifests,
   discoverSelectedWorkspaceManifests,
   nestedManifestOrder,
+  standaloneManifests,
 } from "./workspace-manifests.js";
+import { workspaceContainsFile } from "./workspace-owner.js";
 import {
   type CompiledPatterns,
   compileWorkspacePatterns,
@@ -48,6 +55,8 @@ interface DiscoveryContext {
   readonly sources: ProjectSources;
   /** No explicit workspace patterns: independent projects may live anywhere. */
   readonly independent: boolean;
+  /** Manifests the repository's workspace patterns select. */
+  readonly listed: ReadonlySet<string>;
   readonly workspaces: DiscoveredWorkspace[];
   readonly patternsByRoot: Map<string, CompiledPatterns>;
 }
@@ -56,6 +65,34 @@ interface DiscoveryContext {
 function parseManifest(contents: string, path: string) {
   const value = parseJsonData(contents, path);
   return { value, manifest: parsePackageManifest(value, path) };
+}
+
+/**
+ * Reads a nested package.json. Templates and test samples often hold ones that
+ * are not valid, and package managers never open them, so such a folder counts
+ * as a project without settings. That does not hold when a parent project lists
+ * it as a workspace, or when this change is what broke the file.
+ */
+async function readNestedManifest(
+  { sources, workspaces }: DiscoveryContext,
+  path: string,
+  listedByParent: boolean,
+) {
+  try {
+    return await readProjectData(sources, path, parseManifest);
+  } catch (error) {
+    const insideProject = workspaces.some(({ relativeRoot }) =>
+      workspaceContainsFile(relativeRoot, path),
+    );
+    if (
+      listedByParent ||
+      !insideProject ||
+      !isInvalidData(error) ||
+      (await wasReadableBefore(sources, path, parseManifest))
+    )
+      throw error;
+    return parseManifest("{}", path);
+  }
 }
 
 async function readRootManifest(
@@ -153,10 +190,10 @@ async function discoverWorkspace(
     manifestPath,
     relativeRoot,
   );
-  const { value, manifest } = await readProjectData(
-    sources,
+  const { value, manifest } = await readNestedManifest(
+    context,
     manifestPath,
-    parseManifest,
+    independent ? explicitlySelected : context.listed.has(manifestPath),
   );
   const pnpmWorkspacePatterns = independent
     ? await readPnpmWorkspacePatterns(sources, relativeRoot)
@@ -183,10 +220,13 @@ async function discoverWorkspace(
 
 export async function discoverWorkspaces(
   registry: SnapshotRegistry,
-  readHooks: ProjectSources["readHooks"] = () => undefined,
-  openRepaired?: ProjectSources["openRepaired"],
+  options: Partial<Omit<ProjectSources, "registry">> = {},
 ): Promise<readonly DiscoveredWorkspace[]> {
-  const sources: ProjectSources = { registry, readHooks, openRepaired };
+  const sources: ProjectSources = {
+    readHooks: () => undefined,
+    ...options,
+    registry,
+  };
   const rootManifest = await readRootManifest(sources);
   const workspacePatterns = compileWorkspacePatterns([
     ...(rootManifest?.workspacePatterns ?? []),
@@ -196,14 +236,18 @@ export async function discoverWorkspaces(
   // Explicit workspace patterns remain authoritative. Otherwise, independent
   // projects may live below a non-JavaScript repository root.
   const independent = workspacePatterns.length === 0;
+  const listed = new Set(
+    discoverSelectedWorkspaceManifests(registry, workspacePatterns),
+  );
   const selectedManifestPaths = nestedManifestOrder(
     independent
       ? allPackageManifests(registry)
-      : discoverSelectedWorkspaceManifests(registry, workspacePatterns),
+      : [...listed, ...standaloneManifests(registry)],
   );
   const context: DiscoveryContext = {
     sources,
     independent,
+    listed,
     workspaces: [],
     patternsByRoot: new Map(),
   };

@@ -16,9 +16,11 @@ export interface ProjectSources {
   readonly readHooks: ReadHooksResolver;
   /** Opens the new version of a repository whose old version is being read. */
   readonly openRepaired?: (() => Promise<SnapshotRegistry>) | undefined;
+  /** Opens the old version of a repository whose new version is being read. */
+  readonly openPrevious?: (() => Promise<SnapshotRegistry>) | undefined;
 }
 
-function isInvalidData(error: unknown): boolean {
+export function isInvalidData(error: unknown): boolean {
   return (
     error instanceof RepositoryInspectionError &&
     error.code === "INVALID_SNAPSHOT_DATA"
@@ -51,4 +53,22 @@ export async function readProjectData<Data>(
     if (!isInvalidData(error)) throw error;
   }
   return parse("{}", path);
+}
+
+/** True when a file that is broken now could be read before the change. */
+export async function wasReadableBefore(
+  { openPrevious }: ProjectSources,
+  path: string,
+  parse: (contents: string, path: string) => unknown,
+): Promise<boolean> {
+  if (openPrevious === undefined) return false;
+  const previous = await openPrevious();
+  if (!pathExists(previous, path)) return false;
+  try {
+    parse(await readBoundedRepositoryData(previous, path), path);
+    return true;
+  } catch (error) {
+    if (!isInvalidData(error)) throw error;
+    return false;
+  }
 }

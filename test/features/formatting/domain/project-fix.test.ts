@@ -100,6 +100,7 @@ function planFor(
         selection,
       },
     ],
+    hasStagedChanges: true,
     temporaryReportMaxAgeMs: 60_000,
     publicPlan: {
       target: "index",

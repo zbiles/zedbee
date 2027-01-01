@@ -27,6 +27,7 @@ describe("managed fixes preserve Git's index", () => {
     ).stdout;
     const plan: PreparedFixPlan = {
       repositoryRoot: repository.root,
+      hasStagedChanges: true,
       temporaryReportMaxAgeMs: 60_000,
       publicPlan: {
         target: "index",

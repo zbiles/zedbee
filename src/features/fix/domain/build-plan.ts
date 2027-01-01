@@ -217,6 +217,7 @@ async function preparePlan(
   const { config, git, signal } = session;
   if (session.kind === "unsupported")
     throw new FixPlanFailedError(session.failures);
+  const hasStagedChanges = session.kind !== "empty";
   const executions = session.kind === "empty" ? [] : session.executions;
   let decision: PolicyDecision | undefined;
   let workingFiles: PreparedFixPlan["workingFiles"] = readonlyMap([]);
@@ -240,9 +241,10 @@ async function preparePlan(
       selected,
       items: planned.items,
       workingFiles,
-      checks: planChecks(selected, executions, planned.items),
+      checks: planChecks(selected, executions, planned.items, hasStagedChanges),
       decision,
     }),
+    hasStagedChanges,
     repositoryRoot,
     candidates: planned.candidates,
     workingFiles,

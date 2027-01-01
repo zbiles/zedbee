@@ -18,6 +18,34 @@ it("does not reuse a compiled pattern after the caller mutates its array", () =>
 });
 
 describe("workspace discovery", () => {
+  it.each([
+    ["/packages/*", ["packages/a"]],
+    ["./packages/../packages/*/", ["packages/a"]],
+    ["./", []],
+    ["../sibling", ["packages/a"]],
+  ])("accepts the workspace pattern %s", async (pattern, expected) => {
+    const fixture = await createInspectionFixture();
+    await fixture.writeJson("package.json", { workspaces: [pattern] });
+    await fixture.writeJson("packages/a/package.json", { name: "a" });
+
+    const inspection = await inspectRepository(fixture.root);
+
+    expect(
+      inspection.workspaces.map(({ relativeRoot }) => relativeRoot),
+    ).toEqual([".", ...expected]);
+  });
+
+  it.each([
+    { devDependencies: null },
+    { devDependencies: [] },
+    { workspaces: { nohoist: ["**/react"] } },
+  ])("accepts %j, as package managers do", (value) => {
+    expect(parsePackageManifest(value, "package.json")).toMatchObject({
+      workspacePatterns: [],
+      dependencyDeclarations: [],
+    });
+  });
+
   it.each([{ main: "../src/dependency.ts" }, { type: "module" }])(
     "keeps resolution-only nested manifests in their parent project: %j",
     async (manifest) => {

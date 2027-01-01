@@ -23,6 +23,7 @@ import {
   renderResultDashboard,
   writeFixResult,
 } from "./output.js";
+import { renderNothingToApply } from "../domain/presentation.js";
 import { reportFixFailure } from "./failure.js";
 import {
   prepareFixPlan,
@@ -88,7 +89,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
         unappliedExitCode,
         applicableFixesAvailable
           ? "Run zedbee fix --yes to apply this plan.\n"
-          : "No trustworthy managed fixes are available to apply.\n",
+          : renderNothingToApply(prepared),
       );
       return unappliedExitCode;
     }
@@ -98,7 +99,7 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
       run,
       review,
       exitCode,
-      "No trustworthy managed fixes are available to apply.\n",
+      renderNothingToApply(prepared),
     );
     return exitCode;
   }

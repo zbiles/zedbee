@@ -144,6 +144,7 @@ export function planChecks(
   selected: readonly FixableCheckId[],
   executions: readonly CheckExecutionResult[],
   items: readonly FixPlanItem[],
+  hasStagedChanges: boolean,
 ): readonly FixPlanCheck[] {
   return Object.freeze(
     selected.map((checkId): FixPlanCheck => {
@@ -198,7 +199,9 @@ export function planChecks(
         status: "not-applicable" as const,
         fixes: 0,
         issues: Object.freeze([]),
-        reason: reasons[0] ?? "No applicable target was found.",
+        reason: hasStagedChanges
+          ? (reasons[0] ?? "No applicable target was found.")
+          : "No changes are staged.",
       });
     }),
   );

@@ -264,7 +264,10 @@ async function inspectSnapshots(
       inspectRepository(snapshots.baselineDir, {
         repairedRoot: snapshots.targetDir,
       }),
-    () => inspectRepository(snapshots.targetDir),
+    () =>
+      inspectRepository(snapshots.targetDir, {
+        previousRoot: snapshots.baselineDir,
+      }),
   );
   const inspection: ChecksInspection = {
     repositoryRoot,

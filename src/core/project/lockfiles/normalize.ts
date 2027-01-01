@@ -1,3 +1,4 @@
+import semver from "semver";
 import { isRecord } from "../../../shared/is-record.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
@@ -84,6 +85,27 @@ export function validateExactVersion(
   return value;
 }
 
+/**
+ * Splits `name@rest` at the first `@` after the name, because a Git address or
+ * a folder in the rest can contain one too.
+ */
+export function splitLocator(
+  locator: string,
+): { readonly name: string; readonly rest: string } | undefined {
+  const delimiter = locator.indexOf("@", 1);
+  return delimiter < 0
+    ? undefined
+    : { name: locator.slice(0, delimiter), rest: locator.slice(delimiter + 1) };
+}
+
+/**
+ * A Git address or local folder has no published version to look up, and must
+ * not be sent to the vulnerability service in place of one.
+ */
+function hasPublishedVersion({ version }: DependencyRecord): boolean {
+  return semver.valid(version, { loose: true }) !== null;
+}
+
 export function validateDependencyRecordCount(
   count: number,
   formatLabel?: string,
@@ -132,10 +154,12 @@ export function finalizeDependencyRecords(
     ]);
     if (!deduplicated.has(key)) deduplicated.set(key, record);
   }
-  const entries = [...deduplicated.values()].map((record) => ({
-    record,
-    path: record.dependencyPath?.join("\0") ?? "",
-  }));
+  const entries = [...deduplicated.values()]
+    .filter(hasPublishedVersion)
+    .map((record) => ({
+      record,
+      path: record.dependencyPath?.join("\0") ?? "",
+    }));
   entries.sort(
     (left, right) =>
       compareCodeUnits(left.record.name, right.record.name) ||

@@ -339,6 +339,33 @@ async function isClassicYarn(invocation, env, run, signal) {
   }
 }
 
+/** True or false for the nearest yarn.lock, undefined when nothing is locked. */
+async function hasClassicYarnLock(projectRoot) {
+  const repositoryRoot = await repositoryTrustRoot(projectRoot);
+  let directory = projectRoot;
+  while (true) {
+    const lockfile = await readFile(join(directory, "yarn.lock"), "utf8").catch(
+      () => "",
+    );
+    if (/^# yarn lockfile v1\r?$/mu.test(lockfile)) return true;
+    if (/^__metadata:/mu.test(lockfile)) return false;
+    if (directory === repositoryRoot) return undefined;
+    directory = dirname(directory);
+  }
+}
+
+/** Yarn 1 and newer Yarn silently rewrite each other's lockfile. */
+async function requireMatchingYarn(projectRoot, classicYarn, packageSpec) {
+  const classicLock = await hasClassicYarnLock(projectRoot);
+  if (classicLock === undefined || classicLock === classicYarn) return;
+  const [project, installed] = classicLock
+    ? ["Yarn 1", "a newer Yarn"]
+    : ["Yarn 2 or newer", "Yarn 1"];
+  throw new Error(
+    `This project's yarn.lock was written by ${project}, but the yarn command found here is ${installed}, which would rewrite the whole file. Nothing was installed. Add Zedbee with the project's own Yarn: yarn add --dev --exact ${packageSpec}`,
+  );
+}
+
 export async function installDependency(
   { manager, cwd, packageSpec, workspaceRoot = false, signal },
   run = execute,
@@ -356,6 +383,8 @@ export async function installDependency(
   const env = installationEnvironment(invocation.path);
   const classicYarn =
     manager === "yarn" && (await isClassicYarn(invocation, env, run, signal));
+  if (manager === "yarn")
+    await requireMatchingYarn(projectRoot, classicYarn, packageSpec);
   const result = await run(
     invocation.command,
     [
