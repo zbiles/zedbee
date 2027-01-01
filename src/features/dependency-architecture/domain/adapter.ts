@@ -17,6 +17,7 @@ import type {
   InspectionContext,
   ObservationCheckAdapter,
 } from "../../../core/checks/contract/adapter.js";
+import { collectOldSide } from "../../../core/checks/results/old-side.js";
 import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
 import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -101,7 +102,10 @@ export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
     inspectManagedCheck("dependencyArchitecture", context),
   async collect(context: CheckRunContext): Promise<CheckObservationSet> {
     try {
-      const baselineObservations = await collectSide(context, "baseline");
+      const old = await collectOldSide(context, () =>
+        collectSide(context, "baseline"),
+      );
+      const baselineObservations = old.side ?? [];
       const targetObservations = await collectSide(
         context,
         "target",
@@ -110,6 +114,7 @@ export const dependencyArchitectureAdapter: ObservationCheckAdapter = {
           context.snapshots.targetDir,
         ),
       );
+      old.compareWith(targetObservations);
       return {
         checkId: "dependencyArchitecture",
         target: context.target,

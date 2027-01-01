@@ -30,7 +30,7 @@ import {
   type SnapshotAliases,
 } from "../../../core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
+import { collectOldSide } from "../../../core/checks/results/old-side.js";
 import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
 import {
@@ -193,36 +193,26 @@ const ENTRY_POINT_PROBLEMS: ReadonlySet<string> = new Set([
   "DEAD_CODE_ENTRY_CONFIGURATION_UNSUPPORTED",
 ]);
 
-function isEntryPointProblem(error: unknown): error is CheckIncompleteError {
+function isEntryPointProblem(error: unknown): boolean {
   return (
     error instanceof CheckIncompleteError &&
     ENTRY_POINT_PROBLEMS.has(error.code)
   );
 }
 
-interface OldSide extends AnalyzedSide {
-  /** Why there is nothing to compare with. */
-  readonly failure?: CheckIncompleteError;
-}
-
 /**
  * Analyzes the old code with its own starting files. When those are not clear,
- * the change may be what fixes them, so the new ones are tried as well.
+ * the change may be what fixes them, so the new ones are used instead.
  */
-async function analyzeOldSide(run: AnalysisRun): Promise<OldSide> {
+async function analyzeBaseline(run: AnalysisRun): Promise<AnalyzedSide> {
   try {
     const own = await ownEntryPoints(run, "baseline");
     return await analyzeSide(run, "baseline", own);
   } catch (error) {
     if (!isEntryPointProblem(error)) throw error;
   }
-  try {
-    const current = await ownEntryPoints(run, "target");
-    return await analyzeSide(run, "baseline", current);
-  } catch (error) {
-    if (!isEntryPointProblem(error)) throw error;
-    return { observations: [], failure: error };
-  }
+  const current = await ownEntryPoints(run, "target");
+  return analyzeSide(run, "baseline", current);
 }
 
 async function collectDeadCode(
@@ -237,30 +227,27 @@ async function collectDeadCode(
   };
   const guards = new CapturedDependencies(captureContext, "knip");
   const run: AnalysisRun = { context, captureContext, guards };
-  const baseline = await analyzeOldSide(run);
+  const old = await collectOldSide(context, () => analyzeBaseline(run));
+  const oldProblems = old.side?.observations ?? [];
   const target = await analyzeSide(
     run,
     "target",
     await ownEntryPoints(run, "target"),
-    recordNewNamedMessages(baseline.observations, context.snapshots.targetDir),
+    recordNewNamedMessages(oldProblems, context.snapshots.targetDir),
   );
-  if (
-    baseline.failure !== undefined &&
-    needsOldSide(context, target.observations)
-  )
-    throw baseline.failure;
+  old.compareWith(target.observations);
   const dependencyInputs = mergeDependencyInputs([
     guards.manifest(),
-    baseline.dependencyInputs,
+    old.side?.dependencyInputs,
     target.dependencyInputs,
   ]);
   return {
     checkId: "deadCode",
     target: context.target,
     baselineObservations: [
-      ...baseline.observations,
+      ...oldProblems,
       ...hiddenExportProblems(
-        baseline.observations,
+        oldProblems,
         target.observations,
         context.changeSet,
       ),
