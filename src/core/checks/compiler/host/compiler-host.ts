@@ -46,6 +46,7 @@ export interface SnapshotProgramInput {
   readonly exclude?: readonly string[];
   readonly options: ts.CompilerOptions;
   readonly projectReferences?: readonly ts.ProjectReference[];
+  readonly jsDocParsingMode?: ts.JSDocParsingMode | undefined;
   readonly dependencies?: CapturedDependencies;
 }
 
@@ -114,6 +115,7 @@ function createHost(
     > = {
     ...defaultHost,
     ...moduleHost,
+    ...defined({ jsDocParsingMode: state.jsDocParsingMode }),
     // Captured paths match exactly, whatever the disk does. Otherwise
     // TypeScript lower-cases some lookups, which then miss the snapshot.
     useCaseSensitiveFileNames: () => true,
@@ -259,6 +261,7 @@ export function createSnapshotProgram(
     typescriptLibraryRoot: dirname(ts.getDefaultLibFilePath(input.options)),
     workspaceAlias: input.workspaceAlias,
     dependencies,
+    jsDocParsingMode: input.jsDocParsingMode,
     files,
     // Packages are looked up from the working copy, which has the same links.
     linkedFolders: (input.linkedFolders ?? new LinkedFolders()).alsoBelow(

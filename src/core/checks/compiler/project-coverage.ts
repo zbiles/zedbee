@@ -1,3 +1,4 @@
+import * as ts from "typescript";
 import { defined } from "../../../shared/defined.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import { contextSnapshot } from "../project/snapshot-side.js";
@@ -46,6 +47,11 @@ function createProjectLoader(
       repositoryRoot: context.repositoryRoot,
       workspace,
       dependencies,
+      // As `tsc` does. Lint rules such as `no-deprecated` read every comment.
+      jsDocParsingMode:
+        checkId === "types"
+          ? ts.JSDocParsingMode.ParseForTypeErrors
+          : undefined,
       ...defined({ configsFrom }),
     });
     if (dependencies !== undefined)

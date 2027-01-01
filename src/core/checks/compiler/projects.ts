@@ -35,6 +35,7 @@ export async function loadSnapshotProjectSet({
   workspace,
   configsFrom,
   dependencies,
+  jsDocParsingMode,
 }: {
   readonly snapshotRoot: string;
   readonly repositoryRoot: string;
@@ -42,6 +43,7 @@ export async function loadSnapshotProjectSet({
   /** Uses this snapshot's configuration in place of the workspace's own. */
   readonly configsFrom?: WorkspaceSnapshot;
   readonly dependencies?: CapturedDependencies | undefined;
+  readonly jsDocParsingMode?: ts.JSDocParsingMode | undefined;
 }): Promise<SnapshotProjectSet> {
   const projects =
     configsFrom === undefined
@@ -60,7 +62,7 @@ export async function loadSnapshotProjectSet({
     ({ input }) =>
       createSnapshotProgram({
         ...input,
-        ...defined({ dependencies }),
+        ...defined({ dependencies, jsDocParsingMode }),
       }).programs,
   );
   const covered = new Set(

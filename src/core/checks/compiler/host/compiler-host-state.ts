@@ -1,4 +1,5 @@
 import { withoutByteOrderMark } from "../../../../shared/utf8.js";
+import type * as ts from "typescript";
 import { dirname, relative, resolve, sep } from "node:path";
 import {
   isContainedPath,
@@ -18,6 +19,8 @@ export interface SnapshotProgramState {
   readonly typescriptLibraryRoot: string;
   readonly workspaceAlias: WorkspaceDirectoryAlias | undefined;
   readonly dependencies: CapturedDependencies;
+  /** Which documentation comments to parse; all of them by default. */
+  readonly jsDocParsingMode: ts.JSDocParsingMode | undefined;
   /** Captured sources by absolute path. */
   readonly files: ReadonlyMap<string, string>;
   readonly linkedFolders: LinkedFolders;

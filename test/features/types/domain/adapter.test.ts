@@ -7,6 +7,35 @@ import { scopedProgramDiagnostics } from "../../../../src/features/types/domain/
 import { fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {
+  it("counts an import used only in a {@link} comment, as tsc does", async () => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged, value.live]) {
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: { strict: true, noUnusedLocals: true, types: [] },
+        include: ["src"],
+      });
+      await fixture.write(
+        "src/model.ts",
+        "export type Linked = 1;\nexport type Typed = 2;\n",
+      );
+    }
+    await value.staged.write(
+      "src/value.ts",
+      `import type { Linked, Typed } from "./model";
+/** See {@link Linked}. */
+export const first = 1;
+/** @type {Typed} */
+export const second = 2;
+`,
+    );
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value, changes("src/value.ts", 1, 5)),
+    );
+    expect(
+      targetObservations.map(({ location }) => location?.startColumn),
+    ).toEqual(["import type { Linked, T".length]);
+  });
+
   it("widens when an installed declaration carries a changed type into a global consumer", async () => {
     const value = await fixtures();
     for (const fixture of [value.baseline, value.staged, value.live]) {
