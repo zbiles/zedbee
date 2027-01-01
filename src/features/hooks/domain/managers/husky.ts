@@ -1,3 +1,4 @@
+import { escapeRegExp } from "../../../../shared/escape-regexp.js";
 import { HOOK_PATHS } from "../../contract/hook-paths.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
@@ -50,7 +51,7 @@ export function hasZedbeeScanCommand(
 
 /** Recognize executable delegation to the pre-commit hook we also update. */
 function preCommitDelegationPattern(preCommitPath: string): RegExp {
-  const path = preCommitPath.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const path = escapeRegExp(preCommitPath);
   const targets = [
     `["']?(?:\\./)?${path}["']?`,
     String.raw`"\$\(git rev-parse --git-path hooks/pre-commit\)"`,

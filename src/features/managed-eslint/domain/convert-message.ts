@@ -1,3 +1,4 @@
+import { SOURCE_PLACEHOLDER } from "../../../core/findings/diagnostic-redaction.js";
 import { PARSING_ERROR_RULE } from "../../../core/findings/rule-names.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { defined } from "../../../shared/defined.js";
@@ -32,7 +33,7 @@ function ruleTemplates(
     Object.fromEntries(
       Object.entries(metadata?.messages ?? {}).map(([id, template]) => [
         id,
-        template.replace(/\{\{[^{}]+\}\}/gu, "[source]"),
+        template.replace(/\{\{[^{}]+\}\}/gu, SOURCE_PLACEHOLDER),
       ]),
     ),
   );
