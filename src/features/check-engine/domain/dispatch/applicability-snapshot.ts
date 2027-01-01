@@ -19,6 +19,7 @@ type SharedScope = Pick<
   | "unchangedLintTargets"
   | "uncoveredPaths"
   | "unownedPaths"
+  | "outputFolderPaths"
 >;
 
 function optionalList<K extends string, T>(
@@ -56,6 +57,12 @@ function snapshotScope(candidate: Untrusted): SharedScope {
       candidate,
       "unownedPaths",
       "Adapter returned invalid unowned paths",
+      sortedPaths,
+    ),
+    ...optionalList(
+      candidate,
+      "outputFolderPaths",
+      "Adapter returned invalid output folder paths",
       sortedPaths,
     ),
     ...optionalList(

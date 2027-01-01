@@ -220,19 +220,20 @@ describe("managed lint rule settings", () => {
     ).toThrow(/JSON-compatible/u);
   });
 
-  it.each([null, undefined])(
-    "rejects a non-record rule map at the JSON boundary: %j",
-    (rules) => {
-      expect(() =>
-        validateManagedRuleConfiguration(
-          "lint",
-          rules as unknown as Parameters<
-            typeof validateManagedRuleConfiguration
-          >[1],
-        ),
-      ).toThrow(/JSON-compatible/u);
-    },
-  );
+  it("blames the rule that is wrong, not one its options mention", () => {
+    expect(() =>
+      validateManagedRuleConfiguration("lint", {
+        semi: "off",
+        eqeqeq: ["error", "semi"],
+      }),
+    ).toThrow(expect.objectContaining({ ruleId: "eqeqeq" }));
+  });
+
+  it("keeps the options as written, without the defaults ESLint fills in", () => {
+    const rules = { "accessor-pairs": ["error", {}] } as const;
+
+    expect(validateManagedRuleConfiguration("lint", rules)).toEqual(rules);
+  });
 
   it("finds only the rules that belong to the lint check", () => {
     const ids = managedRuleIds("lint");

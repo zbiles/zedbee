@@ -329,8 +329,7 @@ it("preserves a broad-scope reason through a warm observation cache", async () =
       second.checks.find(({ checkId }) => checkId === "types")?.scopeReason,
     ).toBe("inputs");
     const text = renderText(second, { width: 32, color: false });
-    expect(text).toContain("Whole workspace:");
-    expect(text).toContain("configuration");
+    expect(text).toContain("Lint, TypeScript: Whole");
     expect(
       JSON.parse(renderJson(second)).checks.find(
         (check: { checkId: string }) => check.checkId === "types",

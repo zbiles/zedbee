@@ -33,6 +33,7 @@ export interface ChecksCommandDependencies {
     git: GitClient,
   ): Promise<SelectedCheckApplicability>;
   unstagedConfigPath?: typeof unstagedConfigPath;
+  listStagedPaths?(git: GitClient): Promise<readonly string[]>;
   captureIndexComparison?: typeof captureSelectedIndexComparison;
   discoverProjectPrettier?: typeof discoverProjectPrettier;
   renderDashboard?(

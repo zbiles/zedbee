@@ -192,7 +192,7 @@ const INSTALL_COMMANDS: Readonly<
   }),
   yarn: yarnCommand,
   bun: (locked) => ({
-    run: `bun install${locked ? " --frozen-lockfile" : ""} --ignore-scripts`,
+    run: `bun install${locked ? " --frozen-lockfile" : ""} --ignore-scripts --network-concurrency=8`,
   }),
 };
 

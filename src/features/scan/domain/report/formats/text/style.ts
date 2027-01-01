@@ -1,20 +1,13 @@
 import { HEADINGS } from "../../../../../reports/index.js";
-import { CHECK_IDS } from "../../../../../../core/catalog/check-ids.js";
 import {
   terminalText,
   type TerminalTextTone,
 } from "../../../../../../shared/text/style.js";
-import { findingCheckLabel } from "../../sections/check-label.js";
+import { FINDING_TOOLS } from "../../sections/check-label.js";
 
 const PRIMARY_TEXT_HEADINGS: ReadonlySet<string> = new Set(
   Object.values(HEADINGS),
 );
-
-const FINDING_TEXT_LABELS: readonly string[] = [
-  ...new Set(
-    [...CHECK_IDS, "zedbee"].map((checkId) => findingCheckLabel(checkId)),
-  ),
-];
 
 const FIX_LABEL_PATTERN = /^(\s*Fix:)(.*)$/u;
 
@@ -28,7 +21,7 @@ function textLineTone(line: string): TerminalTextTone {
   if (/^(?:Fix|Reason|Remediation): /u.test(trimmed)) return "reason";
   if (
     !line.startsWith(" ") &&
-    FINDING_TEXT_LABELS.some(
+    FINDING_TOOLS.some(
       (label) => line === label || line.startsWith(`${label}  `),
     )
   ) {

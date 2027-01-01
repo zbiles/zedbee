@@ -3,6 +3,7 @@ import { join } from "node:path";
 import * as ts from "typescript";
 import { expect, it } from "vitest";
 import { filterCapturedCompilerFiles } from "../../../../src/core/checks/compiler/captured-directory.js";
+import { LinkedFolders } from "../../../../src/core/checks/compiler/linked-folders.js";
 import { createInspectionFixture } from "../../project/fixture.js";
 
 const FILES = [
@@ -43,11 +44,21 @@ it.each<{
     const fixture = await createInspectionFixture();
     const base = await realpath(fixture.root);
     for (const file of FILES) await fixture.write(file, "");
+    await fixture.symlink("../types", "src/shared");
+    await fixture.symlink("../src", "app/back");
     const directory = join(base, root);
     const extensions = [".ts", ".tsx", ".d.ts", ".js"];
 
     const listed = filterCapturedCompilerFiles(
-      FILES.map((file) => join(base, file)),
+      {
+        paths: FILES.map((file) => join(base, file)),
+        linkedFolders: new LinkedFolders(
+          new Map([
+            [join(base, "src/shared"), join(base, "types")],
+            [join(base, "app/back"), join(base, "src")],
+          ]),
+        ),
+      },
       directory,
       { extensions, excludes, includes, depth: undefined },
     );

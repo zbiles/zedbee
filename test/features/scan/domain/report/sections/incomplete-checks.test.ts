@@ -35,7 +35,10 @@ it("shows one fix per workspace while retaining every incomplete check in JSON",
   const output = renderText(report, { width: 80, color: false });
 
   expect(output.match(/COMPARISON INSTALLATION UNAVAILABLE/gu)).toHaveLength(2);
-  expect(output.match(/Checks: Lint, TypeScript/gu)).toHaveLength(2);
+  for (const target of ["e2e", "extension"])
+    expect(output).toContain(
+      `Checks: Lint (${target}), TypeScript (${target})`,
+    );
   expect(output).toContain("npm --prefix e2e ci");
   expect(output).toContain("npm --prefix extension ci");
   expect(JSON.parse(renderJson(report)).checks).toHaveLength(4);
@@ -90,9 +93,27 @@ it("shows actionable incomplete details at 40 columns when writing a report fail
   );
   expect(output).toContain("REPORT UNAVAILABLE");
   expect(output).toContain("SCAN INCOMPLETE");
-  expect(output).toContain("Checks: Lint, TypeScript");
+  expect(output).toContain("Checks: Lint (e2e), TypeScript (e2e)");
   expect(output).toContain("npm --prefix e2e ci");
   expect(output).not.toContain("COMPLETE REPORT");
   for (const line of output.split("\n"))
     expect([...line].length).toBeLessThanOrEqual(40);
+});
+
+it("names every check that one problem stopped, and only real checks", () => {
+  const stopped = (checkId: string, target = "."): CheckResult => ({
+    ...missingInstall(checkId, target),
+    error: { code: "INPUTS_UNREADABLE", message: "A file is unreadable." },
+  });
+  const report = createReport({
+    checks: [stopped("lint"), stopped("types", "app"), stopped("secrets")],
+  });
+  const output = renderText(report, { width: 80, color: false });
+  expect(output.match(/INPUTS UNREADABLE/gu)).toHaveLength(1);
+  expect(output).toContain("Checks: Lint, TypeScript (app), Secrets");
+
+  const scan = createReport({ checks: [stopped("zedbee")] });
+  const scanOutput = renderText(scan, { width: 80, color: false });
+  expect(scanOutput).toContain("INPUTS UNREADABLE");
+  expect(scanOutput).not.toMatch(/Checks?: /u);
 });

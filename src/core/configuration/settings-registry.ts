@@ -1,22 +1,15 @@
-import {
-  ACCESSIBILITY_SETTINGS_DEFINITION,
-  type AccessibilitySettings,
-} from "./checks/accessibility.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { accessibilitySettingsSchema } from "./checks/accessibility.js";
+import { duplicationSettingsSchema } from "./checks/duplication.js";
+import { formattingSettingsSchema } from "./checks/formatting.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
 } from "./resolved-config.js";
-import type { ManagedSettingsDefinition } from "./settings-definition.js";
 import {
-  FORMATTING_SETTINGS_DEFINITION,
-  type FormattingSettings,
-} from "./checks/formatting.js";
-import {
-  DUPLICATION_SETTINGS_DEFINITION,
-  type DuplicationSettings,
-} from "./checks/duplication.js";
+  immutableConfigurationSnapshot,
+  unsupportedConfiguration,
+} from "./immutable-configuration.js";
 
 export const CONFIGURABLE_CHECK_IDS = [
   "formatting",
@@ -39,30 +32,19 @@ export const CONFIGURABLE_RULE_CHECK_IDS = [
 export type ConfigurableRuleCheckId =
   (typeof CONFIGURABLE_RULE_CHECK_IDS)[number];
 
-interface ManagedSettingsDefinitions {
-  readonly formatting: ManagedSettingsDefinition<FormattingSettings>;
-  readonly duplication: ManagedSettingsDefinition<DuplicationSettings>;
-  readonly reactAccessibility: ManagedSettingsDefinition<AccessibilitySettings>;
-}
-
-const MANAGED_SETTINGS_DEFINITIONS: ManagedSettingsDefinitions = Object.freeze({
-  formatting: FORMATTING_SETTINGS_DEFINITION,
-  duplication: DUPLICATION_SETTINGS_DEFINITION,
-  reactAccessibility: ACCESSIBILITY_SETTINGS_DEFINITION,
+const SETTINGS_SCHEMAS: Readonly<
+  Partial<
+    Record<CheckId, { readonly shape: Readonly<Record<string, unknown>> }>
+  >
+> = Object.freeze({
+  formatting: formattingSettingsSchema,
+  duplication: duplicationSettingsSchema,
+  reactAccessibility: accessibilitySettingsSchema,
 });
 
-export function managedSettingDefinition(
-  checkId: CheckId,
-): ManagedSettingsDefinition<object> | undefined {
-  return MANAGED_SETTINGS_DEFINITIONS[
-    checkId as keyof ManagedSettingsDefinitions
-  ] as ManagedSettingsDefinition<object> | undefined;
-}
-
+/** The names a check's "settings" may use. Empty when it has none. */
 export function managedSettingKeys(checkId: CheckId): readonly string[] {
-  const definition = managedSettingDefinition(checkId);
-  if (definition === undefined) return Object.freeze([]);
-  return Object.freeze(Object.keys(definition.describe).sort(compareCodeUnits));
+  return Object.keys(SETTINGS_SCHEMAS[checkId]?.shape ?? {});
 }
 
 export function isConfigurableRuleCheckId(
@@ -72,11 +54,6 @@ export function isConfigurableRuleCheckId(
     checkId as ConfigurableRuleCheckId,
   );
 }
-
-import {
-  immutableConfigurationSnapshot,
-  unsupportedConfiguration,
-} from "./immutable-configuration.js";
 
 /** Common fields have their own checks-command columns. Nested fields are expanded separately. */
 export function managedPolicyScalarKeys(checkId: CheckId): readonly string[] {
@@ -101,12 +78,7 @@ const POLICY_KEYS = Object.freeze({
   vulnerabilities: ["onUnavailable", "severity", "when"],
 } as const satisfies Readonly<Record<CheckId, readonly string[]>>);
 
-/**
- * The policy keys a given check reads — the names the `policies` map keys
- * by. The single source of truth for help text and validation so a new
- * policy key cannot drift between what a check actually reads and what the
- * user is told they may set.
- */
+/** Every name a check accepts in the settings file. */
 export function managedPolicyKeys(checkId: CheckId): readonly string[] {
   return POLICY_KEYS[checkId];
 }
@@ -119,12 +91,6 @@ export function snapshotManagedPolicy<
     if (typeof key !== "string" || !allowed.has(key)) {
       throw unsupportedConfiguration();
     }
-  }
-  if ("settings" in policy && managedSettingDefinition(checkId) === undefined) {
-    throw unsupportedConfiguration();
-  }
-  if ("rules" in policy && !isConfigurableRuleCheckId(checkId)) {
-    throw unsupportedConfiguration();
   }
   return immutableConfigurationSnapshot(policy) as Readonly<T>;
 }
