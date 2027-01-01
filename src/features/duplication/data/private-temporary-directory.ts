@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import {
   type FileIdentity,
   hasIdentity,
@@ -9,8 +10,6 @@ import { isBelowPath } from "../../../shared/repository-path.js";
 import { chmod, lstat, mkdtemp, realpath, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 
-export const MANAGED_CONFIG_PREFIX = "zedbee-managed-config-";
-export const MANAGED_OUTPUT_PREFIX = "zedbee-managed-output-";
 export const MANAGED_CONFIG_NAME = /^[a-z0-9][a-z0-9-]*$/u;
 
 export class ManagedConfigError extends Error {
@@ -39,8 +38,8 @@ export async function validateManagedDirectory(path: string): Promise<string> {
     metadata.isSymbolicLink() ||
     !metadata.isDirectory() ||
     !isBelowPath(canonicalTempRoot, canonicalPath) ||
-    (!basename(canonicalPath).startsWith(MANAGED_CONFIG_PREFIX) &&
-      !basename(canonicalPath).startsWith(MANAGED_OUTPUT_PREFIX))
+    (!basename(canonicalPath).startsWith(TEMPORARY_FOLDERS.duplicationConfig) &&
+      !basename(canonicalPath).startsWith(TEMPORARY_FOLDERS.duplicationOutput))
   ) {
     throw new ManagedConfigError(
       "Zedbee refused to use a managed config path outside its private temporary directory.",

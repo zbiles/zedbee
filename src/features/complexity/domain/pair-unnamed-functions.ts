@@ -2,7 +2,7 @@ import { entityIdentityPrefix } from "../../../core/findings/attribution/source-
 import type { Observation } from "../../../core/findings/types.js";
 import { functionLines, similarity } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
-import { unchangedLineMapInTime } from "./unchanged-lines.js";
+import { unchangedLineMap } from "./unchanged-lines.js";
 
 /** An `@` and a position, as in `anonymous@0.3` or `object%400.3`. */
 const POSITION = /(?:@|%40)\d/u;
@@ -68,8 +68,7 @@ function pairFile(
   target: ComplexitySnapshot,
   file: string,
 ): readonly Pair[] {
-  // Lines only settle ties, so very different files are paired without them.
-  const moved = unchangedLineMapInTime(
+  const moved = unchangedLineMap(
     baseline.files[file] ?? "",
     target.files[file] ?? "",
   );
@@ -83,7 +82,7 @@ function pairFile(
     baseline.observations.flatMap((old) => {
       const lines = linesBefore(old);
       const startLine = old.location?.startLine ?? 0;
-      const currentLine = startLine + (moved?.(startLine, startLine) ?? NaN);
+      const currentLine = startLine + (moved(startLine, startLine) ?? NaN);
       return targets.flatMap(({ next, lines: nextLines }): Candidate[] => {
         if (old.entity?.kind !== next.entity?.kind) return [];
         const shared = similarity(lines, nextLines);

@@ -1,6 +1,12 @@
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import { isMissingPathError } from "../../../shared/path-errors.js";
-import { existsSync, lstatSync, realpathSync, statSync } from "node:fs";
+import {
+  existsSync,
+  lstatSync,
+  realpathSync,
+  statSync,
+  type Stats,
+} from "node:fs";
 import { resolve } from "node:path";
 import { capturedSourceInput } from "../../files/source-capture.js";
 import { isContainedPath as contained } from "../../../shared/repository-path.js";
@@ -8,7 +14,7 @@ import type { CaptureFailures } from "./capture-failure.js";
 import { BoundedFileReader, decodeSource } from "./dependency-files.js";
 import { dependencyPathParts } from "./dependency-inputs.js";
 import type { DependencyRoots, SnapshotOnly } from "./dependency-roots.js";
-import { canonical, isLstatMissing } from "./path-presence.js";
+import { canonical } from "./path-presence.js";
 import type { CapturedEntry, ProbeStore } from "./probe-store.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 
@@ -155,8 +161,9 @@ export class EntryCapture {
 
   private captureLive(absolute: string, identifier: string): CapturedEntry {
     let fallback: CapturedEntry | undefined;
+    let link: Stats | undefined;
     try {
-      const link = lstatSync(absolute);
+      link = lstatSync(absolute);
       const real = realpathSync(absolute);
       const metadata = statSync(real);
       const allowed = this.roots.allowedRoot(real);
@@ -196,7 +203,10 @@ export class EntryCapture {
       };
     } catch (error) {
       if (fallback === undefined)
-        return this.unreadableEntry(absolute, identifier, error);
+        return this.unreadableEntry(absolute, identifier, {
+          // A dangling symlink is present, and cannot be recorded as absent.
+          missing: link === undefined && isMissingPathError(error),
+        });
       this.recordPassthroughFailure(absolute, fallback);
       if (this.snapshotOnly) throw error;
       return fallback;
@@ -238,17 +248,12 @@ export class EntryCapture {
     });
   }
 
-  /** A dangling symlink is present, and cannot be serialized as absence. */
   private unreadableEntry(
     absolute: string,
     identifier: string,
-    error: unknown,
+    { missing }: { readonly missing: boolean },
   ): CapturedEntry {
-    if (
-      isMissingPathError(error) &&
-      isLstatMissing(absolute) &&
-      this.roots.supportedAbsence(absolute)
-    )
+    if (missing && this.roots.supportedAbsence(absolute))
       return { probe: { kind: "missing", path: identifier } };
     this.failures.fail({ reason: "unreadable-input", lookup: identifier });
     return {

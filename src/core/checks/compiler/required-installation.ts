@@ -12,6 +12,7 @@ import {
   packagesNamedBy,
   projectDiagnostics,
 } from "./missing-package-diagnostic.js";
+import { programRealPath } from "./host/compiler-host.js";
 import { relatedWorkspaces } from "../project/related-workspaces.js";
 
 interface RequiredInstallationOptions extends InstallationScope {
@@ -45,12 +46,15 @@ function resolutionStart(
 function failedLookups(
   name: string,
   start: string,
-  { dependencies, repositoryRoot }: InstallationScope,
+  { dependencies, programs, repositoryRoot }: InstallationScope,
 ): readonly string[] | undefined {
   const root = resolve(repositoryRoot);
   const searched: string[] = [];
   for (let path = start; ; path = dirname(path)) {
-    const folder = join(path, "node_modules", name);
+    const written = join(path, "node_modules", name);
+    const folder = programs[0]
+      ? programRealPath(programs[0], written)
+      : written;
     if (dependencies.repositoryFolder(folder) !== undefined) return undefined;
     const manifestPath = join(folder, "package.json");
     searched.push(

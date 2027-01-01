@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
+import { ConfigError } from "../../../../src/core/configuration/config-error.js";
+import {
+  REPOSITORY_NOT_FOUND,
+  RepositoryNotFoundError,
+} from "../../../../src/core/git/repository-root.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import {
   terminal,
@@ -354,4 +359,41 @@ it("preserves complete check descriptions when a static render fails", async () 
   expect(result.exitCode).toBe(0);
   expect(io.stdout).toHaveLength(1);
   for (const id of CHECK_IDS) expect(io.stdout[0]).toContain(id);
+});
+
+it.each([
+  {
+    name: "a settings mistake",
+    error: new ConfigError(
+      "CONFIG_INVALID",
+      "Invalid Zedbee configuration at .zedbeerc.jsonc:3:5 (check): unknown setting.",
+      "/repo/.zedbeerc.jsonc",
+    ),
+    reason:
+      "Invalid Zedbee configuration at .zedbeerc.jsonc:3:5 (check): unknown setting.\n",
+  },
+  {
+    name: "a folder outside any repository",
+    error: new RepositoryNotFoundError(
+      "GIT_COMMAND_FAILED",
+      "/private/tmp/secret",
+    ),
+    reason: REPOSITORY_NOT_FOUND,
+  },
+])("says why it failed for $name", async ({ error, reason }) => {
+  const io = terminal();
+  const result = await executeChecksCommand(
+    { cwd: "/repo", format: "text", color: false },
+    io,
+    {
+      ...dependencies,
+      inspectChecks: () => Promise.reject(error),
+    },
+  );
+
+  expect(result.exitCode).toBe(2);
+  expect(io.stderr).toEqual([
+    "Zedbee could not describe the configured checks.\n",
+    reason,
+  ]);
 });

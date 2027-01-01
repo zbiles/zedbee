@@ -7,7 +7,6 @@ interface CatalogEntry {
   readonly engine: Omit<CheckDescription["engine"], "version"> &
     ({ readonly packages: readonly string[] } | { readonly version: string });
   readonly limitation: string;
-  readonly automaticFix?: string;
 }
 
 const eslint = {
@@ -21,7 +20,6 @@ export const CATALOG: Readonly<Record<CheckId, CatalogEntry>> = Object.freeze({
     description: "Checks staged formatting.",
     engine: { name: "Prettier", packages: ["prettier"], license: "MIT" },
     limitation: "Reports formatting differences; scans do not modify files.",
-    automaticFix: "zedbee fix formatting",
   },
   lint: {
     description: "Checks JavaScript and TypeScript correctness rules.",

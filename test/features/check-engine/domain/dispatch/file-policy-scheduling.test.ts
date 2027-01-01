@@ -68,7 +68,7 @@ describe("dispatchChecks", () => {
     expect(
       executions.find(({ result }) => result.status === "completed")?.policy
         ?.severity,
-    ).toBe("off");
+    ).toBe("error");
   });
 
   it("does not schedule file-scoped lint when only the changed relevant path is off", async () => {
@@ -164,6 +164,86 @@ describe("dispatchChecks", () => {
     expect(executions).toHaveLength(1);
   });
 
+  describe.each([
+    "types",
+    "duplication",
+    "dependencyArchitecture",
+    "deadCode",
+    "vulnerabilities",
+    "lint",
+  ] as const)("%s over a whole workspace", (checkId) => {
+    const run = async (
+      overrides: NonNullable<Parameters<typeof resolveConfig>[0]>["overrides"],
+    ) => {
+      const context = createContext(
+        resolveConfig({ schemaVersion: 2, profile: "thorough", overrides }),
+      );
+      const files = ["src/app.ts", "test/app.test.ts"];
+      context.changeSet = {
+        files: new Map(
+          files.map((path) => [
+            path,
+            {
+              path,
+              status: "modified" as const,
+              addedRanges: [{ start: 1, end: 1 }],
+            },
+          ]),
+        ),
+        isEmpty: false,
+        containsAddedLine: () => true,
+      };
+      context.targetInspection = {
+        ...context.targetInspection,
+        workspaces: context.targetInspection.workspaces
+          .filter(({ relativeRoot }) => relativeRoot === ".")
+          .map((workspace) => ({ ...workspace, sourceFiles: files })),
+      };
+      const executions = await dispatchChecks(
+        [
+          {
+            id: checkId,
+            output: "observations",
+            inspect: () =>
+              Promise.resolve({
+                applies: true,
+                executionClass: "lightweight",
+                requiresBaseline: false,
+                targets: [{ id: ".", kind: "repository", relativeRoot: "." }],
+              }),
+            collect: ({ target }) =>
+              Promise.resolve({
+                checkId,
+                target,
+                baselineObservations: [],
+                targetObservations: [],
+              }),
+          } satisfies ObservationCheckAdapter,
+        ],
+        context,
+      );
+      return executions.map(({ result, policy }) => [
+        result.status,
+        policy?.severity,
+      ]);
+    };
+
+    it.each(["off", "warn"] as const)(
+      "still blocks when only the tests are set to %s",
+      async (severity) => {
+        expect(
+          await run([{ files: ["test/**"], checks: { [checkId]: severity } }]),
+        ).toEqual([["completed", "error"]]);
+      },
+    );
+
+    it("is skipped when every file turns it off", async () => {
+      expect(
+        await run([{ files: ["**"], checks: { [checkId]: "off" } }]),
+      ).toEqual([["skipped", undefined]]);
+    });
+  });
+
   it("keeps duplication scheduling workspace-wide for mixed file overrides", async () => {
     const config = resolveConfig({
       schemaVersion: 2,
@@ -214,16 +294,11 @@ describe("dispatchChecks", () => {
 
     const executions = await dispatchChecks([adapter], context);
 
-    expect(runs).toBe(0);
-    expect(executions).toEqual([
-      expect.objectContaining({
-        result: expect.objectContaining({
-          checkId: "duplication",
-          status: "skipped",
-          skipReason: "No applicable targets enabled by configuration",
-        }),
-      }),
-    ]);
+    expect(runs).toBe(1);
+    expect(
+      executions.find(({ result }) => result.status === "completed")?.policy
+        ?.severity,
+    ).toBe("error");
   });
 
   it("runs formatting when a supported staged Markdown path is enabled by override", async () => {
@@ -256,7 +331,7 @@ describe("dispatchChecks", () => {
     const executions = await dispatchChecks([adapter], context);
 
     expect(runs).toBe(1);
-    expect(executions[0]?.policy?.severity).toBe("off");
+    expect(executions[0]?.policy?.severity).toBe("error");
   });
 
   it("does not schedule formatting for an enabled unsupported staged path", async () => {

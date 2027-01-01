@@ -1,6 +1,5 @@
 import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { diffLines } from "diff";
+import { lineRuns, type LineRun } from "../../../shared/line-runs.js";
 import type { Observation, SourceLocation } from "../types.js";
 import type { ChangeSet } from "../../git/change-set.js";
 import { SOURCE_PLACEHOLDER } from "../diagnostic-redaction.js";
@@ -35,49 +34,6 @@ function comparisonIdentity(
       observation.comparisonIdentity ?? fixedMessage(observation),
     ]),
   );
-}
-
-/** A run of old lines and the new lines now in their place. */
-interface LineRun {
-  readonly baselineStart: number;
-  readonly targetStart: number;
-  baselineCount: number;
-  targetCount: number;
-  readonly unchanged: boolean;
-}
-
-function lineRuns(before: string, after: string): readonly LineRun[] {
-  const components = diffLines(before, after, {
-    timeout: LIMITS.results.lineDiffMs,
-  });
-  if (components === undefined)
-    throw new Error("Diagnostic comparison timed out.");
-  const runs: LineRun[] = [];
-  let baselineStart = 1;
-  let targetStart = 1;
-  for (const { count = 0, added, removed } of components) {
-    const unchanged = !added && !removed;
-    let run = runs.at(-1);
-    if (run === undefined || unchanged || run.unchanged) {
-      run = {
-        baselineStart,
-        targetStart,
-        baselineCount: 0,
-        targetCount: 0,
-        unchanged,
-      };
-      runs.push(run);
-    }
-    if (!added) {
-      run.baselineCount += count;
-      baselineStart += count;
-    }
-    if (!removed) {
-      run.targetCount += count;
-      targetStart += count;
-    }
-  }
-  return runs;
 }
 
 /** Where an old line is now, or undefined when nothing took its place. */

@@ -1,6 +1,7 @@
 import { access } from "node:fs/promises";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckAdapter } from "../../../../src/core/checks/contract/adapter.js";
+import { ServiceUnavailableError } from "../../../../src/core/platform/service-unavailable.js";
 import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
 import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
 import { withAnalysisSession } from "../../../../src/features/analysis/domain/analysis-session.js";
@@ -423,5 +424,40 @@ describe("shared analysis session", () => {
     ]);
     expect(report.exitCode).toBe(2);
     expect(JSON.stringify(report)).not.toContain("private");
+  });
+
+  it("removes its snapshots and says so when the service cannot start", async () => {
+    const repository = await repositoryFixture();
+    const snapshots: string[] = [];
+    const executor: AnalyzerExecutor = {
+      ready: () => Promise.reject(new ServiceUnavailableError()),
+      openSession: () => Promise.reject(new Error("unreachable")),
+      close: () => Promise.resolve(),
+    };
+    const report = await runScan({
+      repositoryRoot: repository.root,
+      cache: false,
+      executor,
+      dependencies: {
+        ...defaults,
+        evaluate: evaluatePolicy,
+        now: () => new Date(),
+        buildIndexSnapshots: async (root, git, signal) => {
+          const pair = await defaults.buildIndexSnapshots(root, git, signal);
+          snapshots.push(pair.targetDir);
+          return pair;
+        },
+      },
+    });
+    const errors = report.checks.map(({ error }) => error);
+    expect(errors.map((error) => error?.code)).toEqual([
+      "CHECK_DISPATCH_FAILED",
+    ]);
+    expect(errors[0]?.message).toContain("background analyzer service");
+    expect(errors[0]?.remediation).toContain("--no-service");
+    expect(snapshots).toHaveLength(1);
+    await expect(access(snapshots[0]!)).rejects.toMatchObject({
+      code: "ENOENT",
+    });
   });
 });

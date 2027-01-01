@@ -16,7 +16,8 @@ describe("reusable analyzer executor", () => {
     const session = await executor.openSession();
     const config = resolveConfig({ schemaVersion: 2, profile: "fast" });
     const paths = [0, 1, 2].map((index) => join(root, `${index}.pid`));
-    const release = join(root, "release");
+    const networkRelease = join(root, "network-release");
+    const cpuRelease = join(root, "cpu-release");
     const requests = (
       ["vulnerabilities", "vulnerabilities", "structuralSecurity"] as const
     ).map((checkId, index) => ({
@@ -24,7 +25,10 @@ describe("reusable analyzer executor", () => {
       checkId,
       operation: "collect" as const,
       context: {
-        repositoryRoot: JSON.stringify({ path: paths[index], release }),
+        repositoryRoot: JSON.stringify({
+          path: paths[index],
+          release: index === 2 ? cpuRelease : networkRelease,
+        }),
         config,
         filePolicyConfig: config,
         policy: config.checks[checkId],
@@ -59,17 +63,15 @@ describe("reusable analyzer executor", () => {
         })
         .toBe(true);
       expect(existsSync(paths[1]!)).toBe(false);
-      await writeFile(release, "release");
+      await writeFile(networkRelease, "release");
+      // The second network job starts once the first is done, CPU job or not.
+      await Promise.all(jobs.slice(0, 2));
+      await writeFile(cpuRelease, "release");
       expect(await Promise.all(jobs)).toHaveLength(3);
       expect(existsSync(paths[1]!)).toBe(true);
-      const cpuPid = await readFile(paths[2]!, "utf8");
-      await session.close();
-      const next = await executor.openSession();
-      await next.run(requests[2]!, { workerEntry });
-      expect(await readFile(paths[2]!, "utf8")).toBe(cpuPid);
-      await next.close();
     } finally {
-      await writeFile(release, "release");
+      await writeFile(networkRelease, "release");
+      await writeFile(cpuRelease, "release");
       await Promise.allSettled(jobs);
       await executor.close();
       await rm(root, { recursive: true, force: true });

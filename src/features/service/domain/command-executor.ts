@@ -31,11 +31,15 @@ export function createCommandExecutor(service = true): AnalyzerExecutor {
     // Observe failure now while preserving the same rejection for that caller.
     void executor.catch(() => {});
   };
+  const ready = () => {
+    prepare();
+    return executor!;
+  };
   return {
     prepare,
+    ready,
     async openSession(options) {
-      prepare();
-      return (await executor!).openSession(options);
+      return (await ready()).openSession(options);
     },
     close() {
       closing ??= (async () => {

@@ -8,7 +8,10 @@ import { findWorkspace } from "../../../core/project/workspace-owner.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
 import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
-import { programResolvedDependencies } from "../../../core/checks/compiler/host/compiler-host.js";
+import {
+  programRealPath,
+  programResolvedDependencies,
+} from "../../../core/checks/compiler/host/compiler-host.js";
 import { compilerNodeIdentity } from "../../../core/checks/compiler/host/compiler-host-state.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
 import type { ScopeReason } from "../../../core/catalog/scope-reason.js";
@@ -64,11 +67,17 @@ async function scopeWithoutPrograms(
 
 function anySourceFile(
   projects: readonly SnapshotProject[],
-  matches: (source: ts.SourceFile, canonicalRoot: string) => boolean,
+  matches: (
+    source: ts.SourceFile,
+    canonicalRoot: string,
+    program: ts.Program,
+  ) => boolean,
 ): boolean {
   return projects.some(({ canonicalRoot, programs }) =>
     programs.some((program) =>
-      program.getSourceFiles().some((source) => matches(source, canonicalRoot)),
+      program
+        .getSourceFiles()
+        .some((source) => matches(source, canonicalRoot, program)),
     ),
   );
 }
@@ -137,8 +146,13 @@ function affectedPaths(
   const paths = withDependents(changed, reverseDependencies(projects));
   const globalEffect = anySourceFile(
     projects,
-    (source, canonicalRoot) =>
-      paths.has(compilerNodeIdentity(canonicalRoot, source.fileName)) &&
+    (source, canonicalRoot, program) =>
+      paths.has(
+        compilerNodeIdentity(
+          canonicalRoot,
+          programRealPath(program, source.fileName),
+        ),
+      ) &&
       (changesGlobalScope(source) ||
         source.referencedFiles.length > 0 ||
         source.typeReferenceDirectives.length > 0),

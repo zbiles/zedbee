@@ -70,7 +70,9 @@ async function npmCache(): Promise<string> {
     stdin: "ignore",
   });
   if (result.exitCode !== 0 || result.stdout.length === 0) {
-    throw new Error("Could not locate npm's populated package cache");
+    throw new Error(
+      `Could not locate npm's populated package cache: ${result.stderr || result.shortMessage || "npm printed nothing"}`,
+    );
   }
   return result.stdout.trim();
 }
