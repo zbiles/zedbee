@@ -93,9 +93,9 @@ function parentDependencies(
       run.sharedTarget = { ...pair, targetRef: "index" };
       return run.borrowTarget(run.sharedTarget, async () => {});
     },
-    async inspectRepository(root) {
+    async inspectRepository(root, options) {
       if (root !== run.sharedTarget?.targetDir)
-        return dependencies.inspectRepository(root);
+        return dependencies.inspectRepository(root, options);
       return (run.targetInspection ??=
         await dependencies.inspectRepository(root));
     },

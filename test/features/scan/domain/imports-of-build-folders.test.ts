@@ -5,7 +5,11 @@ import { createGitRepository } from "../../../helpers/git-repository.js";
 
 const CHECKS = ["deadCode", "dependencyArchitecture"];
 
-async function scanEntry(entry: string, extra: Record<string, string> = {}) {
+async function scanEntry(
+  entry: string,
+  extra: Record<string, string> = {},
+  edits: Record<string, string> = {},
+) {
   const repository = await createGitRepository("zedbee-import-folders-");
   const files = {
     ".zedbeerc.jsonc": JSON.stringify({
@@ -40,7 +44,11 @@ async function scanEntry(entry: string, extra: Record<string, string> = {}) {
     await repository.write(path, source);
   await repository.git(["add", "--all", "--force"]);
   await repository.git(["commit", "--quiet", "--message", "base"]);
-  await repository.write("src/index.ts", entry);
+  for (const [path, source] of Object.entries({
+    "src/index.ts": entry,
+    ...edits,
+  }))
+    await repository.write(path, source);
   await repository.git(["add", "--all"]);
   const report = await runScan({
     repositoryRoot: repository.root,
@@ -92,8 +100,11 @@ it("counts what a generated file uses, and nothing more", async () => {
       "src/generated/pages.ts":
         'import { home } from "../home";\n\nexport const routes = [home];\n',
       "src/generated/never-imported.ts": 'import "../orphan";\n',
-      "src/home.ts": "export const home = 1;\nexport const unusedHome = 2;\n",
+      "src/home.ts": "// Home.\n",
       "src/orphan.ts": "export const orphan = 1;\n",
+    },
+    {
+      "src/home.ts": "export const home = 1;\nexport const unusedHome = 2;\n",
     },
   );
   expect(checks).toEqual(completed);
