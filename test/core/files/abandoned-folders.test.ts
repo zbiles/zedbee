@@ -11,8 +11,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { removeAbandonedSnapshots } from "../../../../src/core/git/snapshot/abandoned.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { removeAbandonedFolders } from "../../../src/core/files/abandoned-folders.js";
+import { TEMPORARY_FOLDERS } from "../../../src/shared/temporary-folders.js";
+import { LIMITS } from "../../../src/shared/settings/limits.js";
 
 const HOUR = 3_600_000;
 let temporary: string;
@@ -34,16 +35,25 @@ async function folder(name: string, ageHours: number): Promise<void> {
   await utimes(path, time, time);
 }
 
-it("removes only snapshots older than a day", async () => {
+it("removes only scan folders older than a day", async () => {
   await folder("zedbee-snapshot-old", 25);
   await folder("zedbee-snapshot-new", 23);
   await folder("other-old", 100);
-  await removeAbandonedSnapshots();
+  await removeAbandonedFolders();
   expect((await readdir(temporary)).sort()).toEqual([
     "other-old",
     "zedbee-snapshot-new",
   ]);
 });
+
+it.each(Object.values(TEMPORARY_FOLDERS))(
+  "removes an old %s folder",
+  async (prefix) => {
+    await folder(`${prefix}abc`, 25);
+    await removeAbandonedFolders();
+    expect(await readdir(temporary)).toEqual([]);
+  },
+);
 
 it("leaves a link and what it points to", async () => {
   await folder("kept", 100);
@@ -51,7 +61,7 @@ it("leaves a link and what it points to", async () => {
     join(temporary, "kept"),
     join(temporary, "zedbee-snapshot-link"),
   );
-  await removeAbandonedSnapshots(Date.now() + 100 * HOUR);
+  await removeAbandonedFolders(Date.now() + 100 * HOUR);
   expect((await lstat(join(temporary, "kept/target/a.ts"))).isFile()).toBe(
     true,
   );
@@ -59,11 +69,11 @@ it("leaves a link and what it points to", async () => {
 });
 
 it("removes a large backlog over several scans", async () => {
-  const { perScan } = LIMITS.abandonedSnapshots;
+  const { perScan } = LIMITS.abandonedFolders;
   for (let index = 0; index < perScan + 1; index++)
     await folder(`zedbee-snapshot-${index}`, 48);
-  await removeAbandonedSnapshots();
+  await removeAbandonedFolders();
   expect(await readdir(temporary)).toHaveLength(1);
-  await removeAbandonedSnapshots();
+  await removeAbandonedFolders();
   expect(await readdir(temporary)).toEqual([]);
 });

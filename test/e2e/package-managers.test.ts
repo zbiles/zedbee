@@ -92,6 +92,10 @@ describe("package-manager fixture commands", () => {
           if (manager === "yarn") {
             installArgs.splice(-1, 0, "--ignore-platform");
           }
+          // As `zedbee init` does, because Bun loses downloads without it.
+          if (manager === "bun") {
+            installArgs.push("--network-concurrency=8");
+          }
           const installed = await execa(install.command, installArgs, {
             cwd: repository.root,
             reject: false,

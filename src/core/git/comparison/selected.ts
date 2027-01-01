@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import { ifPresent } from "../../../shared/path-errors.js";
 import { mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -86,7 +87,7 @@ export async function captureSelectedIndexComparison(
   );
   const incoming = await mergeHeads(mergePath);
   const before = await indexState(indexPath);
-  const temporary = await mkdtemp(join(tmpdir(), "zedbee-selection-"));
+  const temporary = await mkdtemp(join(tmpdir(), TEMPORARY_FOLDERS.selection));
   let cleaned = false;
   const cleanup = async () => {
     if (cleaned) return;

@@ -351,3 +351,20 @@ it.skipIf(process.platform === "win32")(
     expect(existsSync(join(actual, "state-v2.json"))).toBe(false);
   },
 );
+
+it.each(["corrupt", '{"version":9}'])(
+  "opts out over damaged saved state, but never enables over it: %s",
+  (damaged) => {
+    const { store } = fixture();
+    store.setEnabled(true);
+    const path = join(store.directory, "state-v2.json");
+    writeFileSync(path, damaged);
+
+    expect(() => store.setEnabled(true)).toThrow();
+    expect(() => store.initialize()).toThrow();
+    expect(readFileSync(path, "utf8")).toBe(damaged);
+
+    store.setEnabled(false);
+    expect(store.read()).toMatchObject({ enabled: false, events: [] });
+  },
+);

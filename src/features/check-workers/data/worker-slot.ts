@@ -25,7 +25,7 @@ export class SupervisedWorkerSlot {
   private acknowledgingRelease = false;
   job?: WorkerJob | undefined;
   session?: WorkerSession | undefined;
-  affinity?: string;
+  lastCheck?: string;
   stopping = false;
   readonly closed: Promise<void>;
   private finish!: () => void;

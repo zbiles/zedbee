@@ -303,7 +303,7 @@ describe("loadConfig", () => {
     expect(String(error)).toContain("blockWorsening");
   });
 
-  it("omits supported-name suggestions when no nearby field is unambiguous", async () => {
+  it("suggests check names, not policy fields, for an unknown check", async () => {
     const root = await createRepositoryRoot();
     await writeFile(
       join(root, ".zedbeerc.jsonc"),
@@ -314,7 +314,8 @@ describe("loadConfig", () => {
 
     expect(error).toMatchObject({ code: "CONFIG_INVALID" });
     expect(String(error)).toContain("checks.mystery");
-    expect(String(error)).not.toContain("Supported settings include");
+    expect(String(error)).toContain("readabilityComplexity");
+    expect(String(error)).not.toContain("blockWorsening");
   });
 
   it.each([

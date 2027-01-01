@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import { isFileNotFound } from "../../../shared/path-errors.js";
 import { lstat, mkdir, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,14 +9,15 @@ import {
 } from "./construction-error.js";
 import { verifyDirectory } from "./contained-path.js";
 import {
-  SNAPSHOT_PREFIX,
   SnapshotError,
   type ValidatedSnapshotPath,
   validateSnapshotPath,
 } from "./path.js";
 
 async function createCanonicalSnapshotParent(): Promise<ValidatedSnapshotPath> {
-  const temporaryParent = await mkdtemp(join(tmpdir(), SNAPSHOT_PREFIX));
+  const temporaryParent = await mkdtemp(
+    join(tmpdir(), TEMPORARY_FOLDERS.snapshot),
+  );
   try {
     return await validateSnapshotPath(await realpath(temporaryParent));
   } catch (error) {

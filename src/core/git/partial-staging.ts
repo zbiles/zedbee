@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../shared/temporary-folders.js";
 import { isMissingPathError } from "../../shared/path-errors.js";
 import { copyFile, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -68,7 +69,9 @@ export async function readPartlyStagedPaths(
   const options = signal === undefined ? {} : { signal };
   const selection = git.selectedComparison;
   const sourceIndex = await sourceIndexPath(git, options);
-  const temporary = await mkdtemp(join(tmpdir(), "zedbee-worktree-diff-"));
+  const temporary = await mkdtemp(
+    join(tmpdir(), TEMPORARY_FOLDERS.workingTreeDiff),
+  );
   let changed: Set<string>;
   try {
     const copiedIndex = join(temporary, "index");

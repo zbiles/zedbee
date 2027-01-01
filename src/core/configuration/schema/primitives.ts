@@ -20,9 +20,12 @@ export const positiveIntegerSchema = z.number().int().positive();
 export const positiveSafeIntegerSchema = z.number().int().positive().safe();
 export const percentageSchema = z.number().finite().min(0).max(100);
 
+const REPORT_AGE_HELP =
+  'Use a positive whole-number duration such as "30m", "24h", or "7d".';
+
 export const temporaryReportMaxAgeSchema = z
   .string()
-  .regex(/^[1-9][0-9]{0,7}[mhd]$/u)
+  .regex(/^[1-9][0-9]{0,7}[mhd]$/u, REPORT_AGE_HELP)
   .refine(
     (value) => {
       try {
@@ -32,10 +35,7 @@ export const temporaryReportMaxAgeSchema = z
         return false;
       }
     },
-    {
-      message:
-        'Use a positive whole-number duration such as "30m", "24h", or "7d".',
-    },
+    { message: REPORT_AGE_HELP },
   );
 
 const safeDisplayProsePattern = /^(?!.*[\p{Cc}\p{Cf}\u2028\u2029]).*$/u;

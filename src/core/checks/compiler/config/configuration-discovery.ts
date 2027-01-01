@@ -76,15 +76,15 @@ function configRequests(
   ];
 }
 
-/** Finds every config file a workspace reaches, sharing reads and the parse
- * budget between the workspaces of one snapshot. */
+/** Finds every config file a workspace reaches, sharing reads between the
+ * workspaces of one snapshot. Each workspace adds its own budget, so a large
+ * repository is not mistaken for a runaway configuration. */
 export class ConfigurationDiscovery {
   private readonly reader: ConfigurationInputReader;
   private readonly workspaces = new WeakMap<
     WorkspaceInspection,
     Promise<CompilerConfigurationInputs>
   >();
-  private parsedCount = 0;
 
   constructor(snapshotRoot: string, bounded: boolean, signal?: AbortSignal) {
     this.reader = new ConfigurationInputReader(snapshotRoot, bounded, signal);
@@ -108,13 +108,14 @@ export class ConfigurationDiscovery {
     reader.signal?.throwIfAborted();
     if (
       reader.bounded &&
-      workspace.tsconfigPaths.length > LIMITS.compilerProof.configFiles
+      workspace.tsconfigPaths.length > LIMITS.compilerScope.configFiles
     )
       return Object.freeze({
         paths: new Set<string>(),
         complete: false,
         limited: true,
       });
+    reader.allowWorkspace();
     const paths = new Set<string>(workspace.tsconfigPaths);
     const walk: WorkspaceWalk = {
       paths,
@@ -126,7 +127,7 @@ export class ConfigurationDiscovery {
       reader.signal?.throwIfAborted();
       if (
         reader.bounded &&
-        (this.parsedCount >= LIMITS.compilerProof.configFiles ||
+        (walk.parsed.size >= LIMITS.compilerScope.configFiles ||
           reader.exhausted)
       ) {
         reader.exhausted = true;
@@ -135,7 +136,6 @@ export class ConfigurationDiscovery {
       const path = walk.pending.pop()!;
       if (walk.parsed.has(path)) continue;
       walk.parsed.add(path);
-      this.parsedCount++;
       await this.visitConfig(walk, path);
     }
     return Object.freeze({
