@@ -107,6 +107,9 @@ supported comparison identities remain unchanged. File renames and unchanged
 spans retain location pairing.
 Dead code and dependency architecture also follow a file that Git reports as
 renamed within its workspace, so its existing problems do not count as new.
+For complexity, a function renamed within its file also keeps its old problems:
+the old name must be gone, and most of its lines must be the same in exactly one
+new function. It still blocks if it became more complex.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires
