@@ -228,8 +228,9 @@ The updater stores only the check timestamp, release name/version, and optional
 Node.js engine requirement in `zedbee/update.json` beneath `XDG_CACHE_HOME`
 (when absolute), or `~/.cache` otherwise. This cache is separate from scan
 observations. Checks are attempted at most daily during ordinary use, including
-after a failed request; concurrent workers share a refresh lock. Cached notices
-older than seven days are ignored. No update is automatically installed.
+after a failed request; concurrent workers share a refresh lock. A failed check
+keeps the release that was already known. The cache is ignored when the last
+check was more than seven days ago. No update is automatically installed.
 
 Set `ZEDBEE_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER=1` to prevent both requests
 and notices. CI, redirected output, JSON, SARIF, and help/version-only invocations
@@ -248,7 +249,7 @@ the main checkout does. It never runs in CI or when
 
 Syntax entity names, including quoted member keys and lexical owners, and Knip issue names become deterministic opaque digests before attribution or cache persistence. Structural ownership markers remain available for comparison, without retaining the original names. Prior cache payload versions are rejected; upgrades do not retroactively erase old cache files or exported reports.
 
-Managed TypeScript, lint, and React diagnostics default to contextual local messages. Supported messages retain useful module, member, and function-category names after targeted redaction. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.messages` to `"source-free"` or pass `--messages source-free`. This setting is independent of source excerpts: use `--source omit` as well when sharing a report that must contain neither diagnostic names nor source lines.
+Managed TypeScript, lint, React, dead-code, and dependency-architecture diagnostics default to contextual local messages. Supported messages retain useful package, export, module, member, and function-category names, and the files of an import cycle, after targeted redaction. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.messages` to `"source-free"` or pass `--messages source-free`. This setting is independent of source excerpts: use `--source omit` as well when sharing a report that must contain neither diagnostic names nor source lines.
 
 Missing-installation diagnostics follow the same message policy. Contextual final local reports can identify a declared package and workspace after bounded review of their captured declaration context. Uncertain or sensitive identifiers are withheld. Ordinary progress events retain generic installation guidance in both policies.
 

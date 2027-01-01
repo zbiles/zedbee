@@ -23,7 +23,7 @@ interface UpdateCache {
 export function isUpdateCacheFresh(
   cache: UpdateCache | undefined,
   now: number,
-): cache is UpdateCache {
+): boolean {
   return (
     cache !== undefined && now - cache.checkedAt < LIMITS.updates.refreshMs
   );

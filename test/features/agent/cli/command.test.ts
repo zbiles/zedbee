@@ -68,7 +68,9 @@ describe("agent workflow", () => {
     expect(await repo.read(".agents/skills/zedbee/SKILL.md")).toBe(
       "custom instructions\n",
     );
-    expect(result.stderr).toContain("preserved");
+    expect(result.stderr).toBe(
+      "Existing .agents/skills/zedbee/SKILL.md was kept. It differs from this version's workflow, because it was edited or came from another version.\nTo replace it, delete that file and run zedbee agent install codex --yes.\n",
+    );
   });
   it.each([
     ".agents",

@@ -1,5 +1,6 @@
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import {
+  isSyntaxCheck,
   selectedChecks,
   type PythonSnapshotFile,
 } from "./snapshot-contract.js";
@@ -16,7 +17,8 @@ function selectedRules(file: PythonSnapshotFile): string[] {
     ...(checks.includes("security")
       ? (file.policy?.securityRules ?? securityDefaults)
       : []),
-    ...(checks.includes("complexity") ? ["C901"] : []),
+    // Also run for readability, since only Ruff can tell if syntax is valid.
+    ...(checks.some(isSyntaxCheck) ? ["C901"] : []),
   ];
 }
 

@@ -262,6 +262,19 @@ describe("background refresh", () => {
       metadata: null,
     });
   });
+  it("keeps the known release when a later check fails", async () => {
+    const cachePath = join(fixture(), "zedbee", "update.json");
+    writeUpdateCache(cachePath, { checkedAt: now, metadata });
+    const later = now + 2 * 86_400_000;
+    await refreshUpdateCache(cachePath, {
+      now: later,
+      fetcher: () => Promise.reject(new TypeError("offline")),
+    });
+    expect(readUpdateCache(cachePath, later)).toEqual({
+      checkedAt: later,
+      metadata,
+    });
+  });
   it("does not race concurrent refreshes into duplicate requests", async () => {
     const root = fixture();
     const cachePath = join(root, "zedbee", "update.json");

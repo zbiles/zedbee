@@ -6,22 +6,34 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import { ISSUE_TYPES } from "../contract/knip-config.js";
-import { sourceEntityName } from "../../../core/findings/attribution/source-identity.js";
+import type { NamedMessageListener } from "../../../core/checks/results/diagnostic-capture.js";
+import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
+import {
+  analyzerIdentity,
+  sourceEntityName,
+} from "../../../core/findings/attribution/source-identity.js";
 
 type IssueType = (typeof ISSUE_TYPES)[number];
 
-const MESSAGES: Readonly<Record<IssueType, string>> = {
-  files: "File is unused.",
-  dependencies: "Production dependency is unused.",
-  devDependencies: "Development dependency is unused.",
-  unlisted: "Imported dependency is not declared.",
-  unresolved: "Import cannot be resolved.",
-  exports: "Export is unused.",
-  types: "Exported type is unused.",
-  nsExports: "Namespace export is unused.",
-  nsTypes: "Namespace type is unused.",
-  duplicates: "Export is duplicated.",
+/** What each problem is about, and what is wrong with it. */
+const MESSAGES: Readonly<Record<IssueType, readonly [string, string]>> = {
+  files: ["File", "is unused."],
+  dependencies: ["Production dependency", "is unused."],
+  devDependencies: ["Development dependency", "is unused."],
+  unlisted: ["Imported dependency", "is not declared."],
+  unresolved: ["Import", "cannot be resolved."],
+  exports: ["Export", "is unused."],
+  types: ["Exported type", "is unused."],
+  nsExports: ["Namespace export", "is unused."],
+  nsTypes: ["Namespace type", "is unused."],
+  duplicates: ["Export", "is duplicated."],
 };
+
+/** How one side of the comparison is read. */
+interface ReportReading {
+  readonly currentPath?: CurrentPath | undefined;
+  readonly onNamed?: NamedMessageListener | undefined;
+}
 
 function record(value: unknown, field: string): Record<string, unknown> {
   if (!isRecord(value)) {
@@ -39,13 +51,23 @@ function coordinate(value: unknown): number | undefined {
 }
 
 function message(type: IssueType): string {
-  return MESSAGES[type];
+  return MESSAGES[type].join(" ");
+}
+
+function namedMessage(type: IssueType, names: readonly string[]): string {
+  const [subject, problem] = MESSAGES[type];
+  return `${subject} '${names.join(", ")}' ${problem}`;
+}
+
+function issueName(names: readonly string[]): string {
+  return sourceEntityName(JSON.stringify([...names].sort(compareCodeUnits)));
 }
 
 function itemObservations(
   type: IssueType,
   file: string,
   rawItems: unknown,
+  { currentPath, onNamed }: ReportReading,
 ): readonly Observation[] {
   if (!Array.isArray(rawItems)) throw new TypeError("Expected Knip issue list");
   const groups =
@@ -65,27 +87,36 @@ function itemObservations(
       names[0] === "zedbee"
     )
       return [];
-    const name = sourceEntityName(
-      JSON.stringify([...names].sort(compareCodeUnits)),
-    );
-    return [
-      {
-        check: "deadCode",
-        rule: type,
-        identity: `${type}:${file}:${name}`,
-        severity: "error",
-        message: message(type),
-        entity: {
-          kind: `knip-${type}`,
-          name,
-          file,
-        },
-        location: {
-          file,
-          ...defined({ startLine: line, startColumn: column }),
-        },
+    const name = issueName(names);
+    const observation: Observation = {
+      check: "deadCode",
+      rule: type,
+      identity: analyzerIdentity(type, file, name),
+      ...(currentPath === undefined
+        ? {}
+        : {
+            comparisonIdentity: analyzerIdentity(
+              type,
+              currentPath(file),
+              // An unused file is named by its own path.
+              type === "files" ? issueName(names.map(currentPath)) : name,
+            ),
+          }),
+      severity: "error",
+      message: message(type),
+      entity: {
+        kind: `knip-${type}`,
+        name,
+        file,
       },
-    ];
+      location: {
+        file,
+        ...defined({ startLine: line, startColumn: column }),
+      },
+    };
+    // An unused file is already named by its location.
+    if (type !== "files") onNamed?.(observation, namedMessage(type, names));
+    return [observation];
   });
 }
 
@@ -127,7 +158,10 @@ function withBrokenShortcuts(
 export function parseKnipReport(
   value: unknown,
   allowedFiles: ReadonlySet<string>,
-  shortcutPatterns: readonly string[] = [],
+  {
+    shortcutPatterns = [],
+    ...reading
+  }: ReportReading & { readonly shortcutPatterns?: readonly string[] } = {},
 ): readonly Observation[] {
   const report = record(value, "Knip report");
   if (!Array.isArray(report.issues))
@@ -146,7 +180,7 @@ export function parseKnipReport(
     }
     for (const type of ISSUE_TYPES) {
       if (row[type] !== undefined) {
-        observations.push(...itemObservations(type, file, row[type]));
+        observations.push(...itemObservations(type, file, row[type], reading));
       }
     }
   }

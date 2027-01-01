@@ -38,13 +38,28 @@ function safeSegmentName(kind: string, name: string, index: number): boolean {
   return SEGMENT_NAMES.get(kind)?.test(name) ?? false;
 }
 
+/** The identity of a problem an analyzer reports about a named thing in a file. */
+export function analyzerIdentity(
+  rule: string,
+  file: string,
+  name: string,
+): string {
+  return `${rule}:${file}:${name}`;
+}
+
 function assertOpaqueAnalyzerEntity(
   observation: Observation,
   entity: ObservationEntity,
 ): void {
   if (
     !OPAQUE_NAME.test(entity.name) ||
-    observation.identity !== `${observation.rule}:${entity.file}:${entity.name}`
+    observation.identity !==
+      analyzerIdentity(observation.rule, entity.file, entity.name) ||
+    (observation.comparisonIdentity !== undefined &&
+      !(
+        observation.comparisonIdentity.startsWith(`${observation.rule}:`) &&
+        OPAQUE_NAME.test(observation.comparisonIdentity.split(":").at(-1)!)
+      ))
   )
     throw new TypeError("Expected opaque analyzer entity metadata");
 }
@@ -88,7 +103,10 @@ export function assertSourceSafeEntityObservation(
   const kind = checkDefinition(observation.check)?.entity;
   if (kind === undefined) return;
   const entity = observation.entity;
-  if (entity === undefined || observation.comparisonIdentity !== undefined)
+  if (
+    entity === undefined ||
+    (kind === "syntax" && observation.comparisonIdentity !== undefined)
+  )
     throw new TypeError("Expected source-safe entity metadata");
   if (kind === "syntax") assertSyntaxEntity(observation, entity);
   else assertOpaqueAnalyzerEntity(observation, entity);

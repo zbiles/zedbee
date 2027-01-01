@@ -69,7 +69,6 @@ async function visitNextSlots(
 ): Promise<void> {
   const cursorPath = join(scheduler, "cursor.json");
   const cursor = await readCursor(cursorPath);
-  if (cursor === undefined) return;
   for (let i = 0; i < LIMITS.reports.cleanupBatch; i++) {
     await visitSlot(
       slotPath(scheduler, (cursor + i) % LIMITS.reports.scheduleSlots),
@@ -110,7 +109,8 @@ export async function scheduleReportMaintenance(
   }
 }
 
-async function readCursor(path: string): Promise<number | undefined> {
+/** The next slot to visit. A lost or damaged position starts over. */
+async function readCursor(path: string): Promise<number> {
   try {
     const value: unknown = JSON.parse(
       (await readRegularFile(path, 32)).toString("utf8"),
@@ -120,9 +120,9 @@ async function readCursor(path: string): Promise<number | undefined> {
       value >= 0 &&
       value < LIMITS.reports.scheduleSlots
       ? value
-      : undefined;
-  } catch (error) {
-    return isFileNotFound(error) ? 0 : undefined;
+      : 0;
+  } catch {
+    return 0;
   }
 }
 

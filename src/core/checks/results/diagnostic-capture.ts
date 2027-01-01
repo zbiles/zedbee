@@ -14,6 +14,7 @@ import type { DiagnosticDetail } from "../contract/diagnostic-details.js";
 import { capturedSourceRegistry } from "../../files/source-capture.js";
 import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
 import { readContainedFile } from "../../files/read-contained-file.js";
+import { namedSubjectKey } from "./diagnostic-templates.js";
 import {
   type PendingDetail,
   reviewDiagnosticDetail,
@@ -75,6 +76,27 @@ export function recordDiagnosticDetail(
     root,
     ...defined({ source }),
   });
+}
+
+/** Receives a problem with the message that names what it is about. */
+export type NamedMessageListener = (
+  observation: Observation,
+  message: string,
+) => void;
+
+/** Old problems are not reported, so they must not use up the budget. */
+export function recordNewNamedMessages(
+  baseline: readonly Observation[],
+  root: string,
+): NamedMessageListener {
+  const old = new Set(baseline.map(namedSubjectKey));
+  const recorded = new Set<string>();
+  return (observation, message) => {
+    const id = fingerprintObservation(observation);
+    if (old.has(namedSubjectKey(observation)) || recorded.has(id)) return;
+    recorded.add(id);
+    recordDiagnosticDetail(observation, message, root);
+  };
 }
 
 /** Reads files an analyzer did not supply, once each and within the budget. */

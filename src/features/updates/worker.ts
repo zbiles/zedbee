@@ -59,7 +59,11 @@ export async function refreshUpdateCache(
     const cached = readUpdateCache(path, now);
     if (isUpdateCacheFresh(cached, now)) return;
     const metadata = await fetchLatestMetadata(options.fetcher);
-    writeUpdateCache(path, { checkedAt: now, metadata: metadata ?? null });
+    // A failed check says nothing about the release that is already known.
+    writeUpdateCache(path, {
+      checkedAt: now,
+      metadata: metadata ?? cached?.metadata ?? null,
+    });
   } catch {
     // Optional maintenance must never affect scans, including concurrent refreshes.
   } finally {

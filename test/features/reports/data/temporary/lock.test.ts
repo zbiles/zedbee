@@ -7,6 +7,7 @@ import {
   mkdtemp,
   open,
   realpath,
+  rename,
   unlink,
   readFile,
   utimes,
@@ -15,6 +16,11 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
+import {
+  acquireLock,
+  releaseLock,
+} from "../../../../../src/features/reports/data/temporary/lock.js";
+import { fixture } from "./store-fixture.js";
 import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
 import { removedAfterEach } from "../../../../helpers/removed-after-each.js";
 
@@ -183,3 +189,19 @@ it("isolates legacy exclusive-file writers and leaves their reports and state un
     await legacyLock.close();
   }
 });
+
+it.skipIf(process.platform === "win32")(
+  "reports a lock file that was swapped while held",
+  async () => {
+    const { temporaryRoot } = await fixture();
+    const warnings: Parameters<typeof acquireLock>[1] = [];
+    const lock = await acquireLock(temporaryRoot, warnings);
+    const other = join(temporaryRoot, "other");
+    await writeFile(other, "");
+    await rename(other, lock.path);
+    await releaseLock(lock, warnings);
+    expect(warnings).toEqual([
+      expect.objectContaining({ code: "TEMP_REPORT_CLEANUP_FAILED" }),
+    ]);
+  },
+);
