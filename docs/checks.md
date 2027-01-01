@@ -39,7 +39,8 @@ Secrets is language-independent: a new secret in Python, Markdown or
 secrets-only scan captures changed target files and their baseline counterparts,
 including previous rename paths, rather than unrelated workspace source.
 It also reads changed files in folders other checks skip, such as `dist`,
-`build` and `vendor`.
+`build` and `vendor`. Any folder with such a name counts, including
+`src/build`. A scan lists changed source it skips there under **Skipped checks**.
 Profiles, overrides, exclusions and explicit `always` timing can change the
 selected checks. Project Prettier support is determined within the explicitly
 trusted formatter boundary, including its plugins, so an unfamiliar extension
