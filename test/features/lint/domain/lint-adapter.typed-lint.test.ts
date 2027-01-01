@@ -109,7 +109,7 @@ describe("lintAdapter", () => {
       snapshot: "staged",
       message: expect.stringContaining("TS5083"),
       remediation:
-        "Correct the identified configuration and its contained extends or project references in the failing snapshot, then retry.",
+        "Add the missing file to Git or correct its path, then rerun the scan.",
       projectPaths: ["tsconfig.json"],
       diagnostic: {
         category: "startup",

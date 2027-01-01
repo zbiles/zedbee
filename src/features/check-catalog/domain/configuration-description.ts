@@ -8,7 +8,7 @@ import type {
 import type { SettingOrigin } from "../../../core/configuration/settings-definition.js";
 import {
   managedPolicyScalarKeys,
-  managedSettingDefinition,
+  managedSettingKeys,
   isConfigurableRuleCheckId,
 } from "../../../core/configuration/settings-registry.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
@@ -57,10 +57,7 @@ function policyValueEntries(
   }
   if ("settings" in policy) {
     const settings = policy.settings as Readonly<Record<string, unknown>>;
-    const definition = managedSettingDefinition(checkId);
-    const settingKeys =
-      definition === undefined ? [] : Object.keys(definition.describe);
-    for (const key of settingKeys) {
+    for (const key of managedSettingKeys(checkId)) {
       if (settings[key] !== undefined)
         entries.push([`settings.${key}`, settings[key]]);
     }

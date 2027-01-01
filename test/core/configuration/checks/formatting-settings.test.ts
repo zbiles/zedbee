@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_FORMATTING_SETTINGS,
-  FORMATTING_SETTINGS_DEFINITION,
   formattingSettingsSchema,
   prettierOptions,
 } from "../../../../src/core/configuration/checks/formatting.js";
@@ -32,13 +31,6 @@ describe("managed Prettier settings", () => {
       (DEFAULT_FORMATTING_SETTINGS as Readonly<Record<string, unknown>>)
         .singleAttributePerLine,
     ).toBe(false);
-    expect(
-      (
-        FORMATTING_SETTINGS_DEFINITION.describe as Readonly<
-          Record<string, unknown>
-        >
-      ).singleAttributePerLine,
-    ).toMatch(/attribute/u);
   });
 
   it("rejects the unreleased mistaken embedded-language option", () => {

@@ -109,7 +109,7 @@ The ordinary outbox retains events
 for up to seven days; expired events are discarded during subsequent activity
 and are not sent. Files request owner-only POSIX permissions; Windows relies
 on the user directory's access controls. Unreadable/corrupt preferences suppress
-collection. Lock contention, offline requests and collection failures never
+collection; `zedbee telemetry disable` replaces a corrupt file with an opt-out. Lock contention, offline requests and collection failures never
 change command results. Local sending happens in a short-lived detached process;
 CI uses memory only and waits at most one additional second on normal exit.
 Interrupted commands do not wait for telemetry. JSON/SARIF stdout is unchanged.

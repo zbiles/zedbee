@@ -1,3 +1,4 @@
+import { basename } from "node:path";
 import type { ScanMode } from "../../../core/catalog/scan-mode.js";
 import { ConfigError } from "../../../core/configuration/config-error.js";
 import {
@@ -257,8 +258,8 @@ function configPhaseFailure(error: ConfigError): ScanFailureInput {
     default:
       return {
         code: error.code,
-        message: "Zedbee could not load a valid configuration.",
-        remediation: "Fix the Zedbee configuration and try again.",
+        message: error.message,
+        remediation: `Correct ${basename(error.configPath)}, stage it, and try again.`,
       };
   }
 }

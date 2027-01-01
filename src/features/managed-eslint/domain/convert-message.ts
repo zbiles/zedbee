@@ -13,7 +13,7 @@ import type {
 } from "../../../core/findings/types.js";
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
 import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
-import { managedRuleInventory } from "../../../core/configuration/checks/eslint-rules.js";
+import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
@@ -29,7 +29,7 @@ function ruleTemplates(
   const key = `${check}\u0000${rule}`;
   const cached = templatesByRule.get(key);
   if (cached !== undefined) return cached;
-  const metadata = managedRuleInventory(check).get(rule)?.meta;
+  const metadata = managedRule(check, rule)?.meta;
   const templates = Object.freeze(
     Object.fromEntries(
       Object.entries(metadata?.messages ?? {}).map(([id, template]) => [
@@ -53,7 +53,7 @@ export function eslintDiagnosticMessage(
   if (!isConfigurableRuleCheckId(check))
     return "The analyzer reported a diagnostic.";
   try {
-    const metadata = managedRuleInventory(check).get(rule)?.meta;
+    const metadata = managedRule(check, rule)?.meta;
     const templates = ruleTemplates(check, rule);
     if (messageId !== undefined && Object.hasOwn(templates, messageId))
       return templates[messageId]!;
