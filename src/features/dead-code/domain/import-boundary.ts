@@ -11,6 +11,7 @@ import {
   URL_SCHEME,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
+import { requireContainedImport } from "../../../core/checks/project/require-contained-import.js";
 import { sourceModuleSpecifiers } from "../../../core/checks/compiler/module-specifiers.js";
 import type { CommentImports } from "../../../core/checks/compiler/module-specifiers.js";
 import {
@@ -67,9 +68,9 @@ export class KnipImportValidator {
     rawSpecifier: string,
   ): Promise<void> {
     if (namesNoRepositoryFile(rawSpecifier)) return;
-    validateSpecifier(sourcePath, rawSpecifier);
+    requireContainedImport(sourcePath, rawSpecifier);
     const specifier = this.#options.sanitizeSpecifier(rawSpecifier);
-    validateSpecifier(sourcePath, specifier);
+    requireContainedImport(sourcePath, specifier);
     if (this.#options.resolveAlias?.(sourcePath, specifier) !== undefined)
       return;
     if (!specifier.startsWith("#")) {
