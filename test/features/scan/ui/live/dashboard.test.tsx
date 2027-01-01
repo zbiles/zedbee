@@ -2,7 +2,7 @@ import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
 import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { findingCheckLabel } from "../../../../../src/features/scan/domain/report/sections/check-label.js";
+import { checkTool } from "../../../../../src/features/scan/domain/report/sections/check-label.js";
 import { checkLabel } from "../../../../../src/core/catalog/check-label.js";
 import { LiveDashboard } from "../../../../../src/features/scan/ui/live/dashboard.js";
 import { createFinding } from "../../../../helpers/scan-report.js";
@@ -37,12 +37,12 @@ describe("LiveDashboard", () => {
     expect(checkLabel("lint")).toBe("Lint");
     expect(checkLabel("secrets")).toBe("Secrets");
     expect(checkLabel("vulnerabilities")).toBe("Vulnerabilities");
-    expect(findingCheckLabel("formatting")).toBe("Prettier");
-    expect(findingCheckLabel("lint")).toBe("ESLint");
-    expect(findingCheckLabel("cyclomaticComplexity")).toBe("ESLint");
-    expect(findingCheckLabel("readabilityComplexity")).toBe("ESLint");
-    expect(findingCheckLabel("secrets")).toBe("Secretlint");
-    expect(findingCheckLabel("vulnerabilities")).toBe("OSV");
+    expect(checkTool("formatting")).toBe("Prettier");
+    expect(checkTool("lint")).toBe("ESLint");
+    expect(checkTool("cyclomaticComplexity")).toBe("ESLint");
+    expect(checkTool("readabilityComplexity")).toBe("ESLint");
+    expect(checkTool("secrets")).toBe("Secretlint");
+    expect(checkTool("vulnerabilities")).toBe("OSV");
   });
 
   it("shows labeled queued, running, and completed states plus recent activity", () => {

@@ -4,12 +4,14 @@ import {
   referencedConfigPath,
 } from "./config-candidates.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
-import { posix, relative } from "node:path";
+import { posix, relative, resolve } from "node:path";
 import type * as ts from "typescript";
 import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
+import { workspaceContainsFile } from "../../../project/workspace-owner.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
-import { SnapshotConfigurationError } from "./config-validation.js";
+import { strings } from "../reach/mentions.js";
+import { record, SnapshotConfigurationError } from "./config-validation.js";
 import { NEXT_ENVIRONMENT } from "../next-environment.js";
 import {
   type PreparedSnapshotProgramFiles,
@@ -47,6 +49,18 @@ interface SnapshotProgramProject {
   readonly input: SnapshotProgramInput;
 }
 
+/** The merged patterns, relative to the folder of the config itself. */
+function includedPatterns(
+  raw: unknown,
+): Pick<SnapshotProgramInput, "include" | "exclude"> {
+  const { include, exclude } = record(raw);
+  const patterns = (value: unknown) =>
+    value === undefined
+      ? undefined
+      : strings(value).map((pattern) => pattern.replace("${configDir}", "."));
+  return defined({ include: patterns(include), exclude: patterns(exclude) });
+}
+
 async function programInputForConfig(
   prepared: PreparedSnapshotProgramFiles,
   repositoryRoot: string,
@@ -55,7 +69,7 @@ async function programInputForConfig(
 ): Promise<SnapshotProgramInput> {
   const { canonicalRoot, registry } = prepared;
   if (registry.resolve(configPath)?.targetKind !== "file") {
-    throw new SnapshotConfigurationError(configPath, [5083]);
+    throw new SnapshotConfigurationError(configPath, "missing", [5083]);
   }
   let parsing = prepared.parsedConfigs.get(configPath);
   if (parsing === undefined) {
@@ -75,12 +89,22 @@ async function programInputForConfig(
     // Present even when the commit does not have it.
     posix.join(workspace.relativeRoot, NEXT_ENVIRONMENT),
   ]);
-  const parsedRoots = parsed.fileNames
+  const { linkedFolders } = prepared;
+  const isLinked = (path: string) => {
+    const absolute = resolve(canonicalRoot, path);
+    return linkedFolders.realPath(absolute) !== absolute;
+  };
+  const rootNames = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
     .filter(
-      (path) => allowedRoots.has(path) || hasIgnoredDirectorySegment(path),
+      (path) =>
+        allowedRoots.has(path) ||
+        // Nested workspaces have projects of their own, but a file elsewhere
+        // is only here because this project lists it.
+        !workspaceContainsFile(workspace.relativeRoot, path) ||
+        hasIgnoredDirectorySegment(path) ||
+        isLinked(path),
     );
-  const rootNames = parsedRoots;
   return {
     repositoryRoot,
     snapshotRoot: canonicalRoot,
@@ -93,7 +117,9 @@ async function programInputForConfig(
           },
         }),
     files: prepared.sources,
+    linkedFolders,
     rootNames,
+    ...includedPatterns(parsed.raw),
     options: parsed.options,
     ...defined({ projectReferences: parsed.projectReferences }),
   };
@@ -159,7 +185,7 @@ async function projectsFromPreparedFiles(
       ]
     : [...workspace.tsconfigPaths];
   if (configPaths.length === 0)
-    throw new SnapshotConfigurationError(preferred, [5083]);
+    throw new SnapshotConfigurationError(preferred, "missing", [5083]);
   // First discover graph roles, including a base reached from a later sibling.
   // Only the canonical config or an explicit project declaration can promote
   // an inherited helper into an independent root. Sorted fallback order cannot
