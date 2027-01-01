@@ -37,6 +37,9 @@ export class LeaseRemovalDeferredError extends ServiceUnavailableError {
   }
 }
 
+/** Another process replaced or removed the file while it was being checked. */
+class StateFileChangedError extends ServiceUnavailableError {}
+
 /** Remove an I/O lease; a surviving Windows client may own its removal instead. */
 export async function removeLeaseUnlessDeferred(
   state: Pick<ServiceState, "removeLease">,
@@ -72,6 +75,43 @@ function owned(stat: BigIntStats, directory: boolean): void {
       (stat.uid !== BigInt(process.getuid!()) || (stat.mode & 0o077n) !== 0n))
   )
     throw new ServiceUnavailableError();
+}
+
+/** Hides why, except for a change that a second read can settle. */
+function unavailable(error: unknown): ServiceUnavailableError {
+  return error instanceof StateFileChangedError
+    ? error
+    : new ServiceUnavailableError();
+}
+
+/** A small file's text, or nothing when it was removed during the read. */
+async function readUnchanged(
+  file: FileHandle,
+  path: string,
+): Promise<string | undefined> {
+  const before = await file.stat({ bigint: true });
+  if (before.size > 8192n) throw new ServiceUnavailableError();
+  const bytes = Buffer.alloc(8193);
+  const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
+  const after = await file.stat({ bigint: true });
+  let current: BigIntStats;
+  try {
+    current = await lstat(path, { bigint: true });
+  } catch (error) {
+    // A competing drain can remove discovery after this handle was opened.
+    // Absence grants no authority; startup still requires owner.lock.
+    if (isFileNotFound(error)) return undefined;
+    throw error;
+  }
+  if (!same(after, current)) throw new StateFileChangedError();
+  if (
+    bytesRead > 8192 ||
+    BigInt(bytesRead) !== before.size ||
+    before.mtimeNs !== after.mtimeNs ||
+    before.ctimeNs !== after.ctimeNs
+  )
+    throw new ServiceUnavailableError();
+  return bytes.toString("utf8", 0, bytesRead);
 }
 
 /** State never contains project paths, source, jobs, diagnostics or PID authority. */
@@ -134,9 +174,10 @@ export class ServiceState {
     );
     try {
       const stat = await file.stat({ bigint: true });
+      if (stat.nlink === 0n) throw new StateFileChangedError();
       owned(stat, false);
       if (!same(stat, await lstat(path, { bigint: true })))
-        throw new ServiceUnavailableError();
+        throw new StateFileChangedError();
       await this.checkDirectory();
       return file;
     } catch (error) {
@@ -144,43 +185,33 @@ export class ServiceState {
       throw error;
     }
   }
+  /** Services start and stop at any time, so a record that changed is reread. */
   async read(): Promise<ServiceRecord | undefined> {
-    let file: FileHandle;
+    for (let attempt = 1; ; attempt++)
+      try {
+        return await this.readOnce();
+      } catch (error) {
+        if (!(error instanceof StateFileChangedError) || attempt === 5)
+          throw error;
+      }
+  }
+  private async readOnce(): Promise<ServiceRecord | undefined> {
     const path = join(this.directory, "endpoint.json");
+    let file: FileHandle;
     try {
       file = await this.checkedFile(path);
     } catch (error) {
       if (isFileNotFound(error)) return undefined;
-      throw new ServiceUnavailableError();
+      throw unavailable(error);
     }
     try {
-      const before = await file.stat({ bigint: true });
-      if (before.size > 8192n) throw new ServiceUnavailableError();
-      const bytes = Buffer.alloc(8193);
-      const { bytesRead } = await file.read(bytes, 0, bytes.length, 0);
-      const after = await file.stat({ bigint: true });
-      let current: BigIntStats;
-      try {
-        current = await lstat(path, { bigint: true });
-      } catch (error) {
-        // A competing drain can remove discovery after this handle was opened.
-        // Absence grants no authority; startup still requires owner.lock.
-        if (isFileNotFound(error)) return undefined;
-        throw error;
-      }
-      if (
-        bytesRead > 8192 ||
-        BigInt(bytesRead) !== before.size ||
-        before.mtimeNs !== after.mtimeNs ||
-        before.ctimeNs !== after.ctimeNs ||
-        !same(after, current)
-      )
-        throw new ServiceUnavailableError();
-      const value: unknown = JSON.parse(bytes.toString("utf8", 0, bytesRead));
+      const json = await readUnchanged(file, path);
+      if (json === undefined) return undefined;
+      const value: unknown = JSON.parse(json);
       if (!validRecord(value)) throw new ServiceUnavailableError();
       return value;
-    } catch {
-      throw new ServiceUnavailableError();
+    } catch (error) {
+      throw unavailable(error);
     } finally {
       await file.close();
     }
