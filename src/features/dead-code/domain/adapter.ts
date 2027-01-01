@@ -167,6 +167,7 @@ async function analyzeSide(
       new Set([...workspace.sourceFiles, workspace.manifestPath]),
       {
         shortcutPatterns: aliases.patterns,
+        installedPatterns: aliases.installed.patterns,
         currentPath: currentPaths(context.changeSet.files)?.[side],
         onNamed,
       },

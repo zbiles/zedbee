@@ -111,6 +111,31 @@ describe("TypeScript observation adapter", () => {
     expect(targetObservations).toEqual([]);
   });
 
+  it("loads every type package from the project's own type folder", async () => {
+    const value = await fixtures();
+    await value.live.write(
+      "node_modules/@types/runner/index.d.ts",
+      "declare function suite(name: string): void;\n",
+    );
+    for (const fixture of [value.baseline, value.staged]) {
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: {
+          strict: true,
+          types: ["*"],
+          typeRoots: ["./node_modules/@types", "./types"],
+        },
+        include: ["src"],
+      });
+      await fixture.write("types/env/index.d.ts", "declare const ENV: string;");
+      await fixture.write("src/value.ts", "export {};\n");
+    }
+    await value.staged.write("src/value.ts", "suite(ENV);\n");
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value),
+    );
+    expect(targetObservations).toEqual([]);
+  });
+
   it("does not promote an inherited base config into a source project", async () => {
     const value = await fixtures();
     for (const fixture of [value.baseline, value.staged]) {
@@ -197,6 +222,33 @@ describe("TypeScript observation adapter", () => {
       expect(JSON.stringify(error)).not.toContain(value.staged.root);
     },
   );
+
+  it.each([
+    [{ extends: "@private/config" }, "It extends a package"],
+    [{ extends: ["./base.json", "private"] }, "It extends a package"],
+    [{ include: ["../../private"] }, "outside the repository"],
+    [{ include: "private" }, "wrong kind of value"],
+    [{ extends: "./private.json" }, "not in the checked version (TS5083)"],
+    [{ compilerOptions: { private: 1 } }, "does not accept its settings"],
+    ['{ "private": ', "not valid JSON"],
+  ])("says why it cannot use %j", async (config, reason) => {
+    const value = await fixtures();
+    for (const fixture of [value.baseline, value.staged]) {
+      await fixture.writeJson("tsconfig.json", { include: ["src"] });
+      await fixture.write("src/value.ts", "export const value = 1;\n");
+    }
+    const text = typeof config === "string" ? config : JSON.stringify(config);
+    await value.staged.write("tsconfig.json", text);
+    const error: unknown = await typescriptAdapter
+      .collect(await context(value))
+      .catch((error: unknown) => error);
+    expect(error).toMatchObject({
+      path: "tsconfig.json",
+      message: expect.stringContaining(reason) as string,
+      remediation: expect.stringContaining("rerun the scan") as string,
+    });
+    expect(JSON.stringify(error)).not.toContain("private");
+  });
 
   it.each(["extends", "references"] as const)(
     "identifies a failing nested %s configuration without source prose",

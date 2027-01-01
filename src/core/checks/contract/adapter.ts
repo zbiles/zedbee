@@ -79,6 +79,8 @@ export type CheckApplicability = Readonly<{
   unchangedLintTargets?: readonly CheckTarget[];
   uncoveredPaths?: readonly string[];
   unownedPaths?: readonly string[];
+  /** Changed source in folders such as build, which are not checked. */
+  outputFolderPaths?: readonly string[];
 }> &
   (
     | { applies: false; reason: string }

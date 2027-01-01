@@ -85,12 +85,18 @@ function announceMergedChecks(
   { options, dependencies }: MergeScanRun,
   checks: readonly CheckResult[],
 ): void {
+  const announced = new Set<string>();
   for (const result of checks) {
+    const target = result.target ?? ".";
+    const key = JSON.stringify([result.checkId, target]);
+    // A note about files left out must not replace what the check found.
+    if (announced.has(key)) continue;
+    announced.add(key);
     try {
       options.onEvent?.({
         type: "check-completed",
         checkId: result.checkId,
-        target: result.target ?? ".",
+        target,
         timestamp: dependencies.clock(),
         result: resultForProgress(result),
       });
