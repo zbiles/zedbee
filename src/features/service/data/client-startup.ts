@@ -1,6 +1,6 @@
 import { hasOnlyFields } from "../../../shared/is-record.js";
 import { type ChildProcess, spawn } from "node:child_process";
-import { dirname } from "node:path";
+import { LASTING_DIRECTORY } from "../../../core/platform/lasting-directory.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { ServiceIdentity } from "./identity.js";
@@ -27,7 +27,7 @@ class ServiceCandidate {
       : [];
     this.child = spawn(process.execPath, [...execArgv, location.entry], {
       // The service outlives its initiating checkout; cwd is not source authority.
-      cwd: dirname(location.entry),
+      cwd: LASTING_DIRECTORY,
       stdio: ["ignore", "ignore", "ignore", "ipc"],
       detached: true,
       windowsHide: true,
