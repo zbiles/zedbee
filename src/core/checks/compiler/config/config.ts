@@ -4,12 +4,13 @@ import {
   referencedConfigPath,
 } from "./config-candidates.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
-import { relative } from "node:path";
+import { posix, relative } from "node:path";
 import type * as ts from "typescript";
 import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
 import { SnapshotConfigurationError } from "./config-validation.js";
+import { NEXT_ENVIRONMENT } from "../next-environment.js";
 import {
   type PreparedSnapshotProgramFiles,
   PROJECT_SOURCE,
@@ -69,9 +70,11 @@ async function programInputForConfig(
       prepared.parsedConfigs.delete(configPath);
     throw error;
   }
-  const allowedRoots = new Set(
-    workspace.sourceFiles.filter((path) => PROJECT_SOURCE.test(path)),
-  );
+  const allowedRoots = new Set([
+    ...workspace.sourceFiles.filter((path) => PROJECT_SOURCE.test(path)),
+    // Present even when the commit does not have it.
+    posix.join(workspace.relativeRoot, NEXT_ENVIRONMENT),
+  ]);
   const parsedRoots = parsed.fileNames
     .map((path) => normalizeRepositoryPath(relative(canonicalRoot, path)))
     .filter(
