@@ -90,7 +90,9 @@ it.each([
   ],
   ["pnpm-workspace.yaml", "packages: [", "This file is not valid YAML."],
 ])("names a staged %s that is broken", async (path, broken, problem) => {
-  for (const old of [MANIFEST, broken]) {
+  // A nested package.json that was already broken counts as a template.
+  const before = path.includes("/") ? [MANIFEST] : [MANIFEST, broken];
+  for (const old of before) {
     const report = await scanRepair(path, old, `${broken} `);
     const text = JSON.stringify(report);
     expect(text).toContain("TARGET_INSPECTION_FAILED");
