@@ -7,6 +7,7 @@ import type {
 import { owningWorkspace } from "../../../core/project/workspace-owner.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
 import type { PreparedSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
+import { leadsToInstalledPackage } from "../../../core/checks/compiler/path-mapping.js";
 import { isToolConfig } from "../../../core/checks/project/source-roles.js";
 import type { ProgramInput } from "./graph.js";
 import type { DependencyDeclarations } from "./declaration-rules.js";
@@ -33,6 +34,7 @@ export function workspaceDeclarations(inputs: {
   const aliasConfigPath = aliases.workspaces.get(root)?.configPath;
   const isLocal = (path: string): boolean =>
     owningWorkspace(inspection.workspaces, path)?.relativeRoot === root;
+  const paths = programInput?.options.paths ?? {};
   return {
     ownName: workspace.name,
     toolConfigs: new Set(
@@ -42,10 +44,9 @@ export function workspaceDeclarations(inputs: {
     ),
     production: new Set(workspace.productionDependencies ?? []),
     development: new Set(workspace.developmentDependencies ?? []),
-    aliases: Object.keys(programInput?.options.paths ?? {}).sort(
-      compareCodeUnits,
-    ),
+    aliases: Object.keys(paths).sort(compareCodeUnits),
     ...defined({ aliasConfigPath }),
+    isInstalledAlias: (specifier) => leadsToInstalledPackage(paths, specifier),
     localAliasSpecifiers: new Set(
       Object.entries(aliases.paths.get(root) ?? {})
         .filter(([, targets]) => targets.some(isLocal))

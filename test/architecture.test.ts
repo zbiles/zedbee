@@ -630,9 +630,9 @@ const WHOLE_FILES: Readonly<Record<string, string>> = {
 /** Signatures TypeScript's compiler host fixes. */
 const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
 
-/** Returns TypeScript's unnamed `resolveModuleNameLiterals` callback. */
+/** Return TypeScript's own unnamed resolver callbacks. */
 const CONTEXTUAL_CALLBACK_FILES = [
-  "core/checks/compiler/host/compiler-host-resolution.ts",
+  "core/checks/compiler/host/import-resolution.ts",
 ];
 
 /** Describes each function longer than the limit. */

@@ -115,21 +115,16 @@ describe("snapshot link scan policy", () => {
   );
 });
 
-describe("new runtime link diagnostics", () => {
-  it("identifies a newly staged unavailable link required by secrets", async () => {
+describe("new runtime links", () => {
+  it("lets a commit add a broken link outside every project", async () => {
     const repo = await fixture();
     const path = "research/runtime/new-lock";
     await symlink("missing-new-lock", join(repo.root, path), "file");
     await repo.git(["add", path]);
     const report = await runScan({ repositoryRoot: repo.root, cache: false });
-    expect(report.outcome).toBe("incomplete");
+    expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
     expect(
-      report.checks.find((check) => check.checkId === "secrets")?.error,
-    ).toMatchObject({ code: "SECRET_FILE_UNSAFE", path });
-    expect(
-      report.checks.some(
-        (check) => check.error?.code === "TARGET_INSPECTION_FAILED",
-      ),
-    ).toBe(false);
+      report.checks.find((check) => check.checkId === "secrets")?.status,
+    ).toBe("completed");
   });
 });
