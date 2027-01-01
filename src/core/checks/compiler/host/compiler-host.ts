@@ -1,11 +1,9 @@
 import { defined } from "../../../../shared/defined.js";
 import { filterCapturedCompilerFiles } from "../captured-directory.js";
 import { prepareProjectOptions } from "./compiler-host-options.js";
-import {
-  createModuleHost,
-  createModuleResolver,
-  createTypeReferenceResolver,
-} from "./compiler-host-resolution.js";
+import { createModuleHost } from "./module-host.js";
+import { createImportResolvers } from "./import-resolution.js";
+import { installedPath, listInstalledFiles } from "./installed-paths.js";
 import {
   captureSnapshotFiles,
   dependencyFileAllowed,
@@ -13,6 +11,8 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { rememberOutputs } from "./project-outputs.js";
+import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 import { CapturedDependencies } from "../../cache/captured-dependencies.js";
 import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
@@ -20,15 +20,18 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
 import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
 
-const resolvedDependencies = new WeakMap<
-  ts.Program,
-  ReadonlyMap<string, ReadonlySet<string>>
->();
+const programStates = new WeakMap<ts.Program, SnapshotProgramState>();
 
 export function programResolvedDependencies(
   program: ts.Program,
 ): ReadonlyMap<string, ReadonlySet<string>> | undefined {
-  return resolvedDependencies.get(program);
+  return programStates.get(program)?.edges;
+}
+
+/** Where a program's file really is, when a linked folder led to it. */
+export function programRealPath(program: ts.Program, fileName: string): string {
+  const path = resolve(fileName);
+  return programStates.get(program)?.linkedFolders.realPath(path) ?? path;
 }
 
 export interface SnapshotProgramInput {
@@ -36,7 +39,11 @@ export interface SnapshotProgramInput {
   readonly snapshotRoot?: string;
   readonly workspaceAlias?: WorkspaceDirectoryAlias;
   readonly files: Readonly<Record<string, string>>;
+  readonly linkedFolders?: LinkedFolders;
   readonly rootNames: readonly string[];
+  /** The project's own patterns, which can name installed files. */
+  readonly include?: readonly string[];
+  readonly exclude?: readonly string[];
   readonly options: ts.CompilerOptions;
   readonly projectReferences?: readonly ts.ProjectReference[];
   readonly dependencies?: CapturedDependencies;
@@ -72,14 +79,31 @@ function programDirectory(
   );
 }
 
+/** Reads a file for a program, and records that the program used it. */
+function readProgramFile(
+  state: SnapshotProgramState,
+  path: string,
+): string | undefined {
+  const local = state.files.get(path);
+  if (local !== undefined) {
+    const relativePath = repositoryPath(state.snapshotRoot, path);
+    if (relativePath !== undefined) state.localReads.add(relativePath);
+    return local;
+  }
+  if (!dependencyFileAllowed(state, path)) return undefined;
+  state.packageReads.add(path);
+  return state.dependencies.readFile(path);
+}
+
 function createHost(
   state: SnapshotProgramState,
   projectOptions: ts.CompilerOptions,
   setsTypeRoots: boolean,
 ): ts.CompilerHost {
-  const { snapshotRoot, files, dependencies } = state;
+  const { snapshotRoot, files, linkedFolders } = state;
   const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
-  const absolutePath = (path: string): string => resolve(lookupDirectory, path);
+  const absolutePath = (path: string): string =>
+    linkedFolders.realPath(resolve(lookupDirectory, path));
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
   // `createProgram` reads this switch, though only the watch host declares it.
@@ -89,6 +113,7 @@ function createHost(
       "useSourceOfProjectReferenceRedirect"
     > = {
     ...defaultHost,
+    ...moduleHost,
     // Captured paths match exactly, whatever the disk does. Otherwise
     // TypeScript lower-cases some lookups, which then miss the snapshot.
     useCaseSensitiveFileNames: () => true,
@@ -97,21 +122,7 @@ function createHost(
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
-    fileExists: moduleHost.fileExists,
-    readFile(path) {
-      const absolute = absolutePath(path);
-      const local = files.get(absolute);
-      if (local !== undefined) {
-        const relativePath = repositoryPath(snapshotRoot, absolute);
-        if (relativePath !== undefined) state.localReads.add(relativePath);
-        return local;
-      }
-      if (dependencyFileAllowed(state, absolute)) {
-        state.packageReads.add(absolute);
-        return dependencies.readFile(absolute);
-      }
-      return undefined;
-    },
+    readFile: (path) => readProgramFile(state, moduleHost.realpath(path)),
     getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
@@ -122,42 +133,32 @@ function createHost(
         true,
       );
     },
-    directoryExists: (path) => moduleHost.directoryExists?.(path) ?? false,
-    getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
-    realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(files.keys(), absolutePath(rootDir), {
-        extensions,
-        excludes,
-        includes,
-        depth,
-      });
+      const root = resolve(lookupDirectory, rootDir);
+      const query = { extensions, excludes, includes, depth };
+      return [
+        ...filterCapturedCompilerFiles(
+          { paths: files.keys(), linkedFolders },
+          root,
+          query,
+        ),
+        ...listInstalledFiles(state, root, query),
+      ];
     },
     writeFile(path) {
       state.writes.push(path);
     },
-    resolveModuleNameLiterals: createModuleResolver(
-      state,
-      lookupDirectory,
-      absolutePath,
-      moduleHost,
-    ),
-    resolveTypeReferenceDirectiveReferences: createTypeReferenceResolver(
-      state,
-      absolutePath,
-      moduleHost,
-      setsTypeRoots,
-    ),
   };
-  return host;
+  return Object.assign(
+    host,
+    createImportResolvers({ state, lookupDirectory, host, setsTypeRoots }),
+  );
 }
 
 /** Maps a root name to its captured file, rejecting any path that could leave
  * the snapshot. */
-function capturedRootName(
-  { snapshotRoot, files }: SnapshotProgramState,
-  path: string,
-): string {
+function capturedRootName(state: SnapshotProgramState, path: string): string {
+  const { snapshotRoot, files, linkedFolders } = state;
   const normalizedPath = normalizeRepositoryPath(path);
   if (
     normalizedPath.length === 0 ||
@@ -169,10 +170,30 @@ function capturedRootName(
     throw new TypeError("Unsafe TypeScript source path");
   }
   const absolute = resolve(snapshotRoot, ...normalizedPath.split("/"));
-  if (!files.has(absolute)) {
+  if (files.has(linkedFolders.realPath(absolute))) return absolute;
+  const installed = installedPath(state, absolute);
+  if (
+    installed === undefined ||
+    !(files.has(installed) || dependencyFileAllowed(state, installed))
+  )
     throw new TypeError("Unavailable TypeScript source path");
-  }
-  return absolute;
+  return installed;
+}
+
+const TYPESCRIPT_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts"];
+
+/** Installed files that the project includes, such as a test runner's types. */
+function installedRootNames(
+  state: SnapshotProgramState,
+  { include, exclude, options }: SnapshotProgramInput,
+): readonly string[] {
+  if (typeof options.configFilePath !== "string") return [];
+  return listInstalledFiles(state, dirname(options.configFilePath), {
+    extensions: TYPESCRIPT_EXTENSIONS,
+    excludes: exclude,
+    includes: include,
+    depth: undefined,
+  }).map((path) => installedPath(state, path) ?? path);
 }
 
 /**
@@ -191,6 +212,7 @@ function addReferencedPrograms(
     const configPath = reference.sourceFile.fileName;
     if (visitedReferences.has(configPath)) continue;
     visitedReferences.add(configPath);
+    rememberOutputs(state, reference.commandLine);
     const referencedOptions = prepareProjectOptions(
       state,
       reference.commandLine.options,
@@ -235,15 +257,21 @@ export function createSnapshotProgram(
     workspaceAlias: input.workspaceAlias,
     dependencies,
     files,
+    // Packages are looked up from the working copy, which has the same links.
+    linkedFolders: (input.linkedFolders ?? new LinkedFolders()).alsoBelow(
+      snapshotRoot,
+      repositoryRoot,
+    ),
     snapshotDirectories,
     localReads: new Set(),
     packageReads: new Set(),
     writes: [],
     edges: new Map(),
   };
-  const rootNames = input.rootNames.map((path) =>
-    capturedRootName(state, path),
-  );
+  const rootNames = [
+    ...input.rootNames.map((path) => capturedRootName(state, path)),
+    ...installedRootNames(state, input),
+  ];
   const preparedOptions = prepareProjectOptions(
     state,
     input.options,
@@ -270,7 +298,7 @@ export function createSnapshotProgram(
     program.getResolvedProjectReferences(),
   );
   programs.push(program);
-  for (const item of programs) resolvedDependencies.set(item, state.edges);
+  for (const item of programs) programStates.set(item, state);
   return {
     program,
     programs: Object.freeze(programs),
