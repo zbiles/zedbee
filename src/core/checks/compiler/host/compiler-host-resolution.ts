@@ -6,6 +6,7 @@ import {
   WINDOWS_PATH as WINDOWS_DRIVE_PATH,
 } from "../../project/import-specifier.js";
 import {
+  capturedDirectories,
   compilerNodeIdentity,
   dependencyFileAllowed,
   directoryKey,
@@ -77,6 +78,8 @@ export function createModuleHost(
     },
     getDirectories: (path) => {
       const absolute = absolutePath(path);
+      if (snapshotDirectories.has(directoryKey(absolute)))
+        return capturedDirectories(files, absolute);
       return isContainedPath(repositoryRoot, absolute) ||
         isContainedPath(typescriptLibraryRoot, absolute)
         ? dependencies.getDirectories(absolute)

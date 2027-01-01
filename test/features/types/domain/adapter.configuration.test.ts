@@ -111,6 +111,31 @@ describe("TypeScript observation adapter", () => {
     expect(targetObservations).toEqual([]);
   });
 
+  it("loads every type package from the project's own type folder", async () => {
+    const value = await fixtures();
+    await value.live.write(
+      "node_modules/@types/runner/index.d.ts",
+      "declare function suite(name: string): void;\n",
+    );
+    for (const fixture of [value.baseline, value.staged]) {
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: {
+          strict: true,
+          types: ["*"],
+          typeRoots: ["./node_modules/@types", "./types"],
+        },
+        include: ["src"],
+      });
+      await fixture.write("types/env/index.d.ts", "declare const ENV: string;");
+      await fixture.write("src/value.ts", "export {};\n");
+    }
+    await value.staged.write("src/value.ts", "suite(ENV);\n");
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value),
+    );
+    expect(targetObservations).toEqual([]);
+  });
+
   it("does not promote an inherited base config into a source project", async () => {
     const value = await fixtures();
     for (const fixture of [value.baseline, value.staged]) {
