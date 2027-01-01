@@ -3,6 +3,7 @@ import type {
   RepositoryInspection,
   WorkspaceInspection,
 } from "../project/types.js";
+import { workspaceContainsFile } from "../project/workspace-owner.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
@@ -48,11 +49,13 @@ function workspaceCandidates(
     ? paths
     : [
         ...paths,
-        ...paths.map(
-          (path) =>
-            workspace.canonicalRelativeRoot +
-            path.slice(workspace.relativeRoot.length),
-        ),
+        ...paths
+          .filter((path) => workspaceContainsFile(workspace.relativeRoot, path))
+          .map(
+            (path) =>
+              workspace.canonicalRelativeRoot +
+              path.slice(workspace.relativeRoot.length),
+          ),
       ];
 }
 

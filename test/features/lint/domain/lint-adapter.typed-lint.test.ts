@@ -169,7 +169,7 @@ describe("lintAdapter", () => {
       snapshot: "staged",
       message: expect.stringContaining("TS5083"),
       remediation:
-        "Add the missing file to Git or correct its path, then rerun the scan.",
+        "Add a tsconfig.json that covers these TypeScript files to Git, or turn off this check for them.",
       projectPaths: ["tsconfig.json"],
       diagnostic: {
         category: "startup",

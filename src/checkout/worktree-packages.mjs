@@ -154,11 +154,17 @@ function missingFolders(root, installs, env) {
   );
   if (absent.length === 0) return [];
   const checkouts = otherCheckouts(root, env);
-  return absent.filter((folder) =>
-    checkouts.some((checkout) =>
-      existsSync(join(checkout, folder, "node_modules")),
-    ),
-  );
+  return absent.filter((folder) => {
+    // npm marks what it installed. Without the mark, its lockfile is a leftover
+    // in a folder that another manager installed from the root.
+    const isNpm = INSTALLERS[installs.get(folder)][0] === "npm";
+    const installed = isNpm
+      ? "node_modules/.package-lock.json"
+      : "node_modules";
+    return checkouts.some((checkout) =>
+      existsSync(join(checkout, folder, installed)),
+    );
+  });
 }
 
 function installCommand(root, folder, lockfile) {

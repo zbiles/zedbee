@@ -3,6 +3,7 @@ import type { WorkspaceInspection } from "../../../project/types.js";
 import type { InspectionContext } from "../../contract/adapter.js";
 import { classifyCompilerChanges } from "../change-inputs.js";
 import { memoizeCompilerDecision } from "../decision-cache.js";
+import { mayChangeGlobals } from "./global-changes.js";
 import { mayNeedInstallation } from "./merge-installation.js";
 import { listInstalledPackages } from "./installed-packages.js";
 import { WorkspaceReach } from "./workspace-reach.js";
@@ -57,9 +58,16 @@ const reachOfChanges = memoizeCompilerDecision(
       linksHideChanges(context, changedPaths)
     )
       return undefined;
+    let changesGlobals: Promise<boolean> | undefined;
+    const changesGlobalsOnce = () =>
+      (changesGlobals ??=
+        changes.unclassifiedPaths.size + changes.localNpmInputs.size > 0
+          ? Promise.resolve(true)
+          : mayChangeGlobals(context, changes.sourcePaths));
     const reach = new WorkspaceReach(
       context.targetInspection,
       listInstalledPackages(context),
+      changesGlobalsOnce,
       context.signal,
     );
     const changedOwners = new Set(

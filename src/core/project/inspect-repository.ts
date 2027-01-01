@@ -12,7 +12,11 @@ import {
 } from "./package-manager.js";
 import type { SnapshotRegistry } from "../files/snapshot-registry.js";
 import { canonicalizeSnapshotRoot } from "../files/snapshot-root.js";
-import { hasUnsupportedName, MANAGED_SOURCE_PATH } from "./source-paths.js";
+import {
+  hasUnsupportedName,
+  MANAGED_SOURCE_PATH,
+  MANAGED_TYPESCRIPT_PATH,
+} from "./source-paths.js";
 import type { RepositoryInspection, WorkspaceInspection } from "./types.js";
 import {
   physicalWorkspaceOrder,
@@ -137,6 +141,19 @@ function assignFilesToWorkspaces(
   return { byWorkspace, unownedSourceFiles };
 }
 
+/** The closest `tsconfig.json` in a folder above this one. */
+function inheritedConfig(
+  root: string,
+  tsconfigPaths: readonly string[],
+): readonly string[] {
+  for (let folder = root; folder !== ".";) {
+    folder = posix.dirname(folder);
+    const path = posix.join(folder, "tsconfig.json");
+    if (tsconfigPaths.includes(path)) return [path];
+  }
+  return [];
+}
+
 function freezeWorkspace(workspace: WorkspaceInspection): WorkspaceInspection {
   Object.freeze(workspace.sourceFiles);
   Object.freeze(workspace.tsconfigPaths);
@@ -154,8 +171,12 @@ function freezeWorkspace(workspace: WorkspaceInspection): WorkspaceInspection {
 function inspectWorkspace(
   workspace: DiscoveredWorkspace,
   { sourceFiles, tsconfigPaths }: OwnedFiles,
+  allTsconfigPaths: readonly string[],
 ): WorkspaceInspection {
   const { manifest, relativeRoot, canonicalRelativeRoot } = workspace;
+  const inheritsConfig =
+    tsconfigPaths.length === 0 &&
+    sourceFiles.some((path) => MANAGED_TYPESCRIPT_PATH.test(path));
   return freezeWorkspace({
     ...defined({ name: manifest.name }),
     relativeRoot,
@@ -164,7 +185,9 @@ function inspectWorkspace(
       : { canonicalRelativeRoot }),
     manifestPath: workspace.manifestPath,
     sourceFiles,
-    tsconfigPaths,
+    tsconfigPaths: inheritsConfig
+      ? inheritedConfig(relativeRoot, allTsconfigPaths)
+      : tsconfigPaths,
     environments: [...inferEnvironments(workspace, sourceFiles, tsconfigPaths)],
     dependencyDeclarations: manifest.dependencyDeclarations,
     productionDependencies: [...manifest.productionDependencyNames].sort(
@@ -207,14 +230,15 @@ export async function inspectRepository(
     MANAGED_SOURCE_PATH.test(path),
   );
   const unsupportedSourceNames = sources.filter(hasUnsupportedName);
+  const tsconfigPaths = discoverRepositoryFiles(
+    registry,
+    (path) => TSCONFIG_NAME.test(posix.basename(path)),
+    true,
+  );
   const { byWorkspace, unownedSourceFiles } = assignFilesToWorkspaces(
     discovered,
     sources.filter((path) => !hasUnsupportedName(path)),
-    discoverRepositoryFiles(
-      registry,
-      (path) => TSCONFIG_NAME.test(posix.basename(path)),
-      true,
-    ),
+    tsconfigPaths,
   );
   const lockfiles = Object.freeze(
     lockfilesAtProjectRoots(
@@ -242,7 +266,7 @@ export async function inspectRepository(
     lockfiles,
     workspaces: Object.freeze(
       discovered.map((workspace) =>
-        inspectWorkspace(workspace, byWorkspace.get(workspace)!),
+        inspectWorkspace(workspace, byWorkspace.get(workspace)!, tsconfigPaths),
       ),
     ),
   });
