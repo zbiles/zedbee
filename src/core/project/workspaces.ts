@@ -24,6 +24,7 @@ import {
   allPackageManifests,
   discoverSelectedWorkspaceManifests,
   nestedManifestOrder,
+  standaloneManifests,
 } from "./workspace-manifests.js";
 import { workspaceContainsFile } from "./workspace-owner.js";
 import {
@@ -54,6 +55,8 @@ interface DiscoveryContext {
   readonly sources: ProjectSources;
   /** No explicit workspace patterns: independent projects may live anywhere. */
   readonly independent: boolean;
+  /** Manifests the repository's workspace patterns select. */
+  readonly listed: ReadonlySet<string>;
   readonly workspaces: DiscoveredWorkspace[];
   readonly patternsByRoot: Map<string, CompiledPatterns>;
 }
@@ -190,7 +193,7 @@ async function discoverWorkspace(
   const { value, manifest } = await readNestedManifest(
     context,
     manifestPath,
-    explicitlySelected,
+    independent ? explicitlySelected : context.listed.has(manifestPath),
   );
   const pnpmWorkspacePatterns = independent
     ? await readPnpmWorkspacePatterns(sources, relativeRoot)
@@ -233,14 +236,18 @@ export async function discoverWorkspaces(
   // Explicit workspace patterns remain authoritative. Otherwise, independent
   // projects may live below a non-JavaScript repository root.
   const independent = workspacePatterns.length === 0;
+  const listed = new Set(
+    discoverSelectedWorkspaceManifests(registry, workspacePatterns),
+  );
   const selectedManifestPaths = nestedManifestOrder(
     independent
       ? allPackageManifests(registry)
-      : discoverSelectedWorkspaceManifests(registry, workspacePatterns),
+      : [...listed, ...standaloneManifests(registry)],
   );
   const context: DiscoveryContext = {
     sources,
     independent,
+    listed,
     workspaces: [],
     patternsByRoot: new Map(),
   };

@@ -22,7 +22,8 @@ On Windows, snapshots containing Git symbolic links require permission to create
 A repository can contain independent JavaScript projects in folders such as
 `web/` and `extension/`, without a root `package.json`. Zedbee discovers their
 manifests from the selected Git snapshot and assigns source files to the nearest
-discovered project. Explicit workspace patterns still control workspace discovery.
+discovered project. Explicit workspace patterns still control workspace discovery,
+except that a folder with its own `package.json` and lockfile is always a project.
 Dependency, generated, and vendor directories remain excluded.
 Within an existing project, a nested manifest containing only module-resolution
 settings stays part of that project unless workspace patterns select it separately.
