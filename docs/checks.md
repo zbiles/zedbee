@@ -502,7 +502,9 @@ and repository provenance appear in `zedbee checks`; file overrides cannot set
 `entryPoints`. Changing only the selected policy file (including a custom
 `--config` JSONC path) schedules entry validation. Baseline and target graphs use
 their own captured policy entry lists, so removing or retargeting an entry can
-introduce a newly unused file without a source edit.
+introduce a newly unused file without a source edit. If the baseline's own
+entries cannot be worked out, it uses the target's instead, so a commit can add
+the first `entryPoints` or repair them.
 
 Vite configuration is analyzed as inert source, following imports without
 executing it or loading Vite's Knip plugin. Only the first default configuration

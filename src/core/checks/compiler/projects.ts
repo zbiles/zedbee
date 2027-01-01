@@ -2,6 +2,7 @@ import { defined } from "../../../shared/defined.js";
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
+import type { CheckId } from "../../catalog/check-ids.js";
 import type { SnapshotSide } from "../../configuration/file-policy.js";
 import type { WorkspaceInspection } from "../../project/types.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
@@ -85,7 +86,7 @@ export async function loadSnapshotProjectSet({
 
 export function configurationIncompleteError(
   error: unknown,
-  checkId: "types" | "lint",
+  checkId: CheckId,
   side: SnapshotSide,
   operation: AnalyzerOperation = "collect",
 ): CheckIncompleteError | undefined {

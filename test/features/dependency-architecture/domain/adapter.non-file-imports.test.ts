@@ -38,7 +38,7 @@ describe("dependency structure with imports that name no file", () => {
     async (specifier) => {
       await expect(
         dependencyArchitectureAdapter.collect(await importing(specifier)),
-      ).rejects.toThrow("Dependency architecture analysis failed.");
+      ).rejects.toThrow("This file has an import that leaves the repository");
     },
   );
 });

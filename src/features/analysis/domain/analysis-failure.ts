@@ -11,7 +11,10 @@ import { GitCommandError } from "../../../core/git/errors.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
 import { SnapshotError } from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
-import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
+import {
+  type InspectionFailureReason,
+  RepositoryInspectionError,
+} from "../../../core/files/inspection-error.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
 import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
 
@@ -178,13 +181,16 @@ function sourcePhaseFailure(
   return PHASE_FAILURES[phase];
 }
 
-const SYMLINK_FAILURE_DETAILS = {
+const INSPECTION_FAILURE_DETAILS = {
   "external-symlink": "A required symbolic link points outside the snapshot.",
   "excluded-symlink":
     "A required symbolic link points into an excluded snapshot directory.",
   "unresolved-symlink":
     "A required symbolic link has no resolvable target in the snapshot.",
-} as const;
+  "invalid-json": "This file is not valid JSON.",
+  "invalid-yaml": "This file is not valid YAML.",
+  "invalid-value": "This file has a field with the wrong kind of value.",
+} as const satisfies Readonly<Record<InspectionFailureReason, string>>;
 
 function inspectionPhaseFailure(
   error: unknown,
@@ -207,9 +213,10 @@ function inspectionPhaseFailure(
     return {
       ...failure,
       path,
-      message: `${failure.message} ${SYMLINK_FAILURE_DETAILS[error.reason]}`,
-      remediation:
-        "Provide a regular file or a link to a tracked target inside the repository at this path, or remove the link from the selected change, then retry.",
+      message: `${failure.message} ${INSPECTION_FAILURE_DETAILS[error.reason]}`,
+      remediation: error.reason.startsWith("invalid-")
+        ? "Correct this file, stage it, then retry."
+        : "Provide a regular file or a link to a tracked target inside the repository at this path, or remove the link from the selected change, then retry.",
     };
   } catch {
     return sourcePhaseFailure(phase, mode);
