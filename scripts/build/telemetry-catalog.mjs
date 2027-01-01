@@ -1,6 +1,9 @@
 import * as ts from "typescript";
 import { creator } from "@secretlint/secretlint-rule-preset-recommend";
-import { managedRuleInventory } from "../../dist/core/configuration/checks/eslint-rules.js";
+import {
+  managedRule,
+  managedRuleIds,
+} from "../../dist/core/configuration/checks/eslint-rules.js";
 import { structuralRules } from "../../dist/features/structural-security/domain/rules.js";
 import { DEPENDENCY_RULE_NAMES } from "../../dist/features/dependency-architecture/domain/rules.js";
 
@@ -21,8 +24,8 @@ function catalogLabel(description) {
 
 function addLintRules(add) {
   for (const check of ["lint", "reactCorrectness", "reactAccessibility"]) {
-    for (const [id, rule] of managedRuleInventory(check))
-      add(check, id, rule.meta?.docs?.description ?? id);
+    for (const id of managedRuleIds(check))
+      add(check, id, managedRule(check, id).meta?.docs?.description ?? id);
     add(check, "eslint/parsing-error", "Source could not be parsed");
     add(check, "eslint/unknown", "Unclassified bundled lint diagnostic");
   }

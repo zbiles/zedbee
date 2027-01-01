@@ -1,12 +1,13 @@
 import type { Observation } from "../../findings/types.js";
-import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
+import { managedRule } from "../../configuration/checks/eslint-rules.js";
 
 // Only reviewed built-in vocabulary is interpolated into package-owned templates.
 // Exact equality rejects arbitrary custom forbid/alternative options and controls.
 export function reviewedReactEntityMessage(
   message: string,
 ): string | undefined {
-  const template = managedRuleInventory("reactCorrectness").get(
+  const template = managedRule(
+    "reactCorrectness",
     "react/no-unescaped-entities",
   )?.meta?.messages?.unescapedEntityAlts;
   if (typeof template !== "string") return undefined;

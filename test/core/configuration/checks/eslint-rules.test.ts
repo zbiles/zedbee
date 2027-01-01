@@ -1,6 +1,10 @@
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
+import { execa } from "execa";
 import { describe, expect, it } from "vitest";
 import {
-  managedRuleInventory,
+  managedRule,
+  managedRuleIds,
   validateManagedRuleConfiguration,
 } from "../../../../src/core/configuration/checks/eslint-rules.js";
 
@@ -230,33 +234,62 @@ describe("managed lint rule settings", () => {
     },
   );
 
-  it("exposes only managed lint-owned rules in the inventory", () => {
-    const inventory = managedRuleInventory("lint");
+  it("finds only the rules that belong to the lint check", () => {
+    const ids = managedRuleIds("lint");
 
-    expect(inventory.has("no-console")).toBe(true);
-    expect(inventory.has("@typescript-eslint/no-unused-vars")).toBe(true);
-    expect(inventory.has("jsx-a11y/no-autofocus")).toBe(false);
+    expect(ids).toContain("no-console");
+    expect(ids).toContain("@typescript-eslint/no-unused-vars");
+    expect(ids).not.toContain("jsx-a11y/no-autofocus");
+    expect(managedRule("lint", "no-console")).toBeDefined();
+    expect(managedRule("lint", "jsx-a11y/no-autofocus")).toBeUndefined();
+    for (const unknown of [
+      "constructor",
+      "react/constructor",
+      "no-console/no-console",
+      "@typescript-eslint/",
+      "/no-console",
+    ])
+      expect(managedRule("lint", unknown)).toBeUndefined();
   });
 
-  it("returns an inventory view that cannot mutate canonical ownership", () => {
-    const inventory = managedRuleInventory("lint");
-    const coreRule = inventory.get("no-console");
-    expect(coreRule).toBeDefined();
-
-    expect(() => {
-      (inventory as Map<string, typeof coreRule>).set(
-        "company/private-rule",
-        coreRule,
-      );
-    }).toThrow();
-
-    expect(managedRuleInventory("lint").has("company/private-rule")).toBe(
-      false,
-    );
-    expect(() =>
-      validateManagedRuleConfiguration("lint", {
-        "company/private-rule": "error",
+  it("says which options a rule accepts without repeating the ones written", () => {
+    const problemWith = (
+      rules: Parameters<typeof validateManagedRuleConfiguration>[1],
+    ) => {
+      try {
+        validateManagedRuleConfiguration("lint", rules);
+      } catch (error) {
+        return String(error);
+      }
+      return "accepted";
+    };
+    const choice = problemWith({ eqeqeq: ["error", "private should be text"] });
+    expect(choice).toContain("should be equal to one of the allowed values.");
+    expect(choice).not.toContain("private");
+    expect(
+      problemWith({
+        "no-restricted-syntax": ["error", { selector: 42, message: "x" }],
       }),
-    ).toThrow(/unsupported rule/u);
+    ).toMatch(/should be string|should match/u);
+  });
+
+  it("loads no plugin to check one of ESLint's own rules", async () => {
+    const script = `
+      const { createRequire } = await import("node:module");
+      const { validateManagedRuleConfiguration } = await import(process.argv[1]);
+      validateManagedRuleConfiguration("lint", { eqeqeq: "off" });
+      const loaded = Object.keys(createRequire(process.argv[1]).cache);
+      console.log(loaded.filter((path) =>
+        /node_modules[\\\\/](typescript|typescript-eslint|eslint-plugin-)/.test(path)).length,
+        loaded.filter((path) => /eslint[\\\\/]lib[\\\\/]rules[\\\\/]eqeqeq/.test(path)).length);
+    `;
+    const { stdout } = await execa(process.execPath, [
+      "--input-type=module",
+      "--eval",
+      script,
+      pathToFileURL(resolve("dist/core/configuration/checks/eslint-rules.js"))
+        .href,
+    ]);
+    expect(stdout).toBe("0 1");
   });
 });
