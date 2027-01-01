@@ -200,7 +200,7 @@ export const LIMITS = limits({
     confirmationFiles: 12,
     compactDetails: 25,
   },
-  abandonedSnapshots: {
+  abandonedFolders: {
     /** Far longer than any scan, so a running one never loses its files. */
     ageMs: DAY,
     /** How many one scan removes, so a large backlog does not delay it. */

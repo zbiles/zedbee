@@ -520,6 +520,15 @@ describe("system access", () => {
     expect(problems.sort()).toEqual([]);
   });
 
+  it("names every temporary folder from the list a later scan cleans up", () => {
+    // The .mjs helpers run alone during setup, so they cannot load the list.
+    const named = SOURCE_FILES.filter((path) => !path.endsWith(".mjs")).filter(
+      (path) =>
+        /\bmkdtemp(?:Sync)?\([^;]*["'`]/u.test(readFileSync(path, "utf8")),
+    );
+    expect(named.map((path) => relative(SOURCE_ROOT, path))).toEqual([]);
+  });
+
   it("runs Git from the data layer", () => {
     const client = join(SOURCE_ROOT, "core/git/client.ts");
     const users = SOURCE_FILES.filter(

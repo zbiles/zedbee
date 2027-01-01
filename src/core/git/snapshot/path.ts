@@ -6,8 +6,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute } from "node:path";
-
-export const SNAPSHOT_PREFIX = "zedbee-snapshot-";
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 
 declare const validatedSnapshotPath: unique symbol;
 export type ValidatedSnapshotPath = string & {
@@ -66,7 +65,7 @@ function validateCanonicalSnapshotPath(
     !isAbsolute(canonicalPath) ||
     !directory ||
     !parentIsTempRoot ||
-    !basename(canonicalPath).startsWith(SNAPSHOT_PREFIX)
+    !basename(canonicalPath).startsWith(TEMPORARY_FOLDERS.snapshot)
   ) {
     return invalidSnapshotPath();
   }
