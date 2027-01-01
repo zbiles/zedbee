@@ -11,6 +11,7 @@ import {
   repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
+import { sharedParser } from "./parsed-files.js";
 import { rememberOutputs } from "./project-outputs.js";
 import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
@@ -107,6 +108,7 @@ function createHost(
     linkedFolders.realPath(resolve(lookupDirectory, path));
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
+  const parseOnce = sharedParser(state.dependencies, projectOptions);
   // `createProgram` reads this switch, though only the watch host declares it.
   const host: ts.CompilerHost &
     Pick<
@@ -125,17 +127,23 @@ function createHost(
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
     readFile: (path) => readProgramFile(state, moduleHost.realpath(path)),
-    getSourceFile(path, languageVersion) {
+    getSourceFile(path, parseOptions) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
       const absolute = absolutePath(path);
-      return ts.createSourceFile(
-        absolute,
-        source,
-        languageVersion,
-        // Lint reads parents before the checker sets them. It never lints the
-        // installed files, which are most of a program.
-        files.has(absolute),
+      const format =
+        typeof parseOptions === "object"
+          ? parseOptions.impliedNodeFormat
+          : undefined;
+      return parseOnce({ name: path, absolute, source, format }, () =>
+        ts.createSourceFile(
+          absolute,
+          source,
+          parseOptions,
+          // Lint reads parents before the checker sets them. It never lints the
+          // installed files, which are most of a program.
+          files.has(absolute),
+        ),
       );
     },
     readDirectory(rootDir, extensions, excludes, includes, depth) {
