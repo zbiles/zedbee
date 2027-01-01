@@ -2,19 +2,16 @@ import { leavesFolder } from "../../../shared/repository-path.js";
 import { posix } from "node:path";
 import type { ICruiseResult } from "dependency-cruiser";
 import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { requireContainedImport } from "../../../core/checks/project/require-contained-import.js";
 import {
-  isContainedImportSpecifier,
   namesNoRepositoryFile,
   WINDOWS_PATH,
 } from "../../../core/checks/project/import-specifier.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 export function validateSpecifier(sourcePath: string, specifier: string): void {
-  if (
-    !namesNoRepositoryFile(specifier) &&
-    !isContainedImportSpecifier(sourcePath, specifier)
-  )
-    throw new TypeError("Dependency import escaped the snapshot");
+  if (!namesNoRepositoryFile(specifier))
+    requireContainedImport(sourcePath, specifier);
 }
 
 export function validateContainedRegistry(registry: SnapshotRegistry): void {

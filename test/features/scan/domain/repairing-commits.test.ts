@@ -100,6 +100,29 @@ it.each([
   }
 });
 
+const OUTSIDE = 'import x from "../../outside.js"; export const main = x;\n';
+
+it.each([
+  ["src/index.ts", OUTSIDE, "IMPORT_OUTSIDE_REPOSITORY"],
+  [
+    "src/index.ts",
+    'import x from "file:///etc/x.js"; export const main = x;\n',
+    "IMPORT_OUTSIDE_REPOSITORY",
+  ],
+  ["tsconfig.json", '{ "compilerOptions": {', "TYPESCRIPT_CONFIG_INVALID"],
+  ["tsconfig.json", '{"extends":"./none.json"}', "TYPESCRIPT_CONFIG_TS5083"],
+])("names %s when it is staged as %s", async (path, broken, code) => {
+  const report = await scanRepair(path, "{}\n", broken);
+  expect(
+    report.checks.map(({ checkId, error }) => [
+      checkId,
+      error?.code,
+      error?.path,
+      error?.snapshot,
+    ]),
+  ).toEqual(WHOLE_PROJECT.map((id) => [id, code, path, "staged"]));
+});
+
 it("stays incomplete when it cannot tell whether a problem is new", async () => {
   const report = await scanRepair(
     "src/index.ts",
@@ -107,6 +130,11 @@ it("stays incomplete when it cannot tell whether a problem is new", async () => 
     "export const main = 1;\n",
     { "src/unused.ts": "export const unused = 1;\n" },
   );
+  expect(report.checks[0]?.error).toMatchObject({
+    code: "IMPORT_OUTSIDE_REPOSITORY",
+    path: "src/index.ts",
+    snapshot: "last-commit",
+  });
   expect(report.checks.map(({ checkId, status }) => [checkId, status])).toEqual(
     [
       ["deadCode", "incomplete"],
