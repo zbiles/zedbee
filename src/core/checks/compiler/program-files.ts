@@ -3,6 +3,7 @@ import {
   normalizeRepositoryPath,
 } from "../../../shared/repository-path.js";
 import { posix, resolve, relative } from "node:path";
+import { addNextEnvironments } from "./next-environment.js";
 import { equalMetadata, metadataFor } from "./snapshot-metadata.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import type { WorkspaceInspection } from "../../project/types.js";
@@ -294,6 +295,7 @@ async function acquireSnapshotProgramFiles(
   // A declared linked workspace's compiler sees the same contained files under
   // its lexical config directory; do not implicitly expose unrelated aliases.
   await addWorkspaceAliasFiles(files, registry, canonicalRoot, workspace);
+  addNextEnvironments(files);
   const prepared = { ...newProgramFiles(canonicalRoot, files), registry };
   const metadata =
     before !== undefined && equalMetadata(before, await metadataFor(registry))

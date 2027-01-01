@@ -38,6 +38,16 @@ calibrated independently, so a React upgrade is analyzed with each side's own
 declared dependency state. Rules of Hooks, missing list keys, and DOM accessibility
 rules do not depend on the React version setting.
 
+React 19 ignores `propTypes`, so `react/prop-types` is off for React 19 and
+later. Set the rule yourself to keep it on.
+
+## Props and elements from other libraries
+
+`react/no-unknown-property` allows `css`, `global`, `jsx`, and `tw`, which
+Next.js and common styling libraries add to DOM elements. It is off in a
+workspace that declares `@react-three/fiber`, where tags such as `<mesh>` are not
+DOM elements. Setting the rule yourself replaces these defaults.
+
 ## Static JSX accessibility checks
 
 `reactAccessibility` applies static JSX accessibility checks; it cannot certify

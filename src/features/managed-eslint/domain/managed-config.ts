@@ -23,6 +23,7 @@ import { readabilityComplexityRule } from "./readability-rule.js";
 import {
   managedReactAccessibilityConfig,
   managedReactCorrectnessConfig,
+  type ReactRenderer,
 } from "./react-config.js";
 import {
   validateManagedRuleConfiguration,
@@ -44,6 +45,7 @@ export type ManagedEslintMode =
 
 export type ReactCorrectnessConfigFactory = (
   reactVersion: string,
+  renderer?: ReactRenderer,
 ) => Linter.Config;
 
 export interface ManagedConfigOptions {
@@ -52,6 +54,7 @@ export interface ManagedConfigOptions {
   readonly accessibilitySettings?: Readonly<AccessibilitySettings>;
   readonly ruleOverrides?: Readonly<Record<string, EslintRuleConfiguration>>;
   readonly reactVersion?: string;
+  readonly reactRenderer?: ReactRenderer;
   readonly reactCorrectnessConfigFactory?: ReactCorrectnessConfigFactory;
   readonly typedProject?: {
     readonly programs: readonly ts.Program[];
@@ -199,7 +202,7 @@ function modePlugins(options: ManagedConfigOptions): Linter.Config | undefined {
       }
       return (
         options.reactCorrectnessConfigFactory ?? managedReactCorrectnessConfig
-      )(options.reactVersion);
+      )(options.reactVersion, options.reactRenderer);
     case "react-accessibility":
       return managedReactAccessibilityConfig(options.accessibilitySettings);
     case "complexity":

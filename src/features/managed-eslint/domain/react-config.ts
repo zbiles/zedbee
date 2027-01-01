@@ -5,6 +5,7 @@ import {
 } from "../../../core/configuration/checks/accessibility.js";
 import { createRequire } from "node:module";
 import type { ESLint, Linter } from "eslint";
+import { major } from "semver";
 import { managedHooksPlugin } from "../../../core/configuration/react-hooks/managed-hooks-plugin.js";
 import { managedAccessibilityPlugin } from "./managed-accessibility-plugin.js";
 
@@ -19,8 +20,31 @@ type HooksFlatConfigs = {
   readonly recommended: Linter.Config;
 };
 
+/** Props that styling libraries, and Next.js itself, add to DOM elements. */
+const LIBRARY_PROPS = ["css", "global", "jsx", "tw"];
+
+/** How a project renders, when that is not React DOM alone. */
+export interface ReactRenderer {
+  /** Lowercase tags can name things other than DOM elements. */
+  readonly ownElements?: boolean;
+}
+
+function calibratedRules(
+  reactVersion: string,
+  { ownElements = false }: ReactRenderer,
+): Linter.RulesRecord {
+  return {
+    "react/no-unknown-property": ownElements
+      ? "off"
+      : ["error", { ignore: LIBRARY_PROPS }],
+    // React 19 ignores propTypes, so declaring them would change nothing.
+    ...(major(reactVersion) >= 19 ? { "react/prop-types": "off" } : {}),
+  };
+}
+
 export function managedReactCorrectnessConfig(
   reactVersion: string,
+  renderer: ReactRenderer = {},
 ): Linter.Config {
   const reactPlugin =
     require("eslint-plugin-react") as typeof import("eslint-plugin-react");
@@ -39,6 +63,7 @@ export function managedReactCorrectnessConfig(
       ...reactConfigs.recommended.rules,
       ...reactConfigs["jsx-runtime"].rules,
       ...hooksConfigs.recommended.rules,
+      ...calibratedRules(reactVersion, renderer),
     },
   };
 }
