@@ -1,3 +1,4 @@
+import { LOCKFILE_MANAGERS } from "./package-manager.js";
 import { posix } from "node:path";
 import { compareCodeUnits } from "../../shared/compare.js";
 import { normalizeRepositoryPath } from "../../shared/repository-path.js";
@@ -53,6 +54,17 @@ export function allPackageManifests(
         posix.basename(entry.repositoryPath) === "package.json",
     )
     .map((entry) => entry.repositoryPath);
+}
+
+/** Projects with a lockfile of their own, which are installed by themselves. */
+export function standaloneManifests(
+  registry: SnapshotRegistry,
+): readonly string[] {
+  return allPackageManifests(registry).filter((manifest) =>
+    Object.keys(LOCKFILE_MANAGERS).some((lockfile) =>
+      pathExists(registry, posix.join(posix.dirname(manifest), lockfile)),
+    ),
+  );
 }
 
 /** Unique non-root manifests, shallowest first, then by code unit. */

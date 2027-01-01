@@ -51,9 +51,11 @@ function readWorkspacePatterns(
   const workspaces = value.workspaces;
   if (workspaces === undefined) return [];
   if (Array.isArray(workspaces)) return readStringArray(workspaces, path);
-  if (isRecord(workspaces) && workspaces.packages !== undefined)
-    return readStringArray(workspaces.packages, path);
-  throw invalidData(path);
+  if (!isRecord(workspaces)) throw invalidData(path);
+  // Yarn 1 also keeps other settings here, so there may be no list.
+  return workspaces.packages === undefined
+    ? []
+    : readStringArray(workspaces.packages, path);
 }
 
 interface DependencySets {
@@ -70,7 +72,13 @@ function readDependencySection(
   sets: DependencySets,
 ): void {
   const dependencies = value[section];
-  if (dependencies === undefined) return;
+  // Package managers treat null and an empty list as no dependencies.
+  if (
+    dependencies === undefined ||
+    dependencies === null ||
+    (Array.isArray(dependencies) && dependencies.length === 0)
+  )
+    return;
   if (!isRecord(dependencies)) throw invalidData(path);
   const bucket =
     section === "devDependencies" ? sets.development : sets.production;

@@ -107,6 +107,11 @@ function resolveManifestVersion(
     return { resolution: FALLBACK_RESOLUTION };
   }
 
+  // A catalog keeps the range in a shared file, so only the lockfile has it.
+  if (declaration.specifier.startsWith("catalog:")) {
+    return { resolution: FALLBACK_RESOLUTION, range: "*" };
+  }
+
   const range = validRange(declaration.specifier);
   if (range === null) {
     return { resolution: FALLBACK_RESOLUTION };

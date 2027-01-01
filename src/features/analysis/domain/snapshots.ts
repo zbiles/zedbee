@@ -46,7 +46,10 @@ export function inspectSnapshots(run: SessionRun, snapshots: SnapshotPair) {
       dependencies.inspectRepository(snapshots.baselineDir, {
         repairedRoot: snapshots.targetDir,
       }),
-    () => dependencies.inspectRepository(snapshots.targetDir),
+    () =>
+      dependencies.inspectRepository(snapshots.targetDir, {
+        previousRoot: snapshots.baselineDir,
+      }),
     {
       signal,
       onFailure(side) {
