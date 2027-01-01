@@ -73,7 +73,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
       "eslint-plugin-react-hooks",
       "semver",
     ]),
-    revision: `zedbee-react-calibration-v3-source-moves+changed-local-files-v1+diagnostic-privacy-v1+managed-rules-only-v1+renderer-props-v1+${managedHooksRevision}:${managedHooksProvenanceSha256}`,
+    revision: `zedbee-react-calibration-v3-source-moves+changed-local-files-v1+diagnostic-privacy-v1+managed-rules-only-v1+renderer-props-v1+hooks-messages-v1+${managedHooksRevision}:${managedHooksProvenanceSha256}`,
   }),
   reactAccessibility: Object.freeze({
     packages: Object.freeze([
