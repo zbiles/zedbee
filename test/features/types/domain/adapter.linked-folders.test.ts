@@ -95,8 +95,19 @@ describe("folders committed as links", () => {
     expect(await checkApp(width)).toEqual([`${MAIN} typescript/TS2322`]);
   });
 
-  it("reports a linked file's own problem under its real path", async () => {
+  it("reports a linked file's own problem only in the project that owns it", async () => {
     await value.staged.write(SHARED, "export const width: number = '';\n");
-    expect(await checkApp(SHARED)).toEqual([`${SHARED} typescript/TS2322`]);
+    expect(await checkApp(SHARED)).toEqual([]);
+    for (const fixture of [value.baseline, value.staged, value.live])
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: { types: [] },
+        include: ["shared"],
+      });
+    const { targetObservations } = await typescriptAdapter.collect(
+      await context(value, changes(SHARED)),
+    );
+    expect(
+      targetObservations.map(({ rule, location }) => [location?.file, rule]),
+    ).toEqual([[SHARED, "typescript/TS2322"]]);
   });
 });

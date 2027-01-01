@@ -72,6 +72,37 @@ describe("workspaces linked into node_modules", () => {
     expect(await checkApp(value, MAIN, LIBRARY)).toEqual(["typescript/TS2322"]);
   });
 
+  it.each([
+    ["leaves", {}],
+    ["leaves, when installed types are checked too,", { skipLibCheck: false }],
+  ])(
+    "%s errors inside an imported workspace to that workspace",
+    async (_, options) => {
+      const value = await linkedWorkspaces();
+      for (const fixture of [value.baseline, value.staged, value.live])
+        await fixture.writeJson("packages/app/tsconfig.json", {
+          compilerOptions: {
+            strict: true,
+            module: "ESNext",
+            moduleResolution: "Bundler",
+            types: [],
+            ...options,
+          },
+          include: ["src"],
+        });
+      await value.staged.write(MAIN, USES_WIDTH);
+      await value.staged.write(LIBRARY, 'export const width: number = "1";\n');
+      expect(await checkApp(value, MAIN, LIBRARY)).toEqual([]);
+      await value.staged.write(
+        MAIN,
+        `${USES_WIDTH}export const s: string = w;\n`,
+      );
+      expect(await checkApp(value, MAIN, LIBRARY)).toEqual([
+        "typescript/TS2322",
+      ]);
+    },
+  );
+
   it("prefers a package really installed closer to the code", async () => {
     const value = await linkedWorkspaces();
     await value.staged.write(MAIN, USES_WIDTH);
