@@ -102,6 +102,11 @@ describe("clone normalization", () => {
         location: expect.objectContaining({ file: "src/b.ts" }),
       }),
     ]);
+    expect(
+      cloneObservations(report, 5).map(
+        ({ message }) => /also in ([^,]+),/u.exec(message)?.[1],
+      ),
+    ).toEqual(["src/b.ts:2-7", "src/a.ts:1-6"]);
   });
 
   it.each(["/outside/src/a.ts", "/snapshot-other/src/a.ts"])(
