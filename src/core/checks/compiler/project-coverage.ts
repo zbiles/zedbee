@@ -1,4 +1,4 @@
-import * as ts from "typescript";
+import type * as ts from "typescript";
 import { defined } from "../../../shared/defined.js";
 import { findWorkspace } from "../../project/workspace-owner.js";
 import { contextSnapshot } from "../project/snapshot-side.js";
@@ -28,12 +28,18 @@ export interface SnapshotProjectCoverage {
   ): Promise<readonly string[]>;
 }
 
+interface ProjectLoading {
+  readonly dependencies?: CapturedDependencies | undefined;
+  readonly operation?: AnalyzerOperation;
+  /** Which documentation comments to parse; all of them by default. */
+  readonly jsDocParsingMode?: ts.JSDocParsingMode;
+}
+
 /** Loads each side's projects once, however many callers ask for them. */
 function createProjectLoader(
   context: CheckRunContext,
   checkId: "lint" | "types",
-  dependencies: CapturedDependencies | undefined,
-  operation: AnalyzerOperation,
+  { dependencies, operation = "collect", jsDocParsingMode }: ProjectLoading,
 ): SnapshotProjectCoverage["load"] {
   const projects = new Map<string, Promise<SnapshotProjectSet>>();
   const loadProjects = async (
@@ -47,11 +53,7 @@ function createProjectLoader(
       repositoryRoot: context.repositoryRoot,
       workspace,
       dependencies,
-      // As `tsc` does. Lint rules such as `no-deprecated` read every comment.
-      jsDocParsingMode:
-        checkId === "types"
-          ? ts.JSDocParsingMode.ParseForTypeErrors
-          : undefined,
+      jsDocParsingMode,
       ...defined({ configsFrom }),
     });
     if (dependencies !== undefined)
@@ -113,10 +115,9 @@ function createProjectLoader(
 export function createSnapshotProjectCoverage(
   context: CheckRunContext,
   checkId: "lint" | "types",
-  dependencies?: CapturedDependencies,
-  operation: AnalyzerOperation = "collect",
+  loading: ProjectLoading = {},
 ): SnapshotProjectCoverage {
-  const load = createProjectLoader(context, checkId, dependencies, operation);
+  const load = createProjectLoader(context, checkId, loading);
   const changed = new Set(
     [...context.changeSet.files.values()].flatMap(({ path, status }) =>
       status === "deleted" ? [] : [path],

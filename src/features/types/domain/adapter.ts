@@ -1,3 +1,4 @@
+import * as ts from "typescript";
 import { defined } from "../../../shared/defined.js";
 import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
 import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
@@ -52,11 +53,11 @@ async function collectTypes(
   context: CheckRunContext,
 ): Promise<CheckObservationSet> {
   const dependencies = new CapturedDependencies(context);
-  const coverage = createSnapshotProjectCoverage(
-    context,
-    "types",
+  const coverage = createSnapshotProjectCoverage(context, "types", {
     dependencies,
-  );
+    // As `tsc` does.
+    jsDocParsingMode: ts.JSDocParsingMode.ParseForTypeErrors,
+  });
   const scope = await selectAffectedScope(context, coverage);
   const affected = scope.kind === "affected" ? scope.paths : undefined;
   const selected =

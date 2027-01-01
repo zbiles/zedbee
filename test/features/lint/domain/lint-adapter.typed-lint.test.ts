@@ -49,6 +49,66 @@ describe("lintAdapter", () => {
     });
   });
 
+  it("reads what an installed package marks as deprecated", async () => {
+    const fixtures = await pair();
+    for (const fixture of [fixtures.baseline, fixtures.staged, fixtures.live]) {
+      await fixture.writeJson("package.json", {
+        name: "fixture",
+        private: true,
+        dependencies: { sample: "1.0.0" },
+      });
+      await fixture.writeJson("tsconfig.json", {
+        compilerOptions: {
+          strict: true,
+          module: "ESNext",
+          moduleResolution: "Bundler",
+          types: [],
+        },
+        include: ["src"],
+      });
+    }
+    await fixtures.live.writeJson("node_modules/sample/package.json", {
+      name: "sample",
+      version: "1.0.0",
+      types: "index.d.ts",
+    });
+    await fixtures.live.write(
+      "node_modules/sample/index.d.ts",
+      "/** @deprecated Use next. */\nexport declare function old(): void;\n",
+    );
+    await fixtures.baseline.write("src/value.ts", "export {};\n");
+    await fixtures.staged.write(
+      "src/value.ts",
+      'import { old } from "sample";\nold();\n',
+    );
+    const config = resolveConfig({
+      schemaVersion: 2,
+      profile: "recommended",
+      checks: {
+        lint: { rules: { "@typescript-eslint/no-deprecated": "error" } },
+      },
+    });
+    const run = {
+      ...(await context(
+        fixtures,
+        changes([
+          {
+            path: "src/value.ts",
+            status: "modified",
+            addedRanges: [{ start: 1, end: 2 }],
+          },
+        ]),
+      )),
+      config,
+      policy: config.checks.lint,
+      policyForFile: testFilePolicyResolver(config),
+    };
+    const { targetObservations } = await lintAdapter.collect(run);
+    expect(targetObservations).toMatchObject([
+      { rule: "@typescript-eslint/no-deprecated" },
+    ]);
+  });
+
   it("loads separate TypeScript projects in one repository workspace", async () => {
     const fixtures = await pair();
     for (const fixture of [fixtures.baseline, fixtures.staged]) {
