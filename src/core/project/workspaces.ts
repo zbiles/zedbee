@@ -48,6 +48,8 @@ export interface DiscoveredWorkspace {
   readonly canonicalRelativeRoot: string;
   readonly manifestPath: string;
   readonly manifest: PackageManifest;
+  /** The root of the project whose workspace patterns select this one. */
+  readonly listedBy?: string;
 }
 
 /** Shared state while nested workspaces are discovered, shallowest first. */
@@ -108,14 +110,14 @@ async function readRootManifest(
 }
 
 /**
- * For an independent project: true when its nearest declaring parent selects
- * it, false when no parent declares patterns, undefined when a parent's
+ * For an independent project: the nearest declaring parent when it selects the
+ * project, false when no parent declares patterns, undefined when a parent's
  * patterns exclude it.
  */
 function independentSelection(
   context: DiscoveryContext,
   relativeRoot: string,
-): boolean | undefined {
+): string | false | undefined {
   const declaredParent = context.workspaces
     .filter(
       (workspace) =>
@@ -130,7 +132,7 @@ function independentSelection(
   return patterns?.matches(
     posix.relative(declaredParent.relativeRoot, relativeRoot),
   ) === true
-    ? true
+    ? declaredParent.relativeRoot
     : undefined;
 }
 
@@ -181,10 +183,10 @@ async function discoverWorkspace(
   const { sources, independent } = context;
   const { registry } = sources;
   const relativeRoot = posix.dirname(manifestPath);
-  const explicitlySelected = independent
+  const listedBy = independent
     ? independentSelection(context, relativeRoot)
-    : true;
-  if (explicitlySelected === undefined) return undefined;
+    : context.listed.has(manifestPath) && ".";
+  if (listedBy === undefined) return undefined;
   const canonicalRelativeRoot = canonicalRelativeRootOf(
     registry,
     manifestPath,
@@ -193,13 +195,14 @@ async function discoverWorkspace(
   const { value, manifest } = await readNestedManifest(
     context,
     manifestPath,
-    independent ? explicitlySelected : context.listed.has(manifestPath),
+    listedBy !== false,
   );
   const pnpmWorkspacePatterns = independent
     ? await readPnpmWorkspacePatterns(sources, relativeRoot)
     : [];
   if (
-    !explicitlySelected &&
+    independent &&
+    listedBy === false &&
     pnpmWorkspacePatterns.length === 0 &&
     scopesResolutionOnly(value, relativeRoot, context.workspaces)
   ) {
@@ -215,7 +218,13 @@ async function discoverWorkspace(
     validateWorkspaceSearchLinks(registry, patterns, relativeRoot);
     context.patternsByRoot.set(relativeRoot, patterns);
   }
-  return { relativeRoot, canonicalRelativeRoot, manifestPath, manifest };
+  return {
+    relativeRoot,
+    canonicalRelativeRoot,
+    manifestPath,
+    manifest,
+    ...(listedBy === false ? {} : { listedBy }),
+  };
 }
 
 export async function discoverWorkspaces(

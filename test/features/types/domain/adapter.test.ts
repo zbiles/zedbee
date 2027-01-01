@@ -188,7 +188,11 @@ export const second = 2;
       return [];
     };
     fake.getDeclarationDiagnostics = () => [];
-    scopedProgramDiagnostics(fake, "/snapshot", new Set(["src/value.ts"]));
+    scopedProgramDiagnostics(
+      fake,
+      "/snapshot",
+      (path) => path === "src/value.ts",
+    );
     expect(visited).toEqual(["/snapshot/src/value.ts"]);
   });
 
