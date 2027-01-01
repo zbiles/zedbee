@@ -130,6 +130,19 @@ describe("projects that point into node_modules", () => {
     expect(await check({ main, options: { paths } })).toEqual([]);
   });
 
+  it.each([false, true])(
+    "knows a file by one name (preserveSymlinks: %s)",
+    async (preserveSymlinks) => {
+      await value.live.write(
+        "node_modules/ui/index.d.ts",
+        "export declare class Box { private size: number; }\n",
+      );
+      const main =
+        'import { Box } from "ui";\nimport { Box as Same } from "../node_modules/ui/index";\nexport const box: Box = new Same();\n';
+      expect(await check({ main, options: { preserveSymlinks } })).toEqual([]);
+    },
+  );
+
   it("tries the targets of an alias in order", async () => {
     for (const fixture of [value.baseline, value.staged])
       await fixture.write("src/stub.ts", 'export const width = "";\n');

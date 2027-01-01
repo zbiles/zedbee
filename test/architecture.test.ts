@@ -632,8 +632,7 @@ const TYPESCRIPT_CALLBACKS = new Set(["readDirectory"]);
 
 /** Return TypeScript's own unnamed resolver callbacks. */
 const CONTEXTUAL_CALLBACK_FILES = [
-  "core/checks/compiler/host/compiler-host-resolution.ts",
-  "core/checks/compiler/host/type-reference-resolution.ts",
+  "core/checks/compiler/host/import-resolution.ts",
 ];
 
 /** Describes each function longer than the limit. */
