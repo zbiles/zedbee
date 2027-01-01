@@ -151,30 +151,94 @@ it.each([".zedbeerc.jsonc", "policies/custom.jsonc"])(
   },
 );
 
-it("reports unsupported baseline entry policy through the dead-code check boundary", async () => {
-  const repo = await createGitRepository("zedbee-old-entry-policy-");
-  await repo.write("package.json", '{"name":"app"}');
-  await repo.write("src/start.ts", "console.log(1);");
-  await repo.write(".zedbeerc.jsonc", "{invalid");
-  await repo.commitAll("invalid old policy");
+interface EntryRepair {
+  readonly settings?: string;
+  readonly config?: string;
+  readonly html?: string;
+  readonly more?: string;
+}
+
+const settings = (entryPoints?: readonly string[]) =>
+  JSON.stringify({
+    schemaVersion: 2,
+    checks: Object.fromEntries(
+      CHECK_IDS.map((id) => [
+        id,
+        id === "deadCode" ? { severity: "error", entryPoints } : "off",
+      ]),
+    ),
+  });
+const CUSTOM_VITE = "export default { build: { rollupOptions: pages } };\n";
+const HTML = (script: string) =>
+  `<script type="module" src="/src/${script}.ts"></script>\n`;
+
+it.each<[string, EntryRepair, EntryRepair, readonly string[]]>([
+  [
+    "names the first entry points",
+    { settings: settings(), config: CUSTOM_VITE },
+    { settings: settings(["src/start.ts"]) },
+    [],
+  ],
+  [
+    "repairs unreadable settings",
+    { settings: "{invalid" },
+    { settings: settings(["src/start.ts"]) },
+    [],
+  ],
+  [
+    "repairs a script address",
+    { settings: settings(), html: HTML("missing") },
+    { html: HTML("start") },
+    [],
+  ],
+  [
+    "names entry points but adds an unused file",
+    { settings: settings(), config: CUSTOM_VITE },
+    { settings: settings(["src/start.ts"]), more: "export const more = 1;\n" },
+    ["src/more.ts"],
+  ],
+])("completes for a commit that %s", async (_name, before, after, blamed) => {
+  const repo = await createGitRepository("zedbee-first-entries-");
+  const write = async ({ settings, config, html, more }: EntryRepair) => {
+    for (const [path, text] of [
+      [".zedbeerc.jsonc", settings],
+      ["vite.config.js", config],
+      ["index.html", html],
+      ["src/more.ts", more],
+    ] as const)
+      if (text !== undefined) await repo.write(path, text);
+  };
   await repo.write(
-    ".zedbeerc.jsonc",
-    JSON.stringify({
-      schemaVersion: 2,
-      checks: Object.fromEntries(
-        CHECK_IDS.map((id) => [
-          id,
-          id === "deadCode"
-            ? { severity: "error", entryPoints: ["src/start.ts"] }
-            : "off",
-        ]),
-      ),
-    }),
+    "package.json",
+    '{"name":"app","devDependencies":{"vite":"7.0.0"},"scripts":{"dev":"vite"}}',
   );
-  await repo.git(["add", ".zedbeerc.jsonc"]);
+  await repo.write("src/start.ts", "console.log(1);\n");
+  await write(before);
+  await repo.commitAll("baseline");
+  await write(after);
+  await repo.git(["add", "."]);
+  const report = await runScan({ repositoryRoot: repo.root, cache: false });
+  expect(report.checks, JSON.stringify(report)).toEqual([
+    expect.objectContaining({ checkId: "deadCode", status: "completed" }),
+  ]);
+  expect(report.summary.findings.map(({ location }) => location?.file)).toEqual(
+    blamed,
+  );
+});
+
+it("stays incomplete when old starting files leave new problems in doubt", async () => {
+  const repo = await createGitRepository("zedbee-doubtful-entries-");
+  await repo.write(
+    "package.json",
+    '{"name":"app","devDependencies":{"vite":"7.0.0"}}',
+  );
+  await repo.write(".zedbeerc.jsonc", settings());
+  await repo.write("index.html", HTML("missing"));
+  await repo.write("src/start.ts", "console.log(1);\n");
+  await repo.write("src/unused.ts", "export const unused = 1;\n");
+  await repo.commitAll("baseline");
+  await repo.write("index.html", HTML("start"));
+  await repo.git(["add", "."]);
   const report = await runScan({ repositoryRoot: repo.root, cache: false });
   expect(report.summary.incomplete, JSON.stringify(report)).toBe(1);
-  expect(report.checks).toContainEqual(
-    expect.objectContaining({ checkId: "deadCode", status: "incomplete" }),
-  );
 });

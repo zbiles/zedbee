@@ -20,6 +20,7 @@ import {
   virtualCanonicalPath,
   VIRTUAL_ROOT,
   writeManagedConfig,
+  writeRootManifest,
   writeSnapshotInventory,
   type MemoryFilesystem,
 } from "./virtual-snapshot.js";
@@ -219,6 +220,8 @@ export async function createKnipFilesystem(
   const capture = new CapturedDependencies(context, "knip");
   const memory = await createMemoryFilesystem();
   const layout = new SnapshotLayout(memory, registry, capture);
+  if (registry.resolve("package.json") === undefined)
+    writeRootManifest(memory.fs);
   writeManagedConfig(memory.fs, config);
   return new KnipFilesystem(memory, registry, capture, layout);
 }

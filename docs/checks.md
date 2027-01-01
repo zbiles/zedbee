@@ -316,7 +316,7 @@ The bundled jscpd 5.3.2 counts both endpoints of a cloned line range. Compared w
 
 Import declarations are never reported as copies, because files that use the same modules have to repeat them. Their lines still count towards the size of the project.
 
-Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
+Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. An edit inside an old copy, such as renaming a function it calls, does not introduce duplication either, unless the copy grows. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
 
 ### Bundled ESLint and React rules
 
@@ -502,7 +502,9 @@ and repository provenance appear in `zedbee checks`; file overrides cannot set
 `entryPoints`. Changing only the selected policy file (including a custom
 `--config` JSONC path) schedules entry validation. Baseline and target graphs use
 their own captured policy entry lists, so removing or retargeting an entry can
-introduce a newly unused file without a source edit.
+introduce a newly unused file without a source edit. If the baseline's own
+entries cannot be worked out, it uses the target's instead, so a commit can add
+the first `entryPoints` or repair them.
 
 Vite configuration is analyzed as inert source, following imports without
 executing it or loading Vite's Knip plugin. Only the first default configuration
