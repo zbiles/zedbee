@@ -169,6 +169,57 @@ describe("project discovery diagnostics through dispatch", () => {
     expect(skipped[0]?.result.skipReason).toContain("tools/two.js");
   });
 
+  it("names changed source left out because its folder looks like output", async () => {
+    const context = await contextFor(
+      [
+        "pkg/covered.js",
+        "pkg/src/build/tool.js",
+        "pkg/generated/api.js",
+        "pkg/src/build/notes.md",
+        "pkg/node_modules/left-pad/index.js",
+      ],
+      undefined,
+      true,
+    );
+    const results = await dispatchChecks(
+      adaptersFor(["lint", "structuralSecurity"]),
+      context,
+    );
+    expect(
+      results
+        .filter(({ result }) => result.status === "skipped")
+        .map(({ result }) => [result.checkId, result.skipReason]),
+    ).toEqual(
+      ["lint", "structuralSecurity"].map((checkId) => [
+        checkId,
+        'Not checked, in a build or generated folder: "pkg/generated/api.js", "pkg/src/build/tool.js"',
+      ]),
+    );
+    expect(
+      results.filter(({ result }) => result.status === "completed"),
+    ).toHaveLength(2);
+  });
+
+  it("does not name left-out source for a check turned off there", async () => {
+    const context = await contextFor(
+      ["pkg/covered.js", "pkg/generated/api.js"],
+      resolveConfig({
+        schemaVersion: 2,
+        profile: "thorough",
+        exclusions: [
+          {
+            files: ["**/generated/**"],
+            checks: ["lint"],
+            reason: "generated",
+          },
+        ],
+      }),
+      true,
+    );
+    const results = await dispatchChecks(adaptersFor(["lint"]), context);
+    expect(results.map(({ result }) => result.status)).toEqual(["completed"]);
+  });
+
   it("retains incomplete coverage for a lost baseline owner alongside an independent script", async () => {
     const context = await contextFor(
       ["tools/orphan.js", "old/covered.js"],

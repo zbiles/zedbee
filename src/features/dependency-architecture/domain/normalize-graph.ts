@@ -164,6 +164,7 @@ function declarationObservations(
   const { snapshotRoot, allowedSources, declarations } = scope;
   const observations: Observation[] = [];
   for (const module of result.modules) {
+    if (module.couldNotResolve === true) continue;
     const from = repositoryPath(module.source, snapshotRoot);
     if (
       !allowedSources.has(from) ||
@@ -209,6 +210,8 @@ function isIgnoredUnresolved(
 ): boolean {
   if (rule !== DEPENDENCY_RULE_NAMES.unresolved) return false;
   const specifier = violation.unresolvedTo ?? violation.to;
+  // Installed packages are not in the graph, whatever they are imported as.
+  if (declarations.isInstalledAlias?.(specifier) === true) return true;
   const name = packageName(specifier);
   return (
     name !== undefined &&

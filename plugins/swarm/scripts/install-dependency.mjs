@@ -75,6 +75,9 @@ export function installArguments(
         : ["--mode=skip-build"]
       : ["--ignore-scripts"]),
     packageSpec,
+    // Bun loses downloads when it runs many at once. Last, because Bun 1.0
+    // does not know the option and would otherwise add nothing.
+    ...(manager === "bun" ? ["--network-concurrency=8"] : []),
   ];
 }
 
