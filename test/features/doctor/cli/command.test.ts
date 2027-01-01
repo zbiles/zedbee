@@ -1,4 +1,5 @@
-import { chmod, readFile, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -10,11 +11,11 @@ import {
   createDefaultDiagnosticProbe,
   DOCTOR_DIAGNOSTIC_IDS,
   defaultDiagnosticProbe,
+  diagnoseSetup,
   runDiagnostics,
   type DiagnosticProbe,
 } from "../../../../src/features/doctor/domain/diagnostics.js";
 import { OsvUnavailableError } from "../../../../src/features/vulnerabilities/domain/osv/errors.js";
-import { ConfigError } from "../../../../src/core/configuration/config-error.js";
 import { NODE_ENGINE_RANGE } from "../../../../src/features/doctor/domain/node-support.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
 import { stripAnsi } from "../../../helpers/terminal-frame.js";
@@ -168,28 +169,56 @@ describe("doctor diagnostics", () => {
     expect(diagnostic.message).not.toContain("secret-parser-name");
   });
 
-  it("keeps non-config diagnostic crashes sanitized", async () => {
-    const diagnostics = await runDiagnostics(
-      async (id) => {
-        if (id === "git") {
-          throw new ConfigError(
-            "CONFIG_INVALID",
-            "Invalid Zedbee configuration at .zedbeerc.jsonc (checks.formatting.settings.parser).",
-            "/repo/.zedbeerc.jsonc",
-          );
-        }
-        return passProbe(id, { cwd: "/repo", environment: {} });
-      },
-      { cwd: "/repo", environment: {} },
-    );
+  it("says once that there is no repository", async () => {
+    const folder = await mkdtemp(join(tmpdir(), "zedbee-doctor-outside-"));
+    try {
+      const diagnostics = await diagnoseSetup(
+        { cwd: folder, environment: {} },
+        {
+          acquireServiceExecutor: () =>
+            Promise.reject(new Error("not needed here")),
+        },
+      );
+      const messages = new Map(
+        diagnostics.map(({ id, message }) => [id, message]),
+      );
+      expect(messages.get("git")).toContain("could not open a repository here");
+      for (const id of ["config", "snapshot-creation", "hook-state"])
+        expect(messages.get(id)).toBe("Not checked: this needs a repository.");
+    } finally {
+      await rm(folder, { recursive: true });
+    }
+  });
 
-    expect(diagnostics.find(({ id }) => id === "git")).toEqual({
-      id: "git",
-      status: "fail",
-      message: "The diagnostic could not be completed.",
-      remediation:
-        "Run zedbee doctor again after correcting the reported setup issue.",
-    });
+  it.each([
+    [
+      "the working file is broken too",
+      "{",
+      "project-eslint",
+      "Not checked: this needs valid settings.",
+    ],
+    [
+      "only the staged file is broken",
+      '{"schemaVersion":2}',
+      "project-prettier",
+      "The staged settings cannot be used. Invalid Zedbee configuration",
+    ],
+  ])("explains unusable settings when %s", async (_, working, id, expected) => {
+    const repository = await createGitRepository("zedbee-doctor-settings-");
+    await repository.write("package.json", "{}");
+    await repository.write(".zedbeerc.jsonc", "{");
+    await repository.commitAll("fixture");
+    await repository.write(".zedbeerc.jsonc", working);
+    const diagnostics = await diagnoseSetup(
+      { cwd: repository.root, environment: {} },
+      {
+        acquireServiceExecutor: () =>
+          Promise.reject(new Error("not needed here")),
+      },
+    );
+    expect(
+      diagnostics.find((diagnostic) => diagnostic.id === id)?.message,
+    ).toContain(expected);
   });
 
   it("validates Secretlint directly without a managed executable", async () => {
