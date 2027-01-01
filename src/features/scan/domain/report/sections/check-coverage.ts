@@ -213,29 +213,50 @@ function pathList(paths: readonly string[], total: number): string {
   ].join(", ");
 }
 
-const BROADENING_PATHS = "Changed paths requiring broader analysis";
+const BROADENING_PATHS = "Changed files that can affect others";
 
+function broadScopeLines({
+  scopeReason,
+  coverageEvidence: evidence,
+}: CheckResult): readonly string[] {
+  if (scopeReason === undefined) return [];
+  const reason = SCOPE_REASONS[scopeReason];
+  if (scopeReason !== "inputs" || evidence === undefined) return [reason];
+  if (evidence.kind === "cached")
+    return [
+      reason,
+      "  Cached; run again with --no-cache to list those files, where available.",
+    ];
+  return evidence.kind === "trigger" && evidence.total > 0
+    ? [
+        reason,
+        `  ${BROADENING_PATHS}: ${pathList(evidence.paths, evidence.total)}`,
+      ]
+    : [reason];
+}
+
+/** Gives each reason once, with every check that it applies to. */
 export function broadScopeSummaries(
   checks: readonly CheckResult[],
 ): readonly string[] {
-  return checks.flatMap((check) => {
-    if (check.scopeReason === undefined) return [];
-    const summary = `${checkName(check)}: ${SCOPE_REASONS[check.scopeReason]}`;
-    const evidence = check.coverageEvidence;
-    if (check.scopeReason !== "inputs" || evidence === undefined)
-      return [summary];
-    if (evidence.kind === "cached")
-      return [
-        summary,
-        "  Cached; run again with --no-cache to list broadening paths, where available.",
-      ];
-    return evidence.kind === "trigger" && evidence.total > 0
-      ? [
-          summary,
-          `  ${BROADENING_PATHS}: ${pathList(evidence.paths, evidence.total)}`,
-        ]
-      : [summary];
-  });
+  const groups = new Map<
+    string,
+    { readonly lines: readonly string[]; readonly names: string[] }
+  >();
+  for (const check of checks) {
+    const lines = broadScopeLines(check);
+    if (lines.length === 0) continue;
+    const key = JSON.stringify(lines);
+    const group = groups.get(key) ?? { lines, names: [] };
+    group.names.push(checkName(check));
+    groups.set(key, group);
+  }
+  return [...groups.values()].flatMap(
+    ({ lines: [reason, ...details], names }) => [
+      `${names.join(", ")}: ${reason}`,
+      ...details,
+    ],
+  );
 }
 
 function rangeCheckLines(check: CheckResult): readonly string[] {
