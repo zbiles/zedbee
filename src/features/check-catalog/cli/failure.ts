@@ -7,6 +7,11 @@ import {
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { opaqueTemporaryReportPath } from "../../reports/index.js";
 import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+import {
+  REPOSITORY_NOT_FOUND,
+  RepositoryNotFoundError,
+} from "../../../core/git/repository-root.js";
+import { ConfigError } from "../../../core/configuration/config-error.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
 
 function reportSnapshotConstructionFailure(
@@ -49,6 +54,10 @@ export function reportChecksFailure(error: unknown, io: CommandIO): void {
     reportSnapshotConstructionFailure(error, io);
   } else if (error instanceof AnalysisSessionCleanupError) {
     reportSessionCleanupFailure(error, io);
+  } else if (error instanceof RepositoryNotFoundError) {
+    io.writeStderr(REPOSITORY_NOT_FOUND);
+  } else if (error instanceof ConfigError) {
+    io.writeStderr(`${error.message}\n`);
   } else if (error instanceof SnapshotError) {
     io.writeStderr(
       `Snapshot operation failed (${error.code}). Check the selected index and temporary-directory permissions.\n`,

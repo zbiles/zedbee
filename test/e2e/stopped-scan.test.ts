@@ -38,7 +38,9 @@ onPosix("removes its snapshot when the terminal closes", async () => {
   scan.kill("SIGHUP");
   await setTimeout(50);
   scan.kill("SIGHUP");
-  expect((await scan).exitCode).toBe(129);
+  const { exitCode, signal } = await scan;
+  // Node stops listening as it exits, so the second signal may end it instead.
+  expect(exitCode ?? signal).toBeOneOf([129, "SIGHUP"]);
   await expectNoSnapshots(temporary);
 });
 

@@ -1,9 +1,9 @@
 import { MANAGED_SOURCE_PATH } from "../../../../core/project/source-paths.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import {
-  validateCompilerScopeProofs,
-  releaseCompilerScopeProofs,
-} from "../../../../core/checks/compiler/scope/witnesses.js";
+  assertInstalledPackagesUnchanged,
+  forgetInstalledPackages,
+} from "../../../../core/checks/compiler/reach/installed-packages.js";
 import pLimit from "p-limit";
 import type {
   CheckAdapter,
@@ -161,10 +161,10 @@ export async function prepareCheckDispatch(
           return limit(() => job(queuedAt));
         }),
       ]);
-      await validateCompilerScopeProofs(adapterContext);
+      assertInstalledPackagesUnchanged(adapterContext);
       return results.sort(compareResults);
     } finally {
-      releaseCompilerScopeProofs(adapterContext);
+      forgetInstalledPackages(adapterContext);
     }
   });
   return plan;

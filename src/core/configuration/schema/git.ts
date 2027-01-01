@@ -1,7 +1,12 @@
 import { z } from "zod";
 import { positiveSafeIntegerSchema } from "./primitives.js";
 
-const durationSchema = z.string().regex(/^[1-9][0-9]*(ms|s|m|h)$/u);
+const durationSchema = z
+  .string()
+  .regex(
+    /^[1-9][0-9]*(ms|s|m|h)$/u,
+    'Use a whole-number duration such as "500ms", "30s", "5m" or "1h"',
+  );
 
 export const gitSchema = z
   .object({
