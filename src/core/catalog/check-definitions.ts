@@ -214,7 +214,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     workspaceFiles: ["manifest", "tsconfig", "javascript"],
     observationInputs: "snapshot-only",
     typescriptParser: false,
-    messagesQuoteSource: false,
+    messagesQuoteSource: true,
   },
   deadCode: {
     label: "Dead code",
@@ -228,7 +228,7 @@ export const CHECK_DEFINITIONS = Object.freeze({
     workspaceFiles: ["manifest", "javascript"],
     observationInputs: "installed-dependencies",
     typescriptParser: false,
-    messagesQuoteSource: false,
+    messagesQuoteSource: true,
     entity: "analyzer",
     entryPoints: true,
   },

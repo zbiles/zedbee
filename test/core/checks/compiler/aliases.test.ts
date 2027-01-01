@@ -254,7 +254,7 @@ describe("snapshot TypeScript aliases", () => {
       expect(result.architecture).toEqual([
         expect.objectContaining({
           rule: "no-unresolved",
-          message: expect.stringContaining(`${prefix}/missing`),
+          identity: `edge:no-unresolved:src/index.ts->${prefix}/missing`,
         }),
       ]);
       expect(result.architecture[0]?.message).toContain("tsconfig.json");

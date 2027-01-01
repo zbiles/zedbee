@@ -49,6 +49,8 @@ subsequent clauses. Strings and comments never contribute decisions.
 For example, `if a: if b: ...` scores **3**; `if a and b or c: ...`
 scores **3**; and `try: ... except Error: ...` scores **1**. Nested
 functions are scored independently. Ruff supplies Python cyclomatic complexity,
-which is a separate metric. Scores are compared over complete function ranges;
+which is a separate metric, and decides whether syntax is valid. A few valid
+forms, such as `with (a or b) as c`, can still leave both complexity checks
+incomplete for a file. Scores are compared over complete function ranges;
 changes to existing debt block only when the configured threshold policy treats
 the changed metric as a crossing or worsening.

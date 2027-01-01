@@ -30,6 +30,9 @@ import {
 } from "./analysis-failure.js";
 import type { ReactVersionResolver } from "./version.js";
 
+/** Libraries whose lowercase tags are not DOM elements, such as `<mesh>`. */
+const OWN_ELEMENT_LIBRARIES = new Set(["@react-three/fiber"]);
+
 type ReactVersionResolverFactory = (
   inspection: RepositoryInspection,
 ) => Promise<ReactVersionResolver>;
@@ -38,6 +41,7 @@ export interface PreparedReactSide {
   readonly canonicalRoot: string;
   readonly groups: ReturnType<typeof groupFilesByRules>;
   readonly reactVersion?: string;
+  readonly ownElements: boolean;
 }
 
 type PreparedGroup = PreparedReactSide["groups"][number];
@@ -93,6 +97,9 @@ export class ReactAnalysis {
       return {
         canonicalRoot,
         groups,
+        ownElements: workspace.dependencyDeclarations.some(({ name }) =>
+          OWN_ELEMENT_LIBRARIES.has(name),
+        ),
         ...defined({ reactVersion }),
       };
     } catch (error) {
@@ -116,6 +123,7 @@ export class ReactAnalysis {
         ? {}
         : {
             reactVersion: prepared.reactVersion,
+            reactRenderer: { ownElements: prepared.ownElements },
             reactCorrectnessConfigFactory: this.engines.correctnessConfig,
           }),
     });
