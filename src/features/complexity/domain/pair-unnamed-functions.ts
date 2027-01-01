@@ -1,6 +1,7 @@
 import { entityIdentityPrefix } from "../../../core/findings/attribution/source-identity.js";
 import type { Observation } from "../../../core/findings/types.js";
-import { functionLines, similarity } from "./function-lines.js";
+import { similarity } from "../../../shared/line-similarity.js";
+import { functionLines } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 import { unchangedLineMap } from "./unchanged-lines.js";
 
