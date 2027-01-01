@@ -4,7 +4,7 @@ import type {
 } from "../../../../../core/findings/types.js";
 import type { ScanReport } from "../../../../reports/index.js";
 import { countNoun } from "../../../../../shared/count-label.js";
-import { checkName, findingCheckLabel } from "./check-label.js";
+import { checkName, checkTool } from "./check-label.js";
 import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
 
 interface DiagnosticField {
@@ -127,7 +127,7 @@ export function presentIncompleteChecks(
     if (check.status !== "incomplete") continue;
     const title =
       check.error?.code.replaceAll("_", " ") ??
-      `${findingCheckLabel(check.checkId).toUpperCase()} INCOMPLETE`;
+      `${checkTool(check.checkId).toUpperCase()} INCOMPLETE`;
     const fields = problemFields(check, comparison);
     const key = JSON.stringify([title, fields]);
     const problem = problems.get(key) ?? { title, fields, names: new Set() };
