@@ -4,7 +4,7 @@ import { collectMetricEntitySpans } from "../../../../../src/core/findings/attri
 import { buildSourceMoveMap } from "../../../../../src/core/findings/attribution/source-moves.js";
 import type { Observation } from "../../../../../src/core/findings/types.js";
 
-it("preserves existing top-level JSX debt while requiring the same raw problem", () => {
+it("leaves problems in code that did not move to be paired by place", () => {
   const observation: Observation = {
     check: "reactCorrectness",
     rule: "react/no-unescaped-entities",
@@ -14,23 +14,11 @@ it("preserves existing top-level JSX debt while requiring the same raw problem",
     comparisonIdentity: "apostrophe",
     location: { file: "file.jsx", startLine: 1, startColumn: 12 },
   };
+  const both = { baseline: [observation], target: [observation] };
   const moves = { pairs: [], ambiguous: [], unmatched: [], diagnostics: [] };
-  const paired = pairSourceMoveLocations([observation], [observation], moves, {
-    baseline: {},
-    target: {},
-  });
-  expect(paired.baselineObservations[0]!.comparisonIdentity).toBe(
-    paired.targetObservations[0]!.comparisonIdentity,
-  );
-  const changed = pairSourceMoveLocations(
-    [observation],
-    [{ ...observation, comparisonIdentity: "quotation" }],
-    moves,
-    { baseline: {}, target: {} },
-  );
-  expect(changed.baselineObservations[0]!.comparisonIdentity).not.toBe(
-    changed.targetObservations[0]!.comparisonIdentity,
-  );
+  expect(
+    pairSourceMoveLocations(both, moves, { baseline: {}, target: {} }),
+  ).toEqual({ moved: { baseline: [], target: [] }, left: both });
 });
 it("maps the exact JSX token offset across a formatting edit without exposing source", () => {
   const before = "export function Debt() { return <p>It's debt</p>; }";
@@ -77,11 +65,25 @@ it("maps the exact JSX token offset across a formatting edit without exposing so
       startColumn: after.split("\n")[2]!.indexOf("'") + 1,
     },
   };
-  const paired = pairSourceMoveLocations([observation], [target], moves, {
+  const files = {
     baseline: { "old.jsx": before },
     target: { "new.jsx": after },
-  });
-  expect(paired.baselineObservations[0]!.comparisonIdentity).toBe(
-    paired.targetObservations[0]!.comparisonIdentity,
+  };
+  const { moved, left } = pairSourceMoveLocations(
+    { baseline: [observation], target: [target] },
+    moves,
+    files,
   );
+  expect(left).toEqual({ baseline: [], target: [] });
+  expect(moved.baseline[0]!.comparisonIdentity).toBe(
+    moved.target[0]!.comparisonIdentity,
+  );
+  const other = { ...target, comparisonIdentity: "quotation" };
+  expect(
+    pairSourceMoveLocations(
+      { baseline: [observation], target: [other] },
+      moves,
+      files,
+    ).left,
+  ).toEqual({ baseline: [observation], target: [other] });
 });

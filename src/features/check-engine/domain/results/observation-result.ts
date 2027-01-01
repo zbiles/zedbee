@@ -19,7 +19,11 @@ import type {
   CheckRunContext,
 } from "../../../../core/checks/contract/adapter.js";
 import { sanitizeComparisonContext } from "../../../../core/checks/contract/comparison-context.js";
-import { pairByLocation, pairBySourceMove } from "./baseline-pairing.js";
+import {
+  pairByLocation,
+  pairMovableRules,
+  pairMovedMetrics,
+} from "./baseline-pairing.js";
 import { changedEntities } from "./changed-entities.js";
 import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
 import { effectiveMetricPolicy, metricFindings } from "./metric-findings.js";
@@ -216,10 +220,10 @@ export async function observationCheckResult(
   if (pairedByLocation)
     set = await pairByLocation(set, sources, context.changeSet);
   if (moves !== undefined)
-    set = await pairBySourceMove(set, moves, sources, {
-      checkId,
-      signal: context.signal,
-    });
+    set =
+      checkDefinition(checkId)?.movableRules === undefined
+        ? pairMovedMetrics(set, moves)
+        : await pairMovableRules(set, moves, sources, context);
   const entities = await changedEntities(
     context,
     set.target,

@@ -1,4 +1,3 @@
-import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
 import { defined } from "../../../../shared/defined.js";
 import { sha256Hex } from "../../../../shared/sha256.js";
 import type {
@@ -107,77 +106,75 @@ function mappedLocation(
   };
 }
 
+interface ObservationPair {
+  readonly baseline: readonly Observation[];
+  readonly target: readonly Observation[];
+}
+
+/** The smallest moved piece of code that holds this whole problem. */
+function movedCodeAround(
+  { file, startLine, endLine = startLine }: SourceLocation,
+  moves: SourceMoveMap,
+): SourceMovePair | undefined {
+  if (startLine === undefined || endLine === undefined) return undefined;
+  const length = ({ baseline }: SourceMovePair) =>
+    baseline.endOffset - baseline.startOffset;
+  return moves.pairs
+    .filter(
+      ({ syntaxEqual, baseline: { entity } }) =>
+        syntaxEqual &&
+        entity.file === file &&
+        entity.startLine <= startLine &&
+        entity.endLine >= endLine,
+    )
+    .sort((a, b) => length(a) - length(b))[0];
+}
+
+/**
+ * Pairs old problems whose code moved without changing. Problems in any other
+ * code are left over, still to be paired by where they are.
+ */
 export function pairSourceMoveLocations(
-  baseline: readonly Observation[],
-  target: readonly Observation[],
+  { baseline, target }: ObservationPair,
   moves: SourceMoveMap,
   files: {
-    baseline: Readonly<Record<string, string>>;
-    target: Readonly<Record<string, string>>;
+    readonly baseline: Readonly<Record<string, string>>;
+    readonly target: Readonly<Record<string, string>>;
   },
-): {
-  baselineObservations: readonly Observation[];
-  targetObservations: readonly Observation[];
-} {
-  const eligible = (observation: Observation) =>
-    checkDefinition(observation.check)?.movableRules?.includes(
-      observation.rule,
-    ) === true;
+): { readonly moved: ObservationPair; readonly left: ObservationPair } {
   const identity = (
-    observation: Observation,
-    location = observation.location,
+    { rule, severity, comparisonIdentity, message }: Observation,
+    location: SourceLocation | undefined,
   ) =>
     sha256Hex(
-      JSON.stringify([
-        observation.rule,
-        observation.severity,
-        location,
-        observation.comparisonIdentity ?? observation.message,
-      ]),
+      JSON.stringify([rule, severity, location, comparisonIdentity ?? message]),
     );
+  const unclaimed = new Map<string, Observation[]>();
+  for (const observation of target) {
+    const key = identity(observation, observation.location);
+    unclaimed.set(key, [...(unclaimed.get(key) ?? []), observation]);
+  }
+  const moved = { baseline: [] as Observation[], target: [] as Observation[] };
+  const left: Observation[] = [];
+  for (const observation of baseline) {
+    const { location } = observation;
+    const pair = location && movedCodeAround(location, moves);
+    const before = location && files.baseline[location.file];
+    const after = pair && files.target[pair.target.entity.file];
+    const place =
+      pair === undefined || before === undefined || after === undefined
+        ? undefined
+        : mappedLocation(location!, pair, before, after);
+    const comparisonIdentity = place && identity(observation, place);
+    const next = comparisonIdentity && unclaimed.get(comparisonIdentity)?.pop();
+    if (!next) left.push(observation);
+    else {
+      moved.baseline.push({ ...observation, comparisonIdentity });
+      moved.target.push({ ...next, comparisonIdentity });
+    }
+  }
   return {
-    baselineObservations: baseline.map((observation) => {
-      if (!eligible(observation) || observation.location === undefined)
-        return observation;
-      const pairs = moves.pairs
-        .filter(
-          (pair) =>
-            pair.syntaxEqual &&
-            pair.baseline.entity.file === observation.location!.file &&
-            pair.baseline.entity.startLine <=
-              observation.location!.startLine! &&
-            pair.baseline.entity.endLine >=
-              (observation.location!.endLine ??
-                observation.location!.startLine!),
-        )
-        .sort(
-          (a, b) =>
-            a.baseline.endOffset -
-            a.baseline.startOffset -
-            (b.baseline.endOffset - b.baseline.startOffset),
-        );
-      const pair = pairs[0];
-      const before = files.baseline[observation.location.file],
-        after =
-          pair === undefined
-            ? undefined
-            : files.target[pair.target.entity.file];
-      const mapped =
-        pair === undefined || before === undefined || after === undefined
-          ? undefined
-          : mappedLocation(observation.location, pair, before, after);
-      return {
-        ...observation,
-        comparisonIdentity: identity(
-          observation,
-          mapped ?? observation.location,
-        ),
-      };
-    }),
-    targetObservations: target.map((observation) =>
-      eligible(observation)
-        ? { ...observation, comparisonIdentity: identity(observation) }
-        : observation,
-    ),
+    moved,
+    left: { baseline: left, target: [...unclaimed.values()].flat() },
   };
 }
