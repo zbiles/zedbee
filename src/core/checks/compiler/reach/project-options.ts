@@ -57,6 +57,7 @@ function includedFolders(
     config.files,
     compiler.rootDirs,
     compiler.typeRoots,
+    strings(compiler.types).filter((type) => type.startsWith(".")),
   ]).map(includedPart);
   // Without a list, a project covers its own folder. A shared config that it
   // extends from elsewhere does not add the folder that config is in.

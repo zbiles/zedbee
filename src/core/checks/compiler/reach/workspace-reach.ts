@@ -27,6 +27,9 @@ const UNOWNED = "";
 /** Packages that TypeScript loads although no source file names them. */
 const IMPLICIT_PACKAGE = /^(?:@types|@typescript)\//u;
 
+/** A path through `node_modules`, which can lead to a linked workspace. */
+const THROUGH_INSTALLATION = /(?:^|\/)node_modules\/(.+)$/u;
+
 /** The start, and everything that leads on from it. */
 function followAll(
   start: string,
@@ -89,7 +92,7 @@ export class WorkspaceReach {
       const { folders, paths, specifiers } =
         await this.sources.mentionsOf(root);
       for (const folder of folders) this.addFolder(reached, folder);
-      for (const path of paths) reached.add(this.ownerOf(path));
+      for (const path of paths) this.addPath(reached, path);
       for (const specifier of specifiers)
         this.addSpecifier(reached, options, specifier);
     }
@@ -138,8 +141,14 @@ export class WorkspaceReach {
     return reached;
   }
 
+  private addPath(reached: Set<string>, path: string): void {
+    const installed = THROUGH_INSTALLATION.exec(path)?.[1];
+    if (installed === undefined) reached.add(this.ownerOf(path));
+    else this.addPackage(reached, installed);
+  }
+
   private addFolder(reached: Set<string>, folder: string): void {
-    reached.add(this.ownerOf(folder));
+    this.addPath(reached, folder);
     for (const { relativeRoot } of this.inspection.workspaces)
       if (workspaceContainsFile(folder, relativeRoot))
         reached.add(relativeRoot);
@@ -150,6 +159,12 @@ export class WorkspaceReach {
     options: ProjectOptions,
     specifier: string,
   ): void {
+    this.addPackage(reached, specifier);
+    for (const path of configuredPaths(options, specifier))
+      this.addPath(reached, path);
+  }
+
+  private addPackage(reached: Set<string>, specifier: string): void {
     const name = packageName(specifier) ?? "";
     for (const root of this.names.get(name) ?? []) {
       reached.add(root);
@@ -157,8 +172,6 @@ export class WorkspaceReach {
       const path = pathFrom(root, `.${specifier.slice(name.length)}`);
       if (path !== undefined) reached.add(this.ownerOf(path));
     }
-    for (const path of configuredPaths(options, specifier))
-      reached.add(this.ownerOf(path));
   }
 
   private async optionsOf(

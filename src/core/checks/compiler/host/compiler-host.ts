@@ -4,8 +4,9 @@ import { prepareProjectOptions } from "./compiler-host-options.js";
 import {
   createModuleHost,
   createModuleResolver,
-  createTypeReferenceResolver,
 } from "./compiler-host-resolution.js";
+import { createTypeReferenceResolver } from "./type-reference-resolution.js";
+import { installedPath, listInstalledFiles } from "./installed-paths.js";
 import {
   captureSnapshotFiles,
   dependencyFileAllowed,
@@ -42,6 +43,9 @@ export interface SnapshotProgramInput {
   readonly files: Readonly<Record<string, string>>;
   readonly linkedFolders?: LinkedFolders;
   readonly rootNames: readonly string[];
+  /** The project's own patterns, which can name installed files. */
+  readonly include?: readonly string[];
+  readonly exclude?: readonly string[];
   readonly options: ts.CompilerOptions;
   readonly projectReferences?: readonly ts.ProjectReference[];
   readonly dependencies?: CapturedDependencies;
@@ -102,6 +106,11 @@ function createHost(
   const lookupDirectory = programDirectory(snapshotRoot, projectOptions);
   const absolutePath = (path: string): string =>
     linkedFolders.realPath(resolve(lookupDirectory, path));
+  /** Also follows paths that a file or setting gives through `node_modules`. */
+  const readablePath = (path: string): string => {
+    const absolute = absolutePath(path);
+    return installedPath(state, absolute) ?? absolute;
+  };
   const defaultHost = ts.createCompilerHost(projectOptions, true);
   const moduleHost = createModuleHost(state, absolutePath);
   // `createProgram` reads this switch, though only the watch host declares it.
@@ -119,8 +128,8 @@ function createHost(
     // never there. Read its sources instead, as editors do.
     useSourceOfProjectReferenceRedirect: () => true,
     getCurrentDirectory: () => lookupDirectory,
-    fileExists: moduleHost.fileExists,
-    readFile: (path) => readProgramFile(state, absolutePath(path)),
+    fileExists: (path) => moduleHost.fileExists(readablePath(path)),
+    readFile: (path) => readProgramFile(state, readablePath(path)),
     getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
@@ -135,16 +144,16 @@ function createHost(
     getDirectories: (path) => moduleHost.getDirectories?.(path) ?? [],
     realpath: (path) => moduleHost.realpath?.(path) ?? path,
     readDirectory(rootDir, extensions, excludes, includes, depth) {
-      return filterCapturedCompilerFiles(
-        { paths: files.keys(), linkedFolders },
-        resolve(lookupDirectory, rootDir),
-        {
-          extensions,
-          excludes,
-          includes,
-          depth,
-        },
-      );
+      const root = resolve(lookupDirectory, rootDir);
+      const query = { extensions, excludes, includes, depth };
+      return [
+        ...filterCapturedCompilerFiles(
+          { paths: files.keys(), linkedFolders },
+          root,
+          query,
+        ),
+        ...listInstalledFiles(state, root, query),
+      ];
     },
     writeFile(path) {
       state.writes.push(path);
@@ -167,10 +176,8 @@ function createHost(
 
 /** Maps a root name to its captured file, rejecting any path that could leave
  * the snapshot. */
-function capturedRootName(
-  { snapshotRoot, files, linkedFolders }: SnapshotProgramState,
-  path: string,
-): string {
+function capturedRootName(state: SnapshotProgramState, path: string): string {
+  const { snapshotRoot, files, linkedFolders } = state;
   const normalizedPath = normalizeRepositoryPath(path);
   if (
     normalizedPath.length === 0 ||
@@ -182,10 +189,30 @@ function capturedRootName(
     throw new TypeError("Unsafe TypeScript source path");
   }
   const absolute = resolve(snapshotRoot, ...normalizedPath.split("/"));
-  if (!files.has(linkedFolders.realPath(absolute))) {
+  if (files.has(linkedFolders.realPath(absolute))) return absolute;
+  const installed = installedPath(state, absolute);
+  if (
+    installed === undefined ||
+    !(files.has(installed) || dependencyFileAllowed(state, installed))
+  )
     throw new TypeError("Unavailable TypeScript source path");
-  }
-  return absolute;
+  return installed;
+}
+
+const TYPESCRIPT_EXTENSIONS = [".ts", ".tsx", ".mts", ".cts"];
+
+/** Installed files that the project includes, such as a test runner's types. */
+function installedRootNames(
+  state: SnapshotProgramState,
+  { include, exclude, options }: SnapshotProgramInput,
+): readonly string[] {
+  if (typeof options.configFilePath !== "string") return [];
+  return listInstalledFiles(state, dirname(options.configFilePath), {
+    extensions: TYPESCRIPT_EXTENSIONS,
+    excludes: exclude,
+    includes: include,
+    depth: undefined,
+  }).map((path) => installedPath(state, path) ?? path);
 }
 
 /**
@@ -259,9 +286,10 @@ export function createSnapshotProgram(
     writes: [],
     edges: new Map(),
   };
-  const rootNames = input.rootNames.map((path) =>
-    capturedRootName(state, path),
-  );
+  const rootNames = [
+    ...input.rootNames.map((path) => capturedRootName(state, path)),
+    ...installedRootNames(state, input),
+  ];
   const preparedOptions = prepareProjectOptions(
     state,
     input.options,

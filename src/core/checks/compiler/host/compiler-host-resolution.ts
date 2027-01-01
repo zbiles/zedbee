@@ -13,12 +13,13 @@ import {
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
 import { dependencyResolutionContainingFile } from "../dependency-resolution-path.js";
+import { installedImportPaths } from "./installed-paths.js";
 import { packageName, typesPackageName } from "../../project/package-name.js";
 import { linkedPackageHosts } from "../workspace-link.js";
 
 /** The real path for one the compiler gave, which can be relative to the
  * project's lookup base and go through linked folders. */
-type AbsolutePath = (path: string) => string;
+export type AbsolutePath = (path: string) => string;
 
 interface ResolutionCaches {
   readonly snapshot: ts.ModuleResolutionCache;
@@ -93,7 +94,7 @@ export function createModuleHost(
 // Resolve project aliases and relative imports in the captured tree first.
 // Installed packages are resolved separately from the original project path,
 // so a snapshot's temporary location cannot select a different installation.
-function createSnapshotModuleHost(
+export function createSnapshotModuleHost(
   { files, snapshotDirectories }: SnapshotProgramState,
   absolutePath: AbsolutePath,
 ): ts.ModuleResolutionHost {
@@ -225,6 +226,31 @@ function resolvePackage(
   return resolveInstalled(resolution, request, installedFile);
 }
 
+/** Follows an import whose path goes through `node_modules`, as in
+ * `"paths": { "react": ["./node_modules/preact/compat"] }`. */
+function resolveInstalledPath(
+  { state, moduleHost }: ModuleResolution,
+  request: ModuleRequest,
+): ResolvedModule | undefined {
+  const { specifier, containingFile, resolutionOptions } = request;
+  const paths = installedImportPaths(state, request);
+  if (paths.length === 0) return undefined;
+  const isPath = ts.isExternalModuleNameRelative(specifier);
+  const options = { ...resolutionOptions };
+  if (isPath) delete options.paths;
+  else options.paths = { [specifier]: [...paths] };
+  const resolved = ts.resolveModuleName(
+    isPath ? paths[0]! : specifier,
+    containingFile,
+    options,
+    moduleHost,
+    undefined,
+    request.redirectedReference,
+    request.mode,
+  );
+  return resolved.resolvedModule === undefined ? undefined : resolved;
+}
+
 const JAVASCRIPT = /^\.[cm]?jsx?$/u;
 
 /**
@@ -256,17 +282,17 @@ function resolveTypedPackage(
   );
 }
 
-/** Resolves one import: captured files first, then linked workspaces, then
+/** Resolves an import among the captured files, then linked workspaces, then
  * installed packages. */
-function resolveSpecifier(
+function resolveInOrder(
   resolution: ModuleResolution,
   request: ModuleRequest,
-): ResolvedModule {
+): ResolvedModule | undefined {
   const { state, absolutePath, moduleHost, snapshotModuleHost } = resolution;
   const { specifier, containingFile, resolutionOptions } = request;
   const caches = resolution.cachesFor(resolutionOptions);
   const fromSnapshot = state.files.has(absolutePath(containingFile));
-  let resolved: ResolvedModule | undefined = ts.resolveModuleName(
+  const resolved = ts.resolveModuleName(
     specifier,
     containingFile,
     resolutionOptions,
@@ -275,91 +301,35 @@ function resolveSpecifier(
     request.redirectedReference,
     request.mode,
   );
-  if (resolved.resolvedModule === undefined) {
-    if (!isBareSpecifier(specifier)) return resolved;
-    const installedFile = dependencyResolutionContainingFile(
-      state.repositoryRoot,
-      state.snapshotRoot,
-      containingFile,
-      state.workspaceAlias,
-    );
-    resolved = fromSnapshot
-      ? resolveTypedPackage(resolution, request, installedFile)
-      : resolveInstalled(resolution, request, installedFile);
-  }
-  if (resolved?.resolvedModule === undefined)
-    return { resolvedModule: undefined };
-  rememberEdge(state, containingFile, resolved.resolvedModule.resolvedFileName);
-  return resolved;
+  if (resolved.resolvedModule !== undefined) return resolved;
+  if (!isBareSpecifier(specifier)) return undefined;
+  const installedFile = dependencyResolutionContainingFile(
+    state.repositoryRoot,
+    state.snapshotRoot,
+    containingFile,
+    state.workspaceAlias,
+  );
+  return fromSnapshot
+    ? resolveTypedPackage(resolution, request, installedFile)
+    : resolveInstalled(resolution, request, installedFile);
 }
 
-/**
- * Resolves the `types` list and `/// <reference types>` comments. A snapshot has
- * no `node_modules`, so names it cannot find are looked up from the project.
- */
-export function createTypeReferenceResolver(
-  state: SnapshotProgramState,
-  absolutePath: AbsolutePath,
-  moduleHost: ts.ModuleResolutionHost,
-  setsTypeRoots: boolean,
-): NonNullable<ts.CompilerHost["resolveTypeReferenceDirectiveReferences"]> {
-  const snapshotHost = createSnapshotModuleHost(state, absolutePath);
-  return (references, containingFile, redirectedReference, options, source) => {
-    // TypeScript looks for the `types` list among installed packages only when
-    // the project has no `typeRoots`. Ours stand in for the default ones.
-    const installedOptions = { ...options };
-    if (!setsTypeRoots) delete installedOptions.typeRoots;
-    const installedFile = dependencyResolutionContainingFile(
-      state.repositoryRoot,
-      state.snapshotRoot,
-      containingFile,
-      state.workspaceAlias,
-    );
-    return references.map((reference) => {
-      const [name, mode] =
-        typeof reference === "string"
-          ? [reference, undefined]
-          : [
-              reference.fileName,
-              reference.resolutionMode ?? source?.impliedNodeFormat,
-            ];
-      const resolveFrom = (
-        from: string,
-        lookupOptions: ts.CompilerOptions,
-        host = moduleHost,
-      ) =>
-        ts.resolveTypeReferenceDirective(
-          name,
-          from,
-          lookupOptions,
-          host,
-          redirectedReference,
-          undefined,
-          mode,
-        );
-      const found = resolveFrom(containingFile, options);
-      if (
-        found.resolvedTypeReferenceDirective !== undefined ||
-        !isSnapshotPath(state, containingFile)
-      )
-        return found;
-      const linkHost = linkedPackageHosts(
-        { ...state, snapshotHost },
-        name,
-        installedFile,
-      )?.snapshot;
-      const linked =
-        linkHost &&
-        resolveFrom(
-          containingFile,
-          { ...installedOptions, preserveSymlinks: false },
-          linkHost,
-        );
-      return linked?.resolvedTypeReferenceDirective === undefined
-        ? resolveFrom(installedFile, installedOptions)
-        : linked;
-    });
-  };
+function resolveSpecifier(
+  resolution: ModuleResolution,
+  request: ModuleRequest,
+): ResolvedModule {
+  // An alias comes first: it can replace a package, also for other packages.
+  const resolved =
+    resolveInstalledPath(resolution, request) ??
+    resolveInOrder(resolution, request);
+  if (resolved?.resolvedModule === undefined)
+    return { resolvedModule: undefined };
+  rememberEdge(
+    resolution.state,
+    request.containingFile,
+    resolved.resolvedModule.resolvedFileName,
+  );
+  return resolved;
 }
 
 /** Builds one program's `resolveModuleNameLiterals`, with its own caches. */

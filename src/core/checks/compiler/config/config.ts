@@ -9,7 +9,8 @@ import type * as ts from "typescript";
 import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
 import type { WorkspaceInspection } from "../../../project/types.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
-import { SnapshotConfigurationError } from "./config-validation.js";
+import { strings } from "../reach/mentions.js";
+import { record, SnapshotConfigurationError } from "./config-validation.js";
 import { NEXT_ENVIRONMENT } from "../next-environment.js";
 import {
   type PreparedSnapshotProgramFiles,
@@ -45,6 +46,18 @@ export async function loadSnapshotProgramInput(
 interface SnapshotProgramProject {
   readonly configPath: string;
   readonly input: SnapshotProgramInput;
+}
+
+/** The merged patterns, relative to the folder of the config itself. */
+function includedPatterns(
+  raw: unknown,
+): Pick<SnapshotProgramInput, "include" | "exclude"> {
+  const { include, exclude } = record(raw);
+  const patterns = (value: unknown) =>
+    value === undefined
+      ? undefined
+      : strings(value).map((pattern) => pattern.replace("${configDir}", "."));
+  return defined({ include: patterns(include), exclude: patterns(exclude) });
 }
 
 async function programInputForConfig(
@@ -103,6 +116,7 @@ async function programInputForConfig(
     files: prepared.sources,
     linkedFolders,
     rootNames,
+    ...includedPatterns(parsed.raw),
     options: parsed.options,
     ...defined({ projectReferences: parsed.projectReferences }),
   };
