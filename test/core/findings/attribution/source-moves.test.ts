@@ -297,3 +297,64 @@ it("pairs unchanged same-named siblings after an earlier sibling is inserted", (
     true,
   );
 });
+
+describe("functions renamed together with their file", () => {
+  const source = (name: string, call = "run") =>
+    [
+      `export function ${name}(a) {`,
+      ...[1, 2, 3, 4, 5].map((value) => `  if (a === ${value}) ${call}(a);`),
+      "}",
+    ].join("\n");
+  // Entities carry only a hash of their name.
+  const nameAt = (text: string, start: number) =>
+    /function (\w+)/u.exec(text.slice(start))?.[1];
+  const names = (before: string, after: string) =>
+    buildSourceMoveMap(
+      input(
+        { "old.js": before },
+        { "new.js": after },
+        new Map([
+          [
+            "new.js",
+            {
+              path: "new.js",
+              previousPath: "old.js",
+              status: "renamed" as const,
+              addedRanges: [],
+            },
+          ],
+        ]),
+      ),
+    ).pairs.map((pair) => [
+      nameAt(before, pair.baseline.startOffset),
+      nameAt(after, pair.target.startOffset),
+      pair.syntaxEqual,
+    ]);
+
+  it("pairs a function that only got another name", () => {
+    expect(names(source("before"), source("after"))).toEqual([
+      ["before", "after", false],
+    ]);
+  });
+  it("pairs one that was also edited a little", () => {
+    expect(
+      names(source("before"), source("after").replace("a === 1", "a < 1")),
+    ).toHaveLength(1);
+  });
+  it("does not pair different code", () => {
+    expect(names(source("before"), source("after", "stop"))).toEqual([]);
+  });
+  it("does not pair a copy of a function that kept its name", () => {
+    expect(
+      names(source("kept"), `${source("kept", "stop")}\n${source("copy")}`),
+    ).toEqual([["kept", "kept", false]]);
+  });
+  it("does not guess between two equal candidates", () => {
+    expect(
+      names(source("before"), `${source("one")}\n${source("two")}`),
+    ).toEqual([]);
+    expect(
+      names(`${source("one")}\n${source("two")}`, source("after")),
+    ).toEqual([]);
+  });
+});

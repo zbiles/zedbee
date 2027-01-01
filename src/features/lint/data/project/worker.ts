@@ -1,5 +1,5 @@
 import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
-import { sha256Hex } from "../../../../shared/sha256.js";
+import { comparedMessage } from "../../../../core/findings/attribution/compared-message.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
@@ -79,7 +79,7 @@ function diagnosticFor(
     file,
     ruleId: message.ruleId,
     severity: message.severity,
-    comparisonIdentity: sha256Hex(`${message.severity}\0${message.message}`),
+    ...comparedMessage(message.message, `${message.severity}\0`),
     message: projectEslintMessageText(message.message, fullMessages),
     ...(message.line ? { line: message.line } : {}),
     ...(message.column ? { column: message.column } : {}),

@@ -52,6 +52,37 @@ describe("workspace discovery", () => {
     expect(inspection.workspaces[0]?.sourceFiles).toEqual(["app/index.ts"]);
   });
 
+  it.each([
+    ["only settings", "onlyBuiltDependencies:\n  - esbuild\n"],
+    ["nothing", "# Nothing yet\n"],
+    ["an empty package list", "packages:\n"],
+  ])("accepts a pnpm-workspace.yaml with %s", async (_name, contents) => {
+    const fixture = await createInspectionFixture();
+    await fixture.writeJson("package.json", { name: "root" });
+    await fixture.write("pnpm-workspace.yaml", contents);
+    await fixture.write("index.ts", "export const value = 1;\n");
+
+    const inspection = await inspectRepository(fixture.root);
+
+    expect(
+      inspection.workspaces.map(({ relativeRoot }) => relativeRoot),
+    ).toEqual(["."]);
+  });
+
+  it.each(["just text\n", "packages: web\n", "packages: [1]\n"])(
+    "refuses a pnpm-workspace.yaml that holds %j",
+    async (contents) => {
+      const fixture = await createInspectionFixture();
+      await fixture.writeJson("package.json", { name: "root" });
+      await fixture.write("pnpm-workspace.yaml", contents);
+
+      await expect(inspectRepository(fixture.root)).rejects.toMatchObject({
+        code: "INVALID_SNAPSHOT_DATA",
+        path: "pnpm-workspace.yaml",
+      });
+    },
+  );
+
   it("retains a nested pnpm project with a resolution-only package manifest", async () => {
     const fixture = await createInspectionFixture();
     await fixture.writeJson("package.json", { name: "root" });
