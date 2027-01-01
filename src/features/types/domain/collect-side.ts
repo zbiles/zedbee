@@ -153,9 +153,9 @@ export async function collectSide({
     throw new CheckIncompleteError({
       code: "TYPESCRIPT_PROJECT_MISMATCH",
       message:
-        "TypeScript analysis could not cover requested files with the loaded TypeScript projects.",
+        "No TypeScript project includes the changed files below, so their types could not be checked.",
       remediation:
-        'Add the requested files to "files" or "include" in the appropriate contained TypeScript configuration, or disable the types check for files intentionally outside a project.',
+        'Add them to "files" or "include" in the right tsconfig.json. If they belong to no project on purpose, turn off the types check for them.',
       path: uncovered[0]!,
       paths: uncovered,
       projectPaths,
