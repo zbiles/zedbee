@@ -92,7 +92,7 @@ caching. Knip cache hits preserve the snapshot-only package-resolution guards.
 Source, raw engine output, secrets, Secretlint observations,
 OSV results, and online response bodies are never cached.
 
-`zedbee service status` is read-only and never creates service state. `zedbee service stop` stops active work and waits for native worker cleanup, endpoint removal and startup-lock release. Both accept `--format json`; unavailable management returns exit code 2. The service idles out after five minutes without active sessions. No login service is installed. A stopped instance may leave source-free coordination files in its private temporary directory. Source-free zero-byte completion files can also remain if a management client dies during completion; they are inert, not live locks.
+`zedbee service status` is read-only and never creates service state. `zedbee service stop` stops active work and waits for native worker cleanup, endpoint removal and startup-lock release. Both accept `--format json`; unavailable management returns exit code 2. The service idles out after five minutes without active sessions, unless a command is still connected. No login service is installed. A stopped instance may leave source-free coordination files in its private temporary directory. Source-free zero-byte completion files can also remain if a management client dies during completion; they are inert, not live locks.
 
 After an in-place upgrade, the next scan or fix asks the previous service to finish its existing sessions without accepting new ones, then waits for cleanup before starting the updated service. An older development build that does not support this handoff is not stopped automatically. Let its scans finish, run `zedbee service stop`, then retry. Use `--no-service` if you explicitly want a separate executor for that command.
 
@@ -131,7 +131,7 @@ When enabled, vulnerability analysis sends package name, exact version, and the 
 
 ## Secret scanning inputs
 
-Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular UTF-8 text files up to 8 MiB are supported. Binary files containing NUL bytes are skipped. Symbolic links are skipped too: Git stores only the path they point to, and a linked file in the repository is scanned when it changes. Invalid UTF-8, oversized files, and missing required snapshot content make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
+Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular text files up to 8 MiB are supported, including text in older encodings such as Latin-1. Binary files containing NUL bytes are skipped. Symbolic links are skipped too: Git stores only the path they point to, and a linked file in the repository is scanned when it changes. Oversized files and missing required snapshot content make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
 
 Secret findings and overlapping source excerpts are always redacted. Zedbee never loads project Secretlint configuration.
 

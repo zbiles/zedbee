@@ -76,8 +76,9 @@ export function isModuleCallee(
     );
   }
   if (callee?.kind() !== "member_expression") return false;
-  const [owner, method] = namedChildren(callee);
-  if (!methods.has(context.text(method) ?? "")) return false;
+  const parts = namedChildren(callee);
+  const owner = parts[0];
+  if (!methods.has(context.text(parts.at(-1)) ?? "")) return false;
   return owner?.kind() === "identifier"
     ? isModuleName(context, context.text(owner), bindings)
     : bindings.modules.includes(loadedModule(context, owner) ?? "");

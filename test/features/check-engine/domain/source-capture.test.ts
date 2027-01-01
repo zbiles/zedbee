@@ -157,62 +157,53 @@ describe("explicit immutable source input capture", () => {
     }
   });
 
-  it.each(["invalid-utf8", "symlink"] as const)(
-    "preserves Secretlint's %s restriction inside a view",
-    async (kind) => {
-      const fixture = await createInspectionFixture();
-      await fixture.writeJson("package.json", { name: "restrictions" });
-      const path = "src/file.js";
-      await fixture.write(path, "export const value = 1;");
-      if (kind === "invalid-utf8")
-        await writeFile(join(fixture.root, path), Buffer.from([0xff]));
-      if (kind === "symlink") {
-        await fixture.write("src/real.js", "export const value = 1;");
-        // Replace only this test's known regular file with a contained link.
-        await unlink(join(fixture.root, path));
-        await fixture.symlink("real.js", path);
-      }
-      const inspection = await inspectRepository(fixture.root);
-      const config = resolveConfig({
-        schemaVersion: 2,
-        profile: "recommended",
-      });
-      const context = {
-        target: { id: ".", kind: "repository", relativeRoot: "." },
-        policyForFile: testFilePolicyResolver(config),
-        baselineInspection: inspection,
-        targetInspection: inspection,
-        changeSet: {
-          files: new Map([
-            [
-              path,
-              { path, status: "added", addedRanges: [{ start: 1, end: 1 }] },
-            ],
-          ]),
-        },
-      } as unknown as CheckRunContext;
-      const standalone = await collectSecretSourcePairs(context).catch(
-        (error) => error,
-      );
-      expect(standalone.code).toBe(
-        kind === "invalid-utf8"
-          ? "SECRET_FILE_INVALID_UTF8"
-          : "SECRET_FILE_UNSAFE",
-      );
-      const owner = (await captureAnalysisSources([
-        { snapshotRoot: fixture.root, paths: [path] },
-      ]))!;
-      try {
-        await withAnalysisSourceCapture(owner, async () => {
-          await expect(collectSecretSourcePairs(context)).rejects.toMatchObject(
-            { code: standalone.code, message: standalone.message, path },
-          );
+  it("preserves Secretlint's symlink restriction inside a view", async () => {
+    const fixture = await createInspectionFixture();
+    await fixture.writeJson("package.json", { name: "restrictions" });
+    const path = "src/file.js";
+    await fixture.write(path, "export const value = 1;");
+    await fixture.write("src/real.js", "export const value = 1;");
+    // Replace only this test's known regular file with a contained link.
+    await unlink(join(fixture.root, path));
+    await fixture.symlink("real.js", path);
+    const inspection = await inspectRepository(fixture.root);
+    const config = resolveConfig({
+      schemaVersion: 2,
+      profile: "recommended",
+    });
+    const context = {
+      target: { id: ".", kind: "repository", relativeRoot: "." },
+      policyForFile: testFilePolicyResolver(config),
+      baselineInspection: inspection,
+      targetInspection: inspection,
+      changeSet: {
+        files: new Map([
+          [
+            path,
+            { path, status: "added", addedRanges: [{ start: 1, end: 1 }] },
+          ],
+        ]),
+      },
+    } as unknown as CheckRunContext;
+    const standalone = await collectSecretSourcePairs(context).catch(
+      (error) => error,
+    );
+    expect(standalone.code).toBe("SECRET_FILE_UNSAFE");
+    const owner = (await captureAnalysisSources([
+      { snapshotRoot: fixture.root, paths: [path] },
+    ]))!;
+    try {
+      await withAnalysisSourceCapture(owner, async () => {
+        await expect(collectSecretSourcePairs(context)).rejects.toMatchObject({
+          code: standalone.code,
+          message: standalone.message,
+          path,
         });
-      } finally {
-        await owner.close();
-      }
-    },
-  );
+      });
+    } finally {
+      await owner.close();
+    }
+  });
 
   it("feeds real ESLint, ast-grep, Secretlint and Prettier from two acquisitions without changing literal findings", async () => {
     const baseline = await createInspectionFixture();

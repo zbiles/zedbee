@@ -13,6 +13,8 @@ import {
   unlink,
   type FileHandle,
 } from "node:fs/promises";
+import { promises } from "node:fs";
+import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { ServiceState } from "../../../../src/features/service/data/state.js";
@@ -265,6 +267,7 @@ describe("private service state ownership", () => {
     const target = join(parent, "outside.json");
     await writeFile(target, JSON.stringify(record), { mode: 0o600 });
     let handle: FileHandle | undefined;
+    let replaced = false;
     const original = (state as any).checkedFile.bind(state);
     const checked = vi
       .spyOn(state as any, "checkedFile")
@@ -281,8 +284,10 @@ describe("private service state ownership", () => {
           const result = await (read as any)(...parameters);
           if (change === "remove-after-read" || change === "link")
             await unlink(endpoint);
-          if (change === "replace")
+          if (change === "replace" && !replaced) {
+            replaced = true;
             await state.publish({ ...record, identity: "d".repeat(64) });
+          }
           if (change === "link") await symlink(target, endpoint);
           return result;
         }) as typeof file.read);
@@ -308,7 +313,11 @@ describe("private service state ownership", () => {
         } finally {
           await contender?.();
         }
-      } else await expect(state.read()).rejects.toThrow();
+      } else if (change === "replace")
+        await expect(state.read()).resolves.toMatchObject({
+          identity: "d".repeat(64),
+        });
+      else await expect(state.read()).rejects.toThrow();
       expect(handle?.fd).toBe(-1);
       expect(await readFile(target, "utf8")).toBe(JSON.stringify(record));
     } finally {
@@ -317,6 +326,39 @@ describe("private service state ownership", () => {
       await release!();
     }
   });
+  it.each(["replaced", "removed"])(
+    "copes with a record %s just after it was opened",
+    async (change) => {
+      const state = new ServiceState(join(await root(), "state"));
+      await state.prepare();
+      const record = {
+        version: 1 as const,
+        identity: "a".repeat(64),
+        instance: "b".repeat(64),
+        secret: "c".repeat(64),
+      };
+      await state.publish(record);
+      const next = { ...record, instance: "d".repeat(64) };
+      const open = promises.open;
+      const opened = vi
+        .spyOn(promises, "open")
+        .mockImplementationOnce(async (...args) => {
+          const file = await open(...args);
+          if (change === "replaced") await state.publish(next);
+          else await state.clear(record.instance);
+          return file;
+        });
+      syncBuiltinESMExports();
+      try {
+        expect(await state.read()).toEqual(
+          change === "replaced" ? next : undefined,
+        );
+      } finally {
+        opened.mockRestore();
+        syncBuiltinESMExports();
+      }
+    },
+  );
   it("admits one kernel-lock owner and releases contention when the handle closes", async () => {
     const directory = join(await root(), "state");
     const first = new ServiceState(directory),

@@ -9,9 +9,9 @@ import type { ContextualStructuralRule, RuleContext } from "./rule-context.js";
 import {
   callArguments,
   callCallee,
+  leadingText,
   propertyName,
   propertyValue,
-  staticString,
 } from "./syntax-nodes.js";
 
 export const tlsDisabled: ContextualStructuralRule = {
@@ -30,7 +30,19 @@ export const tlsDisabled: ContextualStructuralRule = {
 const CREDENTIAL_PROPERTY =
   /^(?:authorization|cookie|api[-_]?key|token|auth)$/iu;
 
-const REQUEST = new Set(["request"]);
+const REQUEST = new Set(["request", "get", "post", "put", "patch", "delete"]);
+
+const THIS_COMPUTER =
+  /^(?:(?:[^/]*\.)?localhost|127(?:\.\d+){3}|0\.0\.0\.0|\[::1\])$/iu;
+
+/** Whether a URL sends plain text to another computer. */
+function isInsecureUrl(context: RuleContext, node: SgNode | undefined) {
+  const url = leadingText(context, node);
+  const host = /^http:\/\/(?:[^/?#]*@)?(\[[^\]]*\]|[^/?#:]+)/u.exec(
+    url ?? "",
+  )?.[1];
+  return host !== undefined && !THIS_COMPUTER.test(host);
+}
 
 function isRequestOptions(
   context: RuleContext,
@@ -65,14 +77,12 @@ function hasCredentialValue(context: RuleContext, node: SgNode): boolean {
   return value !== undefined && !EMPTY_CREDENTIAL_VALUES.has(value);
 }
 
-function callHasStaticHttpUrl(context: RuleContext, node: SgNode): boolean {
+function callHasInsecureUrl(context: RuleContext, node: SgNode): boolean {
   const args = node.parent();
   const call = args?.parent();
   return (
     call?.kind() === "call_expression" &&
-    callArguments(call).some((argument) =>
-      staticString(context, argument)?.startsWith("http://"),
-    )
+    callArguments(call).some((argument) => isInsecureUrl(context, argument))
   );
 }
 
@@ -101,11 +111,9 @@ export const insecureCredentialRequest: ContextualStructuralRule = {
           const key = propertyName(context, candidate);
           return (
             (key === "url" || key === "uri" || key === "href") &&
-            staticString(context, propertyValue(candidate))?.startsWith(
-              "http://",
-            )
+            isInsecureUrl(context, propertyValue(candidate))
           );
-        }) || callHasStaticHttpUrl(context, node);
+        }) || callHasInsecureUrl(context, node);
       const hasCredentials = descendants.some((candidate) =>
         hasCredentialValue(context, candidate),
       );

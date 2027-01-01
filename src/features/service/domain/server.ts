@@ -109,8 +109,10 @@ class ServiceServer implements ServiceConnectionHost {
     });
     // Time is measured from the last completed release; requests/status cannot
     // extend an idle lifetime. This never imposes a deadline on an analyzer.
+    // A connected command may still be preparing its session, so it is waited for.
     this.idleTimer = setInterval(() => {
-      if (this.idle.expired) void this.close().catch(() => {});
+      if (this.idle.expired && this.clients.size === 0)
+        void this.close().catch(() => {});
     }, 1000);
     const { identity, instance, secret } = this;
     try {

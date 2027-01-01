@@ -212,6 +212,22 @@ describe("service executor isolation", () => {
     now = 900000;
     expect(idle.expired).toBe(true);
   });
+  it("does not expire under a command that is still preparing its session", async () => {
+    const { state, record } = await fixture();
+    const client = await connectService(state, record);
+    const executor = executorForConnection(client);
+    cleanups.push(() => executor.close());
+    const now = performance.now.bind(performance);
+    const clock = vi
+      .spyOn(performance, "now")
+      .mockImplementation(() => now() + 600_000);
+    cleanups.push(() => Promise.resolve(clock.mockRestore()));
+    // Longer than the service waits between looks at its idle time.
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    expect(await (await executor.openSession()).run(request)).toBe(
+      "const a = 1;\n",
+    );
+  });
   it("executes through the real analyzer and releases only the caller's sessions", async () => {
     const { state, record } = await fixture();
     const first = await connectService(state, record),
