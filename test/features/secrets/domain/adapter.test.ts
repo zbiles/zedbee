@@ -418,6 +418,34 @@ describe("secretsAdapter", () => {
     ]);
   });
 
+  it("skips links Git recorded and still scans the files beside them", async () => {
+    const link = {
+      status: "added",
+      addedRanges: [{ start: 1, end: 1 }],
+    } as const;
+    const run = await context([
+      { ...link, path: "CLAUDE.md" },
+      { ...link, path: "docs" },
+      { ...link, path: "src/plain.txt" },
+    ]);
+    const { targetDir } = run.snapshots;
+    await symlink("package.json", `${targetDir}/CLAUDE.md`);
+    await symlink("src", `${targetDir}/docs`);
+    await writeFile(`${targetDir}/src/plain.txt`, "plain");
+    const scanned: string[] = [];
+    await createSecretsAdapter({
+      lintSource: ({ source }) => {
+        scanned.push(source.filePath);
+        return Promise.resolve(result(source.filePath, source.content));
+      },
+      comparisonKey: () => new Uint8Array(32),
+    }).collect({
+      ...run,
+      snapshots: { ...run.snapshots, symlinkPaths: ["CLAUDE.md", "docs"] },
+    });
+    expect(scanned).toEqual(["src/plain.txt"]);
+  });
+
   it("fails safely when a required baseline file is missing or a target is a symlink", async () => {
     const missingBaselineRun = await context([
       {

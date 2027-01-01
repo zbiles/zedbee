@@ -193,6 +193,7 @@ export function adapterBaseContext(context: DispatchContext): DispatchContext {
           Object.freeze({ ...entry }),
         ),
       ),
+      symlinkPaths: Object.freeze([...(context.snapshots.symlinkPaths ?? [])]),
       baselineSymlinkPaths: Object.freeze([
         ...(context.snapshots.baselineSymlinkPaths ?? []),
       ]),

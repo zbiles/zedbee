@@ -34,6 +34,9 @@ export class DependencyRoots {
   /** Aliases then canonical roots, longest path first, for `supportedAbsence`. */
   private readonly mappingsByLength: readonly (readonly [string, string])[];
   private readonly allowed: Readonly<Record<string, string | undefined>>;
+  /** What `ancestorVerdict` found for each folder. One capture sees a folder one
+   * way throughout; validating its manifest looks at every folder afresh. */
+  private readonly ancestors = new Map<string, boolean | undefined>();
   /** Identifies the scope a manifest was captured under. */
   readonly identity: string;
 
@@ -147,13 +150,22 @@ export class DependencyRoots {
   supportedAbsence(absolute: string): boolean {
     let parent = dirname(absolute);
     for (let depth = 0; depth < 128; depth++) {
-      const verdict = this.existingAncestorVerdict(parent);
+      const verdict = this.ancestorVerdict(parent);
       if (verdict !== undefined) return verdict;
       const next = dirname(parent);
       if (next === parent) return false;
       parent = next;
     }
     return false;
+  }
+
+  /** Resolving a folder reads every folder above it, and compilers ask for
+   * thousands of missing files in the same few folders. */
+  private ancestorVerdict(parent: string): boolean | undefined {
+    if (this.ancestors.has(parent)) return this.ancestors.get(parent);
+    const verdict = this.existingAncestorVerdict(parent);
+    this.ancestors.set(parent, verdict);
+    return verdict;
   }
 
   /** Decides from `parent` when it exists; undefined means try its parent. */

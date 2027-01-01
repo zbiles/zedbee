@@ -210,14 +210,22 @@ class TargetExecution {
   private failedResult(error: unknown): CheckResult {
     if (error instanceof CheckIncompleteError)
       return this.incomplete(incompleteErrorDetails(error));
+    const diagnostic =
+      error instanceof AnalyzerJobError ? error.diagnostic : undefined;
     return this.incomplete({
       code: "ADAPTER_EXECUTION_FAILED",
-      ...(error instanceof AnalyzerJobError
-        ? { diagnostic: error.diagnostic }
-        : {}),
-      message: `${this.label} could not analyze ${this.describeTarget()}.`,
-      remediation:
-        "Check the analyzer installation and selected input, then retry.",
+      ...defined({ diagnostic }),
+      ...(diagnostic?.category === "cancellation"
+        ? {
+            message: `${this.label} was stopped before it finished with ${this.describeTarget()}.`,
+            remediation:
+              "Retry. This happens when the background service is stopped during a scan, for example by zedbee service stop.",
+          }
+        : {
+            message: `${this.label} could not analyze ${this.describeTarget()}.`,
+            remediation:
+              "Check the analyzer installation and selected input, then retry.",
+          }),
     });
   }
 

@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../../src/shared/temporary-folders.js";
 import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
@@ -10,10 +11,7 @@ import * as changeSetModule from "../../../../src/core/git/read-change-set.js";
 import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
 import { SnapshotConstructionCleanupError } from "../../../../src/core/git/snapshot/construction-error.js";
 import * as snapshotModule from "../../../../src/core/git/snapshot/build.js";
-import {
-  SNAPSHOT_PREFIX,
-  validateSnapshotPath,
-} from "../../../../src/core/git/snapshot/path.js";
+import { validateSnapshotPath } from "../../../../src/core/git/snapshot/path.js";
 import * as inspectionModule from "../../../../src/core/project/inspect-repository.js";
 import { terminal } from "./command-fixture.js";
 
@@ -247,7 +245,7 @@ describe("checks command snapshot error reporting", () => {
     const repository = await createGitRepository();
     await repository.write("package.json", '{"name":"fixture"}\n');
     await repository.commitAll("fixture");
-    const retained = await mkdtemp(join(tmpdir(), SNAPSHOT_PREFIX));
+    const retained = await mkdtemp(join(tmpdir(), TEMPORARY_FOLDERS.snapshot));
     onTestFinished(() => rm(retained, { recursive: true, force: true }));
     const temporaryPath = await validateSnapshotPath(retained);
     const build = vi

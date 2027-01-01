@@ -31,17 +31,19 @@ export function validateContainedRegistry(registry: SnapshotRegistry): void {
   }
 }
 
+/** An unresolved import keeps its written form, such as "../gone.js". */
 export function validateContainedGraph(result: ICruiseResult): void {
   const unsafe = (path: string): boolean =>
     leavesFolder(path) || posix.isAbsolute(path) || WINDOWS_PATH.test(path);
-  for (const module of result.modules) {
-    if (unsafe(module.source.replaceAll("\\", "/"))) {
-      throw new TypeError("Dependency graph escaped the snapshot");
-    }
-    for (const dependency of module.dependencies) {
-      if (unsafe(dependency.resolved.replaceAll("\\", "/"))) {
-        throw new TypeError("Dependency graph escaped the snapshot");
-      }
-    }
-  }
+  const read = [
+    ...result.modules
+      .filter(({ couldNotResolve }) => couldNotResolve !== true)
+      .map(({ source }) => source),
+    ...result.modules
+      .flatMap(({ dependencies }) => dependencies)
+      .filter(({ couldNotResolve }) => !couldNotResolve)
+      .map(({ resolved }) => resolved),
+  ];
+  if (read.some((path) => unsafe(path.replaceAll("\\", "/"))))
+    throw new TypeError("Dependency graph escaped the snapshot");
 }

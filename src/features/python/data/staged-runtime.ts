@@ -1,3 +1,4 @@
+import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -25,7 +26,7 @@ async function stageRuntime(
   parser: Buffer,
   target: RuntimeTarget,
 ): Promise<PythonInstallation> {
-  const scratch = await mkdtemp(join(tmpdir(), "zedbee-python-"));
+  const scratch = await mkdtemp(join(tmpdir(), TEMPORARY_FOLDERS.python));
   try {
     const executable = join(scratch, ruffBinaryName(target));
     await writeFile(executable, binary, { mode: 0o700, flag: "wx" });

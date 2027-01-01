@@ -196,6 +196,16 @@ describe("GitHub workflow initialization", () => {
     );
   });
 
+  it("limits Bun's downloads, which fail when it runs many at once", async () => {
+    const repo = await fixture();
+    await repo.write("bun.lock", '{"lockfileVersion":1,"packages":{}}\n');
+    const result = await setup(repo.root, "github");
+    expect(result.code, result.stderr).toBe(0);
+    expect(await readFile(join(repo.root, path), "utf8")).toContain(
+      "run: bun install --frozen-lockfile --ignore-scripts --network-concurrency=8",
+    );
+  });
+
   it("installs a declared workspace once from its owning root", async () => {
     const repo = await fixture();
     await repo.write(
