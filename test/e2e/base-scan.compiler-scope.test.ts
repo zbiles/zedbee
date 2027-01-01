@@ -96,7 +96,7 @@ describe("committed range compiler scope with JSON data", () => {
       );
     },
   );
-  it("skips unaffected staged projects and retains uncertain committed JSON identities", async () => {
+  it("skips projects that do not import changed or renamed JSON", async () => {
     const { createSeparateCompilerWorkspaces } =
       await import("../helpers/separate-compiler-workspaces.js");
     const repo = await createSeparateCompilerWorkspaces({
@@ -119,17 +119,18 @@ describe("committed range compiler scope with JSON data", () => {
       repositoryRoot: repo.root,
       baseRef: "base-control",
     });
-    expect(baseReport.outcome).toBe("incomplete");
-    expect(baseReport.checks).toContainEqual(
-      expect.objectContaining({
-        checkId: "types",
-        target: "extension",
-        status: "incomplete",
-        error: expect.objectContaining({
-          code: "COMPARISON_INSTALLATION_UNAVAILABLE",
-        }),
-      }),
+    expect(baseReport.outcome).toBe("pass");
+    expect(baseReport.checks.map(({ status }) => status)).not.toContain(
+      "incomplete",
     );
+    for (const target of ["extension", "e2e"])
+      expect(baseReport.checks).toContainEqual(
+        expect.objectContaining({
+          checkId: "types",
+          target,
+          status: "skipped",
+        }),
+      );
   });
 
   it("keeps the check incomplete when changed JSON and an unavailable package are both consumed", async () => {

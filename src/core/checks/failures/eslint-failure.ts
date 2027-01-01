@@ -4,7 +4,7 @@ import {
   ERROR_TYPES,
 } from "../../findings/analyzer-diagnostic.js";
 import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { managedRuleInventory } from "../../configuration/checks/eslint-rules.js";
+import { managedRule } from "../../configuration/checks/eslint-rules.js";
 
 /** No exception prose, source, paths or stack frames belong in this contract. */
 export function sanitizeEslintFailure(
@@ -17,7 +17,7 @@ export function sanitizeEslintFailure(
     (value.ruleId !== undefined &&
       (typeof value.ruleId !== "string" ||
         value.ruleId.length > 200 ||
-        !managedRuleInventory("lint").has(value.ruleId))) ||
+        managedRule("lint", value.ruleId) === undefined)) ||
     (value.reason !== undefined &&
       (value.reason !== "rule-execution-incompatible-types" ||
         value.type !== "TypeError" ||
@@ -68,7 +68,7 @@ export function eslintFailureDetails(error: unknown): EslintFailureDetails {
   const ruleId =
     candidate !== undefined &&
     candidate.length <= 200 &&
-    managedRuleInventory("lint").has(candidate)
+    managedRule("lint", candidate) !== undefined
       ? candidate
       : undefined;
   // Recognize only the reproduced rule failure. The signature does not prove

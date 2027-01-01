@@ -8,6 +8,14 @@ import { InstallRecord } from "./install-record.mjs";
 const INSTALL_DEADLINE_MS = 10 * 60_000;
 const FAILURE_OUTPUT_CHARACTERS = 2_000;
 
+/** Bun loses downloads, and then fails, when it runs many at once. */
+const BUN_INSTALL = [
+  "bun",
+  "install",
+  "--frozen-lockfile",
+  "--network-concurrency=8",
+];
+
 /** Lockfile name to the command that installs exactly what it records. */
 const INSTALLERS = {
   "package-lock.json": [
@@ -31,8 +39,8 @@ const INSTALLERS = {
     "--prefer-offline",
   ],
   "yarn.lock": ["yarn", "install", "--frozen-lockfile", "--prefer-offline"],
-  "bun.lock": ["bun", "install", "--frozen-lockfile"],
-  "bun.lockb": ["bun", "install", "--frozen-lockfile"],
+  "bun.lock": BUN_INSTALL,
+  "bun.lockb": BUN_INSTALL,
 };
 
 /** Git exports these to hooks; an install must not inherit the open commit. */
