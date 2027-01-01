@@ -126,11 +126,14 @@ function createHost(
     getSourceFile(path, languageVersion) {
       const source = host.readFile(path);
       if (source === undefined) return undefined;
+      const absolute = absolutePath(path);
       return ts.createSourceFile(
-        absolutePath(path),
+        absolute,
         source,
         languageVersion,
-        true,
+        // Lint reads parents before the checker sets them. It never lints the
+        // installed files, which are most of a program.
+        files.has(absolute),
       );
     },
     readDirectory(rootDir, extensions, excludes, includes, depth) {
