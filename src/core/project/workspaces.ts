@@ -7,11 +7,9 @@ import {
   invalidData,
   parsePackageManifest,
 } from "./package-manifest.js";
-import {
-  type ReadHooksResolver,
-  readPnpmWorkspacePatterns,
-} from "./pnpm-workspace.js";
-import { readJsonData } from "../files/read-json.js";
+import { readPnpmWorkspacePatterns } from "./pnpm-workspace.js";
+import { parseJsonData } from "../files/read-json.js";
+import { type ProjectSources, readProjectData } from "./project-data.js";
 import {
   type SnapshotRegistry,
   pathExists,
@@ -47,27 +45,29 @@ export interface DiscoveredWorkspace {
 
 /** Shared state while nested workspaces are discovered, shallowest first. */
 interface DiscoveryContext {
-  readonly registry: SnapshotRegistry;
-  readonly readHooks: ReadHooksResolver;
+  readonly sources: ProjectSources;
   /** No explicit workspace patterns: independent projects may live anywhere. */
   readonly independent: boolean;
   readonly workspaces: DiscoveredWorkspace[];
   readonly patternsByRoot: Map<string, CompiledPatterns>;
 }
 
+/** A parsed package.json, with its raw value. */
+function parseManifest(contents: string, path: string) {
+  const value = parseJsonData(contents, path);
+  return { value, manifest: parsePackageManifest(value, path) };
+}
+
 async function readRootManifest(
-  registry: SnapshotRegistry,
-  readHooks: ReadHooksResolver,
+  sources: ProjectSources,
 ): Promise<PackageManifest | undefined> {
-  if (!pathExists(registry, ROOT_MANIFEST_PATH)) return undefined;
-  return parsePackageManifest(
-    await readJsonData(
-      registry,
-      ROOT_MANIFEST_PATH,
-      readHooks(ROOT_MANIFEST_PATH),
-    ),
+  if (!pathExists(sources.registry, ROOT_MANIFEST_PATH)) return undefined;
+  const { manifest } = await readProjectData(
+    sources,
     ROOT_MANIFEST_PATH,
+    parseManifest,
   );
+  return manifest;
 }
 
 /**
@@ -141,7 +141,8 @@ async function discoverWorkspace(
   context: DiscoveryContext,
   manifestPath: string,
 ): Promise<DiscoveredWorkspace | undefined> {
-  const { registry, readHooks, independent } = context;
+  const { sources, independent } = context;
+  const { registry } = sources;
   const relativeRoot = posix.dirname(manifestPath);
   const explicitlySelected = independent
     ? independentSelection(context, relativeRoot)
@@ -152,19 +153,18 @@ async function discoverWorkspace(
     manifestPath,
     relativeRoot,
   );
-  const manifestValue = await readJsonData(
-    registry,
+  const { value, manifest } = await readProjectData(
+    sources,
     manifestPath,
-    readHooks(manifestPath),
+    parseManifest,
   );
-  const manifest = parsePackageManifest(manifestValue, manifestPath);
   const pnpmWorkspacePatterns = independent
-    ? await readPnpmWorkspacePatterns(registry, readHooks, relativeRoot)
+    ? await readPnpmWorkspacePatterns(sources, relativeRoot)
     : [];
   if (
     !explicitlySelected &&
     pnpmWorkspacePatterns.length === 0 &&
-    scopesResolutionOnly(manifestValue, relativeRoot, context.workspaces)
+    scopesResolutionOnly(value, relativeRoot, context.workspaces)
   ) {
     // A nested package.json can scope module resolution without defining a
     // separate project; its sources retain their existing project owner.
@@ -183,12 +183,14 @@ async function discoverWorkspace(
 
 export async function discoverWorkspaces(
   registry: SnapshotRegistry,
-  readHooks: ReadHooksResolver = () => undefined,
+  readHooks: ProjectSources["readHooks"] = () => undefined,
+  openRepaired?: ProjectSources["openRepaired"],
 ): Promise<readonly DiscoveredWorkspace[]> {
-  const rootManifest = await readRootManifest(registry, readHooks);
+  const sources: ProjectSources = { registry, readHooks, openRepaired };
+  const rootManifest = await readRootManifest(sources);
   const workspacePatterns = compileWorkspacePatterns([
     ...(rootManifest?.workspacePatterns ?? []),
-    ...(await readPnpmWorkspacePatterns(registry, readHooks)),
+    ...(await readPnpmWorkspacePatterns(sources)),
   ]);
   validateWorkspaceSearchLinks(registry, workspacePatterns);
   // Explicit workspace patterns remain authoritative. Otherwise, independent
@@ -200,8 +202,7 @@ export async function discoverWorkspaces(
       : discoverSelectedWorkspaceManifests(registry, workspacePatterns),
   );
   const context: DiscoveryContext = {
-    registry,
-    readHooks,
+    sources,
     independent,
     workspaces: [],
     patternsByRoot: new Map(),

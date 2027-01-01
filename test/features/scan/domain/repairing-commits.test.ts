@@ -68,6 +68,38 @@ it.each([
   expect(report.summary.findings).toEqual([]);
 });
 
+const MANIFEST = '{"name":"app","main":"src/index.ts"}';
+
+it.each([
+  ["package.json", '{"name":"app",', MANIFEST],
+  ["package.json", '{"name":"app","dependencies":[]}', MANIFEST],
+  ["web/package.json", '{"name":"web",', '{"name":"web"}'],
+  ["pnpm-workspace.yaml", "packages: [", 'packages: ["web"]\n'],
+])("lets a commit repair %s from %s", async (path, broken, repaired) => {
+  const report = await scanRepair(path, broken, repaired);
+  expect(report.summary.incomplete, JSON.stringify(report)).toBe(0);
+  expect(report.summary.findings).toEqual([]);
+});
+
+it.each([
+  ["package.json", '{"name":"app",', "This file is not valid JSON."],
+  [
+    "web/package.json",
+    '{"name":5}',
+    "This file has a field with the wrong kind of value.",
+  ],
+  ["pnpm-workspace.yaml", "packages: [", "This file is not valid YAML."],
+])("names a staged %s that is broken", async (path, broken, problem) => {
+  for (const old of [MANIFEST, broken]) {
+    const report = await scanRepair(path, old, `${broken} `);
+    const text = JSON.stringify(report);
+    expect(text).toContain("TARGET_INSPECTION_FAILED");
+    expect(text).toContain(problem);
+    expect(text).toContain(`"path":"${path}"`);
+    expect(text).toContain("Correct this file, stage it, then retry.");
+  }
+});
+
 it("stays incomplete when it cannot tell whether a problem is new", async () => {
   const report = await scanRepair(
     "src/index.ts",

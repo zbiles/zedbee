@@ -65,8 +65,7 @@ async function readManifests(
         ...parsePackageManifest(parsed, workspace.manifestPath)
           .workspacePatterns,
         ...(await readPnpmWorkspacePatterns(
-          registry,
-          () => undefined,
+          { registry, readHooks: () => undefined },
           workspace.relativeRoot,
         )),
       ]),
