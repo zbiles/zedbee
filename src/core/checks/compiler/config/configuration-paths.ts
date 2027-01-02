@@ -15,7 +15,7 @@ export function createCompilerConfigurationInputResolver(
   snapshotRoot: string,
   signal?: AbortSignal,
 ): ConfigurationInputResolver {
-  const discovery = new ConfigurationDiscovery(snapshotRoot, true, signal);
+  const discovery = new ConfigurationDiscovery(snapshotRoot, signal);
   return (workspace) => discovery.resolve(workspace);
 }
 
@@ -47,11 +47,4 @@ export function compilerConfigurationInputsForInspection(
     cache.set(inspection, resolver);
   }
   return resolver(workspace);
-}
-
-/** Preserve the graph consumers' existing best-effort path-only contract. */
-export function createCompilerConfigurationResolver(snapshotRoot: string) {
-  const discovery = new ConfigurationDiscovery(snapshotRoot, false);
-  return async (workspace: WorkspaceInspection): Promise<ReadonlySet<string>> =>
-    (await discovery.resolve(workspace)).paths;
 }

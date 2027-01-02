@@ -11,12 +11,8 @@ export const securityDefaults = ["S102", "S307", "S501", "S506"];
 function selectedRules(file: PythonSnapshotFile): string[] {
   const checks = selectedChecks(file);
   return [
-    ...(checks.includes("lint")
-      ? (file.policy?.lintRules ?? lintDefaults)
-      : []),
-    ...(checks.includes("security")
-      ? (file.policy?.securityRules ?? securityDefaults)
-      : []),
+    ...(checks.includes("lint") ? lintDefaults : []),
+    ...(checks.includes("security") ? securityDefaults : []),
     // Also run for readability, since only Ruff can tell if syntax is valid.
     ...(checks.some(isSyntaxCheck) ? ["C901"] : []),
   ];
@@ -30,8 +26,6 @@ export function addToRuleGroup(
   file: PythonSnapshotFile,
 ): void {
   const rules = selectedRules(file);
-  if (rules.some((rule) => !/^[A-Z][A-Z0-9]*$/u.test(rule)))
-    throw incompletePythonAnalysis();
   if (!rules.length) return;
   const key = [...new Set(rules)].sort().join(",");
   const group = groups.get(key);

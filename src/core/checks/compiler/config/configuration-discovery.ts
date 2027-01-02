@@ -86,8 +86,8 @@ export class ConfigurationDiscovery {
     Promise<CompilerConfigurationInputs>
   >();
 
-  constructor(snapshotRoot: string, bounded: boolean, signal?: AbortSignal) {
-    this.reader = new ConfigurationInputReader(snapshotRoot, bounded, signal);
+  constructor(snapshotRoot: string, signal?: AbortSignal) {
+    this.reader = new ConfigurationInputReader(snapshotRoot, signal);
   }
 
   resolve(
@@ -106,10 +106,7 @@ export class ConfigurationDiscovery {
   ): Promise<CompilerConfigurationInputs> {
     const { reader } = this;
     reader.signal?.throwIfAborted();
-    if (
-      reader.bounded &&
-      workspace.tsconfigPaths.length > LIMITS.compilerScope.configFiles
-    )
+    if (workspace.tsconfigPaths.length > LIMITS.compilerScope.configFiles)
       return Object.freeze({
         paths: new Set<string>(),
         complete: false,
@@ -126,9 +123,8 @@ export class ConfigurationDiscovery {
     while (walk.pending.length > 0) {
       reader.signal?.throwIfAborted();
       if (
-        reader.bounded &&
-        (walk.parsed.size >= LIMITS.compilerScope.configFiles ||
-          reader.exhausted)
+        walk.parsed.size >= LIMITS.compilerScope.configFiles ||
+        reader.exhausted
       ) {
         reader.exhausted = true;
         break;
@@ -191,7 +187,7 @@ export class ConfigurationDiscovery {
     for (const candidate of configCandidates(base, kind)) {
       this.reader.signal?.throwIfAborted();
       if ((await this.reader.file(candidate)) === undefined) {
-        if (this.reader.bounded) walk.paths.add(candidate);
+        walk.paths.add(candidate);
         continue;
       }
       walk.paths.add(candidate);

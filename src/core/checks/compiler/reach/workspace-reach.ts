@@ -68,7 +68,6 @@ export class WorkspaceReach {
     );
     this.configurations = new ConfigurationInputReader(
       inspection.snapshotRoot,
-      true,
       signal,
     );
   }

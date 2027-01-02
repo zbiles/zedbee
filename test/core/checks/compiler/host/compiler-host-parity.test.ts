@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import ts from "typescript";
 import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
+import { loadedPaths } from "./loaded-files.js";
 
 const options: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
@@ -13,6 +14,12 @@ const options: ts.CompilerOptions = {
   types: [],
   noEmit: true,
 };
+
+/** The project's own files a program loaded, by path inside the snapshot. */
+const loadedFiles = (snapshot: ReturnType<typeof createSnapshotProgram>) =>
+  loadedPaths(snapshot)
+    .map((file) => file.split("/snapshot/")[1])
+    .filter((file) => file !== undefined);
 
 function diagnostics(program: ts.Program) {
   return ts.getPreEmitDiagnostics(program).map((diagnostic) => ({
@@ -68,7 +75,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
     );
     expect(diagnostics(native)).toEqual([]);
     expect(diagnostics(snapshot.program)).toEqual(diagnostics(native));
-    expect(snapshot.localReads).toContain("component.jsx");
+    expect(loadedFiles(snapshot)).toContain("component.jsx");
   });
 
   it.each(["js", "mjs", "cjs", "json"])(
@@ -122,7 +129,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
       );
       expect(diagnostics(native)).toEqual([]);
       expect(diagnostics(snapshot.program)).toEqual(diagnostics(native));
-      expect(snapshot.packageReads).toContain(
+      expect(loadedPaths(snapshot)).toContain(
         path.join(
           fixture.root,
           `node_modules/dual/${valueType === "string" ? "esm.d.mts" : "cjs.d.cts"}`,
@@ -177,12 +184,11 @@ describe("snapshot compiler parity with native TypeScript", () => {
     );
     expect(diagnostics(native)).toEqual([]);
     expect(diagnostics(snapshot.program)).toEqual(diagnostics(native));
-    expect(snapshot.localReads).toEqual([
+    expect(loadedFiles(snapshot).sort()).toEqual([
       "cjs.cts",
       "esm.mts",
       "main.cts",
       "main.mts",
-      "package.json",
     ]);
   });
 
@@ -245,8 +251,8 @@ describe("snapshot compiler parity with native TypeScript", () => {
     expect(diagnostics(native).map(({ code }) => code)).toEqual([2322]);
     expect(snapshot.programs).toHaveLength(2);
     expect(diagnostics(snapshot.programs[0]!)).toEqual(diagnostics(native));
-    expect(snapshot.localReads).toContain("app/value.ts");
-    expect(snapshot.localReads).not.toContain("parent-value.ts");
+    expect(loadedFiles(snapshot)).toContain("app/value.ts");
+    expect(loadedFiles(snapshot)).not.toContain("parent-value.ts");
   });
 
   it("loads directory includes and excludes from a referenced project", async () => {
@@ -339,7 +345,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
       ]);
       expect(diagnostics(snapshot.programs[0]!)).toEqual(diagnostics(native));
       if (typeRootsMode !== "compiler-default")
-        expect(snapshot.packageReads).toContain(
+        expect(loadedPaths(snapshot)).toContain(
           path.join(
             fixture.root,
             "app/node_modules/@types/environment/index.d.ts",
