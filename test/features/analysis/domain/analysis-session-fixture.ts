@@ -50,7 +50,7 @@ export function fixDependencies(
     dispatch: dependencies.dispatch,
     adapters: dependencies.adapters,
     evaluate: evaluatePolicy,
-    hasUnstagedChanges: async () => false,
+    changedWorkingFiles: () => Promise.resolve(new Set()),
   };
 }
 
