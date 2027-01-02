@@ -64,7 +64,7 @@ class DependencyLinkPlanner {
     for (const context of this.lookupDirectories(workspace))
       for (const name of names) {
         const installed = await this.addNearest(context, name);
-        if (installed !== undefined && isForPrettier(name))
+        if (installed !== undefined && bringsPlugins(name))
           await this.addPackagesBroughtBy(installed, context, names);
       }
   }
@@ -176,9 +176,14 @@ class DependencyLinkPlanner {
 
 const isForPrettier = (name: string): boolean => name.includes("prettier");
 
+/** Whether configurations load packages that came with this one. */
+const bringsPlugins = (name: string): boolean =>
+  isForPrettier(name) || name.includes("eslint");
+
 /**
- * The packages a shared Prettier configuration brings along. Prettier looks for
- * plugins it names from the project, where package managers hoist them.
+ * The packages a formatter, linter or shared configuration brings along.
+ * Prettier looks for plugins it names from the project, where package managers
+ * hoist them. ESLint configurations import `@eslint/js` the same way.
  */
 async function packagesBroughtBy(packageRoot: string): Promise<string[]> {
   const manifest: unknown = await readFile(
