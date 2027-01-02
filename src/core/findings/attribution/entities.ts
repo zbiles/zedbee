@@ -128,22 +128,44 @@ interface ValidatedEntities {
 
 const validatedEntities = Symbol("validated canonical syntax entities");
 
-function assertParses(sourceText: string, file: string): void {
-  const { diagnostics } = ts.transpileModule(sourceText, {
-    fileName: file,
-    reportDiagnostics: true,
-    compilerOptions: {
-      allowJs: true,
-      jsx: ts.JsxEmit.Preserve,
-      target: ts.ScriptTarget.Latest,
-    },
+const PARSE_OPTIONS: ts.CompilerOptions = {
+  allowJs: true,
+  allowNonTsExtensions: true,
+  isolatedModules: true,
+  jsx: ts.JsxEmit.Preserve,
+  noLib: true,
+  noResolve: true,
+  target: ts.ScriptTarget.Latest,
+};
+
+/**
+ * Parses a file once. It goes through a program because only a program reports
+ * TypeScript syntax in a JavaScript file.
+ */
+function parseSource(sourceText: string, file: string): ts.SourceFile {
+  const program = ts.createProgram([file], PARSE_OPTIONS, {
+    getSourceFile: (name, languageVersion) =>
+      name === file
+        ? ts.createSourceFile(name, sourceText, languageVersion, true)
+        : undefined,
+    getDefaultLibFileName: () => "lib.d.ts",
+    getCurrentDirectory: () => "",
+    getCanonicalFileName: (name) => name,
+    getNewLine: () => "\n",
+    useCaseSensitiveFileNames: () => true,
+    fileExists: (name) => name === file,
+    readFile: () => undefined,
+    writeFile: () => undefined,
   });
+  const source = program.getSourceFile(file);
   if (
-    diagnostics?.some(
-      ({ category }) => category === ts.DiagnosticCategory.Error,
-    )
+    source === undefined ||
+    program
+      .getSyntacticDiagnostics(source)
+      .some(({ category }) => category === ts.DiagnosticCategory.Error)
   )
     throw new SyntaxError(`Unable to parse source file: ${file}`);
+  return source;
 }
 
 /** Collects every entity of one source file, in visit order. */
@@ -245,14 +267,7 @@ function collectValidatedEntities(
   if (retained !== undefined) return retained;
   if (!SUPPORTED_EXTENSIONS.has(extname(normalizedFile)))
     throw new TypeError("Expected a JavaScript or TypeScript source path");
-  assertParses(sourceText, normalizedFile);
-
-  const source = ts.createSourceFile(
-    normalizedFile,
-    sourceText,
-    ts.ScriptTarget.Latest,
-    true,
-  );
+  const source = parseSource(sourceText, normalizedFile);
   const starts = lineStarts(sourceText);
   const collector = new EntityCollector(source, normalizedFile, starts);
   collector.visit(source, [], [], { nextOrdinal: 0 });

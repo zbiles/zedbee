@@ -9,6 +9,7 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
 } from "../../../../../src/core/checks/failures/analyzer-diagnostics.js";
+import { AnalyzerCapacityError } from "../../../../../src/features/check-workers/index.js";
 import {
   createConfig,
   createContext,
@@ -117,11 +118,41 @@ describe("observation result preparation failures", () => {
     );
     expect(execution.result.error).toEqual({
       code: "ADAPTER_EXECUTION_FAILED",
-      message: "TypeScript could not analyze the repository root.",
+      message:
+        "TypeScript stopped unexpectedly while checking the repository root (SIGTERM).",
       remediation:
-        "Check the analyzer installation and selected input, then retry.",
+        "Retry. If it keeps happening, the computer may be running out of memory: close other programs first, or run zedbee doctor.",
       diagnostic,
     });
+  });
+
+  it("says a change is too large, not that an installation is broken", async () => {
+    const adapter = observationAdapter(() =>
+      Promise.reject(new AnalyzerCapacityError("request")),
+    );
+    const [execution] = await dispatchChecks(
+      [{ ...adapter, id: "types" }],
+      createContext(createConfig({ types: "error" })),
+    );
+    expect(execution?.result.error?.message).toBe(
+      "TypeScript was not run on the repository root: this change is too large to check at once.",
+    );
+    expect(execution?.result.error?.remediation).toContain("smaller commits");
+  });
+
+  it("blames a lost connection, not memory, when no process ended", async () => {
+    const { execution } = await prepareFailure(
+      new AnalyzerJobError({
+        checkId: "types",
+        operation: "collect",
+        category: "abnormal-exit",
+        engine: { name: "typescript", version: "1.2.3" },
+      }),
+    );
+    expect(execution.result.error?.message).toBe(
+      "TypeScript lost its connection to the background service while checking the repository root.",
+    );
+    expect(execution.result.error?.remediation).toContain("Scan again");
   });
 
   it("says a check was stopped, not that its installation is broken", async () => {

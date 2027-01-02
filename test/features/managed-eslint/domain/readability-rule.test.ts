@@ -27,6 +27,21 @@ describe("scoreReadabilityComplexity", () => {
       2,
     ],
     [
+      "code inside else-if is nested once",
+      "function f(){ if (a) work(); else if (b) { if (c) recover(); } }",
+      4,
+    ],
+    [
+      "an if inside an if's own block is nested",
+      "function f(){ if (a) { if (b) work(); } else { if (c) recover(); } }",
+      5,
+    ],
+    [
+      "for-in and for-of are decisions",
+      "function f(){ for (const a in b) work(); for (const a of b) work(); }",
+      2,
+    ],
+    [
       "loops are decisions",
       "function f(){ for (;;) break; while (a) break; do work(); while (b); }",
       3,

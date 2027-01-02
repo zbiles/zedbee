@@ -15,16 +15,10 @@ import {
 } from "../../../shared/repository-path.js";
 import { sha256Hex } from "../../../shared/sha256.js";
 
-interface DirectoryState {
-  readonly path: string;
-  readonly identity: FileIdentity;
-}
-
 interface TargetState {
   readonly path: string;
   readonly mode: number;
   readonly identity: FileIdentity;
-  readonly ancestors: readonly DirectoryState[];
 }
 
 export class CommittedWriteError extends Error {
@@ -73,24 +67,15 @@ function sameIdentity(left: FileIdentity, right: FileIdentity): boolean {
   return left.device === right.device && left.inode === right.inode;
 }
 
-async function directoryState(path: string): Promise<DirectoryState> {
+/** Refuses a path that a link could lead out of the repository. */
+async function requireRealDirectory(path: string): Promise<void> {
   let state;
   try {
-    state = await lstat(path, { bigint: true });
+    state = await lstat(path);
   } catch {
     throw unsafePath();
   }
   if (state.isSymbolicLink() || !state.isDirectory()) throw unsafePath();
-  return { path, identity: fileIdentity(state) };
-}
-
-async function validateAncestors(
-  ancestors: readonly DirectoryState[],
-): Promise<void> {
-  for (const ancestor of ancestors) {
-    const state = await directoryState(ancestor.path);
-    if (!sameIdentity(state.identity, ancestor.identity)) throw changedFile();
-  }
 }
 
 function normalizedTarget(
@@ -123,23 +108,6 @@ function ancestorPaths(root: string, normalized: string): string[] {
   return paths;
 }
 
-function requireSameAncestors(
-  expected: readonly DirectoryState[],
-  actual: readonly DirectoryState[],
-): void {
-  if (expected.length !== actual.length) throw changedFile();
-  for (const [index, ancestor] of actual.entries()) {
-    const expectedAncestor = expected[index];
-    if (
-      expectedAncestor === undefined ||
-      expectedAncestor.path !== ancestor.path ||
-      !sameIdentity(expectedAncestor.identity, ancestor.identity)
-    ) {
-      throw changedFile();
-    }
-  }
-}
-
 async function regularFileState(target: string): Promise<BigIntStats> {
   let state;
   try {
@@ -155,16 +123,10 @@ async function validateTarget(
   repositoryRoot: string,
   file: string,
   expectedIdentity: FileIdentity | undefined,
-  expectedAncestors: readonly DirectoryState[] | undefined,
 ): Promise<TargetState> {
   const { root, normalized, target } = normalizedTarget(repositoryRoot, file);
-  const ancestors: DirectoryState[] = [];
-  for (const path of ancestorPaths(root, normalized)) {
-    ancestors.push(await directoryState(path));
-  }
-  if (expectedAncestors !== undefined) {
-    requireSameAncestors(expectedAncestors, ancestors);
-  }
+  for (const path of ancestorPaths(root, normalized))
+    await requireRealDirectory(path);
   const state = await regularFileState(target);
   const targetIdentity = fileIdentity(state);
   if (
@@ -177,7 +139,6 @@ async function validateTarget(
     path: target,
     mode: Number(state.mode & 0o777n),
     identity: targetIdentity,
-    ancestors: Object.freeze(ancestors),
   };
 }
 
@@ -192,7 +153,6 @@ async function readWorkingBytes(
       throw changedFile();
     if (state.size > BigInt(LIMITS.fixes.fileBytes)) throw changedFile();
     const bytes = await readBoundedBytes(handle, file, LIMITS.fixes.fileBytes);
-    await validateAncestors(target.ancestors);
     const current = await lstat(target.path, { bigint: true });
     if (
       !current.isFile() ||
@@ -210,12 +170,7 @@ export async function observeWorkingFile(
   repositoryRoot: string,
   file: string,
 ): Promise<{ bytes: Buffer; identity: FileIdentity }> {
-  const target = await validateTarget(
-    repositoryRoot,
-    file,
-    undefined,
-    undefined,
-  );
+  const target = await validateTarget(repositoryRoot, file, undefined);
   return {
     bytes: await readWorkingBytes(target, file),
     identity: target.identity,
@@ -225,9 +180,7 @@ export async function observeWorkingFile(
 async function validatedTemporary(
   temporary: string,
   expectedIdentity: FileIdentity,
-  ancestors: readonly DirectoryState[],
 ): Promise<void> {
-  await validateAncestors(ancestors);
   let state;
   try {
     state = await lstat(temporary, { bigint: true });
@@ -246,31 +199,14 @@ async function validatedTemporary(
 async function cleanupTemporary(
   temporary: string,
   temporaryIdentity: FileIdentity | undefined,
-  ancestors: readonly DirectoryState[],
 ): Promise<void> {
   if (temporaryIdentity === undefined) return;
   try {
-    await validatedTemporary(temporary, temporaryIdentity, ancestors);
+    await validatedTemporary(temporary, temporaryIdentity);
     await unlink(temporary);
   } catch {
-    // A changed ancestor or temporary path is intentionally left alone.
+    // A replaced or moved temporary file is intentionally left alone.
   }
-}
-
-async function verifyOpenedDirectory(
-  handle: FileHandle,
-  target: TargetState,
-): Promise<void> {
-  const openedDirectory = await handle.stat({ bigint: true });
-  const expectedDirectory = target.ancestors.at(-1);
-  if (
-    expectedDirectory === undefined ||
-    !openedDirectory.isDirectory() ||
-    !sameIdentity(fileIdentity(openedDirectory), expectedDirectory.identity)
-  ) {
-    throw changedFile();
-  }
-  await validateAncestors(target.ancestors);
 }
 
 async function writeTemporary(
@@ -304,7 +240,6 @@ async function verifyTargetUnchanged(
     request.repositoryRoot,
     request.file,
     request.expectedIdentity ?? target.identity,
-    target.ancestors,
   );
   if (current.mode !== target.mode) throw changedFile();
   if (
@@ -345,7 +280,6 @@ export async function writeWorkingFile(
     request.repositoryRoot,
     request.file,
     request.expectedIdentity,
-    undefined,
   );
   if (activeTargets.has(target.path)) throw duplicateTarget();
   activeTargets.add(target.path);
@@ -357,7 +291,6 @@ export async function writeWorkingFile(
   let renamed = false;
   try {
     directoryHandle = await open(directory, constants.O_RDONLY);
-    await verifyOpenedDirectory(directoryHandle, target);
     temporaryHandle = await open(
       temporary,
       constants.O_CREAT | constants.O_EXCL | constants.O_WRONLY,
@@ -368,7 +301,7 @@ export async function writeWorkingFile(
     );
     await writeTemporary(temporaryHandle, request, target.mode);
     await verifyTargetUnchanged(request, target);
-    await validatedTemporary(temporary, temporaryIdentity, target.ancestors);
+    await validatedTemporary(temporary, temporaryIdentity);
     request.signal?.throwIfAborted();
     await rename(temporary, target.path);
     renamed = true;
@@ -377,7 +310,7 @@ export async function writeWorkingFile(
     await temporaryHandle?.close().catch(() => undefined);
     await directoryHandle?.close().catch(() => undefined);
     if (!renamed) {
-      await cleanupTemporary(temporary, temporaryIdentity, target.ancestors);
+      await cleanupTemporary(temporary, temporaryIdentity);
     }
     activeTargets.delete(target.path);
   }

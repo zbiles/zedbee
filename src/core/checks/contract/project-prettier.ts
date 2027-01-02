@@ -35,6 +35,8 @@ export interface ProjectPrettierFailure {
   readonly message: string;
   readonly projectRoot: string;
   readonly file?: string;
+  /** Where the file's own syntax stopped the formatter. */
+  readonly syntaxErrorLine?: number;
 }
 
 type ProjectFormatIgnored = {

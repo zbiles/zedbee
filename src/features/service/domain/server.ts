@@ -51,7 +51,7 @@ class ServiceServer implements ServiceConnectionHost {
   readonly instance = randomBytes(32).toString("hex");
   readonly secret = randomBytes(32).toString("hex");
   readonly input = new ByteBudget(LIMITS.service.bufferedBytes);
-  readonly decoded = new ByteBudget(LIMITS.service.bufferedBytes);
+  readonly decoded = new ByteBudget(LIMITS.analyzerJobs.requestBytes);
   readonly output = new ByteBudget(LIMITS.service.bufferedBytes);
   readonly resultOutput = new ByteBudget(LIMITS.service.retainedResultBytes);
   readonly executor: AnalyzerExecutor;
