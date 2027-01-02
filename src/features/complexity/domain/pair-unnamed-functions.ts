@@ -1,4 +1,7 @@
-import { entityIdentityPrefix } from "../../../core/findings/attribution/source-identity.js";
+import {
+  family,
+  payload,
+} from "../../../core/findings/attribution/source-identity.js";
 import type { Observation } from "../../../core/findings/types.js";
 import { similarity } from "../../../shared/line-similarity.js";
 import { functionLines } from "./function-lines.js";
@@ -19,15 +22,33 @@ interface Candidate extends Pair {
   readonly samePosition: boolean;
 }
 
-/** Members of inline classes have positions too, but their own pairing. */
-function isNamedByPosition({ identity, entity }: Observation): boolean {
-  return (
-    entity !== undefined &&
-    !identity.includes("class-scope=") &&
-    POSITION.test(
-      identity.slice(entityIdentityPrefix(entity.kind, entity.file).length),
-    )
+/** What an observation's same-named neighbors share, with the file. */
+function sharedName({ identity, entity }: Observation): string | undefined {
+  return entity && `${entity.file}:${family({ ...entity, identity })}`;
+}
+
+/**
+ * Tells which functions only their position names. Functions with the same name
+ * in the same place are numbered from the top, so their position names them too.
+ * Members of inline classes have positions as well, but their own pairing.
+ */
+function positionNames(
+  observations: readonly Observation[],
+): (observation: Observation) => boolean {
+  const repeated = new Set(
+    observations
+      .filter(({ identity }) => identity.includes(":occurrence="))
+      .map(sharedName),
   );
+  return (observation) => {
+    const { identity, entity } = observation;
+    return (
+      entity !== undefined &&
+      !identity.includes("class-scope=") &&
+      (POSITION.test(payload({ ...entity, identity })) ||
+        repeated.has(sharedName(observation)))
+    );
+  };
 }
 
 function bestFirst(left: Candidate, right: Candidate): number {
@@ -48,18 +69,14 @@ function takeBest(candidates: readonly Candidate[]): readonly Pair[] {
   });
 }
 
-/** The functions of one file that only their position names. */
-function unnamedIn(
+function inFile(
   file: string,
   { files }: ComplexitySnapshot,
   observations: readonly Observation[],
 ): ComplexitySnapshot {
   return {
     files,
-    observations: observations.filter(
-      (observation) =>
-        observation.entity?.file === file && isNamedByPosition(observation),
-    ),
+    observations: observations.filter(({ entity }) => entity?.file === file),
   };
 }
 
@@ -99,8 +116,8 @@ function pairFile(
 
 /**
  * Matches functions without a name of their own, such as route handlers and
- * callbacks. Their identity is their position in the file, so adding one above
- * another would otherwise compare each with its neighbor's old score.
+ * callbacks, or that share it with a neighbor. Their identity is their position
+ * in the file, so adding one above another would otherwise compare each with its neighbor's old score.
  */
 export function pairUnnamedFunctions(
   baseline: ComplexitySnapshot,
@@ -108,6 +125,7 @@ export function pairUnnamedFunctions(
   target: ComplexitySnapshot,
   isOverLimit: (observation: Observation) => boolean,
 ): readonly Observation[] {
+  const isNamedByPosition = positionNames([...paired, ...target.observations]);
   const unnamed = target.observations.filter(isNamedByPosition);
   const files = new Set(
     unnamed.filter(isOverLimit).map(({ entity }) => entity!.file),
@@ -116,8 +134,8 @@ export function pairUnnamedFunctions(
     [...files]
       .flatMap((file) =>
         pairFile(
-          unnamedIn(file, baseline, paired),
-          unnamedIn(file, target, unnamed),
+          inFile(file, baseline, paired.filter(isNamedByPosition)),
+          inFile(file, target, unnamed),
           file,
         ),
       )

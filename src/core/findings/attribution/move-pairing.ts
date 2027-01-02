@@ -2,12 +2,8 @@ import {
   similarity,
   type LineCounts,
 } from "../../../shared/line-similarity.js";
-import {
-  family,
-  payload,
-  type Entity,
-  type SourceMoveEntity,
-} from "./move-entities.js";
+import type { Entity, SourceMoveEntity } from "./move-entities.js";
+import { family, payload } from "./source-identity.js";
 
 export interface SourceMovePair {
   readonly baseline: SourceMoveEntity;
