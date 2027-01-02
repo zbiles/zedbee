@@ -11,6 +11,7 @@ import type { CurrentPath } from "../../../core/findings/attribution/current-pat
 import type { Observation } from "../../../core/findings/types.js";
 import {
   declarationRule,
+  declaresPackage,
   matchesAlias,
   packageName,
   type DependencyDeclarations,
@@ -215,8 +216,9 @@ function isIgnoredUnresolved(
   const name = packageName(specifier);
   return (
     name !== undefined &&
-    declarations.workspacePackages?.has(name) !== true &&
-    !matchesAlias(specifier, declarations.aliases ?? [])
+    (declaresPackage(name, declarations) ||
+      (declarations.workspacePackages?.has(name) !== true &&
+        !matchesAlias(specifier, declarations.aliases ?? [])))
   );
 }
 
