@@ -3,9 +3,9 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/scan/run-scan.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
-import { persistProjectEslintTrust } from "../../src/checks/eslint/project/trust.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { persistProjectEslintTrust } from "#src/features/lint/data/project/trust.js";
 
 async function fixture(
   config = "export default [{rules:{'no-undef':'warn'}}];",
@@ -42,7 +42,7 @@ async function fixture(
   );
   await repo.write(
     ".zedbeerc.jsonc",
-    JSON.stringify({ schemaVersion: 1, profile: "recommended", checks }),
+    JSON.stringify({ schemaVersion: 2, profile: "recommended", checks }),
   );
   await repo.write("eslint.config.mjs", config);
   await repo.write("app.js", "export const value=1;\n");
@@ -55,8 +55,10 @@ async function fixture(
   if (trust) await persistProjectEslintTrust(repo.root, ".", "execute");
   return repo;
 }
+
 const scan = async (repo: { root: string }) =>
   runScan({ repositoryRoot: repo.root, cache: false, timeout: "30s" });
+
 it("uses native rule warnings and staged source despite unstaged edits", async () => {
   const repo = await fixture();
   await repo.write("app.js", "missing();\n");
@@ -74,6 +76,7 @@ it("uses native rule warnings and staged source despite unstaged edits", async (
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
   ).toMatchObject({ version: "9.39.5", checkedFiles: 1 });
 });
+
 it("fails visibly without project trust", async () => {
   const repo = await fixture(undefined, false);
   await repo.write("app.js", "missing();\n");
@@ -84,6 +87,7 @@ it("fails visibly without project trust", async () => {
     "PROJECT_ESLINT_TRUST_REQUIRED",
   );
 });
+
 it("runs for Markdown changes that affect a local plugin", async () => {
   const repo = await fixture(
     "import {readFileSync} from 'node:fs'; const blocked=readFileSync(new URL('./policy.md',import.meta.url),'utf8').trim()==='blocked'; export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(blocked)c.report({node:n,message:'Policy violation'});}};}}}}},rules:{'local/policy':'error'}}];",
@@ -96,6 +100,7 @@ it("runs for Markdown changes that affect a local plugin", async () => {
   expect(report.outcome, JSON.stringify(report.checks)).toBe("blocked");
   expect(report.summary.findings[0]?.rule).toBe("local/policy");
 });
+
 it("reports ignored-all coverage as skipped", async () => {
   const repo = await fixture("export default [{ignores:['**/*.{js,mjs}']}];");
   await repo.write("app.js", "missing();\n");
@@ -107,13 +112,72 @@ it("reports ignored-all coverage as skipped", async () => {
     eslintAnalysis: { checkedFiles: 0, ignoredFiles: 1 },
   });
 });
-it("marks a fatal parser result incomplete", async () => {
+
+it("blocks a syntax error where it is", async () => {
+  const repo = await fixture();
+  await repo.write("app.js", "export const value = 1;\nexport const = ;\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("blocked");
+  expect(report.summary.findings).toMatchObject([
+    {
+      rule: "eslint/parsing-error",
+      message: "The source could not be parsed.",
+      location: { file: "app.js", startLine: 2 },
+    },
+  ]);
+});
+
+it("accepts the repair of a syntax error that leaves a warning", async () => {
   const repo = await fixture();
   await repo.write("app.js", "export const = ;\n");
+  await repo.commitAll("broken");
+  await repo.write("app.js", "missing();\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(report.summary.warnings).toBe(1);
+});
+
+it("stays incomplete when the parser cannot use the configuration", async () => {
+  const repo = await fixture(
+    "export default [{languageOptions:{parser:{parse(){throw new Error('PRIVATE setup');}}}}];",
+  );
+  await repo.write("app.js", "export const value = 2;\n");
   await repo.git(["add", "app.js"]);
   const report = await scan(repo);
   expect(report.outcome).toBe("incomplete");
+  expect(JSON.stringify(report)).not.toContain("PRIVATE");
 });
+
+it("does not run the last commit's broken configuration for clean code", async () => {
+  const repo = await fixture("throw new Error('broken');");
+  await repo.write("eslint.config.mjs", "export default [];");
+  await repo.git(["add", "eslint.config.mjs"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
+  ).toMatchObject({ baseline: "compared" });
+});
+
+it("accepts a configuration change beside very many old problems", async () => {
+  const repo = await fixture();
+  await repo.write("old.js", "missing();\n".repeat(8_000));
+  await repo.commitAll("old problems");
+  await repo.write(
+    "eslint.config.mjs",
+    "export default [{rules:{'no-undef':'warn','no-var':'error'}}];",
+  );
+  await repo.git(["add", "eslint.config.mjs"]);
+  const report = await scan(repo);
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.error,
+  ).toBeUndefined();
+  expect(report.outcome).toBe("pass");
+  expect(report.summary.warnings).toBe(0);
+});
+
 it("introduces a new flat configuration without requiring it in HEAD", async () => {
   const repo = await fixture();
   await repo.git(["rm", "eslint.config.mjs"]);
@@ -130,6 +194,7 @@ it("introduces a new flat configuration without requiring it in HEAD", async () 
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis?.baseline,
   ).toBe("new-coverage");
 });
+
 it("reports newly enabled project coverage when a flat config already exists", async () => {
   const repo = await fixture("export default [{rules:{'no-undef':'error'}}];");
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
@@ -146,6 +211,7 @@ it("reports newly enabled project coverage when a flat config already exists", a
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis?.baseline,
   ).toBe("new-coverage");
 });
+
 it("explains full-message redaction when separate permission is absent", async () => {
   const repo = await fixture();
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
@@ -160,15 +226,17 @@ it("explains full-message redaction when separate permission is absent", async (
     messages: "redacted",
     messageNotice: "permission-required",
   });
-  const { renderText } = await import("../../src/renderers/text.js");
+  const { renderText } =
+    await import("#src/features/scan/domain/report/formats/text.js");
   expect(renderText(report, { width: 80, color: false })).toContain(
     "Full project ESLint messages were requested",
   );
 });
+
 it("reports files excluded by Swarm separately from ESLint ignores", async () => {
   const repo = await fixture();
   const config = JSON.parse(await repo.read(".zedbeerc.jsonc"));
-  config.pathExclusions = [
+  config.exclusions = [
     { files: ["app.js"], checks: ["lint"], reason: "Generated fixture" },
   ];
   await repo.write(".zedbeerc.jsonc", JSON.stringify(config));
@@ -180,6 +248,7 @@ it("reports files excluded by Swarm separately from ESLint ignores", async () =>
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
   ).toMatchObject({ excludedFiles: 1, checkedFiles: 1 });
 });
+
 it("runs project rules for deletion-only data changes", async () => {
   const repo = await fixture(
     "import {existsSync} from 'node:fs';const missing=!existsSync(new URL('./policy.md',import.meta.url));export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(missing)c.report({node:n,message:'Missing policy'});}};}}}}},rules:{'local/policy':'error'}}];",
@@ -193,6 +262,7 @@ it("runs project rules for deletion-only data changes", async () => {
     true,
   );
 });
+
 it("bypasses persistent result caches for project engines", async () => {
   const repo = await fixture();
   await repo.write("app.js", "missing();\n");
@@ -228,7 +298,7 @@ it("pairs existing project lint debt when a file moves between trusted workspace
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       profile: "fast",
       checks: {
         lint: { engine: "project", severity: "error" },

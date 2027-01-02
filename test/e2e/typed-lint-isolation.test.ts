@@ -5,7 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -35,7 +35,7 @@ it("runs staged and committed typed lint with a different consumer TypeScript ve
       );
       return join(scratch, JSON.parse(packed.stdout)[0].filename as string);
     };
-    const tarball = sharedPackedTarball()?.path ?? (await pack(root));
+    const { path: tarball } = await packedTarball(root);
     const olderTypescript = await pack(
       join(root, "node_modules/typescript-5-9-3"),
     );
@@ -105,7 +105,8 @@ it("runs staged and committed typed lint with a different consumer TypeScript ve
           "--no-service",
           "--format",
           "json",
-          "--no-source",
+          "--source",
+          "omit",
         ],
         { cwd: scratch, reject: false },
       );

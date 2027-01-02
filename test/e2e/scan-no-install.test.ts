@@ -13,26 +13,16 @@ import { execa } from "execa";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+
 const packageRoot = join(import.meta.dirname, "../..");
 let scratch: string, cli: string;
+
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-no-install-pack-"));
-  const shared = sharedPackedTarball();
-  let tarball = shared?.path;
-  if (tarball === undefined) {
-    const packed = await execa(
-      "npm",
-      ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
-      {
-        cwd: packageRoot,
-        env: { npm_config_cache: join(scratch, "pack-cache") },
-      },
-    );
-    tarball = join(scratch, JSON.parse(packed.stdout)[0].filename);
-  }
+  const { path: tarball } = await packedTarball(packageRoot);
   const installation = join(scratch, "installed");
   await mkdir(installation);
   await writeFile(
@@ -44,14 +34,16 @@ beforeAll(async () => {
     }),
   );
   await installPackedFixture(
-    tarball!,
+    tarball,
     packageRoot,
     installation,
     join(scratch, "install-cache"),
   );
   cli = join(installation, "node_modules/zedbee/dist/cli.js");
 });
+
 afterAll(() => rm(scratch, { recursive: true, force: true }));
+
 it.each(["local", "service"] as const)(
   "never invokes an installer during managed %s scans of the packed CLI",
   async (execution) => {
@@ -137,7 +129,7 @@ it.each(["local", "service"] as const)(
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: {
           ...Object.fromEntries(CHECK_IDS.map((id) => [id, "off"])),
           types: "error",
@@ -175,7 +167,8 @@ it.each(["local", "service"] as const)(
           "--hook-invocation",
           "--format",
           "json",
-          "--no-source",
+          "--source",
+          "omit",
           ...(execution === "local" ? ["--no-service"] : []),
         ]);
         const report = JSON.parse(result.stdout);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const baselineSource = [
@@ -28,13 +28,13 @@ const targetSource = [
 
 describe("nested independent project scans", { concurrent: false }, () => {
   it.each(["index", "base"] as const)(
-    "%s checks types and typed lint across workspaces while keeping other analyzers scoped to the changed package",
+    "%s checks only the changed package and suppresses unrelated baseline findings",
     async (mode) => {
       const repository = await createGitRepository("zedbee-nested-scan-");
       await repository.write(
         ".zedbeerc.jsonc",
         JSON.stringify({
-          schemaVersion: 1,
+          schemaVersion: 2,
           profile: "recommended",
           checks: {
             formatting: "off",
@@ -134,10 +134,10 @@ describe("nested independent project scans", { concurrent: false }, () => {
       for (const compilerCheck of ["types", "lint"])
         expect(
           report.checks.filter(({ checkId }) => checkId === compilerCheck),
-          `${compilerCheck} must preserve relevant workspace coverage and suppress unrelated baseline findings`,
+          `${compilerCheck} must leave out the package that the change cannot reach`,
         ).toEqual([
           expect.objectContaining({
-            status: compilerCheck === "lint" ? "skipped" : "completed",
+            status: "skipped",
             target: "extension",
             findings: [],
           }),

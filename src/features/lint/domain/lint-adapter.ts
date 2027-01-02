@@ -1,0 +1,218 @@
+import { defined } from "#src/shared/defined.js";
+import type { ExactFileFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import type {
+  InspectionContext,
+  CheckObservationSet,
+  CheckRunContext,
+  ObservationCheckAdapter,
+} from "#src/core/checks/contract/adapter.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { collectLintSide } from "./collect-lint-side.js";
+import { prepareLintSide } from "./prepare-lint-side.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { verifyComparisonInputs } from "#src/core/checks/cache/comparison-inputs.js";
+import { collectProjectEslint } from "./project/adapter.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { collectRenamedBaselines } from "#src/core/checks/results/renamed-baselines.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { isChangedSourceLintScope } from "#src/core/checks/applicability/lint-scope.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { compilerInputRelevance } from "#src/core/checks/compiler/inputs.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
+import {
+  createManagedEslint,
+  planFixesWithWorkingText,
+  type BatchFixPlanner,
+  type ManagedEslintFactory,
+} from "#src/features/managed-eslint/index.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { createSnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
+import { lintBatches, lintEngineOptions } from "./lint-batches.js";
+import { type LintBatchScope, lintBatchFailure } from "./lint-failure.js";
+
+type CompilerChanges = Awaited<ReturnType<typeof classifyCompilerChanges>>;
+
+function usesProjectEngine(context: CheckRunContext): boolean {
+  return "engine" in context.policy && context.policy.engine === "project";
+}
+
+async function planLintFixes(
+  context: CheckRunContext,
+  planBatch: BatchFixPlanner,
+  engineFactory: ManagedEslintFactory,
+): Promise<readonly ExactFileFixCandidate[]> {
+  const prepared = await prepareLintSide({
+    context,
+    coverage: createSnapshotProjectCoverage(context, "lint", {
+      operation: "planFixes",
+    }),
+    target: context.target,
+    side: "target",
+    operation: "planFixes",
+  });
+  if (prepared === undefined) return Object.freeze([]);
+  const scope: LintBatchScope = {
+    side: "target",
+    ref: context.snapshots.targetRef,
+    projectPaths: prepared.projectPaths,
+    operation: "planFixes",
+  };
+  const candidates: ExactFileFixCandidate[] = [];
+  for (const group of prepared.groups) {
+    context.signal.throwIfAborted();
+    for (const batch of lintBatches(prepared, group.files)) {
+      try {
+        candidates.push(
+          ...(await planBatch({
+            context,
+            checkId: "lint",
+            files: batch.files,
+            createEngine: () =>
+              engineFactory(lintEngineOptions(prepared, group, batch)),
+          })),
+        );
+      } catch (error) {
+        context.signal.throwIfAborted();
+        throw lintBatchFailure(error, batch.files, scope, {
+          reason: "execution",
+          untypedMessage: "Managed lint fix planning failed.",
+        });
+      }
+    }
+  }
+  return Object.freeze(candidates);
+}
+
+function lintCoverageEvidence(
+  context: CheckRunContext,
+  narrow: boolean,
+  selected: ReadonlySet<string> | undefined,
+  changes: CompilerChanges | undefined,
+): Pick<CheckObservationSet, "coverageEvidence"> {
+  if (narrow)
+    return context.baseComparison === true
+      ? { coverageEvidence: coverageEvidence("selected", selected ?? []) }
+      : {};
+  return changes?.complete && changes.broadPaths.size > 0
+    ? { coverageEvidence: coverageEvidence("trigger", changes.broadPaths) }
+    : {};
+}
+
+/** Why the whole workspace was linted rather than only the changed files. */
+function broadScopeReason(
+  context: CheckRunContext,
+  changes: CompilerChanges | undefined,
+): NonNullable<CheckObservationSet["scopeReason"]> {
+  if (context.policy.when === "always") return "policy";
+  if (context.mergeComparison) return "merge";
+  return changes?.complete &&
+    (changes.requiresBroadComparison ||
+      changes.localNpmInputs.size > 0 ||
+      changes.unclassifiedPaths.size > 0)
+    ? "inputs"
+    : "unavailable";
+}
+
+async function hasProjectDelta(context: CheckRunContext): Promise<boolean> {
+  if (context.changeSet.isEmpty) return false;
+  const workspace = findWorkspace(
+    context.targetInspection,
+    context.target.relativeRoot,
+  );
+  return (
+    workspace !== undefined &&
+    ((await compilerInputRelevance(context, workspace)).relevant ||
+      context.policy.when === "always")
+  );
+}
+
+async function collectManagedLint(
+  context: CheckRunContext,
+  engineFactory: ManagedEslintFactory,
+): Promise<CheckObservationSet> {
+  const dependencies = new CapturedDependencies(context);
+  const narrow = await isChangedSourceLintScope(context);
+  const coverage = createSnapshotProjectCoverage(context, "lint", {
+    dependencies,
+    changedFilesOnly: narrow,
+  });
+  const selected =
+    context.baseComparison && narrow ? new Set<string>() : undefined;
+  const changes =
+    narrow ||
+    context.changeSet.isEmpty ||
+    context.mergeComparison ||
+    context.policy.when === "always"
+      ? undefined
+      : await classifyCompilerChanges(context);
+  const collectSide = (
+    side: SnapshotSide,
+    target: CheckTarget,
+    paths?: ReadonlySet<string>,
+  ) =>
+    collectLintSide(
+      {
+        context,
+        coverage,
+        target,
+        side,
+        requestedPaths:
+          paths ??
+          (narrow ? selectedChangedPaths(context, "lint", side) : undefined),
+      },
+      engineFactory,
+      selected,
+    );
+  const target = await collectSide("target", context.target);
+  const baseline = needsOldSide(context, target.observations)
+    ? await collectRenamedBaselines(context, (baselineTarget, paths) =>
+        collectSide("baseline", baselineTarget, paths),
+      )
+    : { observations: [], files: {} };
+  context.signal.throwIfAborted();
+  const dependencyInputs = dependencies.manifest();
+  return {
+    comparisonContext: verifyComparisonInputs(
+      dependencies,
+      context.config.reporting.messages,
+    ),
+    checkId: "lint",
+    ...lintCoverageEvidence(context, narrow, selected, changes),
+    ...(!narrow && !context.changeSet.isEmpty
+      ? { scopeReason: broadScopeReason(context, changes) }
+      : {}),
+    target: context.target,
+    ...pairLocationObservations(baseline, target, context.changeSet),
+    projectDelta: await hasProjectDelta(context),
+    ...defined({ dependencyInputs }),
+  };
+}
+
+export function createLintAdapter(
+  engineFactory: ManagedEslintFactory = createManagedEslint,
+): ObservationCheckAdapter {
+  return {
+    id: "lint",
+    output: "observations",
+
+    inspect: (context: InspectionContext) =>
+      inspectManagedCheck("lint", context),
+
+    planFixes: async (context, findings) =>
+      usesProjectEngine(context)
+        ? []
+        : planFixesWithWorkingText(context, findings, (planBatch) =>
+            planLintFixes(context, planBatch, engineFactory),
+          ),
+
+    collect: async (context) =>
+      usesProjectEngine(context)
+        ? collectProjectEslint(context)
+        : collectManagedLint(context, engineFactory),
+  };
+}
+
+export const lintAdapter: ObservationCheckAdapter = createLintAdapter();

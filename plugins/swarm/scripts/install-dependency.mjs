@@ -58,7 +58,6 @@ export function installArguments(
       "--save-exact",
       "--ignore-scripts",
       "--ignore-pnpmfile",
-      "--manage-package-manager-versions=false",
       packageSpec,
     ];
   return [
@@ -75,6 +74,9 @@ export function installArguments(
         : ["--mode=skip-build"]
       : ["--ignore-scripts"]),
     packageSpec,
+    // Bun loses downloads when it runs many at once. Last, because Bun 1.0
+    // does not know the option and would otherwise add nothing.
+    ...(manager === "bun" ? ["--network-concurrency=8"] : []),
   ];
 }
 
@@ -281,6 +283,93 @@ async function execute(command, args, options) {
   });
 }
 
+function installationEnvironment(path) {
+  const inherited = Object.fromEntries(
+    Object.entries(process.env).filter(
+      ([key, value]) => key.toLowerCase() !== "path" && value !== undefined,
+    ),
+  );
+  return {
+    ...inherited,
+    PATH: path,
+    COREPACK_ENABLE_PROJECT_SPEC: "0",
+    COREPACK_ENABLE_AUTO_PIN: "0",
+    npm_config_ignore_scripts: "true",
+    NPM_CONFIG_IGNORE_SCRIPTS: "true",
+    // Keep pnpm from downloading and running the version the project names. The
+    // first name is for pnpm 10, the second for newer ones. The option for this
+    // cannot be used instead: pnpm 12 refuses it.
+    npm_config_manage_package_manager_versions: "false",
+    pnpm_config_pm_on_fail: "ignore",
+    YARN_IGNORE_PATH: "1",
+    YARN_RC_FILENAME: `.zedbee-${randomUUID()}.yarnrc.yml`,
+    YARN_ENABLE_SCRIPTS: "false",
+    YARN_NODE_LINKER: "node-modules",
+  };
+}
+
+async function isClassicYarn(invocation, env, run, signal) {
+  // Repository declarations cannot identify the installed executable. Probe
+  // away from project rc/delegation before selecting Classic/modern flags.
+  const probeRoot = await mkdtemp(join(tmpdir(), "zedbee-yarn-version-"));
+  try {
+    const version = await run(
+      invocation.command,
+      [...invocation.args, "--version"],
+      {
+        cwd: probeRoot,
+        env,
+        extendEnv: false,
+        cancelSignal: signal,
+        timeout: 30_000,
+        stdin: "ignore",
+        reject: false,
+      },
+    );
+    const major = /^(\d+)\.\d+\.\d+(?:[-+][\w.-]+)?$/u.exec(
+      version.stdout.trim(),
+    )?.[1];
+    if (version.exitCode !== 0 || major === undefined || Number(major) < 1)
+      throw new Error(
+        "Could not identify a supported Yarn version for a script-free installation.",
+      );
+    if (major === "2")
+      throw new Error(
+        "Yarn 2 cannot safely add this dependency without workspace builds. Use Yarn 1 or Yarn 3 and newer for automatic installation.",
+      );
+    return major === "1";
+  } finally {
+    await rm(probeRoot, { recursive: true, force: true });
+  }
+}
+
+/** True or false for the nearest yarn.lock, undefined when nothing is locked. */
+async function hasClassicYarnLock(projectRoot) {
+  const repositoryRoot = await repositoryTrustRoot(projectRoot);
+  let directory = projectRoot;
+  while (true) {
+    const lockfile = await readFile(join(directory, "yarn.lock"), "utf8").catch(
+      () => "",
+    );
+    if (/^# yarn lockfile v1\r?$/mu.test(lockfile)) return true;
+    if (/^__metadata:/mu.test(lockfile)) return false;
+    if (directory === repositoryRoot) return undefined;
+    directory = dirname(directory);
+  }
+}
+
+/** Yarn 1 and newer Yarn silently rewrite each other's lockfile. */
+async function requireMatchingYarn(projectRoot, classicYarn, packageSpec) {
+  const classicLock = await hasClassicYarnLock(projectRoot);
+  if (classicLock === undefined || classicLock === classicYarn) return;
+  const [project, installed] = classicLock
+    ? ["Yarn 1", "a newer Yarn"]
+    : ["Yarn 2 or newer", "Yarn 1"];
+  throw new Error(
+    `This project's yarn.lock was written by ${project}, but the yarn command found here is ${installed}, which would rewrite the whole file. Nothing was installed. Add Zedbee with the project's own Yarn: yarn add --dev --exact ${packageSpec}`,
+  );
+}
+
 export async function installDependency(
   { manager, cwd, packageSpec, workspaceRoot = false, signal },
   run = execute,
@@ -288,11 +377,6 @@ export async function installDependency(
   validate(manager, packageSpec);
   signal?.throwIfAborted();
   const projectRoot = await realpath(cwd);
-  const inherited = Object.fromEntries(
-    Object.entries(process.env).filter(
-      ([key, value]) => key.toLowerCase() !== "path" && value !== undefined,
-    ),
-  );
   const pathValue =
     Object.entries(process.env).find(
       ([key]) => key.toLowerCase() === "path",
@@ -300,53 +384,11 @@ export async function installDependency(
   // Resolve before either executor: the CLI injects execa, while the standalone
   // plugin uses the dependency-free runner. Both retain one manager identity.
   const invocation = await resolveManager(manager, projectRoot, pathValue);
-  const env = {
-    ...inherited,
-    PATH: invocation.path,
-    COREPACK_ENABLE_PROJECT_SPEC: "0",
-    COREPACK_ENABLE_AUTO_PIN: "0",
-    npm_config_ignore_scripts: "true",
-    NPM_CONFIG_IGNORE_SCRIPTS: "true",
-    YARN_IGNORE_PATH: "1",
-    YARN_RC_FILENAME: `.zedbee-${randomUUID()}.yarnrc.yml`,
-    YARN_ENABLE_SCRIPTS: "false",
-    YARN_NODE_LINKER: "node-modules",
-  };
-  let classicYarn = false;
-  if (manager === "yarn") {
-    // Repository declarations cannot identify the installed executable. Probe
-    // away from project rc/delegation before selecting Classic/modern flags.
-    const probeRoot = await mkdtemp(join(tmpdir(), "zedbee-yarn-version-"));
-    try {
-      const version = await run(
-        invocation.command,
-        [...invocation.args, "--version"],
-        {
-          cwd: probeRoot,
-          env,
-          extendEnv: false,
-          cancelSignal: signal,
-          timeout: 30_000,
-          stdin: "ignore",
-          reject: false,
-        },
-      );
-      const major = /^(\d+)\.\d+\.\d+(?:[-+][\w.-]+)?$/u.exec(
-        version.stdout.trim(),
-      )?.[1];
-      if (version.exitCode !== 0 || major === undefined || Number(major) < 1)
-        throw new Error(
-          "Could not identify a supported Yarn version for a script-free installation.",
-        );
-      if (major === "2")
-        throw new Error(
-          "Yarn 2 cannot safely add this dependency without workspace builds. Use Yarn 1 or Yarn 3 and newer for automatic installation.",
-        );
-      classicYarn = major === "1";
-    } finally {
-      await rm(probeRoot, { recursive: true, force: true });
-    }
-  }
+  const env = installationEnvironment(invocation.path);
+  const classicYarn =
+    manager === "yarn" && (await isClassicYarn(invocation, env, run, signal));
+  if (manager === "yarn")
+    await requireMatchingYarn(projectRoot, classicYarn, packageSpec);
   const result = await run(
     invocation.command,
     [

@@ -1,0 +1,90 @@
+import { Box, Text } from "ink";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { scopeText } from "#src/features/init/state/review/scope-text.js";
+
+function SelectedSettings({ proposal }: { readonly proposal: InitProposal }) {
+  return (
+    <>
+      <Text>
+        ESLint:{" "}
+        {proposal.eslintEngine === "project"
+          ? "project (experimental)"
+          : "built-in"}
+        ; project messages: {proposal.projectEslintMessages ?? "redacted"}
+      </Text>
+      <Text>
+        Managed messages: {proposal.diagnosticMessages ?? "contextual"}. Local
+        contextual reports can contain source names. Use init --messages
+        source-free for source-free messages and no source excerpts.
+      </Text>
+      <Text>Formatting scope: {scopeText(proposal)}</Text>
+      {proposal.workflowAvailable === true ? (
+        <Text>
+          GitHub pull-request workflow:{" "}
+          {proposal.workflow === "github" ? "add" : "none"}
+        </Text>
+      ) : null}
+    </>
+  );
+}
+
+/** The extra files teammates need before hooks work in their worktrees. */
+function WorktreeSharing({
+  proposal,
+  color,
+}: {
+  readonly proposal: InitProposal;
+  readonly color: boolean;
+}) {
+  const details = proposal.hookActivation.stagingDetails;
+  if (details === undefined) return null;
+  return (
+    <Box flexDirection="column" marginTop={1}>
+      <TonedText bold tone="warning" color={color}>
+        Share worktree support
+      </TonedText>
+      <TonedText tone="primary" color={color}>
+        {details.intro}
+      </TonedText>
+      {details.commands.map((command) => (
+        <TonedText key={command} bold tone="warning" color={color}>
+          {command}
+        </TonedText>
+      ))}
+      {details.prepareScript ? (
+        <TonedText tone="primary" color={color}>
+          Commit the prepare script in package.json too. {details.teammates}
+        </TonedText>
+      ) : null}
+    </Box>
+  );
+}
+
+export function ReviewSummary({
+  proposal,
+  color,
+}: {
+  readonly proposal: InitProposal;
+  readonly color: boolean;
+}) {
+  return (
+    <Box flexDirection="column" paddingX={2}>
+      <TonedText tone="secondary" color={color}>
+        Review these changes before Zedbee saves them to your repository.
+      </TonedText>
+      <SelectedSettings proposal={proposal} />
+      {proposal.workflowMessage === undefined ? null : (
+        <TonedText tone="secondary" color={color}>
+          {proposal.workflowMessage}
+        </TonedText>
+      )}
+      <TonedText tone="secondary" color={color}>
+        Stage the configuration and other setup files after applying; checks use
+        staged configuration.
+      </TonedText>
+      <WorktreeSharing proposal={proposal} color={color} />
+      <Text> </Text>
+    </Box>
+  );
+}

@@ -1,15 +1,21 @@
 {
   "name": "zedbee",
-  "version": "0.1.0-beta.24",
+  "version": "0.1.0-beta.25",
   "description": "Diff-aware pre-commit scanning for JavaScript and TypeScript",
   "type": "module",
   "bin": {
     "zedbee": "./dist/cli.js"
   },
+  "imports": {
+    "#src/*": {
+      "zedbee-source": "./src/*",
+      "default": "./dist/*"
+    }
+  },
   "exports": {
     "./hooks": {
-      "types": "./dist/hooks/install.d.ts",
-      "import": "./dist/hooks/install.js"
+      "types": "./dist/features/init/domain/tracked-hooks.d.ts",
+      "import": "./dist/features/init/domain/tracked-hooks.js"
     },
     ".": {
       "types": "./dist/index.d.ts",
@@ -74,21 +80,21 @@
     "plugin:pack": "node scripts/prepare-plugin.mjs --pack",
     "benchmark": "npm run build && node --experimental-strip-types bench/run.mts",
     "benchmark:update": "npm run build && node --experimental-strip-types bench/run.mts --update",
-    "build": "node scripts/clean-build-output.mjs && node node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/finalize-build-output.mjs",
+    "build": "node scripts/install-worktree-packages.mjs && node scripts/clean-build-output.mjs && node node_modules/typescript/bin/tsc -p tsconfig.build.json && node scripts/finalize-build-output.mjs",
     "licenses:generate": "node scripts/generate-production-licenses.mjs",
     "licenses:check": "node scripts/check-production-licenses.mjs",
     "notices:generate": "node scripts/generate-third-party-notices.mjs",
     "artifact:prepare": "npm run build && npm run telemetry:catalog:check && node scripts/run-with-deadline.mjs scripts/prepare-release-artifact.mjs",
     "package:check": "npm run build && npm run telemetry:catalog:check && node scripts/check-package-contents.mjs",
     "prepack": "npm run build && npm run licenses:check",
-    "schema:generate": "npm run build && node dist/config/json-schema.js --write",
-    "schema:check": "npm run build && node dist/config/json-schema.js --check",
+    "schema:generate": "npm run build && node scripts/generate-config-schema.mjs --write",
+    "schema:check": "npm run build && node scripts/generate-config-schema.mjs --check",
     "verify": "node scripts/run-with-deadline.mjs scripts/release-check.mjs --verify",
     "release:check": "node scripts/run-with-deadline.mjs scripts/release-check.mjs --release",
     "release:tag": "node scripts/tag-tested-release.mjs",
     "test": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs run",
     "test:watch": "npm run build && node scripts/run-with-deadline.mjs node_modules/vitest/vitest.mjs",
-    "typecheck": "node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
+    "typecheck": "npm run build && node node_modules/typescript/bin/tsc -p tsconfig.json --noEmit",
     "bundles:generate": "node scripts/generate-bundled-dependencies.mjs",
     "vendors:generate": "node scripts/generate-vendored-dependencies.mjs",
     "audit:production": "node scripts/audit-production-dependencies.mjs",
@@ -143,6 +149,7 @@
     "fdir": "6.5.0",
     "formatly": "0.3.0",
     "get-tsconfig": "4.14.3",
+    "globals": "14.0.0",
     "hermes-parser": "0.25.1",
     "husky": "9.1.7",
     "ignore": "7.0.11",
@@ -159,7 +166,7 @@
     "picomatch": "4.0.7",
     "prettier": "3.9.6",
     "react": "19.3.0",
-    "semver": "7.8.5",
+    "semver": "7.8.6",
     "smol-toml": "1.9.1",
     "strip-json-comments": "5.0.3",
     "tinyglobby": "0.2.17",

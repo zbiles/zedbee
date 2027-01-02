@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFile(resolve(root, path), "utf8");
@@ -73,9 +73,9 @@ describe("public documentation claims", () => {
   it("publishes runnable source-excerpt and report redirection commands", async () => {
     const reference = await read("docs/cli-reference.md");
     for (const command of [
-      "npx zedbee scan --include-source",
-      "npx zedbee scan --no-source",
-      "npx zedbee scan --format text --include-source > zedbee-report-with-source.txt",
+      "npx zedbee scan --source include",
+      "npx zedbee scan --source omit",
+      "npx zedbee scan --format text --source include > zedbee-report-with-source.txt",
     ]) {
       expect(reference).toContain(command);
     }
@@ -221,9 +221,7 @@ describe("public documentation claims", () => {
       expect(document).toMatch(
         /temporary reports[^.]*eligible for cleanup[^.]*configured age/i,
       );
-      expect(document).toMatch(
-        /removed[^.]*subsequent Zedbee maintenance run/i,
-      );
+      expect(document).toMatch(/later scans clean the current checkout/i);
       expect(document).toMatch(/operating system[^.]*remove[^.]*sooner/i);
       expect(document).toMatch(/not (?:an )?archive|not archival storage/i);
       expect(document).not.toMatch(/retained for at most/i);
@@ -389,7 +387,7 @@ describe("public documentation claims", () => {
       /partial completion[^.]*safe files[^.]*skipped fixes[^.]*exit(?:s| status)? 1/i,
     );
     expect(guide).toMatch(/never stages or\s+commits/i);
-    expect(guide).toMatch(/schema version 1[^.]*no replayable patch/i);
+    expect(guide).toMatch(/no replayable patch/i);
 
     expect(readme).toContain("docs/managed-fixes.md");
     expect(readme).toMatch(/`zedbee fix`[^.]*current staged code/i);
@@ -397,7 +395,7 @@ describe("public documentation claims", () => {
     expect(checks).toMatch(/managed fix[^.]*exact reported official fixes/i);
     expect(checks).toMatch(/suggestions[^.]*manual/i);
     expect(reporting).toMatch(
-      /managed fix[^.]*schema version 1[^.]*source-free[^.]*no replayable patch/i,
+      /managed fix[^.]*source-free[^.]*no replayable patch/i,
     );
     expect(privacy).toMatch(/managed fix[^.]*source-free[^.]*no source text/i);
     expect(support).toMatch(
@@ -424,24 +422,26 @@ describe("public documentation claims", () => {
       /## Preview and JSON[\s\S]*?```json\r?\n([\s\S]*?)\r?\n```/u,
     );
     expect(fenced).not.toBeNull();
-    const example = JSON.parse(fenced![1]!) as {
-      selectedChecks: string[];
-      summary: {
-        fixes: number;
-        files: number;
-        blocking: number;
-        warnings: number;
-        skipped: number;
+    const { plan: example } = JSON.parse(fenced![1]!) as {
+      plan: {
+        selectedChecks: string[];
+        summary: {
+          fixes: number;
+          files: number;
+          blocking: number;
+          warnings: number;
+          skipped: number;
+        };
+        files: Array<{ path: string; fixes: number }>;
+        items: Array<{
+          checkId: string;
+          file: string;
+          findingIds: string[];
+          fixes: number;
+          blocking: number;
+          warnings: number;
+        }>;
       };
-      files: Array<{ path: string; fixes: number }>;
-      items: Array<{
-        checkId: string;
-        file: string;
-        findingIds: string[];
-        fixes: number;
-        blocking: number;
-        warnings: number;
-      }>;
     };
 
     expect(example.summary.files).toBe(example.files.length);

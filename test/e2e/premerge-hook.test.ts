@@ -25,7 +25,7 @@ import {
 } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -34,24 +34,7 @@ let tarballPath: string;
 
 beforeAll(async () => {
   packDirectory = await mkdtemp(join(tmpdir(), "zedbee-premerge-pack-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarballPath = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", packDirectory],
-    {
-      cwd: packageRoot,
-      env: { npm_config_cache: join(packDirectory, "npm-cache") },
-      reject: false,
-      stdin: "ignore",
-    },
-  );
-  expect(packed.exitCode, packed.stderr).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarballPath = join(packDirectory, metadata[0]!.filename);
+  tarballPath = (await packedTarball(packageRoot)).path;
 });
 
 afterAll(async () => {
@@ -608,9 +591,17 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
     remediation: expect.stringContaining("git add --chmod=+x -f --"),
   });
   const remediation: string = proposal.hookActivation.remediation;
-  const dispatchers = /git add --chmod=\+x -f -- (.+?)\. Stage the helper/u
-    .exec(remediation)?.[1]
-    ?.split(" ");
+  const commands: string[] = proposal.hookActivation.stagingDetails.commands;
+  expect(remediation).toContain(commands[0]);
+  const dispatcherCommand = commands[0]!.split(" ");
+  expect(dispatcherCommand.slice(0, 5)).toEqual([
+    "git",
+    "add",
+    "--chmod=+x",
+    "-f",
+    "--",
+  ]);
+  const dispatchers = dispatcherCommand.slice(5);
   expect(dispatchers).toContain(".husky/_/pre-commit");
   expect(dispatchers).toContain(".husky/_/pre-merge-commit");
   expect(remediation).toContain(
@@ -657,6 +648,8 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
 
   const environment = {
     HUSKY: "1",
+    // new-worktree.test.ts covers the automatic install.
+    ZEDBEE_WORKTREE_INSTALL: "off",
     XDG_CONFIG_HOME: worktree,
     XDG_CACHE_HOME: await mkdtemp(join(packDirectory, "husky-service-")),
   };
@@ -688,7 +681,7 @@ it("activates the tracked nested Husky hooks before a linked worktree installs d
     const output = result.stdout + result.stderr;
     expect(result.exitCode, output).not.toBe(0);
     expect(output).toContain("Zedbee could not start");
-    expect(output).toContain("./web/node_modules/zedbee/dist/cli.js");
+    expect(output).toContain("web/node_modules/zedbee/dist/cli.js");
     expect(output).not.toContain("custom step");
   };
   await writeFile(join(worktree, "notes.md"), "A worktree note.\n");

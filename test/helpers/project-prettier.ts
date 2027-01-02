@@ -1,24 +1,46 @@
-import { cp, lstat, mkdir, readFile, realpath, writeFile } from "node:fs/promises";
+import {
+  cp,
+  lstat,
+  mkdir,
+  readFile,
+  realpath,
+  writeFile,
+} from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GitClient } from "../../src/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-  type SnapshotPair,
-} from "../../src/git/snapshot.js";
-import {
-  openProjectFormatter,
-  resolveProjectPrettierInstallation,
-  type ProjectFormatterSession,
-} from "../../src/checks/prettier/project-engine.js";
-import { requireProjectPrettierTrust } from "../../src/checks/prettier/project-trust.js";
+} from "#src/core/git/snapshot/build.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { openProjectFormatter } from "#src/features/formatting/data/project-engine.js";
+import { resolveProjectPrettierInstallation } from "#src/features/formatting/data/project-installation.js";
+import type { ProjectFormatterSession } from "#src/features/formatting/data/project-session.js";
+import { requireProjectPrettierTrust } from "#src/features/formatting/data/project-trust.js";
 import {
   createGitRepository,
   type TestGitRepository,
 } from "./git-repository.js";
 
 const repositoryPackageRoot = fileURLToPath(new URL("../../", import.meta.url));
+
+/** A minimal plugin that prints every `.fixturetxt` file as `FIXTURE`. */
+export const FIXTURE_PLUGIN = `export const languages = [
+  { name: "Fixture", parsers: ["fixture"], extensions: [".fixturetxt"] },
+];
+export const parsers = {
+  fixture: {
+    parse: (text) => text,
+    astFormat: "fixture-ast",
+    locStart: () => 0,
+    locEnd: (node) => node.length,
+  },
+};
+export const printers = {
+  "fixture-ast": { print: () => "FIXTURE\\n" },
+};
+`;
 
 export interface ProjectPrettierFixture {
   readonly root: string;
@@ -45,8 +67,7 @@ export async function createProjectPrettierFixture(
   const version = options.prettierVersion ?? "3.9.6";
   // The fixture installs a genuinely provisioned Prettier; a missing prepared
   // installation is a setup error, never simulated metadata.
-  const sourcePackage =
-    version === "3.0.3" ? "prettier-3-0-3" : "prettier";
+  const sourcePackage = version === "3.0.3" ? "prettier-3-0-3" : "prettier";
   const sourceDirectory = join(
     repositoryPackageRoot,
     "node_modules",
@@ -75,11 +96,9 @@ export async function createProjectPrettierFixture(
     )}\n`,
   );
   await mkdir(join(repository.root, "node_modules"), { recursive: true });
-  await cp(
-    sourceDirectory,
-    join(repository.root, "node_modules", "prettier"),
-    { recursive: true },
-  );
+  await cp(sourceDirectory, join(repository.root, "node_modules", "prettier"), {
+    recursive: true,
+  });
 
   const write = async (file: string, text: string): Promise<void> => {
     const fullPath = join(repository.root, file);
@@ -117,12 +136,10 @@ export async function createProjectPrettierFixture(
       await repository.git(["add", "--", "package.json"]);
       const snapshot =
         source === "commit"
-          ? await buildCommitSnapshotPair(
-              repository.root,
-              git,
-              "HEAD",
-              "HEAD",
-            )
+          ? await buildCommitSnapshotPair(repository.root, git, {
+              baselineCommit: "HEAD",
+              targetCommit: "HEAD",
+            })
           : await buildSnapshotPair(repository.root, git);
       snapshots.push(snapshot);
       const installation = await resolveProjectPrettierInstallation(

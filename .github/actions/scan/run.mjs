@@ -1,5 +1,5 @@
 import { exactVersion } from "../../../plugins/swarm/scripts/download-cli.mjs";
-import { commandInvocation } from "../../../scripts/command-invocation.mjs";
+import { commandInvocation } from "../../../scripts/shared/command-invocation.mjs";
 import { validScanVerdict } from "./verdict.mjs";
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -235,7 +235,7 @@ function reportSummary(report, format, code) {
     findings = scan.results.length;
     incomplete = invocation.toolExecutionNotifications.length;
   } else {
-    if (report?.schemaVersion !== 1 || !Array.isArray(report?.checks))
+    if (report?.schemaVersion !== 2 || !Array.isArray(report?.checks))
       throw new Error("Invalid JSON report");
     outcome = report.outcome;
     reportExitCode = report.exitCode;
@@ -334,10 +334,11 @@ export async function runAction({
           options.base,
           "--format",
           options.format,
-          "--no-source",
+          "--source",
+          "omit",
           "--no-color",
           "--no-service",
-          ...(options.trust ? ["--trust-project-prettier"] : []),
+          ...(options.trust ? ["--trust", "prettier"] : []),
         ],
         {
           cwd: env.GITHUB_WORKSPACE,

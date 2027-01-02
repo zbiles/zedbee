@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { previewVersion } from "../../scripts/pack-preview.mjs";
+import { previewVersion } from "../../scripts/packaging/preview-package.mjs";
 
 it("stamps an exact full Git commit into a beta preview version", () => {
   expect(

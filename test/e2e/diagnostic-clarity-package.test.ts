@@ -3,31 +3,16 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, resolve } from "node:path";
 import { execa } from "execa";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../src/config/schema.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import { createSeparateCompilerWorkspaces } from "../helpers/separate-compiler-workspaces.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 async function installFixture(root: string, consumer: string, scratch: string) {
-  let tarball = sharedPackedTarball()?.path;
-  if (tarball === undefined) {
-    const result = await execa(
-      "npm",
-      [
-        "pack",
-        root,
-        "--json",
-        "--ignore-scripts",
-        "--pack-destination",
-        scratch,
-      ],
-      { env: { npm_config_cache: join(scratch, "pack-cache") } },
-    );
-    tarball = join(scratch, JSON.parse(result.stdout)[0].filename);
-  }
+  const { path: tarball } = await packedTarball(root);
   await installPackedFixture(tarball, root, consumer, join(scratch, "cache"));
 }
 
@@ -56,7 +41,7 @@ it("renders contextual and source-free diagnostics from the installed package", 
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "types" ? "error" : "off"]),
         ),
@@ -81,8 +66,9 @@ it("renders contextual and source-free diagnostics from the installed package", 
           "--format",
           format,
           "--no-service",
-          "--no-source",
-          "--diagnostic-messages",
+          "--source",
+          "omit",
+          "--messages",
           policy,
         ],
         {
@@ -164,7 +150,10 @@ it("prints both local installation problems from a piped automatic merge hook", 
     expect(output.match(/COMPARISON INSTALLATION UNAVAILABLE/gu)).toHaveLength(
       2,
     );
-    expect(output.match(/Checks: Lint, TypeScript/gu)).toHaveLength(2);
+    for (const target of ["e2e", "extension"])
+      expect(output).toContain(
+        `Checks: Lint (${target}), TypeScript (${target})`,
+      );
     for (const folder of ["e2e", "extension"]) {
       expect(output).toContain(`npm --prefix ${folder} ci`);
     }
@@ -184,9 +173,8 @@ it("prints both local installation problems from a piped automatic merge hook", 
     expect(incomplete).toHaveLength(4);
     for (const check of incomplete) {
       expect(check.error).toMatchObject({
-        diagnostic: { snapshot: "baseline" },
-        snapshot: "last-commit",
-        comparisonParent: firstParent,
+        diagnostic: { snapshot: "target" },
+        snapshot: "staged",
       });
     }
   } finally {
@@ -213,7 +201,7 @@ it("shows safe unsafe-lint details on cold and cached installed scans", async ()
     await repo.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         checks: Object.fromEntries(
           CHECK_IDS.map((id) => [id, id === "lint" ? "error" : "off"]),
         ),
@@ -237,8 +225,9 @@ it("shows safe unsafe-lint details on cold and cached installed scans", async ()
           "--format",
           "json",
           "--no-service",
-          "--no-source",
-          "--diagnostic-messages",
+          "--source",
+          "omit",
+          "--messages",
           policy,
         ],
         {

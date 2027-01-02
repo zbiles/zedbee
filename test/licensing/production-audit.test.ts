@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 
 it("audits vendored tools and their runtime closure without admitting test-only dependencies", async () => {
   const { productionAuditInputs } = await import(
-    new URL("../../scripts/audit-production-dependencies.mjs", import.meta.url)
+    new URL("../../scripts/licensing/production-audit.mjs", import.meta.url)
       .href
   );
   const manifest = {
@@ -41,7 +41,7 @@ it("audits vendored tools and their runtime closure without admitting test-only 
 
 it("keeps an owner's private pinned helper in production audits", async () => {
   const { productionAuditInputs } = await import(
-    new URL("../../scripts/audit-production-dependencies.mjs", import.meta.url)
+    new URL("../../scripts/licensing/production-audit.mjs", import.meta.url)
       .href
   );
   const manifest = {

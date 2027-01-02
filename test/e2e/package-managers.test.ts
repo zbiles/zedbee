@@ -7,22 +7,24 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   packageManagerInstall,
   type PackageManager,
-} from "../../scripts/release-check.mjs";
-import { CHECK_IDS } from "../../src/config/schema.js";
+} from "../../scripts/release/verification-steps.mjs";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = join(import.meta.dirname, "../..");
 const managers = ["npm", "pnpm", "yarn", "bun"] as const;
 const requestedManager = process.env.ZEDBEE_PACKAGE_MANAGER_UNDER_TEST;
+
 const installedFixtureManagers = managers.includes(
   requestedManager as PackageManager,
 )
   ? [requestedManager as PackageManager]
   : managers;
+
 const available = (manager: PackageManager) =>
   spawnSync(
     process.platform === "win32" ? `${manager}.cmd` : manager,
@@ -31,29 +33,13 @@ const available = (manager: PackageManager) =>
       stdio: "ignore",
     },
   ).status === 0;
+
 let scratch: string;
 let tarball: string;
 
 beforeAll(async () => {
   scratch = await mkdtemp(join(tmpdir(), "zedbee-managers-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarball = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch],
-    {
-      cwd: root,
-      reject: false,
-      stdin: "ignore",
-      env: { npm_config_cache: join(scratch, "pack-cache") },
-    },
-  );
-  expect(packed.exitCode, packed.stderr).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarball = join(scratch, metadata[0]!.filename);
+  tarball = (await packedTarball(root)).path;
 });
 
 afterAll(async () => {
@@ -105,6 +91,10 @@ describe("package-manager fixture commands", () => {
           const installArgs = [...install.args];
           if (manager === "yarn") {
             installArgs.splice(-1, 0, "--ignore-platform");
+          }
+          // As `zedbee init` does, because Bun loses downloads without it.
+          if (manager === "bun") {
+            installArgs.push("--network-concurrency=8");
           }
           const installed = await execa(install.command, installArgs, {
             cwd: repository.root,

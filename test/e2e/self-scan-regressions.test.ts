@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const baseline = [
@@ -59,7 +59,7 @@ describe("self-scan regressions", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       `${JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "recommended",
         checks: {
           cyclomaticComplexity: { max: 1, blockWorsening: true },

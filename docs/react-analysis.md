@@ -20,7 +20,8 @@ snapshot: `package-lock.json`, `npm-shrinkwrap.json`, `pnpm-lock.yaml`,
 `yarn.lock`, or `bun.lock`. An exact workspace importer wins; otherwise a
 lockfile-wide record may be used only when that lockfile owns the workspace.
 This prevents a sibling workspace's lockfile record from calibrating the wrong
-package in a monorepo.
+package in a monorepo. When `package.json` takes React from a shared catalog
+(`"react": "catalog:"`), the lockfile version is used.
 
 If a supporting lockfile cannot be parsed, no matching record is unambiguous,
 or the record belongs to another workspace, Zedbee silently uses the resolvable
@@ -38,6 +39,16 @@ calibrated independently, so a React upgrade is analyzed with each side's own
 declared dependency state. Rules of Hooks, missing list keys, and DOM accessibility
 rules do not depend on the React version setting.
 
+React 19 ignores `propTypes`, so `react/prop-types` is off for React 19 and
+later. Set the rule yourself to keep it on.
+
+## Props and elements from other libraries
+
+`react/no-unknown-property` allows `css`, `global`, `jsx`, and `tw`, which
+Next.js and common styling libraries add to DOM elements. It is off in a
+workspace that declares `@react-three/fiber`, where tags such as `<mesh>` are not
+DOM elements. Setting the rule yourself replaces these defaults.
+
 ## Static JSX accessibility checks
 
 `reactAccessibility` applies static JSX accessibility checks; it cannot certify
@@ -48,7 +59,7 @@ Teach the managed jsx-a11y engine about a design system with inert settings:
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "reactAccessibility": {
       "settings": {

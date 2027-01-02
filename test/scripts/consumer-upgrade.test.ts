@@ -3,38 +3,51 @@ import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  assertUpgradeCommit,
-  smokeConsumerUpgrades,
-} from "../../scripts/smoke-consumer-upgrade.mjs";
-import { verifyUpgradeEvidence } from "../../scripts/tag-tested-release.mjs";
+import { verifyUpgradeEvidence } from "../../scripts/release/release-evidence.mjs";
+import { smokeConsumerUpgrade } from "../../scripts/release/upgrade/consumer-upgrades.mjs";
+import { newestEarlierVersion } from "../../scripts/release/upgrade/last-release.mjs";
+import { assertUpgradeCommit } from "../../scripts/release/upgrade/hook-report.mjs";
 
 describe("release upgrade evidence", () => {
+  const lastRelease = "0.1.0-beta.24";
   const identity = {
     commit: "a".repeat(40),
-    version: "0.1.0-beta.20",
+    version: "0.1.0-beta.25",
     sha256: "b".repeat(64),
   };
   const evidence = {
     ...identity,
-    upgradedFrom: ["0.1.0-beta.15", "0.1.0-beta.18", "0.1.0-beta.19"],
+    upgradedFrom: lastRelease,
   };
   it("accepts the tested commit and archive", () => {
-    expect(() => verifyUpgradeEvidence(evidence, identity)).not.toThrow();
+    expect(() =>
+      verifyUpgradeEvidence(evidence, identity, lastRelease),
+    ).not.toThrow();
   });
   it.each(["commit", "version", "sha256"] as const)(
     "rejects a changed %s",
     (key) => {
       expect(() =>
-        verifyUpgradeEvidence(evidence, { ...identity, [key]: "changed" }),
+        verifyUpgradeEvidence(
+          evidence,
+          { ...identity, [key]: "changed" },
+          lastRelease,
+        ),
       ).toThrow(key);
     },
   );
-  it("requires a passing prior-version rehearsal", () => {
-    expect(() =>
-      verifyUpgradeEvidence({ ...evidence, upgradedFrom: [] }, identity),
-    ).toThrow(/successful upgrades/u);
-  });
+  it.each([undefined, "0.1.0-beta.23"])(
+    "rejects an upgrade from %s instead of the last release",
+    (upgradedFrom) => {
+      expect(() =>
+        verifyUpgradeEvidence(
+          { ...evidence, upgradedFrom },
+          identity,
+          lastRelease,
+        ),
+      ).toThrow(/successful upgrade from the last release/u);
+    },
+  );
 });
 
 describe("release test hook outcome", () => {
@@ -72,49 +85,40 @@ describe("release test hook outcome", () => {
   });
 });
 
-it.each([
-  ["0.1.0-beta.21", "0.1.0-beta.22"],
-  ["0.1.0-beta.22", "0.1.0-beta.23"],
-  ["0.1.0-beta.23", "0.1.0-beta.24"],
-])(
-  "requires the immediate %s predecessor for %s evidence",
-  (previous, version) => {
-    const identity = {
-      commit: "a".repeat(40),
-      version,
-      sha256: "b".repeat(64),
-    };
-    const upgradedFrom = [
-      "0.1.0-beta.15",
-      "0.1.0-beta.18",
-      "0.1.0-beta.19",
-      "0.1.0-beta.20",
-      ...(previous !== "0.1.0-beta.21" ? ["0.1.0-beta.21"] : []),
-      ...(previous === "0.1.0-beta.23" ? ["0.1.0-beta.22"] : []),
-    ];
-    expect(() =>
-      verifyUpgradeEvidence({ ...identity, upgradedFrom }, identity),
-    ).toThrow();
-    expect(() =>
-      verifyUpgradeEvidence(
-        { ...identity, upgradedFrom: [...upgradedFrom, previous] },
-        identity,
-      ),
-    ).not.toThrow();
-  },
-);
+describe("the release an upgrade starts from", () => {
+  it("is the newest published one, by version order", () => {
+    const published = ["0.1.0-beta.9", "0.1.0-beta.24", "0.1.0-beta.10"];
+    expect(newestEarlierVersion(published, "0.1.0-beta.25")).toBe(
+      "0.1.0-beta.24",
+    );
+  });
+  it("moves on by itself once the candidate is published", () => {
+    const published = ["0.1.0-beta.24", "0.1.0-beta.25"];
+    expect(newestEarlierVersion(published, "0.1.0-beta.25")).toBe(
+      "0.1.0-beta.24",
+    );
+    expect(newestEarlierVersion(published, "0.1.0-beta.26")).toBe(
+      "0.1.0-beta.25",
+    );
+  });
+  it("must exist", () => {
+    expect(() => newestEarlierVersion([], "0.1.0-beta.25")).toThrow(
+      /No published release/u,
+    );
+  });
+});
 
 it("removes the owned upgrade fixture even if its first command fails", async () => {
   const repo = await createGitRepository();
   await repo.write("package.json", "{}");
   await repo.commitAll("predecessor");
-  await repo.git(["tag", "v0.1.0-beta.21"]);
   const scratch = await mkdtemp(join(tmpdir(), "zedbee-upgrade-test-"));
   try {
     expect(() =>
-      smokeConsumerUpgrades({
+      smokeConsumerUpgrade({
         root: repo.root,
-        version: "0.1.0-beta.22",
+        version: "0.1.0-beta.25",
+        previous: "0.1.0-beta.24",
         scratch,
         run() {
           throw new Error("simulated fixture failure");

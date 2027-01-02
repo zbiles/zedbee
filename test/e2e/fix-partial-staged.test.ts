@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
-import { applyFixPlan } from "../../src/fixes/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../src/checks/prettier/settings.js";
-import type { PreparedFixPlan } from "../../src/fixes/types.js";
+import { applyFixPlan } from "#src/features/fix/domain/apply-plan.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("managed fixes preserve Git's index", () => {
@@ -27,14 +27,25 @@ describe("managed fixes preserve Git's index", () => {
     ).stdout;
     const plan: PreparedFixPlan = {
       repositoryRoot: repository.root,
+      hasStagedChanges: true,
       temporaryReportMaxAgeMs: 60_000,
       publicPlan: {
-        schemaVersion: 1,
         target: "index",
         selectedChecks: ["formatting", "lint"],
         exitCode: 0,
+        checks: [],
         summary: { fixes: 2, files: 1, blocking: 2, warnings: 0, skipped: 0 },
-        files: [{ path: "src/value.ts", fixes: 2, hasUnstagedChanges: true }],
+        files: [
+          {
+            path: "src/value.ts",
+            fixes: 2,
+            hasUnstagedChanges: true,
+            applicableFixes: 2,
+            skippedFixes: 0,
+            status: "applicable",
+            reasons: [],
+          },
+        ],
         items: [],
       },
       workingFiles: new Map([

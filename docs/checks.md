@@ -17,20 +17,30 @@ configuration and selected inputs, reports the real changed-file count and
 skipped checks, and avoids opening an analyzer session or capturing source for
 analysis. Skipped checks have not analyzed and passed their inputs.
 
+In a repository with a discovered project, a changed JavaScript or TypeScript
+file can sit outside every project. Project-dependent checks list that file as
+skipped. Independent checks such as formatting and secrets still run when
+applicable. A check remains incomplete if a file lost its project owner, no
+projects were discovered, or the file requires strict coverage through
+`when: "always"` or required typed lint.
+
 With the recommended profile, ordinary files, default managed formatting and
 `when: "relevant"`, the following changes select these checks:
 
-| Selected changes                                                | Analyzer jobs                                                   |
-| --------------------------------------------------------------- | --------------------------------------------------------------- |
+| Selected changes                                                | Analyzer jobs                                |
+| --------------------------------------------------------------- | -------------------------------------------- |
 | Python edits                                                    | Secrets; optional Python checks when enabled |
-| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                                         |
-| Markdown deletion only                                          | None                                                            |
-| Markdown edit                                                   | Formatting and secrets                                          |
+| `.gitignore` edit plus removal of a Markdown file from tracking | Secrets                                      |
+| Markdown deletion only                                          | None                                         |
+| Markdown edit                                                   | Formatting and secrets                       |
 
 Secrets is language-independent: a new secret in Python, Markdown or
 `.gitignore` remains eligible. Deleted files have no target text to scan. A
 secrets-only scan captures changed target files and their baseline counterparts,
 including previous rename paths, rather than unrelated workspace source.
+It also reads changed files in folders other checks skip, such as `dist`,
+`build` and `vendor`. Any folder with such a name counts, including
+`src/build`. A scan lists changed source it skips there under **Skipped checks**.
 Profiles, overrides, exclusions and explicit `always` timing can change the
 selected checks. Project Prettier support is determined within the explicitly
 trusted formatter boundary, including its plugins, so an unfamiliar extension
@@ -39,14 +49,14 @@ formatting to every unchanged file.
 
 | Check ID                 | Coverage                                                    | Scope and attribution                                                                                                          | Important limitation                                                                                                                  |
 | ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatting`             | Prettier formatting                                         | Transforms staged target files and intersects formatting changes with added lines                                              | Managed fixing formats the complete current working file, including unstaged work                                                     |
+| `formatting`             | Prettier formatting                                         | Transforms staged target files; reports every problem in a file that was formatted before, otherwise those on added lines      | Managed fixing formats the complete current working file, including unstaged work                                                     |
 | `lint`                   | ESLint, typescript-eslint, and managed correctness rules    | Compares workspace diagnostics and attributes locations/entities                                                               | Managed lint does not load project ESLint plugins or executable config; [project ESLint](#experimental-project-eslint) requires trust |
 | `types`                  | TypeScript diagnostics                                      | Compares isolated baseline/target programs for each workspace                                                                  | Changed source and source losing coverage require a contained snapshot project                                                        |
 | `cyclomaticComplexity`   | Branch-path complexity                                      | Compares changed syntax entities against `max` and worsening policy                                                            | Thresholds require team calibration                                                                                                   |
 | `readabilityComplexity`  | Zedbee's original nesting/readability metric                | Compares changed syntax entities against `max` and worsening policy                                                            | It is not Sonar Cognitive Complexity and scores are not interchangeable                                                               |
 | `structuralSecurity`     | Managed ast-grep rules for high-confidence local patterns   | Compares rule/location observations in JavaScript and TypeScript source                                                        | Narrower than Semgrep; no general taint, dataflow, reachability, interfile, or live registry coverage                                 |
-| `secrets`                | Secretlint 13.0.5 recommended preset                        | Compares redacted baseline/target locations; an ephemeral keyed source-range digest detects same-location replacement          | Scans changed regular UTF-8 files up to 1 MiB, not Git history; pattern matches can need review                                       |
-| `duplication`            | jscpd clone detection and repository duplication percentage | Compares whole workspaces and attributes new clone regions/project regressions                                                 | Large source lists can exceed an operating-system argument limit                                                                      |
+| `secrets`                | Secretlint 13.0.5 recommended preset                        | Compares redacted baseline/target locations; an ephemeral keyed source-range digest detects same-location replacement          | Scans changed regular text files up to 8 MiB, not Git history; pattern matches can need review                                        |
+| `duplication`            | jscpd clone detection and repository duplication percentage | Compares whole workspaces and attributes new clone regions/project regressions                                                 | Covers JavaScript and TypeScript source only                                                                                          |
 | `dependencyArchitecture` | Dependency Cruiser cycles and invalid dependency edges      | Compares the workspace module graph                                                                                            | Uses managed rules, not a project's executable dependency-cruiser config                                                              |
 | `deadCode`               | Knip unused files, exports, and dependency hygiene          | Compares each workspace as a project; saved findings require validated snapshot inputs and package-absence guards              | Framework plugins are disabled; custom Vite inputs need explicit entries                                                              |
 | `reactCorrectness`       | React, Hooks, and JSX correctness                           | Runs only in discovered React/Ink/Next/Remix workspaces; calibrates each baseline/target workspace from staged dependency data | Uses the staged manifest, an unambiguous supported lockfile when available, then the managed React 19.2 fallback                      |
@@ -55,7 +65,7 @@ formatting to every unchanged file.
 
 ## Optional Python support
 
-Run `npx zedbee python install` from a Git checkout to enable Python checks there. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the checkout's Git directory, outside tracked files. Each linked worktree has its own Git directory and must be enabled separately; hooks run with that checkout's installation. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
+Run `npx zedbee python install` from a Git checkout to enable Python checks for that clone and all its worktrees. This explicitly downloads the pinned Python parser and matching Ruff 0.17.6 executable from the corresponding Zedbee GitHub release and verifies their SHA-256 digests. Scans and hooks use verified local files offline; no Python interpreter is needed. Repeating installation with valid files also works offline. The runtime is stored in the clone's Git directory, outside tracked files, so every worktree of that clone uses it. macOS x64/ARM64, GNU/Linux x64/ARM64, and Windows x64/ARM64 are supported; Linux musl is not.
 
 If installation fails, restore network access and run the command again. If cached files are missing or damaged, scans report an incomplete Python installation; rerun the command to repair it. Never-enabled checkouts skip the optional Python checks.
 
@@ -63,17 +73,17 @@ Changed `.py` and `.pyi` files receive managed Ruff lint, structural security, c
 
 The Python readability metric counts decisions and nesting in functions and lambdas. It includes conditionals, loops, exception handlers, matches, comprehensions, conditional expressions and contiguous boolean operator segments; nesting resets at function and lambda boundaries. It is Zedbee's own metric and is not interchangeable with other complexity scores.
 
-Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins.
+Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins. They assume the newest supported Python, currently 3.14, so names and annotations that only older versions reject are not reported. A change is also blamed for a one-line problem it causes elsewhere in the same file, such as a name left undefined when its import is deleted. If the earlier version of a file has invalid syntax, the check is incomplete only when the new version has a problem on a changed line, so a commit that repairs broken syntax can pass.
 
 ## Incomplete staged inputs
 
-The secrets check skips files classified as binary in each selected Git snapshot, including images larger than 1 MiB. Its 1 MiB safety limit applies to text files, regardless of their extension. Binary-to-text changes still scan the new text for secrets.
+The secrets check skips files classified as binary in each selected Git snapshot, including images larger than 8 MiB. Its 8 MiB safety limit applies to text files, regardless of their extension. Binary-to-text changes still scan the new text for secrets.
 
-Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `pathExclusions`; an exclusion suppresses those checks and does not validate the object.
+Intent-to-add records supply no staged file content, so Zedbee excludes them as unstaged. A Git LFS pointer that is actually staged remains in scope but cannot be analyzed as the referenced file; Zedbee reports the repository-relative path and returns incomplete. With LFS tracking active, materializing and staging the object again recreates the pointer. Validate the referenced object separately; that validation does not clear Zedbee's incomplete result. If the file is appropriate for ordinary tracked text, deliberately convert it out of LFS tracking, then review, stage, and rescan. In committed base mode, that conversion must be committed. An intentional repository policy can instead exclude the path from the affected checks with `exclusions`; an exclusion suppresses those checks and does not validate the object.
 
 Complete JSON, text, and SARIF exports report every attributed finding. Automatic terminal output and explicit Ink show 25 findings by default, with blockers first, while keeping counts, disclosures, incomplete checks, warnings, guidance, and report paths complete. Automatic scans always write a complete versioned temporary JSON report, including a pass with zero findings; explicit Ink writes one only when its finding preview overflows. Explicit text, JSON, and SARIF write no sidecar. Use explicit JSON or SARIF output/redirection for a durable export.
 
-When structural security cannot parse selected source, the incomplete check lists its file versions with snapshot labels, one-based positions and parser reasons. The terminal previews up to 10 entries per check. Use `--format json` for the recorded entries in `error.parseFailures.files`. The report records up to 256 entries per check and counts any additional failures in `error.parseFailures.omitted`.
+When structural security cannot parse selected source, the incomplete check lists its file versions with snapshot labels, one-based positions and parser reasons. The terminal previews up to 10 entries per check. Use `--format json` for the recorded entries in `error.parseFailures.files`. The report records up to 256 entries per check and counts any additional failures in `error.parseFailures.omitted`. It reads the earlier version of a file only when the new version has findings, so a commit that repairs broken syntax can pass.
 
 ## TypeScript diagnostics
 
@@ -96,6 +106,19 @@ snapshots. An untouched lint workspace is skipped when its inputs do not require
 broader analysis. Existing baseline findings remain non-blocking when their
 supported comparison identities remain unchanged. File renames and unchanged
 spans retain location pairing.
+A problem is also followed when lines are added above or inside it, or when its
+own line is indented, wrapped, renamed or otherwise edited in place. Within
+edited lines, it is matched by the words around it rather than by its column. A
+similar problem added next to it counts as new.
+Dead code and dependency architecture also follow a file that Git reports as
+renamed within its workspace, so its existing problems do not count as new.
+For complexity, a function renamed within its file also keeps its old problems:
+the old name must be gone, and most of its lines must be the same in exactly one
+new function. It still blocks if it became more complex.
+In Python, a function also keeps its old problems when it moves to another changed
+file without edits.
+Functions without a name, such as route handlers and callbacks, are matched by
+their code first, then by their place in the file.
 For complexity and `react/no-unescaped-entities`, selected source deletions and
 extractions can also preserve baseline debt across files or workspaces, under
 equivalent effective policy. Matching reserves retained originals, then requires
@@ -127,7 +150,11 @@ scope rules.
 Types and typed lint share project discovery and validated compiler inputs within
 an analysis session, with separate mutable TypeScript programs for each check.
 They load contained snapshot projects, including sibling
-configurations and project references. An option-only configuration used through
+configurations and project references. A workspace with TypeScript files and no
+configuration uses the nearest `tsconfig.json` above it. Changed files that it
+does not cover, such as a shared folder outside the packages, are checked with
+the project of the first workspace that loads them. Errors in a file are
+reported by the workspace that contains it, not by others that import it. An option-only configuration used through
 `extends` is a helper. Canonical `tsconfig.json`, configurations declaring their
 own source selectors or project references, and explicitly referenced
 configurations retain their project role. In the default `when: "relevant"` mode,
@@ -151,6 +178,18 @@ existing diagnostic at the same location. This applies to both staged and
 `--base` scans.
 
 ## Snapshot import resolution
+
+Files that Git ignores are not part of a commit, so Swarm does not see them. One
+is supplied: `next-env.d.ts`, which Next.js writes into each project and ignores
+by default. When a project that depends on `next` does not commit it, Swarm uses
+the standard Next.js declarations in its place, so imported images and styles
+have types. Your `tsconfig.json` still decides whether the file is included.
+
+`dependencyArchitecture` expects production source to import only packages listed
+in `dependencies`. An import used only for types may also come from
+`devDependencies`, including through the package's `@types` package, because
+building removes it. A package may import itself by name. Tests and tool
+configuration are not production source.
 
 `deadCode` and `dependencyArchitecture` honor TypeScript `paths` mappings from
 contained snapshot configurations, including inherited mappings and mappings
@@ -226,7 +265,7 @@ Formatting scans and fixes leave generated package-manager lockfiles alone:
 and YAML files are still checked. This does not exclude lockfiles from secrets
 or supported vulnerability checks.
 
-Formatting comparisons have a two-second limit per file. If a comparison takes longer, Zedbee reports `FORMATTING_DIFF_TIMEOUT` and marks the check incomplete. It does not guess which staged lines changed or treat the file as passing. Format the affected file with Prettier directly or manually, using the intended formatting settings, then review, stage, and scan again. A persistently incomplete formatting check cannot produce a managed `zedbee fix formatting` action.
+Formatting comparisons have a two-second limit per file. If a comparison takes longer, Zedbee reports `FORMATTING_DIFF_TIMEOUT` and marks the check incomplete. It does not guess which staged lines changed or treat the file as passing. Format the affected file directly, with Prettier or, for Python, Ruff, or manually, using the intended formatting settings, then review, stage, and scan again. A persistently incomplete formatting check cannot produce a managed `zedbee fix formatting` action.
 
 The formatting check accepts all and only these fourteen Prettier fields. Values not listed here, including `parser` and plugin settings, are rejected.
 
@@ -245,11 +284,11 @@ Project-format reports include `formattingCoverage` counts for `checkedFiles`, `
 
 During setup, Prettier discovery includes tracked files and nonignored untracked files in the current repository. Ignored checkout folders and nested Git repositories or worktrees are excluded, so they do not create formatting overrides. Tracked files remain part of the project even if an ignore rule also matches them.
 
-Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust-project-prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
+Project execution is an explicit trust decision. Choosing it in `init` records consent in local Git configuration keyed to the shared Git repository directory and project root. Consent carries across branches and linked worktrees, and repeated setup honors saved consent. Existing checkout-scoped grants from registered worktrees are also honored; a fresh clone needs its own consent, and CI must pass `--trust prettier` from a trusted workflow. That flag is invocation-only outside `init`. Switching to managed formatting or turning formatting off in `init` revokes the corresponding project grants across the repository’s worktrees. `--yes` alone never grants it, and tracked repository configuration can never grant it. When the installation is missing, the version is unsupported, a plugin is missing, the configuration is invalid, or trust is absent, the formatting check is incomplete with a concrete remedy. Zedbee never silently falls back to managed formatting, and project-format results are not persisted in the observation cache. Managed behavior is unchanged when `engine` is omitted.
 
 Do not grant project-Prettier trust automatically to unreviewed pull-request code. Native configuration and plugins are project code with the invoking user's permissions; the worker boundary supervises their lifetime but is not an operating-system sandbox. The selected Git snapshot supplies configuration files, relative helpers, ignore files, and source bytes, so an unstaged helper edit cannot alter an index scan.
 
-`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust-project-prettier` to run an optional execution probe with invocation-only consent.
+`zedbee checks` shows the effective engine and, for project mode, every detected project root and version that can participate in the configured formatting policy. Mixed managed/project repositories receive a summary plus `effectiveEngines` entries in JSON; text and Ink output list the same scopes individually. `zedbee doctor` inspects the required formatter installations and saved Git-local consent as data only. It passes when all required scopes have matching installations and saved consent. Missing consent produces a warning naming the required roots, while missing installations fail. Pass `--trust prettier` to run an optional execution probe with invocation-only consent.
 
 | Field                    |       Default | Accepted value                                 |
 | ------------------------ | ------------: | ---------------------------------------------- |
@@ -281,17 +320,19 @@ Duplication uses these workspace-wide values:
 
 The bundled jscpd 5.3.2 counts both endpoints of a cloned line range. Compared with jscpd 5.2.1, duplicated-line totals can increase by one line per clone, which can raise the reported percentage near a configured threshold.
 
-Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
+Import declarations are never reported as copies, because files that use the same modules have to repeat them. Their lines still count towards the size of the project.
+
+Duplication attribution compares individual source occurrences across the selected snapshots. In the default mild mode, comment and whitespace edits to an existing clone do not introduce duplication. This also applies when those edits alone move the physical-line percentage over the threshold: the source inventory and significant tokens must remain unchanged. An edit inside an old copy, such as renaming a function it calls, does not introduce duplication either, unless the copy grows. New copies and enlarged clone regions remain eligible findings. Multiple analyzer pairs referencing the same physical occurrence produce one diagnostic for that occurrence.
 
 ### Bundled ESLint and React rules
 
-`lint`, `reactCorrectness`, and `reactAccessibility` accept a `rules` object. A value can be a severity (`"off"`, `"warn"`, `"error"`, `0`, `1`, or `2`) or an array such as `["error", { "argsIgnorePattern": "^_" }]`. Each check has a bounded editor-schema inventory: bundled rules are supported, while unknown rules, rules belonging to another check, and custom plugins are rejected. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and may change only with a Zedbee engine upgrade.
+`lint`, `reactCorrectness`, and `reactAccessibility` accept a `rules` object. A value can be a severity (`"off"`, `"warn"`, `"error"`, `0`, `1`, or `2`) or an array such as `["error", { "argsIgnorePattern": "^_" }]`. Each check has a bounded editor-schema inventory: bundled rules are supported, while unknown rules, rules belonging to another check, and custom plugins are rejected. As in ESLint, an override that gives only a severity keeps the options set earlier. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and may change only with a Zedbee engine upgrade.
 
 `lint.typeInformation` accepts `"required"` or `"when-available"` and defaults to `"required"`. Typed lint loads every contained TypeScript project in a workspace. A file covered by any loaded project receives type-aware rules. Under `"required"`, an uncovered file blocks typed lint if it changed, lost its baseline coverage, or has `when: "always"`; unchanged existing coverage gaps are skipped. Under an explicit `"when-available"` file policy, it receives the bundled basic TypeScript rules without rules that require project type information. This setting is file-scoped and can be limited with an override such as `{ "files": ["tools/*.ts"], "checks": { "lint": { "typeInformation": "when-available" } } }`.
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "lint": {
       "rules": {
@@ -320,11 +361,11 @@ Duplication attribution compares individual source occurrences across the select
 There are two ways to exclude files:
 
 - Use `excludeFiles` inside an override to leave matching files on their normal settings. This works for every check supported in file overrides.
-- Use `pathExclusions` to skip named checks entirely for matching files. Other checks still run.
+- Use `exclusions` to skip named checks entirely for matching files. Other checks still run.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "overrides": [
     {
       "files": ["src/**"],
@@ -332,7 +373,7 @@ There are two ways to exclude files:
       "checks": { "formatting": { "settings": { "tabWidth": 4 } } }
     }
   ],
-  "pathExclusions": [
+  "exclusions": [
     {
       "files": ["vendor/**"],
       "checks": ["formatting"],
@@ -348,7 +389,7 @@ File overrides are evaluated in array order independently for every repository-r
 
 ```jsonc
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "checks": {
     "formatting": {
       "settings": { "printWidth": 100, "singleAttributePerLine": true },
@@ -380,13 +421,19 @@ File overrides are evaluated in array order independently for every repository-r
 
 For `packages/legacy/view.ts`, the example resolves formatting `printWidth` to 120, complexity `max` to 18, and `blockWorsening` to false. A file outside `packages/**` keeps the repository values. This is true per-file last-match behavior, not one merged workspace policy.
 
-Duplication analysis is workspace-wide because jscpd compares clone regions and the duplication percentage across a whole workspace. Configure `threshold`, `minLines`, `minTokens`, and `mode` only under the root `checks.duplication`; putting them in `overrides` is rejected. Overrides may still supply duplication severity or timing, but Zedbee resolves those patches conservatively for the whole workspace target rather than per clone finding. OSV availability policy is also repository-wide: `checks.vulnerabilities.onUnavailable` accepts `block` or `warn`, while file-scoped availability overrides are rejected.
+Duplication analysis is workspace-wide because jscpd compares clone regions and the duplication percentage across a whole workspace. Configure `threshold`, `minLines`, `minTokens`, and `mode` only under the root `checks.duplication`; putting them in `overrides` is rejected. Overrides may still supply duplication severity or timing. Copies found in a file that turns duplication off are not reported; every other copy uses the strictest severity set for any file in the workspace.
+
+Types, duplication, dependency architecture, dead code and vulnerabilities each look at a whole workspace or repository. They still run when an override turns them off for some files, and are skipped only when every file they report on turns them off. OSV availability policy is also repository-wide: `checks.vulnerabilities.onUnavailable` accepts `block` or `warn`, while file-scoped availability overrides are rejected.
 
 Run `zedbee checks` to inspect effective settings and configured overrides. Its output identifies whether each root value came from the selected profile or repository configuration and includes the primary managed engine summary; it is not an inventory of every supporting package version. `zedbee checks --format json` returns the complete deterministic settings metadata.
 
 ## Configuration boundary
 
 By default Zedbee runs a managed boundary: it does not load a project's native analyzer config. It ignores native ESLint, plugin, parser, and executable analyzer configuration in favor of its pinned engines and inert managed settings, and native Prettier configuration is ignored unless the project formatting engine is explicitly trusted. Teams with native configs may see different Zedbee results because those files are not loaded. Adopt Zedbee by calibrating the supported `.zedbeerc.jsonc` settings and rule inventory, not by assuming identical results from an existing native tool invocation.
+
+Managed lint follows `eslint-disable` comments for the rules it runs. Comments about other rules are left for the project's own ESLint: Zedbee does not report them as unused or unknown, and `zedbee fix lint` does not remove them.
+
+In JavaScript files, `no-undef` knows the names that browsers, workers, Node.js, CommonJS, and the Jest, Mocha, Jasmine, and Vitest test runners provide. Browser names that read like ordinary variables, such as `name`, `status`, and `event`, are still reported: write `window.name` instead. Declare any other global with a `/* global name */` comment.
 
 The single exception is formatting: with `checks.formatting.engine` set to `"project"` plus an explicit trust decision, Zedbee runs the project's installed Prettier, its native configuration, and its plugins in a supervised worker. This exception never applies to ESLint, Secretlint, or any other managed analyzer. See [formatting engines](#formatting-engines).
 
@@ -411,6 +458,20 @@ Framework entries use Knip's entry-export exemption, so their exports are not
 checked for exact framework consumption. Reachable library exports still receive
 normal analysis. Custom `pageExtensions`, MDX/custom compilers and
 `next <command> <subdirectory>` discovery are outside these default conventions.
+
+Files that `package.json` publishes through `main`, `module`, `types`, `bin` or
+`exports` are entries. When a published file is build output that is not
+committed, its source is the entry instead: `dist/cli.js` stands for
+`src/cli.ts`. This covers the output folders `dist`, `build`, `lib` and `out`.
+
+Dead code also counts files that development tools load by name as used:
+`*.test.*` and `*.spec.*` files, and tool configuration at a workspace's root
+such as `eslint.config.js`, `.eslintrc.cjs`, `vitest.config.ts` or
+`jest.setup.ts`. In a `test`, `tests`, `spec` or `__tests__` folder, a file that
+exports nothing counts as a test; one with exports is a helper that a test must
+use. A declared package counts as used when a `scripts` or `lint-staged` command
+in any workspace names it or its scope. A tool whose command has another name,
+such as `ng` from `@angular/cli`, is not recognized.
 
 Vite dead-code analysis recognizes captured `<workspace>/index.html` in workspaces
 that declare `vite`. Local `<script type="module" src="...">` references root
@@ -447,7 +508,9 @@ and repository provenance appear in `zedbee checks`; file overrides cannot set
 `entryPoints`. Changing only the selected policy file (including a custom
 `--config` JSONC path) schedules entry validation. Baseline and target graphs use
 their own captured policy entry lists, so removing or retargeting an entry can
-introduce a newly unused file without a source edit.
+introduce a newly unused file without a source edit. If the baseline's own
+entries cannot be worked out, it uses the target's instead, so a commit can add
+the first `entryPoints` or repair them.
 
 Vite configuration is analyzed as inert source, following imports without
 executing it or loading Vite's Knip plugin. Only the first default configuration
@@ -496,16 +559,16 @@ const databaseUrl =
 
 Stage the annotation together with the fixture. It suppresses the named rule on that one line; other rules and adjacent lines remain protected. This is an intentional suppression, not verification that a credential is fake. Remove and rotate real credentials. Test directories and localhost URLs are not automatically exempt.
 
-For dedicated fixture files, an exact-file `pathExclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
+For dedicated fixture files, an exact-file `exclusions` entry with `checks: ["secrets"]` and a reason is also supported. That excludes the whole file from that check and is broader than the next-line annotation.
 
 ### Experimental project ESLint
 
 Swarm's default lint mode uses its bundled rules. To use your project's own
-ESLint, run `zedbee init --eslint-engine project` and review the proposal.
+ESLint, run `zedbee init --lint project` and review the proposal.
 Project configuration and plugins execute JavaScript with your user privileges;
 setup asks for separate ESLint execution trust. Prettier trust does not grant it.
 For an explicit noninteractive setup, use
-`zedbee init --eslint-engine project --trust-project-eslint --yes`.
+`zedbee init --lint project --trust eslint --yes`.
 
 You can also select `checks.lint.engine: "project"` in `.zedbeerc.jsonc`.
 A workspace override must select its entire subtree, for example
@@ -529,7 +592,8 @@ dependencies. Swarm does not automatically install dependencies. Legacy
 file formats are outside this initial boundary. Captured files over 32 MiB or a mirror that cannot reproduce every captured input make project analysis incomplete rather than silently omitting data. Next.js, Jest, and import-plugin
 combinations have not yet been certified by the compatibility fixtures. Plugin
 results use ESLint's standard interface; unsupported execution or a plugin crash
-is incomplete analysis, with no silent managed fallback. Project-rule automatic
+is incomplete analysis, with no silent managed fallback. A syntax error is
+reported as `eslint/parsing-error` where it is. Project-rule automatic
 fixes are not enabled.
 
 Project mode analyzes captured source and local configuration imports. Both
@@ -552,7 +616,7 @@ comparison state, and effective message policy.
 Project findings preserve rule IDs, severity, and locations. Messages are
 redacted by default because plugins can quote source. Setting
 `reporting.projectEslintMessages: "full"` also requires separate local permission;
-setup offers this separately, or use `--allow-project-eslint-messages` with the
+setup offers this separately, or use `--trust eslint-messages` with the
 explicit project setup command. Without permission, analysis continues with
 redacted messages. Full local messages can contain source in terminal and saved
 JSON reports. Source-bearing messages and private rule identifiers are not sent
@@ -615,26 +679,26 @@ TypeScript, React correctness, and React accessibility presets on the working
 tree. Install `zedbee` and ESLint, then create `eslint.config.mjs`:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
-export default createSwarmEslintConfig({
-  tsconfigRootDir: import.meta.dirname,
-  reactVersion: React.version, // Omit for lint only.
+export default swarmConfig({
+  root: import.meta.dirname,
+  react: React.version, // Omit for lint only.
 });
 ```
 
 TypeScript uses type-aware rules and the TypeScript project service, so files
-must belong to a `tsconfig.json`. The absolute `tsconfigRootDir` anchors project
+must belong to a `tsconfig.json`. The absolute `root` anchors project
 resolution even when ESLint starts in another directory; it defaults to the
-current working directory. Use `typeInformation: "basic"` for syntax-only
+current working directory. Use `typeAware: false` for syntax-only
 TypeScript linting. JavaScript rules do not require a TypeScript project. The
 factory ignores the standard generated, dependency, and build directory names at
 any depth. ESLint's own file selection and ignores still apply; Swarm also uses
 repository discovery and policy when selecting files.
 
-Providing `reactVersion` enables both React correctness and DOM accessibility.
-For non-DOM React projects such as Ink, set `reactAccessibility: false` to use
+Providing `react` enables both React correctness and DOM accessibility.
+For non-DOM React projects such as Ink, set `accessibility: false` to use
 React correctness without the DOM rules. Swarm detects supported React DOM, Next.js,
 and Remix workspaces from repository dependencies; the ESLint factory does not
 auto-detect a renderer, so select the presets explicitly in your config.
@@ -645,13 +709,13 @@ config overlays. Other installed ESLint plugins can be added through the
 `plugins` property of an overlay:
 
 ```js
-import { createSwarmEslintConfig } from "zedbee/eslint";
+import { swarmConfig } from "zedbee/eslint";
 import React from "react";
 
 export default [
-  ...createSwarmEslintConfig({
-    tsconfigRootDir: import.meta.dirname,
-    reactVersion: React.version,
+  ...swarmConfig({
+    root: import.meta.dirname,
+    react: React.version,
   }),
   { ignores: ["**/fixtures/**"] },
   {

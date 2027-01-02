@@ -1,24 +1,26 @@
 #!/usr/bin/env node
 import { existsSync, realpathSync } from "node:fs";
+import { enableCompileCache } from "node:module";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import type { CliDependencies } from "./cli-implementation.js";
-export type { CliDependencies } from "./cli-implementation.js";
-export { scanTimeoutOverrides } from "./cli-options.js";
+import type { CommandDependencies } from "./app/command-dependencies.js";
+import { UserDirectories } from "./shared/settings/directories.js";
 
 export async function runCli(
   argv: readonly string[] = process.argv,
-  dependencies: CliDependencies = {},
+  dependencies: CommandDependencies = {},
 ): Promise<number> {
-  return (await import("./cli-implementation.js")).runCli(argv, dependencies);
+  return (await import("./app/program.js")).runCli(argv, dependencies);
 }
 
 export async function main(
   argv: readonly string[] = process.argv,
 ): Promise<number> {
-  let implementation: typeof import("./cli-implementation.js");
+  // Node reuses compiled code between runs; it carries on if this fails.
+  enableCompileCache(new UserDirectories().compiledCode);
+  let implementation: typeof import("./app/program.js");
   try {
-    implementation = await import("./cli-implementation.js");
+    implementation = await import("./app/program.js");
   } catch (error) {
     if (
       argv.includes("--hook-invocation") &&
@@ -47,10 +49,23 @@ export async function main(
   return implementation.main(argv);
 }
 
+/**
+ * A closed terminal or a finished `| head` must not crash a command before it
+ * removes its temporary files. The command goes on without anyone reading it.
+ */
+function ignoreClosedOutput(): void {
+  for (const stream of [process.stdout, process.stderr])
+    stream.on("error", (error: NodeJS.ErrnoException) => {
+      if (error.code !== "EPIPE" && error.code !== "EIO") throw error;
+    });
+}
+
 const entry = process.argv[1];
+
 if (
   entry !== undefined &&
   realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url))
 ) {
+  ignoreClosedOutput();
   process.exitCode = await main();
 }

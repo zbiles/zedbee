@@ -1,6 +1,6 @@
-import { createFilePolicyResolver } from "../../src/config/file-policy.js";
-import type { ResolvedConfig } from "../../src/config/schema.js";
-import type { ChangeSet } from "../../src/git/change-set.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 const emptyChangeSet: ChangeSet = Object.freeze({
   files: new Map(),

@@ -5,7 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -19,22 +19,7 @@ it("runs the corrected managed Hooks rule from the installed tarball in both env
       join(project, "package.json"),
       JSON.stringify({ name: "hooks-consumer", private: true }),
     );
-    let tarball = sharedPackedTarball()?.path;
-    if (!tarball) {
-      const packed = await execa(
-        "npm",
-        [
-          "pack",
-          root,
-          "--json",
-          "--ignore-scripts",
-          "--pack-destination",
-          scratch,
-        ],
-        { cwd: root, env: { npm_config_cache: join(scratch, "pack-cache") } },
-      );
-      tarball = join(scratch, JSON.parse(packed.stdout)[0].filename as string);
-    }
+    const { path: tarball } = await packedTarball(root);
     await installPackedFixture(
       tarball,
       root,
@@ -48,7 +33,7 @@ it("runs the corrected managed Hooks rule from the installed tarball in both env
       import { pathToFileURL } from 'node:url';
       const packageRoot = join(process.cwd(), 'node_modules/zedbee');
       const own = createRequire(join(packageRoot, 'package.json'));
-      const { createManagedEslint } = await import(pathToFileURL(join(packageRoot, 'dist/checks/eslint/load-engine.js')));
+      const { createManagedEslint } = await import(pathToFileURL(join(packageRoot, 'dist/features/managed-eslint/domain/load-engine.js')));
       const engine = createManagedEslint({cwd:process.cwd(),mode:'react-correctness',reactVersion:'19.0.0',managedIgnores:[]});
       const source = (before, wrapper) => 'import {useState,useEffect,useCallback} from "react";export function useExample(){const [v,setV]=useState(0);const read=useCallback(async()=>{'+(before?'setV(1);':'')+'await Promise.resolve();'+(!before?'setV(1);':'')+'},[]);useEffect(()=>{'+(wrapper?'void(async()=>{await read()})()':'void read().then(()=>{})')+'},[read]);return v}';
       const rule = 'react-hooks/set-state-in-effect';

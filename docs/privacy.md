@@ -31,7 +31,8 @@ Cloudflare collector forwarding approved events to hosted PostHog:
 
 - command/event names, random event/run IDs, UTC timestamp and duration;
 - Zedbee version, Node major version, OS family and CPU architecture;
-- detected CI provider, generated-hook marker, staged/base scan mode and output format;
+- detected CI provider, generated-hook marker, staged/base scan mode and output format
+  (working-tree scans send no usage telemetry);
 - scan outcome, whether input was empty, built-in profile/custom indicator,
   configured enabled check IDs, executed check IDs and finding count;
 - bounded counts by exact bundled rule ID, check and severity, plus completed
@@ -108,7 +109,7 @@ The ordinary outbox retains events
 for up to seven days; expired events are discarded during subsequent activity
 and are not sent. Files request owner-only POSIX permissions; Windows relies
 on the user directory's access controls. Unreadable/corrupt preferences suppress
-collection. Lock contention, offline requests and collection failures never
+collection; `zedbee telemetry disable` replaces a corrupt file with an opt-out. Lock contention, offline requests and collection failures never
 change command results. Local sending happens in a short-lived detached process;
 CI uses memory only and waits at most one additional second on normal exit.
 Interrupted commands do not wait for telemetry. JSON/SARIF stdout is unchanged.
@@ -153,11 +154,11 @@ notifications; disabling telemetry does not disable either of those features.
 
 ## Local snapshot processing
 
-Index mode materializes two temporary representations: committed `HEAD` and the exact staged Git index. It does not scan later unstaged working-tree edits. Source excerpts are read from that exact index snapshot, so an excerpt cannot be replaced by later working-tree content. An intent-to-add entry supplies no staged file content and is excluded as unstaged. Staged Git LFS pointers and submodule pointers cannot be inspected and make the scan incomplete. Binary assets remain allowed, but binary paths selected by enabled source, formatting, or vulnerability checks are incomplete rather than silently skipped. Every affected path is reported; intentional suppression is configurable with `pathExclusions`.
+Index mode materializes two temporary representations: committed `HEAD` and the exact staged Git index. It does not scan later unstaged working-tree edits. Source excerpts are read from that exact index snapshot, so an excerpt cannot be replaced by later working-tree content. An intent-to-add entry supplies no staged file content and is excluded as unstaged. Staged Git LFS pointers and submodule pointers cannot be inspected and make the scan incomplete. Binary assets remain allowed, but binary paths selected by enabled source, formatting, or vulnerability checks are incomplete rather than silently skipped. Every affected path is reported; intentional suppression is configurable with `exclusions`.
 
-Explicit base mode (`scan --base <ref>`) instead materializes the unique merge-base commit and committed `HEAD`. Selected repository source, configuration, and excerpts come only from those immutable commit trees; staged, unstaged, and untracked source edits are not selected scan inputs. The permitted supporting dependency reads are described below. The base ref and common history must already be available locally. Zedbee performs no automatic network fetch, and missing shallow ancestry produces an incomplete result with exit code 2.
+Explicit base mode (`scan --base <ref>`) instead materializes the merge-base commit and committed `HEAD`. Selected repository source, configuration, and excerpts come only from those immutable commit trees; staged, unstaged, and untracked source edits are not selected scan inputs. The permitted supporting dependency reads are described below. The base ref and common history must already be available locally. Zedbee performs no automatic network fetch, and missing shallow ancestry produces an incomplete result with exit code 2.
 
-Snapshot paths are validated under a Zedbee-owned temporary directory, selected repository links may not escape it, and cleanup is attempted before the command returns once execution has stopped. Unproved execution cleanup retains snapshots and makes the scan incomplete. Cleanup failure may disclose one validated Zedbee temporary directory so the invoking human or agent can inspect exactly what remains; resolve the execution/cleanup problem before removing it. If Zedbee cannot safely validate the directory's identity, it reports no path and instead directs the operator to inspect the OS temporary directory for stale `zedbee-snapshot-*` directories. Correct permissions, locks, or filesystem problems before retrying: a persistent cause can make later cleanups fail and leave additional snapshots.
+Snapshot paths are validated under a Zedbee-owned temporary directory, selected repository links may not escape it, and cleanup is attempted before the command returns once execution has stopped. Ctrl+C, a stop signal and a closed terminal also clean up. If the process is killed outright, its snapshot stays until a later scan, which removes your own leftover `zedbee-*` scan directories once they are more than a day old, up to four at a time. Unproved execution cleanup retains snapshots and makes the scan incomplete. Cleanup failure may disclose one validated Zedbee temporary directory so the invoking human or agent can inspect exactly what remains; resolve the execution/cleanup problem before removing it. If Zedbee cannot safely validate the directory's identity, it reports no path and instead directs the operator to inspect the OS temporary directory for stale `zedbee-snapshot-*` directories. Correct permissions, locks, or filesystem problems before retrying: a persistent cause can make later cleanups fail and leave additional snapshots.
 
 Local analyzers receive protected snapshot paths, selected checked source bytes, and managed inert configuration. Zedbee does not run package-manager lifecycle scripts, project commands, or remediation. The sole executable project-configuration exception is explicitly trusted project Prettier mode, described below.
 
@@ -227,19 +228,28 @@ The updater stores only the check timestamp, release name/version, and optional
 Node.js engine requirement in `zedbee/update.json` beneath `XDG_CACHE_HOME`
 (when absolute), or `~/.cache` otherwise. This cache is separate from scan
 observations. Checks are attempted at most daily during ordinary use, including
-after a failed request; concurrent workers share a refresh lock. Cached notices
-older than seven days are ignored. No update is automatically installed.
+after a failed request; concurrent workers share a refresh lock. A failed check
+keeps the release that was already known. The cache is ignored when the last
+check was more than seven days ago. No update is automatically installed.
 
 Set `ZEDBEE_NO_UPDATE_CHECK=1` or `NO_UPDATE_NOTIFIER=1` to prevent both requests
 and notices. CI, redirected output, JSON, SARIF, and help/version-only invocations
 do not start an update check. Update information is informational terminal output
 and is not included in scan findings, temporary reports, or structured exports.
 
+## New worktree installs
+
+The first commit, scan or fix in a new Git worktree runs the project's own
+package manager to install the packages its lockfile records. That can contact
+the registries the project uses and run its install scripts, as an install in
+the main checkout does. It never runs in CI or when
+`ZEDBEE_WORKTREE_INSTALL=off`. See [new worktrees](cli-reference.md#new-worktrees).
+
 ## Scan cache
 
 Syntax entity names, including quoted member keys and lexical owners, and Knip issue names become deterministic opaque digests before attribution or cache persistence. Structural ownership markers remain available for comparison, without retaining the original names. Prior cache payload versions are rejected; upgrades do not retroactively erase old cache files or exported reports.
 
-Managed TypeScript, lint, and React diagnostics default to contextual local messages. Supported messages retain useful module, member, and function-category names after targeted redaction. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.diagnosticMessages` to `"source-free"` or pass `--diagnostic-messages source-free`. This setting is independent of source excerpts: use `--no-source` as well when sharing a report that must contain neither diagnostic names nor source lines.
+Managed TypeScript, lint, React, dead-code, and dependency-architecture diagnostics default to contextual local messages. Messages keep names that help explain the problem: packages, exports, modules, variables, members and types, and the files of an import cycle. Quoted text and long numbers inside a type are replaced with `…`, and detected secrets are removed. A message is hidden when its details are not clearly names or types. Local terminal output and JSON or temporary reports can therefore contain source-derived names. Secret detection is best-effort; unsupported or uncertain detail is withheld with a redaction reason. For strict source-free output, set `reporting.messages` to `"source-free"` or pass `--messages source-free`. This setting is independent of source excerpts: use `--source omit` as well when sharing a report that must contain neither diagnostic names nor source lines.
 
 Missing-installation diagnostics follow the same message policy. Contextual final local reports can identify a declared package and workspace after bounded review of their captured declaration context. Uncertain or sensitive identifiers are withheld. Ordinary progress events retain generic installation guidance in both policies.
 
@@ -247,15 +257,17 @@ Diagnostic details are bounded to the current scan and reviewed before crossing 
 
 When enabled, the content-addressed cache stores only schema-validated normalized observations and integrity metadata from audited analyzers. TypeScript, lint, and Knip entries include private input fingerprints: content digests, scoped path identifiers, directory listings, and missing-file observations. Knip's scope remains the selected snapshot, including guards against installed packages entering resolution; its captured filesystem does not grant access to outside source bytes. Captured bytes remain in memory for analysis and are not saved in this cache. Zedbee rechecks fingerprints before reusing results; incomplete metadata disables caching for that result. Each internal Knip worker exits before its snapshot is released. New or unknown checks remain uncached until their inputs are audited. Installed engine identities come from the package metadata shipped with the active installation; missing identity metadata disables caching for that check. The cache must never store source, detected secret values, raw analyzer output, absolute snapshot paths, or online response bodies. Corrupt, ineligible, or incompatible entries are treated as misses.
 
+To start faster, Node.js also keeps compiled copies of Zedbee's own code in `zedbee/compiled` in your cache folder. They contain nothing from your project. You can delete them at any time, or set `NODE_DISABLE_COMPILE_CACHE=1` to turn them off.
+
 ## Report source visibility
 
-Interactive Ink shows ordinary source excerpts from the selected immutable target snapshot by default: the staged index in index mode or committed `HEAD` in base mode. Redirected text, JSON, and SARIF source excerpts are default off. This means ordinary selected source may be visible to the human or agent that invokes an interactive scan; use `--no-source` to suppress it. Use `--include-source` to opt text, JSON, or SARIF in, or set repository policy to `always`; an explicit CLI choice overrides repository policy for that scan. SARIF follows the same source-excerpt policy and never exposes secret finding content.
+Interactive Ink shows ordinary source excerpts from the selected immutable target snapshot by default: the staged index in index mode or committed `HEAD` in base mode. Redirected text, JSON, and SARIF source excerpts are default off. This means ordinary selected source may be visible to the human or agent that invokes an interactive scan; use `--source omit` to suppress it. Use `--source include` to opt text, JSON, or SARIF in, or set repository policy to `always`; an explicit CLI choice overrides repository policy for that scan. SARIF follows the same source-excerpt policy and never exposes secret finding content.
 
-Automatic scans always write their complete JSON report to protected operating-system temporary storage, including passes with zero findings. Forced `--format ink` writes one only when its finding preview overflows. Zedbee requests owner-only POSIX permissions (directory mode `0700`, file mode `0600`) where supported and relies on user-specific OS temporary-storage protections on other platforms. `reporting.temporaryReportMaxAge` defaults to `"24h"`. Temporary reports become eligible for cleanup at the configured age and are removed during a subsequent Zedbee maintenance run. The operating system may remove them sooner. These handoffs are not archives. Use explicit JSON or SARIF output/redirection for a durable export.
+Automatic scans always write their complete JSON report to protected operating-system temporary storage, including passes with zero findings. Forced `--format ink` writes one only when its finding preview overflows. Zedbee requests owner-only POSIX permissions (directory mode `0700`, file mode `0600`) where supported and relies on user-specific OS temporary-storage protections on other platforms. `reporting.temporaryReportMaxAge` defaults to `"24h"`. Temporary reports become eligible for cleanup at the configured age. Later scans clean the current checkout and may also clean reports registered by newer versions from other checkouts. Cross-checkout cleanup is bounded and best effort; older reports with unknown retention are cleaned only when their own checkout runs maintenance. The operating system may remove them sooner. These handoffs are not archives. Use explicit JSON or SARIF output/redirection for a durable export.
 
 Temporary-report storage uses a versioned repository namespace to isolate its locking protocol from older CLI writers. Older report files and lifecycle state are left untouched by the current protocol. They may require manual cleanup after all older CLI writers have stopped, or removal by the operating system.
 
-Interactive source excerpts and disk persistence deliberately use separate source-excerpt policy decisions. By default, an automatic temporary report omits ordinary source, while Ink may show excerpts with the `interactive` setting; `always` or `--include-source` permits persistence, while `never` or `--no-source` prevents it. Existing source options and CLI overrides apply to automatic reports. Secret content is always redacted under every choice.
+Interactive source excerpts and disk persistence deliberately use separate source-excerpt policy decisions. By default, an automatic temporary report omits ordinary source, while Ink may show excerpts with the `interactive` setting; `always` or `--source include` permits persistence, while `never` or `--source omit` prevents it. Existing source options and CLI overrides apply to automatic reports. Secret content is always redacted under every choice.
 
 Report cleanup and write warnings are non-blocking maintenance diagnostics. Zedbee prints a report path only after a complete file exists. If writing fails, it restores every finding to terminal output; if cleanup fails, it warns and discloses only a safely validated managed path when one is available.
 
@@ -285,7 +297,7 @@ OS or external cleanup may remove temporary files sooner. Use explicit JSON or
 SARIF redirection outside OS temporary storage for durable investigation files;
 see [reporting and exports](reporting.md#explicit-complete-exports).
 
-The optional `--diagnostics` maintenance record is local stderr output, not
+The optional `--debug` maintenance record is local stderr output, not
 telemetry. It contains bounded counts, effective age policy, protocol/state
 recovery status, and write/capacity outcome, with no report contents, filenames,
 or source/repository/temporary paths. Actual expiry removals and already-missing

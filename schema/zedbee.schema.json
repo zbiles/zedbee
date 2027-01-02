@@ -8,9 +8,9 @@
     },
     "schemaVersion": {
       "type": "number",
-      "const": 1,
+      "const": 2,
       "description": "Configuration format version.",
-      "default": 1
+      "default": 2
     },
     "profile": {
       "description": "Base check suite. Per-check settings below override the selected profile.",
@@ -57,53 +57,67 @@
                     "printWidth": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Maximum formatted line width."
                     },
                     "tabWidth": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Number of spaces per indentation level."
                     },
                     "useTabs": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Indent lines with tabs instead of spaces."
                     },
                     "semi": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Print semicolons at statement endings."
                     },
                     "singleQuote": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Use single quotes instead of double quotes."
                     },
                     "quoteProps": {
                       "type": "string",
-                      "enum": ["as-needed", "consistent", "preserve"]
+                      "enum": ["as-needed", "consistent", "preserve"],
+                      "description": "How object property names are quoted."
                     },
                     "jsxSingleQuote": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Use single quotes in JSX attributes."
                     },
                     "trailingComma": {
                       "type": "string",
-                      "enum": ["all", "es5", "none"]
+                      "enum": ["all", "es5", "none"],
+                      "description": "Print trailing commas where valid."
                     },
                     "bracketSpacing": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Print spaces between object literal braces."
                     },
                     "bracketSameLine": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Keep a multi-line element bracket on the last prop line."
                     },
                     "arrowParens": {
                       "type": "string",
-                      "enum": ["always", "avoid"]
+                      "enum": ["always", "avoid"],
+                      "description": "Include parentheses around a sole arrow function parameter."
                     },
                     "proseWrap": {
                       "type": "string",
-                      "enum": ["always", "never", "preserve"]
+                      "enum": ["always", "never", "preserve"],
+                      "description": "How Markdown prose is wrapped."
                     },
                     "endOfLine": {
                       "type": "string",
-                      "enum": ["lf", "crlf", "cr", "auto"]
+                      "enum": ["lf", "crlf", "cr", "auto"],
+                      "description": "Line ending written by the formatter."
                     },
                     "singleAttributePerLine": {
-                      "type": "boolean"
+                      "type": "boolean",
+                      "description": "Put each HTML, Vue, and JSX attribute on its own line."
                     }
                   },
                   "additionalProperties": false
@@ -1644,16 +1658,19 @@
                     "minLines": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Minimum duplicate fragment length in source lines."
                     },
                     "minTokens": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
-                      "maximum": 9007199254740991
+                      "maximum": 9007199254740991,
+                      "description": "Minimum duplicate fragment length in parsed tokens."
                     },
                     "mode": {
                       "type": "string",
-                      "enum": ["strict", "mild", "weak"]
+                      "enum": ["strict", "mild", "weak"],
+                      "description": "jscpd matching strictness."
                     }
                   },
                   "additionalProperties": false
@@ -2309,6 +2326,7 @@
                   "type": "object",
                   "properties": {
                     "components": {
+                      "description": "Map custom JSX components to their rendered DOM element names.",
                       "type": "object",
                       "propertyNames": {
                         "type": "string",
@@ -2324,6 +2342,7 @@
                       }
                     },
                     "attributes": {
+                      "description": "Map DOM attribute names to the JSX property names checked by jsx-a11y.",
                       "type": "object",
                       "propertyNames": {
                         "type": "string",
@@ -2342,12 +2361,14 @@
                       }
                     },
                     "polymorphicPropName": {
+                      "description": "Property that supplies a component's rendered element, such as as.",
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 256,
                       "pattern": "^[^\\p{Cc}\\p{Cf}\\s]+$"
                     },
                     "polymorphicAllowList": {
+                      "description": "Components allowed to supply a polymorphic rendered element.",
                       "type": "array",
                       "items": {
                         "type": "string",
@@ -2506,53 +2527,67 @@
                           "printWidth": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
-                            "maximum": 9007199254740991
+                            "maximum": 9007199254740991,
+                            "description": "Maximum formatted line width."
                           },
                           "tabWidth": {
                             "type": "integer",
                             "exclusiveMinimum": 0,
-                            "maximum": 9007199254740991
+                            "maximum": 9007199254740991,
+                            "description": "Number of spaces per indentation level."
                           },
                           "useTabs": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Indent lines with tabs instead of spaces."
                           },
                           "semi": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Print semicolons at statement endings."
                           },
                           "singleQuote": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Use single quotes instead of double quotes."
                           },
                           "quoteProps": {
                             "type": "string",
-                            "enum": ["as-needed", "consistent", "preserve"]
+                            "enum": ["as-needed", "consistent", "preserve"],
+                            "description": "How object property names are quoted."
                           },
                           "jsxSingleQuote": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Use single quotes in JSX attributes."
                           },
                           "trailingComma": {
                             "type": "string",
-                            "enum": ["all", "es5", "none"]
+                            "enum": ["all", "es5", "none"],
+                            "description": "Print trailing commas where valid."
                           },
                           "bracketSpacing": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Print spaces between object literal braces."
                           },
                           "bracketSameLine": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Keep a multi-line element bracket on the last prop line."
                           },
                           "arrowParens": {
                             "type": "string",
-                            "enum": ["always", "avoid"]
+                            "enum": ["always", "avoid"],
+                            "description": "Include parentheses around a sole arrow function parameter."
                           },
                           "proseWrap": {
                             "type": "string",
-                            "enum": ["always", "never", "preserve"]
+                            "enum": ["always", "never", "preserve"],
+                            "description": "How Markdown prose is wrapped."
                           },
                           "endOfLine": {
                             "type": "string",
-                            "enum": ["lf", "crlf", "cr", "auto"]
+                            "enum": ["lf", "crlf", "cr", "auto"],
+                            "description": "Line ending written by the formatter."
                           },
                           "singleAttributePerLine": {
-                            "type": "boolean"
+                            "type": "boolean",
+                            "description": "Put each HTML, Vue, and JSX attribute on its own line."
                           }
                         },
                         "additionalProperties": false
@@ -4717,6 +4752,7 @@
                         "type": "object",
                         "properties": {
                           "components": {
+                            "description": "Map custom JSX components to their rendered DOM element names.",
                             "type": "object",
                             "propertyNames": {
                               "type": "string",
@@ -4732,6 +4768,7 @@
                             }
                           },
                           "attributes": {
+                            "description": "Map DOM attribute names to the JSX property names checked by jsx-a11y.",
                             "type": "object",
                             "propertyNames": {
                               "type": "string",
@@ -4750,12 +4787,14 @@
                             }
                           },
                           "polymorphicPropName": {
+                            "description": "Property that supplies a component's rendered element, such as as.",
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 256,
                             "pattern": "^[^\\p{Cc}\\p{Cf}\\s]+$"
                           },
                           "polymorphicAllowList": {
+                            "description": "Components allowed to supply a polymorphic rendered element.",
                             "type": "array",
                             "items": {
                               "type": "string",
@@ -4813,7 +4852,7 @@
       },
       "default": []
     },
-    "pathExclusions": {
+    "exclusions": {
       "description": "Ordered repository/path-scoped check suppressions for matching paths.",
       "maxItems": 100,
       "type": "array",
@@ -4968,7 +5007,7 @@
     "reporting": {
       "type": "object",
       "properties": {
-        "diagnosticMessages": {
+        "messages": {
           "default": "contextual",
           "description": "Managed diagnostic messages include reviewed source names locally, or source-free explanations for sharing. Source excerpts and project ESLint permissions are separate.",
           "type": "string",
@@ -4980,7 +5019,7 @@
           "type": "string",
           "enum": ["redacted", "full"]
         },
-        "sourceExcerpts": {
+        "source": {
           "description": "Include exact staged source excerpts never, only in Ink, or in every report format.",
           "default": "interactive",
           "type": "string",
@@ -5027,30 +5066,25 @@
       },
       "additionalProperties": false
     },
-    "resources": {
-      "description": "Optional resource limits for Git commands during scans.",
+    "git": {
+      "description": "Optional limits for the Git commands a scan runs.",
       "type": "object",
       "properties": {
-        "git": {
-          "type": "object",
-          "properties": {
-            "softTimeout": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]*(ms|s|m|h)$",
-              "description": "Positive whole-number duration ending in ms, s, m, or h."
-            },
-            "hardTimeout": {
-              "type": "string",
-              "pattern": "^[1-9][0-9]*(ms|s|m|h)$",
-              "description": "Positive whole-number duration ending in ms, s, m, or h."
-            },
-            "outputLimitBytes": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991
-            }
-          },
-          "additionalProperties": false
+        "warnAfter": {
+          "description": "Say a Git command is still running after this whole-number duration ending in ms, s, m, or h.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(ms|s|m|h)$"
+        },
+        "timeout": {
+          "description": "Stop a Git command after this whole-number duration ending in ms, s, m, or h.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*(ms|s|m|h)$"
+        },
+        "maxOutputBytes": {
+          "description": "Stop a Git command that prints more than this many bytes.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
         }
       },
       "additionalProperties": false

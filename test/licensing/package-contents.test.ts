@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const scriptPath = fileURLToPath(
-  new URL("../../scripts/check-package-contents.mjs", import.meta.url),
+const allowlistPath = fileURLToPath(
+  new URL("../../scripts/packaging/package-allowlist.mjs", import.meta.url),
 );
+const bundledInventoryUrl = new URL(
+  "../../scripts/packaging/bundled-inventory.mjs",
+  import.meta.url,
+).href;
 
 describe("package contents", () => {
   it("requires the pinned vendor source and portable native dependency edges", async () => {
     const { assertVendoredDependencyLock } = await import(
-      new URL("../../scripts/vendored-dependencies.mjs", import.meta.url).href
+      new URL("../../scripts/packaging/vendored-inventory.mjs", import.meta.url)
+        .href
     );
     const manifest = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
@@ -42,9 +47,10 @@ describe("package contents", () => {
     );
   });
   it("accepts the isolated managed engines but rejects additional bundled packages", async () => {
-    const { assertPackMetadata, BUNDLED_PACKAGE_NAMES } = await import(
-      pathToFileURL(scriptPath).href
+    const { assertPackMetadata } = await import(
+      new URL("../../scripts/packaging/pack-output.mjs", import.meta.url).href
     );
+    const { BUNDLED_PACKAGE_NAMES } = await import(bundledInventoryUrl);
     const metadata = (bundled: string[]) =>
       JSON.stringify([
         {
@@ -80,7 +86,7 @@ describe("package contents", () => {
 
   it("allows only exact reviewed managed engine files in the nested bundle", async () => {
     const { assertAllowedPackageFiles } = await import(
-      pathToFileURL(scriptPath).href
+      pathToFileURL(allowlistPath).href
     );
     const options = {
       sourcePaths: ["src/index.ts"],
@@ -127,10 +133,10 @@ describe("package contents", () => {
       assertAllowedPackageFiles,
       assertRequiredPackageFiles,
       REQUIRED_PACKAGE_FILES,
-    } = await import(pathToFileURL(scriptPath).href);
-    const metadata = "dist/checks/python/pins.json";
+    } = await import(pathToFileURL(allowlistPath).href);
+    const metadata = "dist/features/python/data/pins.json";
     const options = {
-      sourcePaths: ["src/checks/python/installation.ts"],
+      sourcePaths: ["src/features/python/data/installation.ts"],
       reviewedOverridePaths: [],
     };
     expect(REQUIRED_PACKAGE_FILES).toContain(metadata);
@@ -141,9 +147,9 @@ describe("package contents", () => {
       ),
     ).toThrow(metadata);
     for (const path of [
-      "dist/checks/python/ruff",
-      "dist/checks/python/ruff.exe",
-      "dist/checks/python/parser.js",
+      "dist/features/python/domain/ruff",
+      "dist/features/python/domain/ruff.exe",
+      "dist/features/python/domain/parser.js",
       "node_modules/zedbee-python/parser.js",
       "node_modules/zedbee-python-darwin-arm64/ruff",
     ]) {
@@ -154,9 +160,7 @@ describe("package contents", () => {
   });
 
   it("rejects stale bundle versions, integrity, and managed dependency pins", async () => {
-    const { assertBundledDependencyLock } = await import(
-      pathToFileURL(scriptPath).href
-    );
+    const { assertBundledDependencyLock } = await import(bundledInventoryUrl);
     const manifest = JSON.parse(
       readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
     );
@@ -207,7 +211,7 @@ describe("package contents", () => {
     "rejects a package missing %s",
     async (required) => {
       const { assertRequiredPackageFiles, REQUIRED_PACKAGE_FILES } =
-        await import(pathToFileURL(scriptPath).href);
+        await import(pathToFileURL(allowlistPath).href);
       expect(() =>
         assertRequiredPackageFiles(
           REQUIRED_PACKAGE_FILES.filter((path: string) => path !== required),
@@ -218,7 +222,7 @@ describe("package contents", () => {
 
   it("requires the legal artifacts and built CLI, entrypoint, and types", async () => {
     const { assertRequiredPackageFiles, REQUIRED_PACKAGE_FILES } =
-      (await import(pathToFileURL(scriptPath).href)) as {
+      (await import(pathToFileURL(allowlistPath).href)) as {
         assertRequiredPackageFiles(paths: readonly string[]): void;
         REQUIRED_PACKAGE_FILES: readonly string[];
       };

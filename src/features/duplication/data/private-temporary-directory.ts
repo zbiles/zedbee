@@ -1,0 +1,65 @@
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
+import {
+  type FileIdentity,
+  hasIdentity,
+  fileIdentity,
+} from "#src/core/files/file-identity.js";
+import type { BigIntStats } from "node:fs";
+import { basename, join } from "node:path";
+import { isBelowPath } from "#src/shared/repository-path.js";
+import { chmod, lstat, mkdtemp, realpath, rmdir } from "node:fs/promises";
+import { tmpdir } from "node:os";
+
+export const MANAGED_CONFIG_NAME = /^[a-z0-9][a-z0-9-]*$/u;
+
+export class ManagedConfigError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "ManagedConfigError";
+  }
+}
+
+export function isUnchangedDirectory(
+  metadata: BigIntStats,
+  expected: FileIdentity,
+): boolean {
+  return (
+    !metadata.isSymbolicLink() &&
+    metadata.isDirectory() &&
+    hasIdentity(metadata, expected)
+  );
+}
+
+export async function validateManagedDirectory(path: string): Promise<string> {
+  const canonicalTempRoot = await realpath(tmpdir());
+  const metadata = await lstat(path);
+  const canonicalPath = await realpath(path);
+  if (
+    metadata.isSymbolicLink() ||
+    !metadata.isDirectory() ||
+    !isBelowPath(canonicalTempRoot, canonicalPath) ||
+    (!basename(canonicalPath).startsWith(TEMPORARY_FOLDERS.duplicationConfig) &&
+      !basename(canonicalPath).startsWith(TEMPORARY_FOLDERS.duplicationOutput))
+  ) {
+    throw new ManagedConfigError(
+      "Zedbee refused to use a managed config path outside its private temporary directory.",
+    );
+  }
+  return canonicalPath;
+}
+
+export async function createPrivateTemporaryDirectory(
+  prefix: string,
+): Promise<{ readonly path: string; readonly identity: FileIdentity }> {
+  const canonicalTempRoot = await realpath(tmpdir());
+  const temporaryDirectory = await mkdtemp(join(canonicalTempRoot, prefix));
+  try {
+    await chmod(temporaryDirectory, 0o700);
+    const path = await validateManagedDirectory(temporaryDirectory);
+    const identity = fileIdentity(await lstat(path, { bigint: true }));
+    return { path, identity };
+  } catch (error) {
+    await rmdir(temporaryDirectory);
+    throw error;
+  }
+}

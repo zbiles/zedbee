@@ -6,14 +6,14 @@ This document distinguishes implemented coverage from unsupported or deferred be
 
 ## Runtime and project support
 
-| Area              | Supported                                                                                                     | Notes                                                                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Runtime           | Node.js versions matching `^22.17.0 \|\| >=24.2.0`                                                            | CI verifies current Node 22 and 24 releases.                                                                                                                                                                                       |
-| Operating systems | Linux, macOS, and Windows                                                                                     | CI runs the core suite on hosted runners for all three systems. Native npm dependencies must provide an artifact for the user's platform.                                                                                          |
-| Source            | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`                                                  | Zedbee targets JavaScript and TypeScript initially.                                                                                                                                                                                |
-| Workspaces        | npm, pnpm, Yarn, and Bun JavaScript workspaces                                                                | Discovery uses manifests and workspace declarations from each selected snapshot without running lifecycle scripts.                                                                                                                 |
-| React             | React, React DOM, Ink, Next.js, and Remix correctness                                                         | DOM accessibility runs only for React DOM, Next.js, and Remix—not Ink. React correctness calibrates each snapshot/workspace from that snapshot's dependency data.                                                                  |
-| Git input         | Exact staged index against committed `HEAD`, or explicit committed `HEAD` comparison with `scan --base <ref>` | Base mode uses the unique merge base and locally available history. Intent-to-add entries are excluded from index mode. LFS pointers, submodules, and relevant binary text/source inputs report every affected path as incomplete. |
+| Area              | Supported                                                                                                     | Notes                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Runtime           | Node.js versions matching `^22.17.0 \|\| >=24.2.0`                                                            | CI verifies current Node 22 and 24 releases.                                                                                                                                                                                |
+| Operating systems | Linux, macOS, and Windows                                                                                     | CI runs the core suite on hosted runners for all three systems. Native npm dependencies must provide an artifact for the user's platform.                                                                                   |
+| Source            | `.js`, `.jsx`, `.mjs`, `.cjs`, `.ts`, `.tsx`, `.mts`, `.cts`                                                  | Zedbee targets JavaScript and TypeScript initially.                                                                                                                                                                         |
+| Workspaces        | npm, pnpm, Yarn, and Bun JavaScript workspaces                                                                | Discovery uses manifests and workspace declarations from each selected snapshot without running lifecycle scripts.                                                                                                          |
+| React             | React, React DOM, Ink, Next.js, and Remix correctness                                                         | DOM accessibility runs only for React DOM, Next.js, and Remix—not Ink. React correctness calibrates each snapshot/workspace from that snapshot's dependency data.                                                           |
+| Git input         | Exact staged index against committed `HEAD`, or explicit committed `HEAD` comparison with `scan --base <ref>` | Base mode uses the merge base and locally available history. Intent-to-add entries are excluded from index mode. LFS pointers, submodules, and relevant binary text/source inputs report every affected path as incomplete. |
 
 On Windows, snapshots containing Git symbolic links require permission to create symbolic links. If Windows denies link creation, snapshot construction fails and the scan is incomplete. Zedbee does not elevate the account, change system settings, or substitute regular files for those links.
 
@@ -22,7 +22,8 @@ On Windows, snapshots containing Git symbolic links require permission to create
 A repository can contain independent JavaScript projects in folders such as
 `web/` and `extension/`, without a root `package.json`. Zedbee discovers their
 manifests from the selected Git snapshot and assigns source files to the nearest
-discovered project. Explicit workspace patterns still control workspace discovery.
+discovered project. Explicit workspace patterns still control workspace discovery,
+except that a folder with its own `package.json` and lockfile is always a project.
 Dependency, generated, and vendor directories remain excluded.
 Within an existing project, a nested manifest containing only module-resolution
 settings stays part of that project unless workspace patterns select it separately.
@@ -41,16 +42,19 @@ the changes under review in both staged and `--base` modes.
 
 ## Dependency vulnerability inventories
 
-| Package manager | Supported lockfile    | Status                                                                     |
-| --------------- | --------------------- | -------------------------------------------------------------------------- |
-| npm             | `package-lock.json`   | Supported lockfile versions are parsed locally.                            |
-| npm             | `npm-shrinkwrap.json` | Supported lockfile versions are parsed locally.                            |
-| pnpm            | `pnpm-lock.yaml`      | Parsed locally with bounded YAML input.                                    |
-| Yarn Classic    | `yarn.lock`           | Parsed locally through the pinned `@yarnpkg/lockfile` package.             |
-| Bun             | `bun.lock`            | The text lockfile is parsed locally.                                       |
-| Bun legacy      | `bun.lockb`           | The binary format is not supported. Generate and stage `bun.lock` instead. |
+| Package manager  | Supported lockfile    | Status                                                                     |
+| ---------------- | --------------------- | -------------------------------------------------------------------------- |
+| npm              | `package-lock.json`   | Supported lockfile versions are parsed locally.                            |
+| npm              | `npm-shrinkwrap.json` | Supported lockfile versions are parsed locally.                            |
+| pnpm             | `pnpm-lock.yaml`      | Parsed locally with bounded YAML input.                                    |
+| Yarn 2 and later | `yarn.lock`           | Lockfile formats 4 through 10 are parsed locally.                          |
+| Yarn Classic     | `yarn.lock`           | Parsed locally through the pinned `@yarnpkg/lockfile` package.             |
+| Bun              | `bun.lock`            | Text lockfile versions 1 and 2 are parsed locally.                         |
+| Bun legacy       | `bun.lockb`           | The binary format is not supported. Generate and stage `bun.lock` instead. |
 
 Text lockfiles are limited to 8 MiB and are rejected before an oversized body is loaded into memory. Parsed structure, nesting, strings, dependency records, and OSV query counts have additional fixed safety limits. pnpm and modern Yarn YAML alias references—including anchor-based reuse—are deliberately rejected rather than expanded, so the vulnerability check reports incomplete. Regenerate the lockfile with the package manager instead of hand-authoring reusable YAML nodes.
+
+Packages from a local folder or file have no published version, so they are not checked. A package from a Git repository or a web address is checked only when the lockfile records its npm version; Bun lockfiles do not.
 
 React correctness can also use these supported lockfiles to refine a
 workspace's direct `react` declaration in each selected snapshot. It uses only
@@ -88,7 +92,7 @@ caching. Knip cache hits preserve the snapshot-only package-resolution guards.
 Source, raw engine output, secrets, Secretlint observations,
 OSV results, and online response bodies are never cached.
 
-`zedbee service status` is read-only and never creates service state. `zedbee service stop` stops active work and waits for native worker cleanup, endpoint removal and startup-lock release. Both accept `--format json`; unavailable management returns exit code 2. The service idles out after five minutes without active sessions. No login service is installed. A stopped instance may leave source-free coordination files in its private temporary directory. Source-free zero-byte completion files can also remain if a management client dies during completion; they are inert, not live locks.
+`zedbee service status` is read-only and never creates service state. `zedbee service stop` stops active work and waits for native worker cleanup, endpoint removal and startup-lock release. Both accept `--format json`; unavailable management returns exit code 2. The service idles out after five minutes without active sessions, unless a command is still connected. No login service is installed. A stopped instance may leave source-free coordination files in its private temporary directory. Source-free zero-byte completion files can also remain if a management client dies during completion; they are inert, not live locks.
 
 After an in-place upgrade, the next scan or fix asks the previous service to finish its existing sessions without accepting new ones, then waits for cleanup before starting the updated service. An older development build that does not support this handoff is not stopped automatically. Let its scans finish, run `zedbee service stop`, then retry. Use `--no-service` if you explicitly want a separate executor for that command.
 
@@ -98,11 +102,13 @@ Unix service sockets require a sufficiently short canonical OS temporary path an
 
 Zedbee does not load a project's native analyzer config unless a project formatting engine is explicitly trusted (see [formatting engines](checks.md#formatting-engines)). Prettier, ESLint, React, Hooks, and JSX accessibility behavior comes from Zedbee's managed settings and bundled rules; custom plugins and executable project configuration are outside the supported boundary, except that trusted project mode runs the project's own Prettier, configuration, and plugins at the supported version boundary. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and can change when Zedbee upgrades its managed engines. `zedbee checks` displays effective formatting settings and reports the detected project Prettier version whenever the root policy or a path override selects the project engine.
 
+Lint and TypeScript checks read installed packages from `node_modules` folders. Yarn Plug'n'Play projects have none, so those checks are incomplete for code that imports packages until Yarn uses `nodeLinker: node-modules`.
+
 Trusted project formatting supports declared Prettier 3 installations resolved through ordinary npm or Yarn `node_modules` layouts and pnpm installations whose repository link points into the pnpm store. Yarn Plug'n'Play, custom Prettier wrapper commands, and CLI-only options such as a custom `--ignore-path` are not reproduced. Configuration files and relative helpers must be contained in the selected Git snapshot; a configuration resolved outside the disposable mirror is rejected before it is imported. Project mode uses the project's root `.prettierignore` and `.gitignore`. Copy mode imports project-root ignore files once as formatting-only exclusions; custom ignore paths are not imported, and later changes to the original ignore files are not synchronized.
 
-Relative snapshot symlinks to contained regular files, including configuration files and link chains, are preserved in the disposable mirror. Absolute, escaping, broken, cyclic, and directory snapshot links make project formatting incomplete rather than silently dropping their configuration or reading live files.
+Relative snapshot symlinks to contained files and folders, including configuration files and link chains, are preserved in the disposable mirror. Absolute, escaping, broken, and cyclic snapshot links make project formatting incomplete rather than silently dropping their configuration or reading live files.
 
-The project formatter receives a reduced environment and a temporary `HOME`, but it is not an operating-system sandbox. Configuration and plugins still run with the invoking account's filesystem and network permissions, and their behavior can vary with Node.js, the operating system, environment variables, or external services. Only enable project formatting after reviewing the code selected by the scan. CI should grant `--trust-project-prettier` only in a trusted workflow and must not add it automatically for unreviewed pull-request code.
+The project formatter receives a reduced environment and a temporary `HOME`, but it is not an operating-system sandbox. Configuration and plugins still run with the invoking account's filesystem and network permissions, and their behavior can vary with Node.js, the operating system, environment variables, or external services. Only enable project formatting after reviewing the code selected by the scan. CI should grant `--trust prettier` only in a trusted workflow and must not add it automatically for unreviewed pull-request code.
 
 This boundary is an adoption tradeoff: teams with native configs may see different Zedbee results because those files are not loaded. Configure supported differences in `.zedbeerc.jsonc` and use the shipped schema for editor validation. `zedbee checks` shows the effective settings, profile or repository source, and ordered overrides without running analysis.
 
@@ -117,7 +123,7 @@ git fetch --no-tags origin main
 npx zedbee scan --base origin/main --format sarif > zedbee.sarif
 ```
 
-Zedbee resolves the unique merge base between `origin/main` and committed `HEAD`, then scans the committed merge-base-to-`HEAD` change. The base ref and sufficient common ancestry must already be present. Zedbee does not fetch, deepen, or unshallow the repository. Missing shallow history returns an incomplete report and exit code 2 without changing the checkout; fetch more history and retry.
+Zedbee resolves the merge base between `origin/main` and committed `HEAD`, then scans the committed merge-base-to-`HEAD` change. The base ref and sufficient common ancestry must already be present. Zedbee does not fetch, deepen, or unshallow the repository. Missing shallow history returns an incomplete report and exit code 2 without changing the checkout; fetch more history and retry.
 
 Base mode reads configuration and source only from the committed target tree. Staged, unstaged, and untracked files do not participate, and no base-mode command changes the index, working tree, `HEAD`, or refs. There is intentionally no `fix --base`: the comparison describes immutable commits, while managed fixes operate on reviewed working files in the staged-index workflow.
 
@@ -125,13 +131,13 @@ When enabled, vulnerability analysis sends package name, exact version, and the 
 
 ## Secret scanning inputs
 
-Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular UTF-8 text files up to 1 MiB are supported. Binary files containing NUL bytes are skipped. Invalid UTF-8, oversized files, missing required snapshot content, and symbolic links make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
+Secretlint scans non-deleted changed files from both selected snapshots: committed `HEAD` and the exact index in index mode, or the resolved merge base and committed `HEAD` in base mode. Regular text files up to 8 MiB are supported, including text in older encodings such as Latin-1. Binary files containing NUL bytes are skipped. Symbolic links are skipped too: Git stores only the path they point to, and a linked file in the repository is scanned when it changes. Oversized files and missing required snapshot content make the secret check incomplete with the affected repository-relative path and remediation. Other Git history is not scanned.
 
 Secret findings and overlapping source excerpts are always redacted. Zedbee never loads project Secretlint configuration.
 
 ## Reports and automation
 
-Ink is the interactive human interface. Automatic scans always write a complete versioned JSON report to protected operating-system temporary storage, even for passes with zero findings, and print its path before and after the final result. Wide ordinary TTY output is branded Ink; narrow, redirected, CI, `TERM=dumb`, and screen-reader automatic output is linear and ANSI-free. The 25-item default limits findings only and prioritizes blockers first for automatic output and explicit `--format ink`. Counts, disclosures, incomplete checks, warnings, guidance, and paths are never limited. Explicit Ink writes a report only when its finding preview overflows. `reporting.terminalFindingLimit: "all"` disables abbreviation. The default `temporaryReportMaxAge` is `"24h"`. Temporary reports become eligible for cleanup at the configured age and are removed during a subsequent Zedbee maintenance run. The operating system may remove them sooner. These handoffs are not archives.
+Ink is the interactive human interface. Automatic scans always write a complete versioned JSON report to protected operating-system temporary storage, even for passes with zero findings, and print its path before and after the final result. Wide ordinary TTY output is branded Ink; narrow, redirected, CI, `TERM=dumb`, and screen-reader automatic output is linear and ANSI-free. The 25-item default limits findings only and prioritizes blockers first for automatic output and explicit `--format ink`. Counts, disclosures, incomplete checks, warnings, guidance, and paths are never limited. Explicit Ink writes a report only when its finding preview overflows. `reporting.terminalFindingLimit: "all"` disables abbreviation. The default `temporaryReportMaxAge` is `"24h"`. Temporary reports become eligible for cleanup at the configured age. Later scans clean the current checkout and may also clean reports registered by newer versions from other checkouts. Cross-checkout cleanup is bounded and best effort; older reports with unknown retention are cleaned only when their own checkout runs maintenance. The operating system may remove them sooner. These handoffs are not archives.
 
 Stable text, versioned JSON, and SARIF 2.1.0 are suitable for redirection, coding tools, and CI. Every explicit text, JSON, and SARIF export is complete: it includes every finding and incomplete-scan notification, has no finding cap, and writes no sidecar. Durable JSON or SARIF requires explicit output/redirection. Forced Ink remains a bounded preview rather than a complete export.
 
@@ -143,7 +149,7 @@ npx zedbee scan --format sarif > zedbee.sarif
 
 SARIF remains non-interactive and retains the normal scan exit status: exit code 0 allows the proposed change, 1 indicates completed blocking findings, and 2 indicates incomplete required analysis. An OSV outage configured as `warn` remains visible as incomplete but does not by itself block. Terminal presentation and explicit exports have separate contracts, so terminal finding limits never abbreviate explicitly requested text, JSON, or SARIF.
 
-Coding tools must process the complete report path and respect exit code 2 as incomplete—not clean. Fixing only the visible preview is insufficient. The path appears only after the report exists completely. Cleanup and write warnings are non-blocking maintenance diagnostics; a report failure, including a write failure, restores full terminal output with all findings, provides no false path or configured guidance, preserves the canonical scan outcome, and prints fixed `REPORT UNAVAILABLE` alerts twice. Each fixed alert confirms that nothing was hidden and all findings are shown above. `REPORT DELIVERY WARNING` is a detail panel for report-maintenance information, not the fixed failure alert. Automatic reports use the disk source-excerpt policy: default interactive excerpts are omitted from the file unless `reporting.sourceExcerpts` is `always` or `--include-source` is used; secret content remains redacted.
+Coding tools must process the complete report path and respect exit code 2 as incomplete—not clean. Fixing only the visible preview is insufficient. The path appears only after the report exists completely. Cleanup and write warnings are non-blocking maintenance diagnostics; a report failure, including a write failure, restores full terminal output with all findings, provides no false path or configured guidance, preserves the canonical scan outcome, and prints fixed `REPORT UNAVAILABLE` alerts twice. Each fixed alert confirms that nothing was hidden and all findings are shown above. `REPORT DELIVERY WARNING` is a detail panel for report-maintenance information, not the fixed failure alert. Automatic reports use the disk source-excerpt policy: default interactive excerpts are omitted from the file unless `reporting.source` is `always` or `--source include` is used; secret content remains redacted.
 
 ## Managed fixes
 
@@ -226,7 +232,7 @@ new release. Release rehearsal and tagging require complete Git history and an i
 immediately preceding release tag, in addition to the named historical regression fixtures.
 
 For an unpublished preview handoff, check out the reviewed commit with a clean
-working tree and run `node scripts/pack-preview.mjs 0.1.0-beta.24 /path/to/output`.
+working tree and run `node scripts/pack-preview.mjs 0.1.0-beta.25 /path/to/output`.
 Use the intended beta version and an existing output directory outside the checkout.
 The script builds with the normal prepack checks, encodes the full Git commit in
 the preview version, verifies the repacked contents, and leaves the release

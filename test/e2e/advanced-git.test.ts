@@ -2,9 +2,9 @@ import { mkdtemp, readFile, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { runScan } from "../../src/scan/run-scan.js";
-import { GitClient } from "../../src/git/client.js";
-import { buildCommitSnapshotPair } from "../../src/git/snapshot.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { GitClient } from "#src/core/git/client.js";
+import { buildCommitSnapshotPair } from "#src/core/git/snapshot/build.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 describe("advanced staged Git states", () => {
@@ -24,8 +24,7 @@ describe("advanced staged Git states", () => {
     const pair = await buildCommitSnapshotPair(
       repository.root,
       new GitClient(repository.root),
-      baselineCommit,
-      targetCommit,
+      { baselineCommit, targetCommit },
     );
     onTestFinished(pair.cleanup);
 
@@ -36,7 +35,9 @@ describe("advanced staged Git states", () => {
       "export const value = 2;\n",
     );
     await pair.cleanup();
-    expect((await repository.git(["write-tree"])).stdout).toBe(beforeIndex.stdout);
+    expect((await repository.git(["write-tree"])).stdout).toBe(
+      beforeIndex.stdout,
+    );
   });
 
   it("returns incomplete for a staged Git LFS pointer", async () => {
@@ -52,6 +53,29 @@ describe("advanced staged Git states", () => {
     const report = await runScan({ repositoryRoot: repository.root });
 
     expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
+  });
+
+  it("still checks the other files beside a staged Git LFS pointer", async () => {
+    const repository = await createGitRepository();
+    await repository.write("package.json", '{"name":"fixture"}\n');
+    await repository.commitAll("base");
+    await repository.write(
+      "logo.png",
+      "version https://git-lfs.github.com/spec/v1\noid sha256:0123456789abcdef\nsize 42\n",
+    );
+    await repository.write("bad.js", "export const   bad=1\n");
+    await repository.git(["add", "--all"]);
+
+    const report = await runScan({ repositoryRoot: repository.root });
+
+    expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
+    expect(report.checks[0]?.error).toMatchObject({
+      code: "GIT_LFS_POINTER",
+      path: "logo.png",
+    });
+    expect(report.summary.findings.map(({ rule }) => rule)).toContain(
+      "prettier",
+    );
   });
 
   it("returns incomplete for staged binary JavaScript", async () => {
@@ -107,14 +131,9 @@ describe("advanced staged Git states", () => {
     const report = await runScan({ repositoryRoot: repository.root });
 
     expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
-    expect(report.checks).toMatchObject([
-      {
-        error: {
-          code: "GIT_SUBMODULE_UNAVAILABLE",
-          path: "vendor/demo",
-        },
-      },
-    ]);
+    expect(report.checks[0]).toMatchObject({
+      error: { code: "GIT_SUBMODULE_UNAVAILABLE", path: "vendor/demo" },
+    });
   });
 
   it("scans and commits exactly the staged file when another path is intent-to-add", async () => {
@@ -122,7 +141,7 @@ describe("advanced staged Git states", () => {
     await repository.write("package.json", '{"name":"fixture"}\n');
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("base");
     await repository.write("staged.txt", "staged\n");

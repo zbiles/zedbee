@@ -5,7 +5,7 @@ import { execa } from "execa";
 import { expect, it } from "vitest";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const root = resolve(import.meta.dirname, "../..");
@@ -39,7 +39,7 @@ it.each([".", "web"])(
         );
         return join(scratch, JSON.parse(packed.stdout)[0].filename as string);
       };
-      const tarball = sharedPackedTarball()?.path ?? (await pack(root));
+      const { path: tarball } = await packedTarball(root);
       const fixtures = [
         ["react", "react-19-2-0", "^19.2.0"],
         ["react-dom", "react-dom-19-2-0", "^19.2.0"],
@@ -141,8 +141,8 @@ it.each([".", "web"])(
       assert.equal(inkRequire.resolve('react'), own.resolve('react'));
       const reconcilerRequire = createRequire(inkRequire.resolve('react-reconciler'));
       assert.equal(reconcilerRequire.resolve('react'), own.resolve('react'));
-      const { managedKnipEntry } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/checks/dead-code/managed-knip.js')));
-      const { readInstalledPackageVersion, observationCacheEngineIdentity } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/checks/engine-identity.js')));
+      const { managedKnipEntry } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/core/checks/contract/managed-knip.js')));
+      const { readInstalledPackageVersion, observationCacheEngineIdentity } = await import(pathToFileURL(join(process.cwd(), 'node_modules/zedbee/dist/core/checks/contract/engine-identity.js')));
       assert.equal(readInstalledPackageVersion('knip'), ${JSON.stringify(zedbee.vendoredDependencies.knip)});
       assert.ok(observationCacheEngineIdentity('deadCode').startsWith('knip@' + ${JSON.stringify(zedbee.vendoredDependencies.knip)} + '+'));
       const knipRequire = createRequire(managedKnipEntry);

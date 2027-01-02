@@ -1,6 +1,8 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/scan/run-scan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+
 it("reports only staged deletions after failed staging without touching untracked content", async () => {
   const repo = await createGitRepository();
   await repo.write("old.md", "Old docs\n");
@@ -20,6 +22,7 @@ it("reports only staged deletions after failed staging without touching untracke
   expect(report.summary.passed).toBe(0);
   expect((await repo.git(["status", "--porcelain"])).stdout).toBe(before);
 });
+
 it("still blocks a deleted imported source file", async () => {
   const repo = await createGitRepository();
   await repo.write("package.json", '{"name":"fixture","private":true}');
@@ -41,11 +44,12 @@ it("still blocks a deleted imported source file", async () => {
   ).toBe(true);
   expect(report.changeSummary?.deleted).toBe(1);
 });
+
 it("retains known counts when analysis cannot finish", async () => {
   const repo = await createGitRepository();
   await repo.write("README.md", "baseline\n");
   await repo.commitAll("baseline");
-  await repo.write("large.txt", "x".repeat(1024 * 1024 + 1));
+  await repo.write("large.txt", "x".repeat(LIMITS.secrets.fileBytes + 1));
   await repo.git(["add", "large.txt"]);
   const report = await runScan({ repositoryRoot: repo.root, cache: false });
   expect(report.outcome).toBe("incomplete");
@@ -56,19 +60,20 @@ it("retains known counts when analysis cannot finish", async () => {
     renamed: 0,
   });
 });
+
 it("does not claim all checks were disabled when selected targets are excluded", async () => {
   const repo = await createGitRepository();
-  const { CHECK_IDS } = await import("../../src/config/schema.js");
+  const { CHECK_IDS } = await import("#src/core/catalog/check-ids.js");
   const { allowedScanDetail } =
-    await import("../../src/reporting/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({
-      schemaVersion: 1,
+      schemaVersion: 2,
       checks: Object.fromEntries(
         CHECK_IDS.map((id) => [id, id === "secrets" ? "error" : "off"]),
       ),
-      pathExclusions: [
+      exclusions: [
         {
           files: ["fixture.txt"],
           checks: ["secrets"],

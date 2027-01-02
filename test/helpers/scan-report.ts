@@ -4,9 +4,9 @@ import type {
   Observation,
   RunSummary,
   SourceLocation,
-} from "../../src/core/types.js";
-import type { ScanReport } from "../../src/scan/report.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/reporting/agent-guidance.js";
+} from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
 
 export function createFinding(overrides: Partial<Finding> = {}): Finding {
   return {
@@ -87,7 +87,6 @@ export function createReport(overrides: Partial<ScanReport> = {}): ScanReport {
     findings: [],
   };
   return {
-    schemaVersion: 1,
     outcome: "pass",
     exitCode: 0,
     repositoryRoot: "/repo",

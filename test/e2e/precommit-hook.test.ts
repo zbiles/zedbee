@@ -2,12 +2,11 @@ import { chmod, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,
-  sharedPackedTarball,
+  packedTarball,
 } from "../helpers/packed-install.js";
 
 const packageRoot = fileURLToPath(new URL("../..", import.meta.url));
@@ -16,24 +15,7 @@ let tarballPath: string;
 
 beforeAll(async () => {
   packDirectory = await mkdtemp(join(tmpdir(), "zedbee-hook-pack-"));
-  const shared = sharedPackedTarball();
-  if (shared !== null) {
-    tarballPath = shared.path;
-    return;
-  }
-  const packed = await execa(
-    "npm",
-    ["pack", "--json", "--ignore-scripts", "--pack-destination", packDirectory],
-    {
-      cwd: packageRoot,
-      env: { npm_config_cache: join(packDirectory, "npm-cache") },
-      reject: false,
-      stdin: "ignore",
-    },
-  );
-  expect(packed.exitCode).toBe(0);
-  const metadata = JSON.parse(packed.stdout) as Array<{ filename: string }>;
-  tarballPath = join(packDirectory, metadata[0]!.filename);
+  tarballPath = (await packedTarball(packageRoot)).path;
 });
 
 afterAll(async () => {
@@ -54,9 +36,9 @@ describe("raw pre-commit hook", () => {
     await repository.write(
       ".zedbeerc.jsonc",
       JSON.stringify({
-        schemaVersion: 1,
+        schemaVersion: 2,
         profile: "fast",
-        resources: { git: { softTimeout: "1ms" } },
+        git: { warnAfter: "1ms" },
       }),
     );
     await repository.write(
@@ -88,7 +70,7 @@ describe("raw pre-commit hook", () => {
 
     const hookReport = await readFile(reportPath, "utf8");
     expect(committed.exitCode, committed.stderr).toBe(0);
-    expect(committed.stderr).toContain("GIT SOFT TIMEOUT");
+    expect(committed.stderr).toContain("GIT IS SLOW");
     expect(JSON.parse(hookReport)).toMatchObject({
       outcome: "pass",
       exitCode: 0,
@@ -118,7 +100,7 @@ describe("raw pre-commit hook", () => {
     );
     await repository.write(
       ".zedbeerc.jsonc",
-      '{"schemaVersion":1,"profile":"fast"}\n',
+      '{"schemaVersion":2,"profile":"fast"}\n',
     );
     await repository.commitAll("fixture setup");
 
