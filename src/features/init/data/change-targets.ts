@@ -143,7 +143,6 @@ export async function validateChange(
       )
         throw unsafeTarget();
       path = configured;
-      await validateAncestors(root, path);
     }
   } else {
     if (!EXACT_TARGETS.has(portable) || portable !== change.relativePath) {
@@ -154,11 +153,9 @@ export async function validateChange(
     await validateAncestors(root, path);
   }
   const before = await currentContents(path);
-  const beforeHash = before === null ? null : initContentHash(before);
   if (
-    beforeHash !== change.beforeHash ||
-    change.afterHash !== initContentHash(change.after) ||
-    change.before !== before
+    change.before !== before ||
+    change.afterHash !== initContentHash(change.after)
   ) {
     throw new InitRefusalError(
       `Zedbee initialization proposal is stale: ${change.relativePath} changed after the preview. Rerun zedbee init.`,

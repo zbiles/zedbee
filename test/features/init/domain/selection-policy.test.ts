@@ -159,4 +159,47 @@ describe("shared init selection policy", () => {
       expect(selected.executableEvaluatedConfigs).toBeUndefined();
     },
   );
+
+  it("separates a root project from the folders that need an override", () => {
+    const base = context();
+    const options = buildInitSelectionOptions(
+      {
+        ...base,
+        formatting: { ...base.formatting, projectRoots: [".", "web"] },
+      },
+      { profile: "recommended", formatting: "project" },
+    );
+    expect(options.formattingProjectRoots).toEqual(["web"]);
+    expect(options.formattingRootProject).toBe(true);
+  });
+
+  it("passes on a profile only when someone chose it", () => {
+    const choose = (profileExplicit?: boolean) =>
+      buildInitSelectionOptions(context(), {
+        profile: "fast",
+        ...(profileExplicit === undefined ? {} : { profileExplicit }),
+      }).profile;
+    expect(choose(false)).toBeUndefined();
+    expect(choose(true)).toBe("fast");
+    expect(choose()).toBe("fast");
+  });
+
+  it("rewrites every check when the command line names them", () => {
+    const base = context();
+    const selection = {
+      profile: "fast" as const,
+      checks: ["lint" as const],
+      changedChecks: [],
+    };
+    expect(buildInitSelectionOptions(base, selection).changedChecks).toEqual(
+      [],
+    );
+    const named = {
+      ...base,
+      defaults: { ...base.defaults, checks: ["lint" as const] },
+    };
+    expect(
+      buildInitSelectionOptions(named, selection).changedChecks,
+    ).toBeUndefined();
+  });
 });

@@ -195,3 +195,55 @@ it.each([false, true])(
     }
   },
 );
+
+/** The settings after running init again with another ESLint choice. */
+function settingsAfter(
+  settings: Record<string, unknown>,
+  eslintEngine?: "managed" | "project",
+) {
+  const proposal = createInitProposal(inspection, {
+    ...options,
+    configBefore: JSON.stringify({ schemaVersion: 2, ...settings }),
+    ...(eslintEngine === undefined ? { checks: ["lint"] } : { eslintEngine }),
+  });
+  return JSON.parse(proposal.files[0]!.after) as {
+    checks: Record<string, unknown>;
+    overrides: readonly { checks: { lint: { engine: string } } }[];
+  };
+}
+
+const webUses = (engine: string) => ({
+  overrides: [{ files: ["web/**"], checks: { lint: { engine } } }],
+});
+
+it.each(["project", "managed"] as const)(
+  "choosing %s ESLint leaves no folder on the other choice's engine",
+  (chosen) => {
+    const { overrides } = settingsAfter(webUses("project"), chosen);
+    expect(overrides[0]!.checks.lint.engine).toBe(chosen);
+  },
+);
+
+it("keeps comments beside a React setting it does not change", () => {
+  const proposal = createInitProposal(inspection, {
+    ...options,
+    eslintEngine: "project",
+    configBefore: `{
+  "schemaVersion": 2,
+  "checks": {
+    "reactCorrectness": {
+      // ours
+      "severity": "warn"
+    }
+  }
+}
+`,
+  });
+  expect(proposal.files[0]!.after).toContain("// ours");
+});
+
+it("adds no React settings when only one folder uses project ESLint", () => {
+  const { checks } = settingsAfter(webUses("project"));
+  expect(checks).not.toHaveProperty("reactCorrectness");
+  expect(checks).not.toHaveProperty("reactAccessibility");
+});

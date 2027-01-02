@@ -139,7 +139,6 @@ function applyOsvUnavailable(
 ): string {
   const checks: unknown = parse(source)?.checks;
   const existing = isRecord(checks) ? checks.vulnerabilities : undefined;
-  if (existing === "off") return source;
   if (existing === "error" || existing === "warn")
     return setJsoncValue(source, ["checks", "vulnerabilities"], {
       severity: existing,
