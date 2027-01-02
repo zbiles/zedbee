@@ -48,9 +48,9 @@ export interface InspectionContext {
   readonly mergeComparison?: boolean;
   /** Explicit comparison of committed revisions. */
   readonly baseComparison?: boolean;
-  repositoryRoot: string;
-  changeSet: ChangeSet;
-  config: ResolvedConfig;
+  readonly repositoryRoot: string;
+  readonly changeSet: ChangeSet;
+  readonly config: ResolvedConfig;
   /** Original root policy for per-file resolution before target scheduling. */
   readonly filePolicyConfig?: ResolvedConfig;
   /**
@@ -59,8 +59,8 @@ export interface InspectionContext {
    * set it.
    */
   readonly projectPrettierTrust?: boolean;
-  baselineInspection: RepositoryInspection;
-  targetInspection: RepositoryInspection;
+  readonly baselineInspection: RepositoryInspection;
+  readonly targetInspection: RepositoryInspection;
 }
 
 /** Internal dispatcher-to-policy-evaluator contract. */

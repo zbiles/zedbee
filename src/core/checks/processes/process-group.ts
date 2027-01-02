@@ -46,39 +46,52 @@ export function signalProcessGroup(pid: number, signal: NodeJS.Signals): void {
   }
 }
 
-async function signalStoppingGroup(
-  pid: number,
-  signal: NodeJS.Signals,
-): Promise<void> {
+/** What `ps` shows for a process that has ended (Z, X) or is ending (E, macOS). */
+const ENDING_STATE = /^[ZX]|E/u;
+
+async function hasLiveMember(group: number): Promise<boolean> {
+  const stdout = await readProcessInventory("pid=,pgid=,stat=");
+  return stdout
+    .trim()
+    .split("\n")
+    .filter(Boolean)
+    .some((line) => {
+      const row = /^\s*\d+\s+(\d+)\s+(\S+)\s*$/u.exec(line);
+      if (!row) throw new Error("Invalid process inventory");
+      return Number(row[1]) === group && !ENDING_STATE.test(row[2]!);
+    });
+}
+
+/**
+ * Asks a group to end. macOS refuses to signal one whose members have all ended
+ * or are ending, so a refusal says nothing yet: the caller keeps waiting.
+ */
+export function requestGroupEnd(pid: number): void {
   try {
-    signalProcessGroup(pid, signal);
+    signalProcessGroup(pid, "SIGTERM");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "EPERM") throw error;
-    // Darwin can report EPERM for an existing group containing only zombies.
-    // Such a group still needs ESRCH proof after its parent reaps it. A live
-    // member or unavailable inventory instead preserves the permission failure.
-    try {
-      const stdout = await readProcessInventory("pid=,pgid=,stat=");
-      for (const line of stdout.trim().split("\n").filter(Boolean)) {
-        const row = /^\s*(\d+)\s+(\d+)\s+(\S+)\s*$/u.exec(line);
-        if (!row || (Number(row[2]) === pid && !row[3]!.startsWith("Z")))
-          throw error;
-      }
-    } catch {
-      throw error;
-    }
+  }
+}
+
+/** Kills a group that outlived its grace, or throws when it may not be killed. */
+async function forceGroupEnd(pid: number): Promise<void> {
+  try {
+    signalProcessGroup(pid, "SIGKILL");
+  } catch (error) {
+    if (await hasLiveMember(pid).catch(() => true)) throw error;
   }
 }
 
 /** The parent retains this group identity before any engine can start. */
 export async function stopProcessGroup(pid: number): Promise<void> {
   if (!processGroupAlive(pid)) return;
-  await signalStoppingGroup(pid, "SIGTERM");
+  requestGroupEnd(pid);
   const forceAt = performance.now() + LIMITS.processes.terminationGraceMs;
   let forced = false;
   while (processGroupAlive(pid)) {
     if (!forced && performance.now() >= forceAt) {
-      await signalStoppingGroup(pid, "SIGKILL");
+      await forceGroupEnd(pid);
       forced = true;
     }
     await new Promise<void>((resolve) =>

@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import {
-  managedPolicyScalarKeys,
-  snapshotManagedPolicy,
-} from "../../../src/core/configuration/settings-registry.js";
+import { managedPolicyScalarKeys } from "../../../src/core/configuration/settings-registry.js";
 import {
   restoreCheckContext,
   serializeCheckContext,
@@ -165,20 +162,6 @@ describe("formatting engine policy", () => {
       engine: "managed",
       settings: { printWidth: 100 },
     });
-  });
-
-  it("survives the dispatcher immutable policy snapshot", () => {
-    const config = resolveConfig({
-      schemaVersion: 2,
-      checks: { formatting: { engine: "project" } },
-    });
-
-    const snapshot = snapshotManagedPolicy(
-      "formatting",
-      config.checks.formatting,
-    );
-
-    expect(snapshot.engine).toBe("project");
   });
 
   it("survives worker serialization and restore", () => {

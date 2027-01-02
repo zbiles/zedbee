@@ -22,6 +22,19 @@ function identifierNames(
   return names;
 }
 
+const BINDING_KINDS = [
+  "formal_parameters",
+  "arrow_function",
+  "variable_declarator",
+  "function_declaration",
+  "function_expression",
+  "generator_function_declaration",
+  "generator_function",
+  "class_declaration",
+  "class",
+  "catch_clause",
+];
+
 /** Whether anything other than loading a module binds the name in this file. */
 export function hasNonImportBinding(
   context: RuleContext,
@@ -29,7 +42,7 @@ export function hasNonImportBinding(
 ): boolean {
   const cached = context.nonImportBindings.get(name);
   if (cached !== undefined) return cached;
-  const result = context.nodes.some((node) => {
+  const result = context.ofKind(...BINDING_KINDS).some((node) => {
     const kind = node.kind();
     if (kind === "formal_parameters")
       return identifierNames(context, node).has(name);

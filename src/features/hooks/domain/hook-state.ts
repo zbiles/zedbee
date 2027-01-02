@@ -1,3 +1,4 @@
+import { HookInstallationError } from "../contract/installation-error.js";
 import { DEFAULT_LEFTHOOK_FILE, HOOK_PATHS } from "../contract/hook-paths.js";
 import {
   existingLefthookFile,
@@ -92,6 +93,16 @@ async function huskyPreCommitState(
       };
 }
 
+/** A package.json nobody can read configures no hook. */
+function manifestInvokesZedbee(manifest: string): boolean {
+  try {
+    return hasZedbeeSimpleGitHooksConfig(manifest);
+  } catch (error) {
+    if (error instanceof HookInstallationError) return false;
+    throw error;
+  }
+}
+
 async function readPreCommitSources(root: string) {
   const hookPath = await gitHookPath(root, "pre-commit");
   const lefthookPath =
@@ -112,7 +123,7 @@ async function readPreCommitSources(root: string) {
     simpleGitHooksConfigured:
       simpleGitHooks !== undefined &&
       (simpleGitHooksPath === undefined
-        ? hasZedbeeSimpleGitHooksConfig(simpleGitHooks)
+        ? manifestInvokesZedbee(simpleGitHooks)
         : mentionsZedbeeScan(simpleGitHooks)),
   };
 }
