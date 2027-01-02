@@ -99,3 +99,26 @@ describe("a file that was not formatted before the change", () => {
     ).toEqual(["1-1"]);
   });
 });
+
+describe("a .jsonc file", () => {
+  const COMMAS = '{\n  // why\n  "a": [\n    "x", // one\n  ],\n  "b": 1,\n}\n';
+  const PLAIN = COMMAS.replaceAll(/,(?= \/\/ one|\n\})/gu, "");
+
+  it.each([
+    ["with trailing commas", COMMAS],
+    ["without them", PLAIN],
+  ])("keeps its style %s", async (_style, after) => {
+    expect(
+      await reportedLines("a.jsonc", after.replace("1", "2"), after),
+    ).toEqual([]);
+  });
+
+  it("reports a line that does not follow the style of the file", async () => {
+    expect(
+      await reportedLines("a.jsonc", PLAIN, PLAIN.replace('"x"', '"x",')),
+    ).toEqual(["4-4"]);
+    expect(
+      await reportedLines("a.jsonc", COMMAS, COMMAS.replace('"x",', '"x"')),
+    ).toEqual(["4-4"]);
+  });
+});
