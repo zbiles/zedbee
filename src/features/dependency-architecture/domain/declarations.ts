@@ -1,14 +1,14 @@
 import { posix } from "node:path";
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { owningWorkspace } from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { PreparedSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
-import { leadsToInstalledPackage } from "../../../core/checks/compiler/path-mapping.js";
-import { isToolConfig } from "../../../core/checks/project/source-roles.js";
+} from "#src/core/project/types.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { PreparedSnapshotAliases } from "#src/core/checks/compiler/prepare-aliases.js";
+import { leadsToInstalledPackage } from "#src/core/checks/compiler/path-mapping.js";
+import { isToolConfig } from "#src/core/checks/project/source-roles.js";
 import type { ProgramInput } from "./graph.js";
 import type { DependencyDeclarations } from "./declaration-rules.js";
 

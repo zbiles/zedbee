@@ -1,7 +1,7 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { openKernelFileLease } from "../../../core/platform/kernel-lease.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { openKernelFileLease } from "#src/core/platform/kernel-lease.js";
 import { constants, type BigIntStats } from "node:fs";
 import {
   lstat,
@@ -14,8 +14,8 @@ import {
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, parse } from "node:path";
 import { randomBytes } from "node:crypto";
-import { SHA256_HEX } from "../../../shared/sha256.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 
 export interface ServiceRecord {
   readonly version: 1;
@@ -131,9 +131,10 @@ export class ServiceState {
       if (!stat.isDirectory() || stat.isSymbolicLink())
         throw new ServiceUnavailableError();
       if (process.platform === "win32")
-        (
-          await import("../../../core/platform/windows/pipe.js")
-        ).verifyWindowsPath(path, false);
+        (await import("#src/core/platform/windows/pipe.js")).verifyWindowsPath(
+          path,
+          false,
+        );
       else if ((stat.mode & 0o022n) !== 0n && (stat.mode & 0o1000n) === 0n)
         throw new ServiceUnavailableError();
     }
@@ -144,15 +145,16 @@ export class ServiceState {
     if ((await realpath(this.directory)) !== this.directory)
       throw new ServiceUnavailableError();
     if (process.platform === "win32")
-      (
-        await import("../../../core/platform/windows/pipe.js")
-      ).verifyWindowsPath(this.directory, true);
+      (await import("#src/core/platform/windows/pipe.js")).verifyWindowsPath(
+        this.directory,
+        true,
+      );
   }
   async prepare(): Promise<void> {
     await this.ancestry();
     if (process.platform === "win32")
       (
-        await import("../../../core/platform/windows/pipe.js")
+        await import("#src/core/platform/windows/pipe.js")
       ).createWindowsDirectory(this.directory);
     else
       await mkdir(this.directory, { mode: 0o700 }).catch((error) => {
@@ -163,9 +165,10 @@ export class ServiceState {
   private async checkedFile(path: string, create = false): Promise<FileHandle> {
     await this.checkDirectory();
     if (process.platform === "win32")
-      (
-        await import("../../../core/platform/windows/pipe.js")
-      ).verifyWindowsPath(path, true);
+      (await import("#src/core/platform/windows/pipe.js")).verifyWindowsPath(
+        path,
+        true,
+      );
     const file = await open(
       path,
       constants.O_NOFOLLOW |
@@ -229,7 +232,7 @@ export class ServiceState {
     if (process.platform === "win32") {
       await this.checkDirectory();
       const lease = (
-        await import("../../../core/platform/windows/pipe.js")
+        await import("#src/core/platform/windows/pipe.js")
       ).openWindowsStateLease(path, create);
       return {
         acquire: lease.acquire,
@@ -320,7 +323,7 @@ export class ServiceState {
       try {
         if (process.platform === "win32")
           (
-            await import("../../../core/platform/windows/pipe.js")
+            await import("#src/core/platform/windows/pipe.js")
           ).restrictCreatedWindowsPath(temporary);
         await file.writeFile(JSON.stringify(value));
         await file.sync();

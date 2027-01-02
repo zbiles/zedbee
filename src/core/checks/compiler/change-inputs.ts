@@ -1,6 +1,6 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { SOURCE_PATH } from "../../project/source-paths.js";
-import { pathBelowRoot } from "../../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
+import { pathBelowRoot } from "#src/shared/repository-path.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   COMPILER_DEPENDENCY,
@@ -10,7 +10,7 @@ import {
   changedCompilerPaths,
 } from "./paths.js";
 import { posix, resolve } from "node:path";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "./config/configuration-paths.js";
 

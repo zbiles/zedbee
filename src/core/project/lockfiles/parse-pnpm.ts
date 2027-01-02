@@ -1,6 +1,6 @@
-import { isRecord } from "../../../shared/is-record.js";
-import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { isCollection, isMap, isNode, isPair, isScalar, type Node } from "yaml";
 import { inventoryError } from "./errors.js";
 import {
@@ -12,7 +12,7 @@ import {
   splitLocator,
   validatePackageName,
 } from "./normalize.js";
-import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "#src/shared/line-starts.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 import {
   parseYamlLockfileDocument,

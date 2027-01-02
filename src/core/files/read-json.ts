@@ -1,5 +1,5 @@
-import { LIMITS } from "../../shared/settings/limits.js";
-import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import type { ContainedFileReadHooks } from "./open-contained-file.js";
 import { readContainedFile } from "./read-contained-file.js";
 import type { SnapshotRegistry } from "./snapshot-registry.js";

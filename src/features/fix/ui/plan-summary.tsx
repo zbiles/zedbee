@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
 import type { FixPlan } from "../contract/types.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
-import { countLabel, countNoun } from "../../../shared/count-label.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { countLabel, countNoun } from "#src/shared/count-label.js";
 
 function SeverityCounts({
   summary,

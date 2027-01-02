@@ -1,4 +1,4 @@
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import type { InitProposal } from "../contract/types.js";
 
 /** The focusable setup rows, top to bottom: profile first, review last. */

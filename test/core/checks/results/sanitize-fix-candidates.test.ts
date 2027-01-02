@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sanitizeFixCandidates } from "../../../../src/core/checks/results/sanitize-fix-candidates.js";
+import { sanitizeFixCandidates } from "#src/core/checks/results/sanitize-fix-candidates.js";
 
 const settings = {
   printWidth: 80,

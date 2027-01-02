@@ -1,4 +1,4 @@
-import { isContainedImportSpecifier } from "../../../core/checks/project/import-specifier.js";
+import { isContainedImportSpecifier } from "#src/core/checks/project/import-specifier.js";
 
 export function rejectImport(): never {
   throw new TypeError("Dead-code import escaped the snapshot");

@@ -1,4 +1,4 @@
-import type { SourceLocation } from "../../../core/findings/types.js";
+import type { SourceLocation } from "#src/core/findings/types.js";
 
 export interface JscpdFileFragment {
   readonly name: string;

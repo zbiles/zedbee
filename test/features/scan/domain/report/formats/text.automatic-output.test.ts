@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { nextStepsLines } from "../../../../../../src/features/scan/domain/report/sections/next-steps.js";
-import type { TerminalPresentation } from "../../../../../../src/features/scan/domain/report/presentation.js";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { nextStepsLines } from "#src/features/scan/domain/report/sections/next-steps.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 import { fixtureTerminalWidth } from "./text-fixture.js";
 
 describe("renderText", () => {

@@ -1,24 +1,24 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectMetricEntitySpans } from "../../../../../src/core/findings/attribution/entities.js";
-import { observationCheckResult } from "../../../../../src/features/check-engine/domain/results/observation-result.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../../../src/core/configuration/file-policy.js";
-import type { CheckId } from "../../../../../src/core/catalog/check-ids.js";
-import type { Observation } from "../../../../../src/core/findings/types.js";
-import type { ChangeSet } from "../../../../../src/core/git/change-set.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import {
   context,
   metric,
-} from "../../../../core/checks/results/observation-fixture.js";
+} from "#test/core/checks/results/observation-fixture.js";
 
 const metricWork = vi.hoisted(() => ({ entityIdentityReads: 0 }));
 
 vi.mock(
-  "../../../../../src/core/findings/attribution/entities.js",
+  "#src/core/findings/attribution/entities.js",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../../../../src/core/findings/attribution/entities.js")
+        typeof import("#src/core/findings/attribution/entities.js")
       >();
     return {
       ...actual,

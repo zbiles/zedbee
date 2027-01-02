@@ -1,14 +1,14 @@
 import {
   isContainedPath,
   normalizeRepositoryPath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import type { SnapshotProgramInput } from "./host/compiler-host.js";
 import ts from "typescript";
 import { relative, resolve } from "node:path";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
-import { TOOL_DIRECTORY_SET } from "../../files/ignored-directories.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { TOOL_DIRECTORY_SET } from "#src/core/files/ignored-directories.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { loadSnapshotProgramInput } from "./config/config.js";
 import {
   installedAliases,

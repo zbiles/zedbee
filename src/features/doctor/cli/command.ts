@@ -2,17 +2,20 @@ import type {
   Diagnostic,
   DiagnosticContext,
 } from "../contract/diagnostic-types.js";
-import { defined } from "../../../shared/defined.js";
-import { jsonDocument } from "../../../shared/json-document.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { deliverDashboard, useStaticDashboard } from "../../reports/index.js";
+import { defined } from "#src/shared/defined.js";
+import { jsonDocument } from "#src/shared/json-document.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import {
+  deliverDashboard,
+  useStaticDashboard,
+} from "#src/features/reports/index.js";
 import { diagnoseSetup } from "../domain/diagnostics.js";
 import {
   terminalColorEnabled,
   terminalText,
   type TerminalTextTone,
-} from "../../../shared/text/style.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+} from "#src/shared/text/style.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 type DoctorOutputFormat = "auto" | "text" | "json";
 

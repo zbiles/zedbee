@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { mkdtemp } from "node:fs/promises";
-import { createProjectPrettierFixture } from "../../../helpers/project-prettier.js";
+import { createProjectPrettierFixture } from "#test/helpers/project-prettier.js";
 
 describe("project Prettier engine", () => {
   it.each(["3.0.3", "3.9.6"])(

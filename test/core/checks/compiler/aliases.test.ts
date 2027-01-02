@@ -1,15 +1,15 @@
-import { sourceEntityName } from "../../../../src/core/findings/attribution/source-identity.js";
+import { sourceEntityName } from "#src/core/findings/attribution/source-identity.js";
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
-import { createManagedKnipConfig } from "../../../../src/features/dead-code/domain/managed-config.js";
-import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
-import { loadSnapshotAliases } from "../../../../src/core/checks/compiler/aliases.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
+import { createManagedKnipConfig } from "#src/features/dead-code/domain/managed-config.js";
+import { dependencyArchitectureAdapter } from "#src/features/dependency-architecture/domain/adapter.js";
+import { loadSnapshotAliases } from "#src/core/checks/compiler/aliases.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 async function aliasContext(
   files: Readonly<Record<string, string>>,

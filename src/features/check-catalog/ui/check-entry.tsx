@@ -6,9 +6,9 @@ import {
   configurationValueLine,
 } from "../domain/configuration-presentation.js";
 import type { CheckDescription } from "../contract/description.js";
-import { displayRepositoryPath } from "../../../shared/display-text.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { displayRepositoryPath } from "#src/shared/display-text.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import {
   applicabilityDisplay,
   customizedValues,

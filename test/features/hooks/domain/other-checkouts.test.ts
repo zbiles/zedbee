@@ -2,10 +2,10 @@ import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, onTestFinished, vi } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { resolveInteractiveHookChoices } from "../../../../src/features/init/cli/hook-choices.js";
-import { installTrackedHooks } from "../../../../src/features/init/domain/tracked-hooks.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { resolveInteractiveHookChoices } from "#src/features/init/cli/hook-choices.js";
+import { installTrackedHooks } from "#src/features/init/domain/tracked-hooks.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 beforeEach(() => {
   vi.stubEnv("CI", "");

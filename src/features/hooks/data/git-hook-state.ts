@@ -1,6 +1,6 @@
 import { HookInstallationError } from "../contract/installation-error.js";
 import { resolve } from "node:path";
-import { GitClient } from "../../../core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import { HOOK_PATHS, HOOKS_PATH_SETTING } from "../contract/hook-paths.js";
 import {
   SCAN_HOOK_NAMES,

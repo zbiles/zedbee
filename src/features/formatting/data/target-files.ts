@@ -1,20 +1,20 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import {
   isGeneratedLockfile,
   isSupportedPrettierPath,
-} from "../../../core/checks/applicability/formatting-paths.js";
-import type { prettierOptions } from "../../../core/configuration/checks/formatting.js";
-import type { CheckResult } from "../../../core/findings/types.js";
+} from "#src/core/checks/applicability/formatting-paths.js";
+import type { prettierOptions } from "#src/core/configuration/checks/formatting.js";
+import type { CheckResult } from "#src/core/findings/types.js";
 import {
   capturedSourcePaths,
   capturedSourceInput,
-} from "../../../core/files/source-capture.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
+} from "#src/core/files/source-capture.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { incompleteResult } from "#src/core/checks/results/incomplete-result.js";
 import { collectProjectFormattingInventory } from "./project-inventory.js";
 
 function relevantFiles(context: CheckRunContext): string[] {

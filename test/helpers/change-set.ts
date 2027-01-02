@@ -1,4 +1,4 @@
-import type { ChangeSet, ChangedFile } from "../../src/core/git/change-set.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
 
 export function changeSetOf(files: readonly ChangedFile[]): ChangeSet {
   const changed = new Map(files.map((file) => [file.path, file]));

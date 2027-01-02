@@ -1,7 +1,7 @@
-import { sourceEntityName } from "../../../../src/core/findings/attribution/source-identity.js";
+import { sourceEntityName } from "#src/core/findings/attribution/source-identity.js";
 const knipName = (name: string) => sourceEntityName(JSON.stringify([name]));
 import { describe, expect, it } from "vitest";
-import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
+import { parseKnipReport } from "#src/features/dead-code/domain/parse-report.js";
 
 describe("parseKnipReport", () => {
   it.each(["dependencies", "devDependencies"])(

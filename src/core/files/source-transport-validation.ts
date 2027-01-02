@@ -1,10 +1,10 @@
-import { hasOnlyFields } from "../../shared/is-record.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { isAbsolute, resolve } from "node:path";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import type { SnapshotRegistryEntry } from "./snapshot-registry.js";
 import type { CapturedSourceInput } from "./source-capture.js";
 

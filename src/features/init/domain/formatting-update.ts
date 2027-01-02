@@ -1,4 +1,4 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import type { FormattingConfigInput } from "./formatting-config.js";
 import {
   importedOverrideEntries,

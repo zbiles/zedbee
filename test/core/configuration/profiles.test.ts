@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
-import type { CheckId } from "../../../src/core/catalog/check-ids.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 
 describe("managed check profiles", () => {
   it("resolves reporting defaults", () => {

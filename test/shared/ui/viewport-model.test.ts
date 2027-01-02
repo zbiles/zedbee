@@ -4,7 +4,7 @@ import {
   minimalRevealOffset,
   pageScrollStep,
   parseSgrWheelDelta,
-} from "../../../src/shared/ui/viewport-model.js";
+} from "#src/shared/ui/viewport-model.js";
 
 describe("terminal viewport model", () => {
   it.each([

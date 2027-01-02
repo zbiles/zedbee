@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
-import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
+import { isIndependentOfChanges } from "#src/core/checks/compiler/reach/independence.js";
 import {
   assertInstalledPackagesUnchanged,
   forgetInstalledPackages,
-} from "../../../../../src/core/checks/compiler/reach/installed-packages.js";
-import { inspectManagedCheck } from "../../../../../src/core/checks/applicability/inspect-check.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
-import type { InspectionContext } from "../../../../../src/core/checks/contract/adapter.js";
+} from "#src/core/checks/compiler/reach/installed-packages.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
 
 async function fixture(source = 'export {value} from "@/local";') {
   const f = await createInspectionFixture();
@@ -189,9 +189,8 @@ it("checks cancellation while waiting for bounded proof acquisition", async () =
 
 it("actual index scans skip independent targets, preserve new errors and match broad results", async () => {
   const { createGitRepository } =
-    await import("../../../../helpers/git-repository.js");
-  const { runScan } =
-    await import("../../../../../src/features/scan/domain/run-scan.js");
+    await import("#test/helpers/git-repository.js");
+  const { runScan } = await import("#src/features/scan/domain/run-scan.js");
   const repo = await createGitRepository();
   const checks = {
     lint: "error",

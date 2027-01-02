@@ -7,21 +7,21 @@ import { join } from "node:path";
 import {
   loadSnapshotProgramInput,
   loadSnapshotProgramProjects,
-} from "../../../../../src/core/checks/compiler/config/config.js";
-import { LinkedFolders } from "../../../../../src/core/checks/compiler/linked-folders.js";
-import { configHost } from "../../../../../src/core/checks/compiler/config/config-host.js";
+} from "#src/core/checks/compiler/config/config.js";
+import { LinkedFolders } from "#src/core/checks/compiler/linked-folders.js";
+import { configHost } from "#src/core/checks/compiler/config/config-host.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../../src/core/findings/analysis-reuse.js";
-import { captureAnalysisSources } from "../../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../../src/core/files/source-capture.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { captureAnalysisSources } from "#src/features/check-workers/data/capture-sources.js";
+import { withAnalysisSourceCapture } from "#src/core/files/source-capture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
-} from "../../../../helpers/analysis-probes.js";
+} from "#test/helpers/analysis-probes.js";
 
 afterEach(restoreAnalysisProbes);
 

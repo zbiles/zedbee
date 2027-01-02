@@ -1,9 +1,9 @@
-import { analyzeTypescriptSnapshots } from "../../../helpers/typescript-snapshots.js";
+import { analyzeTypescriptSnapshots } from "#test/helpers/typescript-snapshots.js";
 import * as ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
 
-import { scopedProgramDiagnostics } from "../../../../src/features/types/domain/collect-side.js";
+import { scopedProgramDiagnostics } from "#src/features/types/domain/collect-side.js";
 import { fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {

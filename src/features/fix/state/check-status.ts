@@ -1,4 +1,4 @@
-import type { ThemeTone } from "../../../shared/ui/theme.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
 import type { FixPlanCheck } from "../contract/types.js";
 
 export function statusLabel(

@@ -1,40 +1,37 @@
-import { needsOldSide } from "../../../../core/checks/results/needs-old-side.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
 import {
   baselineUsesProjectEslint,
   loadBaselineConfig,
-} from "../../data/project/baseline-selection.js";
+} from "#src/features/lint/data/project/baseline-selection.js";
 import {
   type ProjectEslintInput,
   ProjectEslintFailureError,
   type ProjectEslintResult,
-} from "../../contract/project/types.js";
-import { findWorkspace } from "../../../../core/project/workspace-owner.js";
-import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
-import type { SnapshotSide } from "../../../../core/configuration/file-policy.js";
-import { contextSnapshot } from "../../../../core/checks/project/snapshot-side.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
-import { canonicalPath } from "../../../../core/platform/canonical-path.js";
+} from "#src/features/lint/contract/project/types.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { contextSnapshot } from "#src/core/checks/project/snapshot-side.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
-} from "../../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
-import { pairLocationObservations } from "../../../../core/findings/attribution/pair-locations.js";
+} from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
-import { runProjectEslint } from "../../data/project/engine.js";
+import { runProjectEslint } from "#src/features/lint/data/project/engine.js";
 import {
   requireProjectEslintTrust,
   projectEslintSourceMessagesAllowed,
-} from "../../data/project/trust.js";
-import { createProjectEslintInstallationResolver } from "../../data/project/installation.js";
-import type {
-  EslintAnalysis,
-  Observation,
-} from "../../../../core/findings/types.js";
-import { MANAGED_SOURCE_PATH } from "../../../../core/project/source-paths.js";
-import { coverageEvidence } from "../../../../core/findings/coverage-evidence.js";
-import { selectedChangedPaths } from "../../../../core/checks/project/changed-file-paths.js";
-import { projectLintScopeIsNarrow } from "../../../../core/checks/applicability/project-eslint-scope.js";
+} from "#src/features/lint/data/project/trust.js";
+import { createProjectEslintInstallationResolver } from "#src/features/lint/data/project/installation.js";
+import type { EslintAnalysis, Observation } from "#src/core/findings/types.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { projectLintScopeIsNarrow } from "#src/core/checks/applicability/project-eslint-scope.js";
 import { pairingSources } from "./pairing-sources.js";
 
 const PROJECT_ESLINT_REMEDIATION = `Verify the selected project's ESLint ${SUPPORTED_PROJECT_ESLINT_VERSION} installation, npm lockfile, supported flat configuration, and explicit ESLint trust. Run zedbee doctor for setup details. No managed fallback was used.`;

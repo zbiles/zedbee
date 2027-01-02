@@ -1,6 +1,6 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { ScanReport } from "../../reports/index.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import {
   TELEMETRY_CHECK_IDS,
   type FindingGroup,

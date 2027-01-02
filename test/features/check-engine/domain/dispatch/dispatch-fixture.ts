@@ -1,19 +1,19 @@
-import type { Writable } from "../../../../helpers/writable.js";
-import type { CheckResult } from "../../../../../src/core/findings/types.js";
-import type { ResolvedConfig } from "../../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../../src/core/git/change-set.js";
-import type { SnapshotPair } from "../../../../../src/core/git/snapshot/pair.js";
+import type { Writable } from "#test/helpers/writable.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
 import type {
   CheckAdapter,
   CheckRunContext,
   ExecutionClass,
   AttributedCheckAdapter,
   ObservationCheckAdapter,
-} from "../../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../../src/core/catalog/check-target.js";
-import type { RepositoryInspection } from "../../../../../src/core/project/types.js";
-import { testFilePolicyResolver } from "../../../../helpers/file-policy.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 export function createConfig(
   policies: Readonly<Record<string, "off" | "warn" | "error">>,

@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { unsupportedEntrypoint } from "./entrypoint-error.js";
 
 interface HtmlNode {

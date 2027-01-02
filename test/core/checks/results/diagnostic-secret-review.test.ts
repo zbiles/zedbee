@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { diagnosticCredentialValues } from "../../../../src/core/checks/results/diagnostic-secret-review.js";
+import { diagnosticCredentialValues } from "#src/core/checks/results/diagnostic-secret-review.js";
 
 it("finds quoted credential values", () => {
   expect(diagnosticCredentialValues('const password = "abc";')).toEqual([

@@ -1,4 +1,4 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type {
   Attribution,
   Finding,
@@ -7,16 +7,16 @@ import type {
   Observation,
   SourceLocation,
 } from "../types.js";
-import { isCanonicalText } from "../../../shared/canonical-text.js";
+import { isCanonicalText } from "#src/shared/canonical-text.js";
 import {
   findingIdentityFromSnapshot,
   fingerprintIdentity,
   fingerprintSnapshot,
   normalizeObservation,
 } from "./fingerprint.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import { NO_ATTRIBUTION } from "./no-attribution.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 interface ObservationComparisonEvidence {
   readonly changedPaths: readonly string[];

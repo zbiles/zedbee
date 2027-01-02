@@ -1,5 +1,5 @@
-import { LIMITS } from "../../shared/settings/limits.js";
-import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 /** Bound ephemeral presentation evidence before crossing the worker boundary. */
 export function coverageEvidence(

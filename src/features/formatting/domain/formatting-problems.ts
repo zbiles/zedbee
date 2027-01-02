@@ -1,9 +1,9 @@
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import {
   intersectRanges,
   mergeLineRanges,
   type LineRange,
-} from "../../../core/git/change-set.js";
+} from "#src/core/git/change-set.js";
 import {
   formattingChanges,
   insertionRange,

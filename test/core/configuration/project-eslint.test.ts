@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import { resolveTargetPolicy } from "../../../src/core/configuration/target-policy.js";
-import { assertProjectEslintConfiguration } from "../../../src/core/configuration/project-eslint.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { resolveTargetPolicy } from "#src/core/configuration/target-policy.js";
+import { assertProjectEslintConfiguration } from "#src/core/configuration/project-eslint.js";
 import {
   managedPolicyScalarKeys,
   managedPolicyKeys,
-} from "../../../src/core/configuration/settings-registry.js";
-import { SettingsConflictError } from "../../../src/core/configuration/settings-conflict.js";
-import type { CheckId } from "../../../src/core/catalog/check-ids.js";
-import type { RepositoryInspection } from "../../../src/core/project/types.js";
+} from "#src/core/configuration/settings-registry.js";
+import { SettingsConflictError } from "#src/core/configuration/settings-conflict.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/captured",

@@ -1,9 +1,9 @@
 import {
   validateExactVersion,
   validatePackageName,
-} from "../../../../core/project/lockfiles/normalize.js";
+} from "#src/core/project/lockfiles/normalize.js";
 import { OsvAnalysisError } from "./errors.js";
-import type { OsvPackageQuery } from "../../contract/osv/types.js";
+import type { OsvPackageQuery } from "#src/features/vulnerabilities/contract/osv/types.js";
 
 export function osvQueryKey(query: OsvPackageQuery): string {
   return JSON.stringify([query.ecosystem, query.name, query.version]);

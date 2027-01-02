@@ -1,8 +1,8 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
-import type { InitFileChange } from "../../../../shared/file-change.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { HOOK_PATHS } from "#src/features/hooks/contract/hook-paths.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
 import { resolveInstalledCliCommand } from "../command.js";
-import { hooksPathValue } from "../../data/git-hook-state.js";
+import { hooksPathValue } from "#src/features/hooks/data/git-hook-state.js";
 import {
   huskyLineEndingChange,
   TRACKED_HOOK_NAMES,
@@ -14,8 +14,8 @@ import {
 import { shellQuote } from "../installed-command.js";
 import { managedUpdateReason, updateHuskyHook } from "../managers/husky.js";
 import { managedHookUpdateNotice } from "../notice-messages.js";
-import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
-import { changedFile, exists } from "../../data/hook-files.js";
+import { SCAN_HOOK_NAMES } from "#src/features/hooks/contract/scan-hook-names.js";
+import { changedFile, exists } from "#src/features/hooks/data/hook-files.js";
 import {
   huskyActivation,
   ordinaryHuskyActivation,
@@ -27,7 +27,7 @@ import type {
   HookIntegration,
 } from "./integration.js";
 import { sharedHuskyIntegration } from "./shared-husky.js";
-import { sharedHuskyOwner } from "../../data/managers/shared-owner.js";
+import { sharedHuskyOwner } from "#src/features/hooks/data/managers/shared-owner.js";
 
 /**
  * How setup treats an existing Husky runtime: `refresh` keeps it tracked when

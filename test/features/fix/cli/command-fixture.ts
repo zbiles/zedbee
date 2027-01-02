@@ -1,12 +1,12 @@
-import { fixPlanFile, fixPlanItem } from "../../../helpers/fix-plan.js";
+import { fixPlanFile, fixPlanItem } from "#test/helpers/fix-plan.js";
 import { expect, vi } from "vitest";
-import type { FixCommandDependencies } from "../../../../src/features/fix/cli/run.js";
-import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
-import { FIXABLE_CHECK_IDS } from "../../../../src/core/catalog/fixable-checks.js";
+import type { FixCommandDependencies } from "#src/features/fix/cli/run.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
+import { FIXABLE_CHECK_IDS } from "#src/core/catalog/fixable-checks.js";
 import {
   captureCommandIO,
   type CapturedCommandIO,
-} from "../../../helpers/command-io.js";
+} from "#test/helpers/command-io.js";
 
 export function plan(
   overrides: Partial<PreparedFixPlan["publicPlan"]> = {},

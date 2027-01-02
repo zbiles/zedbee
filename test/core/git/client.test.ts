@@ -1,8 +1,8 @@
 import { chmod, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 describe("GitClient", () => {
   it.runIf(process.platform !== "win32")(

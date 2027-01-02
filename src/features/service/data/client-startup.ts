@@ -1,9 +1,10 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { type ChildProcess, spawn } from "node:child_process";
-import { Environment } from "../../../shared/settings/environment.js";
-import { lastingProcessOptions } from "../../../core/platform/lasting-process.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { lastingProcessOptions } from "#src/core/platform/lasting-process.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ServiceIdentity } from "./identity.js";
 
 type StartupResult = "ready" | "busy";
@@ -23,9 +24,7 @@ class ServiceCandidate {
   private detaching = false;
 
   constructor(private readonly location: CandidateLocation) {
-    const execArgv = location.entry.endsWith(".ts")
-      ? ["--import", import.meta.resolve("tsx")]
-      : [];
+    const execArgv = location.entry.endsWith(".ts") ? SOURCE_NODE_OPTIONS : [];
     this.child = spawn(process.execPath, [...execArgv, location.entry], {
       // The service outlives its initiating checkout; cwd is not source authority.
       ...lastingProcessOptions(Environment.current.variables),

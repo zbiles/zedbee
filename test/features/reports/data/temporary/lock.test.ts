@@ -1,3 +1,4 @@
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
@@ -19,10 +20,10 @@ import { expect, it } from "vitest";
 import {
   acquireLock,
   releaseLock,
-} from "../../../../../src/features/reports/data/temporary/lock.js";
+} from "#src/features/reports/data/temporary/lock.js";
 import { fixture } from "./store-fixture.js";
-import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
-import { removedAfterEach } from "../../../../helpers/removed-after-each.js";
+import { createTemporaryReportStore } from "#src/features/reports/data/temporary/store.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 
@@ -49,8 +50,7 @@ it("recovers after a killed lock owner, preserves live ownership, and expires tr
   const child = spawn(
     process.execPath,
     [
-      "--import",
-      "tsx",
+      ...SOURCE_NODE_OPTIONS,
       "--input-type=module",
       "-e",
       `

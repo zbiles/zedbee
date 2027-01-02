@@ -1,35 +1,35 @@
-import { defined } from "../../../shared/defined.js";
-import type { ExactFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
+import { defined } from "#src/shared/defined.js";
+import type { ExactFileFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
 import type {
   InspectionContext,
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import type { CheckTarget } from "../../../core/catalog/check-target.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
 import { collectLintSide } from "./collect-lint-side.js";
 import { prepareLintSide } from "./prepare-lint-side.js";
-import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { verifyComparisonInputs } from "../../../core/checks/cache/comparison-inputs.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { verifyComparisonInputs } from "#src/core/checks/cache/comparison-inputs.js";
 import { collectProjectEslint } from "./project/adapter.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { collectRenamedBaselines } from "../../../core/checks/results/renamed-baselines.js";
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import { isChangedSourceLintScope } from "../../../core/checks/applicability/lint-scope.js";
-import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
-import { compilerInputRelevance } from "../../../core/checks/compiler/inputs.js";
-import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { collectRenamedBaselines } from "#src/core/checks/results/renamed-baselines.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { isChangedSourceLintScope } from "#src/core/checks/applicability/lint-scope.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { compilerInputRelevance } from "#src/core/checks/compiler/inputs.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 import {
   createManagedEslint,
   planFixesWithWorkingText,
   type BatchFixPlanner,
   type ManagedEslintFactory,
-} from "../../managed-eslint/index.js";
-import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
-import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
+} from "#src/features/managed-eslint/index.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { createSnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
 import { lintBatches, lintEngineOptions } from "./lint-batches.js";
 import { type LintBatchScope, lintBatchFailure } from "./lint-failure.js";
 

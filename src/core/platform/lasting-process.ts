@@ -1,5 +1,5 @@
 import { isAbsolute, parse } from "node:path";
-import type { EnvironmentVariables } from "../../shared/settings/environment.js";
+import type { EnvironmentVariables } from "#src/shared/settings/environment.js";
 
 /**
  * Where processes that outlive a command start. Reinstalling Swarm replaces its

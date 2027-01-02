@@ -1,8 +1,5 @@
-import type { Observation } from "../../../core/findings/types.js";
-import {
-  countLines,
-  type LineCounts,
-} from "../../../shared/line-similarity.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { countLines, type LineCounts } from "#src/shared/line-similarity.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 
 /** Reads the lines of measured functions, splitting each file only once. */

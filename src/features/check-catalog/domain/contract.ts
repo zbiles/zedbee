@@ -1,9 +1,9 @@
 import type { CheckDescription } from "../contract/description.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { unstagedConfigPath } from "../../../core/configuration/unstaged-config.js";
-import type { GitClient } from "../../../core/git/client.js";
-import type { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import type { discoverProjectPrettier } from "../../formatting/index.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { unstagedConfigPath } from "#src/core/configuration/unstaged-config.js";
+import type { GitClient } from "#src/core/git/client.js";
+import type { captureSelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import type { discoverProjectPrettier } from "#src/features/formatting/index.js";
 import type { SelectedCheckApplicability } from "./inspection.js";
 
 type ChecksOutputFormat = "auto" | "text" | "json";

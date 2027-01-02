@@ -1,14 +1,14 @@
-import { fixPlanItem } from "../../../helpers/fix-plan.js";
+import { fixPlanItem } from "#test/helpers/fix-plan.js";
 import { expect, it } from "vitest";
-import { renderPlanText } from "../../../../src/features/fix/domain/presentation.js";
+import { renderPlanText } from "#src/features/fix/domain/presentation.js";
 import {
   createPublicPlan,
   renderFixPlanJson,
-} from "../../../../src/features/fix/domain/public-plan.js";
+} from "#src/features/fix/domain/public-plan.js";
 import type {
   FixPlanItem,
   WorkingFilePreview,
-} from "../../../../src/features/fix/contract/types.js";
+} from "#src/features/fix/contract/types.js";
 
 it("groups items once when projecting hundreds of file summaries", () => {
   let pathReads = 0;

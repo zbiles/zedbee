@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatTemporaryReportMaxAge,
   parseTemporaryReportMaxAge,
-} from "../../../src/core/configuration/report-age.js";
+} from "#src/core/configuration/report-age.js";
 
 describe("temporary report maximum age", () => {
   it.each([

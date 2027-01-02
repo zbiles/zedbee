@@ -4,9 +4,9 @@ import type {
   Observation,
   RunSummary,
   SourceLocation,
-} from "../../src/core/findings/types.js";
-import type { ScanReport } from "../../src/features/reports/contract/scan-report.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../src/core/configuration/agent-guidance.js";
+} from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
 
 export function createFinding(overrides: Partial<Finding> = {}): Finding {
   return {

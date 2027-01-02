@@ -1,4 +1,4 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { resolve } from "node:path";
 import type { GitClient } from "../client.js";

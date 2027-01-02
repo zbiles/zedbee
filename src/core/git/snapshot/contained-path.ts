@@ -3,7 +3,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { SnapshotError } from "./path.js";
 
 export function invalidSelectedPath(): never {

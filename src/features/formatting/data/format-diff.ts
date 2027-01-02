@@ -1,9 +1,6 @@
 import { diffArrays } from "diff";
-import {
-  mergeLineRanges,
-  type LineRange,
-} from "../../../core/git/change-set.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { mergeLineRanges, type LineRange } from "#src/core/git/change-set.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 
 const comparisonTimeoutMs = 2_000;
 

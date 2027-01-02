@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { stopProcessGroup } from "../../../../src/core/checks/processes/process-group.js";
+import { stopProcessGroup } from "#src/core/checks/processes/process-group.js";
 
 const inventory = vi.hoisted(() => vi.fn());
 vi.mock("node:child_process", async (importOriginal) => {

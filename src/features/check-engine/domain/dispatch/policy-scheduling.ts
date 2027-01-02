@@ -1,38 +1,38 @@
-import { SOURCE_PATH } from "../../../../core/project/source-paths.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
 import {
   hasPythonChange,
   PYTHON_TARGET_ID,
   pythonChangedPaths,
-} from "../../../python/index.js";
-import { usesProjectEngine } from "../../../../core/configuration/project-engine.js";
+} from "#src/features/python/index.js";
+import { usesProjectEngine } from "#src/core/configuration/project-engine.js";
 import {
   checksWhere,
   checkDefinition,
   CHECK_DEFINITIONS,
   type CheckDefinition,
-} from "../../../../core/catalog/check-definitions.js";
-import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import type { FilePolicyResolver } from "../../../../core/configuration/file-policy.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
+} from "#src/core/catalog/check-definitions.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../../../core/configuration/resolved-config.js";
-import { resolveTargetPolicy } from "../../../../core/configuration/target-policy.js";
-import type { ChangeSet } from "../../../../core/git/change-set.js";
+} from "#src/core/configuration/resolved-config.js";
+import { resolveTargetPolicy } from "#src/core/configuration/target-policy.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../../core/project/types.js";
-import type { InspectionContext } from "../../../../core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import { selectedChangedPaths } from "../../../../core/checks/project/changed-file-paths.js";
-import { isFormattingCandidate } from "../../../../core/checks/applicability/formatting-paths.js";
+} from "#src/core/project/types.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { isFormattingCandidate } from "#src/core/checks/applicability/formatting-paths.js";
 import {
   compilerInputRelevance,
   hasTypeScriptInputs,
-} from "../../../../core/checks/compiler/inputs.js";
-import { TYPESCRIPT_SOURCE } from "../../../../core/checks/compiler/paths.js";
+} from "#src/core/checks/compiler/inputs.js";
+import { TYPESCRIPT_SOURCE } from "#src/core/checks/compiler/paths.js";
 
 const FILE_SCOPED_CHECKS = checksWhere(({ unit }) => unit !== "project");
 

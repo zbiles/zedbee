@@ -1,9 +1,9 @@
 import { realpath } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { inspectHookState } from "../../../../src/features/hooks/domain/hook-state.js";
-import { renderInitFailure } from "../../../../src/features/init/domain/presentation.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { inspectHookState } from "#src/features/hooks/domain/hook-state.js";
+import { renderInitFailure } from "#src/features/init/domain/presentation.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const MANIFEST = '{"devDependencies":{"simple-git-hooks":"2.14.0"}}';
 

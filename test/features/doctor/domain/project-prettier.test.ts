@@ -6,10 +6,10 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import {
   persistProjectPrettierTrust,
   readProjectPrettierTrust,
-} from "../../../../src/features/formatting/data/project-trust.js";
-import { createDefaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { markerExists } from "../../../helpers/marker-exists.js";
+} from "#src/features/formatting/data/project-trust.js";
+import { createDefaultDiagnosticProbe } from "#src/features/doctor/domain/diagnostics.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { markerExists } from "#test/helpers/marker-exists.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../../", import.meta.url),

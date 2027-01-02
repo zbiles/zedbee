@@ -1,8 +1,8 @@
-import { hasOnlyFields } from "../../shared/is-record.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { serviceIdentity } from "./data/identity.js";
 import { ServiceState } from "./data/state.js";
 import { isServiceConcurrency } from "./contract/protocol.js";
-import { SHA256_HEX } from "../../shared/sha256.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
 import { startServiceServer } from "./domain/server.js";
 
 // This installed entry accepts only a private, source-free parent IPC startup.

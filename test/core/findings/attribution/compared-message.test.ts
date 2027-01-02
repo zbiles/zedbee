@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { compareObservationSets } from "../../../../src/core/findings/attribution/compare.js";
-import { comparedMessage } from "../../../../src/core/findings/attribution/compared-message.js";
-import { pairLocationObservations } from "../../../../src/core/findings/attribution/pair-locations.js";
-import type { Observation } from "../../../../src/core/findings/types.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import { comparedMessage } from "#src/core/findings/attribution/compared-message.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 
 const FILE = "src/value.ts";
 const SHADOW = "'x' is already declared in the upper scope on line";

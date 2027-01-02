@@ -1,6 +1,6 @@
 import { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import { managedReactAccessibilityConfig } from "../../../../src/features/managed-eslint/domain/react-config.js";
+import { managedReactAccessibilityConfig } from "#src/features/managed-eslint/domain/react-config.js";
 
 async function rules(attributes: string) {
   const engine = new ESLint({

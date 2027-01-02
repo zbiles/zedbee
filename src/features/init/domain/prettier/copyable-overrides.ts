@@ -1,5 +1,5 @@
-import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
-import { isRecord } from "../../../../shared/is-record.js";
+import type { ImportedFormattingOverride } from "#src/core/checks/contract/project-prettier.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { supportedSettings } from "./copyable-settings.js";
 
 function patternList(value: unknown): readonly string[] | undefined {

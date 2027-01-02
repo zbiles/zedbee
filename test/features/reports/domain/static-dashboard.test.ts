@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { useStaticDashboard as staticDashboardSelected } from "../../../../src/features/reports/domain/static-dashboard.js";
+import { useStaticDashboard as staticDashboardSelected } from "#src/features/reports/domain/static-dashboard.js";
 
 function terminal(env: Readonly<Record<string, string | undefined>>) {
   return { stdoutIsTTY: true, width: 120, env };

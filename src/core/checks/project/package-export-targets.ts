@@ -1,4 +1,4 @@
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 /** A null export is an intentional block, not an invalid path. */
 export function packageExportTargets(

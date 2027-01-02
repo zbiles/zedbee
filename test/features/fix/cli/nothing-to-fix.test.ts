@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { executeFixCommand } from "../../../../src/features/fix/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeFixCommand } from "#src/features/fix/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { base, io } from "./command-fixture.js";
 
 async function fixFormatting(staged?: string, unstaged?: string) {

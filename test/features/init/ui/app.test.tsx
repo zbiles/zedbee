@@ -1,16 +1,16 @@
-import type { InitSelection } from "../../../../src/features/init/domain/selection-policy.js";
+import type { InitSelection } from "#src/features/init/domain/selection-policy.js";
 import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import type { InitProposal } from "../../../../src/features/init/contract/types.js";
-import { InitApp } from "../../../../src/features/init/ui/app.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { InitApp } from "#src/features/init/ui/app.js";
 import {
   alternateScreenMaxFps as initMaxFps,
   alternateScreenRenderOptions as initRenderOptions,
-} from "../../../../src/shared/ui/alternate-screen-render.js";
-import { pixelBeeWidth } from "../../../../src/shared/ui/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../../src/shared/ui/pixels/wordmark.js";
+} from "#src/shared/ui/alternate-screen-render.js";
+import { pixelBeeWidth } from "#src/shared/ui/pixels/bee.js";
+import { pixelWordmarkWidth } from "#src/shared/ui/pixels/wordmark.js";
 import { proposal, DEFAULT_TEST_ROWS, fileChange } from "./app-fixture.js";
 
 function lastVisibleFrame(view: {

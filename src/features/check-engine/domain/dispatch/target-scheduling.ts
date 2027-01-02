@@ -1,9 +1,9 @@
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import { recordPerformance } from "../../../../core/performance/scan-performance.js";
-import type { ApplicableCheck } from "../../../../core/checks/contract/adapter.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { recordPerformance } from "#src/core/performance/scan-performance.js";
+import type { ApplicableCheck } from "#src/core/checks/contract/adapter.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
   settleIncomplete,
@@ -12,10 +12,10 @@ import {
 } from "./schedule.js";
 import { executionResult } from "./execution-result.js";
 import { executeDispatchTarget } from "./target.js";
-import { incompleteResult } from "../../../../core/checks/results/incomplete-result.js";
+import { incompleteResult } from "#src/core/checks/results/incomplete-result.js";
 import { resolveScheduledTargetPolicy } from "./policy-scheduling.js";
-import { SettingsConflictError } from "../../../../core/configuration/settings-conflict.js";
-import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
+import { SettingsConflictError } from "#src/core/configuration/settings-conflict.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
 
 /** Reports a target whose policy failed with the same events as a run target. */
 function settleTargetPolicyFailure(

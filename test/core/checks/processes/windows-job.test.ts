@@ -9,7 +9,7 @@ it.skipIf(process.platform !== "win32")(
   "retains ownership of detached descendants and new grandchildren after the leader exits",
   async () => {
     const { createWindowsJob, stopWindowsJob } =
-      await import("../../../../src/core/checks/processes/windows-job.js");
+      await import("#src/core/checks/processes/windows-job.js");
     const job = createWindowsJob();
     const root = await mkdtemp(join(tmpdir(), "zedbee-native-job-"));
     const release = join(root, "release");

@@ -1,5 +1,5 @@
-import { HEADINGS, type ScanReport } from "../../../reports/index.js";
-import type { TerminalPresentation } from "../../domain/report/presentation.js";
+import { HEADINGS, type ScanReport } from "#src/features/reports/index.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
 import {
   blockedFindingLines,
   coverageLine,
@@ -7,12 +7,12 @@ import {
   scanOutcomeDetail,
   scanOutcomeHeading,
   skippedCheckSummaries,
-} from "../../domain/report/sections/check-coverage.js";
+} from "#src/features/scan/domain/report/sections/check-coverage.js";
 import { Box } from "ink";
-import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+import { BrandedCommandPanel } from "#src/shared/ui/branded-command-frame.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { OutcomeSummary } from "../outcome-summary.js";
-import { countNoun, countLabel } from "../../../../shared/count-label.js";
+import { countNoun, countLabel } from "#src/shared/count-label.js";
 
 const OUTCOME_SYMBOLS: Readonly<Record<ScanReport["outcome"], string>> = {
   pass: "✓",

@@ -1,21 +1,17 @@
+import { workerBootstrapPath } from "#src/core/checks/processes/worker-bootstrap.js";
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 
-const entry = fileURLToPath(
-  new URL(
-    "../../../../src/core/checks/processes/bootstrap.ts",
-    import.meta.url,
-  ),
-);
+const entry = workerBootstrapPath();
 it("the real worker acknowledges a flushed result and explicit session release", async () => {
   const child = spawn(
     process.execPath,
     [
-      "--import",
-      import.meta.resolve("tsx"),
+      ...SOURCE_NODE_OPTIONS,
       fileURLToPath(
         new URL(
           "../../../../src/features/check-workers/data/worker.ts",
@@ -74,14 +70,10 @@ it("the real worker acknowledges a flushed result and explicit session release",
   }
 });
 it("waits for ownership before importing the worker and exits on owner loss", async () => {
-  const child = spawn(
-    process.execPath,
-    ["--import", import.meta.resolve("tsx"), entry],
-    {
-      stdio: ["ignore", "ignore", "ignore", "ipc"],
-      serialization: "advanced",
-    },
-  );
+  const child = spawn(process.execPath, [...SOURCE_NODE_OPTIONS, entry], {
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+    serialization: "advanced",
+  });
   const closed = once(child, "exit");
   try {
     const first = await Promise.race([
@@ -98,14 +90,10 @@ it("waits for ownership before importing the worker and exits on owner loss", as
 });
 
 it("loads the selected worker only after release and delivers the first request", async () => {
-  const child = spawn(
-    process.execPath,
-    ["--import", import.meta.resolve("tsx"), entry],
-    {
-      stdio: ["ignore", "ignore", "ignore", "ipc"],
-      serialization: "advanced",
-    },
-  );
+  const child = spawn(process.execPath, [...SOURCE_NODE_OPTIONS, entry], {
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+    serialization: "advanced",
+  });
   const closed = once(child, "exit");
   try {
     expect((await Promise.race([once(child, "message"), closed]))[0]).toEqual({
@@ -137,14 +125,10 @@ it("loads the selected worker only after release and delivers the first request"
 });
 
 it("reports a worker import failure with the original job identity", async () => {
-  const child = spawn(
-    process.execPath,
-    ["--import", import.meta.resolve("tsx"), entry],
-    {
-      stdio: ["ignore", "ignore", "ignore", "ipc"],
-      serialization: "advanced",
-    },
-  );
+  const child = spawn(process.execPath, [...SOURCE_NODE_OPTIONS, entry], {
+    stdio: ["ignore", "ignore", "ignore", "ipc"],
+    serialization: "advanced",
+  });
   const closed = once(child, "exit");
   try {
     expect((await once(child, "message"))[0]).toEqual({

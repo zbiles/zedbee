@@ -1,9 +1,9 @@
-import { unmatchedPatterns } from "../../../core/configuration/unmatched-patterns.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import { GitClient } from "../../../core/git/client.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
-import { displayRepositoryPath } from "../../../shared/display-text.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { unmatchedPatterns } from "#src/core/configuration/unmatched-patterns.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
+import { displayRepositoryPath } from "#src/shared/display-text.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ChecksCommandDependencies } from "../domain/contract.js";
 
 /** Someone who just edited the settings would otherwise see the old ones. */

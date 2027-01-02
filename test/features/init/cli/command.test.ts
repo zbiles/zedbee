@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { roots, terminal, fixture, dependencies } from "./command-fixture.js";
 
 describe("executeInitCommand", () => {

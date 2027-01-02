@@ -2,22 +2,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import * as sources from "../../../../src/features/check-workers/data/capture-sources.js";
+import * as sources from "#src/features/check-workers/data/capture-sources.js";
 import { connect, createServer, type Socket } from "node:net";
 import {
   startServiceServer,
   IdleLifetime,
-} from "../../../../src/features/service/domain/server.js";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { connectService } from "../../../../src/features/service/data/connect-service.js";
-import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import { serviceEndpoint } from "../../../../src/features/service/data/transport.js";
+} from "#src/features/service/domain/server.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { connectService } from "#src/features/service/data/connect-service.js";
+import { executorForConnection } from "#src/features/service/domain/client-executor.js";
+import { serviceEndpoint } from "#src/features/service/data/transport.js";
 import {
   encodeFrame,
   ByteBudget,
   FrameDecoder,
-} from "../../../../src/features/service/contract/protocol.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+} from "#src/features/service/contract/protocol.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<void>> = [];
 

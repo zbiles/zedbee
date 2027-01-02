@@ -1,4 +1,4 @@
-import { lstatIfPresent } from "../../../shared/path-errors.js";
+import { lstatIfPresent } from "#src/shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import {
   link,

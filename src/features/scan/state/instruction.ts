@@ -1,5 +1,5 @@
-import { gatesCommit } from "../../../core/catalog/scan-mode.js";
-import type { ScanReport } from "../../reports/index.js";
+import { gatesCommit } from "#src/core/catalog/scan-mode.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 
 export function instructionFor({ outcome, mode }: ScanReport): string {
   if (outcome === "pass") {

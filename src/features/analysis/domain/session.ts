@@ -1,17 +1,20 @@
-import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
-import type { DispatchOptions, ScanEvent } from "../../check-engine/index.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import type { GitClient } from "../../../core/git/client.js";
-import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import type { ValidatedSnapshotPath } from "../../../core/git/snapshot/path.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
+import type {
+  DispatchOptions,
+  ScanEvent,
+} from "#src/features/check-engine/index.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { GitClient } from "#src/core/git/client.js";
+import type { SelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import type { ValidatedSnapshotPath } from "#src/core/git/snapshot/path.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import type { ActiveScanPhase } from "./analysis-failure.js";
-import type { ChangeSummary } from "../../reports/index.js";
+import type { ChangeSummary } from "#src/features/reports/index.js";
 import type { ScanSourceIdentity } from "../contract/source-identity.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 

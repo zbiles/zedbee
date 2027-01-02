@@ -1,5 +1,5 @@
-import { isInFolder } from "../../../shared/repository-path.js";
-import { defined } from "../../../shared/defined.js";
+import { isInFolder } from "#src/shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
 import { posix } from "node:path";
 import {
   minVersion,
@@ -9,19 +9,19 @@ import {
   valid,
   validRange,
 } from "semver";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import type {
   DependencyDeclaration,
   DependencySection,
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { LockfileInventoryError } from "../../../core/project/lockfiles/errors.js";
-import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
+} from "#src/core/project/types.js";
+import { LockfileInventoryError } from "#src/core/project/lockfiles/errors.js";
+import { parseLockfileInventory } from "#src/core/project/lockfiles/parse-lockfile.js";
 import type {
   DependencyInventory,
   DependencyRecord,
-} from "../../../core/project/lockfiles/types.js";
+} from "#src/core/project/lockfiles/types.js";
 
 export const MANAGED_REACT_VERSION = "19.2.0";
 

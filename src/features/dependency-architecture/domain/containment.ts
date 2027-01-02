@@ -1,13 +1,13 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
 import { posix } from "node:path";
 import type { ICruiseResult } from "dependency-cruiser";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { requireContainedImport } from "../../../core/checks/project/require-contained-import.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { requireContainedImport } from "#src/core/checks/project/require-contained-import.js";
 import {
   namesNoRepositoryFile,
   WINDOWS_PATH,
-} from "../../../core/checks/project/import-specifier.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/project/import-specifier.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 
 export function validateSpecifier(sourcePath: string, specifier: string): void {
   if (!namesNoRepositoryFile(specifier))

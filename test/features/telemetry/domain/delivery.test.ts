@@ -6,12 +6,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   telemetryV1EventSchema,
   type TelemetryEvent,
-} from "../../../../src/features/telemetry/contract/schema.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { telemetryBatches } from "../../../../src/features/telemetry/domain/batch.js";
-import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
-import { DirectDelivery } from "../../../../src/features/telemetry/domain/delivery.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+} from "#src/features/telemetry/contract/schema.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { telemetryBatches } from "#src/features/telemetry/domain/batch.js";
+import { startTelemetry } from "#src/features/telemetry/domain/client.js";
+import { DirectDelivery } from "#src/features/telemetry/domain/delivery.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 const roots: string[] = [];
 

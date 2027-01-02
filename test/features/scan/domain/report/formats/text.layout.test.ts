@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
 import {
   createFinding,
   createMissingExportFinding,
   createReport,
   missingExportPath,
-} from "../../../../../helpers/scan-report.js";
+} from "#test/helpers/scan-report.js";
 import { fixtureTerminalWidth } from "./text-fixture.js";
 
 describe("renderText", () => {

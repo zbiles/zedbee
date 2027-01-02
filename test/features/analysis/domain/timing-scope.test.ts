@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   scanTimingScope,
   stagedLineCounts,
-} from "../../../../src/features/analysis/domain/timing-scope.js";
+} from "#src/features/analysis/domain/timing-scope.js";
 
 it("counts added and removed lines without retaining file names", () => {
   expect(stagedLineCounts("1\t2\tsecret.tsx\0")).toEqual({

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { createReport } from "../../../helpers/scan-report.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { createReport } from "#test/helpers/scan-report.js";
 import {
   io,
   dependencies,

@@ -1,6 +1,6 @@
-import type { ScanEvent } from "../../../check-engine/index.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
-import type { ThemeTone } from "../../../../shared/ui/theme.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
 
 export type LiveStatus =
   "QUEUED" | "RUNNING" | "PASS" | "WARN" | "FAIL" | "SKIPPED" | "INCOMPLETE";

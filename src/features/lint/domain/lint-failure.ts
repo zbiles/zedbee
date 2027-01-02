@@ -1,16 +1,16 @@
-import { defined } from "../../../shared/defined.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
+import { defined } from "#src/shared/defined.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
 import type {
   AnalyzerOperation,
   EslintFailureDetails,
-} from "../../../core/findings/analyzer-diagnostic.js";
-import { MANAGED_TYPESCRIPT_PATH } from "../../../core/project/source-paths.js";
-import { analyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/findings/analyzer-diagnostic.js";
+import { MANAGED_TYPESCRIPT_PATH } from "#src/core/project/source-paths.js";
+import { analyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   ManagedEslintFailure,
   eslintFailureDetails,
-} from "../../../core/checks/failures/eslint-failure.js";
+} from "#src/core/checks/failures/eslint-failure.js";
 
 /** Where a lint batch failure is reported; shared by collect and planFixes. */
 export interface LintBatchScope {

@@ -1,4 +1,4 @@
-import { pathMatcher } from "../../shared/path-matcher.js";
+import { pathMatcher } from "#src/shared/path-matcher.js";
 import type { ResolvedConfig } from "./resolved-config.js";
 
 export interface UnmatchedPattern {

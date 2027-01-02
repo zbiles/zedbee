@@ -2,10 +2,10 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const token = `ghp_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}`;
 

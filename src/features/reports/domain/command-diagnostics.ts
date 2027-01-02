@@ -1,8 +1,8 @@
-import { defined } from "../../../shared/defined.js";
-import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
-import { managedCheckMetadata } from "../../../core/checks/contract/metadata.js";
+import { defined } from "#src/shared/defined.js";
+import type { LocalScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
+import { sanitizeAnalyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import { managedCheckMetadata } from "#src/core/checks/contract/metadata.js";
 
 const DIAGNOSTIC_STAGES = [
   "repository",

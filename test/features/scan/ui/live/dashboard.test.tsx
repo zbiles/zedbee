@@ -1,11 +1,11 @@
 import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { checkTool } from "../../../../../src/features/scan/domain/report/sections/check-label.js";
-import { checkLabel } from "../../../../../src/core/catalog/check-label.js";
-import { LiveDashboard } from "../../../../../src/features/scan/ui/live/dashboard.js";
-import { createFinding } from "../../../../helpers/scan-report.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { checkTool } from "#src/features/scan/domain/report/sections/check-label.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import { LiveDashboard } from "#src/features/scan/ui/live/dashboard.js";
+import { createFinding } from "#test/helpers/scan-report.js";
 import { events } from "./dashboard-fixture.js";
 
 describe("LiveDashboard", () => {

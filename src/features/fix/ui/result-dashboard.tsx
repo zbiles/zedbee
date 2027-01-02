@@ -1,4 +1,4 @@
-import { HEADINGS } from "../../reports/index.js";
+import { HEADINGS } from "#src/features/reports/index.js";
 import { Box, Text } from "ink";
 import {
   presentFixResult,
@@ -9,12 +9,12 @@ import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
   BrandedCommandPanel,
-} from "../../../shared/ui/branded-command-frame.js";
-import { PanelItems } from "../../../shared/ui/panel-items.js";
-import { renderStaticInk } from "../../../shared/ui/render-static.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
-import { countNoun } from "../../../shared/count-label.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { renderStaticInk } from "#src/shared/ui/render-static.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { countNoun } from "#src/shared/count-label.js";
 
 const NEXT_STEP_PREFIX =
   "Review Zedbee's changes, stage the ones you want to keep, then run ";

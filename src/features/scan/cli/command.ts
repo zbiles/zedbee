@@ -1,37 +1,37 @@
 import {
   selectOutputFormat,
   type ReportingSurface,
-} from "../../../shared/command/output-format.js";
-import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import { validConfigPath } from "../../../core/configuration/selection-path.js";
-import { inspectHookMaintenance } from "../../hooks/index.js";
+} from "#src/shared/command/output-format.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { validConfigPath } from "#src/core/configuration/selection-path.js";
+import { inspectHookMaintenance } from "#src/features/hooks/index.js";
 import {
   createTemporaryReportStore,
   type ScanReport,
   SNAPSHOT_CLEANUP_WARNING,
   timeCommandStage,
   writeCommandDiagnostics,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import {
   prepareTerminalPresentation,
   type TerminalPresentation,
 } from "../domain/report/presentation.js";
 
 import { createTextScanProgress } from "./text-scan-progress.js";
-import { hasAnalysisCleanupFailure } from "../../../core/git/snapshot/cleanup-failure.js";
+import { hasAnalysisCleanupFailure } from "#src/core/git/snapshot/cleanup-failure.js";
 import { withUnreportableCleanupFailure } from "../domain/incomplete-report.js";
 import { runScan } from "../domain/run-scan.js";
-import { TELEMETRY_CHECK_IDS } from "../../telemetry/index.js";
+import { TELEMETRY_CHECK_IDS } from "#src/features/telemetry/index.js";
 import type { InkRenderOptions } from "../state/ink-options.js";
 import { isRebase } from "./rebase-output.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
   resolveGitRepositoryRoot,
-} from "../../../core/git/repository-root.js";
+} from "#src/core/git/repository-root.js";
 import { runScanOptions } from "./options.js";
 import { writeScanReport } from "./output.js";
 import {
@@ -44,7 +44,7 @@ import {
   type ScanCommandOptions,
   type ScanRun,
 } from "./run.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 export type OutputFormat = ReportingSurface;
 

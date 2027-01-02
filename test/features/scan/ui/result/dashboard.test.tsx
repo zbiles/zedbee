@@ -4,7 +4,7 @@ import {
   createMissingExportFinding,
   createReport,
   missingExportPath,
-} from "../../../../helpers/scan-report.js";
+} from "#test/helpers/scan-report.js";
 import {
   reportPath,
   presentation,
@@ -305,7 +305,7 @@ describe("ScanResultDashboard", () => {
 
 it("keeps omitted independent security groups visible when a tiny preview is full", async () => {
   const { prepareTerminalPresentation } =
-    await import("../../../../../src/features/scan/domain/report/presentation.js");
+    await import("#src/features/scan/domain/report/presentation.js");
   const missing = createFinding({
     id: "missing",
     check: "types",
@@ -360,9 +360,9 @@ it.each([
   "preserves configured %s guidance in text and Ink",
   async (kind, custom, expected) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../../../../src/core/configuration/agent-guidance.js");
+      await import("#src/core/configuration/agent-guidance.js");
     const { renderText } =
-      await import("../../../../../src/features/scan/domain/report/formats/text.js");
+      await import("#src/features/scan/domain/report/formats/text.js");
     const base = createReport();
     const report = {
       ...base,

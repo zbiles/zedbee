@@ -1,13 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { ZEDBEE_VERSION } from "../../../../../../src/shared/package-version.js";
-import { renderJson } from "../../../../../../src/features/scan/domain/report/formats/json.js";
-import { renderSarif } from "../../../../../../src/features/scan/domain/report/formats/sarif.js";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../../../../../src/core/configuration/agent-guidance.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 describe("renderSarif", () => {
   it("exposes managed fix commands as result metadata without SARIF patches", () => {

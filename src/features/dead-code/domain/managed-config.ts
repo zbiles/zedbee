@@ -1,21 +1,21 @@
 import { posix } from "node:path";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { owningWorkspace } from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { SnapshotAliases } from "../../../core/checks/compiler/aliases.js";
-import { prepareSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
+} from "#src/core/project/types.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { SnapshotAliases } from "#src/core/checks/compiler/aliases.js";
+import { prepareSnapshotAliases } from "#src/core/checks/compiler/prepare-aliases.js";
 import { resolveFrameworkEntrypoints } from "./framework-entrypoints.js";
 import {
   KnipImportValidator,
   validateWorkspaceImports,
 } from "./import-boundary.js";
 import { loadKnipHelpers, type KnipHelpers } from "./knip-helpers.js";
-import { pinnedKnipModuleUrl } from "../../../core/checks/contract/managed-knip.js";
+import { pinnedKnipModuleUrl } from "#src/core/checks/contract/managed-knip.js";
 import type { MissingProbe } from "../data/missing-dependencies.js";
 import {
   declaredPackageEntrypoints,

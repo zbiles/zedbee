@@ -1,12 +1,12 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { rename, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cache/dependency-inputs.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { sanitizeDependencyInputManifest } from "#src/core/checks/cache/dependency-inputs.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 describe("captured dependency view", () => {
   it("strict optional reads refuse an oversized dependency without passthrough", async () => {

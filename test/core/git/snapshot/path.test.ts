@@ -23,7 +23,7 @@ vi.mock("node:os", async (importOriginal) => {
   return { ...original, tmpdir: () => "/tmp-alias" };
 });
 
-import { validateReportableSnapshotPath } from "../../../../src/core/git/snapshot/path.js";
+import { validateReportableSnapshotPath } from "#src/core/git/snapshot/path.js";
 
 describe("validateReportableSnapshotPath", () => {
   beforeEach(() => {

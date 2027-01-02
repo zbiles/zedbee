@@ -1,12 +1,12 @@
 import { posix } from "node:path";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { captureImportableRegistry } from "../../../files/capture-snapshot-registry.js";
-import { readContainedFile } from "../../../files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
-import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { findLinkedFolders } from "../linked-folders.js";
-import { SOURCE_PATH } from "../../../project/source-paths.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
 import {
   addManifestMentions,
   addSourceMentions,

@@ -1,11 +1,11 @@
 import type {
   CheckResult,
   StructuralParseFailures,
-} from "../../../../../core/findings/types.js";
-import type { ScanReport } from "../../../../reports/index.js";
-import { countNoun } from "../../../../../shared/count-label.js";
+} from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { countNoun } from "#src/shared/count-label.js";
 import { checkName, checkTool } from "./check-label.js";
-import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 
 interface DiagnosticField {
   readonly label: string;

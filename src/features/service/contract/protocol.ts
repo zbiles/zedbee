@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { AnalyzerCapacityError } from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { SHA256_HEX } from "../../../shared/sha256.js";
+import { AnalyzerCapacityError } from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
 
 const UTF8 = new TextDecoder("utf-8", { fatal: true });
 type ServiceConcurrency = 1 | 2 | 4;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { setManifestText } from "../../../../src/features/hooks/domain/manifest.js";
+import { setManifestText } from "#src/features/hooks/domain/manifest.js";
 
 const add = (contents: string) =>
   setManifestText(contents, ["scripts", "prepare"], "go");

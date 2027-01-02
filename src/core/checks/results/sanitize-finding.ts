@@ -1,18 +1,18 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import { defined } from "../../../shared/defined.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { defined } from "#src/shared/defined.js";
 import {
   ATTRIBUTION_KINDS as ATTRIBUTION_KIND_LIST,
   type Attribution,
   type Finding,
   type SourceExcerpt,
   type SourceLocation,
-} from "../../findings/types.js";
-import { isDiagnosticRedaction } from "../../findings/diagnostic-redaction.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { sanitizeSourceLine } from "../../../shared/source-line.js";
-import { normalizeManagedAutomaticFix } from "../../findings/attribution/fingerprint.js";
+} from "#src/core/findings/types.js";
+import { isDiagnosticRedaction } from "#src/core/findings/diagnostic-redaction.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { sanitizeSourceLine } from "#src/shared/source-line.js";
+import { normalizeManagedAutomaticFix } from "#src/core/findings/attribution/fingerprint.js";
 
 const ATTRIBUTION_KINDS = new Set<Attribution["kind"]>(ATTRIBUTION_KIND_LIST);
 

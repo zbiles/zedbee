@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
-import type { InspectionFixture } from "../../../core/project/fixture.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
+import type { InspectionFixture } from "#test/core/project/fixture.js";
 import { changes, context, fixtures, target } from "./adapter-fixture.js";
 
 const PAGE = `import logo from "./logo.svg";

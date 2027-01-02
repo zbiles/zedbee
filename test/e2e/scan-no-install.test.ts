@@ -15,7 +15,7 @@ import {
   installPackedFixture,
   packedTarball,
 } from "../helpers/packed-install.js";
-import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 const packageRoot = join(import.meta.dirname, "../..");
 let scratch: string, cli: string;

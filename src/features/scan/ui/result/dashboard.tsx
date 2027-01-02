@@ -1,17 +1,17 @@
-import { HEADINGS, type ScanReport } from "../../../reports/index.js";
-import type { TerminalPresentation } from "../../domain/report/presentation.js";
+import { HEADINGS, type ScanReport } from "#src/features/reports/index.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
 import {
   buildReportCallouts,
   type ReportCalloutLine,
-} from "../../domain/report/sections/callouts.js";
-import { buildScanResultSections } from "../../domain/report/sections/result-sections.js";
+} from "#src/features/scan/domain/report/sections/callouts.js";
+import { buildScanResultSections } from "#src/features/scan/domain/report/sections/result-sections.js";
 import { Box } from "ink";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
   BrandedCommandPanel,
-} from "../../../../shared/ui/branded-command-frame.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { ReportNotices } from "../report-notices.js";
 import { Callouts } from "./callouts.js";
 import { HookUpdatePanel } from "./hook-update-panel.js";

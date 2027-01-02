@@ -4,7 +4,7 @@ import {
   MOTION_DASHES,
   mirrorBee,
   motionDashGrid,
-} from "../../../../src/shared/ui/pixels/bee-grid.js";
+} from "#src/shared/ui/pixels/bee-grid.js";
 
 const expectedBee = [
   "000ww00ww0",

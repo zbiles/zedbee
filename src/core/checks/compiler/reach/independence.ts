@@ -1,6 +1,6 @@
-import { SOURCE_PATH } from "../../../project/source-paths.js";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import type { InspectionContext } from "../../contract/adapter.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
 import { classifyCompilerChanges } from "../change-inputs.js";
 import { memoizeCompilerDecision } from "../decision-cache.js";
 import { mayChangeGlobals } from "./global-changes.js";

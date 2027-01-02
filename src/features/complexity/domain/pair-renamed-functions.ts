@@ -1,5 +1,5 @@
-import type { Observation } from "../../../core/findings/types.js";
-import { pairByLines } from "../../../shared/line-similarity.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { pairByLines } from "#src/shared/line-similarity.js";
 import { functionLines } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 

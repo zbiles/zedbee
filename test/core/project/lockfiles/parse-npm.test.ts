@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parseNpmLockfile } from "../../../../src/core/project/lockfiles/parse-npm.js";
-import { parseLockfileInventory } from "../../../../src/core/project/lockfiles/parse-lockfile.js";
-import { LockfileInventoryError } from "../../../../src/core/project/lockfiles/errors.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import { parseNpmLockfile } from "#src/core/project/lockfiles/parse-npm.js";
+import { parseLockfileInventory } from "#src/core/project/lockfiles/parse-lockfile.js";
+import { LockfileInventoryError } from "#src/core/project/lockfiles/errors.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import { createInspectionFixture } from "../fixture.js";
 
 const fixtureRoot = fileURLToPath(

@@ -1,6 +1,6 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { randomUUID } from "node:crypto";
-import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
+import { executionClassFor } from "#src/core/checks/applicability/inspect-check.js";
 import { CaptureReservations } from "./capture-reservations.js";
 import {
   AnalyzerCapacityError,

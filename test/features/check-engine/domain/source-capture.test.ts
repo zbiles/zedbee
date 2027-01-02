@@ -1,28 +1,28 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { realpath, stat, unlink, utimes, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
-import { captureSnapshotRegistry } from "../../../../src/core/files/capture-snapshot-registry.js";
-import { readContainedFile } from "../../../../src/core/files/read-contained-file.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { captureAnalysisSources } from "#src/features/check-workers/data/capture-sources.js";
+import { withAnalysisSourceCapture } from "#src/core/files/source-capture.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import {
   countContainedSourceReads,
   restoreAnalysisProbes,
-} from "../../../helpers/analysis-probes.js";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { structuralSecurityAdapter } from "../../../../src/features/structural-security/domain/adapter.js";
-import { createSecretsAdapter } from "../../../../src/features/secrets/domain/adapter.js";
-import { prettierAdapter } from "../../../../src/features/formatting/domain/adapter.js";
+} from "#test/helpers/analysis-probes.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { structuralSecurityAdapter } from "#src/features/structural-security/domain/adapter.js";
+import { createSecretsAdapter } from "#src/features/secrets/domain/adapter.js";
+import { prettierAdapter } from "#src/features/formatting/domain/adapter.js";
 import { lintSource } from "@secretlint/core";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { loadSnapshotProgramInput } from "../../../../src/core/checks/compiler/config/config.js";
-import { createSnapshotProgram } from "../../../../src/core/checks/compiler/host/compiler-host.js";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { collectSecretSourcePairs } from "../../../../src/features/secrets/domain/content.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { loadSnapshotProgramInput } from "#src/core/checks/compiler/config/config.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
+import { collectSecretSourcePairs } from "#src/features/secrets/domain/content.js";
 
 afterEach(restoreAnalysisProbes);
 

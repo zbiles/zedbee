@@ -2,17 +2,17 @@ import { describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
-import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import * as readJson from "../../../../src/core/files/read-json.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { dependencyArchitectureAdapter } from "#src/features/dependency-architecture/domain/adapter.js";
+import { DEPENDENCY_RULE_NAMES } from "#src/features/dependency-architecture/domain/rules.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import * as readJson from "#src/core/files/read-json.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import {
   target,
   changes,

@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { runAnalyzerJob } from "../../../../src/features/check-workers/data/run-job.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { runAnalyzerJob } from "#src/features/check-workers/data/run-job.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const scratch = removedAfterEach();
 const workerEntry = fileURLToPath(

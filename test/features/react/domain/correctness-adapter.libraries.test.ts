@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
+import { reactCorrectnessAdapter } from "#src/features/react/domain/correctness-adapter.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 
 async function reportedRules(

@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { Ajv } from "ajv";
 import { execa } from "execa";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { configFileSchema } from "../../src/core/configuration/schema.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
 
 const root = resolve(import.meta.dirname, "../..");
 let scratch: string;

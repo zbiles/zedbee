@@ -1,8 +1,8 @@
 import { Box } from "ink";
-import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { telemetryFocusIndex } from "../../state/focus.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+import { choiceMark, focusMarker } from "#src/shared/ui/choice-row.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { telemetryFocusIndex } from "#src/features/init/state/focus.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 
 export function TelemetryChoice({
   proposal,

@@ -1,14 +1,11 @@
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import { describe, expect, it } from "vitest";
-import {
-  CHECK_IDS,
-  type CheckId,
-} from "../../../../src/core/catalog/check-ids.js";
+import { CHECK_IDS, type CheckId } from "#src/core/catalog/check-ids.js";
 import {
   inputContractFor,
   type ArtifactKind,
-} from "../../../../src/features/analysis/domain/input-contract.js";
+} from "#src/features/analysis/domain/input-contract.js";
 
 function cannotAnalyzeArtifact(
   checkId: CheckId,

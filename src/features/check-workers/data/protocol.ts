@@ -1,37 +1,37 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import {
   checksWhere,
   checkDefinition,
-} from "../../../core/catalog/check-definitions.js";
-import { sanitizeScopeReason } from "../../../core/catalog/scope-reason.js";
-import { sanitizeCoverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
-import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
-import { sanitizeComparisonContext } from "../../../core/checks/contract/comparison-context.js";
-import { sanitizeDiagnosticDetails } from "../../../core/checks/contract/diagnostic-details.js";
-import { sanitizeEslintAnalysis } from "../../../core/checks/results/sanitize-eslint-analysis.js";
-import { sanitizeCheckResult } from "../../../core/checks/results/sanitize-result.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+} from "#src/core/catalog/check-definitions.js";
+import { sanitizeScopeReason } from "#src/core/catalog/scope-reason.js";
+import { sanitizeCoverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import { FIXABLE_CHECK_IDS } from "#src/core/catalog/fixable-checks.js";
+import { sanitizeComparisonContext } from "#src/core/checks/contract/comparison-context.js";
+import { sanitizeDiagnosticDetails } from "#src/core/checks/contract/diagnostic-details.js";
+import { sanitizeEslintAnalysis } from "#src/core/checks/results/sanitize-eslint-analysis.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type {
   CheckResult,
   Finding,
   Observation,
-} from "../../../core/findings/types.js";
-import type { CheckObservationSet } from "../../../core/checks/contract/adapter.js";
-import { sanitizeDependencyInputManifest } from "../../../core/checks/cache/dependency-inputs.js";
-import { managedCheckMetadata } from "../../../core/checks/contract/metadata.js";
-import { normalizeObservation } from "../../../core/findings/attribution/fingerprint.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+} from "#src/core/findings/types.js";
+import type { CheckObservationSet } from "#src/core/checks/contract/adapter.js";
+import { sanitizeDependencyInputManifest } from "#src/core/checks/cache/dependency-inputs.js";
+import { managedCheckMetadata } from "#src/core/checks/contract/metadata.js";
+import { normalizeObservation } from "#src/core/findings/attribution/fingerprint.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import {
   sameCheckTarget,
   sanitizeCheckTarget,
-} from "../../../core/catalog/check-target.js";
-import { sanitizeFixCandidates } from "../../../core/checks/results/sanitize-fix-candidates.js";
+} from "#src/core/catalog/check-target.js";
+import { sanitizeFixCandidates } from "#src/core/checks/results/sanitize-fix-candidates.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../../core/configuration/checks/formatting.js";
-import type { SerializedCheckContext } from "../../../core/checks/contract/serialized-context.js";
+} from "#src/core/configuration/checks/formatting.js";
+import type { SerializedCheckContext } from "#src/core/checks/contract/serialized-context.js";
 
 export interface WorkingSourceInput {
   readonly file: string;

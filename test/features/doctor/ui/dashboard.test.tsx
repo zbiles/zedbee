@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { forceColorInEachTest } from "../../../helpers/force-color.js";
+import { forceColorInEachTest } from "#test/helpers/force-color.js";
 
 forceColorInEachTest();
 
@@ -8,7 +8,7 @@ describe("DoctorDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../../../src/features/doctor/ui/dashboard.js");
+      await import("#src/features/doctor/ui/dashboard.js");
     const frame = render(
       React.createElement(DoctorDashboard, {
         width: 100,
@@ -50,7 +50,7 @@ describe("DoctorDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../../../src/features/doctor/ui/dashboard.js");
+      await import("#src/features/doctor/ui/dashboard.js");
     const frame = render(
       React.createElement(DoctorDashboard, {
         width: 40,
@@ -89,7 +89,7 @@ describe("DoctorDashboard", () => {
 
     try {
       const { runInkDoctor } =
-        await import("../../../../src/features/doctor/ui/dashboard.js");
+        await import("#src/features/doctor/ui/dashboard.js");
       await runInkDoctor(
         [{ id: "git", status: "pass", message: "Git is ready." }],
         { width: 100, color: true },

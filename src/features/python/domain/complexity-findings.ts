@@ -1,8 +1,8 @@
-import { sha256Hex } from "../../../shared/sha256.js";
-import { checkLabel } from "../../../core/catalog/check-label.js";
-import type { Finding } from "../../../core/findings/types.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import type { LineRange } from "../../../core/git/change-set.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { Finding } from "#src/core/findings/types.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { LineRange } from "#src/core/git/change-set.js";
 import { engineCheck, type PythonSides } from "./analysis-side.js";
 import {
   measuredFunctions,

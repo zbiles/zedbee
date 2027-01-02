@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   halfBlockGlyph,
   pairPixelRows,
-} from "../../../../src/shared/ui/pixels/compact-pixels.js";
+} from "#src/shared/ui/pixels/compact-pixels.js";
 
 describe("compact pixels", () => {
   it.each([

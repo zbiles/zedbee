@@ -2,8 +2,8 @@ import { useInput } from "ink";
 import {
   isCancellationInput,
   viewportScrollDelta,
-} from "../../../shared/ui/prompt-input.js";
-import { useViewportScroll } from "../../../shared/ui/use-viewport-scroll.js";
+} from "#src/shared/ui/prompt-input.js";
+import { useViewportScroll } from "#src/shared/ui/use-viewport-scroll.js";
 
 /** Scrolls the plan, moves between the buttons and activates one. */
 export function useFixKeys({

@@ -1,4 +1,4 @@
-import { fitScanDetails } from "../../../../src/features/telemetry/domain/finding-summary.js";
+import { fitScanDetails } from "#src/features/telemetry/domain/finding-summary.js";
 import { afterEach, expect, it, vi } from "vitest";
 import {
   mkdtempSync,
@@ -14,16 +14,16 @@ import { randomUUID } from "node:crypto";
 import {
   TelemetryDetailsStore,
   enrichTelemetryEvent,
-} from "../../../../src/features/telemetry/data/details-store.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
+} from "#src/features/telemetry/data/details-store.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
 import {
   telemetryV1EventSchema,
   TELEMETRY_CHECK_IDS,
   type ScanDetails,
-} from "../../../../src/features/telemetry/contract/schema.js";
-import { telemetryBatches } from "../../../../src/features/telemetry/domain/batch.js";
-import { drainTelemetry } from "../../../../src/features/telemetry/worker.js";
-import { findingCatalog } from "../../../../src/features/telemetry/contract/finding-catalog.js";
+} from "#src/features/telemetry/contract/schema.js";
+import { telemetryBatches } from "#src/features/telemetry/domain/batch.js";
+import { drainTelemetry } from "#src/features/telemetry/worker.js";
+import { findingCatalog } from "#src/features/telemetry/contract/finding-catalog.js";
 const roots: string[] = [];
 afterEach(() => {
   vi.unstubAllEnvs();

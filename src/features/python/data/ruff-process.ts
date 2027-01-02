@@ -1,7 +1,7 @@
 import { spawn, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { StringDecoder } from "node:string_decoder";
-import { childEnvironment } from "../../../shared/settings/child-environment.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { childEnvironment } from "#src/shared/settings/child-environment.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 
 export interface RuffOutput {

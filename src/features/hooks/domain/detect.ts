@@ -1,7 +1,7 @@
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import { parseManifest } from "./manifest.js";
 import { HookInstallationError } from "../contract/installation-error.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { hookFile } from "../data/hook-files.js";
 import { checkoutsWithoutHusky } from "../data/other-checkouts.js";
 import {

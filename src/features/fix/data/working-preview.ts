@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { lstat } from "node:fs/promises";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
-import { batchesWithinBytes } from "../../../core/git/byte-batches.js";
-import type { GitClient } from "../../../core/git/client.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { readContainedBytes } from "../../../core/files/read-contained-bytes.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { readonlyMap } from "../../../shared/immutable-map.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import { batchesWithinBytes } from "#src/core/git/byte-batches.js";
+import type { GitClient } from "#src/core/git/client.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedBytes } from "#src/core/files/read-contained-bytes.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { readonlyMap } from "#src/shared/immutable-map.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { decodeLosslessUtf8 } from "#src/shared/utf8.js";
 import type { WorkingFilePreview } from "../contract/types.js";
 
 /** A working file as it was read, before it is compared with the index. */

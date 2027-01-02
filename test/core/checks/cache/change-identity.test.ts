@@ -1,15 +1,15 @@
 import * as crypto from "node:crypto";
-import * as filePolicy from "../../../../src/core/configuration/file-policy.js";
+import * as filePolicy from "#src/core/configuration/file-policy.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { ObservationCache } from "../../../../src/core/checks/cache/store.js";
+import type { ObservationCache } from "#src/core/checks/cache/store.js";
 import type {
   CheckAdapter,
   CheckObservationSet,
-} from "../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import {
   contextFor,
   adapter,
@@ -41,19 +41,16 @@ vi.mock("node:crypto", async (importOriginal) => {
   };
 });
 
-vi.mock(
-  "../../../../src/core/configuration/file-policy.js",
-  async (importOriginal) => {
-    const actual =
-      await importOriginal<
-        typeof import("../../../../src/core/configuration/file-policy.js")
-      >();
-    return {
-      ...actual,
-      createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
-    };
-  },
-);
+vi.mock("#src/core/configuration/file-policy.js", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("#src/core/configuration/file-policy.js")
+    >();
+  return {
+    ...actual,
+    createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
+  };
+});
 
 beforeEach(() => vi.clearAllMocks());
 

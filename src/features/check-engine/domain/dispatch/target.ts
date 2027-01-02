@@ -1,39 +1,39 @@
-import { folderLabel } from "../../../../shared/repository-path.js";
-import { defined } from "../../../../shared/defined.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { ScopeReason } from "../../../../core/catalog/scope-reason.js";
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import type { AnalyzerDiagnostic } from "../../../../core/findings/analyzer-diagnostic.js";
-import type { CheckResult } from "../../../../core/findings/types.js";
-import { recordPerformance } from "../../../../core/performance/scan-performance.js";
+import { folderLabel } from "#src/shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { ScopeReason } from "#src/core/catalog/scope-reason.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import { recordPerformance } from "#src/core/performance/scan-performance.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,
   CheckObservationSet,
   CheckRunContext,
-} from "../../../../core/checks/contract/adapter.js";
-import { managedCheckMetadata } from "../../../../core/checks/contract/metadata.js";
-import { physicalWorkspacePath } from "../../../../core/checks/contract/workspace-comparison.js";
+} from "#src/core/checks/contract/adapter.js";
+import { managedCheckMetadata } from "#src/core/checks/contract/metadata.js";
+import { physicalWorkspacePath } from "#src/core/checks/contract/workspace-comparison.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../core/checks/failures/analyzer-diagnostics.js";
-import { displayResultForPolicy } from "../../../../core/checks/results/display-policy.js";
-import type { CheckFixCandidate } from "../../../../core/checks/contract/fix-candidate.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { displayResultForPolicy } from "#src/core/checks/results/display-policy.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/failures/incomplete-error.js";
 import {
   incompleteResult,
   type IncompleteResultInput,
-} from "../../../../core/checks/results/incomplete-result.js";
-import { AnalyzerCapacityError } from "../../../check-workers/index.js";
+} from "#src/core/checks/results/incomplete-result.js";
+import { AnalyzerCapacityError } from "#src/features/check-workers/index.js";
 import { observationCheckResult } from "../results/observation-result.js";
-import { resultForProgress } from "../../../../core/checks/results/progress-result.js";
-import { sanitizeFixCandidates } from "../../../../core/checks/results/sanitize-fix-candidates.js";
-import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
+import { resultForProgress } from "#src/core/checks/results/progress-result.js";
+import { sanitizeFixCandidates } from "#src/core/checks/results/sanitize-fix-candidates.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
 import { scopedContext, type DispatchContext } from "./context.js";
 import type { ScanEvent } from "./events.js";
 import { executionResult } from "./execution-result.js";

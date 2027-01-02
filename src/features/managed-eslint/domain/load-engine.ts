@@ -6,20 +6,20 @@ import {
   ruleCheckId,
   type ManagedConfigOptions,
 } from "./managed-config.js";
-import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
-import { ManagedEslintFailure } from "../../../core/checks/failures/eslint-failure.js";
+import { managedRule } from "#src/core/configuration/checks/eslint-rules.js";
+import { ManagedEslintFailure } from "#src/core/checks/failures/eslint-failure.js";
 import {
   analysisKey,
   analysisStore,
-} from "../../../core/findings/analysis-reuse.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../../core/files/source-capture.js";
+} from "#src/core/files/source-capture.js";
 
 export interface ManagedEslintOptions extends ManagedConfigOptions {
   readonly cwd: string;

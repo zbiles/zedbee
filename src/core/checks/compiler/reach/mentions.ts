@@ -1,6 +1,6 @@
 import { posix } from "node:path";
-import { isRecord } from "../../../../shared/is-record.js";
-import { leavesFolder } from "../../../../shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
 
 /** Everything a workspace's source could be importing. */
 export interface SourceMentions {

@@ -1,26 +1,26 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import {
   executeAnalyzerRequest,
   type LoadedEngine,
 } from "./execute-request.js";
-import { markAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
+import { markAnalyzerWorker } from "#src/core/checks/processes/analyzer-worker.js";
 import {
   TYPESCRIPT_PARSER_CHECK_IDS,
   type AnalyzerRequest,
 } from "./protocol.js";
-import { sendWorkerReply } from "../../../core/checks/processes/send-worker-reply.js";
+import { sendWorkerReply } from "#src/core/checks/processes/send-worker-reply.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
   type AnalysisReuseSession,
-} from "../../../core/findings/analysis-reuse.js";
-import { importAnalysisSourceCapture } from "../../../core/files/source-transport.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { importAnalysisSourceCapture } from "#src/core/files/source-transport.js";
 import {
   withAnalysisSourceCapture,
   type AnalysisSourceCapture,
-} from "../../../core/files/source-capture.js";
-import { withAnalyzerRetentionState } from "../../../core/checks/processes/retention.js";
+} from "#src/core/files/source-capture.js";
+import { withAnalyzerRetentionState } from "#src/core/checks/processes/retention.js";
 import type { Serializable } from "node:child_process";
 
 markAnalyzerWorker();

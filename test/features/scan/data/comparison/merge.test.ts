@@ -3,15 +3,15 @@ import { setImmediate } from "node:timers/promises";
 import { tmpdir } from "node:os";
 import { isAbsolute, join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { GitClient } from "../../../../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   MergeComparisonError,
   resolveMergeComparison,
-} from "../../../../../src/features/scan/data/comparison/merge.js";
+} from "#src/features/scan/data/comparison/merge.js";
 import {
   createGitRepository,
   type TestGitRepository,
-} from "../../../../helpers/git-repository.js";
+} from "#test/helpers/git-repository.js";
 
 async function fixture() {
   const repository = await createGitRepository("zedbee-merge-parents-");

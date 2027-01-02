@@ -1,6 +1,6 @@
-import { fixPlanFile } from "../../../helpers/fix-plan.js";
+import { fixPlanFile } from "#test/helpers/fix-plan.js";
 import { createHash } from "node:crypto";
-import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
 
 export function digest(source: string): string {
   return createHash("sha256").update(source, "utf8").digest("hex");

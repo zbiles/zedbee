@@ -1,8 +1,8 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
-import { readRegularFile } from "../../../../shared/read-regular-file.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
 import { LOCK_FILE_NAME } from "./lock.js";
 import { isTrackedReportName } from "./report-files.js";

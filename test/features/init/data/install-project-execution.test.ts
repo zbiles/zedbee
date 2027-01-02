@@ -10,11 +10,11 @@ import {
 import { tmpdir } from "node:os";
 import { delimiter, join, relative } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   installProjectDependency,
   projectInstallTargets,
-} from "../../../../src/features/init/data/install-project.js";
+} from "#src/features/init/data/install-project.js";
 
 const execution = vi.hoisted(() => ({
   yarnVersion: "1.22.22",

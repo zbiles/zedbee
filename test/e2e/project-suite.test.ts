@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { dispatchChecks } from "../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { loadConfigFromCommit } from "../../src/core/configuration/git-config.js";
-import { resolveConfig } from "../../src/core/configuration/profiles.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { loadConfigFromCommit } from "#src/core/configuration/git-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import {
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../src/core/git/read-change-set.js";
-import { resolveBaseComparison } from "../../src/features/analysis/data/base.js";
-import { GitClient } from "../../src/core/git/client.js";
+} from "#src/core/git/read-change-set.js";
+import { resolveBaseComparison } from "#src/features/analysis/data/base.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/core/git/snapshot/build.js";
-import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../src/features/analysis/domain/policy.js";
-import { runScan } from "../../src/features/scan/domain/run-scan.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../src/features/check-engine/domain/descriptors.js";
-import type { RunScanDependencies } from "../../src/features/scan/domain/run-scan-options.js";
+} from "#src/core/git/snapshot/build.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { DEFAULT_CHECK_ADAPTERS } from "#src/features/check-engine/domain/descriptors.js";
+import type { RunScanDependencies } from "#src/features/scan/domain/run-scan-options.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 
 const PROJECT_CHECKS = new Set([

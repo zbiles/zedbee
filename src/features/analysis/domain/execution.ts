@@ -1,9 +1,9 @@
 import {
   createLocalAnalyzerExecutor,
   analyzerWorkerCount,
-} from "../../check-workers/index.js";
-import type { PreparedCheckDispatch } from "../../check-engine/index.js";
-import { hasUnsupportedName } from "../../../core/project/source-paths.js";
+} from "#src/features/check-workers/index.js";
+import type { PreparedCheckDispatch } from "#src/features/check-engine/index.js";
+import { hasUnsupportedName } from "#src/core/project/source-paths.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 import {

@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { resolveProjectEslintInstallation } from "../../../../../src/features/lint/data/project/installation.js";
+import { resolveProjectEslintInstallation } from "#src/features/lint/data/project/installation.js";
 
 const ESLINT = { eslint: "9.39.5" };
 

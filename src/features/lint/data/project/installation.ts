@@ -1,22 +1,22 @@
-import { isRecord } from "../../../../shared/is-record.js";
-import { isInFolder } from "../../../../shared/repository-path.js";
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { isInFolder } from "#src/shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, posix, resolve } from "node:path";
-import { readRegularFile } from "../../../../shared/read-regular-file.js";
-import { isContainedPath } from "../../../../shared/repository-path.js";
-import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
   discoverWorkspaces,
   type DiscoveredWorkspace,
-} from "../../../../core/project/workspaces.js";
+} from "#src/core/project/workspaces.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
-} from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/types.js";
 
 export async function readBoundedJsonObject(
   path: string,

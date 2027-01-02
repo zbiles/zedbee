@@ -1,6 +1,6 @@
-import { gatesCommit } from "../../../core/catalog/scan-mode.js";
-import { countNoun } from "../../../shared/count-label.js";
-import { type ScanReport, HEADINGS } from "../../reports/index.js";
+import { gatesCommit } from "#src/core/catalog/scan-mode.js";
+import { countNoun } from "#src/shared/count-label.js";
+import { type ScanReport, HEADINGS } from "#src/features/reports/index.js";
 import {
   scanOutcomeHeading,
   scanOutcomeDetail,

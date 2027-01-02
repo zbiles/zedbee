@@ -3,8 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker } from "node:worker_threads";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { SHA256_HEX, sha256Hex } from "../../../shared/sha256.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { SOURCE_CONDITION } from "#src/core/platform/source-node-options.js";
+import { SHA256_HEX, sha256Hex } from "#src/shared/sha256.js";
 
 export interface ServiceIdentity {
   readonly key: string;
@@ -30,7 +31,7 @@ export function installationIdentity(
   const entry = identityWorkerEntry();
   return new Promise((resolve, reject) => {
     const worker = new Worker(entry, {
-      execArgv: [],
+      execArgv: [...SOURCE_CONDITION],
       workerData: { root, tree },
     });
     let content: string | undefined;

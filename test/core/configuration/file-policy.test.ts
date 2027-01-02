@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import type { EslintRuleConfiguration } from "../../../src/core/configuration/settings-definition.js";
-import type { ChangeSet } from "../../../src/core/git/change-set.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import type { EslintRuleConfiguration } from "#src/core/configuration/settings-definition.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 function changeSet(files: ChangeSet["files"] = new Map()): ChangeSet {
   return {

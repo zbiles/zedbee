@@ -179,7 +179,7 @@ it("runs project ESLint through the installed package's supervised worker", asyn
       },
     }),
   );
-  const { CHECK_IDS } = await import("../../src/core/catalog/check-ids.js");
+  const { CHECK_IDS } = await import("#src/core/catalog/check-ids.js");
   const checks = Object.fromEntries(
     CHECK_IDS.filter(
       (id) => !["reactCorrectness", "reactAccessibility"].includes(id),
@@ -199,7 +199,7 @@ it("runs project ESLint through the installed package's supervised worker", asyn
   await repository.write("native.js", "export const clean=1;\n");
   await repository.commitAll("project baseline");
   const { persistProjectEslintTrust } =
-    await import("../../src/features/lint/data/project/trust.js");
+    await import("#src/features/lint/data/project/trust.js");
   await persistProjectEslintTrust(repository.root, ".", "execute");
   await repository.write("native.js", "undefinedValue();\n");
   await repository.git(["add", "native.js"]);

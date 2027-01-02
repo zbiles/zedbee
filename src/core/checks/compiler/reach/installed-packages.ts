@@ -1,11 +1,11 @@
 import { posix, resolve } from "node:path";
-import { isRecord } from "../../../../shared/is-record.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
-import type { RepositoryInspection } from "../../../project/types.js";
-import { CapturedDependencies } from "../../cache/captured-dependencies.js";
-import type { DependencyInputManifest } from "../../contract/dependency-manifest.js";
-import { CheckIncompleteError } from "../../failures/incomplete-error.js";
-import type { InspectionContext } from "../../contract/adapter.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import type { DependencyInputManifest } from "#src/core/checks/contract/dependency-manifest.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
 
 /** What the project's `node_modules` folders hold at their top level. */
 export interface InstalledPackages {

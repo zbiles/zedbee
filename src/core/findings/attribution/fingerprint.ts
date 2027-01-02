@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   UNSAFE_PATH_CHARACTER,
   normalizeRepositoryRelativePath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import type {
   FindingIdentity,
   FindingIdentityScope,
@@ -15,8 +15,8 @@ import type {
   Severity,
   SourceLocation,
 } from "../types.js";
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
-import { requireObject } from "../../../shared/is-record.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
+import { requireObject } from "#src/shared/is-record.js";
 
 const MANAGED_AUTOMATIC_FIXES = Object.freeze({
   lint: Object.freeze({

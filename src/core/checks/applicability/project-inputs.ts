@@ -1,14 +1,14 @@
 import { deadCodePolicyPath } from "../project/entry-configuration.js";
 import { changedCompilerPaths } from "../compiler/paths.js";
 import { viteInputPathsForInspection } from "../project/vite-inputs.js";
-import { owningWorkspace } from "../../project/workspace-owner.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
 import type { InspectionContext } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "#src/core/project/types.js";
 import { compilerConfigurationInputsForInspection } from "../compiler/config/configuration-paths.js";
 
 // Weak keys bind preparation to the immutable scan inputs, including when the

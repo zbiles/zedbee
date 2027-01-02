@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { ProjectProcessOwner } from "../../../../src/core/checks/processes/process-owner.js";
-import type { WindowsJob } from "../../../../src/core/checks/processes/windows-job.js";
+import { ProjectProcessOwner } from "#src/core/checks/processes/process-owner.js";
+import type { WindowsJob } from "#src/core/checks/processes/windows-job.js";
 
 it("retains the Windows job until every descendant exits", async () => {
   const events: string[] = [];

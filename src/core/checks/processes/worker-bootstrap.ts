@@ -1,5 +1,6 @@
 import { fork, type ChildProcess, type ForkOptions } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
 
 const RUNNING_FROM_SOURCE = import.meta.url.endsWith(".ts");
 
@@ -26,9 +27,7 @@ export function forkWorkerBootstrap(
 ): ChildProcess {
   return fork(workerBootstrapPath(), [], {
     ...options,
-    execArgv: RUNNING_FROM_SOURCE
-      ? ["--import", import.meta.resolve("tsx")]
-      : [],
+    execArgv: [...SOURCE_NODE_OPTIONS],
     detached: process.platform !== "win32",
   });
 }

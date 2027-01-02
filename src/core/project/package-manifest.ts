@@ -1,6 +1,6 @@
-import { defined } from "../../shared/defined.js";
-import { compareCodeUnits } from "../../shared/compare.js";
-import { isRecord } from "../../shared/is-record.js";
+import { defined } from "#src/shared/defined.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isRecord } from "#src/shared/is-record.js";
 import type { DependencyDeclaration, DependencySection } from "./types.js";
 import { RepositoryInspectionError } from "../files/inspection-error.js";
 

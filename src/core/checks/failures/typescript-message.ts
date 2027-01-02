@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import type { DiagnosticMessage } from "typescript";
 
-import { SOURCE_PLACEHOLDER } from "../../findings/diagnostic-redaction.js";
+import { SOURCE_PLACEHOLDER } from "#src/core/findings/diagnostic-redaction.js";
 
 const require = createRequire(import.meta.url);
 

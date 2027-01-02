@@ -1,5 +1,5 @@
-import type { ScanReport } from "../../../../reports/index.js";
-import { countNoun } from "../../../../../shared/count-label.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { countNoun } from "#src/shared/count-label.js";
 
 /** Render bounded, escaped path names without exposing working-tree contents. */
 export function partialStagingLines(report: ScanReport): readonly string[] {

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
 
 const lease = vi.hoisted(() => ({ refusals: 0, attempts: 0 }));
 function refuses(): boolean {
@@ -11,13 +11,13 @@ function refuses(): boolean {
   lease.refusals -= 1;
   return lease.refusals >= 0;
 }
-vi.mock("../../../../src/core/platform/kernel-lease.js", () => ({
+vi.mock("#src/core/platform/kernel-lease.js", () => ({
   openSynchronousKernelFileLease: () => ({
     acquire: () => !refuses(),
     close() {},
   }),
 }));
-vi.mock("../../../../src/core/platform/windows/pipe.js", () => ({
+vi.mock("#src/core/platform/windows/pipe.js", () => ({
   openWindowsStateLease: () => ({ acquire: () => !refuses(), close() {} }),
 }));
 

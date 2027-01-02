@@ -1,25 +1,25 @@
 import { basename } from "node:path";
-import type { ScanMode } from "../../../core/catalog/scan-mode.js";
-import { ConfigError } from "../../../core/configuration/config-error.js";
+import type { ScanMode } from "#src/core/catalog/scan-mode.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
 import {
   BaseComparisonError,
   type BaseComparisonErrorCode,
 } from "../data/base.js";
 import { WorkingTreeCaptureError } from "../data/working-tree.js";
-import { GitResourcePolicyError } from "../../../core/git/resource-policy.js";
-import { GitCommandError } from "../../../core/git/errors.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { GitResourcePolicyError } from "#src/core/git/resource-policy.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import {
   SnapshotError,
   SnapshotNameClashError,
-} from "../../../core/git/snapshot/path.js";
-import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
+} from "#src/core/git/snapshot/path.js";
+import { metadataSizeFailure } from "#src/core/files/metadata-limit.js";
 import {
   type InspectionFailureReason,
   RepositoryInspectionError,
-} from "../../../core/files/inspection-error.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
+} from "#src/core/files/inspection-error.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
 
 export type ActiveScanPhase =
   | "configuration"

@@ -1,12 +1,12 @@
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
+import { HOOK_PATHS } from "#src/features/hooks/contract/hook-paths.js";
 import {
   initFileChange,
   type InitFileChange,
-} from "../../../../shared/file-change.js";
-import { isRecord } from "../../../../shared/is-record.js";
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { hooksPathValue } from "../../data/git-hook-state.js";
-import { hookFile } from "../../data/hook-files.js";
+} from "#src/shared/file-change.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { hooksPathValue } from "#src/features/hooks/data/git-hook-state.js";
+import { hookFile } from "#src/features/hooks/data/hook-files.js";
 import {
   huskyLineEndingChange,
   TRACKED_HUSKY_STAGING,
@@ -20,9 +20,9 @@ import {
 import { parseManifest, setManifestText } from "../manifest.js";
 import { generatedCliPath, shellQuote } from "../installed-command.js";
 import { updateHuskyHook } from "../managers/husky.js";
-import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
-import type { InitHookActivation } from "../../contract/types.js";
-import { changedFile } from "../../data/hook-files.js";
+import { SCAN_HOOK_NAMES } from "#src/features/hooks/contract/scan-hook-names.js";
+import type { InitHookActivation } from "#src/features/hooks/contract/types.js";
+import { changedFile } from "#src/features/hooks/data/hook-files.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
 /**

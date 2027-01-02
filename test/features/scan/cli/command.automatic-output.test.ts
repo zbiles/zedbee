@@ -1,16 +1,16 @@
-import type { CommandIO } from "../../../../src/shared/command/command-io.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 import { render } from "ink-testing-library";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import type { InkRenderOptions } from "../../../../src/features/scan/state/ink-options.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import type { InkRenderOptions } from "#src/features/scan/state/ink-options.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
-} from "../../../../src/features/scan/domain/report/presentation.js";
-import type { ScanReport } from "../../../../src/features/reports/contract/scan-report.js";
-import { ScanResultDashboard } from "../../../../src/features/scan/ui/result/dashboard.js";
-import { createFinding, createReport } from "../../../helpers/scan-report.js";
+} from "#src/features/scan/domain/report/presentation.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { ScanResultDashboard } from "#src/features/scan/ui/result/dashboard.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 import {
   io,
   dependencies,

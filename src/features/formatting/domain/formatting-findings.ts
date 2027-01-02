@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
-import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
-import type { CheckResult, Finding } from "../../../core/findings/types.js";
-import type { LineRange } from "../../../core/git/change-set.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { defined } from "#src/shared/defined.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { incompleteResult } from "#src/core/checks/results/incomplete-result.js";
+import { managedAutomaticFixFor } from "#src/core/findings/attribution/fingerprint.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import type { LineRange } from "#src/core/git/change-set.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import { formattingFingerprint } from "./fingerprint.js";
 import {
   formattingProblems,

@@ -1,3 +1,4 @@
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
 import { spawn, type ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import {
@@ -18,8 +19,8 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { TelemetryDetailsStore } from "../../../../src/features/telemetry/data/details-store.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { TelemetryDetailsStore } from "#src/features/telemetry/data/details-store.js";
 
 const roots: string[] = [];
 afterEach(() => {
@@ -42,8 +43,7 @@ function child(directory: string, script: string) {
   const process = spawn(
     globalThis.process.execPath,
     [
-      "--import",
-      "tsx",
+      ...SOURCE_NODE_OPTIONS,
       "--input-type=module",
       "-e",
       `import { TelemetryStore } from ${JSON.stringify(stateModule)};

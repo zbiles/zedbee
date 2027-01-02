@@ -1,19 +1,19 @@
-import { resolveWorkspaceLintPolicy } from "../../../../core/configuration/project-eslint.js";
-import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
-import type { WorkspaceInspection } from "../../../../core/project/types.js";
+import { resolveWorkspaceLintPolicy } from "#src/core/configuration/project-eslint.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { access } from "node:fs/promises";
 import { resolve, join, dirname, relative } from "node:path";
-import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
 import {
   isContainedPath,
   normalizeRepositoryRelativePath,
-} from "../../../../shared/repository-path.js";
-import { ESLINT_CONFIG_FILE_NAMES } from "../../../../core/checks/applicability/eslint-config-files.js";
+} from "#src/shared/repository-path.js";
+import { ESLINT_CONFIG_FILE_NAMES } from "#src/core/checks/applicability/eslint-config-files.js";
 import { readBoundedJsonObject } from "./installation.js";
-import { loadEarlierConfig } from "../../../../core/configuration/load-config.js";
-import { resolveConfig } from "../../../../core/configuration/profiles.js";
-import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
-import type { CheckRunContext } from "../../../../core/checks/contract/adapter.js";
+import { loadEarlierConfig } from "#src/core/configuration/load-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 
 function declaresEslintConfig(manifest: Record<string, unknown>): boolean {
   return Object.hasOwn(manifest, "eslintConfig");

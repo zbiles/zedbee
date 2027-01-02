@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
-import { analyzePythonSnapshot } from "../../../../src/features/python/domain/engine.js";
+import { analyzePythonSnapshot } from "#src/features/python/domain/engine.js";
 
 describe("Python snapshot engine", () => {
   it("rejects unsafe paths without leaking source", async () => {

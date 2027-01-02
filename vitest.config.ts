@@ -1,6 +1,25 @@
-import { defineConfig } from "vitest/config";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vitest/config";
+
+const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
+
+/**
+ * `package.json` points `#src` at the built files. Tests need the source,
+ * except where a built file imports another one.
+ */
+const sourceImports: Plugin = {
+  name: "source-imports",
+  enforce: "pre",
+  resolveId(id, importer) {
+    if (!id.startsWith("#src/") || importer?.startsWith(folder("dist/")))
+      return null;
+    return this.resolve(folder(id.slice(1)), importer);
+  },
+};
 
 export default defineConfig({
+  plugins: [sourceImports],
+  resolve: { alias: { "#test": folder("test") } },
   test: {
     environment: "node",
     env: { ZEDBEE_TELEMETRY_DISABLED: "1" },

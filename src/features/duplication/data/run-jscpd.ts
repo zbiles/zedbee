@@ -1,18 +1,18 @@
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
-import { jscpdOptions } from "../../../core/configuration/checks/duplication.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { jscpdOptions } from "#src/core/configuration/checks/duplication.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { createManagedOutputDirectory } from "./managed-output-directory.js";
 import { writeManagedJsonConfig } from "./managed-json-config.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../core/checks/failures/analyzer-diagnostics.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
 import {
   isAnalyzerWorker,
   withCleanupBeforeExit,
-} from "../../../core/checks/processes/analyzer-worker.js";
+} from "#src/core/checks/processes/analyzer-worker.js";
 
 const JSCPD_REPORT = "jscpd-report.json";
 

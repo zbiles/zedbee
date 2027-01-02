@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { collectProjectFormattingInventory } from "../../../../src/features/formatting/data/project-inventory.js";
+import { collectProjectFormattingInventory } from "#src/features/formatting/data/project-inventory.js";
 
 describe("project formatting inventory", () => {
   it("uses one deterministic limit across nested directories and reports truncation", async () => {

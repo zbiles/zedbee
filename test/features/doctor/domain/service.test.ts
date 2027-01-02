@@ -2,17 +2,17 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/data/executor-types.js";
 import {
   createDefaultDiagnosticProbe,
   runDiagnostics,
-} from "../../../../src/features/doctor/domain/diagnostics.js";
+} from "#src/features/doctor/domain/diagnostics.js";
 import {
   acquireServiceExecutor,
   serviceStatus,
   stopService,
-} from "../../../../src/features/service/domain/client.js";
-import { removeServiceFixture } from "../../service/data/fixture-cleanup.js";
+} from "#src/features/service/domain/client.js";
+import { removeServiceFixture } from "#test/features/service/data/fixture-cleanup.js";
 
 const context = { cwd: "/not-a-repository", environment: {} };
 

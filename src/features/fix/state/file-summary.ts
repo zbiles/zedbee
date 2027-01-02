@@ -1,5 +1,5 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import { countLabel } from "../../../shared/count-label.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { countLabel } from "#src/shared/count-label.js";
 import type { FixPlanFile, FixPlanItem } from "../contract/types.js";
 
 function fixCountsText(fixes: number, items: readonly FixPlanItem[]): string {

@@ -6,13 +6,13 @@ import {
   readLocalGrant,
   removeLocalGrant,
   writeLocalGrant,
-} from "../../../../core/checks/processes/local-grants.js";
-import { canonicalTrustRoot } from "../../../../core/git/common-directory.js";
+} from "#src/core/checks/processes/local-grants.js";
+import { canonicalTrustRoot } from "#src/core/git/common-directory.js";
 import {
   PROJECT_ESLINT_PERMIT_BRAND,
   type ProjectEslintPermit,
-} from "../../contract/project/permit.js";
-import { ProjectEslintFailureError } from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/permit.js";
+import { ProjectEslintFailureError } from "#src/features/lint/contract/project/types.js";
 
 const permits = new WeakMap<
   object,

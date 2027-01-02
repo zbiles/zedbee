@@ -1,4 +1,4 @@
-import { HOOK_UPDATE_TITLE } from "../../hooks/index.js";
+import { HOOK_UPDATE_TITLE } from "#src/features/hooks/index.js";
 
 /** Section titles that text reports and terminal screens share. */
 export const HEADINGS = Object.freeze({

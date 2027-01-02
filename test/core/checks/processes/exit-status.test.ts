@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { workerExitedAbnormally } from "../../../../src/core/checks/processes/exit-status.js";
+import { workerExitedAbnormally } from "#src/core/checks/processes/exit-status.js";
 
 it("accepts only the requested native Job Object termination status on Windows", () => {
   for (const code of [1, 7]) {

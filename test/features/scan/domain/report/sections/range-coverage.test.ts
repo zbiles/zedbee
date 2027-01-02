@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { rangeCoverageSummaries } from "../../../../../../src/features/scan/domain/report/sections/check-coverage.js";
-import { coverageEvidence } from "../../../../../../src/core/findings/coverage-evidence.js";
-import type { ScanReport } from "../../../../../../src/features/reports/contract/scan-report.js";
+import { rangeCoverageSummaries } from "#src/features/scan/domain/report/sections/check-coverage.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
 
 function report(checks: ScanReport["checks"]): ScanReport {
   return {
@@ -103,7 +103,7 @@ describe("committed range coverage", () => {
 describe("staged broad scope explanations", () => {
   it("shows bounded escaped trigger paths for completed and incomplete checks", async () => {
     const { broadScopeSummaries } =
-      await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+      await import("#src/features/scan/domain/report/sections/check-coverage.js");
     const lines = broadScopeSummaries([
       {
         checkId: "lint",
@@ -144,7 +144,7 @@ describe("staged broad scope explanations", () => {
 
 it("gives one reason once for every check that shares it", async () => {
   const { broadScopeSummaries } =
-    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   const check = (checkId: string, path: string) => ({
     checkId,
     target: "app",

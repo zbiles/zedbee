@@ -1,5 +1,5 @@
-import { missingRuntimeNotice } from "../../../../python/index.js";
-import type { ScanReport } from "../../../../reports/index.js";
+import { missingRuntimeNotice } from "#src/features/python/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import { installedCliPath, shellQuotePath } from "../fix-command.js";
 
 export function pythonCoverageNotices(report: ScanReport): readonly string[] {

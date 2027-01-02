@@ -1,9 +1,9 @@
-import { PARSING_ERROR_RULE } from "../../../../../core/findings/rule-names.js";
-import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
-import type { Finding } from "../../../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import { compareFindings } from "../../../../../core/findings/summarize.js";
-import { countNoun } from "../../../../../shared/count-label.js";
+import { PARSING_ERROR_RULE } from "#src/core/findings/rule-names.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
+import { countNoun } from "#src/shared/count-label.js";
 
 // Deliberate code allowlists: arbitrary analyzer prose never establishes causality.
 const ACTIONABLE_COMPILER_CODES = new Set([

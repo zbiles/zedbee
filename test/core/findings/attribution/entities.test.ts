@@ -1,17 +1,17 @@
 import {
   sourceEntityName,
   syntaxIdentity,
-} from "../../../helpers/source-identity.js";
+} from "#test/helpers/source-identity.js";
 import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
+} from "#src/core/findings/analysis-reuse.js";
 import * as ts from "typescript";
 import {
   collectChangedEntities,
   collectMetricEntitySpans,
-} from "../../../../src/core/findings/attribution/entities.js";
+} from "#src/core/findings/attribution/entities.js";
 
 // Keep the real TypeScript parser and syntax validation while counting work.
 vi.mock("typescript", async (importOriginal) => {

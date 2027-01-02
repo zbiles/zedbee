@@ -1,11 +1,11 @@
 import {
   sourceEntityName,
   syntaxIdentity,
-} from "../../../helpers/source-identity.js";
+} from "#test/helpers/source-identity.js";
 import { Linter } from "eslint";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
-import { managedConfig } from "../../../../src/features/managed-eslint/domain/managed-config.js";
+import { collectComplexityObservations } from "#test/helpers/complexity-observations.js";
+import { managedConfig } from "#src/features/managed-eslint/domain/managed-config.js";
 
 afterEach(() => vi.restoreAllMocks());
 

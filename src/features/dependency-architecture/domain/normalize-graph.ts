@@ -1,14 +1,14 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { canonicalText } from "../../../shared/canonical-text.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { canonicalText } from "#src/shared/canonical-text.js";
 import { isAbsolute } from "node:path";
 import type { ICruiseResult, IViolation } from "dependency-cruiser";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { NamedMessageListener } from "../../../core/checks/results/diagnostic-capture.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
-import type { Observation } from "../../../core/findings/types.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { NamedMessageListener } from "#src/core/checks/results/diagnostic-capture.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { CurrentPath } from "#src/core/findings/attribution/current-path.js";
+import type { Observation } from "#src/core/findings/types.js";
 import {
   declarationRule,
   declaresPackage,

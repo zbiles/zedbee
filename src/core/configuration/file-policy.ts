@@ -1,7 +1,7 @@
-import { pathMatcher } from "../../shared/path-matcher.js";
+import { pathMatcher } from "#src/shared/path-matcher.js";
 import { baselineRenameMap } from "../git/comparison/baseline-renames.js";
 import ignore from "ignore";
-import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import type { ChangeSet } from "../git/change-set.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import type {

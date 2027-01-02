@@ -3,16 +3,16 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import * as sourceReads from "../../../../src/core/files/read-contained-file.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import { createManagedKnipConfig } from "../../../../src/features/dead-code/domain/managed-config.js";
-import { writeManagedJsonConfig } from "../../../../src/features/duplication/data/managed-json-config.js";
-import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
-import { validateDependencyInputs } from "../../../../src/core/checks/cache/captured-dependencies.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import * as sourceReads from "#src/core/files/read-contained-file.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import { createManagedKnipConfig } from "#src/features/dead-code/domain/managed-config.js";
+import { writeManagedJsonConfig } from "#src/features/duplication/data/managed-json-config.js";
+import { parseKnipReport } from "#src/features/dead-code/domain/parse-report.js";
+import { validateDependencyInputs } from "#src/core/checks/cache/captured-dependencies.js";
 import { knipName, context } from "./adapter-fixture.js";
 
 describe("Knip source validation", () => {

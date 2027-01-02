@@ -2,8 +2,8 @@ import { execFile, spawn } from "node:child_process";
 import { once } from "node:events";
 import { promisify } from "node:util";
 import { expect, it } from "vitest";
-import { stopProcessGroup } from "../../../../src/core/checks/processes/process-group.js";
-import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
+import { stopProcessGroup } from "#src/core/checks/processes/process-group.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 
 it.skipIf(process.platform !== "darwin")(
   "waits for an independently retained zombie group to be reaped after macOS EPERM",

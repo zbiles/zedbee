@@ -1,14 +1,14 @@
-import { sha256Hex } from "../../../shared/sha256.js";
-import type { Observation } from "../../../core/findings/types.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import type { CheckObservationSet } from "../../../core/checks/contract/adapter.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import type { Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { CheckObservationSet } from "#src/core/checks/contract/adapter.js";
 import {
   fileContinuity,
   previousOrdinal,
   type FileContinuity,
 } from "./file-continuity.js";
 import { editedCopy, tokenRuns, type OldCopy } from "./edited-clones.js";
-import type { LineRun } from "../../../shared/line-runs.js";
+import type { LineRun } from "#src/shared/line-runs.js";
 import { cloneObservations } from "./normalize-clone.js";
 import { tokenSpan, type TokenSpan } from "./token-span.js";
 import type {

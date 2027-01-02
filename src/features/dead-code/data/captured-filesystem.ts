@@ -5,16 +5,16 @@ import { fileURLToPath } from "node:url";
 import type {
   SnapshotRegistry,
   SnapshotRegistryEntry,
-} from "../../../core/files/snapshot-registry.js";
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
+} from "#src/core/files/snapshot-registry.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
   hasIgnoredDirectorySegment,
   outermostIgnoredDirectory,
-} from "../../../core/files/ignored-directories.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
-import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
+} from "#src/core/files/ignored-directories.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "#src/core/checks/cache/dependency-roots.js";
 import {
   createMemoryFilesystem,
   virtualCanonicalPath,

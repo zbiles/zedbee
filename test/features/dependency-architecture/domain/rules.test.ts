@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   DEPENDENCY_RULE_NAMES,
   createManagedDependencyRules,
-} from "../../../../src/features/dependency-architecture/domain/rules.js";
+} from "#src/features/dependency-architecture/domain/rules.js";
 
 const managedDependencyRules = createManagedDependencyRules();
 

@@ -1,4 +1,4 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, unlink } from "node:fs/promises";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
 import type { ReportLifecycleState } from "./lifecycle-state.js";

@@ -1,19 +1,19 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { duplicationAdapter } from "../../../../src/features/duplication/domain/adapter.js";
-import { createFallbackTokenHashes } from "../../../../src/features/duplication/domain/fallback-token-hashes.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { duplicationAdapter } from "#src/features/duplication/domain/adapter.js";
+import { createFallbackTokenHashes } from "#src/features/duplication/domain/fallback-token-hashes.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 const execaHarness = vi.hoisted(() => ({
   run: undefined as

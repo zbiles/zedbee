@@ -1,14 +1,14 @@
-import { initFileChange } from "../../../../src/shared/file-change.js";
+import { initFileChange } from "#src/shared/file-change.js";
 import { describe, expect, it } from "vitest";
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
-import { formatInitProposal } from "../../../../src/features/init/domain/format-proposal.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { configFileSchema } from "../../../../src/core/configuration/schema.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
+import { formatInitProposal } from "#src/features/init/domain/format-proposal.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",

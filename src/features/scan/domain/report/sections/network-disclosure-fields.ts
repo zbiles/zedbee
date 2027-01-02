@@ -1,5 +1,5 @@
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import type { NetworkDisclosure } from "../../../../reports/index.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { NetworkDisclosure } from "#src/features/reports/index.js";
 
 interface SerializedDisclosure {
   readonly checkId: string;

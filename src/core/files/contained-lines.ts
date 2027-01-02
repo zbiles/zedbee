@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { FileHandle } from "node:fs/promises";
 import { StringDecoder } from "node:string_decoder";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   type ContainedFileReadHooks,
   withValidatedContainedFile,

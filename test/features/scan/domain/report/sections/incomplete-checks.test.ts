@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import type { CheckResult } from "../../../../../../src/core/findings/types.js";
-import { renderJson } from "../../../../../../src/features/scan/domain/report/formats/json.js";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
-import { createReport } from "../../../../../helpers/scan-report.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 function missingInstall(
   checkId: string,

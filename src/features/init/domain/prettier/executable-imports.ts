@@ -1,5 +1,5 @@
-import { sha256Hex } from "../../../../shared/sha256.js";
-import { canonicalPath } from "../../../../core/platform/canonical-path.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import { join } from "node:path";
 import {
   openProjectFormatter,
@@ -10,13 +10,13 @@ import {
   type ProjectPrettierPermit,
   createProjectWorkspace,
   type ProjectWorkspace,
-} from "../../../formatting/index.js";
-import type { ImportableNativeConfig } from "../../../../core/checks/contract/project-prettier.js";
+} from "#src/features/formatting/index.js";
+import type { ImportableNativeConfig } from "#src/core/checks/contract/project-prettier.js";
 import type {
   ExecutableEvaluatedConfig,
   EvaluatedExecutableImports,
   InitFormattingImport,
-} from "../../contract/types.js";
+} from "#src/features/init/contract/types.js";
 import { previewPrettierSettingsImport } from "./import.js";
 
 interface EvaluatedExecutableImport {

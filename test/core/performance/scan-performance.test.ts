@@ -1,13 +1,13 @@
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../src/core/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 import { expect, test } from "vitest";
 import {
   ScanPerformanceRecorder,
   withScanPerformance,
   recordPerformance,
-} from "../../../src/core/performance/scan-performance.js";
-import { createLocalAnalyzerExecutor } from "../../../src/features/check-workers/data/executor.js";
-import { runAnalyzerJob } from "../../../src/features/check-workers/data/run-job.js";
-import { withAnalyzerExecutionSession } from "../../../src/features/check-workers/data/session.js";
+} from "#src/core/performance/scan-performance.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { runAnalyzerJob } from "#src/features/check-workers/data/run-job.js";
+import { withAnalyzerExecutionSession } from "#src/features/check-workers/data/session.js";
 
 test("keeps elapsed, queue, and execution separate and source-free", () => {
   const r = new ScanPerformanceRecorder();

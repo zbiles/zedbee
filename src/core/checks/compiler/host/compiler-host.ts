@@ -1,4 +1,4 @@
-import { defined } from "../../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { filterCapturedCompilerFiles } from "../captured-directory.js";
 import { prepareProjectOptions } from "./compiler-host-options.js";
 import { createModuleHost } from "./module-host.js";
@@ -15,11 +15,11 @@ import { sharedParser } from "./parsed-files.js";
 import { rememberOutputs } from "./project-outputs.js";
 import { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
-import { CapturedDependencies } from "../../cache/captured-dependencies.js";
-import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { dirname, isAbsolute, resolve } from "node:path";
 import * as ts from "typescript";
-import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "../../project/import-specifier.js";
+import { WINDOWS_PATH as WINDOWS_DRIVE_PATH } from "#src/core/checks/project/import-specifier.js";
 
 const DECLARATION_FILE = /\.d\.[cm]?ts$/u;
 

@@ -1,16 +1,16 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
-import { SOURCE_PATH } from "../../../core/project/source-paths.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
 import { posix } from "node:path";
-import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { ContainedFileSizeError } from "#src/core/files/open-contained-file.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { owningWorkspace } from "../../../core/project/workspace-owner.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/project/types.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { unsupportedEntrypoint } from "./entrypoint-error.js";
 import { htmlModuleSources } from "./html-module-scripts.js";
 import { moduleSourcePath } from "./module-url.js";
@@ -20,7 +20,7 @@ import {
   declaresVite,
   VITE_CONFIGS,
   workspacePrefix,
-} from "../../../core/checks/project/vite-inputs.js";
+} from "#src/core/checks/project/vite-inputs.js";
 
 const HTML = /\.html$/iu;
 

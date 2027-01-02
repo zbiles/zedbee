@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createOsvClient } from "../../../../../src/features/vulnerabilities/domain/osv/client.js";
+import { createOsvClient } from "#src/features/vulnerabilities/domain/osv/client.js";
 
 describe("OSV request privacy", () => {
   it("serializes only package name, ecosystem, exact version, and owned page tokens", async () => {

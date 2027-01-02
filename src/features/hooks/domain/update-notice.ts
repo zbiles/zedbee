@@ -1,13 +1,13 @@
 import { HOOK_PATHS } from "../contract/hook-paths.js";
-import { Environment } from "../../../shared/settings/environment.js";
+import { Environment } from "#src/shared/settings/environment.js";
 import { existingLefthookFile } from "../data/hook-files.js";
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import { join } from "node:path";
 import { sharedHookOwner } from "../data/managers/shared-owner.js";
 import { parseDocument } from "yaml";
 import { gitHookLocations } from "../data/git-hook-state.js";
-import { isRecord } from "../../../shared/is-record.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { resolveInstalledCliCommand } from "./command.js";
 import {
   generatedHookLine,

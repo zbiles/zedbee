@@ -14,7 +14,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { installationIdentity } from "../../../../src/features/service/data/identity.js";
+import { installationIdentity } from "#src/features/service/data/identity.js";
 const roots: string[] = [];
 afterEach(async () => {
   for (const root of roots.splice(0))

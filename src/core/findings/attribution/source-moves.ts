@@ -1,6 +1,6 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { ChangeSet } from "../../git/change-set.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   collectMoveEntities,
   type CollectState,

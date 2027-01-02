@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  displayProse,
-  DISPLAY_TEXT_LIMITS,
-} from "../../../shared/display-text.js";
+import { displayProse, DISPLAY_TEXT_LIMITS } from "#src/shared/display-text.js";
 import { parseTemporaryReportMaxAge } from "../report-age.js";
 
 export const checkSeveritySchema = z.enum(["off", "warn", "error"]).meta({

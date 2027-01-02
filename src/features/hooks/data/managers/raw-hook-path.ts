@@ -1,10 +1,10 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { UNSAFE_HOOK_TARGET } from "../../contract/hook-paths.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { UNSAFE_HOOK_TARGET } from "#src/features/hooks/contract/hook-paths.js";
 import { lstat, realpath } from "node:fs/promises";
-import { ifPresent, lstatIfPresent } from "../../../../shared/path-errors.js";
+import { ifPresent, lstatIfPresent } from "#src/shared/path-errors.js";
 import { basename, dirname, isAbsolute, resolve } from "node:path";
-import { GitClient } from "../../../../core/git/client.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 
 export async function resolveRawGitHookPath(
   root: string,

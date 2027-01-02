@@ -1,4 +1,4 @@
-import { escapeRegExp } from "../../../shared/escape-regexp.js";
+import { escapeRegExp } from "#src/shared/escape-regexp.js";
 import type { SgNode } from "@ast-grep/napi";
 import { parseImportClause } from "./import-clause.js";
 import { hasNonImportBinding } from "./local-bindings.js";

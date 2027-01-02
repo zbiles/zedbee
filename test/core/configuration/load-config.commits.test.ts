@@ -1,13 +1,13 @@
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../../../src/core/configuration/load-config.js";
+import { loadConfig } from "#src/core/configuration/load-config.js";
 import {
   loadConfigFromCommit,
   loadConfigFromIndex,
-} from "../../../src/core/configuration/git-config.js";
-import { GitClient } from "../../../src/core/git/client.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+} from "#src/core/configuration/git-config.js";
+import { GitClient } from "#src/core/git/client.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { createRepositoryRoot } from "./load-config-fixture.js";
 
 describe("loadConfigFromCommit", () => {

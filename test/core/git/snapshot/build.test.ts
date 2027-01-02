@@ -11,17 +11,17 @@ import {
 import { join } from "node:path";
 import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPairOptimized,
-} from "../../../../src/core/git/snapshot/build.js";
-import { buildSnapshotPairSerial as buildSnapshotPair } from "../../../helpers/serial-snapshot-build.js";
-import { countSnapshotFileLines } from "../../../../src/core/git/snapshot/count-lines.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+} from "#src/core/git/snapshot/build.js";
+import { buildSnapshotPairSerial as buildSnapshotPair } from "#test/helpers/serial-snapshot-build.js";
+import { countSnapshotFileLines } from "#src/core/git/snapshot/count-lines.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import { resetSnapshotFilesystem } from "./filesystem-mock.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { pathExists } from "./build-fixture.js";
 
 vi.mock("node:fs/promises", async (importOriginal) =>
@@ -385,9 +385,9 @@ it.each(["\r", "\r\n", "\n", "\u2028", "\u2029"])(
     const repo = await createGitRepository();
     const { transpileModule } = await import("typescript");
     const { addWholeFileLineRanges } =
-      await import("../../../../src/core/git/line-ranges.js");
+      await import("#src/core/git/line-ranges.js");
     const { discoverStagedChangeSet } =
-      await import("../../../../src/core/git/read-change-set.js");
+      await import("#src/core/git/read-change-set.js");
     await writeFile(join(repo.root, "count.ts"), Buffer.alloc(128, 0));
     await repo.commitAll("binary baseline");
     // Split a CRLF or multibyte character across the reader's buffer boundary.

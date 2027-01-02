@@ -6,6 +6,12 @@
   "bin": {
     "zedbee": "./dist/cli.js"
   },
+  "imports": {
+    "#src/*": {
+      "zedbee-source": "./src/*",
+      "default": "./dist/*"
+    }
+  },
   "exports": {
     "./hooks": {
       "types": "./dist/features/init/domain/tracked-hooks.d.ts",

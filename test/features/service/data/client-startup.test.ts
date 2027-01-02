@@ -1,8 +1,8 @@
 import { spawn } from "node:child_process";
 import { parse } from "node:path";
 import { expect, it, vi } from "vitest";
-import { ServiceUnavailableError } from "../../../../src/core/platform/service-unavailable.js";
-import { startCandidate } from "../../../../src/features/service/data/client-startup.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { startCandidate } from "#src/features/service/data/client-startup.js";
 
 vi.mock("node:child_process", { spy: true });
 

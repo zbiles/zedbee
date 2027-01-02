@@ -8,12 +8,12 @@ import {
   type AnalyzerResult,
   validateAnalyzerRequest,
   validateAnalyzerResult,
-} from "../../check-workers/index.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { recordPerformance } from "../../../core/performance/scan-performance.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+} from "#src/features/check-workers/index.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { recordPerformance } from "#src/core/performance/scan-performance.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import { throwFirstRejection } from "../contract/protocol.js";
-import { SHA256_HEX } from "../../../shared/sha256.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
 
 /** Closing must settle independent tree/lease witnesses before resolving. */
 interface ServiceSessionConnection {

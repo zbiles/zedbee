@@ -2,7 +2,7 @@ import type { IFlattenedRuleSet } from "dependency-cruiser";
 import {
   TEST_FILE_PATTERN,
   TEST_FOLDER_PATTERN,
-} from "../../../core/checks/project/source-roles.js";
+} from "#src/core/checks/project/source-roles.js";
 
 export const TEST_PATH = `${TEST_FOLDER_PATTERN}|${TEST_FILE_PATTERN}`;
 export const HOOK_INSTALLER_PATH = "(^|/)\\.husky/install\\.mjs$";

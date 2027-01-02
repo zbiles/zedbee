@@ -1,11 +1,11 @@
-import type { ScopeReason } from "../../catalog/scope-reason.js";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
-import { defined } from "../../../shared/defined.js";
-import { lstatIfPresent } from "../../../shared/path-errors.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import type { ScopeReason } from "#src/core/catalog/scope-reason.js";
+import type { ComparisonContext } from "#src/core/findings/comparison-context.js";
+import { defined } from "#src/shared/defined.js";
+import { lstatIfPresent } from "#src/shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { sanitizeScopeReason } from "#src/core/catalog/scope-reason.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import { sanitizeComparisonContext } from "../contract/comparison-context.js";
 import { randomBytes } from "node:crypto";
 import {
@@ -23,15 +23,15 @@ import type { CheckObservationSet } from "../contract/adapter.js";
 import {
   type CheckTarget,
   sanitizeCheckTarget,
-} from "../../catalog/check-target.js";
-import { normalizeObservation } from "../../findings/attribution/fingerprint.js";
-import { assertSourceSafeEntityObservation } from "../../findings/attribution/source-identity.js";
+} from "#src/core/catalog/check-target.js";
+import { normalizeObservation } from "#src/core/findings/attribution/fingerprint.js";
+import { assertSourceSafeEntityObservation } from "#src/core/findings/attribution/source-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
 } from "../contract/metadata.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { Observation } from "../../findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { Observation } from "#src/core/findings/types.js";
 import { sanitizeDependencyInputManifest } from "./dependency-inputs.js";
 import type { DependencyInputManifest } from "../contract/dependency-manifest.js";
 

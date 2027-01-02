@@ -1,4 +1,4 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import semver from "semver";
 import * as yarnLockfile from "@yarnpkg/lockfile";
 import { isMap, isScalar } from "yaml";
@@ -12,7 +12,7 @@ import {
   splitLocator,
   validatePackageName,
 } from "./normalize.js";
-import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "#src/shared/line-starts.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 import { validateParsedStructure } from "./validate-structure.js";
 import {

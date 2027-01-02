@@ -2,9 +2,9 @@ import { execa } from "execa";
 import { realpath } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { prepareGithubWorkflow } from "../../../../src/features/init/data/github-workflow.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { prepareGithubWorkflow } from "#src/features/init/data/github-workflow.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const NPM_LOCK = '{"lockfileVersion":3,"packages":{}}\n';
 const PNPM_LOCK = "lockfileVersion: '9.0'\n";

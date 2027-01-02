@@ -1,24 +1,24 @@
-import { pathBelowRoot } from "../../../shared/repository-path.js";
-import { compareObservations } from "../../../core/findings/observation-order.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { pathBelowRoot } from "#src/shared/repository-path.js";
+import { compareObservations } from "#src/core/findings/observation-order.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import { resolve } from "node:path";
 import * as ts from "typescript";
-import type { CheckTarget } from "../../../core/catalog/check-target.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import type { SnapshotLocationObservations as TypescriptSnapshotObservations } from "../../../core/findings/attribution/pair-locations.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { SnapshotLocationObservations as TypescriptSnapshotObservations } from "#src/core/findings/attribution/pair-locations.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
 import {
   findWorkspace,
   owningWorkspace,
-} from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
-import { TYPESCRIPT_SOURCE } from "../../../core/checks/compiler/paths.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { programRealPath } from "../../../core/checks/compiler/host/compiler-host.js";
+} from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { hasTypeScriptInputs } from "#src/core/checks/compiler/inputs.js";
+import { TYPESCRIPT_SOURCE } from "#src/core/checks/compiler/paths.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { programRealPath } from "#src/core/checks/compiler/host/compiler-host.js";
 import { convertTypescriptDiagnostic } from "./convert-diagnostic.js";
-import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
+import type { SnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
 
 type OwnsPath = (path: string) => boolean;
 

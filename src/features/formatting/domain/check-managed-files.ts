@@ -1,9 +1,9 @@
 import * as prettier from "prettier";
-import { prettierOptions } from "../../../core/configuration/checks/formatting.js";
-import type { Finding, CheckResult } from "../../../core/findings/types.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
+import { prettierOptions } from "#src/core/configuration/checks/formatting.js";
+import type { Finding, CheckResult } from "#src/core/findings/types.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { incompleteResult } from "#src/core/checks/results/incomplete-result.js";
 import {
   attributeFormatting,
   comparisonIncomplete,
@@ -14,8 +14,8 @@ import {
   syntaxErrorMessage,
 } from "../contract/syntax-error.js";
 import { sourceForFile } from "../data/formatting-source.js";
-import { isSupportedPrettierPath } from "../../../core/checks/applicability/formatting-paths.js";
-import { managedParserFor } from "../../../core/checks/applicability/managed-parser.js";
+import { isSupportedPrettierPath } from "#src/core/checks/applicability/formatting-paths.js";
+import { managedParserFor } from "#src/core/checks/applicability/managed-parser.js";
 import type { ManagedFile } from "../data/target-files.js";
 
 async function checkManagedFile(

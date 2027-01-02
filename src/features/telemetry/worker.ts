@@ -1,8 +1,8 @@
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Environment } from "../../shared/settings/environment.js";
-import { UserDirectories } from "../../shared/settings/directories.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { UserDirectories } from "#src/shared/settings/directories.js";
 import { TelemetryStore } from "./data/state.js";
 import { sendTelemetry, type TelemetrySend } from "./domain/transport.js";
 import {

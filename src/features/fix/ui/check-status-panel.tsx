@@ -3,11 +3,11 @@ import type { FixPlanCheck, FixPlanCheckIssue } from "../contract/types.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../shared/ui/branded-command-frame.js";
-import { PanelItems } from "../../../shared/ui/panel-items.js";
-import { StatusRow } from "../../../shared/ui/status-row.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
-import { countLabel } from "../../../shared/count-label.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { StatusRow } from "#src/shared/ui/status-row.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { countLabel } from "#src/shared/count-label.js";
 import { STATUS_DISPLAY, statusLabel } from "../state/check-status.js";
 
 function CheckIssue({

@@ -1,9 +1,9 @@
-import type { InitFileChange } from "../../../../shared/file-change.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 import type {
   InitHookActivation,
   ResolvedHookChoice,
-} from "../../contract/types.js";
+} from "#src/features/hooks/contract/types.js";
 
 export interface DetectedHookIntegration {
   readonly hook: ResolvedHookChoice;

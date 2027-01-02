@@ -1,14 +1,14 @@
-import { fixPlanFile, fixPlanItem } from "../../../helpers/fix-plan.js";
-import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
+import { fixPlanFile, fixPlanItem } from "#test/helpers/fix-plan.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { render as renderInk } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import type { FixPlan } from "../../../../src/features/fix/contract/types.js";
-import { FixApp } from "../../../../src/features/fix/ui/app.js";
-import { alternateScreenRenderOptions as fixRenderOptions } from "../../../../src/shared/ui/alternate-screen-render.js";
-import { isCancellationInput as isFixCancellationInput } from "../../../../src/shared/ui/prompt-input.js";
+import type { FixPlan } from "#src/features/fix/contract/types.js";
+import { FixApp } from "#src/features/fix/ui/app.js";
+import { alternateScreenRenderOptions as fixRenderOptions } from "#src/shared/ui/alternate-screen-render.js";
+import { isCancellationInput as isFixCancellationInput } from "#src/shared/ui/prompt-input.js";
 
 const plan: FixPlan = {
   target: "index",
@@ -646,8 +646,7 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } =
-        await import("../../../../src/features/fix/ui/prompt.js");
+      const { runFixPrompt } = await import("#src/features/fix/ui/prompt.js");
       await expect(
         runFixPrompt(plan, { width: 80, color: false, animations: false }),
       ).rejects.toThrow("wait failed after mouse activation");
@@ -695,8 +694,7 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } =
-        await import("../../../../src/features/fix/ui/prompt.js");
+      const { runFixPrompt } = await import("#src/features/fix/ui/prompt.js");
       const pending = runFixPrompt(plan, {
         width: 80,
         color: false,
@@ -730,8 +728,7 @@ describe("FixApp", () => {
     });
 
     try {
-      const { runFixPrompt } =
-        await import("../../../../src/features/fix/ui/prompt.js");
+      const { runFixPrompt } = await import("#src/features/fix/ui/prompt.js");
       await expect(
         runFixPrompt(plan, {
           width: 80,

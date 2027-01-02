@@ -1,8 +1,8 @@
 import { render } from "ink-testing-library";
 import { expect } from "vitest";
-import type { TerminalPresentation } from "../../../../../src/features/scan/domain/report/presentation.js";
-import { ScanResultDashboard } from "../../../../../src/features/scan/ui/result/dashboard.js";
-import { createReport } from "../../../../helpers/scan-report.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import { ScanResultDashboard } from "#src/features/scan/ui/result/dashboard.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 export const reportPath = "/private/tmp/zedbee-reports/hash/complete.json";
 

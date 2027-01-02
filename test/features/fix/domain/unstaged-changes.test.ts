@@ -1,10 +1,10 @@
 import { rm } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
-import { composeExactFixes } from "../../../../src/features/fix/domain/exact-edits.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { buildFixPlan } from "#src/features/fix/domain/build-plan.js";
+import { composeExactFixes } from "#src/features/fix/domain/exact-edits.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const OUTDATED = "Unstaged changes mean this fix may no longer be right.";
 

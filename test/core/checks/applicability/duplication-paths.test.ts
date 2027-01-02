@@ -1,12 +1,12 @@
 import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_DUPLICATION_SETTINGS } from "../../../../src/core/configuration/checks/duplication.js";
-import { withJscpdReport } from "../../../../src/features/duplication/data/run-jscpd.js";
-import { duplicationInputPaths } from "../../../../src/core/checks/applicability/duplication-paths.js";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { DEFAULT_DUPLICATION_SETTINGS } from "#src/core/configuration/checks/duplication.js";
+import { withJscpdReport } from "#src/features/duplication/data/run-jscpd.js";
+import { duplicationInputPaths } from "#src/core/checks/applicability/duplication-paths.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const body =
   "export function calculate(value) {\n" +

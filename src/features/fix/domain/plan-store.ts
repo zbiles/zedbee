@@ -1,11 +1,11 @@
-import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { renderFixPlanJson } from "./public-plan.js";
 import type { PreparedFixPlan } from "../contract/types.js";
 import type {
   TemporaryReportStore,
   TemporaryReportResult,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 
 export async function maintainPlan(
   plan: PreparedFixPlan,

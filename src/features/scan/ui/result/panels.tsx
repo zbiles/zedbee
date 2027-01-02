@@ -2,16 +2,16 @@ import {
   HEADINGS,
   opaqueTemporaryReportPath,
   type ScanReport,
-} from "../../../reports/index.js";
-import type { TerminalPresentation } from "../../domain/report/presentation.js";
-import type { IncompleteCheckPresentation } from "../../domain/report/sections/incomplete-checks.js";
+} from "#src/features/reports/index.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import type { IncompleteCheckPresentation } from "#src/features/scan/domain/report/sections/incomplete-checks.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import { LabeledValue } from "../../../../shared/ui/labeled-value.js";
-import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { networkDisclosureLine } from "../../state/network-disclosure-line.js";
+import { BrandedCommandPanel } from "#src/shared/ui/branded-command-frame.js";
+import { LabeledValue } from "#src/shared/ui/labeled-value.js";
+import { ZEDBEE_THEME } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { networkDisclosureLine } from "#src/features/scan/state/network-disclosure-line.js";
 import { FindingsList } from "../findings-list.js";
 import { IncompleteCheckEntry } from "../incomplete-check-entry.js";
 

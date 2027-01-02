@@ -6,7 +6,7 @@ import {
   managedRule,
   managedRuleIds,
   validateManagedRuleConfiguration,
-} from "../../../../src/core/configuration/checks/eslint-rules.js";
+} from "#src/core/configuration/checks/eslint-rules.js";
 
 describe("managed lint rule settings", () => {
   it("accepts bounded core and TypeScript ESLint rule overrides", () => {

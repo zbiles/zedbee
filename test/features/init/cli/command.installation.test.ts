@@ -1,9 +1,9 @@
-import { resolveHookCommand } from "../../../../src/features/hooks/domain/command.js";
+import { resolveHookCommand } from "#src/features/hooks/domain/command.js";
 import { expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import type { InitCommandDependencies } from "../../../../src/features/init/cli/run.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import type { InitCommandDependencies } from "#src/features/init/cli/run.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { terminal, dependencies } from "./command-fixture.js";
 
 it("refuses to generate a broken hook when Zedbee is not installed", async () => {

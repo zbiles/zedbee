@@ -1,6 +1,6 @@
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
-import { HookInstallationError } from "../../contract/installation-error.js";
+import { HOOK_PATHS } from "#src/features/hooks/contract/hook-paths.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
 import { updateHuskyHook } from "./husky.js";
 
 export function updateRawGitHook(

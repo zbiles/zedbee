@@ -1,4 +1,4 @@
-import { displayLabel } from "../../../shared/display-text.js";
+import { displayLabel } from "#src/shared/display-text.js";
 
 const OBJECT_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/u;
 

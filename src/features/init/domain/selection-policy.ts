@@ -1,10 +1,10 @@
-import type { ProfileId } from "../../../core/configuration/profile-ids.js";
-import { defined } from "../../../shared/defined.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
+import { defined } from "#src/shared/defined.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type {
   DetectedHookIntegration,
   InitHookChoice,
-} from "../../hooks/index.js";
+} from "#src/features/hooks/index.js";
 import type { FormattingSetup } from "./prettier/formatter-setup.js";
 import type {
   CreateInitProposalOptions,

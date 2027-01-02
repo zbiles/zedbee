@@ -1,4 +1,4 @@
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import type { SyntaxNode } from "@lezer/common";
 
 /** Tells apart definitions that share a name: accessors and overloads. */

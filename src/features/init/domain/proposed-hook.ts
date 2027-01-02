@@ -2,7 +2,7 @@ import type {
   InitHookActivation,
   InitHookChoice,
   ResolvedHookChoice,
-} from "../../hooks/index.js";
+} from "#src/features/hooks/index.js";
 
 /** The hook a proposal reports for the hook setup that was requested. */
 export function proposedHook(requested: InitHookChoice): ResolvedHookChoice {

@@ -1,13 +1,13 @@
-import { analyzerWorkerCount } from "../../../../src/features/check-workers/data/worker-count.js";
+import { analyzerWorkerCount } from "#src/features/check-workers/data/worker-count.js";
 import { afterEach, expect, it, vi } from "vitest";
 import { EventEmitter } from "node:events";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import type { ServiceIdentity } from "../../../../src/features/service/data/identity.js";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { startServiceServer } from "../../../../src/features/service/domain/server.js";
-import { deferred } from "../../../helpers/deferred.js";
+import type { ServiceIdentity } from "#src/features/service/data/identity.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { startServiceServer } from "#src/features/service/domain/server.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 const mocks = vi.hoisted(() => ({
   spawn: vi.fn(),
@@ -20,17 +20,14 @@ vi.mock("node:child_process", async (original) => ({
   spawn: mocks.spawn,
 }));
 
-vi.mock(
-  "../../../../src/features/service/data/identity.js",
-  async (original) => ({
-    ...(await original<
-      typeof import("../../../../src/features/service/data/identity.js")
-    >()),
-    serviceIdentity: mocks.identity,
-    serviceLocation: mocks.location,
-  }),
-);
-import { acquireServiceExecutor } from "../../../../src/features/service/domain/client.js";
+vi.mock("#src/features/service/data/identity.js", async (original) => ({
+  ...(await original<
+    typeof import("#src/features/service/data/identity.js")
+  >()),
+  serviceIdentity: mocks.identity,
+  serviceLocation: mocks.location,
+}));
+import { acquireServiceExecutor } from "#src/features/service/domain/client.js";
 
 class Candidate extends EventEmitter {
   pid: number | undefined = 12345;

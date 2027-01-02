@@ -1,7 +1,7 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { dirname, join } from "node:path";
 import { execa } from "execa";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { BlobBatchProcess } from "./blob-batch-process.js";
 import { type GitDeadline, gitDeadline } from "./deadline.js";
 import {

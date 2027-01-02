@@ -1,9 +1,9 @@
 import type {
   CheckFixCandidate,
   ExactFixEdit,
-} from "../../../core/checks/contract/fix-candidate.js";
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/checks/contract/fix-candidate.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { exactFixesOverlap } from "./exact-edits.js";
 
 /** Every selected fix for one working file, and the checks that proposed them. */

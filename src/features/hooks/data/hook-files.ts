@@ -4,13 +4,13 @@ import {
   LEFTHOOK_YAML_FILES,
   SIMPLE_GIT_HOOKS_FILES,
 } from "../contract/hook-paths.js";
-import { ifPresent, isFileNotFound } from "../../../shared/path-errors.js";
+import { ifPresent, isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, readdir, readFile } from "node:fs/promises";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import {
   initFileChange,
   type InitFileChange,
-} from "../../../shared/file-change.js";
+} from "#src/shared/file-change.js";
 
 export function hasHookExecutePermission(mode: number): boolean {
   // Git for Windows ignores X_OK; chmod cannot disable a regular hook there.

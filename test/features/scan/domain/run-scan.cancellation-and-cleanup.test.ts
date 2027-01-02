@@ -2,13 +2,13 @@ import { mkdtemp, realpath, rename, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { GitCommandError } from "../../../../src/core/git/errors.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { SnapshotConstructionCleanupError } from "../../../../src/core/git/snapshot/construction-error.js";
-import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
-import { validateSnapshotPath } from "../../../../src/core/git/snapshot/path.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { SnapshotConstructionCleanupError } from "#src/core/git/snapshot/construction-error.js";
+import { SnapshotError } from "#src/core/git/snapshot/path.js";
+import { validateSnapshotPath } from "#src/core/git/snapshot/path.js";
 import {
   runScan,
   passing,

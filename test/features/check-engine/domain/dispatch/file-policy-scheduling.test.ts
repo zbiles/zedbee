@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import type {
   AttributedCheckAdapter,
   ObservationCheckAdapter,
-} from "../../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { prettierAdapter } from "../../../../../src/features/formatting/domain/adapter.js";
-import { lintAdapter } from "../../../../../src/features/lint/domain/lint-adapter.js";
-import { duplicationAdapter } from "../../../../../src/features/duplication/domain/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { prettierAdapter } from "#src/features/formatting/domain/adapter.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { duplicationAdapter } from "#src/features/duplication/domain/adapter.js";
 import { createContext, completed, createAdapter } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {

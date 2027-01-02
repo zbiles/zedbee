@@ -1,19 +1,19 @@
-import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import type { SnapshotSet } from "./observation-set.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedComplexityPolicy,
   ResolvedDuplicationPolicy,
-} from "../../../../core/configuration/resolved-config.js";
+} from "#src/core/configuration/resolved-config.js";
 import { attributeMetricDelta, type MetricDeltaPolicy } from "./metrics.js";
 import type {
   ChangedEntity,
   Finding,
   Observation,
-} from "../../../../core/findings/types.js";
-import type { CheckRunContext } from "../../../../core/checks/contract/adapter.js";
-import { fingerprintSnapshot } from "../../../../core/findings/attribution/fingerprint.js";
+} from "#src/core/findings/types.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { fingerprintSnapshot } from "#src/core/findings/attribution/fingerprint.js";
 
 function metricPolicy(
   checkId: string,

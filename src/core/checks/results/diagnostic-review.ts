@@ -1,8 +1,8 @@
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "#src/core/findings/types.js";
 import {
   type DiagnosticRedactionReason,
   SOURCE_PLACEHOLDER,
-} from "../../findings/diagnostic-redaction.js";
+} from "#src/core/findings/diagnostic-redaction.js";
 import {
   fillReviewedTemplate,
   HIDDEN_VALUE,
@@ -11,7 +11,7 @@ import {
   type DiagnosticDetail,
   safeText,
 } from "../contract/diagnostic-details.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
 import {
   reviewedReactEntityMessage,
   matchesContextualTemplate,

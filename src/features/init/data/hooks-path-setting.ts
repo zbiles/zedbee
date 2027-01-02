@@ -1,6 +1,6 @@
 import { InitRefusalError } from "../contract/refusal.js";
-import { GitClient } from "../../../core/git/client.js";
-import { HOOKS_PATH_SETTING } from "../../hooks/index.js";
+import { GitClient } from "#src/core/git/client.js";
+import { HOOKS_PATH_SETTING } from "#src/features/hooks/index.js";
 
 /** Points this checkout at another hooks folder and returns how to undo it. */
 export async function replaceHooksPath(

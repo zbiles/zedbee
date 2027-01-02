@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
-import { collectMetricEntitySpans } from "../../../../src/core/findings/attribution/entities.js";
-import { pairClassMetricObservations } from "../../../../src/features/complexity/domain/pair-class-metrics.js";
-import type { Observation } from "../../../../src/core/findings/types.js";
+import { collectComplexityObservations } from "#test/helpers/complexity-observations.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import { pairClassMetricObservations } from "#src/features/complexity/domain/pair-class-metrics.js";
+import type { Observation } from "#src/core/findings/types.js";
 
 const work = vi.hoisted(() => ({ offsets: 0 }));
 
 vi.mock(
-  "../../../../src/core/findings/attribution/entities.js",
+  "#src/core/findings/attribution/entities.js",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../../../src/core/findings/attribution/entities.js")
+        typeof import("#src/core/findings/attribution/entities.js")
       >();
     return {
       ...actual,

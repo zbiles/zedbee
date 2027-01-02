@@ -1,8 +1,8 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
-import type { GitClient } from "../../../../core/git/client.js";
-import { isGitObjectId } from "../../../../core/git/comparison/base-ref.js";
+import type { GitClient } from "#src/core/git/client.js";
+import { isGitObjectId } from "#src/core/git/comparison/base-ref.js";
 
 export class MergeComparisonError extends Error {
   constructor(

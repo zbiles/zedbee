@@ -1,7 +1,7 @@
 import { posix } from "node:path";
-import { isRecord } from "../../../../shared/is-record.js";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import { workspaceContainsFile } from "../../../project/workspace-owner.js";
+import { isRecord } from "#src/shared/is-record.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { workspaceContainsFile } from "#src/core/project/workspace-owner.js";
 import { canonicalWorkspaceConfig } from "../config/config-candidates.js";
 import { fixedPart, jsxRuntimes, pathFrom, strings } from "./mentions.js";
 

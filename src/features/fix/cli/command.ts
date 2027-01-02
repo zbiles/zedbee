@@ -1,14 +1,14 @@
 import { applyFixPlan } from "../domain/apply-plan.js";
-import { createCommandExecutor } from "../../service/index.js";
+import { createCommandExecutor } from "#src/features/service/index.js";
 import {
   writeCommandDiagnostics,
   SNAPSHOT_CLEANUP_WARNING,
   createTemporaryReportStore,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
-} from "../../../core/catalog/fixable-checks.js";
+} from "#src/core/catalog/fixable-checks.js";
 import { hasApplicableFixes } from "../domain/availability.js";
 
 import {
@@ -32,8 +32,8 @@ import {
   applyConfirmedPlan,
 } from "./plan.js";
 import { buildFixPlan } from "../domain/build-plan.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 const DEFAULT_DEPENDENCIES: FixCommandDependencies = {
   resolveRepositoryRoot: resolveGitRepositoryRoot,

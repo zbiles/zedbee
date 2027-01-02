@@ -1,7 +1,7 @@
 import { LOCKFILE_MANAGERS } from "./package-manager.js";
 import { posix } from "node:path";
-import { compareCodeUnits } from "../../shared/compare.js";
-import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import {
   type SnapshotRegistry,
   pathExists,

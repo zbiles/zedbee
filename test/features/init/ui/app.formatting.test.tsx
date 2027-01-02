@@ -1,13 +1,13 @@
-import type { InitSelection } from "../../../../src/features/init/domain/selection-policy.js";
-import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
+import type { InitSelection } from "#src/features/init/domain/selection-policy.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import type {
   InitFormattingChoice,
   InitProposal,
-} from "../../../../src/features/init/contract/types.js";
-import { InitApp } from "../../../../src/features/init/ui/app.js";
+} from "#src/features/init/contract/types.js";
+import { InitApp } from "#src/features/init/ui/app.js";
 import { proposal, DEFAULT_TEST_ROWS, settleInput } from "./app-fixture.js";
 
 describe("formatting engine choice", () => {

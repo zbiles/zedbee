@@ -45,7 +45,7 @@ vi.mock("node:worker_threads", async (importOriginal) => {
 import {
   runCapturedKnip,
   type KnipJob,
-} from "../../../../src/features/dead-code/data/executor.js";
+} from "#src/features/dead-code/data/executor.js";
 
 describe("fixed Knip worker failure ownership", () => {
   it.each(["malformed", "duplicate", "no-result"] as const)(

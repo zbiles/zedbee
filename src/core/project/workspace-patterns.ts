@@ -1,5 +1,5 @@
-import { leavesFolder } from "../../shared/repository-path.js";
-import { pathMatcher } from "../../shared/path-matcher.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
+import { pathMatcher } from "#src/shared/path-matcher.js";
 import { posix } from "node:path";
 import picomatch from "picomatch";
 import { invalidData } from "./package-manifest.js";

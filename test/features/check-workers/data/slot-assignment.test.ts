@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   idleSlotFor,
   waitsForSharedResults,
-} from "../../../../src/features/check-workers/data/slot-assignment.js";
+} from "#src/features/check-workers/data/slot-assignment.js";
 
 type Slot = Parameters<typeof idleSlotFor>[0][number];
 type Job = Parameters<typeof idleSlotFor>[1];

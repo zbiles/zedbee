@@ -1,4 +1,4 @@
-import type { ChangedEntity } from "../../src/core/findings/types.js";
+import type { ChangedEntity } from "#src/core/findings/types.js";
 
 export function identitiesOf(
   entities: readonly ChangedEntity[],

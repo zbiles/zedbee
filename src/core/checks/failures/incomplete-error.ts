@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { sanitizeStructuralParseFailures } from "./structural-parse-failures.js";
 import type {
   StructuralParseFailures,
   IncompleteDisposition,
-} from "../../findings/types.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
+} from "#src/core/findings/types.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
 import { sanitizeAnalyzerDiagnostic } from "./analyzer-diagnostics.js";
-import type { AnalyzerDiagnostic } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
 
 export interface CheckIncompleteErrorOptions {
   readonly diagnostic?: AnalyzerDiagnostic;

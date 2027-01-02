@@ -1,6 +1,6 @@
 import { InitRefusalError } from "../contract/refusal.js";
-import { HOOK_PATHS, hooksPathValue } from "../../hooks/index.js";
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { HOOK_PATHS, hooksPathValue } from "#src/features/hooks/index.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import { resolve } from "node:path";
 import { replaceHooksPath } from "../data/hooks-path-setting.js";
 import {

@@ -1,11 +1,11 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { dirname, join, resolve } from "node:path";
 import type * as ts from "typescript";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+} from "#src/core/project/types.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { CapturedDependencies } from "../cache/captured-dependencies.js";
 import type {
   DependencyInputManifest,

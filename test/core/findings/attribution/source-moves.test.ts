@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildSourceMoveMap } from "../../../../src/core/findings/attribution/source-moves.js";
-import { collectMetricEntitySpans } from "../../../../src/core/findings/attribution/entities.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
+import { buildSourceMoveMap } from "#src/core/findings/attribution/source-moves.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 const debt =
   "export function debt(a) { if (a) return <p>It's debt</p>; return null; }";

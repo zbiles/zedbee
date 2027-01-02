@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { withAnalysisSession } from "../../../../src/features/analysis/domain/analysis-session.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { withAnalysisSession } from "#src/features/analysis/domain/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "#src/features/analysis/domain/dependencies.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 it("applies an invocation diagnostic policy before analysis without changing tracked config", async () => {
   const repo = await createGitRepository("zedbee-diagnostic-policy-");

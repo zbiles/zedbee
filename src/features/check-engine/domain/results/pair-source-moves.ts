@@ -1,11 +1,8 @@
-import { defined } from "../../../../shared/defined.js";
-import { sha256Hex } from "../../../../shared/sha256.js";
-import type {
-  Observation,
-  SourceLocation,
-} from "../../../../core/findings/types.js";
-import type { SourceMovePair } from "../../../../core/findings/attribution/move-pairing.js";
-import type { SourceMoveMap } from "../../../../core/findings/attribution/source-moves.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import type { Observation, SourceLocation } from "#src/core/findings/types.js";
+import type { SourceMovePair } from "#src/core/findings/attribution/move-pairing.js";
+import type { SourceMoveMap } from "#src/core/findings/attribution/source-moves.js";
 
 /** Canonical target fields must all move together for metric fingerprint lookup. */
 export function pairSourceMoveMetrics(

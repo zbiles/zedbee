@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
-import { sanitizeComparisonContext } from "../../../core/checks/contract/comparison-context.js";
-import { sanitizeEslintAnalysis } from "../../../core/checks/results/sanitize-eslint-analysis.js";
-import { sanitizeFormattingCoverage } from "../../../core/checks/results/sanitize-formatting.js";
-import { sanitizeCoverageEvidence } from "../../../core/findings/coverage-evidence.js";
+import { defined } from "#src/shared/defined.js";
+import { sanitizeComparisonContext } from "#src/core/checks/contract/comparison-context.js";
+import { sanitizeEslintAnalysis } from "#src/core/checks/results/sanitize-eslint-analysis.js";
+import { sanitizeFormattingCoverage } from "#src/core/checks/results/sanitize-formatting.js";
+import { sanitizeCoverageEvidence } from "#src/core/findings/coverage-evidence.js";
 import type {
   CheckResult,
   Finding,
   SourceExcerpt,
-} from "../../../core/findings/types.js";
+} from "#src/core/findings/types.js";
 
 export function copyFinding(
   finding: Finding,

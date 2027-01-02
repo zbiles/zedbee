@@ -1,16 +1,16 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { isIndependentOfChanges } from "../../../../src/core/checks/compiler/reach/independence.js";
-import { loadSnapshotProjectSet } from "../../../../src/core/checks/compiler/projects.js";
-import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { assertRequiredInstallation } from "../../../../src/core/checks/compiler/required-installation.js";
-import type { InspectionContext } from "../../../../src/core/checks/contract/adapter.js";
-import { classifyCompilerChanges } from "../../../../src/core/checks/compiler/change-inputs.js";
-import { createCompilerConfigurationInputResolver } from "../../../../src/core/checks/compiler/config/configuration-paths.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { isIndependentOfChanges } from "#src/core/checks/compiler/reach/independence.js";
+import { loadSnapshotProjectSet } from "#src/core/checks/compiler/projects.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { assertRequiredInstallation } from "#src/core/checks/compiler/required-installation.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { createCompilerConfigurationInputResolver } from "#src/core/checks/compiler/config/configuration-paths.js";
 
 async function comparison(kind: string) {
   const makeFixture = async () => {

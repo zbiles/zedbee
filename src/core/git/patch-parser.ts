@@ -1,4 +1,4 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import parseDiff from "parse-diff";
 import {
   type ChangeSet,

@@ -1,6 +1,6 @@
 import { dirname, relative, resolve } from "node:path";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 
 /**
  * Folders that are committed as links to other folders. TypeScript names a file

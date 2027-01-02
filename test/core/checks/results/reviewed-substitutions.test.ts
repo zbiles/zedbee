@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fillReviewedTemplate } from "../../../../src/core/checks/results/reviewed-substitutions.js";
+import { fillReviewedTemplate } from "#src/core/checks/results/reviewed-substitutions.js";
 
 const ASSIGN = "Type '[source]' is not assignable to type '[source]'.";
 const assign = (from: string, to: string) =>

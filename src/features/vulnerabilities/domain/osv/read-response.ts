@@ -1,5 +1,5 @@
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { readBoundedBody } from "../../../../shared/read-bounded-body.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { readBoundedBody } from "#src/shared/read-bounded-body.js";
 import { OsvAnalysisError } from "./errors.js";
 
 function responseTooLarge(): OsvAnalysisError {

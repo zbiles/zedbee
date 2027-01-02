@@ -1,17 +1,14 @@
 import { repairFindingForMode } from "../comparison-repair.js";
 import { omittedFindingLines, isUnresolvedModule } from "./finding-priority.js";
-import type {
-  Finding,
-  ManagedAutomaticFix,
-} from "../../../../../core/findings/types.js";
+import type { Finding, ManagedAutomaticFix } from "#src/core/findings/types.js";
 import {
   presentIncompleteChecks,
   type IncompleteCheckPresentation,
 } from "./incomplete-checks.js";
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import type { ScanReport } from "../../../../reports/index.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import type { TerminalPresentation } from "../presentation.js";
-import type { ReportMaintenanceWarning } from "../../../../reports/index.js";
+import type { ReportMaintenanceWarning } from "#src/features/reports/index.js";
 
 export interface ScanResultSections {
   readonly blockingFindings: readonly Finding[];

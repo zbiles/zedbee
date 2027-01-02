@@ -1,9 +1,9 @@
-import { leavesFolder } from "../../../../shared/repository-path.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
 import { posix } from "node:path";
 import {
   URL_SCHEME,
   WINDOWS_PATH as WINDOWS_DRIVE_PATH,
-} from "../../project/import-specifier.js";
+} from "#src/core/checks/project/import-specifier.js";
 
 /** A tsconfig `extends` value as a list, in declaration order. */
 export function configExtensions(config: Record<string, unknown>): unknown[] {

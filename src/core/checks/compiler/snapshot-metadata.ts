@@ -1,8 +1,8 @@
 import { lstat } from "node:fs/promises";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { capturedSourceInput } from "../../files/source-capture.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { capturedSourceInput } from "#src/core/files/source-capture.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 export async function metadataFor(
   registry: SnapshotRegistry,

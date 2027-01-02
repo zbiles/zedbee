@@ -1,9 +1,9 @@
 import { groupItemsByFile } from "../domain/public-plan.js";
 import { Box, Text } from "ink";
 import type { FixPlan, FixPlanFile, FixPlanItem } from "../contract/types.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { PanelItems } from "../../../shared/ui/panel-items.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { applyEffect, skippedItems } from "../state/file-summary.js";
 
 /** What applying does to this file, with care for its unstaged changes. */

@@ -1,7 +1,7 @@
 import {
   managedHooksRevision,
   managedHooksProvenanceSha256,
-} from "../../configuration/react-hooks/managed-hooks-identity.js";
+} from "#src/core/configuration/react-hooks/managed-hooks-identity.js";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

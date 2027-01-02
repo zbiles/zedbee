@@ -4,9 +4,9 @@ import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import pins from "../../../../src/features/python/data/pins.json" with { type: "json" };
-import { discoverPythonInstallation } from "../../../../src/features/python/data/installation.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import pins from "#src/features/python/data/pins.json" with { type: "json" };
+import { discoverPythonInstallation } from "#src/features/python/data/installation.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 
@@ -135,7 +135,7 @@ describe("project Python runtime", () => {
     const root = await project();
     expect(spawnSync("git", ["init", "-q", root]).status).toBe(0);
     const { installPythonRuntime } =
-      await import("../../../../src/features/python/data/installation.js");
+      await import("#src/features/python/data/installation.js");
     await expect(
       installPythonRuntime(
         root,

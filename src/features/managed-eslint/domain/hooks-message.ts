@@ -1,5 +1,5 @@
-import { SOURCE_PLACEHOLDER } from "../../../core/findings/diagnostic-redaction.js";
-import { escapeRegExp } from "../../../shared/escape-regexp.js";
+import { SOURCE_PLACEHOLDER } from "#src/core/findings/diagnostic-redaction.js";
+import { escapeRegExp } from "#src/shared/escape-regexp.js";
 
 const NAME = String.raw`[\w$]+(?:\??\.[\w$]+)*`;
 

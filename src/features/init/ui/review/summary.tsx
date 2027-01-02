@@ -1,7 +1,7 @@
 import { Box, Text } from "ink";
-import type { InitProposal } from "../../contract/types.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { scopeText } from "../../state/review/scope-text.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { scopeText } from "#src/features/init/state/review/scope-text.js";
 
 function SelectedSettings({ proposal }: { readonly proposal: InitProposal }) {
   return (

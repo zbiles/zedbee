@@ -1,7 +1,7 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { parseIntentToAddPaths } from "../git/index-debug.js";
 import { ConfigError } from "./config-error.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { GitClient } from "../git/client.js";
 import { basename } from "node:path";
 import {

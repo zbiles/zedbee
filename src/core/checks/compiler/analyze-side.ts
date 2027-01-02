@@ -1,5 +1,5 @@
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,

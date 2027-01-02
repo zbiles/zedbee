@@ -1,22 +1,22 @@
-import { usesProjectEngine } from "../../../core/configuration/project-engine.js";
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import type { ScanMode } from "../../../core/catalog/scan-mode.js";
+import { usesProjectEngine } from "#src/core/configuration/project-engine.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import type { ScanMode } from "#src/core/catalog/scan-mode.js";
 import {
   type ArtifactKind,
   type CheckInputContract,
   inputContractFor,
 } from "./input-contract.js";
-import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { UnsupportedIndexEntry } from "../../../core/git/snapshot/pair.js";
-import { UNSAFE_PATH_CHARACTER } from "../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import { hasUnsupportedName } from "../../../core/project/source-paths.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { UnsupportedIndexEntry } from "#src/core/git/snapshot/pair.js";
+import { UNSAFE_PATH_CHARACTER } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { hasUnsupportedName } from "#src/core/project/source-paths.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
 
 interface UnsupportedInputDecision {
   readonly path: string;

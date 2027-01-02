@@ -13,7 +13,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
+import { createTemporaryReportStore } from "#src/features/reports/data/temporary/store.js";
 import {
   filesystemControl,
   resetStoreMocks,

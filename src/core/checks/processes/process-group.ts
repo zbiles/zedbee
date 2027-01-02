@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 

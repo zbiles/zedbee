@@ -1,5 +1,5 @@
-import type { CommentImports } from "../../../core/checks/compiler/module-specifiers.js";
-import { pinnedKnipModuleUrl } from "../../../core/checks/contract/managed-knip.js";
+import type { CommentImports } from "#src/core/checks/compiler/module-specifiers.js";
+import { pinnedKnipModuleUrl } from "#src/core/checks/contract/managed-knip.js";
 
 export interface KnipHelpers {
   readonly sanitizeSpecifier: (specifier: string) => string;

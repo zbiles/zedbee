@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import {
   chmod,
@@ -11,14 +11,14 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import type { CheckFixCandidate } from "../../../../src/core/checks/contract/fix-candidate.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
 import {
   changedWorkingFiles,
   mapPreviewFiles,
   workingFilePreviews,
-} from "../../../../src/features/fix/data/working-preview.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/fix/data/working-preview.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const signal = () => new AbortController().signal;
 

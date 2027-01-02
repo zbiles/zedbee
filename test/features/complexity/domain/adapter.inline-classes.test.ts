@@ -1,18 +1,18 @@
-import { identitiesOf } from "../../../helpers/changed-identities.js";
+import { identitiesOf } from "#test/helpers/changed-identities.js";
 import {
   sourceEntityName,
   syntaxIdentity,
-} from "../../../helpers/source-identity.js";
+} from "#test/helpers/source-identity.js";
 import { describe, expect, it } from "vitest";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
+import { collectComplexityObservations } from "#test/helpers/complexity-observations.js";
 
-import { complexityAdapters } from "../../../../src/features/complexity/domain/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import { collectChangedEntities } from "../../../../src/core/findings/attribution/entities.js";
-import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
+import { complexityAdapters } from "#src/features/complexity/domain/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { collectChangedEntities } from "#src/core/findings/attribution/entities.js";
+import { attributeMetricDelta } from "#src/features/check-engine/domain/results/metrics.js";
 import { complexityContext } from "./adapter-fixture.js";
 
 describe("collectComplexityObservations", () => {

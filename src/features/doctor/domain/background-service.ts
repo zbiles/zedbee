@@ -1,8 +1,8 @@
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../core/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 import {
   ServicePathTooLongError,
   type acquireServiceExecutor,
-} from "../../service/index.js";
+} from "#src/features/service/index.js";
 import type {
   Diagnostic,
   DiagnosticContext,

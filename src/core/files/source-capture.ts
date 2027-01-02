@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { resolve } from "node:path";
-import { sha256Hex } from "../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import type {
   SnapshotRegistry,
   SnapshotRegistryEntry,

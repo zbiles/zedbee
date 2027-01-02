@@ -1,16 +1,16 @@
-import { pathBelowRoot } from "../../../shared/repository-path.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { pathBelowRoot } from "#src/shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { lstat, mkdir, readFile, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
   discoverWorkspaces,
   type DiscoveredWorkspace,
-} from "../../../core/project/workspaces.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+} from "#src/core/project/workspaces.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { isImportPackageName } from "./project-import-dependencies.js";
 import { ProjectWorkspaceLayoutError } from "../contract/workspace-layout-error.js";
 

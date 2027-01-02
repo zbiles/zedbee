@@ -1,9 +1,9 @@
 import { Box, Text } from "ink";
-import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import { PanelItems } from "../../../../shared/ui/panel-items.js";
-import { StatusRow } from "../../../../shared/ui/status-row.js";
-import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+import { BrandedCommandPanel } from "#src/shared/ui/branded-command-frame.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { StatusRow } from "#src/shared/ui/status-row.js";
+import { ZEDBEE_THEME } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import {
   runningIcon,
   secondsText,
@@ -12,13 +12,13 @@ import {
   statusTone,
   type CheckState,
   type LiveClock,
-} from "../../state/live/check-status.js";
-import type { ScanProgress } from "../../state/live/progress.js";
+} from "#src/features/scan/state/live/check-status.js";
+import type { ScanProgress } from "#src/features/scan/state/live/progress.js";
 import {
   type LivePhase,
   phaseHeading,
   visiblePhase,
-} from "../../state/live/phase.js";
+} from "#src/features/scan/state/live/phase.js";
 
 function PhaseLines({
   phase,

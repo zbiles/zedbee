@@ -11,9 +11,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { removeAbandonedFolders } from "../../../src/core/files/abandoned-folders.js";
-import { TEMPORARY_FOLDERS } from "../../../src/shared/temporary-folders.js";
-import { LIMITS } from "../../../src/shared/settings/limits.js";
+import { removeAbandonedFolders } from "#src/core/files/abandoned-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 const HOUR = 3_600_000;
 let temporary: string;

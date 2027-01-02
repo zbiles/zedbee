@@ -1,4 +1,4 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import { TYPESCRIPT_PARSER_CHECK_IDS } from "./protocol.js";
 import type { LocalJob } from "./local-session.js";
 import type { SupervisedWorkerSlot } from "./worker-slot.js";

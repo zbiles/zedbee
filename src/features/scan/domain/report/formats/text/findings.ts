@@ -1,13 +1,13 @@
-import type { Finding } from "../../../../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../../../../shared/compare.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   chunkTerminalCells,
   padStartTerminalCells,
   terminalCellWidth,
   truncateTerminalCells,
   wrapLabeledTerminalWords,
-} from "../../../../../../shared/text/cells.js";
-import { findingTool } from "../../sections/check-label.js";
+} from "#src/shared/text/cells.js";
+import { findingTool } from "#src/features/scan/domain/report/sections/check-label.js";
 
 export function descriptionLines(
   label: "Issue" | "Fix" | "Attribution" | "Path",

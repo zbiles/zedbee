@@ -1,12 +1,12 @@
 import { existsSync } from "node:fs";
 import { join, posix } from "node:path";
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { relatedWorkspaces } from "../project/related-workspaces.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/core/project/types.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { reviewedNpmInstallRoot } from "./npm-install-root.js";
 
 export const INSTALLATION_MESSAGE =
@@ -62,11 +62,11 @@ export async function reviewedInstallationLabels(
     );
     if (owners.length === 0 || related.length > 16) return undefined;
     const { capturedSourceRegistry } =
-      await import("../../files/source-capture.js");
+      await import("#src/core/files/source-capture.js");
     const { captureSnapshotRegistry } =
-      await import("../../files/capture-snapshot-registry.js");
+      await import("#src/core/files/capture-snapshot-registry.js");
     const { readContainedFile } =
-      await import("../../files/read-contained-file.js");
+      await import("#src/core/files/read-contained-file.js");
     const paths = owners.map((w) => w.manifestPath);
     const registry =
       capturedSourceRegistry(inspection.snapshotRoot, paths) ??

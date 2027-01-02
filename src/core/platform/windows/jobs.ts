@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { ServiceUnavailableError } from "../service-unavailable.js";
 import type { WindowsNative } from "./native.js";
 import type { WindowsSecurity } from "./security.js";

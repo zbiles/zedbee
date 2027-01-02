@@ -1,19 +1,19 @@
 import {
   cleanupFailureDetails,
   stagedFilesFailure,
-} from "../../analysis/index.js";
-import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";
-import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
-import { opaqueTemporaryReportPath } from "../../reports/index.js";
+} from "#src/features/analysis/index.js";
+import { SnapshotConstructionCleanupError } from "#src/core/git/snapshot/construction-error.js";
+import { validateReportableSnapshotPath } from "#src/core/git/snapshot/path.js";
+import { opaqueTemporaryReportPath } from "#src/features/reports/index.js";
 import {
   AnalysisSessionCleanupError,
   type ScanFailureInput,
-} from "../../../core/git/snapshot/cleanup-failure.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
-} from "../../../core/git/repository-root.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+} from "#src/core/git/repository-root.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 function reportSnapshotConstructionFailure(
   error: SnapshotConstructionCleanupError,

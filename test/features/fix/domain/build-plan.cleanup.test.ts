@@ -1,12 +1,12 @@
 import { dirname } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
+import { GitClient } from "#src/core/git/client.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
 import {
   buildFixPlan,
   FixPlanCleanupError,
-} from "../../../../src/features/fix/domain/build-plan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/fix/domain/build-plan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   changeSet,
   inspection,

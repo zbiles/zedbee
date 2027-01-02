@@ -1,12 +1,12 @@
-import type { ScanCommandDependencies } from "../../../../src/features/scan/cli/run.js";
-import type { InkRenderOptions } from "../../../../src/features/scan/state/ink-options.js";
-import type { TerminalPresentation } from "../../../../src/features/scan/domain/report/presentation.js";
-import type { ScanReport } from "../../../../src/features/reports/contract/scan-report.js";
-import { createFinding, createReport } from "../../../helpers/scan-report.js";
+import type { ScanCommandDependencies } from "#src/features/scan/cli/run.js";
+import type { InkRenderOptions } from "#src/features/scan/state/ink-options.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 import {
   captureCommandIO,
   type CapturedCommandIO,
-} from "../../../helpers/command-io.js";
+} from "#test/helpers/command-io.js";
 
 export function io(tty: boolean): CapturedCommandIO {
   return captureCommandIO({ stdinIsTTY: tty, stdoutIsTTY: tty });

@@ -1,8 +1,8 @@
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import ts from "typescript";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { reportedPath, type ReportSource } from "../data/reported-path.js";
 import type {
   JscpdClone,

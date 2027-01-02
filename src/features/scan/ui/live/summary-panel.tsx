@@ -1,13 +1,13 @@
 import { Box, Text } from "ink";
-import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import type { ScanProgress } from "../../state/live/progress.js";
+import { BrandedCommandPanel } from "#src/shared/ui/branded-command-frame.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import type { ScanProgress } from "#src/features/scan/state/live/progress.js";
 import { SummaryChip } from "./summary-chip.js";
 import {
   type StatusCounts,
   barTone,
   countStatuses,
-} from "../../state/live/status-counts.js";
+} from "#src/features/scan/state/live/status-counts.js";
 
 const CHIPS = [
   { status: "PASS", label: "pass", tone: "pass" },

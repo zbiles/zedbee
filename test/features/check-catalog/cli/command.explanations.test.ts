@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ConfigFile } from "../../../../src/core/configuration/schema.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ConfigFile } from "#src/core/configuration/schema.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import {
   configuredDependencies,
   dependencies,

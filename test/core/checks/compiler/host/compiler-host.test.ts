@@ -2,12 +2,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
-import { createInspectionFixture } from "../../../project/fixture.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 import {
   createSnapshotProgram,
   type SnapshotProgramInput,
-} from "../../../../../src/core/checks/compiler/host/compiler-host.js";
+} from "#src/core/checks/compiler/host/compiler-host.js";
 
 function project(files: Record<string, string>): SnapshotProgramInput {
   return {

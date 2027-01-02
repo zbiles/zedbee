@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 
-import { renderText } from "../../../../src/features/init/domain/presentation.js";
+import { renderText } from "#src/features/init/domain/presentation.js";
 
 it("renders terminal control characters in project values as escaped text", () => {
   const proposal = {

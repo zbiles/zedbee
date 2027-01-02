@@ -1,8 +1,8 @@
 import { workspaceComparisonFilePolicy } from "./workspace-comparison.js";
-import { changeSetFromMap } from "../../git/change-set.js";
+import { changeSetFromMap } from "#src/core/git/change-set.js";
 import type { CheckRunContext } from "./adapter.js";
-import type { ChangedFile } from "../../git/change-set.js";
-import { createFilePolicyResolver } from "../../configuration/file-policy.js";
+import type { ChangedFile } from "#src/core/git/change-set.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
 
 export type SerializedCheckContext = Omit<
   CheckRunContext,

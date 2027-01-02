@@ -1,9 +1,9 @@
-import { SOURCE_GLOBS } from "../../../core/project/source-paths.js";
-import { defined } from "../../../shared/defined.js";
+import { SOURCE_GLOBS } from "#src/core/project/source-paths.js";
+import { defined } from "#src/shared/defined.js";
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
-} from "../../../core/configuration/checks/accessibility.js";
+} from "#src/core/configuration/checks/accessibility.js";
 import js from "@eslint/js";
 import type { ESLint, Linter } from "eslint";
 import type * as ts from "typescript";
@@ -12,11 +12,11 @@ import { managedTypescriptPlugin } from "./comment-directive.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../../core/configuration/file-policy.js";
-import type { EslintRuleConfiguration } from "../../../core/configuration/settings-definition.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { markUnresettableAnalyzerState } from "../../../core/checks/processes/retention.js";
+} from "#src/core/configuration/file-policy.js";
+import type { EslintRuleConfiguration } from "#src/core/configuration/settings-definition.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { markUnresettableAnalyzerState } from "#src/core/checks/processes/retention.js";
 import { cyclomaticHotspotRule } from "./cyclomatic-hotspot-rule.js";
 import { KNOWN_GLOBALS } from "./known-globals.js";
 import { readabilityComplexityRule } from "./readability-rule.js";
@@ -28,7 +28,7 @@ import {
 import {
   validateManagedRuleConfiguration,
   type RuleCheckId,
-} from "../../../core/configuration/checks/eslint-rules.js";
+} from "#src/core/configuration/checks/eslint-rules.js";
 
 const JAVASCRIPT_FILES = ["**/*.{js,jsx,mjs,cjs}"];
 const TYPESCRIPT_FILES = ["**/*.{ts,tsx,mts,cts}"];

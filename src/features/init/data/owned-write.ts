@@ -9,8 +9,8 @@ import {
   unlink,
 } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { openWithoutFollowing } from "../../../core/files/open-contained-file.js";
-import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
+import { openWithoutFollowing } from "#src/core/files/open-contained-file.js";
+import { readBoundedBytes } from "#src/core/files/read-contained-bytes.js";
 import { unsafeTarget } from "./change-targets.js";
 
 interface InitWriteOwnership {

@@ -4,12 +4,12 @@ import { fileURLToPath } from "node:url";
 import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { mkdtemp } from "node:fs/promises";
-import { resolveProjectPrettierInstallation } from "../../../../src/features/formatting/data/project-installation.js";
-import { requireProjectPrettierTrust } from "../../../../src/features/formatting/data/project-trust.js";
-import { createProjectPrettierFixture } from "../../../helpers/project-prettier.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { FIXTURE_PLUGIN } from "../../../helpers/project-prettier.js";
+import { resolveProjectPrettierInstallation } from "#src/features/formatting/data/project-installation.js";
+import { requireProjectPrettierTrust } from "#src/features/formatting/data/project-trust.js";
+import { createProjectPrettierFixture } from "#test/helpers/project-prettier.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { GitClient } from "#src/core/git/client.js";
+import { FIXTURE_PLUGIN } from "#test/helpers/project-prettier.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../..", import.meta.url),

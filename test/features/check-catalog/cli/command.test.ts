@@ -1,18 +1,18 @@
 import { readFileSync } from "node:fs";
-import { configurationOverrideLine } from "../../../../src/features/check-catalog/domain/configuration-presentation.js";
+import { configurationOverrideLine } from "#src/features/check-catalog/domain/configuration-presentation.js";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { loadConfig } from "../../../../src/core/configuration/load-config.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { loadConfig } from "#src/core/configuration/load-config.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
 import {
   terminal,
   dependencies,

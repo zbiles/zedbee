@@ -7,7 +7,7 @@ import { expect, it } from "vitest";
 import { connectService } from "../../../../dist/features/service/data/connect-service.js";
 import { serviceLocation } from "../../../../dist/features/service/data/identity.js";
 import { ServiceState } from "../../../../dist/features/service/data/state.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const cli = fileURLToPath(new URL("../../../../dist/cli.js", import.meta.url));
 

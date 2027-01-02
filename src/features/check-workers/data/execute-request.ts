@@ -1,15 +1,15 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import { defined } from "../../../shared/defined.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { defined } from "#src/shared/defined.js";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
-import { captureDiagnosticDetails } from "../../../core/checks/results/diagnostic-capture.js";
-import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import { captureDiagnosticDetails } from "#src/core/checks/results/diagnostic-capture.js";
+import { AnalyzerJobError } from "#src/core/checks/failures/analyzer-diagnostics.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../core/checks/failures/incomplete-error.js";
-import { restoreCheckContext } from "../../../core/checks/contract/serialized-context.js";
+} from "#src/core/checks/failures/incomplete-error.js";
+import { restoreCheckContext } from "#src/core/checks/contract/serialized-context.js";
 import {
   validateAnalyzerRequest,
   type AnalyzerRequest,
@@ -34,9 +34,9 @@ async function formatWorkingSource(
 ): Promise<string> {
   const { format } = await import("prettier");
   const { managedParserFor } =
-    await import("../../../core/checks/applicability/managed-parser.js");
+    await import("#src/core/checks/applicability/managed-parser.js");
   const { prettierOptions } =
-    await import("../../../core/configuration/checks/formatting.js");
+    await import("#src/core/configuration/checks/formatting.js");
   begin();
   const parser = managedParserFor(input.file, input.source);
   if (parser === undefined) throw new TypeError("Unsupported formatting input");

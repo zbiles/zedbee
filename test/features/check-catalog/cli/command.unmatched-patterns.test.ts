@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { terminal } from "./command-fixture.js";
 
 async function notesFor(settings: object): Promise<string[]> {

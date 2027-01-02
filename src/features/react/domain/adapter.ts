@@ -1,27 +1,27 @@
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
 import {
   planFixesWithWorkingText,
   type BatchFixPlanner,
   createManagedEslint,
   type ManagedEslintMode,
   managedReactCorrectnessConfig,
-} from "../../managed-eslint/index.js";
-import { changedFilePaths } from "../../../core/checks/project/changed-file-paths.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
-import type { ExactFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
+} from "#src/features/managed-eslint/index.js";
+import { changedFilePaths } from "#src/core/checks/project/changed-file-paths.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
+import type { ExactFileFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
 import {
   sourceMoves,
   workspaceOwns,
-} from "../../../core/checks/results/source-moves.js";
+} from "#src/core/checks/results/source-moves.js";
 import { groupAnalysisFailure, type ReactCheckId } from "./analysis-failure.js";
 import {
   ReactAnalysis,

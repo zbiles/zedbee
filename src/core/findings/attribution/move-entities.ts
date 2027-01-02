@@ -1,10 +1,7 @@
-import {
-  countLines,
-  type LineCounts,
-} from "../../../shared/line-similarity.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { countLines, type LineCounts } from "#src/shared/line-similarity.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import * as ts from "typescript";
-import type { LIMITS } from "../../../shared/settings/limits.js";
+import type { LIMITS } from "#src/shared/settings/limits.js";
 import type { MetricEntitySpan } from "./entities.js";
 import { family } from "./source-identity.js";
 

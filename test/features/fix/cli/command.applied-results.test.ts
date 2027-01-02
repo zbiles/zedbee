@@ -2,16 +2,16 @@ import { describe, expect, it, vi } from "vitest";
 import {
   FixApplyCleanupError,
   FixApplyInterruptedError,
-} from "../../../../src/features/fix/contract/apply-errors.js";
+} from "#src/features/fix/contract/apply-errors.js";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
   retainCleanupFailure,
   AnalysisSessionCleanupError,
-} from "../../../../src/core/git/snapshot/cleanup-failure.js";
-import * as commandExecutor from "../../../../src/features/service/domain/command-executor.js";
-import { executeFixCommand } from "../../../../src/features/fix/cli/command.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
+import * as commandExecutor from "#src/features/service/domain/command-executor.js";
+import { executeFixCommand } from "#src/features/fix/cli/command.js";
 import {
   plan,
   io,
@@ -22,7 +22,7 @@ import {
   expectPublicPlan,
   base,
 } from "./command-fixture.js";
-import { stripAnsi } from "../../../helpers/terminal-frame.js";
+import { stripAnsi } from "#test/helpers/terminal-frame.js";
 
 describe("executeFixCommand", () => {
   it("reports committed progress in JSON when cancelled after publication", async () => {

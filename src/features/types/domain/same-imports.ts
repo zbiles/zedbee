@@ -1,13 +1,13 @@
 import * as ts from "typescript";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import {
   isOrdinaryCompilerPath,
   TYPESCRIPT_SOURCE,
-} from "../../../core/checks/compiler/paths.js";
-import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { capturedSourceRegistry } from "../../../core/files/source-capture.js";
+} from "#src/core/checks/compiler/paths.js";
+import { RepositoryInspectionError } from "#src/core/files/inspection-error.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { capturedSourceRegistry } from "#src/core/files/source-capture.js";
 
 /** The literal that names another module, if this node has one. */
 function moduleName(node: ts.Node): ts.Node | undefined {

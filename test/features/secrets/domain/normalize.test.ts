@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSecretlintMessages } from "../../../../src/features/secrets/domain/normalize.js";
+import { normalizeSecretlintMessages } from "#src/features/secrets/domain/normalize.js";
 
 describe("normalizeSecretlintMessages", () => {
   it("retains only safe rule/location metadata and a keyed comparison digest", () => {

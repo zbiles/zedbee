@@ -1,7 +1,7 @@
 import { PNPM_WORKSPACE_FILE } from "./package-manager.js";
 import { posix } from "node:path";
 import { parse as parseYaml } from "yaml";
-import { isRecord } from "../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { invalidData, readStringArray } from "./package-manifest.js";
 import { type ProjectSources, readProjectData } from "./project-data.js";
 import { pathExists } from "../files/snapshot-registry.js";

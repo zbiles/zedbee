@@ -1,11 +1,11 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import type * as NodeFs from "node:fs";
 import { createRequire } from "node:module";
 import { posix } from "node:path";
 import { pathToFileURL } from "node:url";
-import type { SnapshotRegistryEntry } from "../../../core/files/snapshot-registry.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
+import type { SnapshotRegistryEntry } from "#src/core/files/snapshot-registry.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
 
 export const VIRTUAL_ROOT = "/snapshot";
 export const MANAGED_CONFIG = "/managed/knip.json";

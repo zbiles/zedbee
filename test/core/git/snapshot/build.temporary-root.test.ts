@@ -9,23 +9,23 @@ import {
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative } from "node:path";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import type { CheckResult } from "../../../../src/core/findings/types.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import type { GitBlobVisitor } from "../../../../src/core/git/snapshot/batch-object-stream.js";
-import { GitCommandError } from "../../../../src/core/git/errors.js";
-import { buildSnapshotPairOptimized } from "../../../../src/core/git/snapshot/build.js";
-import { buildSnapshotPairSerial as buildSnapshotPair } from "../../../helpers/serial-snapshot-build.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { GitBlobVisitor } from "#src/core/git/snapshot/batch-object-stream.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import { buildSnapshotPairOptimized } from "#src/core/git/snapshot/build.js";
+import { buildSnapshotPairSerial as buildSnapshotPair } from "#test/helpers/serial-snapshot-build.js";
 
 import {
   validateReportableSnapshotPath,
   validateSnapshotPath,
-} from "../../../../src/core/git/snapshot/path.js";
+} from "#src/core/git/snapshot/path.js";
 import {
   resetSnapshotFilesystem,
   snapshotRootFailure,
 } from "./filesystem-mock.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   pathExists,
   TEST_BLOB,

@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stripVTControlCharacters } from "node:util";
-import { executeScanCommand } from "../../../src/features/scan/cli/command.js";
-import type { ScanCommandDependencies } from "../../../src/features/scan/cli/run.js";
-import { createFinding, createReport } from "../../helpers/scan-report.js";
-import { openInkSession } from "../../../src/features/scan/ui/ink-session.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import type { ScanCommandDependencies } from "#src/features/scan/cli/run.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
+import { openInkSession } from "#src/features/scan/ui/ink-session.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 
-vi.mock("../../../src/features/service/domain/client.js", async (original) => ({
+vi.mock("#src/features/service/domain/client.js", async (original) => ({
   ...(await original<
-    typeof import("../../../src/features/service/domain/client.js")
+    typeof import("#src/features/service/domain/client.js")
   >()),
   acquireServiceExecutor: acquire,
 }));

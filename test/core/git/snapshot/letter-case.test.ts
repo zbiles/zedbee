@@ -1,9 +1,9 @@
 import { existsSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const ignoresLetterCase = existsSync(realpathSync(tmpdir()).toUpperCase());
 

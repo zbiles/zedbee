@@ -1,16 +1,16 @@
 import {
   relativeRepositoryPath,
   isContainedPath,
-} from "../../../shared/repository-path.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/shared/repository-path.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { open, realpath, stat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { isRecord } from "../../../shared/is-record.js";
-import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
-import { discoverWorkspaces } from "../../../core/project/workspaces.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { readBoundedBytes } from "#src/core/files/read-contained-bytes.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
+import { discoverWorkspaces } from "#src/core/project/workspaces.js";
 
 /** A usable copy of Zedbee inside the repository. */
 interface InstalledPackage {

@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   markAnalyzerWorker,
   withCleanupBeforeExit,
-} from "../../../../src/core/checks/processes/analyzer-worker.js";
+} from "#src/core/checks/processes/analyzer-worker.js";
 
 const listeners = () => process.listenerCount("SIGTERM");
 

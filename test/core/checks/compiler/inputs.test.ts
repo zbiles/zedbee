@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { fixtureContext } from "./compiler-context-fixture.js";
 
 describe("compiler input scheduling", () => {
@@ -250,7 +250,7 @@ it.each(["compiler.md", "compiler.py", "package-lock.json", "web/types.d.ts"])(
 
 it("shares complete change classification only for identical captured inputs", async () => {
   const { classifyCompilerChanges } =
-    await import("../../../../src/core/checks/compiler/change-inputs.js");
+    await import("#src/core/checks/compiler/change-inputs.js");
   const context = await fixtureContext("README.md");
   const first = classifyCompilerChanges(context);
   expect(classifyCompilerChanges({ ...context })).toBe(first);
@@ -271,7 +271,7 @@ it("recognizes an explicitly selected Swarm policy even with an ordinary documen
     context.repositoryRoot + "/policy.md",
   );
   const { classifyCompilerChanges } =
-    await import("../../../../src/core/checks/compiler/change-inputs.js");
+    await import("#src/core/checks/compiler/change-inputs.js");
   expect(await classifyCompilerChanges(context)).toMatchObject({
     complete: true,
     requiresBroadComparison: true,

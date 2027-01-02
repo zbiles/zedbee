@@ -1,5 +1,5 @@
-import { workerBootstrapPath } from "../../../core/checks/processes/worker-bootstrap.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { workerBootstrapPath } from "#src/core/checks/processes/worker-bootstrap.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   spawn,
   type ChildProcess,
@@ -8,15 +8,15 @@ import {
 import {
   workerExitedAbnormally,
   type ProcessExitStatus,
-} from "../../../core/checks/processes/exit-status.js";
-import type { AnalyzerFailureCategory } from "../../../core/findings/analyzer-diagnostic.js";
-import type { WindowsJob } from "../../../core/checks/processes/windows-job.js";
+} from "#src/core/checks/processes/exit-status.js";
+import type { AnalyzerFailureCategory } from "#src/core/findings/analyzer-diagnostic.js";
+import type { WindowsJob } from "#src/core/checks/processes/windows-job.js";
 import {
   processGroupAlive,
   processGroupHasDescendants,
   requestGroupEnd,
   signalProcessGroup,
-} from "../../../core/checks/processes/process-group.js";
+} from "#src/core/checks/processes/process-group.js";
 
 // This process must remain engine-free and responsive even when its worker is
 // synchronously blocked. The parent owns it until its complete process tree stops.
@@ -220,7 +220,7 @@ async function start(input: StartMessage): Promise<void> {
   if (process.platform === "win32") {
     try {
       const { createWindowsJob } =
-        await import("../../../core/checks/processes/windows-job.js");
+        await import("#src/core/checks/processes/windows-job.js");
       if (stopping) return;
       windowsJob = createWindowsJob();
     } catch {

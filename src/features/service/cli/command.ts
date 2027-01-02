@@ -1,8 +1,8 @@
-import { jsonDocument } from "../../../shared/json-document.js";
-import type { OutputFormat } from "../../../shared/command/flags.js";
+import { jsonDocument } from "#src/shared/json-document.js";
+import type { OutputFormat } from "#src/shared/command/flags.js";
 import { serviceStatus, stopService } from "../domain/client.js";
 import type { ServiceStatus } from "../domain/status-reply.js";
-import type { CommandOutput } from "../../../shared/command/command-io.js";
+import type { CommandOutput } from "#src/shared/command/command-io.js";
 
 function describe(status: ServiceStatus): string {
   switch (status.state) {

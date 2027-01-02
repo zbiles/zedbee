@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { pairLocationObservations } from "../../../src/core/findings/attribution/pair-locations.js";
-import { compareObservationSets } from "../../../src/core/findings/attribution/compare.js";
-import type { Observation } from "../../../src/core/findings/types.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import type { Observation } from "#src/core/findings/types.js";
 const observation = (endLine: number, startLine = 1): Observation => ({
   check: "reactAccessibility",
   rule: "jsx-a11y/no-noninteractive-element-interactions",

@@ -1,8 +1,8 @@
 import { constants } from "node:fs";
 import { access, lstat, realpath, stat } from "node:fs/promises";
 import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
-import { Environment } from "../../shared/settings/environment.js";
-import { isContainedPath } from "../../shared/repository-path.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 
 export interface ResolvedGitCommand {
   readonly executable: string;

@@ -1,7 +1,7 @@
-import { prettierParserFor } from "../../../core/checks/applicability/formatting-paths.js";
-import { runAnalyzerJob } from "../../check-workers/index.js";
-import type { FormattingSettings } from "../../../core/configuration/checks/formatting.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { prettierParserFor } from "#src/core/checks/applicability/formatting-paths.js";
+import { runAnalyzerJob } from "#src/features/check-workers/index.js";
+import type { FormattingSettings } from "#src/core/configuration/checks/formatting.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 export async function formatWorkingSource(
   input: {

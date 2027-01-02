@@ -9,8 +9,8 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { createHash } from "node:crypto";
 import { describe, it, expect } from "vitest";
-import { verifyManagedHooksAssets } from "../../../../src/core/configuration/react-hooks/managed-hooks-plugin.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { verifyManagedHooksAssets } from "#src/core/configuration/react-hooks/managed-hooks-plugin.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

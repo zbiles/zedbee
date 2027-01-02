@@ -8,9 +8,9 @@ import {
   PUBLIC_LOCATION_FIELDS,
   PUBLIC_SOURCE_EXCERPT_FIELDS,
 } from "./public-result-fields.js";
-import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import { sanitizeCheckTarget } from "../../../../src/core/catalog/check-target.js";
-import type { CheckResult } from "../../../../src/core/findings/types.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import { sanitizeCheckTarget } from "#src/core/catalog/check-target.js";
+import type { CheckResult } from "#src/core/findings/types.js";
 
 describe("public result sanitizer contract", () => {
   it("requires an intentional sanitizer update for every new public field", () => {
@@ -214,7 +214,7 @@ describe("public result sanitizer contract", () => {
   ])("rejects an invalid or unsafe target %#", (target) => {
     expect(() =>
       sanitizeCheckTarget(
-        target as unknown as import("../../../../src/core/catalog/check-target.js").CheckTarget,
+        target as unknown as import("#src/core/catalog/check-target.js").CheckTarget,
       ),
     ).toThrow(/target|repository-relative path/i);
   });

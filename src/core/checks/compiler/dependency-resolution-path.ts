@@ -1,4 +1,4 @@
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { posix } from "node:path";
 
 export interface WorkspaceDirectoryAlias {

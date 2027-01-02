@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { defineCommand } from "../../../shared/command/command-definition.js";
+import { defined } from "#src/shared/defined.js";
+import { defineCommand } from "#src/shared/command/command-definition.js";
 import {
   colorFlag,
   configFlag,
@@ -7,7 +7,7 @@ import {
   type ColorOptions,
   type ConfigOptions,
   type FormatOptions,
-} from "../../../shared/command/flags.js";
+} from "#src/shared/command/flags.js";
 
 export const checksCommand = defineCommand<
   FormatOptions & ConfigOptions & ColorOptions

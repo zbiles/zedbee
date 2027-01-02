@@ -1,8 +1,8 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { stagedFilesFailure } from "../../analysis/index.js";
-import { loadConfig } from "../../../core/configuration/load-config.js";
-import { ConfigError } from "../../../core/configuration/config-error.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { stagedFilesFailure } from "#src/features/analysis/index.js";
+import { loadConfig } from "#src/core/configuration/load-config.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
 import type {
   Diagnostic,
   DiagnosticContext,
@@ -14,12 +14,12 @@ import {
 import { probeBackgroundService } from "./background-service.js";
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
-import { inspectHookState } from "../../hooks/index.js";
+import { inspectHookState } from "#src/features/hooks/index.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
   resolveGitRepositoryRoot,
-} from "../../../core/git/repository-root.js";
+} from "#src/core/git/repository-root.js";
 import {
   requireGitRepository,
   StagedCopy,
@@ -34,12 +34,12 @@ import {
 import { noticesArePresent } from "../data/license-notices.js";
 import { basename } from "node:path";
 import { lintSource } from "@secretlint/core";
-import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
-import { acquireServiceExecutor } from "../../service/index.js";
-import { createOsvClient } from "../../vulnerabilities/index.js";
-import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
+import { SECRET_LINT_CONFIG } from "#src/core/checks/results/secret-lint-config.js";
+import { acquireServiceExecutor } from "#src/features/service/index.js";
+import { createOsvClient } from "#src/features/vulnerabilities/index.js";
+import { parseLockfileInventory } from "#src/core/project/lockfiles/parse-lockfile.js";
 import { isSupportedNodeVersion, NODE_ENGINE_RANGE } from "./node-support.js";
-import { countLabel } from "../../../shared/count-label.js";
+import { countLabel } from "#src/shared/count-label.js";
 
 export const DOCTOR_DIAGNOSTIC_IDS = [
   "git",

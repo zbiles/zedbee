@@ -1,4 +1,4 @@
-import type { Observation } from "../../findings/types.js";
+import type { Observation } from "#src/core/findings/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 
 /**

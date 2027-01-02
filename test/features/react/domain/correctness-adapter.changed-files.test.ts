@@ -1,14 +1,14 @@
 import {
   cleanEslintResults,
   failingEslintResults,
-} from "../../../helpers/eslint-results.js";
+} from "#test/helpers/eslint-results.js";
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
-import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { createReactAdapter } from "#src/features/react/domain/adapter.js";
+import { reactCorrectnessAdapter } from "#src/features/react/domain/correctness-adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 
 describe("reactCorrectnessAdapter", () => {
@@ -219,7 +219,7 @@ it("preserves canonical React findings against broad analysis, including unchang
     true,
   );
   const { displayResultForPolicy } =
-    await import("../../../../src/core/checks/results/display-policy.js");
+    await import("#src/core/checks/results/display-policy.js");
   expect(
     displayResultForPolicy(
       selectedResult,

@@ -1,4 +1,4 @@
-import { pathBelowRoot } from "../../../shared/repository-path.js";
+import { pathBelowRoot } from "#src/shared/repository-path.js";
 import {
   lstat,
   mkdir,
@@ -9,9 +9,9 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { ProjectWorkspaceLayoutError } from "../contract/workspace-layout-error.js";
 
 /** Copies a snapshot's own files and contained links into a new tree. */

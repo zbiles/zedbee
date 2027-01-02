@@ -1,4 +1,4 @@
-import type { ObservationCache } from "../../../../core/checks/cache/store.js";
+import type { ObservationCache } from "#src/core/checks/cache/store.js";
 import type { ScanEvent } from "./events.js";
 
 export interface DispatchOptions {

@@ -1,14 +1,14 @@
 import { resolve } from "node:path";
-import { defined } from "../../../shared/defined.js";
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import type * as ts from "typescript";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
 import { analyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
-import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerOperation } from "#src/core/findings/analyzer-diagnostic.js";
 import {
   createSnapshotProgram,
   programRealPath,

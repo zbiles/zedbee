@@ -1,14 +1,14 @@
 import {
   hasZedbeeLefthookConfig,
   updateLefthookConfig,
-} from "../../../../src/features/hooks/domain/managers/lefthook.js";
+} from "#src/features/hooks/domain/managers/lefthook.js";
 import { realpath } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { inspectHookState } from "../../../../src/features/hooks/domain/hook-state.js";
-import { validateChange } from "../../../../src/features/init/data/change-targets.js";
-import { renderInitFailure } from "../../../../src/features/init/domain/presentation.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { inspectHookState } from "#src/features/hooks/domain/hook-state.js";
+import { validateChange } from "#src/features/init/data/change-targets.js";
+import { renderInitFailure } from "#src/features/init/domain/presentation.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const YAML = "pre-commit:\n  commands:\n    lint:\n      run: npm run lint\n";
 const TOML = '[pre-commit.commands.lint]\nrun = "npm run lint"\n';

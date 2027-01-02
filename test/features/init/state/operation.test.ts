@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   InitOperation,
   type InitOperationState,
-} from "../../../../src/features/init/state/operation.js";
-import { deferred } from "../../../helpers/deferred.js";
+} from "#src/features/init/state/operation.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
 

@@ -2,8 +2,8 @@ import type * as ts from "typescript";
 import type {
   ManagedEslintOptions,
   groupFilesByRules,
-} from "../../managed-eslint/index.js";
-import { MANAGED_TYPESCRIPT_PATH } from "../../../core/project/source-paths.js";
+} from "#src/features/managed-eslint/index.js";
+import { MANAGED_TYPESCRIPT_PATH } from "#src/core/project/source-paths.js";
 
 export interface PreparedLintSide {
   readonly canonicalRoot: string;

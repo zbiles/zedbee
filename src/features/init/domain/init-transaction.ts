@@ -1,6 +1,6 @@
 import { knownFailureReason } from "./failure-reason.js";
 import { InitRefusalError } from "../contract/refusal.js";
-import { ProjectPrettierTrustRollbackError } from "../../formatting/index.js";
+import { ProjectPrettierTrustRollbackError } from "#src/features/formatting/index.js";
 
 export class InitRollbackError extends Error {
   constructor(readonly incompletePaths: readonly string[]) {

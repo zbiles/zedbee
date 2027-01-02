@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { parseBunLockfile } from "../../../../src/core/project/lockfiles/parse-bun.js";
-import { parseYarnLockfile } from "../../../../src/core/project/lockfiles/parse-yarn.js";
+import { parseBunLockfile } from "#src/core/project/lockfiles/parse-bun.js";
+import { parseYarnLockfile } from "#src/core/project/lockfiles/parse-yarn.js";
 
 const work = vi.hoisted(() => ({ yarnKeyReads: 0, bunKeyReads: 0 }));
 

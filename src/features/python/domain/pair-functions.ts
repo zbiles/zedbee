@@ -1,9 +1,9 @@
-import type { ChangeSet } from "../../../core/git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import {
   countLines,
   pairByLines,
   type LineCounts,
-} from "../../../shared/line-similarity.js";
+} from "#src/shared/line-similarity.js";
 import type { PythonSide } from "./analysis-side.js";
 import type { PythonCheck, PythonDiagnostic } from "./snapshot-contract.js";
 

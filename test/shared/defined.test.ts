@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { defined } from "../../src/shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 
 it("leaves out only the fields that are undefined", () => {
   expect(

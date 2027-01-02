@@ -1,8 +1,8 @@
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { ProfileId } from "../../../core/configuration/profile-ids.js";
-import type { InitHookChoice } from "../../hooks/index.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import type { EnvironmentVariables } from "../../../shared/settings/environment.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
+import type { InitHookChoice } from "#src/features/hooks/index.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { EnvironmentVariables } from "#src/shared/settings/environment.js";
 import type { ProjectInstallTarget } from "../data/install-project.js";
 import type {
   InitWorkflowChoice,
@@ -11,8 +11,8 @@ import type {
   InitFormattingScope,
   InitProposal,
 } from "../contract/types.js";
-import type { TelemetrySummary } from "../../telemetry/index.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import type { TelemetrySummary } from "#src/features/telemetry/index.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 import type { InitPromptOptions } from "../state/prompt-options.js";
 import type { InitPromptCallbacks } from "../state/prompt-callbacks.js";
 

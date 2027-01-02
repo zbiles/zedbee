@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lineRuns } from "../../src/shared/line-runs.js";
+import { lineRuns } from "#src/shared/line-runs.js";
 
 const text = (lines: string) => lines.split("").join("\n");
 const OUT_OF_TIME = -1;

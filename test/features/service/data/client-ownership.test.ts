@@ -1,7 +1,7 @@
 import { expect, it, vi } from "vitest";
-import * as processGroups from "../../../../src/core/checks/processes/process-group.js";
-import { ClientOwnership } from "../../../../src/features/service/data/client-ownership.js";
-import type { StateLease } from "../../../../src/features/service/data/state.js";
+import * as processGroups from "#src/core/checks/processes/process-group.js";
+import { ClientOwnership } from "#src/features/service/data/client-ownership.js";
+import type { StateLease } from "#src/features/service/data/state.js";
 
 const sessionId = "a".repeat(64);
 const eventId = "b".repeat(64);

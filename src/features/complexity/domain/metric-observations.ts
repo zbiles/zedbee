@@ -1,23 +1,23 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { Linter } from "eslint";
 import {
   analysisKey,
   analysisStore,
-} from "../../../core/findings/analysis-reuse.js";
+} from "#src/core/findings/analysis-reuse.js";
 import {
   collectMetricEntitySpans,
   type MetricEntitySpan,
-} from "../../../core/findings/attribution/entities.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { scriptLineStarts } from "../../../shared/line-starts.js";
+} from "#src/core/findings/attribution/entities.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { scriptLineStarts } from "#src/shared/line-starts.js";
 import {
   parseComplexityMetric,
   parseCyclomaticHotspot,
   parseReadabilityHotspot,
   type ComplexityMetricName,
   type Hotspot,
-} from "../../managed-eslint/index.js";
+} from "#src/features/managed-eslint/index.js";
 import { metricSpanLookup } from "./metric-span-lookup.js";
 
 export const ANALYSIS_FAILED = "Complexity analysis failed.";

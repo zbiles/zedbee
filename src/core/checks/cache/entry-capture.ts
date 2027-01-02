@@ -1,5 +1,5 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { isMissingPathError } from "../../../shared/path-errors.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import {
   existsSync,
   lstatSync,
@@ -8,15 +8,15 @@ import {
   type Stats,
 } from "node:fs";
 import { resolve } from "node:path";
-import { capturedSourceInput } from "../../files/source-capture.js";
-import { isContainedPath as contained } from "../../../shared/repository-path.js";
+import { capturedSourceInput } from "#src/core/files/source-capture.js";
+import { isContainedPath as contained } from "#src/shared/repository-path.js";
 import type { CaptureFailures } from "./capture-failure.js";
 import { BoundedFileReader, decodeSource } from "./dependency-files.js";
 import { dependencyPathParts } from "./dependency-inputs.js";
 import type { DependencyRoots, SnapshotOnly } from "./dependency-roots.js";
 import { canonical } from "./path-presence.js";
 import type { CapturedEntry, ProbeStore } from "./probe-store.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 
 /** State one capture's readers all share. */
 interface CaptureParts {

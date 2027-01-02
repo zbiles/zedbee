@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import type { CheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckAdapter } from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
 import { createContext, completed } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {

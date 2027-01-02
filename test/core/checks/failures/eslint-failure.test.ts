@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   eslintFailureDetails,
   ManagedEslintFailure,
-} from "../../../../src/core/checks/failures/eslint-failure.js";
+} from "#src/core/checks/failures/eslint-failure.js";
 
 it("discards exception names, unowned rules, source, paths and causes", () => {
   const error = Object.assign(new Error("fixture-secret-source"), {

@@ -10,8 +10,8 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { createProjectWorkspace } from "../../../../src/features/formatting/data/project-workspace.js";
-import { ProjectWorkspaceLayoutError } from "../../../../src/features/formatting/contract/workspace-layout-error.js";
+import { createProjectWorkspace } from "#src/features/formatting/data/project-workspace.js";
+import { ProjectWorkspaceLayoutError } from "#src/features/formatting/contract/workspace-layout-error.js";
 import { cp } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 

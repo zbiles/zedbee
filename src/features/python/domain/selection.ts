@@ -1,10 +1,10 @@
-import type { ChangeSet } from "../../../core/git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import type {
   FilePolicyResolver,
   SnapshotSide,
-} from "../../../core/configuration/file-policy.js";
-import { usesProjectEngine } from "../../../core/configuration/project-engine.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+} from "#src/core/configuration/file-policy.js";
+import { usesProjectEngine } from "#src/core/configuration/project-engine.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 
 const PYTHON_SOURCE = /\.pyi?$/u;
 

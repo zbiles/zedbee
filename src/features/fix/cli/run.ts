@@ -1,5 +1,5 @@
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
 import type { buildFixPlan } from "../domain/build-plan.js";
 import type { PreparedFixPlan, FixResult, FixPlan } from "../contract/types.js";
 import type {
@@ -7,9 +7,9 @@ import type {
   TemporaryReportStore,
   DiagnosticTimings,
   DiagnosticEntry,
-} from "../../reports/index.js";
-import type { TelemetrySummary } from "../../telemetry/index.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+} from "#src/features/reports/index.js";
+import type { TelemetrySummary } from "#src/features/telemetry/index.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 import type { FixPromptOptions } from "../state/prompt-options.js";
 
 export interface FixCommandOptions {

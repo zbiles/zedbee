@@ -11,15 +11,15 @@ import { tmpdir } from "node:os";
 import {
   acquireServiceExecutor,
   stopService,
-} from "../../../../src/features/service/domain/client.js";
+} from "#src/features/service/domain/client.js";
 import { join } from "node:path";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function fixture() {
   const repo = await createGitRepository("zedbee-message-clarity-");
@@ -276,7 +276,7 @@ it("reuses cached checks when supported contextual diagnostics are entirely pre-
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../../../src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("#src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,
@@ -315,7 +315,7 @@ it("preserves a broad-scope reason through a warm observation cache", async () =
   const cache = new ObservationCacheStore({ root });
   try {
     const first = await runScan({ repositoryRoot: repo.root, cache });
-    const summaries: import("../../../../src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
+    const summaries: import("#src/core/performance/scan-performance.js").ScanPerformanceSummary[] =
       [];
     const second = await runScan({
       repositoryRoot: repo.root,

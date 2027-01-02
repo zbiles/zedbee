@@ -1,4 +1,4 @@
-import { installSwarm } from "../../../helpers/installed-swarm.js";
+import { installSwarm } from "#test/helpers/installed-swarm.js";
 import {
   chmod,
   mkdir,
@@ -10,15 +10,15 @@ import {
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { resolveHookCommand } from "../../../../src/features/hooks/domain/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { resolveHookCommand } from "#src/features/hooks/domain/command.js";
 import {
   mergeHookCommand,
   updateHuskyHook,
-} from "../../../../src/features/hooks/domain/managers/husky.js";
-import { inspectHookMaintenance } from "../../../../src/features/hooks/domain/update-notice.js";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { defaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
+} from "#src/features/hooks/domain/managers/husky.js";
+import { inspectHookMaintenance } from "#src/features/hooks/domain/update-notice.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { defaultDiagnosticProbe } from "#src/features/doctor/domain/diagnostics.js";
 
 const getHookUpdateNotice = async (root: string) =>
   (await inspectHookMaintenance(root)).hookUpdate;
@@ -348,7 +348,7 @@ it("lets an active raw hook take precedence over a leftover Husky body", async (
 it("explains the duplicate guard and accepts the refreshed scan-only merge hook", async () => {
   const repo = await fixture();
   const { installedHookPreflight } =
-    await import("../../../../src/features/hooks/domain/installed-command.js");
+    await import("#src/features/hooks/domain/installed-command.js");
   const command = mergeHookCommand(await resolveHookCommand(repo.root));
   const source = `#!/bin/sh\n${installedHookPreflight("./web/node_modules/zedbee/dist/cli.js")}\n${command} || exit $?\n`;
   await repo.write(".git/hooks/pre-merge-commit", source);

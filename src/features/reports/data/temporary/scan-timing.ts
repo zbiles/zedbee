@@ -1,7 +1,7 @@
-import { readRegularFile } from "../../../../shared/read-regular-file.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
 import { lstat, unlink } from "node:fs/promises";
 import { join } from "node:path";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ScanTimingRequest } from "./common.js";
 import { atomicReplace } from "./filesystem.js";
 

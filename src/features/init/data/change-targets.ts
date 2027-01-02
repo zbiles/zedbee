@@ -6,12 +6,12 @@ import {
   TRACKED_HOOK_NAMES,
   customHookScriptPath,
   resolveRawGitHookPath,
-} from "../../hooks/index.js";
-import { lstatIfPresent } from "../../../shared/path-errors.js";
+} from "#src/features/hooks/index.js";
+import { lstatIfPresent } from "#src/shared/path-errors.js";
 import {
   isBelowPath,
   normalizeRepositoryPath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { readFile, realpath } from "node:fs/promises";
 import {
   basename,
@@ -21,13 +21,13 @@ import {
   resolve,
   sep,
 } from "node:path";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import { GitClient } from "../../../core/git/client.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   initContentHash,
   type InitFileChange,
-} from "../../../shared/file-change.js";
-import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
+} from "#src/shared/file-change.js";
+import { decodeLosslessUtf8 } from "#src/shared/utf8.js";
 
 const EXACT_TARGETS = new Set([
   GITHUB_WORKFLOW_PATH,

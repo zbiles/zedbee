@@ -2,9 +2,9 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 
-vi.mock("../../../../src/features/python/domain/engine.js", () => ({
+vi.mock("#src/features/python/domain/engine.js", () => ({
   analyzePythonSnapshot: async ({
     files,
   }: {
@@ -19,7 +19,7 @@ vi.mock("../../../../src/features/python/domain/engine.js", () => ({
     })),
   }),
 }));
-import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
+import { createPythonAnalysis } from "#src/features/python/domain/session.js";
 
 it("reports each Python check's own selected paths on the applicable snapshots", async () => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "py-cov-")));

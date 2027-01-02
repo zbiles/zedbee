@@ -1,5 +1,5 @@
-import { GitClient } from "../../../../core/git/client.js";
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+import { GitClient } from "#src/core/git/client.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join, resolve } from "node:path";
 import { hooksPathValue } from "../git-hook-state.js";

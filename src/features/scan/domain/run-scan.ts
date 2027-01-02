@@ -1,14 +1,14 @@
-import type { ScanEvent } from "../../check-engine/index.js";
-import { applyDiagnosticDetails } from "../../../core/checks/results/diagnostic-session.js";
-import { withDiagnosticDetailSession } from "../../../core/checks/results/diagnostic-session.js";
-import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { localScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
+import { applyDiagnosticDetails } from "#src/core/checks/results/diagnostic-session.js";
+import { withDiagnosticDetailSession } from "#src/core/checks/results/diagnostic-session.js";
+import type { SelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { localScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
 import {
   ScanPerformanceRecorder,
   withScanPerformance,
-} from "../../../core/performance/scan-performance.js";
-import { freezeResult } from "../../../shared/freeze-result.js";
-import type { ScanReport } from "../../reports/index.js";
+} from "#src/core/performance/scan-performance.js";
+import { freezeResult } from "#src/shared/freeze-result.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import { reportForComparisonRepairs } from "./report/comparison-repair.js";
 import { ComparisonScan } from "./comparison-scan.js";
 import { runMergeScan } from "./merge-scan.js";

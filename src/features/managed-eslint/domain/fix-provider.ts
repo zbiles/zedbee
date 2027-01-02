@@ -1,22 +1,22 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { validatedBatchResults } from "./batch-results.js";
 import type { ESLint, Linter } from "eslint";
-import { fingerprintObservation } from "../../../core/findings/attribution/fingerprint.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import { convertEslintMessage } from "./convert-message.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { BYTE_ORDER_MARK } from "../../../shared/utf8.js";
-import type { Finding } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { capturedSourceRegistry } from "../../../core/files/source-capture.js";
-import { sanitizeFixCandidatesOfKind } from "../../../core/checks/results/sanitize-fix-candidates.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { BYTE_ORDER_MARK } from "#src/shared/utf8.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { capturedSourceRegistry } from "#src/core/files/source-capture.js";
+import { sanitizeFixCandidatesOfKind } from "#src/core/checks/results/sanitize-fix-candidates.js";
 import type {
   ExactFileFixCandidate,
   ExactFixEdit,
   TextReplacement,
-} from "../../../core/checks/contract/fix-candidate.js";
+} from "#src/core/checks/contract/fix-candidate.js";
 
 export interface ManagedEslintFixInput {
   readonly context: CheckRunContext;

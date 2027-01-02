@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 import { resolve } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   CaptureFailures,
   type DependencyCaptureFailure,

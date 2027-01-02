@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { CHECK_IDS } from "../../catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import { overrideChecksSchema } from "./checks.js";
 import { safeBoundedDisplayProseSchema } from "./primitives.js";
 

@@ -2,10 +2,10 @@ import { expect, it } from "vitest";
 import {
   analyzerDiagnostic,
   sanitizeAnalyzerDiagnostic,
-} from "../../../../src/core/checks/failures/analyzer-diagnostics.js";
-import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import { decodeWorkerResponse } from "../../../../src/features/check-workers/data/envelope.js";
-import type { AnalyzerRequest } from "../../../../src/features/check-workers/data/protocol.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import { decodeWorkerResponse } from "#src/features/check-workers/data/envelope.js";
+import type { AnalyzerRequest } from "#src/features/check-workers/data/protocol.js";
 
 const failure = {
   type: "TypeError",

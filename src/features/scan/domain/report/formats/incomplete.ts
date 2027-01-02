@@ -1,9 +1,9 @@
-import { HEADINGS } from "../../../../reports/index.js";
+import { HEADINGS } from "#src/features/reports/index.js";
 import type { IncompleteCheckPresentation } from "../sections/incomplete-checks.js";
 import {
   wrapLabeledTerminalWords,
   wrapTerminalWords,
-} from "../../../../../shared/text/cells.js";
+} from "#src/shared/text/cells.js";
 
 export function incompleteSectionLines(
   incomplete: readonly IncompleteCheckPresentation[],

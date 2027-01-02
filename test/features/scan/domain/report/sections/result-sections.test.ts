@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { buildScanResultSections } from "../../../../../../src/features/scan/domain/report/sections/result-sections.js";
-import type { TerminalPresentation } from "../../../../../../src/features/scan/domain/report/presentation.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { buildScanResultSections } from "#src/features/scan/domain/report/sections/result-sections.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 function automaticPresentation(
   findings: TerminalPresentation["findings"],

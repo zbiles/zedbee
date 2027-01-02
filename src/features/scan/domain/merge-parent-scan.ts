@@ -1,12 +1,12 @@
-import { checkProgressStatus } from "../../check-engine/index.js";
-import { summarizeChecks } from "../../../core/findings/summarize.js";
+import { checkProgressStatus } from "#src/features/check-engine/index.js";
+import { summarizeChecks } from "#src/core/findings/summarize.js";
 import {
   type ChangeSet,
   type ChangedFile,
   changeSetFromMap,
-} from "../../../core/git/change-set.js";
+} from "#src/core/git/change-set.js";
 import type { MergeScanRun } from "./merge-scan-run.js";
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

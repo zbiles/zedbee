@@ -1,6 +1,6 @@
 import { decodeWorkerResponse, jobFailure } from "./envelope.js";
-import { stopProcessGroup } from "../../../core/checks/processes/process-group.js";
-import type { WindowsJob } from "../../../core/checks/processes/windows-job.js";
+import { stopProcessGroup } from "#src/core/checks/processes/process-group.js";
+import type { WindowsJob } from "#src/core/checks/processes/windows-job.js";
 import type { WorkerJob } from "./worker-job.js";
 
 /** Stops every process the worker started, or throws when that is unproven. */
@@ -13,7 +13,7 @@ export async function stopWorkerTree(
       await stopProcessGroup(workerGroup);
     if (windowsJob)
       await (
-        await import("../../../core/checks/processes/windows-job.js")
+        await import("#src/core/checks/processes/windows-job.js")
       ).stopWindowsJob(windowsJob);
   } catch (error) {
     try {

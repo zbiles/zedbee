@@ -2,9 +2,9 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { projectInstallTargets } from "../../../../src/features/init/data/install-project.js";
-import { ZEDBEE_VERSION } from "../../../../src/shared/package-version.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { projectInstallTargets } from "#src/features/init/data/install-project.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
 
 describe("project installation targets", () => {
   it("offers eligible folders and identifies their formatter and package manager", async () => {

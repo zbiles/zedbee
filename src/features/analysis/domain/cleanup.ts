@@ -1,8 +1,8 @@
 import { dirname } from "node:path";
-import { SelectedIndexCleanupError } from "../../../core/git/comparison/selected.js";
-import { removeAbandonedFolders } from "../../../core/files/abandoned-folders.js";
-import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";
-import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
+import { SelectedIndexCleanupError } from "#src/core/git/comparison/selected.js";
+import { removeAbandonedFolders } from "#src/core/files/abandoned-folders.js";
+import { SnapshotConstructionCleanupError } from "#src/core/git/snapshot/construction-error.js";
+import { validateReportableSnapshotPath } from "#src/core/git/snapshot/path.js";
 import type { SessionResources, SessionRun } from "./session-run.js";
 import type { AnalysisCleanupFailure } from "./session.js";
 

@@ -1,8 +1,8 @@
 import { lstat, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIMITS } from "../../shared/settings/limits.js";
-import { TEMPORARY_FOLDERS } from "../../shared/temporary-folders.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 
 const PREFIXES = Object.values(TEMPORARY_FOLDERS);
 

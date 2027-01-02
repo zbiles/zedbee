@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function fixture(reactDeclared: boolean, jsxImportSource = "react") {
   const repo = await createGitRepository("zedbee-comparison-install-");
@@ -166,7 +166,7 @@ it("preserves a newly missing export in an otherwise self-contained project", as
 it("revalidates missing and installed runtime inputs between cached scans", async () => {
   const repo = await fixture(true);
   const { ObservationCacheStore } =
-    await import("../../../../src/core/checks/cache/store.js");
+    await import("#src/core/checks/cache/store.js");
   const { rm } = await import("node:fs/promises");
   const cache = new ObservationCacheStore({ root: repo.root + "/cache" });
   const scan = () => runScan({ repositoryRoot: repo.root, cache });
@@ -196,7 +196,7 @@ it("never borrows installation results from another repository with the same sou
     "export namespace JSX { interface IntrinsicElements { div: {}; } }\nexport function jsx(...args: unknown[]): unknown;\n",
   );
   const { ObservationCacheStore } =
-    await import("../../../../src/core/checks/cache/store.js");
+    await import("#src/core/checks/cache/store.js");
   const cache = new ObservationCacheStore({ root: left.root + "/cache" });
   for (const repo of [left, right, right, left]) {
     const report = await runScan({ repositoryRoot: repo.root, cache });

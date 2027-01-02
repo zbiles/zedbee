@@ -1,7 +1,7 @@
 import type {
   ExactFileFixCandidate,
   TextReplacement,
-} from "../../../core/checks/contract/fix-candidate.js";
+} from "#src/core/checks/contract/fix-candidate.js";
 import type { WorkingFilePreview } from "../contract/types.js";
 
 /**

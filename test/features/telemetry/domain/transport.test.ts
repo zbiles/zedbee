@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
-import { sendTelemetry } from "../../../../src/features/telemetry/domain/transport.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
-import { telemetryEventSchema } from "../../../../src/features/telemetry/contract/schema.js";
+import { sendTelemetry } from "#src/features/telemetry/domain/transport.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { telemetryEventSchema } from "#src/features/telemetry/contract/schema.js";
 const event = telemetryEventSchema.parse({
   schema_version: 1,
   event: "scan_started",

@@ -1,11 +1,11 @@
-import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
-import { analysisStore } from "../../findings/analysis-reuse.js";
-import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
-import { readContainedFile } from "../../files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
-import { IGNORED_DIRECTORY_NAMES } from "../../files/ignored-directories.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import type { SourceMoveFile } from "#src/core/findings/attribution/move-entities.js";
+import { analysisStore } from "#src/core/findings/analysis-reuse.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { IGNORED_DIRECTORY_NAMES } from "#src/core/files/ignored-directories.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 
 type Sources = Readonly<Record<string, Omit<SourceMoveFile, "policyIdentity">>>;
@@ -88,7 +88,7 @@ class MoveSourceCapture {
     this.bytes += Buffer.byteLength(source);
     // Loads the TypeScript compiler, which most commands never need.
     const { collectMetricEntitySpans } =
-      await import("../../findings/attribution/entities.js");
+      await import("#src/core/findings/attribution/entities.js");
     const entities = collectMetricEntitySpans(source, path);
     this.entities += entities.length;
     if (this.entities > LIMITS.sourceMoves.entities)

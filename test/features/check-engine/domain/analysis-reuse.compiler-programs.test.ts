@@ -3,18 +3,18 @@ import ts from "typescript";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
-import * as compilerHost from "../../../../src/core/checks/compiler/host/compiler-host.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { validateDependencyInputs } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import { restoreAnalysisProbes } from "../../../helpers/analysis-probes.js";
+} from "#src/core/findings/analysis-reuse.js";
+import * as compilerHost from "#src/core/checks/compiler/host/compiler-host.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { validateDependencyInputs } from "#src/core/checks/cache/captured-dependencies.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { restoreAnalysisProbes } from "#test/helpers/analysis-probes.js";
 
 afterEach(restoreAnalysisProbes);
 

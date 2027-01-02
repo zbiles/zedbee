@@ -1,16 +1,13 @@
-import type { Writable } from "../../../helpers/writable.js";
+import type { Writable } from "#test/helpers/writable.js";
 import type {
   CheckAdapter,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../../src/core/checks/contract/adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type {
-  ChangeSet,
-  ChangedFile,
-} from "../../../../src/core/git/change-set.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#src/core/checks/contract/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 export function contextFor(
   snapshotRoot: string,

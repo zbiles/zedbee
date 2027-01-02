@@ -1,15 +1,15 @@
-import { withoutByteOrderMark } from "../../../shared/utf8.js";
+import { withoutByteOrderMark } from "#src/shared/utf8.js";
 import { InitRefusalError } from "../contract/refusal.js";
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import { CONFIG_VERSION } from "../../../core/configuration/config-version.js";
-import type { ProfileId } from "../../../core/configuration/profile-ids.js";
-import { defined } from "../../../shared/defined.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { CONFIG_VERSION } from "#src/core/configuration/config-version.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
+import { defined } from "#src/shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../../../core/configuration/agent-guidance.js";
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import { upgradeConfigSource } from "../../../core/configuration/upgrade-config.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { upgradeConfigSource } from "#src/core/configuration/upgrade-config.js";
+import { isRecord } from "#src/shared/is-record.js";
 import {
   newFormattingValue,
   type FormattingConfigInput,

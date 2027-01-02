@@ -1,5 +1,5 @@
 import { basename, dirname, join } from "node:path";
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 
 export const NEXT_ENVIRONMENT = "next-env.d.ts";
 

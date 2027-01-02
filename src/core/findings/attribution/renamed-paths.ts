@@ -1,4 +1,4 @@
-import type { ChangeSet } from "../../git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 /** Maps each renamed file's previous path to its new path. */
 export function renamedPaths(files: ChangeSet["files"]): Map<string, string> {

@@ -1,18 +1,18 @@
 import {
   projectInstallManager,
   type InstallManager,
-} from "../../../core/project/install-manager.js";
-import { defined } from "../../../shared/defined.js";
+} from "#src/core/project/install-manager.js";
+import { defined } from "#src/shared/defined.js";
 import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { installArguments, installDependency } from "./install-dependency.mjs";
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
-import { discoverWorkspaces } from "../../../core/project/workspaces.js";
-import { resolveHookCommand } from "../../hooks/index.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
-import { discoverProjectPrettier } from "../../formatting/index.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
+import { discoverWorkspaces } from "#src/core/project/workspaces.js";
+import { resolveHookCommand } from "#src/features/hooks/index.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import { discoverProjectPrettier } from "#src/features/formatting/index.js";
 
 export interface ProjectInstallTarget {
   readonly projectRoot: string;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { compareObservationSets } from "../../../../src/core/findings/attribution/compare.js";
-import { fingerprintObservation } from "../../../../src/core/findings/attribution/fingerprint.js";
-import { createObservation } from "../../../helpers/scan-report.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
+import { createObservation } from "#test/helpers/scan-report.js";
 
 const target = createObservation({
   check: "types",

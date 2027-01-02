@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import ts from "typescript";
-import { createSnapshotProgram } from "../../../../../src/core/checks/compiler/host/compiler-host.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 async function programImporting(specifier: string, declarations = "") {
   const { root } = await createInspectionFixture();

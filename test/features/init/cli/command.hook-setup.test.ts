@@ -1,18 +1,18 @@
-import { TRACKED_HUSKY_STAGING_COMMANDS } from "../../../../src/features/hooks/domain/install.js";
-import { TRACKED_HOOK_NAMES } from "../../../../src/features/hooks/domain/install.js";
-import { installTrackedHooks } from "../../../../src/features/init/domain/tracked-hooks.js";
+import { TRACKED_HUSKY_STAGING_COMMANDS } from "#src/features/hooks/domain/install.js";
+import { TRACKED_HOOK_NAMES } from "#src/features/hooks/domain/install.js";
+import { installTrackedHooks } from "#src/features/init/domain/tracked-hooks.js";
 import { cp, mkdir, mkdtemp, writeFile } from "node:fs/promises";
-import { projectPrettierTrustKey } from "../../../../src/features/formatting/data/project-trust.js";
+import { projectPrettierTrustKey } from "#src/features/formatting/data/project-trust.js";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
-import { initFileChange } from "../../../../src/shared/file-change.js";
-import type { InitProposal } from "../../../../src/features/init/contract/types.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
+import { initFileChange } from "#src/shared/file-change.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   packageRoot,
   roots,
@@ -554,7 +554,7 @@ it.each(["absent", "local", "inherited"] as const)(
       ]);
     }
     const { canonicalTrustRoot } =
-      await import("../../../../src/core/git/common-directory.js");
+      await import("#src/core/git/common-directory.js");
     const key = projectPrettierTrustKey(
       await canonicalTrustRoot(repo.root),
       ".",

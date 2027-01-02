@@ -13,7 +13,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import {
   installDependency,
   windowsManagerInvocation,
-} from "../../../../src/features/init/data/install-dependency.mjs";
+} from "#src/features/init/data/install-dependency.mjs";
 
 async function fixture(manager = "npm") {
   const root = await realpath(

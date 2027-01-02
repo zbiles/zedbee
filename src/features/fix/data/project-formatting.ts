@@ -4,18 +4,18 @@ import {
   resolveProjectPrettierInstallation,
   type ProjectFormatterSession,
   requireProjectPrettierTrust,
-} from "../../formatting/index.js";
+} from "#src/features/formatting/index.js";
 import { realpath } from "node:fs/promises";
 import { dirname } from "node:path";
-import type { FormattingFixSelection } from "../../../core/checks/contract/project-prettier.js";
-import { GitClient } from "../../../core/git/client.js";
-import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
-import { SnapshotConstructionCleanupError } from "../../../core/git/snapshot/construction-error.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
+import type { FormattingFixSelection } from "#src/core/checks/contract/project-prettier.js";
+import { GitClient } from "#src/core/git/client.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { SnapshotConstructionCleanupError } from "#src/core/git/snapshot/construction-error.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
 import {
   type SnapshotError,
   validateReportableSnapshotPath,
-} from "../../../core/git/snapshot/path.js";
+} from "#src/core/git/snapshot/path.js";
 import {
   FixPlanIgnoredError,
   FixPlanStaleError,

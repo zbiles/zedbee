@@ -1,9 +1,9 @@
-import { sha256Hex } from "../../../shared/sha256.js";
-import { lineRuns, type LineRun } from "../../../shared/line-runs.js";
-import { defined } from "../../../shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { lineRuns, type LineRun } from "#src/shared/line-runs.js";
+import { defined } from "#src/shared/defined.js";
 import { currentLine, followCode } from "./edited-code.js";
 import type { Observation, SourceLocation } from "../types.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import { SOURCE_PLACEHOLDER } from "../diagnostic-redaction.js";
 import { renamedPaths } from "./renamed-paths.js";
 

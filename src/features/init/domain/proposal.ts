@@ -1,7 +1,7 @@
-import { defined } from "../../../shared/defined.js";
-import type { InitHookActivation } from "../../hooks/index.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import type { InitFileChange } from "../../../shared/file-change.js";
+import { defined } from "#src/shared/defined.js";
+import type { InitHookActivation } from "#src/features/hooks/index.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
 import { PROJECT_ESLINT_DISCLOSURE } from "./eslint-setup.js";
 import {
   existingFormattingChoice,

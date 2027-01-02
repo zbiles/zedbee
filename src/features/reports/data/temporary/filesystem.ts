@@ -1,4 +1,4 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import {

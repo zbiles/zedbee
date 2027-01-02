@@ -1,12 +1,12 @@
-import { SOURCE_GLOBS } from "../../../core/project/source-paths.js";
+import { SOURCE_GLOBS } from "#src/core/project/source-paths.js";
 import {
   validateAccessibilitySettings,
   type AccessibilitySettings,
-} from "../../../core/configuration/checks/accessibility.js";
+} from "#src/core/configuration/checks/accessibility.js";
 import { createRequire } from "node:module";
 import type { ESLint, Linter } from "eslint";
 import { major } from "semver";
-import { managedHooksPlugin } from "../../../core/configuration/react-hooks/managed-hooks-plugin.js";
+import { managedHooksPlugin } from "#src/core/configuration/react-hooks/managed-hooks-plugin.js";
 import { managedAccessibilityPlugin } from "./managed-accessibility-plugin.js";
 
 const require = createRequire(import.meta.url);

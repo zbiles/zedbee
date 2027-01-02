@@ -1,15 +1,15 @@
 import type {
   ReportingSurface,
   RequestedOutputFormat,
-} from "../../../shared/command/output-format.js";
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
-import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
+} from "#src/shared/command/output-format.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
+import type { LocalScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
 import type {
   createTemporaryReportStore,
   ScanReport,
   DiagnosticEntry,
   DiagnosticTimings,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import type {
   PreparePresentationOptions,
   TerminalPresentation,
@@ -19,10 +19,10 @@ import type { RunScanOptions } from "../domain/run-scan-options.js";
 import type {
   CommandTelemetry,
   TelemetrySummary,
-} from "../../telemetry/index.js";
+} from "#src/features/telemetry/index.js";
 import type { InkRenderOptions, InkSession } from "../state/ink-options.js";
-import { createCommandExecutor } from "../../service/index.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import { createCommandExecutor } from "#src/features/service/index.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 type TemporaryReportStore = ReturnType<typeof createTemporaryReportStore>;
 

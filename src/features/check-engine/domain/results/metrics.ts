@@ -1,12 +1,12 @@
-import { defined } from "../../../../shared/defined.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+import { defined } from "#src/shared/defined.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type {
   Attribution,
   Finding,
   Observation,
-} from "../../../../core/findings/types.js";
-import { fingerprintSnapshot } from "../../../../core/findings/attribution/fingerprint.js";
-import { NO_ATTRIBUTION } from "../../../../core/findings/attribution/no-attribution.js";
+} from "#src/core/findings/types.js";
+import { fingerprintSnapshot } from "#src/core/findings/attribution/fingerprint.js";
+import { NO_ATTRIBUTION } from "#src/core/findings/attribution/no-attribution.js";
 
 export interface MetricDeltaPolicy {
   readonly limit: number;

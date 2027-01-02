@@ -1,5 +1,5 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import { isServiceConcurrency } from "../contract/protocol.js";
 
 export type ServiceStatus =

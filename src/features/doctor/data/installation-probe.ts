@@ -1,8 +1,8 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, relative, sep } from "node:path";
-import { isContainedPath } from "../../../shared/repository-path.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 type ProbeResult = "present" | "missing" | "unverified";
 

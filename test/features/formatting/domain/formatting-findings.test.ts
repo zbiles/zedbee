@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { runFormattingCheck } from "../../../helpers/formatting-check.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { runFormattingCheck } from "#test/helpers/formatting-check.js";
 
 /** The line ranges reported for a file that changes from one text to another. */
 async function reportedLines(

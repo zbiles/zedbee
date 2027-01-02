@@ -1,6 +1,6 @@
 import type * as ts from "typescript";
-import { defined } from "../../../shared/defined.js";
-import { findWorkspace } from "../../project/workspace-owner.js";
+import { defined } from "#src/shared/defined.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
 import { noProjects, withBorrowedProjects } from "./borrowed-projects.js";
 import { TYPESCRIPT_SOURCE } from "./paths.js";
 import { contextSnapshot } from "../project/snapshot-side.js";
@@ -8,10 +8,10 @@ import type { WorkspaceSnapshot } from "./config/config.js";
 import { SnapshotConfigurationError } from "./config/config-validation.js";
 import { assertRequiredInstallation } from "./required-installation.js";
 import type { CapturedDependencies } from "../cache/captured-dependencies.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
-import type { AnalyzerOperation } from "../../findings/analyzer-diagnostic.js";
+import type { AnalyzerOperation } from "#src/core/findings/analyzer-diagnostic.js";
 import {
   configurationIncompleteError,
   loadSnapshotProjectSet,

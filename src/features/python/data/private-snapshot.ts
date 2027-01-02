@@ -1,4 +1,4 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve, sep } from "node:path";

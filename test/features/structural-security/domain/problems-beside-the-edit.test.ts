@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { compareObservationSets } from "../../../../src/core/findings/attribution/compare.js";
-import { collectStructuralSecurityObservations } from "../../../../src/features/structural-security/domain/collect-observations.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import { collectStructuralSecurityObservations } from "#src/features/structural-security/domain/collect-observations.js";
 
 const source = (module: string) =>
   `import { exec } from "${module}";\nexport const run = (command: string) =>\n  exec(command);\n`;

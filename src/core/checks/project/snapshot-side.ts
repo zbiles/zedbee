@@ -1,5 +1,5 @@
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 
 interface ContextSnapshot {

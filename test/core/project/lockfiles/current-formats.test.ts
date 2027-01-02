@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { parseBunLockfile } from "../../../../src/core/project/lockfiles/parse-bun.js";
-import { parsePnpmLockfile } from "../../../../src/core/project/lockfiles/parse-pnpm.js";
-import { parseYarnLockfile } from "../../../../src/core/project/lockfiles/parse-yarn.js";
-import type { DependencyInventory } from "../../../../src/core/project/lockfiles/types.js";
+import { parseBunLockfile } from "#src/core/project/lockfiles/parse-bun.js";
+import { parsePnpmLockfile } from "#src/core/project/lockfiles/parse-pnpm.js";
+import { parseYarnLockfile } from "#src/core/project/lockfiles/parse-yarn.js";
+import type { DependencyInventory } from "#src/core/project/lockfiles/types.js";
 
 const packages = (inventory: DependencyInventory) =>
   inventory.map(({ name, version }) => `${name}@${version}`);

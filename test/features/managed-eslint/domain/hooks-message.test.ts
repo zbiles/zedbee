@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hooksMessageTemplate } from "../../../../src/features/managed-eslint/domain/hooks-message.js";
+import { hooksMessageTemplate } from "#src/features/managed-eslint/domain/hooks-message.js";
 
 describe("hooksMessageTemplate", () => {
   it.each([

@@ -1,24 +1,24 @@
-import { SOURCE_PLACEHOLDER } from "../../../core/findings/diagnostic-redaction.js";
-import { PARSING_ERROR_RULE } from "../../../core/findings/rule-names.js";
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import { defined } from "../../../shared/defined.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
+import { SOURCE_PLACEHOLDER } from "#src/core/findings/diagnostic-redaction.js";
+import { PARSING_ERROR_RULE } from "#src/core/findings/rule-names.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { recordDiagnosticDetail } from "#src/core/checks/results/diagnostic-capture.js";
 import { hooksMessageTemplate } from "./hooks-message.js";
 import type { Linter } from "eslint";
 import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../../core/findings/types.js";
-import { comparedMessage } from "../../../core/findings/attribution/compared-message.js";
-import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
-import { DISPLAY_TEXT_LIMITS } from "../../../shared/display-text.js";
-import { managedRule } from "../../../core/configuration/checks/eslint-rules.js";
+} from "#src/core/findings/types.js";
+import { comparedMessage } from "#src/core/findings/attribution/compared-message.js";
+import { managedAutomaticFixFor } from "#src/core/findings/attribution/fingerprint.js";
+import { DISPLAY_TEXT_LIMITS } from "#src/shared/display-text.js";
+import { managedRule } from "#src/core/configuration/checks/eslint-rules.js";
 import {
   isConfigurableRuleCheckId,
   type ConfigurableRuleCheckId,
-} from "../../../core/configuration/settings-registry.js";
+} from "#src/core/configuration/settings-registry.js";
 
 // Package-owned rule metadata only; no repository input enters this cache.
 const templatesByRule = new Map<string, Readonly<Record<string, string>>>();

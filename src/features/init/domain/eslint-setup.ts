@@ -1,13 +1,13 @@
 import { isDeepStrictEqual } from "node:util";
 import { parse } from "jsonc-parser";
-import { parseConfigFile } from "../../../core/configuration/parse-config.js";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import { resolveConfig } from "../../../core/configuration/profiles.js";
+import { parseConfigFile } from "#src/core/configuration/parse-config.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../../../core/configuration/project-eslint.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+} from "#src/core/configuration/project-eslint.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import { setJsoncValue } from "./jsonc-edit.js";
 import type { CreateInitProposalOptions } from "../contract/types.js";
 

@@ -2,19 +2,19 @@ import { describe, expect, it, vi } from "vitest";
 import type {
   CheckAdapter,
   CheckObservationSet,
-} from "../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+} from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
 import {
   CHECK_METADATA,
   isCacheableObservationCheck,
-} from "../../../../src/core/checks/contract/metadata.js";
+} from "#src/core/checks/contract/metadata.js";
 import {
   createObservationCacheEngineIdentityResolver,
   observationCacheEngineIdentity,
-} from "../../../../src/core/checks/contract/engine-identity.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#src/core/checks/contract/engine-identity.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 describe("managed check cache metadata", () => {
   it("records snapshot and captured installed-dependency inputs", () => {

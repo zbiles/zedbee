@@ -1,9 +1,9 @@
 import {
   forkWorkerBootstrap,
   siblingModulePath,
-} from "../../../core/checks/processes/worker-bootstrap.js";
-import { childEnvironment } from "../../../shared/settings/child-environment.js";
-import { owningWorkspace } from "../../../core/project/workspace-owner.js";
+} from "#src/core/checks/processes/worker-bootstrap.js";
+import { childEnvironment } from "#src/shared/settings/child-environment.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
 import type { ChildProcess } from "node:child_process";
 import { resolve } from "node:path";
@@ -11,7 +11,7 @@ import {
   projectPrettierPermitAllows,
   type ProjectPrettierPermit,
 } from "./project-trust.js";
-import type { ProjectPrettierInstallation } from "../../../core/checks/contract/project-prettier.js";
+import type { ProjectPrettierInstallation } from "#src/core/checks/contract/project-prettier.js";
 import {
   createProjectWorkspace,
   type ProjectWorkspace,
@@ -20,7 +20,7 @@ import { ProjectWorkspaceLayoutError } from "../contract/workspace-layout-error.
 import {
   createProjectProcessOwner,
   type ProjectProcessOwner,
-} from "../../../core/checks/processes/process-owner.js";
+} from "#src/core/checks/processes/process-owner.js";
 import { pendingFailure } from "./project-requests.js";
 import type { ProjectFormatterSession } from "./project-session.js";
 import { superviseWorker } from "./project-supervision.js";

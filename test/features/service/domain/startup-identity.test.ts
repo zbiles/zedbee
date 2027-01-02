@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { deferred } from "../../../helpers/deferred.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 it.each(["match", "mismatch", "disconnect-before-message"])(
   "owns the eager identity before startup and gates endpoints: %s",
@@ -17,7 +17,7 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
     let server:
       | Awaited<
           ReturnType<
-            typeof import("../../../../src/features/service/domain/server.js").startServiceServer
+            typeof import("#src/features/service/domain/server.js").startServiceServer
           >
         >
       | undefined;
@@ -53,16 +53,16 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
       configurable: true,
       value: true,
     });
-    vi.doMock("../../../../src/features/service/data/identity.js", () => ({
+    vi.doMock("#src/features/service/data/identity.js", () => ({
       serviceIdentity: () => {
         started++;
         return identity.promise;
       },
     }));
-    vi.doMock("../../../../src/features/service/data/state.js", async () => {
+    vi.doMock("#src/features/service/data/state.js", async () => {
       const actual = await vi.importActual<
-        typeof import("../../../../src/features/service/data/state.js")
-      >("../../../../src/features/service/data/state.js");
+        typeof import("#src/features/service/data/state.js")
+      >("#src/features/service/data/state.js");
       return {
         ...actual,
         ServiceState: class extends actual.ServiceState {
@@ -74,10 +74,10 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
         },
       };
     });
-    vi.doMock("../../../../src/features/service/domain/server.js", async () => {
+    vi.doMock("#src/features/service/domain/server.js", async () => {
       const actual = await vi.importActual<
-        typeof import("../../../../src/features/service/domain/server.js")
-      >("../../../../src/features/service/domain/server.js");
+        typeof import("#src/features/service/domain/server.js")
+      >("#src/features/service/domain/server.js");
       return {
         ...actual,
         startServiceServer: async (
@@ -87,7 +87,7 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
     });
     try {
       vi.resetModules();
-      await import("../../../../src/features/service/entry.js");
+      await import("#src/features/service/entry.js");
       expect(started).toBe(1);
       if (scenario === "disconnect-before-message") {
         handlers.get("disconnect")!();
@@ -129,9 +129,9 @@ it.each(["match", "mismatch", "disconnect-before-message"])(
       if (connected) Object.defineProperty(process, "connected", connected);
       else Reflect.deleteProperty(process, "connected");
       process.exitCode = exitCode;
-      vi.doUnmock("../../../../src/features/service/data/identity.js");
-      vi.doUnmock("../../../../src/features/service/data/state.js");
-      vi.doUnmock("../../../../src/features/service/domain/server.js");
+      vi.doUnmock("#src/features/service/data/identity.js");
+      vi.doUnmock("#src/features/service/data/state.js");
+      vi.doUnmock("#src/features/service/domain/server.js");
       vi.resetModules();
       await rm(root, { recursive: true });
     }

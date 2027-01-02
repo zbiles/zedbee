@@ -1,17 +1,17 @@
-import type { CheckRunContext } from "../../../../core/checks/contract/adapter.js";
-import type { SourceMoveMap } from "../../../../core/findings/attribution/source-moves.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { SourceMoveMap } from "#src/core/findings/attribution/source-moves.js";
 import type { SnapshotSet } from "./observation-set.js";
-import { workspaceOwns } from "../../../../core/checks/results/source-moves.js";
-import type { Observation } from "../../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
-import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { RepositoryInspection } from "../../../../core/project/types.js";
-import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
-import { hasIgnoredDirectorySegment } from "../../../../core/files/ignored-directories.js";
-import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
-import { owningWorkspace } from "../../../../core/project/workspace-owner.js";
-import { canonicalizeSnapshotRoot } from "../../../../core/files/snapshot-root.js";
+import { workspaceOwns } from "#src/core/checks/results/source-moves.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
 
 function observationPaths(input: readonly Observation[]): readonly string[] {
   return [

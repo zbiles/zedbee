@@ -1,11 +1,11 @@
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import { blockedFindingLines } from "../domain/report/sections/check-coverage.js";
 import { scanSourceIdentityLine } from "../domain/report/sections/source-identity.js";
 import { Box } from "ink";
-import type { Finding } from "../../../core/findings/types.js";
-import { terminalCellWidth } from "../../../shared/text/cells.js";
-import { PixelBee } from "../../../shared/ui/pixels/bee.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { terminalCellWidth } from "#src/shared/text/cells.js";
+import { PixelBee } from "#src/shared/ui/pixels/bee.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { OutcomeSummary } from "./outcome-summary.js";
 import { outcomeTone } from "../state/outcome-tone.js";
 import { copyFor } from "../state/outcome-copy.js";

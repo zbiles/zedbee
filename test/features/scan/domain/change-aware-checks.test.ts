@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { fileURLToPath } from "node:url";
-import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
-import type { ProfileId } from "../../../../src/core/configuration/profile-ids.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
-import { pythonCoverageNotices } from "../../../../src/features/scan/domain/report/sections/python-coverage.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { pythonCoverageNotices } from "#src/features/scan/domain/report/sections/python-coverage.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function fixture(profile: ProfileId) {
   const repo = await createGitRepository("zedbee-change-aware-");

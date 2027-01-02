@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import type {
   ProjectFormatResult,
   ProjectFormatSupport,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 import {
   WorkerConfigError,
   type PrettierModule,

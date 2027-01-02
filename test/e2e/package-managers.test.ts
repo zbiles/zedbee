@@ -8,7 +8,7 @@ import {
   packageManagerInstall,
   type PackageManager,
 } from "../../scripts/release/verification-steps.mjs";
-import { CHECK_IDS } from "../../src/core/catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import { createGitRepository } from "../helpers/git-repository.js";
 import {
   installPackedFixture,

@@ -1,28 +1,28 @@
-import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import type {
   CheckRunContext,
   CheckExecutionResult,
-} from "../../../core/checks/contract/adapter.js";
-import { prettierParserFor } from "../../../core/checks/applicability/formatting-paths.js";
+} from "#src/core/checks/contract/adapter.js";
+import { prettierParserFor } from "#src/core/checks/applicability/formatting-paths.js";
 import type {
   FormattingFixSelection,
   ProjectPrettierInstallation,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 import { owningProjectRoot } from "../data/project-engine.js";
 import { snapshotIdentity } from "../data/project-snapshot-identity.js";
 import { resolveProjectPrettierInstallation } from "../data/project-installation.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { Finding } from "../../../core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { Finding } from "#src/core/findings/types.js";
 import {
   sanitizeFixCandidates,
   sanitizeFixCandidatesOfKind,
-} from "../../../core/checks/results/sanitize-fix-candidates.js";
+} from "#src/core/checks/results/sanitize-fix-candidates.js";
 import type {
   FormatFileFixCandidate,
   CheckFixCandidate,
-} from "../../../core/checks/contract/fix-candidate.js";
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
+} from "#src/core/checks/contract/fix-candidate.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
 
 function isFixableFormattingFinding(finding: Finding): finding is Finding & {
   readonly severity: "warning" | "error";

@@ -9,10 +9,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { pairingSources } from "../../../../../src/features/lint/domain/project/pairing-sources.js";
-import { pairLocationObservations } from "../../../../../src/core/findings/attribution/pair-locations.js";
-import type { Observation } from "../../../../../src/core/findings/types.js";
-import type { ChangeSet } from "../../../../../src/core/git/change-set.js";
+import { pairingSources } from "#src/features/lint/domain/project/pairing-sources.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
+import type { Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 const diagnostic = (file: string, line: number): Observation => ({
   check: "lint",

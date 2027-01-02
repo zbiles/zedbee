@@ -2,10 +2,10 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { discoverProjectPrettier } from "../../../../src/features/formatting/data/project-discovery.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { markerExists } from "../../../helpers/marker-exists.js";
+import { GitClient } from "#src/core/git/client.js";
+import { discoverProjectPrettier } from "#src/features/formatting/data/project-discovery.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { markerExists } from "#test/helpers/marker-exists.js";
 
 describe("discoverProjectPrettier", () => {
   it("ignores checkout copies while finding an untracked web project without a root manifest", async () => {

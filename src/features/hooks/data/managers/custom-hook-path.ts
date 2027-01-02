@@ -1,14 +1,14 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { isBelowPath } from "../../../../shared/repository-path.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { isBelowPath } from "#src/shared/repository-path.js";
 import {
   HOOKS_PATH_SETTING,
   UNSAFE_HOOK_TARGET,
-} from "../../contract/hook-paths.js";
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+} from "#src/features/hooks/contract/hook-paths.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
-import { GitClient } from "../../../../core/git/client.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 
 function unsafeHookTarget(): Error {
   return new HookInstallationError(UNSAFE_HOOK_TARGET);

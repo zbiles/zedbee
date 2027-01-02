@@ -1,10 +1,10 @@
-import { HEADINGS } from "../../../../../reports/index.js";
-import { gatesCommit } from "../../../../../../core/catalog/scan-mode.js";
-import type { Finding } from "../../../../../../core/findings/types.js";
-import type { ScanReport } from "../../../../../reports/index.js";
-import { countNoun } from "../../../../../../shared/count-label.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../../shared/text/cells.js";
-import type { TerminalPresentation } from "../../presentation.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import { gatesCommit } from "#src/core/catalog/scan-mode.js";
+import type { Finding } from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { countNoun } from "#src/shared/count-label.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "#src/shared/text/cells.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
 import {
   noCompletedChecksText,
   blockedFindingLines,
@@ -14,11 +14,11 @@ import {
   scanOutcomeDetail,
   scanOutcomeHeading,
   scanResultCountLine,
-} from "../../sections/check-coverage.js";
+} from "#src/features/scan/domain/report/sections/check-coverage.js";
 import {
   selectedChangesLine,
   scanSourceIdentityLine,
-} from "../../sections/source-identity.js";
+} from "#src/features/scan/domain/report/sections/source-identity.js";
 
 function automaticCountLine(report: ScanReport): string {
   const { passed, warnings, failed } = report.summary;

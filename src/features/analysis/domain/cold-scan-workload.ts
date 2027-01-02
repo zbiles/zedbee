@@ -1,13 +1,13 @@
-import { isInFolder } from "../../../shared/repository-path.js";
+import { isInFolder } from "#src/shared/repository-path.js";
 import { posix } from "node:path";
 import {
   COMPILER_DEPENDENCY,
   TYPESCRIPT_SOURCE,
-} from "../../../core/checks/compiler/paths.js";
-import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import type { GitClient } from "../../../core/git/client.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/core/checks/compiler/paths.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { GitClient } from "#src/core/git/client.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 /** Unmerged or unusual entries make the listing unusable. */
 function parseIndex(

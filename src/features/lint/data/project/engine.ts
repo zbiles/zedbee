@@ -1,18 +1,18 @@
 import { realpath } from "node:fs/promises";
 import type { ChildProcess } from "node:child_process";
-import { childEnvironment } from "../../../../shared/settings/child-environment.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import type { ProjectWorkspace } from "../../../formatting/index.js";
+import { childEnvironment } from "#src/shared/settings/child-environment.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { ProjectWorkspace } from "#src/features/formatting/index.js";
 import {
   createProjectProcessOwner,
   type ProjectProcessOwner,
-} from "../../../../core/checks/processes/process-owner.js";
+} from "#src/core/checks/processes/process-owner.js";
 import {
   forkWorkerBootstrap,
   siblingModulePath,
-} from "../../../../core/checks/processes/worker-bootstrap.js";
+} from "#src/core/checks/processes/worker-bootstrap.js";
 import { resolveProjectEslintInstallation } from "./installation.js";
-import { validProjectEslintPath } from "../../contract/project/protocol.js";
+import { validProjectEslintPath } from "#src/features/lint/contract/project/protocol.js";
 import { normalizeProjectRoot, projectEslintPermitAllows } from "./trust.js";
 import {
   ProjectEslintFailureError,
@@ -20,7 +20,7 @@ import {
   type ProjectEslintInstallation,
   type ProjectEslintRequest,
   type ProjectEslintResult,
-} from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/types.js";
 import { WorkerExchange } from "./worker-exchange.js";
 import { createProjectEslintWorkspace } from "./workspace.js";
 

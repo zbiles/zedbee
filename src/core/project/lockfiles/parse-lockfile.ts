@@ -1,8 +1,8 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { posix } from "node:path";
-import { ContainedFileSizeError } from "../../files/open-contained-file.js";
-import { readContainedFile } from "../../files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { ContainedFileSizeError } from "#src/core/files/open-contained-file.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import type { RepositoryInspection } from "../types.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
 import { parseNpmLockfile } from "./parse-npm.js";

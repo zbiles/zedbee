@@ -2,12 +2,12 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { pathToFileURL } from "node:url";
-import { openProjectFormatter } from "../../../../src/features/formatting/data/project-engine.js";
-import { resolveProjectPrettierInstallation } from "../../../../src/features/formatting/data/project-installation.js";
-import { requireProjectPrettierTrust } from "../../../../src/features/formatting/data/project-trust.js";
-import { createProjectPrettierFixture } from "../../../helpers/project-prettier.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { GitClient } from "../../../../src/core/git/client.js";
+import { openProjectFormatter } from "#src/features/formatting/data/project-engine.js";
+import { resolveProjectPrettierInstallation } from "#src/features/formatting/data/project-installation.js";
+import { requireProjectPrettierTrust } from "#src/features/formatting/data/project-trust.js";
+import { createProjectPrettierFixture } from "#test/helpers/project-prettier.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { GitClient } from "#src/core/git/client.js";
 import { realpath } from "node:fs/promises";
 
 describe("project Prettier engine", () => {

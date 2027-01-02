@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import {
   type FilePolicyResolver,
   createFilePolicyResolver,
-} from "../../../core/configuration/file-policy.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import { readPartlyStagedPaths } from "../../../core/git/partial-staging.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { summarizeChanges } from "../../reports/index.js";
+} from "#src/core/configuration/file-policy.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { readPartlyStagedPaths } from "#src/core/git/partial-staging.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { summarizeChanges } from "#src/features/reports/index.js";
 import { indexSourceIdentity } from "../contract/source-identity.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
 import { inspectUnsupportedEntries } from "./unsupported-inputs.js";

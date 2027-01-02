@@ -1,22 +1,22 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { cp, mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { prettierAdapter } from "../../../../src/features/formatting/domain/adapter.js";
-import { persistProjectPrettierTrust } from "../../../../src/features/formatting/data/project-trust.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { FIXTURE_PLUGIN } from "../../../helpers/project-prettier.js";
+import * as formatDiff from "#src/features/formatting/data/format-diff.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { prettierAdapter } from "#src/features/formatting/domain/adapter.js";
+import { persistProjectPrettierTrust } from "#src/features/formatting/data/project-trust.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { FIXTURE_PLUGIN } from "#test/helpers/project-prettier.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../../", import.meta.url),

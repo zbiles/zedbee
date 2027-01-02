@@ -2,15 +2,15 @@ import { describe, expect, it } from "vitest";
 import {
   createReactVersionResolver,
   MANAGED_REACT_VERSION,
-} from "../../../../src/features/react/domain/version.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+} from "#src/features/react/domain/version.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import type {
   DependencyDeclaration,
   DependencySection,
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../../src/core/project/types.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+} from "#src/core/project/types.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const resolveReactVersion = async (
   repository: RepositoryInspection,

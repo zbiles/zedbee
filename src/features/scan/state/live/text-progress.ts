@@ -1,7 +1,7 @@
-import type { ScanEvent, ScanPhase } from "../../../check-engine/index.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
-import { displayLabel } from "../../../../shared/display-text.js";
-import { SCAN_PHASE_LABELS } from "../../domain/report/sections/scan-phase-labels.js";
+import type { ScanEvent, ScanPhase } from "#src/features/check-engine/index.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import { displayLabel } from "#src/shared/display-text.js";
+import { SCAN_PHASE_LABELS } from "#src/features/scan/domain/report/sections/scan-phase-labels.js";
 
 const NAMED_CHECKS = 2;
 

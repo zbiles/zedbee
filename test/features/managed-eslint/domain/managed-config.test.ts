@@ -1,22 +1,22 @@
-import { managedHooksPlugin } from "../../../../src/core/configuration/react-hooks/managed-hooks-plugin.js";
-import { managedAccessibilityPlugin } from "../../../../src/features/managed-eslint/domain/managed-accessibility-plugin.js";
+import { managedHooksPlugin } from "#src/core/configuration/react-hooks/managed-hooks-plugin.js";
+import { managedAccessibilityPlugin } from "#src/features/managed-eslint/domain/managed-accessibility-plugin.js";
 import { createRequire } from "node:module";
 import js from "@eslint/js";
 import type { ESLint } from "eslint";
 import reactPlugin from "eslint-plugin-react";
 import reactHooksPlugin from "eslint-plugin-react-hooks";
 import tseslint from "typescript-eslint";
-import { managedTypescriptPlugin } from "../../../../src/features/managed-eslint/domain/comment-directive.js";
+import { managedTypescriptPlugin } from "#src/features/managed-eslint/domain/comment-directive.js";
 import { describe, expect, test } from "vitest";
 import {
   groupFilesByRules,
   managedConfig,
   readabilityComplexityPlugin,
   type ManagedEslintMode,
-} from "../../../../src/features/managed-eslint/domain/managed-config.js";
-import type { FilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import { managedReactCorrectnessConfig } from "../../../../src/features/managed-eslint/domain/react-config.js";
-import { withAnalyzerRetentionState } from "../../../../src/core/checks/processes/retention.js";
+} from "#src/features/managed-eslint/domain/managed-config.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { managedReactCorrectnessConfig } from "#src/features/managed-eslint/domain/react-config.js";
+import { withAnalyzerRetentionState } from "#src/core/checks/processes/retention.js";
 
 const require = createRequire(import.meta.url);
 const jsxA11yPlugin = require("eslint-plugin-jsx-a11y") as ESLint.Plugin;

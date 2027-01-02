@@ -1,7 +1,7 @@
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { readRegularFile } from "../../../shared/read-regular-file.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
 import {
   currentRuntimeTarget,
   ruffBinaryName,

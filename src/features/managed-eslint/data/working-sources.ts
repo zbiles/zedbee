@@ -1,7 +1,7 @@
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 /** The working files whose text differs from the staged text given for them. */
 export async function changedWorkingSources(

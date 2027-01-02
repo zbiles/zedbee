@@ -3,7 +3,7 @@ import {
   addSourceMentions,
   noMentions,
   type SourceMentions,
-} from "../../../../../src/core/checks/compiler/reach/mentions.js";
+} from "#src/core/checks/compiler/reach/mentions.js";
 
 function mentionsIn(text: string, path = "app/src/main.ts"): SourceMentions {
   const mentions = noMentions();

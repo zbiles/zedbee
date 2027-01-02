@@ -1,9 +1,9 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import {
   resolveHookCommand,
   HookInstallationError,
-} from "../../hooks/index.js";
-import { Environment } from "../../../shared/settings/environment.js";
+} from "#src/features/hooks/index.js";
+import { Environment } from "#src/shared/settings/environment.js";
 import { projectInstallTargets } from "../data/install-project.js";
 import { DEFAULT_DEPENDENCIES } from "./default-dependencies.js";
 import type { InitRun } from "./run.js";

@@ -1,11 +1,11 @@
-import { hasPythonChange } from "../../../python/index.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import { isCheckId } from "../../../../core/catalog/check-ids.js";
-import { displayRepositoryPath } from "../../../../shared/display-text.js";
+import { hasPythonChange } from "#src/features/python/index.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { isCheckId } from "#src/core/catalog/check-ids.js";
+import { displayRepositoryPath } from "#src/shared/display-text.js";
 import {
   hasOnlyChangedPythonFiles,
   PYTHON_SOURCE_SKIP_REASON,
-} from "../../../../core/checks/applicability/changed-python.js";
+} from "#src/core/checks/applicability/changed-python.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
   settleIncomplete,

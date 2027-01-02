@@ -5,9 +5,9 @@ import {
   createExactEditMapping,
   exactFixesOverlap,
   overlappingExactEdits,
-} from "../../../../src/features/fix/domain/exact-edits.js";
-import { planCandidates } from "../../../../src/features/fix/domain/plan-candidates.js";
-import type { ExactFixEdit } from "../../../../src/core/checks/contract/fix-candidate.js";
+} from "#src/features/fix/domain/exact-edits.js";
+import { planCandidates } from "#src/features/fix/domain/plan-candidates.js";
+import type { ExactFixEdit } from "#src/core/checks/contract/fix-candidate.js";
 
 vi.mock("diff", async (actual) => {
   const module = await actual<typeof import("diff")>();

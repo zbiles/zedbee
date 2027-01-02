@@ -1,19 +1,19 @@
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
-import { sha256Hex } from "../../../../shared/sha256.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { joinSnapshotReaders } from "../../../../core/git/snapshot/work.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
 import { findProjectEslintConfig } from "./config-file.js";
 import { lstat, readFile, readdir, realpath } from "node:fs/promises";
 import { join } from "node:path";
 import {
   createProjectWorkspace,
   type ProjectWorkspace,
-} from "../../../formatting/index.js";
-import { isContainedPath } from "../../../../shared/repository-path.js";
+} from "#src/features/formatting/index.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintInput,
-} from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/types.js";
 
 interface PendingDigest {
   readonly name: string;

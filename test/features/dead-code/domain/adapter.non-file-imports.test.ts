@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
 import { context } from "./adapter-fixture.js";
 
 const importing = (specifier: string) =>

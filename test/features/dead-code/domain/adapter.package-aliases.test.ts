@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
 import { knipName, context } from "./adapter-fixture.js";
 
 describe("deadCodeAdapter", () => {

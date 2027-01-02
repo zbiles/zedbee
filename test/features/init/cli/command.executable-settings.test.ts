@@ -1,12 +1,12 @@
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import { configFileSchema } from "../../../../src/core/configuration/schema.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parse as parseJsonc } from "jsonc-parser";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { packageRoot, terminal, dependencies } from "./command-fixture.js";
 
 async function stagePrettierWorkspace(

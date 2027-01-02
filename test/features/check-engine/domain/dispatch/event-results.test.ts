@@ -1,6 +1,6 @@
-import type { CheckResult } from "../../../../../src/core/findings/types.js";
+import type { CheckResult } from "#src/core/findings/types.js";
 import { describe, expect, it } from "vitest";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
 import {
   createConfig,
   createContext,

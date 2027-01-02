@@ -1,8 +1,8 @@
 import {
   type DiagnosticRedactionReason,
   isDiagnosticRedaction,
-} from "../../findings/diagnostic-redaction.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/core/findings/diagnostic-redaction.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 export interface DiagnosticDetail {
   readonly findingId: string;

@@ -1,12 +1,12 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { MergeComparisonError } from "../data/comparison/merge.js";
 import {
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
-} from "../../../core/git/comparison/selected.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { phaseFailure } from "../../analysis/index.js";
+} from "#src/core/git/comparison/selected.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { phaseFailure } from "#src/features/analysis/index.js";
 import {
   createIncompleteReport,
   withUnreportableCleanupFailure,
@@ -14,8 +14,8 @@ import {
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanReport,
-} from "../../reports/index.js";
-import { indexSourceIdentity } from "../../analysis/index.js";
+} from "#src/features/reports/index.js";
+import { indexSourceIdentity } from "#src/features/analysis/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

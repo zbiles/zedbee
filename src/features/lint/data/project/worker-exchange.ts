@@ -1,16 +1,16 @@
 import type { ChildProcess } from "node:child_process";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import type { ProjectProcessOwner } from "../../../../core/checks/processes/process-owner.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { ProjectProcessOwner } from "#src/core/checks/processes/process-owner.js";
 import {
   parseProjectEslintResult,
   projectEslintMessageText,
-} from "../../contract/project/protocol.js";
+} from "#src/features/lint/contract/project/protocol.js";
 import {
   ProjectEslintFailureError,
   type ProjectEslintFailureCode,
   type ProjectEslintRequest,
   type ProjectEslintResult,
-} from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/types.js";
 
 const WORKER_FAILURE_CODES: ReadonlySet<unknown> =
   new Set<ProjectEslintFailureCode>([

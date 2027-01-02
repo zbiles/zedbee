@@ -1,5 +1,5 @@
-import { DAY, HOUR, MINUTE } from "../../shared/settings/units.js";
-import { countNoun } from "../../shared/count-label.js";
+import { DAY, HOUR, MINUTE } from "#src/shared/settings/units.js";
+import { countNoun } from "#src/shared/count-label.js";
 
 const DURATION = /^([1-9][0-9]{0,7})([mhd])$/u;
 

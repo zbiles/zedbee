@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { parseConfigSource } from "../../../../src/core/configuration/parse-config.js";
-import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { ScanEvent } from "../../../../src/features/check-engine/domain/dispatch/events.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
+import { parseConfigSource } from "#src/core/configuration/parse-config.js";
+import { SnapshotError } from "#src/core/git/snapshot/path.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
 import { runScan, dependencies } from "./run-scan-fixture.js";
 
 describe("runScan", () => {
@@ -196,7 +196,7 @@ describe("runScan", () => {
                   unexpectedTargetReads += 1;
                   throw new Error("must not be read");
                 },
-              } as unknown as import("../../../../src/core/catalog/check-target.js").CheckTarget,
+              } as unknown as import("#src/core/catalog/check-target.js").CheckTarget,
             ],
           }),
           check: async () => ({

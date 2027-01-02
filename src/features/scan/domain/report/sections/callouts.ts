@@ -1,8 +1,8 @@
-import type { ScanReport } from "../../../../reports/index.js";
-import { HEADINGS } from "../../../../reports/index.js";
-import { formatTemporaryReportMaxAge } from "../../../../../core/configuration/report-age.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import { formatTemporaryReportMaxAge } from "#src/core/configuration/report-age.js";
 import { resolveAgentNextStep } from "./agent-guidance.js";
-import type { AgentGuidance } from "../../../../../core/configuration/agent-guidance.js";
+import type { AgentGuidance } from "#src/core/configuration/agent-guidance.js";
 import type { TerminalPresentation } from "../presentation.js";
 
 export type ReportCalloutLine =

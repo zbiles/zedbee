@@ -1,4 +1,4 @@
-import { sanitizeSourceLine } from "../../../shared/source-line.js";
+import { sanitizeSourceLine } from "#src/shared/source-line.js";
 
 /**
  * Error text from package managers and evaluated project configuration can

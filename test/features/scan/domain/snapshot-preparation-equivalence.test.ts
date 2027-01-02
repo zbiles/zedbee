@@ -1,16 +1,16 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "#src/features/analysis/domain/dependencies.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
 import {
   buildSnapshotPairSerial,
   buildCommitSnapshotPairSerial,
-} from "../../../helpers/serial-snapshot-build.js";
-import type { ScanReport } from "../../../../src/features/reports/contract/scan-report.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#test/helpers/serial-snapshot-build.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 /** Preserve complete findings and attribution; only presentation/time is volatile. */
 export function scanDecision(report: ScanReport) {

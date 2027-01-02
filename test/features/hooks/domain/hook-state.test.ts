@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { inspectHookState } from "../../../../src/features/hooks/domain/hook-state.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { inspectHookState } from "#src/features/hooks/domain/hook-state.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 it.each(['{"name":', "[]", '{"simple-git-hooks":"npx zedbee scan"}'])(
   "still says whether a hook is installed when package.json is %s",

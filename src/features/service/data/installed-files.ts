@@ -1,10 +1,10 @@
 import { lstatSync, readFileSync, readdirSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { basename, dirname, join } from "node:path";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 
 function dependencyNames(manifest: Record<string, any>): Map<string, boolean> {
   const result = new Map<string, boolean>();

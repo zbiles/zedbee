@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { terminal, configuredDependencies } from "./command-fixture.js";
 
 describe("executeChecksCommand", () => {

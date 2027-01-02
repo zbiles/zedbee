@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 import { Box, Text } from "ink";
-import type { ScanEvent } from "../../../check-engine/index.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
 import {
   BrandFrame,
   pixelBrandWidth,
   type BrandLayout,
-} from "../../../../shared/ui/brand-frame.js";
-import { ZEDBEE_THEME } from "../../../../shared/ui/theme.js";
+} from "#src/shared/ui/brand-frame.js";
+import { ZEDBEE_THEME } from "#src/shared/ui/theme.js";
 import { ActivityPanel } from "./activity-panel.js";
 import { CheckPanel } from "./check-panel.js";
 import {
   createScanProgress,
   type ScanProgress,
-} from "../../state/live/progress.js";
+} from "#src/features/scan/state/live/progress.js";
 import { SummaryPanel } from "./summary-panel.js";
 
 function dashboardLayout(width: number) {

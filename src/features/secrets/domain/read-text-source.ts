@@ -1,7 +1,7 @@
-import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { ContainedFileSizeError } from "#src/core/files/open-contained-file.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { SecretContentError, unsafeSecretFile } from "./content-error.js";
 
 const SIZE_LIMIT = `${LIMITS.secrets.fileBytes / 1024 ** 2} MiB`;

@@ -2,12 +2,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { startServiceServer } from "../../../../src/features/service/domain/server.js";
-import { connectService } from "../../../../src/features/service/data/connect-service.js";
-import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import * as executors from "../../../../src/features/check-workers/data/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { startServiceServer } from "#src/features/service/domain/server.js";
+import { connectService } from "#src/features/service/data/connect-service.js";
+import { executorForConnection } from "#src/features/service/domain/client-executor.js";
+import * as executors from "#src/features/check-workers/data/executor.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 
 const cleanups: Array<() => Promise<unknown>> = [];
 

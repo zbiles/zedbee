@@ -1,5 +1,5 @@
 import type { RepositoryInspection } from "./types.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type { WorkspaceInspection } from "./types.js";
 
 /** A repository root owns unmatched members. Nested workspaces take precedence. */

@@ -1,12 +1,9 @@
-import type { CheckRunContext } from "../../../../core/checks/contract/adapter.js";
-import type {
-  ChangedEntity,
-  Observation,
-} from "../../../../core/findings/types.js";
-import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { ChangedEntity, Observation } from "#src/core/findings/types.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import pLimit from "p-limit";
-import { readContainedFile } from "../../../../core/files/read-contained-file.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
 
 export async function changedEntities(
   context: CheckRunContext,
@@ -39,7 +36,7 @@ export async function changedEntities(
 
   // Loads the TypeScript compiler, which most commands never need.
   const { collectChangedEntities } =
-    await import("../../../../core/findings/attribution/entities.js");
+    await import("#src/core/findings/attribution/entities.js");
   const limit = pLimit(4);
   const perFile = await Promise.all(
     files.map((file) =>

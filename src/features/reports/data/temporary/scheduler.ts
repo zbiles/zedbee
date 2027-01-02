@@ -1,7 +1,7 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
-import { ifPresent, lstatIfPresent } from "../../../../shared/path-errors.js";
-import { readRegularFile } from "../../../../shared/read-regular-file.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { ifPresent, lstatIfPresent } from "#src/shared/path-errors.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { randomInt, randomUUID } from "node:crypto";
 import { link, lstat, open, realpath, unlink } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";

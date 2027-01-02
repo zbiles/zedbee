@@ -3,7 +3,7 @@ import { ESLint } from "eslint";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { managedConfig } from "../../../../src/features/managed-eslint/domain/managed-config.js";
+import { managedConfig } from "#src/features/managed-eslint/domain/managed-config.js";
 
 describe("public ESLint config", () => {
   it("exports shared lint and React rules with typed project service", async () => {

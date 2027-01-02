@@ -1,4 +1,4 @@
-import { lineRuns, type LineRun } from "../../../shared/line-runs.js";
+import { lineRuns, type LineRun } from "#src/shared/line-runs.js";
 import type { SourceToken } from "./source-tokens.js";
 import type { TokenSpan } from "./token-span.js";
 

@@ -1,8 +1,8 @@
 import type {
   ExactFixCheckId,
   FormatFixCheckId,
-} from "../../catalog/fixable-checks.js";
-import type { FormattingSettings } from "../../configuration/checks/formatting.js";
+} from "#src/core/catalog/fixable-checks.js";
+import type { FormattingSettings } from "#src/core/configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "./project-prettier.js";
 
 export interface TextReplacement {

@@ -3,10 +3,10 @@ import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { ZEDBEE_VERSION } from "../../../../src/shared/package-version.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
-vi.mock("../../../../src/features/python/data/pins.json", () => ({
+vi.mock("#src/features/python/data/pins.json", () => ({
   default: {
     parserAsset: "zedbee-python-parser.js",
     parserSha256:
@@ -25,7 +25,7 @@ vi.mock("../../../../src/features/python/data/pins.json", () => ({
 import {
   discoverPythonInstallation,
   installPythonRuntime,
-} from "../../../../src/features/python/data/installation.js";
+} from "#src/features/python/data/installation.js";
 
 const roots = removedAfterEach();
 

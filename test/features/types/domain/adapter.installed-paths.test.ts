@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
 import { changes, context, fixtures } from "./adapter-fixture.js";
 
 const MAIN = "src/main.ts";

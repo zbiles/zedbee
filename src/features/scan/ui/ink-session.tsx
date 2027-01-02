@@ -1,17 +1,17 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { render } from "ink";
-import type { ScanEvent } from "../../check-engine/index.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
 import {
   validateTemporaryReportPath,
   type ScanReport,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import type { TerminalPresentation } from "../domain/report/presentation.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { CURSOR_HOME } from "../../../shared/ui/alternate-screen-render.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { CURSOR_HOME } from "#src/shared/ui/alternate-screen-render.js";
 import {
   renderStaticInk,
   type StaticInkOptions,
-} from "../../../shared/ui/render-static.js";
+} from "#src/shared/ui/render-static.js";
 import type { InkRenderOptions, InkSession } from "../state/ink-options.js";
 import { ScanApp, type ScanAppProps } from "./app.js";
 import {

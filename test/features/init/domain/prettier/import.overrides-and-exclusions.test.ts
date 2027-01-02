@@ -1,14 +1,14 @@
 import {
   orderedConfigEntries,
   previewPrettierSettingsImport,
-} from "../../../../../src/features/init/domain/prettier/import.js";
-import { configFileSchema } from "../../../../../src/core/configuration/schema.js";
+} from "#src/features/init/domain/prettier/import.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createFilePolicyResolver } from "../../../../../src/core/configuration/file-policy.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import * as prettier from "prettier";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { copiedSettings } from "./import-fixture.js";
 
 describe("previewPrettierSettingsImport", () => {

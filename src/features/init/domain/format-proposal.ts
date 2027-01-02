@@ -1,13 +1,13 @@
 import { format } from "prettier";
 import { parse } from "jsonc-parser";
-import { configFileSchema } from "../../../core/configuration/schema.js";
-import { resolveConfig } from "../../../core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import { prettierOptions } from "../../../core/configuration/checks/formatting.js";
-import { initFileChange } from "../../../shared/file-change.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import { prettierOptions } from "#src/core/configuration/checks/formatting.js";
+import { initFileChange } from "#src/shared/file-change.js";
 import { setJsoncValue } from "./jsonc-edit.js";
-import type { ResolvedCheckPolicies } from "../../../core/configuration/resolved-config.js";
+import type { ResolvedCheckPolicies } from "#src/core/configuration/resolved-config.js";
 import type { InitProposal } from "../contract/types.js";
 
 const MANIFEST = "package.json";

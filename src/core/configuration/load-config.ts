@@ -1,6 +1,6 @@
-import { isMissingPathError } from "../../shared/path-errors.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { upgradeConfigSource } from "./upgrade-config.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   CONFIG_FILENAME,
   UNSUPPORTED_CONFIG_FILENAMES,

@@ -1,4 +1,4 @@
-import type { ProjectPrettierFailure } from "../../../core/checks/contract/project-prettier.js";
+import type { ProjectPrettierFailure } from "#src/core/checks/contract/project-prettier.js";
 
 export class ProjectPrettierFailureError extends Error {
   readonly code: ProjectPrettierFailure["code"];

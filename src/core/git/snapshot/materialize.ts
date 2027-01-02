@@ -1,5 +1,5 @@
 import { INVALID_BATCH_RESPONSE } from "../errors.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type { GitClient } from "../client.js";
 import type { SnapshotEntry } from "./entries.js";
 import type { UnsupportedIndexEntry } from "./pair.js";

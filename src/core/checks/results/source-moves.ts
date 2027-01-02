@@ -1,13 +1,16 @@
-import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import type { SourceMoveFile } from "../../findings/attribution/move-entities.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { SourceMoveFile } from "#src/core/findings/attribution/move-entities.js";
 import type {
   buildSourceMoveMap,
   SourceMoveMap,
-} from "../../findings/attribution/source-moves.js";
-import { analysisKey, analysisStore } from "../../findings/analysis-reuse.js";
-import { ContainedFileSizeError } from "../../files/open-contained-file.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/core/findings/attribution/source-moves.js";
+import {
+  analysisKey,
+  analysisStore,
+} from "#src/core/findings/analysis-reuse.js";
+import { ContainedFileSizeError } from "#src/core/files/open-contained-file.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import {
   selectedChangedPaths,
@@ -166,7 +169,7 @@ export async function sourceMoves(
   ]);
   // Loads the TypeScript compiler, which most commands never need.
   const { buildSourceMoveMap: buildMap } =
-    await import("../../findings/attribution/source-moves.js");
+    await import("#src/core/findings/attribution/source-moves.js");
   const captured = captureMoveSources(context, selected, key);
   try {
     return policyEquivalentMoves(

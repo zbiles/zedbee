@@ -1,7 +1,7 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { posix, relative } from "node:path";
-import { compareCodeUnits } from "../../shared/compare.js";
-import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { captureSnapshotRegistry } from "../files/capture-snapshot-registry.js";
 import { inferEnvironments } from "./environments.js";
 import type { ReadHooksResolver } from "./project-data.js";

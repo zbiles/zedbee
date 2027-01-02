@@ -1,10 +1,10 @@
-import { changeSetOf } from "../../../helpers/change-set.js";
-import { analyzeTypescriptSnapshots } from "../../../helpers/typescript-snapshots.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
+import { analyzeTypescriptSnapshots } from "#test/helpers/typescript-snapshots.js";
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
 
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import { target, fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {

@@ -2,8 +2,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import {
   exchange,
   type ServerConnectionState,
-} from "../../../../src/features/service/domain/server-connection-state.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+} from "#src/features/service/domain/server-connection-state.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 beforeEach(() => {
   vi.useFakeTimers();

@@ -1,24 +1,24 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { HOOK_PATHS } from "#src/features/hooks/contract/hook-paths.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { resolve } from "node:path";
 import {
   initFileChange,
   type InitFileChange,
-} from "../../../../shared/file-change.js";
-import { hasHookExecutePermission } from "../../data/hook-files.js";
+} from "#src/shared/file-change.js";
+import { hasHookExecutePermission } from "#src/features/hooks/data/hook-files.js";
 import {
   customGitHookPath,
   customHookScriptPath,
-} from "../../data/managers/custom-hook-path.js";
+} from "#src/features/hooks/data/managers/custom-hook-path.js";
 import { updateRawGitHook } from "../managers/raw-git.js";
-import { resolveRawGitHookPath } from "../../data/managers/raw-hook-path.js";
+import { resolveRawGitHookPath } from "#src/features/hooks/data/managers/raw-hook-path.js";
 import {
   SCAN_HOOK_NAMES,
   type ScanHookName,
-} from "../../contract/scan-hook-names.js";
-import { hookFileAt } from "../../data/hook-files.js";
-import type { InitHookActivation } from "../../contract/types.js";
+} from "#src/features/hooks/contract/scan-hook-names.js";
+import { hookFileAt } from "#src/features/hooks/data/hook-files.js";
+import type { InitHookActivation } from "#src/features/hooks/contract/types.js";
 import {
   activeDirectly,
   type DetectedHookIntegration,

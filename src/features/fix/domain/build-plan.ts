@@ -1,30 +1,30 @@
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
-import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 import {
   DEFAULT_CHECK_ADAPTERS,
   type dispatchChecks,
-} from "../../check-engine/index.js";
-import { defined } from "../../../shared/defined.js";
+} from "#src/features/check-engine/index.js";
+import { defined } from "#src/shared/defined.js";
 import type {
   CheckAdapter,
   CheckExecutionResult,
-} from "../../../core/checks/contract/adapter.js";
-import { addFormattingForExactCandidates } from "../../formatting/index.js";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
+} from "#src/core/checks/contract/adapter.js";
+import { addFormattingForExactCandidates } from "#src/features/formatting/index.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
-} from "../../../core/catalog/fixable-checks.js";
-import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
-import { parseTemporaryReportMaxAge } from "../../../core/configuration/report-age.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import { GitClient } from "../../../core/git/client.js";
-import { readStagedChangeSet } from "../../../core/git/read-change-set.js";
-import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+} from "#src/core/catalog/fixable-checks.js";
+import { loadConfigFromIndex } from "#src/core/configuration/git-config.js";
+import { parseTemporaryReportMaxAge } from "#src/core/configuration/report-age.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import {
   phaseFailure,
   withAnalysisSession,
@@ -34,9 +34,9 @@ import {
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
   type AnalysisSession,
   type AnalysisSessionState,
-} from "../../analysis/index.js";
-import { freezeResult } from "../../../shared/freeze-result.js";
-import { readonlyMap } from "../../../shared/immutable-map.js";
+} from "#src/features/analysis/index.js";
+import { freezeResult } from "#src/shared/freeze-result.js";
+import { readonlyMap } from "#src/shared/immutable-map.js";
 import { planCandidates } from "./plan-candidates.js";
 import { createPublicPlan, planChecks } from "./public-plan.js";
 import { FixPlanFailedError } from "../contract/plan-failure.js";

@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import {
   type CaptureState,
   captureEntry,

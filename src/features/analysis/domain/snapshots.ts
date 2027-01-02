@@ -1,6 +1,6 @@
-import type { GitClient } from "../../../core/git/client.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { settleSnapshotWork } from "../../../core/git/snapshot/work.js";
+import type { GitClient } from "#src/core/git/client.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { settleSnapshotWork } from "#src/core/git/snapshot/work.js";
 import { indexSourceIdentity } from "../contract/source-identity.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
 

@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   CapturedDependencies,
   validateDependencyInputs,
-} from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { createPackageMetadataReader } from "../../../../src/features/dead-code/data/package-metadata.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+} from "#src/core/checks/cache/captured-dependencies.js";
+import { createPackageMetadataReader } from "#src/features/dead-code/data/package-metadata.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 describe("Knip package command metadata", () => {
   it("reads nested installed JSON as data and retains missing probes for cache invalidation", async () => {

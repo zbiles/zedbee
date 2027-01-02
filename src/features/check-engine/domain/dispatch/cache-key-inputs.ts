@@ -1,17 +1,17 @@
 import {
   MANAGED_SOURCE_PATH,
   SOURCE_PATH,
-} from "../../../../core/project/source-paths.js";
-import { canonicalPath } from "../../../../core/platform/canonical-path.js";
+} from "#src/core/project/source-paths.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import {
   checksWhere,
   usesCompiler,
-} from "../../../../core/catalog/check-definitions.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import { CHECK_IDS } from "../../../../core/catalog/check-ids.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import type { RepositoryInspection } from "../../../../core/project/types.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+} from "#src/core/catalog/check-definitions.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   changeSetCacheDigest,
   createObservationCacheKeyBuilder,
@@ -21,8 +21,8 @@ import { createEffectiveBehaviorFingerprint } from "../cache-key/behavior-finger
 import type {
   CheckObservationSet,
   CheckRunContext,
-} from "../../../../core/checks/contract/adapter.js";
-import { requiresDependencyInputs } from "../../../../core/checks/contract/metadata.js";
+} from "#src/core/checks/contract/adapter.js";
+import { requiresDependencyInputs } from "#src/core/checks/contract/metadata.js";
 import type { DispatchContext } from "./context.js";
 import { targetWorkspaces } from "./policy-scheduling.js";
 

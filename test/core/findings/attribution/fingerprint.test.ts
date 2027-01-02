@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   fingerprintObservation,
   normalizeObservation,
-} from "../../../../src/core/findings/attribution/fingerprint.js";
-import type { Observation } from "../../../../src/core/findings/types.js";
-import { createObservation } from "../../../helpers/scan-report.js";
+} from "#src/core/findings/attribution/fingerprint.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { createObservation } from "#test/helpers/scan-report.js";
 
 const observation = createObservation();
 

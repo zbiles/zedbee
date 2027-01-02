@@ -1,4 +1,4 @@
-import type { ThemeTone } from "../../../../shared/ui/theme.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
 import type { LiveStatus } from "./check-status.js";
 import type { ScanProgress } from "./progress.js";
 

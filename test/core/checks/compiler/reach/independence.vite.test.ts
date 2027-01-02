@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
-import type { InspectionContext } from "../../../../../src/core/checks/contract/adapter.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
+import { isIndependentOfChanges } from "#src/core/checks/compiler/reach/independence.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 /** Installed packages exist only in the project, never in its snapshot. */
 async function viteWorkspace(clientTypes: string) {

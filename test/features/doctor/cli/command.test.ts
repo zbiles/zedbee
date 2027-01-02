@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   executeDoctorCommand,
   type DoctorCommandOptions,
-} from "../../../../src/features/doctor/cli/command.js";
-import type { Diagnostic } from "../../../../src/features/doctor/contract/diagnostic-types.js";
+} from "#src/features/doctor/cli/command.js";
+import type { Diagnostic } from "#src/features/doctor/contract/diagnostic-types.js";
 import {
   createDefaultDiagnosticProbe,
   DOCTOR_DIAGNOSTIC_IDS,
@@ -14,12 +14,12 @@ import {
   diagnoseSetup,
   runDiagnostics,
   type DiagnosticProbe,
-} from "../../../../src/features/doctor/domain/diagnostics.js";
-import { OsvUnavailableError } from "../../../../src/features/vulnerabilities/domain/osv/errors.js";
-import { NODE_ENGINE_RANGE } from "../../../../src/features/doctor/domain/node-support.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { stripAnsi } from "../../../helpers/terminal-frame.js";
-import { captureCommandIO } from "../../../helpers/command-io.js";
+} from "#src/features/doctor/domain/diagnostics.js";
+import { OsvUnavailableError } from "#src/features/vulnerabilities/domain/osv/errors.js";
+import { NODE_ENGINE_RANGE } from "#src/features/doctor/domain/node-support.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { stripAnsi } from "#test/helpers/terminal-frame.js";
+import { captureCommandIO } from "#test/helpers/command-io.js";
 
 const passProbe: DiagnosticProbe = async (id) => ({
   id,

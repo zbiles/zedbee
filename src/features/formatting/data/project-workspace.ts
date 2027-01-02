@@ -1,8 +1,8 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import {
   ImportSourceCapture,
   type ImportCaptureProvenance,

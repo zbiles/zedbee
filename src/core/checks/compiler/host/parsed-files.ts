@@ -1,5 +1,5 @@
 import * as ts from "typescript";
-import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
+import type { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
 
 interface ParseRequest {
   /** The name the program uses, which TypeScript writes on the parsed file. */

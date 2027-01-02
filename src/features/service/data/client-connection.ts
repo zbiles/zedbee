@@ -1,14 +1,14 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { AnalyzerJobError } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   AnalyzerCapacityError,
   analyzerRequestRetentionBytes,
   jobFailure,
   type AnalyzerRequest,
-} from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { ClientOwnership } from "./client-ownership.js";
 import { ByteBudget } from "../contract/protocol.js";
 import type { ServiceState } from "./state.js";

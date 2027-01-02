@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { withAnalyzerExecutionSession } from "../../../../src/features/check-workers/data/session.js";
-import { runAnalyzerJob } from "../../../../src/features/check-workers/data/run-job.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { withAnalyzerExecutionSession } from "#src/features/check-workers/data/session.js";
+import { runAnalyzerJob } from "#src/features/check-workers/data/run-job.js";
 import { mkdtemp, writeFile, rm, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import { existsSync } from "node:fs";
 import { workerEntry, request } from "./executor-request-fixture.js";
 

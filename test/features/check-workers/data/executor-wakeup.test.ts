@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setImmediate } from "node:timers/promises";
 import { expect, it, onTestFinished } from "vitest";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
 import { request, workerEntry } from "./executor-request-fixture.js";
 
 // Scheduling ends a few promise steps after it last looks at the queue, so a

@@ -1,26 +1,23 @@
-import { failingEslintResults } from "../../../helpers/eslint-results.js";
+import { failingEslintResults } from "#test/helpers/eslint-results.js";
 import { access } from "node:fs/promises";
 import { join, posix } from "node:path";
 import type { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { createReactAdapter } from "../../../../src/features/react/domain/adapter.js";
-import { managedReactCorrectnessConfig } from "../../../../src/features/managed-eslint/domain/react-config.js";
-import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
-import { createReactVersionResolver } from "../../../../src/features/react/domain/version.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type {
-  ChangeSet,
-  ChangedFile,
-} from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { createReactAdapter } from "#src/features/react/domain/adapter.js";
+import { managedReactCorrectnessConfig } from "#src/features/managed-eslint/domain/react-config.js";
+import { reactCorrectnessAdapter } from "#src/features/react/domain/correctness-adapter.js";
+import { createReactVersionResolver } from "#src/features/react/domain/version.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import {
   createInspectionFixtures,
   type InspectionFixture,
-} from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 
 async function writeReactResolutionFixture(

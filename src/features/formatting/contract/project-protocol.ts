@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   type ImportableNativeConfig,
   type ProjectFormatSupport,
@@ -8,13 +8,13 @@ import {
   type ProjectPrettierReply,
   type ProjectPrettierRequest,
   PROJECT_PRETTIER_ERROR_CODES,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../../core/configuration/checks/formatting.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { isRecord } from "../../../shared/is-record.js";
+} from "#src/core/configuration/checks/formatting.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
 
 const KNOWN_FAILURE_CODES: ReadonlySet<string> = new Set(
   PROJECT_PRETTIER_ERROR_CODES,

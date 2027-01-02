@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { dependencyArchitectureAdapter } from "#src/features/dependency-architecture/domain/adapter.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { edgeContext, stagedFindings } from "./adapter-fixture.js";
 
 const importing = (specifier: string) =>

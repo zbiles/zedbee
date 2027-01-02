@@ -1,9 +1,9 @@
 import type {
   FormattingCoverage,
   FormattingProvenance,
-} from "../../findings/types.js";
-import { displayLabel } from "../../../shared/display-text.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+} from "#src/core/findings/types.js";
+import { displayLabel } from "#src/shared/display-text.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 const PROVENANCE_ENGINES = new Set(["managed", "project"]);
 

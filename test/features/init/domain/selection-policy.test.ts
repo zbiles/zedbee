@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
 import {
   buildInitSelectionOptions,
   type InitSelectionContext,
-} from "../../../../src/features/init/domain/selection-policy.js";
-import type { EvaluatedExecutableImports } from "../../../../src/features/init/contract/types.js";
+} from "#src/features/init/domain/selection-policy.js";
+import type { EvaluatedExecutableImports } from "#src/features/init/contract/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/repo",

@@ -1,17 +1,17 @@
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
-import { isRecord } from "../../../shared/is-record.js";
-import { defined } from "../../../shared/defined.js";
-import { canonicalText as text } from "../../../shared/canonical-text.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { defined } from "#src/shared/defined.js";
+import { canonicalText as text } from "#src/shared/canonical-text.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import { ISSUE_TYPES } from "../contract/knip-config.js";
-import type { NamedMessageListener } from "../../../core/checks/results/diagnostic-capture.js";
-import type { CurrentPath } from "../../../core/findings/attribution/current-path.js";
+import type { NamedMessageListener } from "#src/core/checks/results/diagnostic-capture.js";
+import type { CurrentPath } from "#src/core/findings/attribution/current-path.js";
 import {
   analyzerIdentity,
   sourceEntityName,
-} from "../../../core/findings/attribution/source-identity.js";
+} from "#src/core/findings/attribution/source-identity.js";
 
 type IssueType = (typeof ISSUE_TYPES)[number];
 

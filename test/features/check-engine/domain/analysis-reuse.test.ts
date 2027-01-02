@@ -4,32 +4,32 @@ import {
   analysisStore,
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
-import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { collectComplexityObservations } from "#test/helpers/complexity-observations.js";
 import {
   cyclomaticComplexityAdapter,
   readabilityComplexityAdapter,
-} from "../../../../src/features/complexity/domain/adapter.js";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+} from "#src/features/complexity/domain/adapter.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { join } from "node:path";
 import { readFile, realpath } from "node:fs/promises";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
-import { reactAccessibilityAdapter } from "../../../../src/features/react/domain/accessibility-adapter.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { reactCorrectnessAdapter } from "#src/features/react/domain/correctness-adapter.js";
+import { reactAccessibilityAdapter } from "#src/features/react/domain/accessibility-adapter.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import type {
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import {
   countSyntaxParses,
   countContainedSourceReads,
   restoreAnalysisProbes,
-} from "../../../helpers/analysis-probes.js";
+} from "#test/helpers/analysis-probes.js";
 
 afterEach(restoreAnalysisProbes);
 

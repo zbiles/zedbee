@@ -1,13 +1,13 @@
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutor,
-} from "../../check-workers/index.js";
-import type { ScanPhase } from "../../check-engine/index.js";
-import { defined } from "../../../shared/defined.js";
-import { safeRequestedBase } from "../../../core/git/comparison/base-ref.js";
+} from "#src/features/check-workers/index.js";
+import type { ScanPhase } from "#src/features/check-engine/index.js";
+import { defined } from "#src/shared/defined.js";
+import { safeRequestedBase } from "#src/core/git/comparison/base-ref.js";
 import type { resolveBaseComparison } from "../data/base.js";
-import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
+import type { SelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
 import type { ActiveScanPhase } from "./analysis-failure.js";
 import { indexSourceIdentity } from "../contract/source-identity.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";

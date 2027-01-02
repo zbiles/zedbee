@@ -9,9 +9,9 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { TelemetryDetailsStore } from "../../../../src/features/telemetry/data/details-store.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { TelemetryDetailsStore } from "#src/features/telemetry/data/details-store.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 const { queuedEvents, queueBytes, retentionMs, temporaryFileMs } =

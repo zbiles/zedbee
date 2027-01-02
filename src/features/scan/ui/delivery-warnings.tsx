@@ -1,9 +1,9 @@
 import { Box } from "ink";
-import type { ReportMaintenanceWarning } from "../../reports/index.js";
+import type { ReportMaintenanceWarning } from "#src/features/reports/index.js";
 import type { TerminalPresentation } from "../domain/report/presentation.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { reportPathLines } from "../state/report-path-lines.js";
-import { countNoun } from "../../../shared/count-label.js";
+import { countNoun } from "#src/shared/count-label.js";
 
 function MaintenanceWarning({
   warning,

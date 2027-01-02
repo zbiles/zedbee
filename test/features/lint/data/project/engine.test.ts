@@ -14,13 +14,13 @@ import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { expect, it, onTestFinished } from "vitest";
-import { runProjectEslint } from "../../../../../src/features/lint/data/project/engine.js";
+import { runProjectEslint } from "#src/features/lint/data/project/engine.js";
 import {
   requireProjectEslintTrust,
   persistProjectEslintTrust,
   revokeProjectEslintCapability,
-} from "../../../../../src/features/lint/data/project/trust.js";
-import { parseProjectEslintResult } from "../../../../../src/features/lint/contract/project/protocol.js";
+} from "#src/features/lint/data/project/trust.js";
+import { parseProjectEslintResult } from "#src/features/lint/contract/project/protocol.js";
 
 const run = promisify(execFile);
 const source = fileURLToPath(new URL("../../../../..", import.meta.url));

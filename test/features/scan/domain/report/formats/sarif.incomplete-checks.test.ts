@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { CheckExecutionResult } from "../../../../../../src/core/checks/contract/adapter.js";
-import { resolveConfig } from "../../../../../../src/core/configuration/profiles.js";
-import type { IncompleteDisposition } from "../../../../../../src/core/findings/types.js";
-import { evaluatePolicy } from "../../../../../../src/features/analysis/domain/policy.js";
-import { renderJson } from "../../../../../../src/features/scan/domain/report/formats/json.js";
-import { renderSarif } from "../../../../../../src/features/scan/domain/report/formats/sarif.js";
-import { createReport } from "../../../../../helpers/scan-report.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { IncompleteDisposition } from "#src/core/findings/types.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 function reportFromIncompletePolicy(
   failOnIncomplete: boolean,

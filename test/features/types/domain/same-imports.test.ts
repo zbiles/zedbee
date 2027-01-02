@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { loadSnapshotProjectSet } from "../../../../src/core/checks/compiler/projects.js";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
-import { keepsSameImports } from "../../../../src/features/types/domain/same-imports.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+import { loadSnapshotProjectSet } from "#src/core/checks/compiler/projects.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
+import { keepsSameImports } from "#src/features/types/domain/same-imports.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 import { changes, context, fixtures } from "./adapter-fixture.js";
 
-vi.mock("../../../../src/core/checks/compiler/projects.js", { spy: true });
+vi.mock("#src/core/checks/compiler/projects.js", { spy: true });
 
 async function keeps(before: string, after: string, path = "src/value.ts") {
   const value = await fixtures();

@@ -3,14 +3,14 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { execa } from "execa";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 import {
   acquireServiceExecutor,
   stopService,
-} from "../../../../src/features/service/domain/client.js";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/service/domain/client.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 it("compares identical worktrees using their own installation through one service", async () => {
   const repo = await createGitRepository("zedbee-install-worktree-");

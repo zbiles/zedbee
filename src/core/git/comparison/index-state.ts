@@ -1,4 +1,4 @@
-import { ifPresent } from "../../../shared/path-errors.js";
+import { ifPresent } from "#src/shared/path-errors.js";
 import { lstat, readFile } from "node:fs/promises";
 import { invalidSelection } from "./index-baseline.js";
 

@@ -1,6 +1,6 @@
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { capturedSourceInput } from "../../../core/files/source-capture.js";
+import { capturedSourceInput } from "#src/core/files/source-capture.js";
 
 export async function sourceForFile(
   snapshotRoot: string,

@@ -1,9 +1,9 @@
-import { sha256Hex } from "../../../shared/sha256.js";
-import type { Finding } from "../../../core/findings/types.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { formattingProblems } from "../../formatting/index.js";
-import type { LineRange } from "../../../core/git/change-set.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import type { Finding } from "#src/core/findings/types.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { formattingProblems } from "#src/features/formatting/index.js";
+import type { LineRange } from "#src/core/git/change-set.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import { isEnabled, type PythonSide } from "./analysis-side.js";
 
 function formatFinding(

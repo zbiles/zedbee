@@ -1,15 +1,18 @@
 import {
   DEFAULT_LEFTHOOK_FILE,
   LEFTHOOK_OTHER_FILES,
-} from "../../contract/hook-paths.js";
-import { existingLefthookFile, hookFile } from "../../data/hook-files.js";
+} from "#src/features/hooks/contract/hook-paths.js";
+import {
+  existingLefthookFile,
+  hookFile,
+} from "#src/features/hooks/data/hook-files.js";
 import { commandsToAdd } from "./commands-to-add.js";
 import {
   hasZedbeeLefthookConfig,
   updateLefthookConfig,
 } from "../managers/lefthook.js";
 import { hasLefthookRunCommand } from "../state.js";
-import { changedFile } from "../../data/hook-files.js";
+import { changedFile } from "#src/features/hooks/data/hook-files.js";
 import type { HookIntegration } from "./integration.js";
 import { managerActivation } from "./manager-activation.js";
 

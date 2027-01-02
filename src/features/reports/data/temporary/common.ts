@@ -1,4 +1,4 @@
-import { defined } from "../../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { validateTemporaryReportPath } from "../report-path.js";
 
 type ReportMaintenanceWarningCode =

@@ -9,7 +9,7 @@ import {
 } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { expect, it } from "vitest";
-import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
+import { createTemporaryReportStore } from "#src/features/reports/data/temporary/store.js";
 import { fixture, storedState } from "./store-fixture.js";
 
 /** A checkout with one report, registered in the first slot to be visited. */

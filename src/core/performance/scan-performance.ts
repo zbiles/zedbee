@@ -1,8 +1,8 @@
-import { defined } from "../../shared/defined.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { CHECK_IDS } from "../catalog/check-ids.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 type PerformanceKind =
   | "dispatcher"
   | "result"

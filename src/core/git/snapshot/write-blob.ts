@@ -8,7 +8,7 @@ import {
   symlink,
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { assertNotAborted, INVALID_BATCH_RESPONSE } from "../errors.js";
 import type { GitBlobStream } from "./batch-object-stream.js";
 import {

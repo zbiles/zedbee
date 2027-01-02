@@ -1,4 +1,4 @@
-import { analyzerWorkerCount } from "../../../../src/features/check-workers/data/worker-count.js";
+import { analyzerWorkerCount } from "#src/features/check-workers/data/worker-count.js";
 import { afterEach, expect, it } from "vitest";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
@@ -10,9 +10,9 @@ import {
   serviceStatus,
   stopService,
 } from "../../../../dist/features/service/domain/client.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 import { removeServiceFixture } from "../data/fixture-cleanup.js";
-import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 
 const roots: string[] = [];
 const clients: Array<() => Promise<void>> = [];

@@ -1,5 +1,5 @@
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
 import { randomBytes } from "node:crypto";
 import { lintSource } from "@secretlint/core";
 import type { SecretLintCoreResult } from "@secretlint/types";
@@ -8,10 +8,10 @@ import type {
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { SECRET_LINT_CONFIG } from "../../../core/checks/results/secret-lint-config.js";
+} from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { SECRET_LINT_CONFIG } from "#src/core/checks/results/secret-lint-config.js";
 import { SecretContentError } from "./content-error.js";
 import { collectSecretSourcePairs } from "./content.js";
 import type { SecretTextSource } from "./read-text-source.js";

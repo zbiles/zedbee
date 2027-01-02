@@ -1,4 +1,4 @@
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import { readFileSync, lstatSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";

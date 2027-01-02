@@ -1,10 +1,10 @@
-import { ConfigError } from "../../../core/configuration/config-error.js";
-import { SettingsConflictError } from "../../../core/configuration/settings-conflict.js";
-import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
-import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
-import { GitCommandError } from "../../../core/git/errors.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
-import { SnapshotError } from "../../../core/git/snapshot/path.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
+import { SettingsConflictError } from "#src/core/configuration/settings-conflict.js";
+import { RepositoryInspectionError } from "#src/core/files/inspection-error.js";
+import { metadataSizeFailure } from "#src/core/files/metadata-limit.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
+import { SnapshotError } from "#src/core/git/snapshot/path.js";
 import { type ActiveScanPhase, phaseFailure } from "./analysis-failure.js";
 
 function failedPhase(error: unknown): ActiveScanPhase | undefined {

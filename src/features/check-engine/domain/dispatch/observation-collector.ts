@@ -1,35 +1,35 @@
-import { usesProjectEngine } from "../../../../core/configuration/project-engine.js";
+import { usesProjectEngine } from "#src/core/configuration/project-engine.js";
 import {
   checkDefinition,
   usesCompiler,
-} from "../../../../core/catalog/check-definitions.js";
-import { SOURCE_BEARING_MESSAGES } from "../../../../core/catalog/check-definitions.js";
-import { sameCheckTarget } from "../../../../core/catalog/check-target.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import { recordPerformance } from "../../../../core/performance/scan-performance.js";
-import { validateDependencyInputs } from "../../../../core/checks/cache/captured-dependencies.js";
+} from "#src/core/catalog/check-definitions.js";
+import { SOURCE_BEARING_MESSAGES } from "#src/core/catalog/check-definitions.js";
+import { sameCheckTarget } from "#src/core/catalog/check-target.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { recordPerformance } from "#src/core/performance/scan-performance.js";
+import { validateDependencyInputs } from "#src/core/checks/cache/captured-dependencies.js";
 import {
   sanitizeCacheableObservationSet,
   type ObservationCache,
-} from "../../../../core/checks/cache/store.js";
+} from "#src/core/checks/cache/store.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../../core/checks/contract/adapter.js";
-import { observationCacheEngineIdentity } from "../../../../core/checks/contract/engine-identity.js";
+} from "#src/core/checks/contract/adapter.js";
+import { observationCacheEngineIdentity } from "#src/core/checks/contract/engine-identity.js";
 import {
   isCacheableObservationCheck,
   requiresDependencyInputs,
-} from "../../../../core/checks/contract/metadata.js";
-import { hasWorkspaceAliases } from "../../../../core/checks/contract/workspace-comparison.js";
-import { captureDiagnosticDetails } from "../../../../core/checks/results/diagnostic-capture.js";
+} from "#src/core/checks/contract/metadata.js";
+import { hasWorkspaceAliases } from "#src/core/checks/contract/workspace-comparison.js";
+import { captureDiagnosticDetails } from "#src/core/checks/results/diagnostic-capture.js";
 import { createDiagnosticMessageSanitizer } from "./diagnostic-messages.js";
 import {
   hasDiagnosticDetailSession,
   needsContextualDiagnosticDetails,
   retainDiagnosticDetails,
-} from "../../../../core/checks/results/diagnostic-session.js";
+} from "#src/core/checks/results/diagnostic-session.js";
 import { DispatchCacheKeys } from "./cache-key-inputs.js";
 import type { DispatchContext } from "./context.js";
 import type { DispatchOptions } from "./options.js";

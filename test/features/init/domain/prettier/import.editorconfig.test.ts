@@ -1,8 +1,8 @@
-import { previewPrettierSettingsImport } from "../../../../../src/features/init/domain/prettier/import.js";
+import { previewPrettierSettingsImport } from "#src/features/init/domain/prettier/import.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as prettier from "prettier";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { copiedSettings } from "./import-fixture.js";
 
 describe("previewPrettierSettingsImport", () => {

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import {
   createLintAdapter,
   lintAdapter,
-} from "../../../../src/features/lint/domain/lint-adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { composeExactFixes } from "../../../../src/features/fix/domain/exact-edits.js";
+} from "#src/features/lint/domain/lint-adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { composeExactFixes } from "#src/features/fix/domain/exact-edits.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {

@@ -1,4 +1,4 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { rejectImport, validateSpecifier } from "./import-specifier-guard.js";
 
 export interface ImportMapping {

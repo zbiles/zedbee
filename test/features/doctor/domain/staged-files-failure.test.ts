@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { runDiagnostics } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { RepositoryInspectionError } from "../../../../src/core/files/inspection-error.js";
-import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
+import { runDiagnostics } from "#src/features/doctor/domain/diagnostics.js";
+import { RepositoryInspectionError } from "#src/core/files/inspection-error.js";
+import { SnapshotError } from "#src/core/git/snapshot/path.js";
 
 const STAGED_FILE_DIAGNOSTICS = new Set([
   "workspace-inspection",

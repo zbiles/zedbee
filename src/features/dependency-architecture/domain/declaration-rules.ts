@@ -1,5 +1,5 @@
 import type { IDependency } from "dependency-cruiser";
-import { typesPackageName } from "../../../core/checks/project/package-name.js";
+import { typesPackageName } from "#src/core/checks/project/package-name.js";
 import { DEPENDENCY_RULE_NAMES, HOOK_INSTALLER_PATH } from "./rules.js";
 
 const HOOK_INSTALLER = new RegExp(HOOK_INSTALLER_PATH);

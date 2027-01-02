@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { createPythonBatch } from "../../../../src/features/python/domain/batch.js";
+import { createPythonBatch } from "#src/features/python/domain/batch.js";
 
 it("shares one analysis for each snapshot among concurrent checks", async () => {
   const analyze = vi.fn(async (side: "baseline" | "target") => ({ side }));

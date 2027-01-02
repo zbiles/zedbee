@@ -1,6 +1,6 @@
-import { defined } from "../../shared/defined.js";
-import { LIMITS } from "../../shared/settings/limits.js";
-import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import { ContainedFileSizeError } from "./open-contained-file.js";
 
 /** Only render a fixed diagnostic and a validated repository-relative path. */

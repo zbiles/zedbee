@@ -4,8 +4,8 @@ import {
   checkCoverage,
   scanOutcomeHeading,
   scanOutcomeDetail,
-} from "../../../../../../src/features/scan/domain/report/sections/check-coverage.js";
-import { createReport } from "../../../../../helpers/scan-report.js";
+} from "#src/features/scan/domain/report/sections/check-coverage.js";
+import { createReport } from "#test/helpers/scan-report.js";
 it("distinguishes skipped work and empty execution from successful checks", () => {
   const checks = [
     {
@@ -125,9 +125,8 @@ it("names the sole completed check and discloses skipped coverage", () => {
 
 it("summarizes the first staged blocker from every failing check", async () => {
   const { blockedFindingLines } =
-    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
-  const { createFinding } =
-    await import("../../../../../helpers/scan-report.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
+  const { createFinding } = await import("#test/helpers/scan-report.js");
   const findings = [
     createFinding({ check: "lint", rule: "no-unused-vars" }),
     createFinding({ check: "formatting", rule: "prettier" }),
@@ -147,7 +146,7 @@ it("summarizes the first staged blocker from every failing check", async () => {
 
 it("reports no checks ran instead of a zero-passed headline", async () => {
   const { scanResultCountLine } =
-    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   expect(
     scanResultCountLine(
       createReport({
@@ -167,7 +166,7 @@ it("reports no checks ran instead of a zero-passed headline", async () => {
 
 it("distinguishes incomplete attempts from checks that did not run", async () => {
   const { scanResultCountLine } =
-    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   const report = createReport({
     outcome: "incomplete",
     checks: [
@@ -180,7 +179,7 @@ it("distinguishes incomplete attempts from checks that did not run", async () =>
 
 it("preserves a canonical passed count when check records are incomplete", async () => {
   const { scanResultCountLine } =
-    await import("../../../../../../src/features/scan/domain/report/sections/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   const report = createReport({
     checks: [
       { checkId: "types", status: "incomplete", durationMs: 1, findings: [] },

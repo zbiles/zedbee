@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 
 /** Where a message points to, such as the other declaration of a name. */
 const OTHER_LINE = / on line \d+(?: column \d+)?/gu;

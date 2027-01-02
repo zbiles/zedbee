@@ -1,8 +1,8 @@
-import type { GitClient } from "../../../core/git/client.js";
+import type { GitClient } from "#src/core/git/client.js";
 import {
   isGitObjectId,
   validateRequestedBase,
-} from "../../../core/git/comparison/base-ref.js";
+} from "#src/core/git/comparison/base-ref.js";
 
 export interface BaseComparison {
   readonly requestedBase: string;

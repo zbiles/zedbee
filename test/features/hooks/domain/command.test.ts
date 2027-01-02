@@ -1,19 +1,19 @@
-import { installSwarm } from "../../../helpers/installed-swarm.js";
+import { installSwarm } from "#test/helpers/installed-swarm.js";
 import { parse as parseYaml } from "yaml";
-import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
-import { updateLefthookConfig } from "../../../../src/features/hooks/domain/managers/lefthook.js";
-import { updateSimpleGitHooksManifest } from "../../../../src/features/hooks/domain/managers/simple-git-hooks.js";
+import { updateHuskyHook } from "#src/features/hooks/domain/managers/husky.js";
+import { updateLefthookConfig } from "#src/features/hooks/domain/managers/lefthook.js";
+import { updateSimpleGitHooksManifest } from "#src/features/hooks/domain/managers/simple-git-hooks.js";
 import { chmod, realpath, rm, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   resolveHookCommand,
   resolveLocalSchemaReference,
-} from "../../../../src/features/hooks/domain/command.js";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { updateRawGitHook } from "../../../../src/features/hooks/domain/managers/raw-git.js";
+} from "#src/features/hooks/domain/command.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { updateRawGitHook } from "#src/features/hooks/domain/managers/raw-git.js";
 
 async function installed(
   repository: Awaited<ReturnType<typeof createGitRepository>>,
@@ -277,7 +277,7 @@ it.each(["raw", "husky", "lefthook", "simple-git-hooks"] as const)(
     const repo = await createGitRepository();
     await installed(repo, "web");
     const { mergeHookCommand, hasZedbeeScanCommand } =
-      await import("../../../../src/features/hooks/domain/managers/husky.js");
+      await import("#src/features/hooks/domain/managers/husky.js");
     const command = await resolveHookCommand(repo.root);
     const merge = mergeHookCommand(command);
     expect(hasZedbeeScanCommand(merge, "pre-merge-commit")).toBe(true);
@@ -362,7 +362,7 @@ it.each(["pre-commit", "pre-merge-commit"] as const)(
     const repo = await createGitRepository();
     await installed(repo, "web");
     const { validateLocalHookMigration } =
-      await import("../../../../src/features/hooks/domain/install.js");
+      await import("#src/features/hooks/domain/install.js");
     const legacy = `(cd "$(git rev-parse --show-toplevel)" && node './web/node_modules/zedbee/dist/cli.js' scan --hook-invocation${hookName === "pre-merge-commit" ? " --merge" : ""})`;
     const path = `.git/hooks/${hookName}`;
     await repo.write(path, `#!/bin/sh\n${legacy} || exit $?\n`);
@@ -384,7 +384,7 @@ it.each(["", "# comment\n", "printf existing\\n\n"])(
     await installed(repo, "web");
     const command = await resolveHookCommand(repo.root);
     const { installedHookPreflight } =
-      await import("../../../../src/features/hooks/domain/installed-command.js");
+      await import("#src/features/hooks/domain/installed-command.js");
     const old = `#!/bin/sh\n${installedHookPreflight("./web/node_modules/zedbee/dist/cli.js")}\n${prefix}${command} || exit $?\n`;
     const refreshed = updateHuskyHook(old, command);
     expect(refreshed.match(/ scan --hook-invocation/gu)).toHaveLength(1);
@@ -475,7 +475,7 @@ it("accepts a stock beta.23 split-preflight hook for tracked migration", async (
   const repo = await createGitRepository();
   await installed(repo, "web");
   const { validateLocalHookMigration } =
-    await import("../../../../src/features/hooks/domain/install.js");
+    await import("#src/features/hooks/domain/install.js");
   const path = "./web/node_modules/zedbee/dist/cli.js";
   const guard = `(cd "$(git rev-parse --show-toplevel)" && { if [ ! -f '${path}' ] || [ ! -r '${path}' ]; then printf '%s\\n' 'Zedbee could not start: ${path} is missing or unreadable.' 'Restore this checkout'\\''s dependencies using the repository'\\''s package-manager instructions, including the Zedbee installation at ./web/node_modules/zedbee.' 'No scan ran. Retry the commit after installation completes.' >&2; exit 2; fi; }) || exit $?`;
   const old = `(cd "$(git rev-parse --show-toplevel)" && node '${path}' scan --hook-invocation)`;

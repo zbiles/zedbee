@@ -1,12 +1,12 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import {
   type FileIdentity,
   hasIdentity,
   fileIdentity,
-} from "../../../core/files/file-identity.js";
+} from "#src/core/files/file-identity.js";
 import type { BigIntStats } from "node:fs";
 import { basename, join } from "node:path";
-import { isBelowPath } from "../../../shared/repository-path.js";
+import { isBelowPath } from "#src/shared/repository-path.js";
 import { chmod, lstat, mkdtemp, realpath, rmdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
 

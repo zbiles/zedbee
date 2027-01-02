@@ -1,4 +1,4 @@
-import { InvalidUtf8Error, decodeLosslessUtf8 } from "../../shared/utf8.js";
+import { InvalidUtf8Error, decodeLosslessUtf8 } from "#src/shared/utf8.js";
 import {
   type ContainedFileReadHooks,
   ContainedFileSizeError,

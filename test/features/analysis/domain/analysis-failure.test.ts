@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { ConfigError } from "../../../../src/core/configuration/config-error.js";
-import { SnapshotNameClashError } from "../../../../src/core/git/snapshot/path.js";
-import { phaseFailure } from "../../../../src/features/analysis/domain/analysis-failure.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
+import { SnapshotNameClashError } from "#src/core/git/snapshot/path.js";
+import { phaseFailure } from "#src/features/analysis/domain/analysis-failure.js";
 
 it("tells a project with earlier settings to rerun init", () => {
   const outdated = new ConfigError("CONFIG_OUTDATED", "Outdated.", "/repo");

@@ -1,15 +1,15 @@
-import { identitiesOf } from "../../../helpers/changed-identities.js";
-import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
-import { assertSourceSafeEntityObservation } from "../../../../src/core/findings/attribution/source-identity.js";
+import { identitiesOf } from "#test/helpers/changed-identities.js";
+import { attributeMetricDelta } from "#src/features/check-engine/domain/results/metrics.js";
+import { assertSourceSafeEntityObservation } from "#src/core/findings/attribution/source-identity.js";
 import {
   sourceEntityName,
   syntaxIdentity,
-} from "../../../helpers/source-identity.js";
+} from "#test/helpers/source-identity.js";
 import { describe, expect, it, vi } from "vitest";
 import {
   collectChangedEntities,
   collectMetricEntitySpans,
-} from "../../../../src/core/findings/attribution/entities.js";
+} from "#src/core/findings/attribution/entities.js";
 
 // Keep the real TypeScript parser and syntax validation while counting work.
 vi.mock("typescript", async (importOriginal) => {

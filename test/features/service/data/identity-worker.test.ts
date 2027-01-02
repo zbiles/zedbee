@@ -17,7 +17,7 @@ vi.mock("node:worker_threads", async (original) => {
     },
   };
 });
-import { installationIdentity } from "../../../../src/features/service/data/identity.js";
+import { installationIdentity } from "#src/features/service/data/identity.js";
 
 const roots: string[] = [];
 afterEach(async () => {

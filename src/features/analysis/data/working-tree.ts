@@ -1,13 +1,13 @@
-import { Environment } from "../../../shared/settings/environment.js";
+import { Environment } from "#src/shared/settings/environment.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import type { GitClient } from "../../../core/git/client.js";
-import { GitCommandError } from "../../../core/git/errors.js";
+import type { GitClient } from "#src/core/git/client.js";
+import { GitCommandError } from "#src/core/git/errors.js";
 import {
   captureSelectedIndexComparison,
   SelectedIndexCleanupError,
   type SelectedIndexComparison,
-} from "../../../core/git/comparison/selected.js";
+} from "#src/core/git/comparison/selected.js";
 
 export class WorkingTreeCaptureError extends Error {
   constructor(cause: unknown) {

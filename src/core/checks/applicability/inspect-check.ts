@@ -2,14 +2,14 @@ import pLimit from "p-limit";
 import {
   CHECK_DEFINITIONS,
   checkDefinition,
-} from "../../catalog/check-definitions.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import { createFilePolicyResolver } from "../../configuration/file-policy.js";
-import type { CheckId } from "../../catalog/check-ids.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { WorkspaceInspection } from "../../project/types.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/catalog/check-definitions.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   duplicationInputPaths,
   duplicationInputsMayHaveChanged,

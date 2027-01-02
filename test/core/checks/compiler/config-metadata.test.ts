@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { fixtureContext } from "./compiler-context-fixture.js";
 
 describe("compiler configuration metadata boundaries", () => {
@@ -80,8 +80,7 @@ describe("compiler metadata completeness", () => {
     const {
       createCompilerConfigurationInputResolver,
       createCompilerConfigurationResolver,
-    } =
-      await import("../../../../src/core/checks/compiler/config/configuration-paths.js");
+    } = await import("#src/core/checks/compiler/config/configuration-paths.js");
     const fixture = await createInspectionFixture();
     await fixture.writeJson("package.json", { name: "synthetic" });
     await fixture.writeJson("tsconfig.json", {
@@ -122,7 +121,7 @@ describe("compiler metadata completeness", () => {
 
   it("shares a decision across stable selected inspections and changed-path identities", async () => {
     const { compilerInputRelevance } =
-      await import("../../../../src/core/checks/compiler/inputs.js");
+      await import("#src/core/checks/compiler/inputs.js");
     const context = await fixtureContext("script.py");
     const workspace = context.targetInspection.workspaces[0]!;
     const first = compilerInputRelevance(context, workspace);
@@ -152,7 +151,7 @@ describe("compiler metadata completeness", () => {
 
 it("bounds metadata discovery before reading oversized compiler configs", async () => {
   const { createCompilerConfigurationInputResolver } =
-    await import("../../../../src/core/checks/compiler/config/configuration-paths.js");
+    await import("#src/core/checks/compiler/config/configuration-paths.js");
   const f = await createInspectionFixture();
   await f.writeJson("package.json", { name: "metadata-budget" });
   await f.write("src/value.ts", "export const value=1;");
@@ -167,7 +166,7 @@ it("bounds metadata discovery before reading oversized compiler configs", async 
 
 it("bounds optimization metadata graphs while retaining conservative completeness", async () => {
   const { createCompilerConfigurationInputResolver } =
-    await import("../../../../src/core/checks/compiler/config/configuration-paths.js");
+    await import("#src/core/checks/compiler/config/configuration-paths.js");
   const f = await createInspectionFixture();
   await f.writeJson("package.json", { name: "metadata-count" });
   await f.write("src/value.ts", "export const value=1;");
@@ -184,7 +183,7 @@ it("bounds optimization metadata graphs while retaining conservative completenes
 
 it("resolves competing relative extends and project references as TypeScript does", async () => {
   const { createCompilerConfigurationInputResolver } =
-    await import("../../../../src/core/checks/compiler/config/configuration-paths.js");
+    await import("#src/core/checks/compiler/config/configuration-paths.js");
   const fixture = await createInspectionFixture();
   await fixture.writeJson("package.json", { name: "competing" });
   await fixture.writeJson("lib.json", {});

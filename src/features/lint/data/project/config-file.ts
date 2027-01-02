@@ -1,11 +1,11 @@
 import { lstat } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { isContainedPath } from "../../../../shared/repository-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 
 import {
   ESLINT_CONFIG_FILE_NAMES,
   SUPPORTED_ESLINT_CONFIG_FILE_NAMES,
-} from "../../../../core/checks/applicability/eslint-config-files.js";
+} from "#src/core/checks/applicability/eslint-config-files.js";
 
 const FLAT_CONFIG_NAMES: readonly string[] = SUPPORTED_ESLINT_CONFIG_FILE_NAMES;
 

@@ -1,12 +1,12 @@
-import type { ResolvedDuplicationPolicy } from "../../../core/configuration/resolved-config.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+import type { ResolvedDuplicationPolicy } from "#src/core/configuration/resolved-config.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
+} from "#src/core/checks/contract/adapter.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
 import { compareCloneOccurrences } from "./clone-comparison.js";
 import {
   collectCloneReport,

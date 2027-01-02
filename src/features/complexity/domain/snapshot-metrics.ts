@@ -1,17 +1,17 @@
 import type { Linter } from "eslint";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import {
   validatedBatchResults,
   createManagedEslint,
   type ComplexityMetricName,
-} from "../../managed-eslint/index.js";
-import { selectManagedSources } from "../../../core/checks/project/managed-source-selection.js";
-import { checkedVersion } from "../../../core/checks/project/checked-version.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/features/managed-eslint/index.js";
+import { selectManagedSources } from "#src/core/checks/project/managed-source-selection.js";
+import { checkedVersion } from "#src/core/checks/project/checked-version.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   observationsFromMessages,
   type ComplexityCheckId,

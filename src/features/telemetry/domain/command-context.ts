@@ -1,4 +1,4 @@
-import type { CommandContext } from "../../../shared/command/command-context.js";
+import type { CommandContext } from "#src/shared/command/command-context.js";
 import type { startTelemetry } from "./client.js";
 import type { CommandTelemetry } from "./command-run.js";
 

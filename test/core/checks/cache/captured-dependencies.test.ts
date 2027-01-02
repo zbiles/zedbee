@@ -7,9 +7,9 @@ import { unlink, writeFile } from "node:fs/promises";
 import {
   CapturedDependencies,
   validateDependencyInputs,
-} from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cache/dependency-inputs.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+} from "#src/core/checks/cache/captured-dependencies.js";
+import { sanitizeDependencyInputManifest } from "#src/core/checks/cache/dependency-inputs.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 describe("captured dependency view", () => {
   it("captures nested installations and invalidates reuse when their declarations change", async () => {

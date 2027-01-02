@@ -5,10 +5,10 @@ import { describe, expect, it } from "vitest";
 import {
   generateConfigJsonSchema,
   serializeConfigJsonSchema,
-} from "../../../src/core/configuration/json-schema.js";
-import { DISPLAY_TEXT_LIMITS } from "../../../src/shared/display-text.js";
-import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+} from "#src/core/configuration/json-schema.js";
+import { DISPLAY_TEXT_LIMITS } from "#src/shared/display-text.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 const validExamples = [
   {

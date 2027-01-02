@@ -1,11 +1,11 @@
-import { folderLabel } from "../../../../shared/repository-path.js";
-import { defined } from "../../../../shared/defined.js";
-import { readProjectPrettierTrust } from "../../../formatting/index.js";
+import { folderLabel } from "#src/shared/repository-path.js";
+import { defined } from "#src/shared/defined.js";
+import { readProjectPrettierTrust } from "#src/features/formatting/index.js";
 import type {
   InitFormattingDetection,
   InitFormattingImport,
-} from "../../contract/types.js";
-import { discoverProjectPrettier } from "../../../formatting/index.js";
+} from "#src/features/init/contract/types.js";
+import { discoverProjectPrettier } from "#src/features/formatting/index.js";
 import type { ExecutableConfigTarget } from "./executable-imports.js";
 import { previewPrettierSettingsImport } from "./import.js";
 

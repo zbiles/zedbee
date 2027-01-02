@@ -1,16 +1,16 @@
-import { HEADINGS } from "../../../../../reports/index.js";
-import type { CheckResult } from "../../../../../../core/findings/types.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import type { CheckResult } from "#src/core/findings/types.js";
 import {
   hookUpdateNotice,
   HOOK_UPDATE_TITLE,
-} from "../../../../../hooks/index.js";
-import type { ScanReport } from "../../../../../reports/index.js";
-import { countNoun } from "../../../../../../shared/count-label.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../../shared/text/cells.js";
-import type { TerminalPresentation } from "../../presentation.js";
-import { skippedCheckSummaries } from "../../sections/check-coverage.js";
-import { networkDisclosureSentence } from "../../sections/network-disclosure.js";
-import type { ReportMaintenanceWarning } from "../../../../../reports/index.js";
+} from "#src/features/hooks/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { countNoun } from "#src/shared/count-label.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "#src/shared/text/cells.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import { skippedCheckSummaries } from "#src/features/scan/domain/report/sections/check-coverage.js";
+import { networkDisclosureSentence } from "#src/features/scan/domain/report/sections/network-disclosure.js";
+import type { ReportMaintenanceWarning } from "#src/features/reports/index.js";
 import { descriptionLines } from "./findings.js";
 import { opaquePathLines } from "./report-paths.js";
 

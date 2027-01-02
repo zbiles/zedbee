@@ -1,5 +1,5 @@
 import type { CheckDescription } from "../contract/description.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
 
 export function applicabilityDisplay(
   applicability: CheckDescription["applicability"],

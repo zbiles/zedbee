@@ -2,21 +2,21 @@ import { dirname } from "node:path";
 import type {
   CheckAdapter,
   InspectionContext,
-} from "../../../core/checks/contract/adapter.js";
-import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
+} from "#src/core/checks/contract/adapter.js";
+import { executionClassFor } from "#src/core/checks/applicability/inspect-check.js";
 import type { CheckApplicabilityDescription } from "../contract/description.js";
-import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 import {
   inspectionContext,
   resolveInspectionPolicy,
   resolveScheduledTargetPolicy,
   DEFAULT_CHECK_ADAPTERS,
-} from "../../check-engine/index.js";
+} from "#src/features/check-engine/index.js";
 import {
   formattingRequirements,
   ProjectPrettierFailureError,
   resolveProjectPrettierInstallation,
-} from "../../formatting/index.js";
+} from "#src/features/formatting/index.js";
 import {
   countUncheckedPythonFiles,
   createPythonAdapters,
@@ -24,25 +24,25 @@ import {
   discoverPythonInstallation,
   type PythonInstallation,
   pythonChangedPaths,
-} from "../../python/index.js";
-import { projectWorkspaceComparison } from "../../../core/checks/contract/workspace-comparison.js";
+} from "#src/features/python/index.js";
+import { projectWorkspaceComparison } from "#src/core/checks/contract/workspace-comparison.js";
 import {
   createFilePolicyResolver,
   type FilePolicyResolver,
-} from "../../../core/configuration/file-policy.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { discoverStagedChangeSet } from "../../../core/git/read-change-set.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import type { GitClient } from "../../../core/git/client.js";
-import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
+} from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { discoverStagedChangeSet } from "#src/core/git/read-change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { GitClient } from "#src/core/git/client.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../../core/git/snapshot/work.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import { phaseFailure } from "../../analysis/index.js";
+} from "#src/core/git/snapshot/work.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { phaseFailure } from "#src/features/analysis/index.js";
 
 export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,
