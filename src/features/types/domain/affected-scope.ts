@@ -14,6 +14,7 @@ import {
 } from "../../../core/checks/compiler/host/compiler-host.js";
 import { compilerNodeIdentity } from "../../../core/checks/compiler/host/compiler-host-state.js";
 import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
+import { keepsSameImports } from "./same-imports.js";
 import type { ScopeReason } from "../../../core/catalog/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
@@ -168,10 +169,11 @@ function globalFilesDiffer(
 
 function affectedPaths(
   context: CheckRunContext,
-  before: SnapshotProject,
+  /** Undefined when it has the same files and imports as the new one. */
+  before: SnapshotProject | undefined,
   after: SnapshotProject,
 ): AffectedScope {
-  const projects = [before, after];
+  const projects = before === undefined ? [after] : [before, after];
   if (
     projects.some(({ programs }) =>
       programs.some(
@@ -182,7 +184,7 @@ function affectedPaths(
     return broad("unavailable");
   if (
     anySourceFile(projects, referencesFilesByPath) ||
-    globalFilesDiffer(before, after)
+    (before !== undefined && globalFilesDiffer(before, after))
   )
     return broad("global");
   const changed = new Set(
@@ -223,7 +225,10 @@ export async function selectAffectedScope(
     !hasTypeScriptInputs(after)
   )
     return broad("unavailable");
-  const baseline = await coverage.load(before, "baseline");
+  // Loading the old project can take as long as checking the new one.
+  const baseline = (await keepsSameImports(context))
+    ? undefined
+    : await coverage.load(before, "baseline");
   const target = await coverage.load(after, "target");
   return affectedPaths(context, baseline, target);
 }
