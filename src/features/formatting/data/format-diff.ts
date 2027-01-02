@@ -41,13 +41,12 @@ function checkBudget(deadline: number, signal?: AbortSignal): void {
   if (Date.now() >= deadline) throw timeoutError();
 }
 
-const splitLines = (text: string): readonly string[] =>
+export const splitLines = (text: string): readonly string[] =>
   text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 
 interface ChangedMiddle {
-  /** How many lines come before it, and how many the source has in all. */
+  /** How many lines come before it. */
   readonly offset: number;
-  readonly sourceLines: number;
   readonly before: readonly string[];
   readonly after: readonly string[];
 }
@@ -71,7 +70,6 @@ function changedMiddle(source: string, formatted: string): ChangedMiddle {
     tail++;
   return {
     offset: start,
-    sourceLines: Math.max(1, before.length),
     before: before.slice(start, before.length - tail),
     after: after.slice(start, after.length - tail),
   };
@@ -142,62 +140,91 @@ function lineCount(value: string, reportedCount: number | undefined): number {
   return breaks + (value.endsWith("\n") ? 0 : 1);
 }
 
-/** Where the source changes. An insertion is reported on the line after it. */
-function rangesInSource(
+/** Lines the formatter adds without touching the lines around them. */
+export interface FormattingInsertion {
+  /** The source line above it: 0 at the start of the file. */
+  readonly after: number;
+  readonly text: string;
+}
+
+export interface FormattingChanges {
+  /** Source lines the formatter rewrites or removes. */
+  readonly rewritten: readonly LineRange[];
+  readonly insertions: readonly FormattingInsertion[];
+}
+
+function changesInSource(
   changes: readonly Change[],
   offset: number,
-  sourceLines: number,
-): LineRange[] {
-  const ranges: LineRange[] = [];
+): FormattingChanges {
+  const rewritten: LineRange[] = [];
+  const insertions: FormattingInsertion[] = [];
   let sourceLine = offset + 1;
   let previousWasRemoval = false;
 
   for (const change of changes) {
     const count = lineCount(change.value, change.count);
-    if (change.removed === true) {
-      if (count > 0) {
-        ranges.push({ start: sourceLine, end: sourceLine + count - 1 });
-        sourceLine += count;
-      }
-      previousWasRemoval = true;
-    } else if (change.added === true) {
-      if (!previousWasRemoval) {
-        const anchor = Math.min(sourceLine, sourceLines);
-        ranges.push({ start: anchor, end: anchor });
-      }
+    if (change.added === true) {
+      if (!previousWasRemoval)
+        insertions.push({ after: sourceLine - 1, text: change.value });
       previousWasRemoval = false;
-    } else {
-      sourceLine += count;
-      previousWasRemoval = false;
+      continue;
     }
+    previousWasRemoval = change.removed === true;
+    if (previousWasRemoval && count > 0)
+      rewritten.push({ start: sourceLine, end: sourceLine + count - 1 });
+    sourceLine += count;
   }
 
-  return mergeLineRanges(ranges);
+  return { rewritten: mergeLineRanges(rewritten), insertions };
 }
 
+/** The line an insertion is reported on: the one after it, or the last. */
+export function insertionRange(
+  { after }: FormattingInsertion,
+  sourceLines: number,
+): LineRange {
+  const line = Math.min(after + 1, sourceLines);
+  return { start: line, end: line };
+}
+
+/** Every source line the formatter would change. */
 export async function formattingTransformationRanges(
   source: string,
   formatted: string,
   options: ComparisonOptions = {},
 ): Promise<LineRange[]> {
+  const changes = await formattingChanges(source, formatted, options);
+  const sourceLines = Math.max(1, splitLines(source).length);
+  return mergeLineRanges([
+    ...changes.rewritten,
+    ...changes.insertions.map((insertion) =>
+      insertionRange(insertion, sourceLines),
+    ),
+  ]);
+}
+
+export async function formattingChanges(
+  source: string,
+  formatted: string,
+  options: ComparisonOptions = {},
+): Promise<FormattingChanges> {
   const timeoutMs = options.timeoutMs ?? comparisonTimeoutMs;
   if (!Number.isFinite(timeoutMs) || timeoutMs < 0)
     throw new TypeError("Invalid formatting comparison time limit");
   const deadline = Date.now() + timeoutMs;
   checkBudget(deadline, options.signal);
-  if (source === formatted) {
-    return [];
-  }
+  if (source === formatted) return { rewritten: [], insertions: [] };
 
-  const { offset, sourceLines, before, after } = changedMiddle(
-    source,
-    formatted,
-  );
+  const { offset, before, after } = changedMiddle(source, formatted);
   checkBudget(deadline, options.signal);
   const kept = new Set(before);
   // Nothing in between survives, so there is nothing to tell apart.
   if (before.length > 0 && !after.some((line) => kept.has(line)))
-    return [{ start: offset + 1, end: offset + before.length }];
+    return {
+      rewritten: [{ start: offset + 1, end: offset + before.length }],
+      insertions: [],
+    };
 
   const oldText = before.join("");
   const newText = after.join("");
@@ -211,5 +238,5 @@ export async function formattingTransformationRanges(
   const changes =
     immediate ??
     (await compareInWorker(oldText, newText, deadline, options.signal));
-  return rangesInSource(changes, offset, sourceLines);
+  return changesInSource(changes, offset);
 }

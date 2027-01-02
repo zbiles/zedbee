@@ -16,21 +16,24 @@ async function checkManagedFile(
   findings: Finding[],
 ): Promise<number | CheckResult> {
   try {
-    const source = await sourceForFile(context, file);
+    const source = await sourceForFile(context.snapshots.targetDir, file);
     if (source === undefined) return 0;
     const parser = prettierParserFor(file);
     if (parser === undefined) return 0;
-    const formatted = await prettier.format(source, {
-      ...prettierOptions(settings),
-      filepath: file,
-      parser,
-    });
+    const format = (text: string) =>
+      prettier.format(text, {
+        ...prettierOptions(settings),
+        filepath: file,
+        parser,
+      });
+    const formatted = await format(source);
     findings.push(
       ...(await attributeFormatting(context, {
         file,
         source,
         formatted,
         engine: "managed",
+        format,
       })),
     );
     return 1;

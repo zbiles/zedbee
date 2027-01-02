@@ -215,7 +215,7 @@ async function formatProjectFiles(
     if (unsupported !== undefined) return unsupportedContents(unsupported);
     if (support.configFile !== undefined) configFiles.add(support.configFile);
     const source = await sourceForFile(
-      context,
+      context.snapshots.targetDir,
       file,
       LIMITS.projectPrettier.sourceBytes,
     );
@@ -234,6 +234,10 @@ async function formatProjectFiles(
         source,
         formatted: result.text,
         engine: "project",
+        format: async (text) => {
+          const previous = await session.format(file, text);
+          return previous.kind === "formatted" ? previous.text : undefined;
+        },
       })),
     );
   }
