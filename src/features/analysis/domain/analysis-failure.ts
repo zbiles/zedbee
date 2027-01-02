@@ -11,6 +11,7 @@ import { GitCommandError } from "#src/core/git/errors.js";
 import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import {
   SnapshotError,
+  SnapshotFileNameError,
   SnapshotNameClashError,
 } from "#src/core/git/snapshot/path.js";
 import { metadataSizeFailure } from "#src/core/files/metadata-limit.js";
@@ -288,6 +289,15 @@ function snapshotPhaseFailure(
       message: `Git tracks both ${error.otherPath} and ${error.path}. Their names differ only by letter case, and this computer's disk cannot hold both.`,
       remediation:
         "Rename or remove one of them in Git, then scan again. The commit that fixes this needs git commit --no-verify, because the commit before it still has both.",
+    };
+  }
+  if (error instanceof SnapshotFileNameError) {
+    return {
+      code: error.code,
+      path: error.path,
+      message: `The name of a file in Git is not valid UTF-8: ${error.path}.`,
+      remediation:
+        "Rename or remove that file in Git, then scan again. The commit that fixes this needs git commit --no-verify, because the commit before it still has the old name.",
     };
   }
   if (error.code === "UNRESOLVED_INDEX" && mode !== "base") {

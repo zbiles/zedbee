@@ -1,6 +1,9 @@
 import { expect, it } from "vitest";
 import { ConfigError } from "#src/core/configuration/config-error.js";
-import { SnapshotNameClashError } from "#src/core/git/snapshot/path.js";
+import {
+  SnapshotFileNameError,
+  SnapshotNameClashError,
+} from "#src/core/git/snapshot/path.js";
 import { phaseFailure } from "#src/features/analysis/domain/analysis-failure.js";
 
 it("tells a project with earlier settings to rerun init", () => {
@@ -42,4 +45,14 @@ it("explains missing files in a partial clone", () => {
     expect(phaseFailure(new Error(), phase, "base").remediation).toContain(
       "In a partial clone, first run git fetch --refetch --no-filter",
     );
+});
+
+it("names a file whose name cannot be read", () => {
+  const unreadable = new SnapshotFileNameError("docs/caf\uFFFD.txt");
+  const failure = phaseFailure(unreadable, "snapshot-construction", "index");
+  expect(failure).toMatchObject({
+    code: "INVALID_INDEX_PATH",
+    path: "docs/caf\uFFFD.txt",
+  });
+  expect(failure.message).toContain("docs/caf\uFFFD.txt");
 });

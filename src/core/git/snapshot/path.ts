@@ -29,6 +29,18 @@ export class SnapshotError extends Error {
   }
 }
 
+/** A tracked name that is not valid UTF-8, so no check could report on it. */
+export class SnapshotFileNameError extends SnapshotError {
+  /** The name, with a replacement character for each unreadable part. */
+  constructor(readonly path: string) {
+    super(
+      "INVALID_INDEX_PATH",
+      "Zedbee cannot read a tracked file name that is not valid UTF-8.",
+    );
+    this.name = "SnapshotFileNameError";
+  }
+}
+
 /** Two tracked names that a disk which ignores letter case cannot both hold. */
 export class SnapshotNameClashError extends SnapshotError {
   constructor(
