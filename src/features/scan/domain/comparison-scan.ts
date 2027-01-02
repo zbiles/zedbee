@@ -13,6 +13,7 @@ import {
   createIncompleteReport,
   scanReportContextTail,
   withCleanupFailure,
+  withFailures,
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
 import type { NetworkDisclosure, ScanReport } from "../../reports/index.js";
@@ -139,7 +140,7 @@ export class ComparisonScan {
             )
           : omitSourceExcerpts(decision.results);
     const context = this.reportContext(state);
-    return {
+    const report: ScanReport = {
       outcome: decision?.outcome ?? "pass",
       exitCode: decision?.exitCode ?? 0,
       repositoryRoot: options.repositoryRoot,
@@ -148,6 +149,9 @@ export class ComparisonScan {
       summary: summarizeChecks(checks),
       checks,
     };
+    return session.kind === "analyzed"
+      ? withFailures(report, session.failures ?? [])
+      : report;
   }
 
   /** Cancellation rethrows; every other failure becomes an incomplete report. */

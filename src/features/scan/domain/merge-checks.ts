@@ -13,8 +13,13 @@ function findingKey(finding: Finding): string {
   return JSON.stringify([finding.id, finding.location]);
 }
 
-function checkKey(check: CheckResult): string {
-  return JSON.stringify([check.checkId, check.target ?? "."]);
+/** A scan's own failures share one check, so each keeps the file it names. */
+function checkKey({ checkId, target = ".", error }: CheckResult): string {
+  return JSON.stringify(
+    checkId === "zedbee" && error !== undefined
+      ? [checkId, target, error.code, error.path]
+      : [checkId, target],
+  );
 }
 
 function totalDurationMs(checks: readonly CheckResult[]): number {
