@@ -12,6 +12,8 @@ import type {
 } from "./resolved-config.js";
 import { mergePolicyPatch, overrideMatchesAny } from "./policy-overrides.js";
 import { assertProjectEslintConfiguration } from "./project-eslint.js";
+import { SettingsConflictError } from "./settings-conflict.js";
+import { checkDefinition } from "../catalog/check-definitions.js";
 
 function policyCandidates(
   target: CheckTarget,
@@ -104,7 +106,7 @@ export function assertEffectiveFormattingPolicy(
     if (patch.engine !== undefined) engine = patch.engine;
   }
   if (engine === "project" && explicitSettings) {
-    throw new TypeError(
+    throw new SettingsConflictError(
       'The effective formatting policy selects engine "project" while managed formatting settings still apply. Remove the managed settings from the repository policy or matching overrides.',
     );
   }
@@ -129,13 +131,23 @@ function assertProjectEslintConfigurationOnce(
   }
 }
 
+/** Whether a project's own ESLint can take over what this check does. */
+function dependsOnProjectEslint(checkId: CheckId): boolean {
+  const definition = checkDefinition(checkId);
+  return (
+    definition?.projectEngine === "eslint" ||
+    definition?.replacedByProjectEslint === true
+  );
+}
+
 export function resolveTargetPolicy(
   config: ResolvedConfig,
   checkId: CheckId,
   target: CheckTarget,
   inspection: RepositoryInspection,
 ): ResolvedCheckPolicy {
-  assertProjectEslintConfigurationOnce(config, inspection);
+  if (dependsOnProjectEslint(checkId))
+    assertProjectEslintConfigurationOnce(config, inspection);
   let policy: ResolvedCheckPolicy = { ...config.checks[checkId] };
   const candidates = cachedPolicyCandidates(target, inspection);
 
@@ -143,11 +155,6 @@ export function resolveTargetPolicy(
   for (const override of config.overrides) {
     const patch = override.checks[checkId];
     if (patch === undefined) continue;
-    if (patch.onUnavailable !== undefined) {
-      throw new TypeError(
-        "Vulnerability availability policy cannot be overridden by file scope",
-      );
-    }
     if (overrideMatchesAny(override, candidates)) matched.push(patch);
   }
   for (const patch of matched) {

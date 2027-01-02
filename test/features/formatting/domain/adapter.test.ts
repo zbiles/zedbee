@@ -2,26 +2,16 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
 import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import type { ConfigFile } from "../../../../src/core/configuration/schema.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import { prettierAdapter } from "../../../../src/features/formatting/domain/adapter.js";
 import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
 import type { RepositoryInspection } from "../../../../src/core/project/types.js";
 import { createGitRepository } from "../../../helpers/git-repository.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-
-function config(when: "relevant" | "always" = "relevant"): ResolvedConfig {
-  return resolveConfig({
-    schemaVersion: 2,
-    profile: "recommended",
-    checks: { formatting: { when } },
-  });
-}
+import {
+  formattingConfig as config,
+  runFormattingCheck as runAdapter,
+} from "../../../helpers/formatting-check.js";
 
 function changeSet(files: ChangeSet["files"]): ChangeSet {
   return {
@@ -37,31 +27,6 @@ function changeSet(files: ChangeSet["files"]): ChangeSet {
       );
     },
   };
-}
-
-async function runAdapter(
-  repository: Awaited<ReturnType<typeof createGitRepository>>,
-  when: "relevant" | "always" = "relevant",
-  resolvedConfig = config(when),
-  baseComparison = false,
-) {
-  const git = new GitClient(repository.root);
-  const stagedChanges = await readStagedChangeSet(git);
-  const snapshots = await buildSnapshotPair(repository.root, git);
-  onTestFinished(snapshots.cleanup);
-  return prettierAdapter.check({
-    repositoryRoot: repository.root,
-    baseComparison,
-    changeSet: stagedChanges,
-    config: resolvedConfig,
-    snapshots,
-    baselineInspection: await inspectRepository(snapshots.baselineDir),
-    targetInspection: await inspectRepository(snapshots.targetDir),
-    target: { id: ".", kind: "repository", relativeRoot: "." },
-    policy: resolvedConfig.checks.formatting,
-    policyForFile: testFilePolicyResolver(resolvedConfig),
-    signal: new AbortController().signal,
-  });
 }
 
 function inspection(snapshotRoot = "/tmp/snapshot"): RepositoryInspection {
@@ -471,14 +436,33 @@ describe("prettierAdapter.run", () => {
       findings: [],
       error: {
         code: "PRETTIER_FAILED",
-        message: "Prettier could not analyze broken.json.",
+        message:
+          "broken.json has a syntax error on line 1, so Prettier could not format it.",
         path: "broken.json",
         remediation:
-          "Fix the parser or file-reading error, then stage the result.",
+          "Fix the syntax error and stage the result, or exclude the file if it is not meant to be formatted.",
       },
     });
     expect(JSON.stringify(result)).not.toContain(invalidSource);
     expect(JSON.stringify(result)).not.toContain("do-not-render");
+  });
+
+  it.each([
+    ["a.ts", "ok();\nconst = 1;\n"],
+    ["a.js", "ok();\nconst = 1;\n"],
+    ["a.css", "a { color: red; }\nb { color: 'red; }\n"],
+    ["a.yaml", "a: 1\n{{ if .Values.x }}\nb: 2\n"],
+  ])("names the line of a syntax error in %s", async (file, source) => {
+    const repository = await createGitRepository();
+    await repository.write(file, source);
+    await repository.git(["add", "--", file]);
+
+    expect(await runAdapter(repository)).toMatchObject({
+      status: "incomplete",
+      error: {
+        message: `${file} has a syntax error on line 2, so Prettier could not format it.`,
+      },
+    });
   });
 
   it("reports comparison timeouts as incomplete rather than passing the file", async () => {
@@ -486,14 +470,14 @@ describe("prettierAdapter.run", () => {
     await repository.write("value.ts", "export const staged={value:1}\n");
     await repository.git(["add", "--", "value.ts"]);
     const compare = vi
-      .spyOn(formatDiff, "formattingTransformationRanges")
-      .mockRejectedValueOnce(
-        new CheckIncompleteError({
+      .spyOn(formatDiff, "formattingChanges")
+      .mockImplementationOnce(() => {
+        throw new CheckIncompleteError({
           code: "FORMATTING_DIFF_TIMEOUT",
           message: "The formatting comparison exceeded its time limit.",
           remediation: "Format and stage the file, then scan again.",
-        }),
-      );
+        });
+      });
     onTestFinished(() => compare.mockRestore());
 
     const result = await runAdapter(repository);

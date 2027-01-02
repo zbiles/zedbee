@@ -4,6 +4,9 @@ import { DEPENDENCY_RULE_NAMES, HOOK_INSTALLER_PATH } from "./rules.js";
 
 const HOOK_INSTALLER = new RegExp(HOOK_INSTALLER_PATH);
 
+/** Supplied by the program that runs the code, never by an installed package. */
+const HOST_PACKAGES = new Set(["bun", "electron", "vscode"]);
+
 export interface DependencyDeclarations {
   /** The workspace's own package name, which its files may import. */
   readonly ownName?: string | undefined;
@@ -57,15 +60,28 @@ export function matchesAlias(
 
 type ImportEdge = Pick<
   IDependency,
-  "module" | "dependencyTypes" | "preCompilationOnly"
+  "module" | "dependencyTypes" | "preCompilationOnly" | "couldNotResolve"
 >;
+
+/** Whether the manifest lists an installed package, rather than a workspace. */
+export function declaresPackage(
+  name: string,
+  { production, development, workspacePackages }: DependencyDeclarations,
+): boolean {
+  return (
+    (production.has(name) || development.has(name)) &&
+    workspacePackages?.has(name) !== true
+  );
+}
 
 /** An import that names a file or a built-in module, not a package. */
 function isLocalImport(
   name: string,
-  { module: specifier, dependencyTypes }: ImportEdge,
+  { module: specifier, dependencyTypes, couldNotResolve }: ImportEdge,
   declarations: DependencyDeclarations,
 ): boolean {
+  // TypeScript looks for the package when an alias leads to no file.
+  if (couldNotResolve && declaresPackage(name, declarations)) return false;
   const workspacePackage = declarations.workspacePackages?.has(name) === true;
   if (
     (!workspacePackage ||
@@ -96,6 +112,7 @@ export function declarationRule(
   if (
     name === ownName ||
     production.has(name) ||
+    HOST_PACKAGES.has(name) ||
     isLocalImport(name, edge, declarations)
   )
     return undefined;

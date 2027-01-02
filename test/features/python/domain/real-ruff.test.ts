@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
+import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
 import type { PythonCheckId } from "../../../../src/features/python/domain/adapters.js";
@@ -349,11 +351,41 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     expect(await findings("formatting", { before, after, added })).toEqual([]);
   });
 
+  it("blames the format on a change that only deletes lines", async () => {
+    const before = "def f():\n    return 1\n\n\ndef g():\n    return 2\n";
+    const after = "def f():\n    return 1\n\ndef g():\n    return 2\n";
+    expect(await findings("formatting", { before, after, added: [] })).toEqual([
+      "new ruff-format 4",
+    ]);
+    expect(
+      await findings("formatting", {
+        before: `x='a'\n\n\n${before}`,
+        after: `x='a'\n\n\n${after}`,
+        added: [],
+      }),
+    ).toEqual([]);
+  });
+
+  it("does not blame an edited line for blank lines missing above it", async () => {
+    const before = "x = 1\ndef f():\n    return x\n";
+    const after = "x = 1\ndef g():\n    return x\n";
+    expect(await findings("formatting", { before, after, added: [2] })).toEqual(
+      [],
+    );
+  });
+
   it("names the file whose formats take too long to compare", async () => {
-    const after = Array.from(
-      { length: 30_000 },
-      (_, at) => `v${at} = '${at}'\nw${at} = ${at}\n`,
-    ).join("");
+    const after = "x = 'a'\n";
+    const compare = vi
+      .spyOn(formatDiff, "formattingChanges")
+      .mockImplementationOnce(() => {
+        throw new CheckIncompleteError({
+          code: "FORMATTING_DIFF_TIMEOUT",
+          message: "Too slow.",
+          remediation: "Format it with Prettier.",
+        });
+      });
+    onTestFinished(() => compare.mockRestore());
     await expect(
       findings("formatting", { before: "", after, added: [1] }),
     ).rejects.toMatchObject({

@@ -44,7 +44,10 @@ export function safeBoundedDisplayProseSchema(field: string, max: number) {
   return z
     .string()
     .max(max)
-    .regex(safeDisplayProsePattern)
+    .regex(
+      safeDisplayProsePattern,
+      "Use one line of text without hidden or control characters",
+    )
     .refine(
       (value) => {
         try {

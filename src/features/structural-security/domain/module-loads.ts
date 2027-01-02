@@ -87,3 +87,15 @@ export function loadedBindings(
         },
       ];
 }
+
+/** Every name this file binds by loading a module without an ES import. */
+export function allLoadedBindings(
+  context: RuleContext,
+): readonly LoadedBinding[] {
+  // Plain JavaScript has no `import fs = require("fs")`, and the parser refuses
+  // to search for a kind that a language lacks.
+  return [
+    ...context.ofKind("variable_declarator"),
+    ...context.ofKind("import_statement").flatMap(namedChildren),
+  ].flatMap((node) => loadedBindings(context, node) ?? []);
+}

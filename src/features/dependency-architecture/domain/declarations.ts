@@ -44,7 +44,10 @@ export function workspaceDeclarations(inputs: {
     ),
     production: new Set(workspace.productionDependencies ?? []),
     development: new Set(workspace.developmentDependencies ?? []),
-    aliases: Object.keys(paths).sort(compareCodeUnits),
+    // A lone "*" matches every import, so it says nothing about any of them.
+    aliases: Object.keys(paths)
+      .filter((alias) => alias !== "*")
+      .sort(compareCodeUnits),
     ...defined({ aliasConfigPath }),
     isInstalledAlias: (specifier) => leadsToInstalledPackage(paths, specifier),
     localAliasSpecifiers: new Set(

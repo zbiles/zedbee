@@ -18,6 +18,7 @@ import {
   resolveProjectPrettierInstallation,
 } from "../../formatting/index.js";
 import {
+  countUncheckedPythonFiles,
   createPythonAdapters,
   PYTHON_TARGET_ID,
   discoverPythonInstallation,
@@ -32,7 +33,7 @@ import {
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import { readStagedChangeSet } from "../../../core/git/read-change-set.js";
+import { discoverStagedChangeSet } from "../../../core/git/read-change-set.js";
 import type { ChangeSet } from "../../../core/git/change-set.js";
 import type { GitClient } from "../../../core/git/client.js";
 import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
@@ -47,6 +48,8 @@ export interface SelectedCheckApplicability extends ReadonlyMap<
   CheckId,
   CheckApplicabilityDescription
 > {
+  /** Changed Python files no check covers, because the runtime is missing. */
+  readonly uncheckedPythonFiles?: number;
   readonly selectedFormatting?: {
     readonly managed: boolean;
     readonly projects: readonly {
@@ -190,21 +193,24 @@ async function addPythonCheck(
   } as CheckApplicabilityDescription);
 }
 
+/** Adds the Python targets, and returns how many files have no runtime. */
 async function addPythonApplicability(
   inspection: ChecksInspection,
   selected: Map<CheckId, CheckApplicabilityDescription>,
-): Promise<void> {
-  if (pythonChangedPaths(inspection.changeSet, "target").length === 0) return;
+): Promise<number> {
+  const paths = pythonChangedPaths(inspection.changeSet, "target");
+  if (paths.length === 0) return 0;
   const installation = await discoverPythonInstallation(
     inspection.repositoryRoot,
   );
+  if (installation.status === "absent")
+    return countUncheckedPythonFiles(paths, inspection.policyForFile);
   try {
-    if (installation.status !== "absent") {
-      for (const adapter of createPythonAdapters(async () => {
-        throw new Error("Checks inspection cannot run analyzers");
-      }))
-        await addPythonCheck(inspection, adapter, installation, selected);
-    }
+    for (const adapter of createPythonAdapters(async () => {
+      throw new Error("Checks inspection cannot run analyzers");
+    }))
+      await addPythonCheck(inspection, adapter, installation, selected);
+    return 0;
   } finally {
     if (installation.status === "available") await installation.cleanup();
   }
@@ -283,8 +289,12 @@ async function inspectSnapshots(
     ),
   );
   const selected = new Map<CheckId, CheckApplicabilityDescription>(entries);
-  await addPythonApplicability(inspection, selected);
+  const uncheckedPythonFiles = await addPythonApplicability(
+    inspection,
+    selected,
+  );
   return Object.assign(selected, {
+    uncheckedPythonFiles,
     selectedFormatting: await inspectSelectedFormatting(
       inspection,
       snapshots.targetDir,
@@ -297,7 +307,7 @@ export async function inspectConfiguredChecks(
   config: ResolvedConfig,
   git: GitClient,
 ): Promise<SelectedCheckApplicability> {
-  const changeSet = await readStagedChangeSet(git);
+  const changeSet = await discoverStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repositoryRoot, git);
   let primaryFailure:
     | { cause: unknown; primaryFailure: ReturnType<typeof phaseFailure> }

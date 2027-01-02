@@ -1,3 +1,4 @@
+import { withoutByteOrderMark } from "../../shared/utf8.js";
 import { parse, type ParseError, printParseErrorCode } from "jsonc-parser";
 import { basename } from "node:path";
 import { ConfigError } from "./config-error.js";
@@ -49,10 +50,8 @@ function parseJsonc(
 }
 
 /** The settings as written, once every name and value is one Zedbee knows. */
-export function parseConfigFile(
-  source: string,
-  configPath: string,
-): ConfigFile {
+export function parseConfigFile(text: string, configPath: string): ConfigFile {
+  const source = withoutByteOrderMark(text);
   const parseErrors: ParseError[] = [];
   const value: unknown = parseJsonc(source, configPath, parseErrors);
 

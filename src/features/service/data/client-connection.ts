@@ -42,7 +42,7 @@ interface Pending {
 export class ServiceClient {
   private next = 0;
   private pending = new Map<number, Pending>();
-  private readonly retained = new ByteBudget(LIMITS.service.bufferedBytes);
+  private readonly retained = new ByteBudget(LIMITS.analyzerJobs.requestBytes);
   private closed = false;
   private cleanup: Promise<void> | undefined;
   private readonly ownership: ClientOwnership;

@@ -15,7 +15,6 @@ export type BaseComparisonErrorCode =
   | "BASE_REF_UNAVAILABLE"
   | "TARGET_COMMIT_UNAVAILABLE"
   | "MERGE_BASE_UNAVAILABLE"
-  | "MERGE_BASE_AMBIGUOUS"
   | "REVISION_OUTPUT_INVALID";
 
 export class BaseComparisonError extends Error {
@@ -34,7 +33,6 @@ function fail(code: BaseComparisonErrorCode): never {
     BASE_REF_UNAVAILABLE: "The requested base ref is unavailable.",
     TARGET_COMMIT_UNAVAILABLE: "The target commit is unavailable.",
     MERGE_BASE_UNAVAILABLE: "No merge base is available.",
-    MERGE_BASE_AMBIGUOUS: "The merge base is ambiguous.",
     REVISION_OUTPUT_INVALID: "Git returned invalid revision output.",
   };
   throw new BaseComparisonError(code, messages[code]);
@@ -88,24 +86,19 @@ export async function resolveBaseComparison(
   if (targetOutput.value.exitCode !== 0) fail("TARGET_COMMIT_UNAVAILABLE");
   const targetCommit = revision(targetOutput.value.stdout);
 
+  // Branches merged into each other have several merge bases. Git names the
+  // best one, which is also what `git diff base...HEAD` compares with.
   const mergeOutput = await runRevisionCommand(
     git,
-    ["merge-base", "--all", baseTip, targetCommit],
+    ["merge-base", baseTip, targetCommit],
     signal,
   );
-  if (mergeOutput.exitCode !== 0) fail("MERGE_BASE_UNAVAILABLE");
-  const mergeBases = mergeOutput.stdout
-    .split("\n")
-    .filter((line) => line.length > 0);
-  if (mergeBases.length === 0) fail("MERGE_BASE_UNAVAILABLE");
-  if (mergeBases.some((line) => !isGitObjectId(line))) {
-    fail("REVISION_OUTPUT_INVALID");
-  }
-  if (mergeBases.length > 1) fail("MERGE_BASE_AMBIGUOUS");
+  if (mergeOutput.exitCode !== 0 || mergeOutput.stdout.trim() === "")
+    fail("MERGE_BASE_UNAVAILABLE");
 
   return {
     requestedBase,
-    baselineCommit: mergeBases[0]!,
+    baselineCommit: revision(mergeOutput.stdout),
     targetCommit,
   };
 }
