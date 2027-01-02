@@ -45,7 +45,7 @@ Select the snapshot that actually contains the intended proposal:
   authorized to stage. It includes unrelated edits too, and it does not verify
   what a commit would contain; the staged scan does. Managed fixes are not
   offered in this mode.
-- `zedbee scan --base <ref> --format json --source omit` compares the unique merge
+- `zedbee scan --base <ref> --format json --source omit` compares the merge
   base with **committed HEAD**. Neither staged nor working edits change that
   target. Use the requested base and record the resolved comparison identities.
   Do not create or amend commits merely to make a rescan pass. Missing base or

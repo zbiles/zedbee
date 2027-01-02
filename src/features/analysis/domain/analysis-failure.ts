@@ -105,12 +105,6 @@ const BASE_COMPARISON_FAILURES: Readonly<
     remediation:
       "Fetch enough local history for both revisions or choose a base with shared history, then retry.",
   },
-  MERGE_BASE_AMBIGUOUS: {
-    code: "MERGE_BASE_AMBIGUOUS",
-    message:
-      "Zedbee found more than one merge base for the selected revisions.",
-    remediation: "Choose a base with one unambiguous merge base, then retry.",
-  },
   REVISION_OUTPUT_INVALID: {
     code: "REVISION_OUTPUT_INVALID",
     message: "Zedbee received invalid revision data from Git.",
