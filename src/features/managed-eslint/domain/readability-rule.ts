@@ -42,7 +42,7 @@ export const readabilityComplexityRule: Rule.RuleModule = {
     const frames: Frame[] = [];
     const nested = new WeakSet<object>();
     const current = (): Frame | undefined => frames.at(-1);
-    const enterDecision = (node: Rule.Node, addsNesting = true): void => {
+    const enterDecision = (node: Rule.Node): void => {
       const frame = current();
       if (frame === undefined) return;
       const isElseIf =
@@ -56,7 +56,7 @@ export const readabilityComplexityRule: Rule.RuleModule = {
         frame.cost = cost;
         frame.line = node.loc?.start.line ?? 0;
       }
-      if (addsNesting && !isElseIf) {
+      if (!isElseIf) {
         frame.nesting += 1;
         nested.add(node);
       }

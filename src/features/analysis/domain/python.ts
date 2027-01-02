@@ -4,12 +4,11 @@ import {
   type PreparedCheckDispatch,
 } from "../../check-engine/index.js";
 import {
-  PYTHON_CHECKS,
+  countUncheckedPythonFiles,
   PYTHON_TARGET_ID,
   createPythonAdapters,
   discoverPythonInstallation,
   pythonChangedPaths,
-  pythonAnalyzes,
   createPythonAnalysis,
 } from "../../python/index.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
@@ -30,20 +29,6 @@ export function isPythonTarget({
   target,
 }: PreparedCheckDispatch["scheduledTargets"][number]): boolean {
   return target.kind === "repository" && target.id === PYTHON_TARGET_ID;
-}
-
-/** Changed Python files that an enabled managed check would have covered. */
-function uncoveredPythonFiles(
-  { policyForFile }: SessionDispatchContext,
-  paths: readonly string[],
-): number {
-  return new Set(
-    paths.filter((path) =>
-      PYTHON_CHECKS.some((checkId) =>
-        pythonAnalyzes(checkId, path, policyForFile),
-      ),
-    ),
-  ).size;
 }
 
 function adaptersFor(
@@ -75,7 +60,10 @@ export async function openPythonSession(
   if (!eligible) return { adapters: [], async cleanup() {} };
   const installation = await discoverPythonInstallation(options.repositoryRoot);
   if (installation.status === "absent") {
-    const fileCount = uncoveredPythonFiles(dispatchContext, paths);
+    const fileCount = countUncheckedPythonFiles(
+      paths,
+      dispatchContext.policyForFile,
+    );
     if (fileCount > 0) state.pythonCoverageNotice = { fileCount };
   }
   return {

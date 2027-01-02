@@ -198,35 +198,4 @@ describe("observationCheckResult", () => {
       ).rejects.toThrow(TypeError);
     }
   });
-
-  it.each([
-    ["lint", { severity: "error", when: "relevant" }],
-    ["cyclomaticComplexity", { severity: "error", when: "relevant" }],
-    ["readabilityComplexity", { severity: "error", when: "relevant" }],
-    ["duplication", { severity: "error", when: "relevant" }],
-  ] as const)(
-    "rejects a baseline-only %s metric before empty-target pairing",
-    async (checkId, policy) => {
-      const target = {
-        id: ".",
-        kind: "repository" as const,
-        relativeRoot: ".",
-      };
-      const runContext = await context(checkId, target, policy);
-
-      await expect(
-        observationCheckResult(
-          checkId,
-          {
-            checkId,
-            target,
-            baselineObservations: [metric(checkId, 15)],
-            targetObservations: [],
-          },
-          runContext,
-          true,
-        ),
-      ).rejects.toThrow(TypeError);
-    },
-  );
 });

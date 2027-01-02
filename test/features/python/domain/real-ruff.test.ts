@@ -378,13 +378,13 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     const after = "x = 'a'\n";
     const compare = vi
       .spyOn(formatDiff, "formattingChanges")
-      .mockRejectedValueOnce(
-        new CheckIncompleteError({
+      .mockImplementationOnce(() => {
+        throw new CheckIncompleteError({
           code: "FORMATTING_DIFF_TIMEOUT",
           message: "Too slow.",
           remediation: "Format it with Prettier.",
-        }),
-      );
+        });
+      });
     onTestFinished(() => compare.mockRestore());
     await expect(
       findings("formatting", { before: "", after, added: [1] }),

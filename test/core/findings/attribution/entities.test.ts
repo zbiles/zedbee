@@ -29,7 +29,6 @@ describe("collectChangedEntities", () => {
     const source =
       "class Worker { run() { return () => 1; } }\nfunction other() {}";
     vi.mocked(ts.createSourceFile).mockClear();
-    vi.mocked(ts.transpileModule).mockClear();
     try {
       await withAnalysisReuseSession(session, async () => {
         const spans = collectMetricEntitySpans(source, "src/worker.ts");
@@ -53,7 +52,7 @@ describe("collectChangedEntities", () => {
           spans,
         );
         expect(ts.createSourceFile).toHaveBeenCalledTimes(1);
-        expect(ts.transpileModule).toHaveBeenCalledTimes(1);
+        expect(ts.transpileModule).not.toHaveBeenCalled();
         expect(() =>
           collectChangedEntities(source, "src/worker.ts", [
             { start: 0, end: 1 },
@@ -224,6 +223,27 @@ describe("collectChangedEntities", () => {
     expect(entities[0]?.file).toBe("src/safe.ts");
     expect(JSON.stringify(entities)).not.toContain(secret);
   });
+
+  it.each(["ts", "mts", "cts"])(
+    "reads a .d.%s declaration file",
+    (extension) => {
+      const source = "export declare class Shape {\n  area(): number;\n}\n";
+      expect(
+        collectChangedEntities(source, `src/shape.d.${extension}`, [
+          { start: 1, end: 1 },
+        ]).map(({ name }) => name),
+      ).toContain(sourceEntityName("Shape"));
+    },
+  );
+
+  it.each(["const a: number = 1;", "interface Shape {}", "enum Size { Big }"])(
+    "refuses TypeScript syntax in a JavaScript file: %s",
+    (source) => {
+      expect(() => collectMetricEntitySpans(source, "src/a.js")).toThrow(
+        SyntaxError,
+      );
+    },
+  );
 
   it("fails closed for unsupported paths, invalid ranges, and syntax errors", () => {
     expect(() =>

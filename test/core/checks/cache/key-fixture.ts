@@ -1,3 +1,4 @@
+import type { Writable } from "../../../helpers/writable.js";
 import type {
   CheckAdapter,
   CheckRunContext,
@@ -16,7 +17,7 @@ export function contextFor(
   specifier: string,
   config = resolveConfig({ schemaVersion: 2, profile: "fast" }),
   sourceFiles: readonly string[] = ["src/value.ts"],
-): CheckRunContext {
+): Writable<CheckRunContext> {
   const inspection: RepositoryInspection = {
     snapshotRoot,
     packageManager: "npm",

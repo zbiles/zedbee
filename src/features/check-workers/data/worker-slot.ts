@@ -13,7 +13,11 @@ import {
 import { stoppedJobFailure, stopWorkerTree } from "./stopped-worker.js";
 import { spawnSupervisor, startMessage } from "./supervisor-process.js";
 import type { WindowsJob } from "../../../core/checks/processes/windows-job.js";
-import type { WorkerJob, WorkerSession } from "./worker-job.js";
+import {
+  workerStaysUsable,
+  type WorkerJob,
+  type WorkerSession,
+} from "./worker-job.js";
 import { WorkerTreeOwnership } from "./worker-ownership.js";
 
 /** One supervised process connection. Scheduling and admission belong to its owner. */
@@ -282,7 +286,11 @@ export class SupervisedWorkerSlot {
       const processingStarted = performance.now();
       job.provisional = decodeWorkerResponse(job.request, event.response);
       reportJobTiming(job.options, "result", processingStarted);
-      if ("error" in job.provisional) this.stop(job.provisional.error);
+      if (
+        "error" in job.provisional &&
+        !workerStaysUsable(job.provisional.error)
+      )
+        this.stop(job.provisional.error);
     } catch {
       this.invalidResponse();
     }

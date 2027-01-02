@@ -6,7 +6,7 @@ import { sha256Hex } from "../../../shared/sha256.js";
 import * as ts from "typescript";
 import type { LIMITS } from "../../../shared/settings/limits.js";
 import type { MetricEntitySpan } from "./entities.js";
-import { entityIdentityPrefix } from "./source-identity.js";
+import { family } from "./source-identity.js";
 
 export interface SourceMoveFile {
   readonly source: string;
@@ -38,21 +38,6 @@ export interface CollectState {
   entityTokenCount: number;
   readonly keys: Map<SourceMoveEntity, string>;
   readonly policies: Map<SourceMoveEntity, string>;
-}
-
-/** The identity without its kind and file. */
-export function payload(entity: Entity): string {
-  return entity.identity.slice(
-    entityIdentityPrefix(entity.kind, entity.file).length,
-  );
-}
-
-/** What same-named siblings share: the identity without its ordinal. */
-export function family(entity: Entity): string {
-  const member = payload(entity).replace(/^occurrence=[0-9]+\//u, "");
-  return member === `${entity.kind}=${encodeURIComponent(entity.name)}`
-    ? entity.name
-    : member;
 }
 
 function assertWithinTime(state: CollectState): void {

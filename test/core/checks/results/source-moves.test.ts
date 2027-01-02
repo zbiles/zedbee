@@ -83,6 +83,30 @@ it("captures only selected sources and reuses the same syntax map for equivalent
   });
 });
 
+it("finds moved code when the commit also edits a declaration file", async () => {
+  const run = await context();
+  const { baselineDir, targetDir } = run.snapshots;
+  const shape = "export interface Shape { side: number }\n";
+  await writeFile(join(baselineDir, "shape.d.ts"), shape);
+  await writeFile(join(targetDir, "shape.d.ts"), `${shape}export {};\n`);
+  const files = new Map(run.changeSet.files).set("shape.d.ts", {
+    path: "shape.d.ts",
+    status: "modified",
+    addedRanges: [{ start: 2, end: 2 }],
+  });
+  const result = await sourceMoves(
+    {
+      ...run,
+      changeSet: { ...run.changeSet, files },
+      baselineInspection: await inspectRepository(baselineDir),
+      targetInspection: await inspectRepository(targetDir),
+    },
+    "cyclomaticComplexity",
+  );
+  expect(result.diagnostics).toEqual([]);
+  expect(result.pairs).toHaveLength(1);
+});
+
 it("missing donor capture cannot supply a baseline exemption", async () => {
   const run = await context();
   await rm(join(run.snapshots.baselineDir, "old.js"));
