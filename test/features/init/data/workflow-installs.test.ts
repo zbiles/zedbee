@@ -74,6 +74,57 @@ describe("how the GitHub workflow installs a project", () => {
     expect((await workflow(root)).run).toContain(tool("pnpm@12.4.2"));
   });
 
+  it("leaves the checksum out of the package manager's version", async () => {
+    const { root } = await project(
+      { packageManager: "pnpm@12.4.2+sha512.abc" },
+      { "pnpm-lock.yaml": PNPM_LOCK },
+    );
+    expect((await workflow(root)).run).toContain(tool("pnpm@12.4.2"));
+  });
+
+  it("skips install scripts the way Yarn 2 spells it", async () => {
+    const { root } = await project(
+      { packageManager: "yarn@2.4.3" },
+      { "yarn.lock": "__metadata:\n  version: 4\n" },
+    );
+    expect((await workflow(root)).run).toContain(
+      `${tool("@yarnpkg/cli-dist@2.4.3")}yarn install --immutable --skip-builds`,
+    );
+  });
+
+  it("installs a folder that another folder's workspaces cannot include", async () => {
+    const { root } = await project(
+      {},
+      {
+        "tools/package.json": '{"name":"tools","workspaces":["**"]}',
+        "tools/package-lock.json": NPM_LOCK,
+        "web/package.json": '{"name":"web","dependencies":{"left-pad":"1"}}',
+      },
+    );
+    const { change } = await prepareGithubWorkflow(
+      root,
+      await inspectRepository(root),
+    );
+    expect(change?.after).toContain("working-directory: web");
+  });
+
+  it.skipIf(process.platform === "win32")(
+    "refuses a folder name that would break the workflow file",
+    async () => {
+      const { root } = await project(
+        {},
+        {
+          "we\nb/package.json": '{"name":"web"}',
+          "we\nb/package-lock.json": NPM_LOCK,
+        },
+      );
+      const inspection = await inspectRepository(root);
+      expect((await prepareGithubWorkflow(root, inspection)).message).toContain(
+        "cannot be written safely",
+      );
+    },
+  );
+
   it("keeps a simple devEngines range", async () => {
     const { root } = await project(engine("yarn", "^4.9"), {
       "yarn.lock": "__metadata:\n  version: 8\n",
