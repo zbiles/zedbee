@@ -371,6 +371,33 @@ describe("prettierAdapter.run", () => {
     expect(result).toMatchObject({ status: "completed", findings: [] });
   });
 
+  it("accepts package.json the way npm writes it", async () => {
+    const repository = await createGitRepository();
+    const manifest = {
+      name: "app",
+      version: "1.0.0",
+      files: ["dist"],
+      workspaces: ["packages/*"],
+      repository: { type: "git" },
+    };
+    const save = () =>
+      repository.write(
+        "packages/app/package.json",
+        `${JSON.stringify(manifest, null, 2)}\n`,
+      );
+    await save();
+    await repository.commitAll("npm init");
+    manifest.version = "1.0.1";
+    manifest.files.push("docs");
+    await save();
+    await repository.git(["add", "--all"]);
+
+    expect(await runAdapter(repository)).toMatchObject({
+      status: "completed",
+      findings: [],
+    });
+  });
+
   it("reports a formatting transformation that overlaps a staged line", async () => {
     const repository = await createGitRepository();
     await repository.write("value.ts", "export const existing = true;\n");
