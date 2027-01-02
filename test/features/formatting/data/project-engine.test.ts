@@ -276,6 +276,40 @@ describe("project Prettier engine", () => {
     ).resolves.toEqual({ kind: "formatted", text: "FIXTURE\n" });
   });
 
+  it.each([
+    [".prettierignore", "web/generated", "prettierignore"],
+    [".gitignore", "web/generated", "gitignore"],
+    ["web/.prettierignore", "generated", "prettierignore"],
+  ])("applies %s to a file in a workspace", async (ignore, line, reason) => {
+    const fixture = await createProjectPrettierFixture();
+    onTestFinished(() => fixture.dispose());
+    await fixture.write(
+      "web/package.json",
+      '{"name":"web","devDependencies":{"prettier":"^3.0.0"}}',
+    );
+    await fixture.write(ignore, `${line}\n`);
+    await fixture.write("web/generated/a.ts", "export const a=1");
+    await fixture.write("web/a.ts", "export const a=1");
+    await fixture.stage("web/package.json", ignore, "web/a.ts");
+    await new GitClient(fixture.root).run([
+      "add",
+      "--force",
+      "web/generated/a.ts",
+    ]);
+    const session = await fixture.open({
+      source: "index",
+      trust: true,
+      projectRoot: "web",
+    });
+    await expect(session.classify("web/generated/a.ts")).resolves.toEqual({
+      kind: "ignored",
+      reason,
+    });
+    await expect(session.classify("web/a.ts")).resolves.toMatchObject({
+      kind: "supported",
+    });
+  });
+
   it("gives a nested-project plugin the mirrored source filepath", async () => {
     const fixture = await createProjectPrettierFixture();
     onTestFinished(() => fixture.dispose());
