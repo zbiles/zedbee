@@ -73,7 +73,7 @@ Changed `.py` and `.pyi` files receive managed Ruff lint, structural security, c
 
 The Python readability metric counts decisions and nesting in functions and lambdas. It includes conditionals, loops, exception handlers, matches, comprehensions, conditional expressions and contiguous boolean operator segments; nesting resets at function and lambda boundaries. It is Zedbee's own metric and is not interchangeable with other complexity scores.
 
-Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins. A change is also blamed for a one-line problem it causes elsewhere in the same file, such as a name left undefined when its import is deleted. If the earlier version of a file has invalid syntax, the check is incomplete only when the new version has a problem on a changed line, so a commit that repairs broken syntax can pass.
+Python analysis uses selected snapshot files and their corresponding baselines, including rename sources. A checkout that has not enabled Python leaves Python-specific checks skipped; a broken installation is reported as incomplete. Python checks do not load project Python modules, Ruff configuration or plugins. They assume the newest supported Python, currently 3.14, so names and annotations that only older versions reject are not reported. A change is also blamed for a one-line problem it causes elsewhere in the same file, such as a name left undefined when its import is deleted. If the earlier version of a file has invalid syntax, the check is incomplete only when the new version has a problem on a changed line, so a commit that repairs broken syntax can pass.
 
 ## Incomplete staged inputs
 
@@ -265,7 +265,7 @@ Formatting scans and fixes leave generated package-manager lockfiles alone:
 and YAML files are still checked. This does not exclude lockfiles from secrets
 or supported vulnerability checks.
 
-Formatting comparisons have a two-second limit per file. If a comparison takes longer, Zedbee reports `FORMATTING_DIFF_TIMEOUT` and marks the check incomplete. It does not guess which staged lines changed or treat the file as passing. Format the affected file with Prettier directly or manually, using the intended formatting settings, then review, stage, and scan again. A persistently incomplete formatting check cannot produce a managed `zedbee fix formatting` action.
+Formatting comparisons have a two-second limit per file. If a comparison takes longer, Zedbee reports `FORMATTING_DIFF_TIMEOUT` and marks the check incomplete. It does not guess which staged lines changed or treat the file as passing. Format the affected file directly, with Prettier or, for Python, Ruff, or manually, using the intended formatting settings, then review, stage, and scan again. A persistently incomplete formatting check cannot produce a managed `zedbee fix formatting` action.
 
 The formatting check accepts all and only these fourteen Prettier fields. Values not listed here, including `parser` and plugin settings, are rejected.
 

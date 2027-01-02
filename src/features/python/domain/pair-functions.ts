@@ -1,7 +1,7 @@
 import type { ChangeSet } from "../../../core/git/change-set.js";
 import {
   countLines,
-  similarity,
+  pairByLines,
   type LineCounts,
 } from "../../../shared/line-similarity.js";
 import type { PythonSide } from "./analysis-side.js";
@@ -60,56 +60,6 @@ function groupByName(
   return groups;
 }
 
-type Pairs = Map<MeasuredFunction, MeasuredFunction>;
-
-/**
- * The function with the most lines in common, unless two are as close. Length
- * tells a function from one nested in it, which shares most of its lines.
- */
-function closest(
-  next: MeasuredFunction,
-  candidates: readonly MeasuredFunction[],
-): MeasuredFunction | undefined {
-  const lines = next.lines();
-  const [first, second] = candidates
-    .map((old) => {
-      const before = old.lines();
-      return {
-        old,
-        score: similarity(before, lines),
-        lengthGap: Math.abs(before.total - lines.total),
-      };
-    })
-    .filter(({ old, score }) =>
-      // Code that moved to another file is only the same when all of it is.
-      old.path === next.earlierPath ? score > 0.5 : score === 1,
-    )
-    .sort(
-      (left, right) =>
-        right.score - left.score || left.lengthGap - right.lengthGap,
-    );
-  return first?.score === second?.score &&
-    first?.lengthGap === second?.lengthGap
-    ? undefined
-    : first?.old;
-}
-
-/** Pairs functions whose name cannot tell, by the lines they are made of. */
-function pairByCode(
-  nexts: readonly MeasuredFunction[],
-  olds: readonly MeasuredFunction[],
-): Pairs {
-  const found = nexts.map((next) => [next, closest(next, olds)] as const);
-  const pairs: Pairs = new Map();
-  for (const [next, old] of found)
-    if (
-      old !== undefined &&
-      found.filter(([, other]) => other === old).length === 1
-    )
-      pairs.set(next, old);
-  return pairs;
-}
-
 /**
  * Finds the earlier self of each function over the limit. A name decides it
  * while as many functions have that name as before. Otherwise the code does:
@@ -121,7 +71,7 @@ export function pairWithEarlier(
   isOverLimit: (measured: MeasuredFunction) => boolean,
 ): ReadonlyMap<MeasuredFunction, MeasuredFunction> {
   const byName = groupByName(current);
-  const pairs: Pairs = new Map();
+  const pairs = new Map<MeasuredFunction, MeasuredFunction>();
   const unsettled: MeasuredFunction[] = [];
   for (const [name, olds] of groupByName(earlier)) {
     const nexts = byName.get(name);
@@ -132,5 +82,9 @@ export function pairWithEarlier(
   const unpaired = current.filter(
     (next) => !pairs.has(next) && isOverLimit(next),
   );
-  return new Map([...pairs, ...pairByCode(unpaired, unsettled)]);
+  const byCode = pairByLines(unpaired, unsettled, (next, old) =>
+    // Code that moved to another file is only the same when all of it is.
+    old.path === next.earlierPath ? "most" : "all",
+  );
+  return new Map([...pairs, ...byCode]);
 }

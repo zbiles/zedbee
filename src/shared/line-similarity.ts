@@ -29,7 +29,66 @@ export function similarity(before: LineCounts, after: LineCounts): number {
   return shared / longer;
 }
 
-/** True when most of both is the same lines. */
-export function mostlySame(before: LineCounts, after: LineCounts): boolean {
-  return similarity(before, after) > 0.5;
+interface Code {
+  readonly lines: () => LineCounts;
+}
+
+/** How many lines must be the same for code to count as its earlier self. */
+type NeededMatch<After, Before> = (
+  next: After,
+  old: Before,
+) => "most" | "all" | "never";
+
+/** Counts the lines of each piece of code once, when they are first needed. */
+function countOnce(): (code: Code) => LineCounts {
+  const counted = new Map<Code, LineCounts>();
+  return (code) => {
+    const lines = counted.get(code) ?? code.lines();
+    counted.set(code, lines);
+    return lines;
+  };
+}
+
+/** Pairs code with its earlier self, leaving out any that two could claim. */
+export function pairByLines<After extends Code, Before extends Code>(
+  nexts: readonly After[],
+  olds: readonly Before[],
+  needed: NeededMatch<After, Before>,
+): Map<After, Before> {
+  const linesOf = countOnce();
+  /**
+   * The one with the most lines in common, unless two are as close. Length
+   * tells a function from one nested in it, which shares most of its lines.
+   */
+  const closest = (next: After): Before | undefined => {
+    const [first, second] = olds
+      .flatMap((old) => {
+        const match = needed(next, old);
+        if (match === "never") return [];
+        const before = linesOf(old);
+        const after = linesOf(next);
+        const score = similarity(before, after);
+        const lengthGap = Math.abs(before.total - after.total);
+        return (match === "all" ? score === 1 : score > 0.5)
+          ? [{ old, score, lengthGap }]
+          : [];
+      })
+      .sort(
+        (left, right) =>
+          right.score - left.score || left.lengthGap - right.lengthGap,
+      );
+    return first?.score === second?.score &&
+      first?.lengthGap === second?.lengthGap
+      ? undefined
+      : first?.old;
+  };
+  const claims = new Map<Before, After[]>();
+  for (const next of nexts) {
+    const old = closest(next);
+    if (old !== undefined) claims.set(old, [...(claims.get(old) ?? []), next]);
+  }
+  const pairs = new Map<After, Before>();
+  for (const [old, [only, other]] of claims)
+    if (only !== undefined && other === undefined) pairs.set(only, old);
+  return pairs;
 }
