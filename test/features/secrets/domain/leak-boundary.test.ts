@@ -1,3 +1,4 @@
+import type { Writable } from "../../../helpers/writable.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
@@ -16,7 +17,7 @@ import { createInspectionFixtures } from "../../../core/project/fixture.js";
 import { createReport } from "../../../helpers/scan-report.js";
 import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
 
-async function context(file: ChangedFile): Promise<CheckRunContext> {
+async function context(file: ChangedFile): Promise<Writable<CheckRunContext>> {
   const { baseline, staged: target, live } = await createInspectionFixtures();
   for (const fixture of [baseline, target, live]) {
     await fixture.writeJson("package.json", { name: "fixture" });

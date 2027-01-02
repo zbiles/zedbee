@@ -45,13 +45,16 @@ export function collectStructuralSecurityObservations(
   source: string,
 ): readonly Observation[] {
   const normalizedFile = normalizeRepositoryRelativePath(file);
-  const { nodes, normalized } = parseStructuralSource(
+  const { root, normalized } = parseStructuralSource(
     languageFor(normalizedFile),
     normalizedFile,
     source,
   );
-  const context = createRuleContext(nodes, normalized ? source : undefined);
-  const observations = contextualRules.flatMap((rule) =>
+  const context = createRuleContext(root, normalized ? source : undefined);
+  const rules = contextualRules.filter(({ needs }) =>
+    needs.every((text) => source.includes(text)),
+  );
+  const observations = rules.flatMap((rule) =>
     rule.matches(context).map((match): Observation => {
       const normalizedLocation = location(normalizedFile, match);
       return {

@@ -60,6 +60,22 @@ describe("agent workflow", () => {
       expect((await run(repo.root, install, true)).code).toBe(0);
     },
   );
+  it("prints instructions that do not need the plugin", async () => {
+    const { stdout } = await run("/no-such-repository");
+    expect(stdout).not.toMatch(/\]\((?!https:)|\/swarm:/u);
+  });
+  it("recognizes its own file checked out with Windows line endings", async () => {
+    const repo = await createGitRepository();
+    const path = ".agents/skills/zedbee/SKILL.md";
+    await run(repo.root, "codex", true);
+    await repo.write(path, (await repo.read(path)).replaceAll("\n", "\r\n"));
+    const result = await run(repo.root, "codex", true);
+    expect(result).toEqual({
+      code: 0,
+      stdout: `Zedbee agent skill is already installed at ${path}.\n`,
+      stderr: "",
+    });
+  });
   it("preserves customized skill files and reports a conflict", async () => {
     const repo = await createGitRepository();
     await repo.write(".agents/skills/zedbee/SKILL.md", "custom instructions\n");

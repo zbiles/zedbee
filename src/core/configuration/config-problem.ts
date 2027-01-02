@@ -9,7 +9,11 @@ import { displayRepositoryPath } from "../../shared/display-text.js";
 import { CHECK_IDS, isCheckId } from "../catalog/check-ids.js";
 import { configFileSchema } from "./schema.js";
 import { compareCodeUnits } from "../../shared/compare.js";
-import { managedPolicyKeys, managedSettingKeys } from "./settings-registry.js";
+import {
+  isRepositoryOnlyKey,
+  managedPolicyKeys,
+  managedSettingKeys,
+} from "./settings-registry.js";
 
 type Issue = z.core.$ZodIssue;
 
@@ -90,6 +94,16 @@ function findProblem(issue: Issue, parent: JSONPath = []): Problem {
   return { path, issue };
 }
 
+function isRepositoryOnly(path: JSONPath, key: string): boolean {
+  const checkId = path.at(-1);
+  return (
+    path[0] === "overrides" &&
+    typeof checkId === "string" &&
+    isCheckId(checkId) &&
+    isRepositoryOnlyKey(checkId, key)
+  );
+}
+
 function knownNames(path: JSONPath): readonly string[] {
   if (path.length === 0)
     return Object.keys(configFileSchema.shape).filter(
@@ -102,7 +116,7 @@ function knownNames(path: JSONPath): readonly string[] {
   if (typeof checkId !== "string" || !isCheckId(checkId)) return [];
   return section === "settings"
     ? [...managedSettingKeys(checkId)].sort(compareCodeUnits)
-    : managedPolicyKeys(checkId);
+    : managedPolicyKeys(checkId).filter((key) => !isRepositoryOnly(path, key));
 }
 
 function listOf(names: readonly string[]): string {
@@ -113,6 +127,8 @@ function listOf(names: readonly string[]): string {
 
 function explain({ path, issue }: Problem, present: boolean): string {
   if (issue.code === "unrecognized_keys") {
+    if (isRepositoryOnly(path, issue.keys[0]!))
+      return "this setting applies to the whole repository, so it cannot be used in an override. Set it in the top-level checks.";
     const names = knownNames(path);
     return names.length === 0
       ? "unknown setting."

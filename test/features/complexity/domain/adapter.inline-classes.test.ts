@@ -1,3 +1,4 @@
+import { identitiesOf } from "../../../helpers/changed-identities.js";
 import {
   sourceEntityName,
   syntaxIdentity,
@@ -253,7 +254,7 @@ describe("collectComplexityObservations", () => {
         attributeMetricDelta(
           previous.find(({ identity }) => identity === observation.identity),
           observation,
-          changed,
+          identitiesOf(changed),
           { limit: 1, blockWorsening: true },
         ),
       );
@@ -317,7 +318,7 @@ describe("collectComplexityObservations", () => {
                 observation.identity === current.identity,
             ),
             current,
-            changed,
+            identitiesOf(changed),
             { limit: 1, blockWorsening: true },
           ).attribution.staged,
         ).toBe(false);
@@ -373,7 +374,7 @@ describe("collectComplexityObservations", () => {
                 observation.identity === current.identity,
             ),
             current,
-            changed,
+            identitiesOf(changed),
             { limit: 1, blockWorsening: true },
           ).attribution.staged,
         ).toBe(false);
