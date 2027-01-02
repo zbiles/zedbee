@@ -96,9 +96,9 @@ function prettierTrustFields(
         ? { projectPrettierTrustConfirmed: true }
         : {}),
     };
-  if ((choice === "managed" || choice === "off") && revokeRoots.length > 0)
-    return { projectPrettierRevokeRoots: revokeRoots };
-  return {};
+  return revokeRoots.length > 0
+    ? { projectPrettierRevokeRoots: revokeRoots }
+    : {};
 }
 
 function formattingFields(

@@ -251,6 +251,28 @@ describe("setup formatting", () => {
     ).toMatchObject({ settings: { tabWidth: 4 } });
   });
 
+  it("tells the user what a settings copy left out", () => {
+    const note = "The plugins option was not copied.";
+    const { limitations } = createInitProposal(inspection, {
+      ...options,
+      formatting: "copy",
+      formattingImport: { settings: {}, overrides: [], limitations: [note] },
+    });
+    expect(limitations).toContain(note);
+  });
+
+  it.each([
+    ["pending", true],
+    ["active", false],
+  ] as const)("lists the next step of a %s hook: %s", (status, listed) => {
+    const remediation = "Commit the prepare script.";
+    const { limitations } = createInitProposal(inspection, {
+      ...options,
+      hookActivation: { status, message: "Hook.", remediation },
+    });
+    expect(limitations.includes(remediation)).toBe(listed);
+  });
+
   it("formats nested generated configuration before its exact preview and hashes", async () => {
     const proposal = await formatInitProposal(
       createInitProposal(inspection, options),
