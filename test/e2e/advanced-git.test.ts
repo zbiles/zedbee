@@ -55,6 +55,29 @@ describe("advanced staged Git states", () => {
     expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
   });
 
+  it("still checks the other files beside a staged Git LFS pointer", async () => {
+    const repository = await createGitRepository();
+    await repository.write("package.json", '{"name":"fixture"}\n');
+    await repository.commitAll("base");
+    await repository.write(
+      "logo.png",
+      "version https://git-lfs.github.com/spec/v1\noid sha256:0123456789abcdef\nsize 42\n",
+    );
+    await repository.write("bad.js", "export const   bad=1\n");
+    await repository.git(["add", "--all"]);
+
+    const report = await runScan({ repositoryRoot: repository.root });
+
+    expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
+    expect(report.checks[0]?.error).toMatchObject({
+      code: "GIT_LFS_POINTER",
+      path: "logo.png",
+    });
+    expect(report.summary.findings.map(({ rule }) => rule)).toContain(
+      "prettier",
+    );
+  });
+
   it("returns incomplete for staged binary JavaScript", async () => {
     const repository = await createGitRepository();
     await repository.write("package.json", '{"name":"fixture"}\n');
@@ -108,14 +131,9 @@ describe("advanced staged Git states", () => {
     const report = await runScan({ repositoryRoot: repository.root });
 
     expect(report).toMatchObject({ outcome: "incomplete", exitCode: 2 });
-    expect(report.checks).toMatchObject([
-      {
-        error: {
-          code: "GIT_SUBMODULE_UNAVAILABLE",
-          path: "vendor/demo",
-        },
-      },
-    ]);
+    expect(report.checks[0]).toMatchObject({
+      error: { code: "GIT_SUBMODULE_UNAVAILABLE", path: "vendor/demo" },
+    });
   });
 
   it("scans and commits exactly the staged file when another path is intent-to-add", async () => {

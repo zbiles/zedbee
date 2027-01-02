@@ -11,6 +11,8 @@ export interface CheckInputContract {
   readonly checkId: CheckId;
   readonly supportsPath: (repositoryPath: string) => boolean;
   readonly acceptedArtifacts: ReadonlySet<ArtifactKind>;
+  /** Reads files of every kind, each on its own, not just source files. */
+  readonly readsAnyFile: boolean;
 }
 
 const VULNERABILITY_LOCKFILE =
@@ -82,6 +84,7 @@ function contract(
     checkId,
     supportsPath,
     acceptedArtifacts,
+    readsAnyFile: supportsPath === supportsAnyPath,
   });
 }
 

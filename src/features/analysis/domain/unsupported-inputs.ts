@@ -8,6 +8,7 @@ import {
 } from "./input-contract.js";
 import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
 import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
+import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { UnsupportedIndexEntry } from "../../../core/git/snapshot/pair.js";
 import { UNSAFE_PATH_CHARACTER } from "../../../shared/repository-path.js";
@@ -128,7 +129,21 @@ function failureForDecision(
   }
 }
 
-export function unsupportedEntryFailures(
+/** Matches exactly this path, whatever characters its name has. */
+function literalPattern(path: string): string {
+  return path.replace(/[!#()*+?@[\\\]{|}]/gu, "\\$&");
+}
+
+export interface UnsupportedEntries {
+  readonly failures: readonly ScanFailureInput[];
+  /**
+   * Set when no check needs these files as source, so leaving them out lets
+   * every check read the rest.
+   */
+  readonly exclusion?: PathExclusion;
+}
+
+export function inspectUnsupportedEntries(
   entries: readonly UnsupportedIndexEntry[],
   scan: {
     readonly changedPaths: ReadonlySet<string>;
@@ -136,19 +151,35 @@ export function unsupportedEntryFailures(
     readonly mode: ScanMode;
     readonly checkIds?: readonly CheckId[];
   },
-): readonly ScanFailureInput[] {
+): UnsupportedEntries {
   const { changedPaths, policyForFile, mode, checkIds } = scan;
-  return Object.freeze(
-    planUnsupportedInputs(entries, changedPaths, policyForFile, checkIds).map(
-      (decision) => {
-        const failure = failureForDecision(decision, mode);
-        return {
-          ...failure,
-          remediation: `${failure.remediation} To leave it out on purpose, add it to "exclusions" in .zedbeerc.jsonc for: ${decision.affectedChecks.join(", ")}.`,
-        };
-      },
-    ),
+  const decisions = planUnsupportedInputs(
+    entries,
+    changedPaths,
+    policyForFile,
+    checkIds,
   );
+  const failures = decisions.map((decision) => {
+    const failure = failureForDecision(decision, mode);
+    return {
+      ...failure,
+      remediation: `${failure.remediation} To leave it out on purpose, add it to "exclusions" in .zedbeerc.jsonc for: ${decision.affectedChecks.join(", ")}.`,
+    };
+  });
+  const noneIsSource = decisions.every(({ affectedChecks }) =>
+    affectedChecks.every((checkId) => inputContractFor(checkId).readsAnyFile),
+  );
+  if (failures.length === 0 || !noneIsSource) return { failures };
+  return {
+    failures,
+    exclusion: {
+      files: decisions.map(({ path }) => literalPattern(path)),
+      checks: [
+        ...new Set(decisions.flatMap(({ affectedChecks }) => affectedChecks)),
+      ],
+      reason: "Git holds only a pointer to this content.",
+    },
+  };
 }
 
 function withVisibleCharacters(name: string): string {

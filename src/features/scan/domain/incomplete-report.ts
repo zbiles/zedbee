@@ -112,6 +112,25 @@ export function createIncompleteReport(
   };
 }
 
+/** Adds what could not be read to what the checks found in everything else. */
+export function withFailures(
+  report: ScanReport,
+  failures: readonly ScanFailureInput[],
+): ScanReport {
+  if (failures.length === 0) return report;
+  const checks = [
+    ...failures.map((item) => incompleteCheck(item, report.durationMs)),
+    ...report.checks,
+  ];
+  return {
+    ...report,
+    outcome: "incomplete",
+    exitCode: 2,
+    summary: summarizeChecks(checks),
+    checks,
+  };
+}
+
 function appendCleanupFailure(
   report: ScanReport,
   durationMs: number,

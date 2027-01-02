@@ -3,7 +3,7 @@ import { createFilePolicyResolver } from "../../../../src/core/configuration/fil
 import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
 import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { unsupportedEntryFailures } from "../../../../src/features/analysis/domain/unsupported-inputs.js";
+import { inspectUnsupportedEntries } from "../../../../src/features/analysis/domain/unsupported-inputs.js";
 import {
   runScan,
   config,
@@ -89,18 +89,18 @@ describe("runScan", () => {
     ] as const;
 
     expect(
-      unsupportedEntryFailures([entries[0]], {
+      inspectUnsupportedEntries([entries[0]], {
         changedPaths,
         policyForFile,
         mode: "index",
-      }),
+      }).failures,
     ).toEqual([]);
     expect(
-      unsupportedEntryFailures(entries, {
+      inspectUnsupportedEntries(entries, {
         changedPaths,
         policyForFile,
         mode: "index",
-      }),
+      }).failures,
     ).toMatchObject([
       { code: "UNSUPPORTED_BINARY_INPUT", path: "src/other.ts" },
     ]);
@@ -115,20 +115,20 @@ describe("runScan", () => {
     ] as const;
     const selected = new Set(changeSet.files.keys());
     expect(
-      unsupportedEntryFailures(entries, {
+      inspectUnsupportedEntries(entries, {
         changedPaths: selected,
         policyForFile,
         mode: "index",
         checkIds: ["formatting"],
-      }),
+      }).failures,
     ).toMatchObject([{ path: "README.md" }]);
     expect(
-      unsupportedEntryFailures(entries, {
+      inspectUnsupportedEntries(entries, {
         changedPaths: selected,
         policyForFile,
         mode: "index",
         checkIds: ["lint"],
-      }),
+      }).failures,
     ).toMatchObject([{ path: "src/binary.mjs" }]);
   });
 
@@ -138,12 +138,16 @@ describe("runScan", () => {
     const policyForFile = createFilePolicyResolver(config, changeSet);
     const entries = [{ path: "src/binary.ts", kind: "binary" }] as const;
 
-    const [indexFailure] = unsupportedEntryFailures(entries, {
+    const {
+      failures: [indexFailure],
+    } = inspectUnsupportedEntries(entries, {
       changedPaths,
       policyForFile,
       mode: "index",
     });
-    const [baseFailure] = unsupportedEntryFailures(entries, {
+    const {
+      failures: [baseFailure],
+    } = inspectUnsupportedEntries(entries, {
       changedPaths,
       policyForFile,
       mode: "base",
@@ -171,7 +175,7 @@ describe("runScan", () => {
     );
   });
 
-  it("fails closed for LFS but passes an intent-only index without dispatching", async () => {
+  it("is incomplete for LFS and passes an intent-only index without dispatching", async () => {
     let dispatchCalls = 0;
     const lfsReport = await runScan({
       repositoryRoot: "/repo",
@@ -211,8 +215,59 @@ describe("runScan", () => {
       exitCode: 0,
       changedFileCount: 0,
     });
-    expect(dispatchCalls).toBe(0);
+    expect(dispatchCalls).toBe(1);
   });
+
+  it.each(["assets/logo.png", "app/[id]/(icons)/a+b {1}!.png"])(
+    "runs the other checks when only the secrets check needs %s",
+    async (path) => {
+      let secretsPolicy: string | undefined;
+      let otherPolicy: string | undefined;
+      const report = await runScan({
+        repositoryRoot: "/repo",
+        dependencies: dependencies([], {
+          readIndexChangeSet: () =>
+            Promise.resolve(addedChangeSet(path, "src/a.ts")),
+          buildIndexSnapshots: () =>
+            Promise.resolve({
+              ...snapshotsWithUnsupported(path, "binary"),
+              unsupportedEntries: [{ path, kind: "git-lfs-pointer" }],
+            }),
+          dispatch: (_adapters, context) => {
+            secretsPolicy = context.policyForFile?.(
+              "secrets",
+              path,
+              "target",
+            ).severity;
+            otherPolicy = context.policyForFile?.(
+              "secrets",
+              "src/a.ts",
+              "target",
+            ).severity;
+            return Promise.resolve([
+              {
+                result: passing,
+                policy: Object.freeze({ ...config.checks.formatting }),
+              },
+            ]);
+          },
+        }),
+      });
+
+      expect(secretsPolicy).toBe("off");
+      expect(otherPolicy).toBe("error");
+      expect(report).toMatchObject({
+        outcome: "incomplete",
+        exitCode: 2,
+        appliedPathExclusions: [],
+        summary: { incomplete: 1, passed: 1 },
+      });
+      expect(report.checks[0]?.error).toMatchObject({
+        code: "GIT_LFS_POINTER",
+        path,
+      });
+    },
+  );
 
   it("reports every unsupported staged path relevant to enabled checks", async () => {
     let dispatchCalls = 0;
@@ -681,16 +736,14 @@ describe("runScan", () => {
       }),
     });
 
-    expect(report.checks).toMatchObject([
-      {
-        checkId: "zedbee",
-        status: "incomplete",
-        error: {
-          code: "GIT_LFS_POINTER",
-          message: "Zedbee cannot inspect a staged Git LFS pointer.",
-          path: "assets/large.dat",
-        },
+    expect(report.checks[0]).toMatchObject({
+      checkId: "zedbee",
+      status: "incomplete",
+      error: {
+        code: "GIT_LFS_POINTER",
+        message: "Zedbee cannot inspect a staged Git LFS pointer.",
+        path: "assets/large.dat",
       },
-    ]);
+    });
   });
 });

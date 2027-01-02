@@ -3,13 +3,14 @@ import {
   type FilePolicyResolver,
   createFilePolicyResolver,
 } from "../../../core/configuration/file-policy.js";
+import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
 import type { ChangeSet } from "../../../core/git/change-set.js";
 import { readPartlyStagedPaths } from "../../../core/git/partial-staging.js";
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { summarizeChanges } from "../../reports/index.js";
 import { indexSourceIdentity } from "../contract/source-identity.js";
 import { detectColdScanWorkload } from "./cold-scan-workload.js";
-import { unsupportedEntryFailures } from "./unsupported-inputs.js";
+import { inspectUnsupportedEntries } from "./unsupported-inputs.js";
 import { analyzeSession } from "./analyze.js";
 import {
   appliedPathExclusionsForConfig,
@@ -113,6 +114,23 @@ async function announceColdScanReference(
   }
 }
 
+/** The settings to analyze with, leaving out files nothing could read. */
+function readablePolicy(
+  { config, changeSet }: PreparedSource,
+  policyForFile: FilePolicyResolver,
+  exclusion: PathExclusion | undefined,
+) {
+  if (exclusion === undefined) return { config, policyForFile };
+  const readable = {
+    ...config,
+    exclusions: [...config.exclusions, exclusion],
+  };
+  return {
+    config: readable,
+    policyForFile: createFilePolicyResolver(readable, changeSet),
+  };
+}
+
 export async function prepareSession(
   run: SessionRun,
 ): Promise<AnalysisSession> {
@@ -145,20 +163,25 @@ export async function prepareSession(
   await announceColdScanReference(run, source, policyForFile);
   const snapshots = await buildSessionSnapshots(run, git, baseComparison);
   signal.throwIfAborted();
-  const failures = unsupportedEntryFailures(snapshots.unsupportedEntries, {
-    changedPaths: new Set(changeSet.files.keys()),
-    policyForFile,
-    mode: state.source.mode,
-    ...defined({ checkIds: options.preflightCheckIds }),
-  });
-  if (failures.length > 0) return { kind: "unsupported", ...source, failures };
-  return analyzeSession(run, {
+  const { failures, exclusion } = inspectUnsupportedEntries(
+    snapshots.unsupportedEntries,
+    {
+      changedPaths: new Set(changeSet.files.keys()),
+      policyForFile,
+      mode: state.source.mode,
+      ...defined({ checkIds: options.preflightCheckIds }),
+    },
+  );
+  if (failures.length > 0 && exclusion === undefined)
+    return { kind: "unsupported", ...source, failures };
+  const input = {
     git,
-    config,
-    policyForFile,
+    ...readablePolicy(source, policyForFile, exclusion),
     snapshots,
     changeSet: split
       ? await addSplitLineRanges(run, source, snapshots, baseComparison)
       : changeSet,
-  });
+  };
+  const session = await analyzeSession(run, input);
+  return session.kind === "analyzed" ? { ...session, failures } : session;
 }

@@ -44,6 +44,8 @@ export type AnalysisSession =
       readonly kind: "analyzed";
       readonly executions: readonly CheckExecutionResult[];
       readonly targetInspection: RepositoryInspection;
+      /** Changed files that could not be read and were left out. */
+      readonly failures?: readonly ScanFailureInput[];
     });
 
 export interface AnalysisSessionOptions {
