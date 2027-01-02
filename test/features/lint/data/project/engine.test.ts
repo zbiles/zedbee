@@ -130,6 +130,19 @@ it("runs the installed type-aware TypeScript engine on captured tsconfig", async
   ]);
 });
 
+it("lets a configuration import the packages ESLint brings along", async () => {
+  const { input, checkoutRoot } = await fixture(
+    'import js from "@eslint/js"; export default [js.configs.recommended];',
+  );
+  await mkdir(join(checkoutRoot, "node_modules/@eslint"));
+  await symlink(
+    join(source, "node_modules/@eslint/js"),
+    join(checkoutRoot, "node_modules/@eslint/js"),
+  );
+  const result = await runProjectEslint(input);
+  expect(result.diagnostics.map(({ ruleId }) => ruleId)).toEqual(["no-undef"]);
+});
+
 it("runs installed JSX accessibility rules without applying managed patches", async () => {
   const f = await fixture(
     "import a11y from 'eslint-plugin-jsx-a11y';export default [{files:['**/*.jsx'],languageOptions:{parserOptions:{ecmaFeatures:{jsx:true}}},plugins:{'jsx-a11y':a11y},rules:{'jsx-a11y/alt-text':'warn'}}];",
