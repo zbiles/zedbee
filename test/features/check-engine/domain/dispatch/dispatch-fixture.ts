@@ -1,3 +1,4 @@
+import type { Writable } from "../../../../helpers/writable.js";
 import type { CheckResult } from "../../../../../src/core/findings/types.js";
 import type { ResolvedConfig } from "../../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
@@ -32,7 +33,9 @@ export function createConfig(
   };
 }
 
-export function createContext(config: ResolvedConfig): CheckRunContext {
+export function createContext(
+  config: ResolvedConfig,
+): Writable<CheckRunContext> {
   const workspaceRoots = [
     ".",
     "apps/web",

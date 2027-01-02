@@ -5,8 +5,10 @@ import { resolveTargetPolicy } from "../../../src/core/configuration/target-poli
 import { assertProjectEslintConfiguration } from "../../../src/core/configuration/project-eslint.js";
 import {
   managedPolicyScalarKeys,
-  snapshotManagedPolicy,
+  managedPolicyKeys,
 } from "../../../src/core/configuration/settings-registry.js";
+import { SettingsConflictError } from "../../../src/core/configuration/settings-conflict.js";
+import type { CheckId } from "../../../src/core/catalog/check-ids.js";
 import type { RepositoryInspection } from "../../../src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
@@ -48,9 +50,9 @@ describe("project ESLint configuration", () => {
     });
     expect(resolved.reporting.projectEslintMessages).toBe("redacted");
     expect(managedPolicyScalarKeys("lint")).toContain("engine");
-    expect(() =>
-      snapshotManagedPolicy("lint", resolved.checks.lint),
-    ).not.toThrow();
+    expect(managedPolicyKeys("lint")).toEqual(
+      expect.arrayContaining(Object.keys(resolved.checks.lint)),
+    );
     expect(
       config({ schemaVersion: 2, reporting: { projectEslintMessages: "full" } })
         .reporting.projectEslintMessages,
@@ -110,6 +112,41 @@ describe("project ESLint configuration", () => {
       );
     },
   );
+
+  it("stops only the checks that project ESLint can take over", () => {
+    const conflicting = config({
+      schemaVersion: 2,
+      overrides: [
+        { files: ["packages/ui/**"], checks: { lint: { engine: "project" } } },
+        { files: ["packages/ui/src/generated/**"], checks: { lint: "off" } },
+      ],
+    });
+    const policy = (checkId: CheckId) =>
+      resolveTargetPolicy(
+        conflicting,
+        checkId,
+        { id: ".", relativeRoot: ".", kind: "workspace" },
+        inspection,
+      );
+    for (const checkId of [
+      "lint",
+      "reactCorrectness",
+      "reactAccessibility",
+    ] as const)
+      expect(() => policy(checkId)).toThrow(SettingsConflictError);
+    for (const checkId of ["secrets", "formatting", "types"] as const)
+      expect(policy(checkId).severity).toBe("error");
+  });
+
+  it("ignores an engine override for a workspace that is gone", () => {
+    const input = {
+      schemaVersion: 2,
+      overrides: [
+        { files: ["packages/old/**"], checks: { lint: { engine: "project" } } },
+      ],
+    };
+    expect(lint(input)).toMatchObject({ engine: "managed", severity: "error" });
+  });
 
   it("rejects inherited and later matching managed overrides in a project workspace", () => {
     for (const overrides of [

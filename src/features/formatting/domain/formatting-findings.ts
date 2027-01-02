@@ -1,19 +1,15 @@
+import { defined } from "../../../shared/defined.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
-import type { Finding } from "../../../core/findings/types.js";
-import {
-  type ChangedFile,
-  intersectRanges,
-} from "../../../core/git/change-set.js";
+import type { CheckResult, Finding } from "../../../core/findings/types.js";
+import type { LineRange } from "../../../core/git/change-set.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { formattingFingerprint } from "./fingerprint.js";
-import { formattingTransformationRanges } from "../data/format-diff.js";
-
-function stagedRanges(
-  context: CheckRunContext,
-  file: string,
-): ChangedFile["addedRanges"] {
-  return context.changeSet.files.get(file)?.addedRanges ?? [];
-}
+import {
+  formattingProblems,
+  type FormattedVersion,
+} from "./formatting-problems.js";
 
 export function finding(
   file: string,
@@ -44,24 +40,61 @@ export function finding(
   };
 }
 
-interface FormattedFile {
-  readonly file: string;
-  readonly source: string;
-  readonly formatted: string;
+/** A problem on lines the change did not add, such as next to a deletion. */
+function findingElsewhere(
+  file: string,
+  { start, end }: LineRange,
+  engine: "managed" | "project",
+): Finding {
+  const found = finding(file, start, end, engine);
+  return {
+    ...found,
+    attribution: {
+      ...found.attribution,
+      evidence: ["The file matched the Prettier format before this change"],
+    },
+  };
+}
+
+interface FormattedFile extends FormattedVersion {
   readonly engine: "managed" | "project";
 }
 
-/** Reports only the formatting changes that overlap staged lines. */
+/** Reports the formatting problems this change causes. */
 export async function attributeFormatting(
   context: CheckRunContext,
-  { file, source, formatted, engine }: FormattedFile,
+  input: FormattedFile,
 ): Promise<Finding[]> {
-  const transformations = await formattingTransformationRanges(
-    source,
-    formatted,
-    { signal: context.signal },
-  );
-  return intersectRanges(transformations, stagedRanges(context, file)).map(
-    (range) => finding(file, range.start, range.end, engine),
-  );
+  try {
+    const { file, engine } = input;
+    const { onStagedLines, elsewhere } = await formattingProblems(
+      context,
+      input,
+    );
+    return [
+      ...onStagedLines.map(({ start, end }) =>
+        finding(file, start, end, engine),
+      ),
+      ...elsewhere.map((range) => findingElsewhere(file, range, engine)),
+    ].sort((a, b) => a.location!.startLine! - b.location!.startLine!);
+  } catch (error) {
+    if (!(error instanceof CheckIncompleteError)) throw error;
+    throw new CheckIncompleteError({
+      code: error.code,
+      message: `The formatting comparison for ${input.file} exceeded its time limit.`,
+      path: input.file,
+      remediation: error.remediation,
+    });
+  }
+}
+
+export function comparisonIncomplete(error: CheckIncompleteError): CheckResult {
+  return incompleteResult({
+    checkId: "formatting",
+    durationMs: 0,
+    code: error.code,
+    message: error.message,
+    ...defined({ path: error.path }),
+    remediation: error.remediation,
+  });
 }

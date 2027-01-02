@@ -140,15 +140,14 @@ describe("temporary report store", () => {
     });
     const state = await storedState(created.reportPath!);
     const reports = [
-      { fileName: basename(created.reportPath!), createdGeneration: 1 },
+      { fileName: basename(created.reportPath!), createdAtMs: 1 },
       ...Array.from({ length: 10_000 }, (_, index) => ({
         fileName: `zedbee-scan-report-19700101000000-${index + 2}.json`,
-        createdGeneration: 1,
+        createdAtMs: 1,
       })),
     ];
     const serialized = `${JSON.stringify({
-      schemaVersion: 1,
-      generation: 1,
+      schemaVersion: 2,
       reports,
     })}\n`;
     expect(Buffer.byteLength(serialized)).toBeLessThan(1024 * 1024);
@@ -184,9 +183,8 @@ describe("temporary report store", () => {
       await writeFile(
         state.path,
         `${JSON.stringify({
-          schemaVersion: 1,
-          generation: 1,
-          reports: [{ fileName, createdGeneration: 1 }],
+          schemaVersion: 2,
+          reports: [{ fileName, createdAtMs: 1 }],
         })}\n`,
       );
 
@@ -302,11 +300,11 @@ describe("temporary report store", () => {
     const state = await storedState(initial.reportPath!);
     const reports = Array.from({ length: 10_000 }, (_, index) => ({
       fileName: `zedbee-scan-report-19700101000000-${index + 2}.json`,
-      createdGeneration: 1,
+      createdAtMs: Date.now(),
     }));
     await writeFile(
       state.path,
-      `${JSON.stringify({ schemaVersion: 1, generation: 1, reports })}\n`,
+      `${JSON.stringify({ schemaVersion: 2, reports })}\n`,
       { mode: 0o600 },
     );
 

@@ -49,7 +49,7 @@ formatting to every unchanged file.
 
 | Check ID                 | Coverage                                                    | Scope and attribution                                                                                                          | Important limitation                                                                                                                  |
 | ------------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `formatting`             | Prettier formatting                                         | Transforms staged target files and intersects formatting changes with added lines                                              | Managed fixing formats the complete current working file, including unstaged work                                                     |
+| `formatting`             | Prettier formatting                                         | Transforms staged target files; reports every problem in a file that was formatted before, otherwise those on added lines      | Managed fixing formats the complete current working file, including unstaged work                                                     |
 | `lint`                   | ESLint, typescript-eslint, and managed correctness rules    | Compares workspace diagnostics and attributes locations/entities                                                               | Managed lint does not load project ESLint plugins or executable config; [project ESLint](#experimental-project-eslint) requires trust |
 | `types`                  | TypeScript diagnostics                                      | Compares isolated baseline/target programs for each workspace                                                                  | Changed source and source losing coverage require a contained snapshot project                                                        |
 | `cyclomaticComplexity`   | Branch-path complexity                                      | Compares changed syntax entities against `max` and worsening policy                                                            | Thresholds require team calibration                                                                                                   |
@@ -326,7 +326,7 @@ Duplication attribution compares individual source occurrences across the select
 
 ### Bundled ESLint and React rules
 
-`lint`, `reactCorrectness`, and `reactAccessibility` accept a `rules` object. A value can be a severity (`"off"`, `"warn"`, `"error"`, `0`, `1`, or `2`) or an array such as `["error", { "argsIgnorePattern": "^_" }]`. Each check has a bounded editor-schema inventory: bundled rules are supported, while unknown rules, rules belonging to another check, and custom plugins are rejected. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and may change only with a Zedbee engine upgrade.
+`lint`, `reactCorrectness`, and `reactAccessibility` accept a `rules` object. A value can be a severity (`"off"`, `"warn"`, `"error"`, `0`, `1`, or `2`) or an array such as `["error", { "argsIgnorePattern": "^_" }]`. Each check has a bounded editor-schema inventory: bundled rules are supported, while unknown rules, rules belonging to another check, and custom plugins are rejected. As in ESLint, an override that gives only a severity keeps the options set earlier. Rule options follow the analyzer and plugin versions pinned by the installed Zedbee release and may change only with a Zedbee engine upgrade.
 
 `lint.typeInformation` accepts `"required"` or `"when-available"` and defaults to `"required"`. Typed lint loads every contained TypeScript project in a workspace. A file covered by any loaded project receives type-aware rules. Under `"required"`, an uncovered file blocks typed lint if it changed, lost its baseline coverage, or has `when: "always"`; unchanged existing coverage gaps are skipped. Under an explicit `"when-available"` file policy, it receives the bundled basic TypeScript rules without rules that require project type information. This setting is file-scoped and can be limited with an override such as `{ "files": ["tools/*.ts"], "checks": { "lint": { "typeInformation": "when-available" } } }`.
 
@@ -592,7 +592,8 @@ dependencies. Swarm does not automatically install dependencies. Legacy
 file formats are outside this initial boundary. Captured files over 32 MiB or a mirror that cannot reproduce every captured input make project analysis incomplete rather than silently omitting data. Next.js, Jest, and import-plugin
 combinations have not yet been certified by the compatibility fixtures. Plugin
 results use ESLint's standard interface; unsupported execution or a plugin crash
-is incomplete analysis, with no silent managed fallback. Project-rule automatic
+is incomplete analysis, with no silent managed fallback. A syntax error is
+reported as `eslint/parsing-error` where it is. Project-rule automatic
 fixes are not enabled.
 
 Project mode analyzes captured source and local configuration imports. Both

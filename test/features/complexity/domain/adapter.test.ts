@@ -1,3 +1,4 @@
+import { identitiesOf } from "../../../helpers/changed-identities.js";
 import { syntaxIdentity } from "../../../helpers/source-identity.js";
 import { describe, expect, it } from "vitest";
 import { writeFile } from "node:fs/promises";
@@ -438,10 +439,15 @@ it("reports each metric's most expensive decision without including nested funct
     const changed = collectChangedEntities(source, "src/value.ts", [
       { start: 1, end: 7 },
     ]);
-    const finding = attributeMetricDelta(undefined, outer!, changed, {
-      limit: 1,
-      blockWorsening: true,
-    });
+    const finding = attributeMetricDelta(
+      undefined,
+      outer!,
+      identitiesOf(changed),
+      {
+        limit: 1,
+        blockWorsening: true,
+      },
+    );
     expect(finding.message).toContain(
       name === "cyclomatic-complexity"
         ? "complexity 3 (limit 1). Largest branch at line 2 (+2)."

@@ -53,8 +53,7 @@ export class AnalyzerCapacityError extends RangeError {
 
 /** Bound accepted local payloads before cloning. Service frame limits precede this. */
 export function analyzerRequestRetentionBytes(value: unknown): number {
-  let bytes = 0,
-    fields = 0;
+  let bytes = 0;
   const seen = new Set<object>();
   const pending: unknown[] = [value];
   while (pending.length) {
@@ -87,10 +86,7 @@ export function analyzerRequestRetentionBytes(value: unknown): number {
         for (const key in item)
           if (Object.hasOwn(item, key)) {
             bytes += 64 + key.length * 2;
-            if (
-              ++fields > LIMITS.analyzerJobs.requestFields ||
-              bytes > LIMITS.analyzerJobs.requestBytes
-            )
+            if (bytes > LIMITS.analyzerJobs.requestBytes)
               throw new AnalyzerCapacityError("request");
             const descriptor = Object.getOwnPropertyDescriptor(item, key)!;
             if (!("value" in descriptor))

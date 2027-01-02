@@ -4,7 +4,6 @@ import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
 import type { ApplicableCheck } from "../../../../core/checks/contract/adapter.js";
-import { immutablePolicy } from "./context.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
   settleIncomplete,
@@ -15,6 +14,7 @@ import { executionResult } from "./execution-result.js";
 import { executeDispatchTarget } from "./target.js";
 import { incompleteResult } from "../../../../core/checks/results/incomplete-result.js";
 import { resolveScheduledTargetPolicy } from "./policy-scheduling.js";
+import { SettingsConflictError } from "../../../../core/configuration/settings-conflict.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
 
 /** Reports a target whose policy failed with the same events as a run target. */
@@ -22,6 +22,7 @@ function settleTargetPolicyFailure(
   { clock, emit, settled }: DispatchSchedule,
   checkId: string,
   target: CheckTarget,
+  error: unknown,
 ): void {
   const label = checkLabel(checkId);
   const queuedAt = clock();
@@ -43,8 +44,15 @@ function settleTargetPolicyFailure(
     target: target.id,
     durationMs: 0,
     code: "TARGET_POLICY_FAILED",
-    message: `${label} could not resolve policy for ${target.id}.`,
-    remediation: "Check the target configuration and run zedbee doctor.",
+    ...(error instanceof SettingsConflictError
+      ? {
+          message: `${label} has settings that cannot be used. ${error.message}`,
+          remediation: "Correct .zedbeerc.jsonc, stage it, and try again.",
+        }
+      : {
+          message: `${label} could not resolve policy for ${target.id}.`,
+          remediation: "Check the target configuration and run zedbee doctor.",
+        }),
   });
   const execution = executionResult(result, null, { target });
   emit({
@@ -69,8 +77,6 @@ function scheduleTargetJob(
   { applicability, target, policy }: TargetJob,
 ): void {
   const { clock, collectObservations, emit, options } = schedule;
-  const executionPolicy = immutablePolicy(adapter.id, policy);
-
   schedule.scheduledTargets.push({ checkId: adapter.id, target });
   schedule.jobs.push(async (queuedAt) => {
     recordPerformance({
@@ -99,7 +105,7 @@ function scheduleTargetJob(
       adapter,
       context: checkContext,
       target,
-      policy: executionPolicy,
+      policy,
       requiresBaseline: applicability.requiresBaseline,
       clock,
       emit,
@@ -141,8 +147,8 @@ export async function scheduleTargets(
         context: checkContext,
         policyForFile: checkContext.policyForFile,
       });
-    } catch {
-      settleTargetPolicyFailure(schedule, adapter.id, target);
+    } catch (error) {
+      settleTargetPolicyFailure(schedule, adapter.id, target, error);
       continue;
     }
     if (policy === undefined) {
