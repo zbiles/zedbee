@@ -29,6 +29,20 @@ export class SnapshotError extends Error {
   }
 }
 
+/** Two tracked names that a disk which ignores letter case cannot both hold. */
+export class SnapshotNameClashError extends SnapshotError {
+  constructor(
+    readonly path: string,
+    readonly otherPath: string,
+  ) {
+    super(
+      "SNAPSHOT_CONSTRUCTION_FAILED",
+      "Zedbee cannot write two paths that differ only by letter case.",
+    );
+    this.name = "SnapshotNameClashError";
+  }
+}
+
 function samePath(left: string, right: string): boolean {
   return process.platform === "win32"
     ? left.toLowerCase() === right.toLowerCase()

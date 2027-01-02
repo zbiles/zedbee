@@ -12,6 +12,25 @@ export function entityIdentityPrefix(kind: string, file: string): string {
   return `${kind}:${file}:`;
 }
 
+type NamedEntity = Pick<ObservationEntity, "kind" | "file" | "name"> & {
+  readonly identity: string;
+};
+
+/** The identity without its kind and file. */
+export function payload(entity: NamedEntity): string {
+  return entity.identity.slice(
+    entityIdentityPrefix(entity.kind, entity.file).length,
+  );
+}
+
+/** What same-named siblings share: the identity without its ordinal. */
+export function family(entity: NamedEntity): string {
+  const member = payload(entity).replace(/^occurrence=[0-9]+\//u, "");
+  return member === `${entity.kind}=${encodeURIComponent(entity.name)}`
+    ? entity.name
+    : member;
+}
+
 const OPAQUE_NAME = /^name-[a-f0-9]{64}$/u;
 
 const SYNTAX_NAME =

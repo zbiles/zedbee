@@ -14,7 +14,8 @@ import {
   syntaxErrorMessage,
 } from "../contract/syntax-error.js";
 import { sourceForFile } from "../data/formatting-source.js";
-import { prettierParserFor } from "../../../core/checks/applicability/formatting-paths.js";
+import { isSupportedPrettierPath } from "../../../core/checks/applicability/formatting-paths.js";
+import { managedParserFor } from "../../../core/checks/applicability/managed-parser.js";
 import type { ManagedFile } from "../data/target-files.js";
 
 async function checkManagedFile(
@@ -26,13 +27,12 @@ async function checkManagedFile(
   try {
     const source = await sourceForFile(context.snapshots.targetDir, file);
     if (source === undefined) return 0;
-    const parser = prettierParserFor(file);
-    if (parser === undefined) return 0;
+    if (!isSupportedPrettierPath(file)) return 0;
     const format = (text: string) =>
       prettier.format(text, {
         ...prettierOptions(settings),
         filepath: file,
-        parser,
+        parser: managedParserFor(file, text)!,
       });
     const formatted = await format(source);
     findings.push(

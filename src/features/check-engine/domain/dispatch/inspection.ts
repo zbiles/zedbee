@@ -2,16 +2,16 @@ import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolve
 import { isCheckId } from "../../../../core/catalog/check-ids.js";
 import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type {
+  CheckAdapter,
   CheckApplicability,
   InspectionContext,
 } from "../../../../core/checks/contract/adapter.js";
-import type { AdapterSnapshot } from "./adapter.js";
-import { snapshotApplicability } from "./applicability-snapshot.js";
+import { inspectionContext, type DispatchContext } from "./context.js";
+import { compareCodeUnits } from "../../../../shared/compare.js";
 import {
-  immutablePolicy,
-  inspectionContext,
-  type DispatchContext,
-} from "./context.js";
+  sanitizeCheckTarget,
+  type CheckTarget,
+} from "../../../../core/catalog/check-target.js";
 import { settleIncomplete, type DispatchSchedule } from "./schedule.js";
 import {
   CheckIncompleteError,
@@ -22,11 +22,9 @@ import { projectWorkspaceComparison } from "../../../../core/checks/contract/wor
 
 /** An enabled adapter together with what its inspection established. */
 export interface InspectedAdapter {
-  readonly adapter: AdapterSnapshot;
+  readonly adapter: CheckAdapter;
   readonly checkContext: DispatchContext;
-  readonly inspectPolicy: ResolvedCheckPolicy;
-  /** Immutable copy of `inspectPolicy` attached to reported results. */
-  readonly executionPolicy: Readonly<ResolvedCheckPolicy>;
+  readonly policy: ResolvedCheckPolicy;
   readonly applicability: CheckApplicability;
 }
 
@@ -86,14 +84,14 @@ function resolvePolicyForInspection(
 function settleInspectionFailure(
   schedule: DispatchSchedule,
   checkId: string,
-  executionPolicy: Readonly<ResolvedCheckPolicy>,
+  policy: ResolvedCheckPolicy,
   error: unknown,
 ): void {
   if (error instanceof CheckIncompleteError) {
     settleIncomplete(
       schedule,
       { checkId, ...incompleteErrorDetails(error) },
-      executionPolicy,
+      policy,
     );
     return;
   }
@@ -109,37 +107,59 @@ function settleInspectionFailure(
   );
 }
 
+function sortedTargets(
+  targets: readonly CheckTarget[],
+): readonly CheckTarget[] {
+  return targets
+    .map(sanitizeCheckTarget)
+    .sort((left, right) => compareCodeUnits(left.id, right.id));
+}
+
+/** Sorts what a check said about its scope, and makes its names safe to show. */
+function inReportOrder(applicability: CheckApplicability): CheckApplicability {
+  const { independentTargets = [], unchangedLintTargets = [] } = applicability;
+  const {
+    uncoveredPaths = [],
+    unownedPaths = [],
+    outputFolderPaths = [],
+  } = applicability;
+  return {
+    ...applicability,
+    ...(applicability.applies
+      ? { targets: sortedTargets(applicability.targets) }
+      : {}),
+    independentTargets: sortedTargets(independentTargets),
+    unchangedLintTargets: sortedTargets(unchangedLintTargets),
+    uncoveredPaths: uncoveredPaths.toSorted(compareCodeUnits),
+    unownedPaths: unownedPaths.toSorted(compareCodeUnits),
+    outputFolderPaths: outputFolderPaths.toSorted(compareCodeUnits),
+  };
+}
+
 /**
  * Resolves the adapter's policy and asks whether it applies. Returns undefined
  * when the check is disabled or its failure has already been recorded.
  */
 export async function inspectAdapter(
   schedule: DispatchSchedule,
-  adapter: AdapterSnapshot,
+  adapter: CheckAdapter,
 ): Promise<InspectedAdapter | undefined> {
   if (!mayBeEnabled(schedule.context, adapter.id)) return undefined;
-  const inspectPolicy = resolvePolicyForInspection(schedule, adapter.id);
-  if (inspectPolicy === undefined) return undefined;
-  const executionPolicy = immutablePolicy(adapter.id, inspectPolicy);
+  const policy = resolvePolicyForInspection(schedule, adapter.id);
+  if (policy === undefined) return undefined;
   const checkContext =
     adapter.language === "python"
       ? schedule.adapterContext
       : projectWorkspaceComparison(schedule.adapterContext, adapter.id);
   try {
-    const applicability = snapshotApplicability(
-      await Reflect.apply(adapter.inspect, undefined, [
-        inspectionContext(checkContext, adapter.id, inspectPolicy),
-      ]),
+    const applicability = inReportOrder(
+      await adapter.inspect(
+        inspectionContext(checkContext, adapter.id, policy),
+      ),
     );
-    return {
-      adapter,
-      checkContext,
-      inspectPolicy,
-      executionPolicy,
-      applicability,
-    };
+    return { adapter, checkContext, policy, applicability };
   } catch (error) {
-    settleInspectionFailure(schedule, adapter.id, executionPolicy, error);
+    settleInspectionFailure(schedule, adapter.id, policy, error);
     return undefined;
   }
 }

@@ -15,6 +15,7 @@ import {
 import type {
   CheckObservationSet,
   CheckRunContext,
+  ObservationCheckAdapter,
 } from "../../../../core/checks/contract/adapter.js";
 import { observationCacheEngineIdentity } from "../../../../core/checks/contract/engine-identity.js";
 import {
@@ -29,13 +30,10 @@ import {
   needsContextualDiagnosticDetails,
   retainDiagnosticDetails,
 } from "../../../../core/checks/results/diagnostic-session.js";
-import type { AdapterSnapshot } from "./adapter.js";
 import { DispatchCacheKeys } from "./cache-key-inputs.js";
 import type { DispatchContext } from "./context.js";
 import type { DispatchOptions } from "./options.js";
 import { stagedBroadEvidence } from "./staged-broad-evidence.js";
-
-type ObservationAdapter = Extract<AdapterSnapshot, { output: "observations" }>;
 
 function recordCacheEvent(
   checkId: string,
@@ -122,11 +120,11 @@ class DispatchObservationCollector {
   }
 
   async collect(
-    adapter: ObservationAdapter,
+    adapter: ObservationCheckAdapter,
     runContext: CheckRunContext,
   ): Promise<CheckObservationSet> {
     if (usesProjectEngine(runContext.policy))
-      return Reflect.apply(adapter.collect, undefined, [runContext]);
+      return adapter.collect(runContext);
     const engineIdentity = this.mayUseCache(adapter.id, runContext)
       ? this.engineIdentityFor(adapter.id)
       : undefined;
@@ -185,12 +183,12 @@ class DispatchObservationCollector {
   }
 
   private async collectFresh(
-    adapter: ObservationAdapter,
+    adapter: ObservationCheckAdapter,
     runContext: CheckRunContext,
   ): Promise<CheckObservationSet> {
     const value = await this.sanitizeMessages(
       await captureDiagnosticDetails(runContext, () =>
-        Reflect.apply(adapter.collect, undefined, [runContext]),
+        adapter.collect(runContext),
       ),
     );
     retainDiagnosticDetails(value);
@@ -256,7 +254,7 @@ class DispatchObservationCollector {
 }
 
 export type CollectObservations = (
-  adapter: ObservationAdapter,
+  adapter: ObservationCheckAdapter,
   runContext: CheckRunContext,
 ) => Promise<CheckObservationSet>;
 

@@ -370,7 +370,7 @@ it.each([
       "/repo/.zedbeerc.jsonc",
     ),
     reason:
-      "Invalid Zedbee configuration at .zedbeerc.jsonc:3:5 (check): unknown setting.\n",
+      "Invalid Zedbee configuration at .zedbeerc.jsonc:3:5 (check): unknown setting.\nCorrect .zedbeerc.jsonc, stage it, and try again.\n",
   },
   {
     name: "a folder outside any repository",
@@ -392,8 +392,7 @@ it.each([
   );
 
   expect(result.exitCode).toBe(2);
-  expect(io.stderr).toEqual([
-    "Zedbee could not describe the configured checks.\n",
-    reason,
-  ]);
+  expect(io.stderr.join("")).toBe(
+    `Zedbee could not describe the configured checks.\n${reason}`,
+  );
 });

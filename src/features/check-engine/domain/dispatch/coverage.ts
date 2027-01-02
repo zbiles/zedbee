@@ -15,7 +15,7 @@ import {
 
 function settleUncoveredPaths(
   schedule: DispatchSchedule,
-  { adapter, applicability, executionPolicy }: InspectedAdapter,
+  { adapter, applicability, policy }: InspectedAdapter,
 ): void {
   const uncoveredPaths = applicability.uncoveredPaths ?? [];
   if (uncoveredPaths.length === 0) return;
@@ -31,7 +31,7 @@ function settleUncoveredPaths(
       remediation:
         "Verify that the selected target contains the project's package.json and that project discovery includes its source files, then retry.",
     },
-    executionPolicy,
+    policy,
   );
 }
 
@@ -51,7 +51,7 @@ function summarizePaths(paths: readonly string[]): string {
 /** Records changed source that is left unchecked, and why. */
 function settleSkippedPaths(
   schedule: DispatchSchedule,
-  { adapter, applicability, executionPolicy }: InspectedAdapter,
+  { adapter, applicability, policy }: InspectedAdapter,
 ): void {
   const { unownedPaths = [], outputFolderPaths = [] } = applicability;
   for (const [why, paths] of [
@@ -65,13 +65,13 @@ function settleSkippedPaths(
           checkId: adapter.id,
           skipReason: `${why}: ${summarizePaths(paths)}`,
         },
-        executionPolicy,
+        policy,
       );
 }
 
 function settleIndependentTargets(
   schedule: DispatchSchedule,
-  { adapter, applicability, executionPolicy }: InspectedAdapter,
+  { adapter, applicability, policy }: InspectedAdapter,
 ): void {
   for (const target of applicability.independentTargets ?? []) {
     settleSkipped(
@@ -82,7 +82,7 @@ function settleIndependentTargets(
         skipReason:
           "Workspace compiler inputs are independent of the selected changes",
       },
-      executionPolicy,
+      policy,
     );
   }
 }
@@ -93,14 +93,14 @@ function settleIndependentTargets(
  */
 function pythonCoversNativeCheck(
   { context, hasChangedJs, pythonChecks }: DispatchSchedule,
-  { adapter, inspectPolicy }: InspectedAdapter,
+  { adapter, policy }: InspectedAdapter,
 ): boolean {
   return (
     adapter.language !== "python" &&
     isCheckId(adapter.id) &&
     pythonChecks.has(adapter.id) &&
     !hasChangedJs &&
-    inspectPolicy.when !== "always" &&
+    policy.when !== "always" &&
     hasPythonChange(
       context.changeSet,
       adapter.id as CheckId,
@@ -111,7 +111,7 @@ function pythonCoversNativeCheck(
 
 function settleUnchangedLintTargets(
   schedule: DispatchSchedule,
-  { adapter, applicability, checkContext, executionPolicy }: InspectedAdapter,
+  { adapter, applicability, checkContext, policy }: InspectedAdapter,
 ): void {
   for (const target of applicability.unchangedLintTargets ?? []) {
     settleSkipped(
@@ -123,7 +123,7 @@ function settleUnchangedLintTargets(
           ? PYTHON_SOURCE_SKIP_REASON
           : "No changed source files require lint in this workspace",
       },
-      executionPolicy,
+      policy,
     );
   }
 }
@@ -131,7 +131,7 @@ function settleUnchangedLintTargets(
 /** Records why a check does not apply unless a specific result already did. */
 function settleNotApplicable(
   schedule: DispatchSchedule,
-  { adapter, applicability, executionPolicy }: InspectedAdapter,
+  { adapter, applicability, policy }: InspectedAdapter,
   suppressVacantNative: boolean,
 ): void {
   if (applicability.applies) return;
@@ -150,7 +150,7 @@ function settleNotApplicable(
   settleSkipped(
     schedule,
     { checkId: adapter.id, skipReason: applicability.reason },
-    executionPolicy,
+    policy,
   );
 }
 

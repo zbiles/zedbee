@@ -10,15 +10,28 @@ interface Route {
   readonly score?: number;
 }
 
+type Naming = (index: number) => string;
+
+const byPosition: Naming = (index) => `anonymous@${index}.0.2`;
+
+/** Blocks of one function that each define a `go`, numbered from the second. */
+const sameName: Naming = (index) =>
+  `${index === 0 ? "" : `occurrence=${index + 1}/`}function=main/function=go`;
+
 const OLD: Route = { path: "/old", answers: ["a", "b", "c", "d"] };
 const NEW: Route = { path: "/new", answers: ["w", "x", "y", "z"] };
 
 /** A file of route handlers, each known only by its position. */
 function snapshot(...routes: readonly Route[]) {
+  return namedSnapshot(byPosition, routes);
+}
+
+function namedSnapshot(naming: Naming, routes: readonly Route[]) {
   const source: string[] = [];
   const observations = routes.map(
     ({ path, answers, score = 9 }, index): Observation => {
-      const name = `anonymous@${index}.0.2`;
+      const identity = naming(index);
+      const name = identity.split("=").at(-1)!;
       const startLine = source.length + 1;
       source.push(
         `app.get("${path}", (query) => {`,
@@ -28,7 +41,7 @@ function snapshot(...routes: readonly Route[]) {
       return {
         check: "cyclomaticComplexity",
         rule: "cyclomatic-complexity",
-        identity: `function:${FILE}:${name}`,
+        identity: `function:${FILE}:${identity}`,
         severity: "error",
         message: "Cyclomatic complexity metric.",
         location: { file: FILE, startLine, endLine: source.length },
@@ -75,6 +88,19 @@ describe("pairUnnamedFunctions", () => {
       undefined,
       9,
     ]);
+  });
+
+  it("follows a function whose name is used again above it", () => {
+    const simple = { path: "/simple", answers: ["q"], score: 1 };
+    const edited = { ...OLD, answers: ["a", "b", "c", "e"] };
+    const named = (...routes: readonly Route[]) =>
+      namedSnapshot(sameName, routes);
+    expect(oldScores(named(OLD), named(simple, edited))).toEqual([
+      undefined,
+      9,
+    ]);
+    expect(oldScores(named(simple, OLD), named(edited))).toEqual([9]);
+    expect(oldScores(named(OLD), named(NEW, OLD))).toEqual([undefined, 9]);
   });
 
   it("counts the copy as new, not the original", () => {
