@@ -65,3 +65,16 @@ it.each(["vscode", "electron", "electron/main", "bun"])(
     expect(await brokenRules(specifier, {})).toEqual([]);
   },
 );
+
+it.each(["#gone", "~/gone", "@/gone"])(
+  "never takes a project's own shorthand for a package: %s",
+  async (specifier) => {
+    expect(await brokenRules(specifier, {})).toEqual([unresolved]);
+  },
+);
+
+it("does not look for an installed package that a path renames", async () => {
+  expect(await brokenRules("view", { view: ["./node_modules/react"] })).toEqual(
+    [],
+  );
+});

@@ -56,6 +56,33 @@ function unavailable(): Error {
   );
 }
 
+function isBusy(error: unknown): boolean {
+  return (error as NodeJS.ErrnoException).code === "EBUSY";
+}
+
+/**
+ * Another command holds the state for a few milliseconds while it saves. Giving
+ * up at once would lose an event, or send one again that was already received.
+ */
+function whenFree<T>(action: () => T): T {
+  const deadline = performance.now() + LIMITS.telemetry.busyMs;
+  for (;;) {
+    try {
+      return action();
+    } catch (error) {
+      if (!isBusy(error) || performance.now() >= deadline) throw error;
+      pause(LIMITS.telemetry.busyRetryMs);
+    }
+  }
+}
+
+const neverNotified = new Int32Array(new SharedArrayBuffer(4));
+
+/** Events are saved synchronously, also while the process exits. */
+function pause(milliseconds: number): void {
+  Atomics.wait(neverNotified, 0, 0, milliseconds);
+}
+
 function isDamagedState(error: unknown): boolean {
   return error instanceof SyntaxError || error instanceof z.ZodError;
 }
@@ -115,6 +142,12 @@ function readPrivate(
   }
 }
 
+const NO_STATE = {
+  persisted: undefined,
+  legacyFingerprint: undefined,
+  hasLegacy: false,
+} as const;
+
 export class TelemetryStore {
   constructor(readonly directory: string) {}
   private checkDirectory(create = false): boolean {
@@ -133,9 +166,10 @@ export class TelemetryStore {
   private snapshot(): {
     persisted: PersistedState | undefined;
     legacyFingerprint: string | undefined;
+    /** Whether an older release left its own preferences here. */
+    hasLegacy: boolean;
   } {
-    if (!this.checkDirectory())
-      return { persisted: undefined, legacyFingerprint: undefined };
+    if (!this.checkDirectory()) return NO_STATE;
     // Older wx/PID writers never touch this protocol's state, lease or outbox.
     // Their preference is read-only input; their recovery markers are never trusted.
     const legacyFile = readPrivate(join(this.directory, "state.json"), 300_000);
@@ -164,10 +198,11 @@ export class TelemetryStore {
       persisted,
       legacyFingerprint:
         legacy?.enabled === false ? legacyFile?.fingerprint : undefined,
+      hasLegacy: legacy !== undefined,
     };
   }
   read(): TelemetryState | undefined {
-    return this.snapshot().persisted?.state;
+    return whenFree(() => this.snapshot()).persisted?.state;
   }
   // Kernel ownership expires on process death. No retry, PID reclamation or unlink.
   lock(name: "state.lock" | "sender.lock" = "state.lock"): () => void {
@@ -218,8 +253,7 @@ export class TelemetryStore {
     try {
       return this.snapshot();
     } catch (error) {
-      if (choice === false && isDamagedState(error))
-        return { persisted: undefined, legacyFingerprint: undefined };
+      if (choice === false && isDamagedState(error)) return NO_STATE;
       throw error;
     }
   }
@@ -227,7 +261,7 @@ export class TelemetryStore {
     change: (state: TelemetryState) => void,
     choice?: boolean,
   ): TelemetryState {
-    const release = this.lock();
+    const release = whenFree(() => this.lock());
     try {
       const snapshot = this.snapshotForChoice(choice);
       const persisted: PersistedState = snapshot.persisted ?? {
@@ -255,6 +289,10 @@ export class TelemetryStore {
     }
   }
   initialize(): TelemetryState {
+    const { persisted, hasLegacy } = whenFree(() => this.snapshot());
+    const saved = persisted?.state;
+    // The older release may change its file at any time, so ours has to be saved.
+    if (!hasLegacy && saved?.installation_id !== undefined) return saved;
     return this.update((state) => {
       if (!state.enabled) return;
       // Retained for compatibility with existing on-disk state, not a UI notice.

@@ -95,7 +95,7 @@ export function changeSetFromPatch(patch: string): ChangeSet {
   }
   const headers = [
     ...patch.matchAll(
-      /^diff --git ([^\n]*)(?:\n(?:old mode|new mode|similarity index|dissimilarity index) [^\n]*)*(?:\nrename from ([^\n]*)\nrename to ([^\n]*))?/gm,
+      /(?<=^|\n)diff --git ([^\n]*)(?:\n(?:old mode|new mode|similarity index|dissimilarity index) [^\n]*)*(?:\nrename from ([^\n]*)\nrename to ([^\n]*))?/g,
     ),
   ];
   if (headers.length === 0 || headers.length !== files.length) {
