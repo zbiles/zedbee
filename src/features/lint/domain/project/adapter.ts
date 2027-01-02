@@ -18,7 +18,6 @@ import type {
   CheckObservationSet,
   CheckRunContext,
 } from "#src/core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
 import { runProjectEslint } from "#src/features/lint/data/project/engine.js";
@@ -32,26 +31,11 @@ import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
 import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
 import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
 import { projectLintScopeIsNarrow } from "#src/core/checks/applicability/project-eslint-scope.js";
+import {
+  EarlierConfigurationError,
+  projectEslintIncomplete,
+} from "./incomplete.js";
 import { pairingSources } from "./pairing-sources.js";
-
-const PROJECT_ESLINT_REMEDIATION = `Verify the selected project's ESLint ${SUPPORTED_PROJECT_ESLINT_VERSION} installation, npm lockfile, supported flat configuration, and explicit ESLint trust. Run zedbee doctor for setup details. No managed fallback was used.`;
-
-function projectEslintIncomplete(error: unknown): CheckIncompleteError {
-  return new CheckIncompleteError(
-    error instanceof ProjectEslintFailureError
-      ? {
-          code: error.code,
-          message: error.message,
-          remediation: PROJECT_ESLINT_REMEDIATION,
-        }
-      : {
-          code: "PROJECT_ESLINT_ANALYSIS_FAILED",
-          message:
-            "Project ESLint could not complete analysis of the captured configuration and source.",
-          remediation: PROJECT_ESLINT_REMEDIATION,
-        },
-  );
-}
 
 function targetWorkspace(context: CheckRunContext, side: SnapshotSide) {
   return findWorkspace(
@@ -174,6 +158,22 @@ function recordBaseline(
     baseline.observations.push(observation);
 }
 
+/** Lints files of the earlier version, with its own configuration. */
+async function lintEarlierVersion(
+  input: ProjectEslintInput,
+): Promise<ProjectEslintResult> {
+  try {
+    return await runProjectEslint(input);
+  } catch (error) {
+    if (
+      error instanceof ProjectEslintFailureError &&
+      error.code === "PROJECT_ESLINT_CONFIG_INVALID"
+    )
+      throw new EarlierConfigurationError();
+    throw error;
+  }
+}
+
 /** Lints files renamed into this project where their old workspace had them. */
 async function collectRenamedFiles(
   { context, input, full }: ProjectLintSession,
@@ -209,7 +209,7 @@ async function collectRenamedFiles(
       workspace.relativeRoot,
     );
     const oldFull = full && projectEslintSourceMessagesAllowed(permit);
-    const result = await runProjectEslint({
+    const result = await lintEarlierVersion({
       ...input,
       messages: oldFull ? "full" : "redacted",
       allowSourceMessages: oldFull,
@@ -250,7 +250,7 @@ async function collectBaseline(
     if (baseline.needed)
       recordBaseline(
         baseline,
-        await runProjectEslint({
+        await lintEarlierVersion({
           ...input,
           snapshotRoot: context.snapshots.baselineDir,
           files,

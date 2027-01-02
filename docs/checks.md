@@ -602,7 +602,9 @@ Project mode analyzes captured source and local configuration imports. Both
 baseline and target configurations run in fresh processes using the target's
 validated installed toolchain; Swarm does not recreate historical installations.
 A newly introduced configuration can establish new coverage without a baseline
-config. A broken existing baseline remains incomplete. Configurations requiring
+config. A broken existing baseline remains incomplete. This also happens when a
+commit removes an ESLint plugin, because the old configuration still loads it:
+change the configuration first, and remove the package in a later commit. Configurations requiring
 external local files, live checkout paths, network state, or extra environment
 variables are not guaranteed to reproduce. The worker receives PATH, fixed locale,
 a temporary HOME/TMPDIR, and Windows system paths where needed.
