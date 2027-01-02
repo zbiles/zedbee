@@ -14,9 +14,9 @@ import {
   type WorkerProject,
 } from "./worker-project.js";
 
-interface ProjectIgnoreFiles {
-  readonly prettierIgnore?: string;
-  readonly gitIgnore?: string;
+interface IgnoreFile {
+  readonly path: string;
+  readonly reason: "prettierignore" | "gitignore";
 }
 
 interface SupportedFile {
@@ -69,7 +69,7 @@ async function resolveOptions(
 
 /** Classifies and formats files with the project's own Prettier. */
 export class WorkerFiles {
-  private ignoreFiles: ProjectIgnoreFiles | undefined;
+  private ignoreFiles: readonly IgnoreFile[] | undefined;
   private readonly classifications = new Map<string, SupportedFile>();
 
   constructor(private readonly project: WorkerProject) {}
@@ -113,13 +113,9 @@ export class WorkerFiles {
     if (!isContainedPath(treeRoot, absolute)) {
       return { kind: "ignored", reason: "unsupported" };
     }
-    const { prettierIgnore, gitIgnore } = this.projectIgnoreFiles();
-    const ignorePaths = [prettierIgnore, gitIgnore].filter(
-      (path) => path !== undefined,
-    );
-    if (await this.isIgnoredBy(absolute, ignorePaths)) {
-      return { kind: "ignored", reason: await this.ignoreReason(absolute) };
-    }
+    for (const { path, reason } of this.projectIgnoreFiles())
+      if (await this.isIgnoredBy(absolute, path))
+        return { kind: "ignored", reason };
     const { options, configFile } = await resolveOptions(
       absolute,
       prettier,
@@ -146,50 +142,31 @@ export class WorkerFiles {
   }
 
   /**
-   * Explicit project-root ignore files only, checked once per worker session;
-   * other projects' files are not read.
+   * The ignore files of the repository and of the project, whichever folder
+   * Prettier is usually run from. Checked once per worker session.
    */
-  private projectIgnoreFiles(): ProjectIgnoreFiles {
+  private projectIgnoreFiles(): readonly IgnoreFile[] {
     if (this.ignoreFiles !== undefined) return this.ignoreFiles;
-    const directory = resolve(this.project.treeRoot, this.project.projectRoot);
-    const prettierIgnore = join(directory, ".prettierignore");
-    const gitIgnore = join(directory, ".gitignore");
-    this.ignoreFiles = {
-      ...(existsSync(prettierIgnore) ? { prettierIgnore } : {}),
-      ...(existsSync(gitIgnore) ? { gitIgnore } : {}),
-    };
+    const { treeRoot, projectRoot } = this.project;
+    const folders = new Set([treeRoot, resolve(treeRoot, projectRoot)]);
+    this.ignoreFiles = [...folders]
+      .flatMap((folder): IgnoreFile[] => [
+        { path: join(folder, ".prettierignore"), reason: "prettierignore" },
+        { path: join(folder, ".gitignore"), reason: "gitignore" },
+      ])
+      .filter(({ path }) => existsSync(path));
     return this.ignoreFiles;
   }
 
   private async isIgnoredBy(
     file: string,
-    ignorePaths: readonly string[],
+    ignorePath: string,
   ): Promise<boolean> {
-    if (ignorePaths.length === 0) return false;
     const info = await this.project.prettier.getFileInfo(file, {
-      ignorePath: [...ignorePaths],
+      ignorePath,
       withNodeModules: false,
       resolveConfig: false,
     });
-    return info.ignored === true;
-  }
-
-  private async ignoreReason(
-    file: string,
-  ): Promise<"prettierignore" | "gitignore"> {
-    const { prettierIgnore, gitIgnore } = this.projectIgnoreFiles();
-    if (
-      prettierIgnore !== undefined &&
-      (await this.isIgnoredBy(file, [prettierIgnore]))
-    ) {
-      return "prettierignore";
-    }
-    if (
-      gitIgnore !== undefined &&
-      (await this.isIgnoredBy(file, [gitIgnore]))
-    ) {
-      return "gitignore";
-    }
-    return "prettierignore";
+    return info.ignored;
   }
 }
