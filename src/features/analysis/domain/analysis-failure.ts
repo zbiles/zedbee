@@ -9,7 +9,10 @@ import { WorkingTreeCaptureError } from "../data/working-tree.js";
 import { GitResourcePolicyError } from "../../../core/git/resource-policy.js";
 import { GitCommandError } from "../../../core/git/errors.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { SnapshotError } from "../../../core/git/snapshot/path.js";
+import {
+  SnapshotError,
+  SnapshotNameClashError,
+} from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import {
   type InspectionFailureReason,
@@ -153,7 +156,7 @@ function sourcePhaseFailure(
       code: "CHANGE_DISCOVERY_FAILED",
       message: "Zedbee could not read the committed changes.",
       remediation:
-        "Verify the selected commits and local Git objects, then retry.",
+        "Verify the selected commits and local Git objects, then retry. In a partial clone, first run git fetch --refetch --no-filter to get the files it left out.",
     };
   }
   if (phase === "snapshot-construction") {
@@ -161,7 +164,7 @@ function sourcePhaseFailure(
       code: "SNAPSHOT_CONSTRUCTION_FAILED",
       message: "Zedbee could not construct the committed snapshots.",
       remediation:
-        "Verify the selected commits, local Git objects, and temporary-directory permissions, then retry.",
+        "Verify the selected commits, local Git objects, and temporary-directory permissions, then retry. In a partial clone, first run git fetch --refetch --no-filter to get the files it left out.",
     };
   }
   if (phase === "target-inspection") {
@@ -186,6 +189,13 @@ const INSPECTION_FAILURE_DETAILS = {
   "invalid-value": "This file has a field with the wrong kind of value.",
 } as const satisfies Readonly<Record<InspectionFailureReason, string>>;
 
+/** What makes a corrected file part of the next scan. */
+const RECORD_FIX: Readonly<Record<ScanMode, string>> = {
+  index: ", stage it,",
+  worktree: "",
+  base: ", commit it,",
+};
+
 function inspectionPhaseFailure(
   error: unknown,
   phase: ActiveScanPhase,
@@ -209,7 +219,7 @@ function inspectionPhaseFailure(
       path,
       message: `${failure.message} ${INSPECTION_FAILURE_DETAILS[error.reason]}`,
       remediation: error.reason.startsWith("invalid-")
-        ? "Correct this file, stage it, then retry."
+        ? `Correct this file${RECORD_FIX[mode]} then retry.`
         : "Provide a regular file or a link to a tracked target inside the repository at this path, or remove the link from the selected change, then retry.",
     };
   } catch {
@@ -240,7 +250,10 @@ function gitCommandFailure(
   return undefined;
 }
 
-function configPhaseFailure(error: ConfigError): ScanFailureInput {
+function configPhaseFailure(
+  error: ConfigError,
+  mode: ScanMode,
+): ScanFailureInput {
   switch (error.code) {
     case "CONFIG_UNSUPPORTED":
       return {
@@ -253,14 +266,13 @@ function configPhaseFailure(error: ConfigError): ScanFailureInput {
         code: error.code,
         message:
           "This project's Zedbee settings were written for an earlier release.",
-        remediation:
-          "Run zedbee init to upgrade them, then stage the changes and scan again. Your choices are kept.",
+        remediation: `Run zedbee init to upgrade them, then ${mode === "base" ? "commit" : "stage"} the changes and scan again. Your choices are kept.`,
       };
     default:
       return {
         code: error.code,
         message: error.message,
-        remediation: `Correct ${basename(error.configPath)}, stage it, and try again.`,
+        remediation: `Correct ${basename(error.configPath)}${RECORD_FIX[mode]} and try again.`,
       };
   }
 }
@@ -269,6 +281,15 @@ function snapshotPhaseFailure(
   error: SnapshotError,
   mode: ScanMode,
 ): ScanFailureInput {
+  if (error instanceof SnapshotNameClashError) {
+    return {
+      ...sourcePhaseFailure("snapshot-construction", mode),
+      path: error.path,
+      message: `Git tracks both ${error.otherPath} and ${error.path}. Their names differ only by letter case, and this computer's disk cannot hold both.`,
+      remediation:
+        "Rename or remove one of them in Git, then scan again. The commit that fixes this needs git commit --no-verify, because the commit before it still has both.",
+    };
+  }
   if (error.code === "UNRESOLVED_INDEX" && mode !== "base") {
     return {
       code: error.code,
@@ -333,7 +354,7 @@ export function phaseFailure(
   const typed = typedFailure(error);
   if (typed !== undefined) return typed;
   if (phase === "configuration" && error instanceof ConfigError) {
-    return configPhaseFailure(error);
+    return configPhaseFailure(error, mode);
   }
   if (
     error instanceof SnapshotError &&
