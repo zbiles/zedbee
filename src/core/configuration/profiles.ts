@@ -31,7 +31,8 @@ import {
   originForRepository,
   profileOrigins,
 } from "./origins.js";
-import { policyInput, policyPatch, resolvePolicy } from "./resolve-policy.js";
+import { mergePolicyPatch } from "./policy-overrides.js";
+import { policyInput, policyPatch } from "./resolve-policy.js";
 
 type MutableCheckPolicies = {
   -readonly [K in keyof ResolvedCheckPolicies]: ResolvedCheckPolicies[K];
@@ -181,9 +182,7 @@ function resolvePathExclusions(
       };
     }
     return {
-      files: Object.freeze(
-        entry.files.map((pattern) => pattern.replace(/^(?:\.\/)+/, "")),
-      ),
+      files: Object.freeze([...entry.files]),
       checks,
       reason: entry.reason.trim(),
     };
@@ -202,7 +201,7 @@ function applyRepositoryPolicies(
         ? undefined
         : policyInput(file.checks, checkId);
     const patch = input === undefined ? undefined : policyPatch(checkId, input);
-    checks[checkId] = resolvePolicy(checkId, checks[checkId], patch);
+    checks[checkId] = mergePolicyPatch(checks[checkId], patch ?? {});
     recordPatchOrigins(origins, checkId, patch, repositoryOrigin);
   }
 }

@@ -1,5 +1,10 @@
 import { expect, it } from "vitest";
 import { ConfigError } from "../../../src/core/configuration/config-error.js";
+import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+import {
+  isRepositoryOnlyKey,
+  managedPolicyKeys,
+} from "../../../src/core/configuration/settings-registry.js";
 import { parseConfigSource } from "../../../src/core/configuration/parse-config.js";
 
 function problemWith(settings: string): string {
@@ -78,6 +83,21 @@ it.each([
     '"git": { "timeout": "30 seconds" }',
     ':3:12 (git.timeout): Use a whole-number duration such as "500ms", "30s", "5m" or "1h".',
   ],
+  [
+    "a repository setting in an override",
+    '"overrides": [{ "files": ["a/**"], "checks": { "duplication": { "threshold": 9 } } }]',
+    ":3:67 (overrides.0.checks.duplication.threshold): this setting applies to the whole repository, so it cannot be used in an override. Set it in the top-level checks.",
+  ],
+  [
+    "a misspelled setting in an override",
+    '"overrides": [{ "files": ["a/**"], "checks": { "deadCode": { "serverity": "off" } } }]',
+    ":3:64 (overrides.0.checks.deadCode.serverity): unknown setting. Supported settings include severity, when.",
+  ],
+  [
+    "a line break in a reason",
+    '"exclusions": [{ "files": ["a/**"], "checks": ["lint"], "reason": "a\\nb" }]',
+    ":3:59 (exclusions.0.reason): Use one line of text without hidden or control characters.",
+  ],
 ])("explains %s", (_name, settings, expected) => {
   expect(problemWith(settings)).toBe(expected);
 });
@@ -98,4 +118,29 @@ it("quotes a name that could change the terminal", () => {
   const problem = problemWith('"checks": { "a\\u001b[31mb": "off" }');
   expect(problem).toContain(String.raw`(checks."a\u001b[31mb")`);
   expect(problem).not.toContain("\u001b");
+});
+
+it("reads a file that starts with a byte order mark", () => {
+  expect(
+    parseConfigSource(
+      '\uFEFF{ "schemaVersion": 2, "profile": "fast" }',
+      "/repo/.zedbeerc.jsonc",
+    ).profile,
+  ).toBe("fast");
+});
+
+it.each(CHECK_IDS)("knows which %s settings an override refuses", (checkId) => {
+  const allowed = new Set(
+    managedPolicyKeys(checkId).filter((key) => {
+      const problem = problemWith(
+        `"overrides": [{ "files": ["a/**"], "checks": { "${checkId}": { "${key}": {} } } }]`,
+      );
+      return (
+        !problem.includes("unknown setting") &&
+        !problem.includes("whole repository")
+      );
+    }),
+  );
+  for (const key of managedPolicyKeys(checkId))
+    expect(isRepositoryOnlyKey(checkId, key)).toBe(!allowed.has(key));
 });

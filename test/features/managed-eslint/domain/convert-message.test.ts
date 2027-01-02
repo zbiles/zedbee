@@ -151,6 +151,27 @@ describe("convertEslintMessage", () => {
     },
   );
 
+  it("keeps what the Hooks plugin says without the names in it", () => {
+    const observation = convertEslintMessage(
+      "src/app.tsx",
+      {
+        ruleId: "react-hooks/exhaustive-deps",
+        severity: 1,
+        message:
+          "React Hook useEffect has a missing dependency: 'secretName'. Either include it or remove the dependency array.",
+        line: 4,
+        column: 3,
+      },
+      "/snapshot",
+      "reactCorrectness",
+    );
+
+    expect(observation.message).toMatch(
+      /^React Hook .+ has a missing dependency: .+ Either include it or remove the dependency array\.$/u,
+    );
+    expect(observation.message).not.toContain("secretName");
+  });
+
   it("only marks exact managed lint and React diagnostics with an ESLint fix", () => {
     const message = {
       ruleId: "no-undef",
