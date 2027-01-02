@@ -125,10 +125,53 @@ function withDependents(
   return paths;
 }
 
+function filesByIdentity(
+  program: ts.Program | undefined,
+  canonicalRoot: string,
+): ReadonlyMap<string, ts.SourceFile> {
+  return new Map(
+    program
+      ?.getSourceFiles()
+      .map((source) => [
+        compilerNodeIdentity(
+          canonicalRoot,
+          programRealPath(program, source.fileName),
+        ),
+        source,
+      ]),
+  );
+}
+
+/**
+ * Whether a project gained or lost a file with global declarations. Changing an
+ * import such as `import "jest-dom"` does that, and the files that use those
+ * globals do not import the changed file.
+ */
+function globalFilesDiffer(
+  before: SnapshotProject,
+  after: SnapshotProject,
+): boolean {
+  const count = Math.max(before.programs.length, after.programs.length);
+  return Array.from({ length: count }, (_, at) => at).some((at) => {
+    const old = filesByIdentity(before.programs[at], before.canonicalRoot);
+    const next = filesByIdentity(after.programs[at], after.canonicalRoot);
+    const onlyIn = (
+      files: ReadonlyMap<string, ts.SourceFile>,
+      others: ReadonlyMap<string, ts.SourceFile>,
+    ) =>
+      [...files].some(
+        ([path, source]) => !others.has(path) && changesGlobalScope(source),
+      );
+    return onlyIn(old, next) || onlyIn(next, old);
+  });
+}
+
 function affectedPaths(
   context: CheckRunContext,
-  projects: readonly SnapshotProject[],
+  before: SnapshotProject,
+  after: SnapshotProject,
 ): AffectedScope {
+  const projects = [before, after];
   if (
     projects.some(({ programs }) =>
       programs.some(
@@ -137,7 +180,11 @@ function affectedPaths(
     )
   )
     return broad("unavailable");
-  if (anySourceFile(projects, referencesFilesByPath)) return broad("global");
+  if (
+    anySourceFile(projects, referencesFilesByPath) ||
+    globalFilesDiffer(before, after)
+  )
+    return broad("global");
   const changed = new Set(
     [...context.changeSet.files.values()].flatMap(({ path, previousPath }) =>
       previousPath ? [path, previousPath] : [path],
@@ -178,5 +225,5 @@ export async function selectAffectedScope(
     return broad("unavailable");
   const baseline = await coverage.load(before, "baseline");
   const target = await coverage.load(after, "target");
-  return affectedPaths(context, [baseline, target]);
+  return affectedPaths(context, baseline, target);
 }
