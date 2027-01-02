@@ -2,14 +2,6 @@ import { accessibilitySettingsSchema } from "./checks/accessibility.js";
 import { duplicationSettingsSchema } from "./checks/duplication.js";
 import { formattingSettingsSchema } from "./checks/formatting.js";
 import type { CheckId } from "../catalog/check-ids.js";
-import type {
-  ResolvedCheckPolicy,
-  ResolvedCheckPolicyPatch,
-} from "./resolved-config.js";
-import {
-  immutableConfigurationSnapshot,
-  unsupportedConfiguration,
-} from "./immutable-configuration.js";
 
 export const CONFIGURABLE_CHECK_IDS = [
   "formatting",
@@ -81,16 +73,4 @@ const POLICY_KEYS = Object.freeze({
 /** Every name a check accepts in the settings file. */
 export function managedPolicyKeys(checkId: CheckId): readonly string[] {
   return POLICY_KEYS[checkId];
-}
-
-export function snapshotManagedPolicy<
-  T extends ResolvedCheckPolicy | ResolvedCheckPolicyPatch,
->(checkId: CheckId, policy: Readonly<T>): Readonly<T> {
-  const allowed = new Set<string>(POLICY_KEYS[checkId]);
-  for (const key of Reflect.ownKeys(policy)) {
-    if (typeof key !== "string" || !allowed.has(key)) {
-      throw unsupportedConfiguration();
-    }
-  }
-  return immutableConfigurationSnapshot(policy) as Readonly<T>;
 }

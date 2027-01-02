@@ -18,7 +18,6 @@ import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
 } from "../../../../core/configuration/resolved-config.js";
-import { snapshotManagedPolicy } from "../../../../core/configuration/settings-registry.js";
 import { resolveTargetPolicy } from "../../../../core/configuration/target-policy.js";
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import type {
@@ -63,7 +62,7 @@ export function resolveInspectionPolicy(
     root.when === "always" || patches.some((patch) => patch.when === "always")
       ? "always"
       : "relevant";
-  return snapshotManagedPolicy(checkId, { ...root, severity, when });
+  return { ...root, severity, when };
 }
 
 export function targetWorkspaces(

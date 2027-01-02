@@ -4,7 +4,6 @@ import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
 import type { ApplicableCheck } from "../../../../core/checks/contract/adapter.js";
-import { immutablePolicy } from "./context.js";
 import type { InspectedAdapter } from "./inspection.js";
 import {
   settleIncomplete,
@@ -69,8 +68,6 @@ function scheduleTargetJob(
   { applicability, target, policy }: TargetJob,
 ): void {
   const { clock, collectObservations, emit, options } = schedule;
-  const executionPolicy = immutablePolicy(adapter.id, policy);
-
   schedule.scheduledTargets.push({ checkId: adapter.id, target });
   schedule.jobs.push(async (queuedAt) => {
     recordPerformance({
@@ -99,7 +96,7 @@ function scheduleTargetJob(
       adapter,
       context: checkContext,
       target,
-      policy: executionPolicy,
+      policy,
       requiresBaseline: applicability.requiresBaseline,
       clock,
       emit,

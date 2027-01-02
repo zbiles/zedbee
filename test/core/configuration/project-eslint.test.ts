@@ -5,7 +5,7 @@ import { resolveTargetPolicy } from "../../../src/core/configuration/target-poli
 import { assertProjectEslintConfiguration } from "../../../src/core/configuration/project-eslint.js";
 import {
   managedPolicyScalarKeys,
-  snapshotManagedPolicy,
+  managedPolicyKeys,
 } from "../../../src/core/configuration/settings-registry.js";
 import type { RepositoryInspection } from "../../../src/core/project/types.js";
 
@@ -48,9 +48,9 @@ describe("project ESLint configuration", () => {
     });
     expect(resolved.reporting.projectEslintMessages).toBe("redacted");
     expect(managedPolicyScalarKeys("lint")).toContain("engine");
-    expect(() =>
-      snapshotManagedPolicy("lint", resolved.checks.lint),
-    ).not.toThrow();
+    expect(managedPolicyKeys("lint")).toEqual(
+      expect.arrayContaining(Object.keys(resolved.checks.lint)),
+    );
     expect(
       config({ schemaVersion: 2, reporting: { projectEslintMessages: "full" } })
         .reporting.projectEslintMessages,

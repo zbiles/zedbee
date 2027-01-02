@@ -7,6 +7,7 @@ import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolve
 import type { CheckResult } from "../../../../core/findings/types.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
 import type {
+  CheckAdapter,
   CheckExecutionResult,
   CheckObservationSet,
   CheckRunContext,
@@ -31,7 +32,6 @@ import { observationCheckResult } from "../results/observation-result.js";
 import { resultForProgress } from "../../../../core/checks/results/progress-result.js";
 import { sanitizeFixCandidates } from "../../../../core/checks/results/sanitize-fix-candidates.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
-import type { AdapterSnapshot } from "./adapter.js";
 import { scopedContext, type DispatchContext } from "./context.js";
 import type { ScanEvent } from "./events.js";
 import { executionResult } from "./execution-result.js";
@@ -40,7 +40,7 @@ import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 /** One check of one target, with everything needed to run and report it. */
 interface DispatchTargetJob {
-  readonly adapter: AdapterSnapshot;
+  readonly adapter: CheckAdapter;
   readonly context: DispatchContext;
   readonly target: CheckTarget;
   readonly policy: Readonly<ResolvedCheckPolicy>;
@@ -149,7 +149,7 @@ class TargetExecution {
         return this.attributeObservations(observations);
       }
       case "attributed-result":
-        return Reflect.apply(adapter.check, undefined, [runContext]);
+        return adapter.check(runContext);
     }
   }
 
@@ -263,10 +263,7 @@ class TargetExecution {
       return {};
     try {
       const candidates = sanitizeFixCandidates(
-        await Reflect.apply(adapter.planFixes, undefined, [
-          runContext,
-          displayed.findings,
-        ]),
+        await adapter.planFixes(runContext, displayed.findings),
         {
           checkId: adapter.id,
           findingIds: displayed.findings.map((finding) => finding.id),
