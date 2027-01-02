@@ -61,6 +61,22 @@ function signalGroup(signal: NodeJS.Signals): void {
   signalProcessGroup(pid, signal);
 }
 
+function terminateWorker(): void {
+  if (workerClosed) return;
+  posixTerminationRequested = true;
+  worker?.kill("SIGTERM");
+}
+
+/** A cancelled worker may leave children that it had no time to stop. */
+function terminateChildren(): void {
+  try {
+    signalGroup("SIGTERM");
+  } catch {
+    // macOS refuses to signal a group that has already exited. The timer in
+    // stop() still ends one that has not.
+  }
+}
+
 function complete(): void {
   if (finished) return;
   finished = true;
@@ -130,9 +146,11 @@ function stop(cancelled: boolean): void {
     else forceWindows();
     return;
   }
-  // SIGTERM on completion discards the worker and any surviving descendants;
-  // cancellation first permits managed child cleanup through AbortSignal.
-  if (!cancelled) signalGroup("SIGTERM");
+  // Completion discards the worker and any surviving descendants. Cancellation
+  // signals only the worker, even while it is too busy to read a message. One
+  // with files to remove ignores that and stops its own children first.
+  if (cancelled) terminateWorker();
+  else signalGroup("SIGTERM");
   timer = setTimeout(
     () => signalGroup("SIGKILL"),
     LIMITS.processes.terminationGraceMs,
@@ -311,7 +329,9 @@ function workerStopped(
     exitCode === 0 ? "invalid-response" : "abnormal-exit",
     workerExit,
   );
+  const wasStopping = stopping;
   if (!stopping) stop(false);
   if (process.platform === "win32") checkWindowsStopped();
   else if (!groupAlive()) complete();
+  else if (wasStopping) terminateChildren();
 }
