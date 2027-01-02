@@ -1,5 +1,5 @@
 import { existsSync } from "node:fs";
-import { mkdir, readFile, symlink } from "node:fs/promises";
+import { mkdir, readFile, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
@@ -194,6 +194,43 @@ it("accepts a configuration change beside very many old problems", async () => {
   ).toBeUndefined();
   expect(report.outcome).toBe("pass");
   expect(report.summary.warnings).toBe(0);
+});
+
+it("lints only the old files that could explain a problem", async () => {
+  const repo = await fixture("export default [];");
+  const log = join(repo.root, "node_modules/linted.log");
+  await repo.write(
+    "eslint.config.mjs",
+    `import { appendFileSync } from "node:fs";
+import { basename } from "node:path";
+const log = (context) => {
+  appendFileSync(${JSON.stringify(log)}, basename(context.filename) + "\\n");
+  return {};
+};
+export default [
+  { ignores: ["eslint.config.mjs"] },
+  { plugins: { local: { rules: { log: { create: log } } } },
+    rules: { "local/log": "error", "no-undef": "warn" } },
+];`,
+  );
+  await repo.write("clean.js", "export const clean = 1;\n");
+  await repo.write("old.js", "missing();\n");
+  await repo.write("before.js", "export const moved = 1;\n");
+  await repo.commitAll("old problem");
+  await repo.write("app.js", "export const value = 2;\n");
+  await repo.git(["mv", "before.js", "after.js"]);
+  await repo.write("notes.md", "Makes the whole project be linted.\n");
+  await repo.git(["add", "."]);
+  await writeFile(log, "");
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(report.summary.warnings).toBe(0);
+  const linted = (await readFile(log, "utf8")).trim().split("\n").sort();
+  expect(linted).toEqual(
+    ["after.js", "app.js", "clean.js", "old.js"] // the new version
+      .concat(["app.js", "before.js", "old.js"]) // the old version
+      .sort(),
+  );
 });
 
 it("introduces a new flat configuration without requiring it in HEAD", async () => {

@@ -1,4 +1,3 @@
-import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
 import {
   baselineUsesProjectEslint,
   loadBaselineConfig,
@@ -18,6 +17,7 @@ import type {
   CheckObservationSet,
   CheckRunContext,
 } from "#src/core/checks/contract/adapter.js";
+import { renamedPaths } from "#src/core/findings/attribution/renamed-paths.js";
 import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 import { convertProjectEslintDiagnostic } from "./diagnostics.js";
 import { runProjectEslint } from "#src/features/lint/data/project/engine.js";
@@ -139,13 +139,32 @@ async function openSession(
 
 /** Baseline coverage gathered across every workspace that supplied it. */
 interface BaselineLint {
-  /** Without this, the old files are found but not linted. */
-  readonly needed: boolean;
+  /** Whether problems in this old file could match one in the new version. */
+  readonly needs: (file: string) => boolean;
   readonly files: string[];
   readonly checkedFiles: string[];
   readonly observations: Observation[];
   /** False when no baseline workspace used the project's ESLint. */
   compared: boolean;
+}
+
+/**
+ * An old problem only matches one in the same file, or in code that the change
+ * moved, so the other old files are not worth linting. A base comparison also
+ * reports the old files it covered, so it lints them all.
+ */
+function oldFilesToLint(
+  { baseComparison, changeSet }: CheckRunContext,
+  targetObservations: readonly Observation[],
+): (file: string) => boolean {
+  if (baseComparison) return () => true;
+  if (targetObservations.length === 0) return () => false;
+  const renames = renamedPaths(changeSet.files);
+  const withProblems = new Set(
+    targetObservations.map(({ location }) => location?.file),
+  );
+  return (file) =>
+    renames.has(file) || changeSet.files.has(file) || withProblems.has(file);
 }
 
 function recordBaseline(
@@ -203,7 +222,8 @@ async function collectRenamedFiles(
     )
       continue;
     baseline.compared = true;
-    if (!baseline.needed) continue;
+    const needed = files.filter(baseline.needs);
+    if (needed.length === 0) continue;
     const permit = await requireProjectEslintTrust(
       input.checkoutRoot,
       workspace.relativeRoot,
@@ -216,9 +236,9 @@ async function collectRenamedFiles(
       projectRoot: workspace.relativeRoot,
       permit,
       snapshotRoot: context.snapshots.baselineDir,
-      files,
+      files: needed,
     });
-    baseline.files.push(...files);
+    baseline.files.push(...needed);
     recordBaseline(baseline, result, oldFull);
   }
 }
@@ -229,12 +249,12 @@ async function collectBaseline(
   session: ProjectLintSession,
   files: readonly string[],
   targetFiles: readonly string[],
-  needed: boolean,
+  needs: BaselineLint["needs"],
 ): Promise<BaselineLint> {
   const { context, input, full } = session;
   const baseline: BaselineLint = {
-    needed,
-    files: [...files],
+    needs,
+    files: files.filter(needs),
     checkedFiles: [],
     observations: [],
     compared: false,
@@ -247,13 +267,13 @@ async function collectBaseline(
     files.length > 0
   ) {
     baseline.compared = true;
-    if (baseline.needed)
+    if (baseline.files.length > 0)
       recordBaseline(
         baseline,
         await lintEarlierVersion({
           ...input,
           snapshotRoot: context.snapshots.baselineDir,
-          files,
+          files: [...baseline.files],
         }),
         full,
       );
@@ -291,7 +311,7 @@ async function collectWithProjectEslint(
     session,
     baselineFiles,
     targetFiles,
-    needsOldSide(context, targetObservations),
+    oldFilesToLint(context, targetObservations),
   );
   const sources = await pairingSources({
     baselineDir: context.snapshots.baselineDir,
