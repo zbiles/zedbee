@@ -6,10 +6,12 @@ import type {
 } from "../project/types.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import { mergePolicyPatch, overrideMatchesAny } from "./policy-overrides.js";
+import { SettingsConflictError } from "./settings-conflict.js";
 import type {
   ResolvedCheckPolicies,
   ResolvedCheckPolicyPatch,
   ResolvedConfig,
+  ResolvedPolicyOverride,
 } from "./resolved-config.js";
 
 /** Reject inert managed configuration that project ESLint would otherwise ignore. */
@@ -24,8 +26,8 @@ function assertProjectOwnedPolicy(
     lint.severity === "off" ||
     patches.some((patch) => patch.severity === "off")
   ) {
-    throw new TypeError(
-      'Project ESLint cannot be selected while lint is off. Enable lint explicitly or select engine "managed".',
+    throw new SettingsConflictError(
+      'Project ESLint checks a whole workspace, so lint cannot be off for it or for some of its files. Remove the setting that turns lint off there, or select engine "managed".',
     );
   }
   const origin = config.configurationOrigins;
@@ -63,8 +65,8 @@ function assertProjectOwnedPolicy(
         patch.settings !== undefined,
     )
   ) {
-    throw new TypeError(
-      'Project ESLint replaces managed lint, React, and accessibility rules. Remove explicit managed rule/settings overrides and React/accessibility severity overrides in that workspace, or select engine "managed".',
+    throw new SettingsConflictError(
+      'Project ESLint replaces managed lint, React, and accessibility rules. Remove the rules, rule settings, and React or accessibility severities that reach that workspace, including those set for the whole repository, or select engine "managed".',
     );
   }
 }
@@ -81,6 +83,16 @@ export function resolveWorkspaceLintPolicy(
     }
   }
   return policy;
+}
+
+/** A workspace that was deleted or renamed can leave its override behind. */
+function matchesNoWorkspace(
+  override: ResolvedPolicyOverride,
+  inspection: RepositoryInspection,
+): boolean {
+  return !inspection.workspaces.some(({ manifestPath, sourceFiles }) =>
+    overrideMatchesAny(override, [manifestPath, ...sourceFiles]),
+  );
 }
 
 /** Conservative glob overlap: an unknown wildcard may reach any workspace below its literal prefix. */
@@ -141,10 +153,14 @@ function assertEngineOverridesSelectWorkspaces(
   const selectsWorkspace = (pattern: string) =>
     pattern === "**" ||
     (pattern.endsWith("/**") && roots.has(pattern.slice(0, -3)));
-  for (const { checks, files, excludeFiles } of config.overrides) {
+  for (const override of config.overrides) {
+    const { checks, files, excludeFiles } = override;
     if (checks.lint?.engine === undefined) continue;
-    if (excludeFiles !== undefined || !files.every(selectsWorkspace))
-      throw new TypeError(
+    if (
+      (excludeFiles !== undefined || !files.every(selectsWorkspace)) &&
+      !matchesNoWorkspace(override, inspection)
+    )
+      throw new SettingsConflictError(
         "ESLint engine overrides must select an entire inspected workspace using its literal path followed by /**.",
       );
   }
@@ -181,7 +197,7 @@ function assertNoManagedReactExclusions(
         scopeMayReachWorkspace(exclusion.files, workspace, inspection)),
   );
   if (excludesManagedReact)
-    throw new TypeError(
+    throw new SettingsConflictError(
       "Project ESLint owns React and accessibility coverage; remove managed React/accessibility path exclusions from that workspace.",
     );
 }

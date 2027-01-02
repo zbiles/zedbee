@@ -1,6 +1,4 @@
-import { createRequire } from "node:module";
-import { Worker } from "node:worker_threads";
-import { diffLines, type Change } from "diff";
+import { diffArrays } from "diff";
 import {
   mergeLineRanges,
   type LineRange,
@@ -8,17 +6,6 @@ import {
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 const comparisonTimeoutMs = 2_000;
-const diffModule = createRequire(import.meta.url).resolve("diff");
-
-// Fixed code only. File contents are passed as data, never evaluated as code.
-// Resolving the dependency here works in both source tests and the npm package.
-const comparisonWorker = `
-  const { parentPort, workerData } = require("node:worker_threads");
-  const { diffLines } = require(workerData.diffModule);
-  parentPort.postMessage(diffLines(workerData.source, workerData.formatted, {
-    timeout: workerData.timeoutMs,
-  }));
-`;
 
 interface ComparisonOptions {
   readonly signal?: AbortSignal;
@@ -41,13 +28,12 @@ function checkBudget(deadline: number, signal?: AbortSignal): void {
   if (Date.now() >= deadline) throw timeoutError();
 }
 
-const splitLines = (text: string): readonly string[] =>
+export const splitLines = (text: string): readonly string[] =>
   text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 
 interface ChangedMiddle {
-  /** How many lines come before it, and how many the source has in all. */
+  /** How many lines come before it. */
   readonly offset: number;
-  readonly sourceLines: number;
   readonly before: readonly string[];
   readonly after: readonly string[];
 }
@@ -71,145 +57,115 @@ function changedMiddle(source: string, formatted: string): ChangedMiddle {
     tail++;
   return {
     offset: start,
-    sourceLines: Math.max(1, before.length),
     before: before.slice(start, before.length - tail),
     after: after.slice(start, after.length - tail),
   };
 }
 
-function compareInWorker(
-  source: string,
-  formatted: string,
-  deadline: number,
-  signal?: AbortSignal,
-): Promise<Change[]> {
-  checkBudget(deadline, signal);
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(comparisonWorker, {
-      eval: true,
-      execArgv: [],
-      workerData: {
-        source,
-        formatted,
-        diffModule,
-        timeoutMs: Math.max(1, deadline - Date.now()),
-      },
-    });
-    let settled = false;
-    const finish = (error: unknown, changes?: Change[]) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", abort);
-      // Wait for termination so cancelled or timed-out work cannot keep running.
-      void worker.terminate().then(() => {
-        if (error !== undefined) reject(error);
-        else resolve(changes!);
-      }, reject);
-    };
-    const abort = () =>
-      finish(new DOMException("Formatting comparison aborted", "AbortError"));
-    const timer = setTimeout(
-      () => finish(timeoutError()),
-      Math.max(0, deadline - Date.now()),
-    );
-    worker.once("message", (changes: Change[] | undefined) => {
-      if (changes === undefined || Date.now() >= deadline)
-        finish(timeoutError());
-      else finish(undefined, changes);
-    });
-    worker.once("error", (error) => finish(error));
-    worker.once("exit", () =>
-      finish(
-        new Error(
-          "Formatting comparison worker exited before returning a result",
-        ),
-      ),
-    );
-    signal?.addEventListener("abort", abort, { once: true });
-    if (signal?.aborted) abort();
-  });
+/**
+ * What a line says, without what formatters usually change. Comparing these
+ * keeps a restyled file from looking like a different one, which would take
+ * too long to compare.
+ */
+const contentOf = (line: string): string =>
+  line.replaceAll(/[\s;,]+/gu, "").replaceAll("'", '"');
+
+/** A run of lines that both versions share, or that only one of them has. */
+interface LineRun {
+  readonly added?: boolean;
+  readonly removed?: boolean;
+  readonly count: number;
 }
 
-function lineCount(value: string, reportedCount: number | undefined): number {
-  if (reportedCount !== undefined) {
-    return reportedCount;
-  }
-  if (value === "") {
-    return 0;
-  }
-  const breaks = value.match(/\n/g)?.length ?? 0;
-  return breaks + (value.endsWith("\n") ? 0 : 1);
+/** Lines the formatter adds without touching the lines around them. */
+export interface FormattingInsertion {
+  /** The source line above it: 0 at the start of the file. */
+  readonly after: number;
+  readonly text: string;
 }
 
-/** Where the source changes. An insertion is reported on the line after it. */
-function rangesInSource(
-  changes: readonly Change[],
-  offset: number,
-  sourceLines: number,
-): LineRange[] {
-  const ranges: LineRange[] = [];
-  let sourceLine = offset + 1;
+export interface FormattingChanges {
+  /** Source lines the formatter rewrites or removes. */
+  readonly rewritten: readonly LineRange[];
+  readonly insertions: readonly FormattingInsertion[];
+}
+
+function changesInSource(
+  runs: readonly LineRun[],
+  { offset, before, after }: ChangedMiddle,
+): FormattingChanges {
+  const rewritten: LineRange[] = [];
+  const insertions: FormattingInsertion[] = [];
+  let source = 0;
+  let target = 0;
   let previousWasRemoval = false;
 
-  for (const change of changes) {
-    const count = lineCount(change.value, change.count);
-    if (change.removed === true) {
-      if (count > 0) {
-        ranges.push({ start: sourceLine, end: sourceLine + count - 1 });
-        sourceLine += count;
-      }
-      previousWasRemoval = true;
-    } else if (change.added === true) {
-      if (!previousWasRemoval) {
-        const anchor = Math.min(sourceLine, sourceLines);
-        ranges.push({ start: anchor, end: anchor });
-      }
-      previousWasRemoval = false;
+  for (const { added, removed, count } of runs) {
+    if (added === true) {
+      if (!previousWasRemoval)
+        insertions.push({
+          after: offset + source,
+          text: after.slice(target, target + count).join(""),
+        });
+      target += count;
+    } else if (removed === true) {
+      rewritten.push({
+        start: offset + source + 1,
+        end: offset + source + count,
+      });
+      source += count;
     } else {
-      sourceLine += count;
-      previousWasRemoval = false;
+      for (let end = source + count; source < end; source++, target++)
+        if (before[source] !== after[target])
+          rewritten.push({
+            start: offset + source + 1,
+            end: offset + source + 1,
+          });
     }
+    previousWasRemoval = removed === true;
   }
 
-  return mergeLineRanges(ranges);
+  return { rewritten: mergeLineRanges(rewritten), insertions };
 }
 
-export async function formattingTransformationRanges(
+/** The line an insertion is reported on: the one after it, or the last. */
+export function insertionRange(
+  { after }: FormattingInsertion,
+  sourceLines: number,
+): LineRange {
+  const line = Math.min(after + 1, sourceLines);
+  return { start: line, end: line };
+}
+
+export function formattingChanges(
   source: string,
   formatted: string,
   options: ComparisonOptions = {},
-): Promise<LineRange[]> {
+): FormattingChanges {
   const timeoutMs = options.timeoutMs ?? comparisonTimeoutMs;
   if (!Number.isFinite(timeoutMs) || timeoutMs < 0)
     throw new TypeError("Invalid formatting comparison time limit");
   const deadline = Date.now() + timeoutMs;
   checkBudget(deadline, options.signal);
-  if (source === formatted) {
-    return [];
-  }
+  if (source === formatted) return { rewritten: [], insertions: [] };
 
-  const { offset, sourceLines, before, after } = changedMiddle(
-    source,
-    formatted,
-  );
+  const middle = changedMiddle(source, formatted);
+  const { offset, before, after } = middle;
   checkBudget(deadline, options.signal);
   const kept = new Set(before);
   // Nothing in between survives, so there is nothing to tell apart.
   if (before.length > 0 && !after.some((line) => kept.has(line)))
-    return [{ start: offset + 1, end: offset + before.length }];
+    return {
+      rewritten: [{ start: offset + 1, end: offset + before.length }],
+      insertions: [],
+    };
 
-  const oldText = before.join("");
-  const newText = after.join("");
-  // Small edits finish without starting a worker. Bound both time and edit
-  // distance here so large ambiguous rewrites cannot monopolize the main thread.
-  const immediate = diffLines(oldText, newText, {
-    maxEditLength: 32,
-    timeout: Math.min(10, Math.max(1, deadline - Date.now())),
+  const oldLines = before.map(contentOf);
+  const newLines = after.map(contentOf);
+  // Undefined when the time runs out.
+  const runs = diffArrays(oldLines, newLines, {
+    timeout: Math.max(1, deadline - Date.now()),
   });
-  checkBudget(deadline, options.signal);
-  const changes =
-    immediate ??
-    (await compareInWorker(oldText, newText, deadline, options.signal));
-  return rangesInSource(changes, offset, sourceLines);
+  if (runs === undefined) throw timeoutError();
+  return changesInSource(runs, middle);
 }

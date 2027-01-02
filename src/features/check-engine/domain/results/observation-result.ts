@@ -26,7 +26,7 @@ import {
 } from "./baseline-pairing.js";
 import { changedEntities } from "./changed-entities.js";
 import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
-import { effectiveMetricPolicy, metricFindings } from "./metric-findings.js";
+import { metricFindings } from "./metric-findings.js";
 import { captureObservationSources } from "./observation-paths.js";
 import {
   assertUniqueMetricFingerprints,
@@ -204,12 +204,6 @@ export async function observationCheckResult(
       : sanitizeComparisonContext(rawSet.comparisonContext);
   requireComparableInputs(checkId, rawSet, comparison);
   let set = snapshotSet(rawSet, checkId, context.target, requiresBaseline);
-  const hasMetrics = [...set.baseline, ...set.target].some(
-    (observation) => observation.metric !== undefined,
-  );
-  const metricPolicy = hasMetrics
-    ? effectiveMetricPolicy(checkId, context.policy)
-    : undefined;
   assertUniqueMetricFingerprints("baseline", set.baseline);
   assertUniqueMetricFingerprints("target", set.target);
   const moves = await movesFor(checkId, set, context);
@@ -230,9 +224,7 @@ export async function observationCheckResult(
     sources.targetRegistry,
   );
   const nonMetricFindings = identityFindings(set, entities, context, {
-    compareAllObservations:
-      checkDefinition(checkId)?.metric === "severity" &&
-      metricPolicy === undefined,
+    compareAllObservations: checkDefinition(checkId)?.metric === "severity",
     followsOldProblems:
       pairedByLocation || checkDefinition(checkId)?.pairsByValue === true,
   });

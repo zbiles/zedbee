@@ -282,13 +282,13 @@ describe("explicit immutable source input capture", () => {
     expect(independent.formatting.map(({ rule }) => rule)).toEqual([
       "prettier",
     ]);
-    expect(reads()).toBe(8);
+    expect(reads()).toBe(9);
     const selections = [baseline, target].map((fixture) => ({
       snapshotRoot: fixture.root,
       paths: [path],
     }));
     const captured = (await captureAnalysisSources(selections))!;
-    expect(reads()).toBe(10);
+    expect(reads()).toBe(11);
     await target.write(path, safe);
     try {
       await withAnalysisSourceCapture(captured, async () => {
@@ -296,7 +296,7 @@ describe("explicit immutable source input capture", () => {
         expect(await collect()).toEqual(independent);
         await unlink(join(target.root, path));
         expect(await collect()).toEqual(independent);
-        expect(reads()).toBe(10);
+        expect(reads()).toBe(11);
         const cancelled = { ...context, signal: AbortSignal.abort() };
         await expect(lintAdapter.collect(cancelled)).rejects.toThrow();
         await expect(
@@ -318,7 +318,7 @@ describe("explicit immutable source input capture", () => {
           secrets: [],
           formatting: [],
         });
-        expect(reads()).toBe(12);
+        expect(reads()).toBe(13);
       });
     } finally {
       await fresh.close();

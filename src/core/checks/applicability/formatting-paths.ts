@@ -20,14 +20,22 @@ const PARSERS = {
   ".yml": "yaml",
 } as const;
 
+/** Prettier writes these the way npm does, with every list on its own lines. */
+const PACKAGE_MANIFESTS: ReadonlySet<string> = new Set([
+  "package.json",
+  "composer.json",
+]);
+
 type SupportedExtension = keyof typeof PARSERS;
 
-type PrettierParser = (typeof PARSERS)[SupportedExtension];
+type PrettierParser = (typeof PARSERS)[SupportedExtension] | "json-stringify";
 
 export function prettierParserFor(file: string): PrettierParser | undefined {
   if (isGeneratedLockfile(file)) {
     return undefined;
   }
+  if (PACKAGE_MANIFESTS.has(basename(file.replaceAll("\\", "/"))))
+    return "json-stringify";
   return PARSERS[extname(file).toLowerCase() as SupportedExtension];
 }
 

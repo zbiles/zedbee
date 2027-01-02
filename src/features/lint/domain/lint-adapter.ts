@@ -134,10 +134,11 @@ async function collectManagedLint(
   engineFactory: ManagedEslintFactory,
 ): Promise<CheckObservationSet> {
   const dependencies = new CapturedDependencies(context);
+  const narrow = await isChangedSourceLintScope(context);
   const coverage = createSnapshotProjectCoverage(context, "lint", {
     dependencies,
+    changedFilesOnly: narrow,
   });
-  const narrow = await isChangedSourceLintScope(context);
   const selected =
     context.baseComparison && narrow ? new Set<string>() : undefined;
   const changes =

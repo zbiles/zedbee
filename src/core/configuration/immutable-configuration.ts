@@ -1,6 +1,6 @@
 import { copyStrictJson } from "./strict-json.js";
 
-export function unsupportedConfiguration(): TypeError {
+function unsupportedConfiguration(): TypeError {
   return new TypeError(
     "Managed configuration must contain only JSON-compatible data.",
   );

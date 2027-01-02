@@ -1,15 +1,14 @@
 import { lstat, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { capturedSourceInput } from "../../../core/files/source-capture.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 
 export async function sourceForFile(
-  context: CheckRunContext,
+  snapshotRoot: string,
   file: string,
   maxBytes?: number,
 ): Promise<string | undefined> {
-  const targetPath = join(context.snapshots.targetDir, file);
-  const captured = capturedSourceInput(context.snapshots.targetDir, file);
+  const targetPath = join(snapshotRoot, file);
+  const captured = capturedSourceInput(snapshotRoot, file);
   if (captured !== undefined) {
     if (captured.entry === undefined) {
       throw new Error("Missing captured formatting source.");

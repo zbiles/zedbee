@@ -89,7 +89,7 @@ To create a GitHub PR workflow, select **Add GitHub pull-request workflow** duri
 
 The checkout needs enough Git history to find where the branches split. On GitHub Actions, set `actions/checkout` to `fetch-depth: 0`. This mode checks committed code and reads configuration from the checked-out commit.
 
-The commit hooks do not cover ordinary `git rebase` or `git cherry-pick` operations. `scan --base origin/main` validates the aggregate changes from the unique merge base to committed HEAD; it does not inspect staged or unstaged edits. To check each replayed commit in a linear stack, first ensure the worktree is clean and the installed CLI is available, then run:
+The commit hooks do not cover ordinary `git rebase` or `git cherry-pick` operations. `scan --base origin/main` validates the aggregate changes from the merge base to committed HEAD; it does not inspect staged or unstaged edits. To check each replayed commit in a linear stack, first ensure the worktree is clean and the installed CLI is available, then run:
 
 ```bash
 git rebase --reschedule-failed-exec --exec 'node ./node_modules/zedbee/dist/cli.js scan --base HEAD^' origin/main

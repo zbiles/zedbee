@@ -9,7 +9,10 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
 } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { isAnalyzerWorker } from "../../../core/checks/processes/analyzer-worker.js";
+import {
+  isAnalyzerWorker,
+  withCleanupBeforeExit,
+} from "../../../core/checks/processes/analyzer-worker.js";
 
 const JSCPD_REPORT = "jscpd-report.json";
 
@@ -65,7 +68,14 @@ async function execute(
  * Run jscpd and hand its raw JSON report to `use`, before its configuration
  * and output are removed.
  */
-export async function withJscpdReport<T>(
+export function withJscpdReport<T>(
+  run: JscpdRun,
+  use: (rawReport: unknown) => Promise<T>,
+): Promise<T> {
+  return withCleanupBeforeExit(() => runWithFiles(run, use));
+}
+
+async function runWithFiles<T>(
   run: JscpdRun,
   use: (rawReport: unknown) => Promise<T>,
 ): Promise<T> {
