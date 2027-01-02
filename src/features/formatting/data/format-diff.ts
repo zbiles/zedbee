@@ -41,43 +41,40 @@ function checkBudget(deadline: number, signal?: AbortSignal): void {
   if (Date.now() >= deadline) throw timeoutError();
 }
 
-/** Only skip diffing when every possible common line is in the matching suffix. */
-function replacementRanges(
-  source: string,
-  formatted: string,
-): LineRange[] | undefined {
-  const before = source.match(/[^\n]*\n|[^\n]+$/g) ?? [];
-  const after = formatted.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+const splitLines = (text: string): readonly string[] =>
+  text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+
+interface ChangedMiddle {
+  /** How many lines come before it, and how many the source has in all. */
+  readonly offset: number;
+  readonly sourceLines: number;
+  readonly before: readonly string[];
+  readonly after: readonly string[];
+}
+
+/**
+ * Sets aside the lines both versions start and end with. A diff of the whole
+ * text can match a repeated line, such as a blank one, with the wrong copy, and
+ * then blame lines at the end that the formatter leaves alone.
+ */
+function changedMiddle(source: string, formatted: string): ChangedMiddle {
+  const before = splitLines(source);
+  const after = splitLines(formatted);
+  const shorter = Math.min(before.length, after.length);
   let start = 0;
+  while (start < shorter && before[start] === after[start]) start++;
+  let tail = 0;
   while (
-    start < before.length &&
-    start < after.length &&
-    before[start] === after[start]
+    tail < shorter - start &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
   )
-    start++;
-  let oldEnd = before.length;
-  let newEnd = after.length;
-  while (
-    oldEnd > start &&
-    newEnd > start &&
-    before[oldEnd - 1] === after[newEnd - 1]
-  ) {
-    oldEnd--;
-    newEnd--;
-  }
-  const oldMiddle = new Set(before.slice(start, oldEnd));
-  // A repeated suffix line in either middle can change jsdiff's chosen anchors.
-  // Include the suffix in this intersection test instead of trimming it blindly.
-  for (let index = start; index < after.length; index++) {
-    if (oldMiddle.has(after[index]!)) return undefined;
-  }
-  const suffix = new Set(before.slice(oldEnd));
-  for (let index = start; index < newEnd; index++) {
-    if (suffix.has(after[index]!)) return undefined;
-  }
-  if (oldEnd > start) return [{ start: start + 1, end: oldEnd }];
-  const anchor = Math.min(start + 1, Math.max(1, before.length));
-  return [{ start: anchor, end: anchor }];
+    tail++;
+  return {
+    offset: start,
+    sourceLines: Math.max(1, before.length),
+    before: before.slice(start, before.length - tail),
+    after: after.slice(start, after.length - tail),
+  };
 }
 
 function compareInWorker(
@@ -145,6 +142,39 @@ function lineCount(value: string, reportedCount: number | undefined): number {
   return breaks + (value.endsWith("\n") ? 0 : 1);
 }
 
+/** Where the source changes. An insertion is reported on the line after it. */
+function rangesInSource(
+  changes: readonly Change[],
+  offset: number,
+  sourceLines: number,
+): LineRange[] {
+  const ranges: LineRange[] = [];
+  let sourceLine = offset + 1;
+  let previousWasRemoval = false;
+
+  for (const change of changes) {
+    const count = lineCount(change.value, change.count);
+    if (change.removed === true) {
+      if (count > 0) {
+        ranges.push({ start: sourceLine, end: sourceLine + count - 1 });
+        sourceLine += count;
+      }
+      previousWasRemoval = true;
+    } else if (change.added === true) {
+      if (!previousWasRemoval) {
+        const anchor = Math.min(sourceLine, sourceLines);
+        ranges.push({ start: anchor, end: anchor });
+      }
+      previousWasRemoval = false;
+    } else {
+      sourceLine += count;
+      previousWasRemoval = false;
+    }
+  }
+
+  return mergeLineRanges(ranges);
+}
+
 export async function formattingTransformationRanges(
   source: string,
   formatted: string,
@@ -159,44 +189,27 @@ export async function formattingTransformationRanges(
     return [];
   }
 
-  const replacement = replacementRanges(source, formatted);
+  const { offset, sourceLines, before, after } = changedMiddle(
+    source,
+    formatted,
+  );
   checkBudget(deadline, options.signal);
-  if (replacement !== undefined) return replacement;
+  const kept = new Set(before);
+  // Nothing in between survives, so there is nothing to tell apart.
+  if (before.length > 0 && !after.some((line) => kept.has(line)))
+    return [{ start: offset + 1, end: offset + before.length }];
 
-  const sourceLineCount = Math.max(1, lineCount(source, undefined));
+  const oldText = before.join("");
+  const newText = after.join("");
   // Small edits finish without starting a worker. Bound both time and edit
   // distance here so large ambiguous rewrites cannot monopolize the main thread.
-  const immediate = diffLines(source, formatted, {
+  const immediate = diffLines(oldText, newText, {
     maxEditLength: 32,
     timeout: Math.min(10, Math.max(1, deadline - Date.now())),
   });
   checkBudget(deadline, options.signal);
   const changes =
     immediate ??
-    (await compareInWorker(source, formatted, deadline, options.signal));
-  const ranges: LineRange[] = [];
-  let sourceLine = 1;
-  let previousWasRemoval = false;
-
-  for (const change of changes) {
-    const count = lineCount(change.value, change.count);
-    if (change.removed === true) {
-      if (count > 0) {
-        ranges.push({ start: sourceLine, end: sourceLine + count - 1 });
-        sourceLine += count;
-      }
-      previousWasRemoval = true;
-    } else if (change.added === true) {
-      if (!previousWasRemoval) {
-        const anchor = Math.min(Math.max(sourceLine, 1), sourceLineCount);
-        ranges.push({ start: anchor, end: anchor });
-      }
-      previousWasRemoval = false;
-    } else {
-      sourceLine += count;
-      previousWasRemoval = false;
-    }
-  }
-
-  return mergeLineRanges(ranges);
+    (await compareInWorker(oldText, newText, deadline, options.signal));
+  return rangesInSource(changes, offset, sourceLines);
 }

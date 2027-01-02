@@ -17,7 +17,7 @@ vi.mock("node:worker_threads", async (original) => {
     },
   };
 });
-import { installedContentIdentity } from "../../../../src/features/service/data/identity.js";
+import { installationIdentity } from "../../../../src/features/service/data/identity.js";
 
 const roots: string[] = [];
 afterEach(async () => {
@@ -37,7 +37,7 @@ it.each([false, true])(
       join(root, "package.json"),
       reject ? "invalid" : '{"name":"fixture"}',
     );
-    const pending = installedContentIdentity(root, "dist");
+    const pending = installationIdentity(root, "dist");
     if (reject) await expect(pending).rejects.toThrow();
     else await expect(pending).resolves.toMatch(/^[a-f0-9]{64}$/);
     expect(workers).toHaveLength(1);
