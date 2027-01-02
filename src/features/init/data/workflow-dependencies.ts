@@ -148,13 +148,11 @@ function isInstalledByParent(
   directories: Iterable<string>,
   workspacePatterns: ReadonlyMap<string, readonly string[]>,
 ): boolean {
-  return [...directories].some(
-    (directory) =>
-      (directory === "." || relativeRoot.startsWith(`${directory}/`)) &&
-      matchesWorkspacePattern(
-        posix.relative(directory, relativeRoot),
-        workspacePatterns.get(directory) ?? [],
-      ),
+  return [...directories].some((directory) =>
+    matchesWorkspacePattern(
+      posix.relative(directory, relativeRoot),
+      workspacePatterns.get(directory) ?? [],
+    ),
   );
 }
 

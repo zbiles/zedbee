@@ -79,7 +79,6 @@ async function writeValidatedFiles(
     await dependencies.beforeWrite?.(index, change);
     signal?.throwIfAborted();
     const { before, ...refreshed } = await validateChange(root, change);
-    if (refreshed.path !== path) throw unsafeTarget();
     const mode = change.relativePath.startsWith(".husky/_/")
       ? change.mode
       : refreshed.mode;

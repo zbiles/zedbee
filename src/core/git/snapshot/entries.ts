@@ -2,7 +2,7 @@ import { parseIntentToAddPaths } from "../index-debug.js";
 import { dirname } from "node:path";
 import type { GitClient } from "../client.js";
 import { containedPath, invalidSelectedPath } from "./contained-path.js";
-import { SnapshotError } from "./path.js";
+import { SnapshotError, SnapshotFileNameError } from "./path.js";
 
 type SnapshotEntryMode = "100644" | "100755" | "120000" | "160000";
 
@@ -73,6 +73,8 @@ function validateEntryPaths(
 ): void {
   const paths = new Set<string>();
   for (const entry of entries) {
+    if (entry.path.includes("\uFFFD"))
+      throw new SnapshotFileNameError(entry.path);
     if (
       containedPath(repositoryRoot, entry.path) === undefined ||
       paths.has(entry.path)
