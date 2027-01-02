@@ -10,10 +10,7 @@ import {
   type MaintenanceRun,
   type ReportMaintenanceWarning,
 } from "./common.js";
-import {
-  syncTemporaryReportDirectory,
-  writeSyncedAndClose,
-} from "./filesystem.js";
+import { writeAndClose } from "./filesystem.js";
 
 const REPORT_NAME =
   /^zedbee-(?:scan-report|fix-plan)-[0-9]{14}(?:-[0-9]+)?\.json$/u;
@@ -40,23 +37,6 @@ export function isTrackedReportName(fileName: unknown): fileName is string {
     basename(fileName) === fileName &&
     REPORT_NAME.test(fileName)
   );
-}
-
-export async function syncDirectoryOrWarn(
-  directory: string,
-  subject: string,
-  warnings: ReportMaintenanceWarning[],
-): Promise<void> {
-  try {
-    await syncTemporaryReportDirectory(directory);
-  } catch (error) {
-    warnings.push(
-      warning(
-        "TEMP_REPORT_CLEANUP_FAILED",
-        `${subject} could not be synchronized (${errorCode(error)}).`,
-      ),
-    );
-  }
 }
 
 export async function rollbackReport(
@@ -95,13 +75,7 @@ export async function rollbackReport(
         reportPath,
       ),
     );
-    return;
   }
-  await syncDirectoryOrWarn(
-    dirname(reportPath),
-    "A rolled-back report's directory",
-    warnings,
-  );
 }
 
 export async function writeUniqueReport(
@@ -111,15 +85,8 @@ export async function writeUniqueReport(
 ): Promise<{ readonly fileName: string; readonly path: string }> {
   const temporary = join(repositoryDirectory, `.report-${randomUUID()}.tmp`);
   const handle = await open(temporary, "wx", 0o600);
-  let publishedPath: string | undefined;
-  let cleanupAttempted = false;
   try {
-    await writeSyncedAndClose(
-      handle,
-      json,
-      "A report temporary file",
-      warnings,
-    );
+    await writeAndClose(handle, json, "A report temporary file", warnings);
 
     const stem = `zedbee-${reportKind}-${reportTimestamp(nowMs)}`;
     for (let attempt = 0; attempt < LIMITS.reports.stateReports; attempt += 1) {
@@ -135,28 +102,16 @@ export async function writeUniqueReport(
         if (errorCode(error) === "EEXIST") continue;
         throw error;
       }
-      publishedPath = path;
-      await syncTemporaryReportDirectory(repositoryDirectory);
-      cleanupAttempted = true;
-      await removeReportTemporary(temporary, repositoryDirectory, warnings);
       return { fileName, path };
     }
     throw new Error("Unable to allocate a unique temporary-report name");
-  } catch (error) {
-    if (publishedPath !== undefined) {
-      await rollbackReport(publishedPath, warnings);
-    }
-    throw error;
   } finally {
-    if (!cleanupAttempted) {
-      await removeReportTemporary(temporary, repositoryDirectory, warnings);
-    }
+    await removeReportTemporary(temporary, warnings);
   }
 }
 
 async function removeReportTemporary(
   temporary: string,
-  repositoryDirectory: string,
   warnings: ReportMaintenanceWarning[],
 ): Promise<void> {
   try {
@@ -170,13 +125,7 @@ async function removeReportTemporary(
         ),
       );
     }
-    return;
   }
-  await syncDirectoryOrWarn(
-    repositoryDirectory,
-    "A report temporary-file removal",
-    warnings,
-  );
 }
 
 export function trackedReportPath(

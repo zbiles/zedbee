@@ -33,12 +33,12 @@ async function formatWorkingSource(
   begin: BeginExecution,
 ): Promise<string> {
   const { format } = await import("prettier");
-  const { prettierParserFor } =
-    await import("../../../core/checks/applicability/formatting-paths.js");
+  const { managedParserFor } =
+    await import("../../../core/checks/applicability/managed-parser.js");
   const { prettierOptions } =
     await import("../../../core/configuration/checks/formatting.js");
   begin();
-  const parser = prettierParserFor(input.file);
+  const parser = managedParserFor(input.file, input.source);
   if (parser === undefined) throw new TypeError("Unsupported formatting input");
   return format(input.source, {
     ...prettierOptions(input.settings),

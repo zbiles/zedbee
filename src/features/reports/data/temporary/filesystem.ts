@@ -68,20 +68,11 @@ export async function ensureManagedDirectory(
   }
 }
 
-export async function syncTemporaryReportDirectory(
-  directory: string,
-  platform: NodeJS.Platform = process.platform,
-): Promise<void> {
-  if (platform === "win32") return;
-  const handle = await open(directory, "r");
-  try {
-    await handle.sync();
-  } finally {
-    await handle.close();
-  }
-}
-
-export async function writeSyncedAndClose(
+/**
+ * Reports are temporary, so nothing here waits for the disk. A power cut can
+ * lose the newest ones, which is not worth slowing every scan for.
+ */
+export async function writeAndClose(
   handle: FileHandle,
   contents: string,
   subject: string,
@@ -91,7 +82,6 @@ export async function writeSyncedAndClose(
   try {
     await handle.chmod(0o600);
     await handle.writeFile(contents, "utf8");
-    await handle.sync();
     await handle.close();
     open = false;
   } finally {
@@ -118,15 +108,9 @@ export async function atomicReplace(
   const handle = await open(temporary, "wx", 0o600);
   let renamed = false;
   try {
-    await writeSyncedAndClose(
-      handle,
-      contents,
-      "An atomic temporary file",
-      warnings,
-    );
+    await writeAndClose(handle, contents, "An atomic temporary file", warnings);
     await rename(temporary, destination);
     renamed = true;
-    await syncTemporaryReportDirectory(directory);
   } finally {
     if (!renamed) {
       await unlink(temporary).catch((error: unknown) => {

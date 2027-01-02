@@ -4,7 +4,7 @@ import { configFileSchema } from "../../../src/core/configuration/schema.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
 import { groupFilesByRules } from "../../../src/features/managed-eslint/domain/managed-config.js";
-import { snapshotManagedPolicy } from "../../../src/core/configuration/settings-registry.js";
+import { managedPolicyKeys } from "../../../src/core/configuration/settings-registry.js";
 
 function parse(settings: unknown) {
   return configFileSchema.parse({
@@ -51,9 +51,9 @@ describe("accessibility settings", () => {
     expect(Object.isFrozen(policy.settings)).toBe(true);
     expect(Object.isFrozen(policy.settings.components)).toBe(true);
     expect(Object.isFrozen(policy.settings.attributes?.for)).toBe(true);
-    expect(() =>
-      snapshotManagedPolicy("reactAccessibility", policy),
-    ).not.toThrow();
+    expect(managedPolicyKeys("reactAccessibility")).toEqual(
+      expect.arrayContaining(Object.keys(policy)),
+    );
   });
 
   it("isolates settings per file and includes settings in stable group identities", () => {

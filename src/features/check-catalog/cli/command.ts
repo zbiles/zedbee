@@ -26,6 +26,7 @@ import {
   noteUnmatchedPatterns,
   noteUnstagedSettings,
 } from "./settings-notes.js";
+import { missingRuntimeNotice } from "../../python/index.js";
 import { renderText } from "./text.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import type { CommandIO } from "../../../shared/command/command-io.js";
@@ -140,6 +141,9 @@ export async function executeChecksCommand(
     );
     const result = Object.freeze({ exitCode: 0 as const, checks });
     await writeChecks(result, options, io, dependencies);
+    const { uncheckedPythonFiles = 0 } = applicability;
+    if (uncheckedPythonFiles > 0)
+      io.writeStderr(`${missingRuntimeNotice(uncheckedPythonFiles)}\n`);
     if (stagedPaths !== undefined)
       noteUnmatchedPatterns(config, stagedPaths, io);
     return result;

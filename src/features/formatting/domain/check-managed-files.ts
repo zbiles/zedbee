@@ -4,9 +4,18 @@ import type { Finding, CheckResult } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
-import { attributeFormatting } from "./formatting-findings.js";
+import {
+  attributeFormatting,
+  comparisonIncomplete,
+} from "./formatting-findings.js";
+import {
+  SYNTAX_ERROR_REMEDIATION,
+  syntaxErrorLine,
+  syntaxErrorMessage,
+} from "../contract/syntax-error.js";
 import { sourceForFile } from "../data/formatting-source.js";
-import { prettierParserFor } from "../../../core/checks/applicability/formatting-paths.js";
+import { isSupportedPrettierPath } from "../../../core/checks/applicability/formatting-paths.js";
+import { managedParserFor } from "../../../core/checks/applicability/managed-parser.js";
 import type { ManagedFile } from "../data/target-files.js";
 
 async function checkManagedFile(
@@ -18,13 +27,12 @@ async function checkManagedFile(
   try {
     const source = await sourceForFile(context.snapshots.targetDir, file);
     if (source === undefined) return 0;
-    const parser = prettierParserFor(file);
-    if (parser === undefined) return 0;
+    if (!isSupportedPrettierPath(file)) return 0;
     const format = (text: string) =>
       prettier.format(text, {
         ...prettierOptions(settings),
         filepath: file,
-        parser,
+        parser: managedParserFor(file, text)!,
       });
     const formatted = await format(source);
     findings.push(
@@ -39,24 +47,22 @@ async function checkManagedFile(
     return 1;
   } catch (error) {
     if (context.signal.aborted) throw error;
-    if (error instanceof CheckIncompleteError) {
-      return incompleteResult({
-        checkId: "formatting",
-        durationMs: 0,
-        code: error.code,
-        message: `The formatting comparison for ${file} exceeded its time limit.`,
-        path: file,
-        remediation: error.remediation,
-      });
-    }
+    if (error instanceof CheckIncompleteError)
+      return comparisonIncomplete(error);
+    const line = syntaxErrorLine(error);
     return incompleteResult({
       checkId: "formatting",
       durationMs: 0,
       code: "PRETTIER_FAILED",
-      message: `Prettier could not analyze ${file}.`,
+      message:
+        line === undefined
+          ? `Prettier could not analyze ${file}.`
+          : syntaxErrorMessage(file, line),
       path: file,
       remediation:
-        "Fix the parser or file-reading error, then stage the result.",
+        line === undefined
+          ? "Fix the parser or file-reading error, then stage the result."
+          : SYNTAX_ERROR_REMEDIATION,
     });
   }
 }

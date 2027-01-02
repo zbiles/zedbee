@@ -436,14 +436,33 @@ describe("prettierAdapter.run", () => {
       findings: [],
       error: {
         code: "PRETTIER_FAILED",
-        message: "Prettier could not analyze broken.json.",
+        message:
+          "broken.json has a syntax error on line 1, so Prettier could not format it.",
         path: "broken.json",
         remediation:
-          "Fix the parser or file-reading error, then stage the result.",
+          "Fix the syntax error and stage the result, or exclude the file if it is not meant to be formatted.",
       },
     });
     expect(JSON.stringify(result)).not.toContain(invalidSource);
     expect(JSON.stringify(result)).not.toContain("do-not-render");
+  });
+
+  it.each([
+    ["a.ts", "ok();\nconst = 1;\n"],
+    ["a.js", "ok();\nconst = 1;\n"],
+    ["a.css", "a { color: red; }\nb { color: 'red; }\n"],
+    ["a.yaml", "a: 1\n{{ if .Values.x }}\nb: 2\n"],
+  ])("names the line of a syntax error in %s", async (file, source) => {
+    const repository = await createGitRepository();
+    await repository.write(file, source);
+    await repository.git(["add", "--", file]);
+
+    expect(await runAdapter(repository)).toMatchObject({
+      status: "incomplete",
+      error: {
+        message: `${file} has a syntax error on line 2, so Prettier could not format it.`,
+      },
+    });
   });
 
   it("reports comparison timeouts as incomplete rather than passing the file", async () => {
@@ -452,13 +471,13 @@ describe("prettierAdapter.run", () => {
     await repository.git(["add", "--", "value.ts"]);
     const compare = vi
       .spyOn(formatDiff, "formattingChanges")
-      .mockRejectedValueOnce(
-        new CheckIncompleteError({
+      .mockImplementationOnce(() => {
+        throw new CheckIncompleteError({
           code: "FORMATTING_DIFF_TIMEOUT",
           message: "The formatting comparison exceeded its time limit.",
           remediation: "Format and stage the file, then scan again.",
-        }),
-      );
+        });
+      });
     onTestFinished(() => compare.mockRestore());
 
     const result = await runAdapter(repository);

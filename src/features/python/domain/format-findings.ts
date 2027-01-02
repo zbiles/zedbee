@@ -1,14 +1,15 @@
 import { sha256Hex } from "../../../shared/sha256.js";
 import type { Finding } from "../../../core/findings/types.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { formattingTransformationRanges } from "../../formatting/index.js";
-import { intersectRanges } from "../../../core/git/change-set.js";
+import { formattingProblems } from "../../formatting/index.js";
+import type { LineRange } from "../../../core/git/change-set.js";
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 import { isEnabled, type PythonSide } from "./analysis-side.js";
 
 function formatFinding(
   file: string,
-  range: { readonly start: number; readonly end: number },
+  range: LineRange,
+  evidence: string,
 ): Finding {
   return {
     id: sha256Hex(`python-format\0${file}\0${range.start}\0${range.end}`),
@@ -20,7 +21,7 @@ function formatFinding(
     attribution: {
       kind: "transformation-diff",
       staged: true,
-      evidence: ["Python formatting overlaps staged lines"],
+      evidence: [evidence],
     },
   };
 }
@@ -38,10 +39,17 @@ function comparisonTimeout(
   });
 }
 
-/** Report the staged lines that the formatter would change. */
+/** Formats one version of a file, or returns undefined when Ruff cannot. */
+export type FormatPython = (
+  path: string,
+  text: string,
+) => Promise<string | undefined>;
+
+/** Reports the formatting problems this change causes. */
 export async function pythonFormatFindings(
   context: CheckRunContext,
   target: PythonSide,
+  format: FormatPython,
 ): Promise<Finding[]> {
   const findings: Finding[] = [];
   for (const { path, formattedText } of target.result.files) {
@@ -50,18 +58,28 @@ export async function pythonFormatFindings(
       formattedText === undefined
     )
       continue;
-    const ranges = await formattingTransformationRanges(
-      target.files[path]!,
-      formattedText,
-      { signal: context.signal },
-    ).catch((error: unknown) => {
+    const { onStagedLines, elsewhere } = await formattingProblems(context, {
+      file: path,
+      source: target.files[path]!,
+      formatted: formattedText,
+      format: (text) => format(path, text),
+    }).catch((error: unknown) => {
       throw error instanceof CheckIncompleteError
         ? comparisonTimeout(error, path)
         : error;
     });
-    const added = context.changeSet.files.get(path)?.addedRanges ?? [];
-    for (const range of intersectRanges(ranges, added))
-      findings.push(formatFinding(path, range));
+    for (const range of onStagedLines)
+      findings.push(
+        formatFinding(path, range, "Python formatting overlaps staged lines"),
+      );
+    for (const range of elsewhere)
+      findings.push(
+        formatFinding(
+          path,
+          range,
+          "The file matched the managed format before this change",
+        ),
+      );
   }
   return findings;
 }

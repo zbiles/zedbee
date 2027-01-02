@@ -4,7 +4,12 @@ import {
   type ProjectPrettierPermit,
   requireProjectPrettierTrust,
 } from "../data/project-trust.js";
-import { attributeFormatting } from "./formatting-findings.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { SYNTAX_ERROR_REMEDIATION } from "../contract/syntax-error.js";
+import {
+  attributeFormatting,
+  comparisonIncomplete,
+} from "./formatting-findings.js";
 import { canonicalPath } from "../../../core/platform/canonical-path.js";
 import type {
   CheckResult,
@@ -80,9 +85,12 @@ function formattingFailure(error: unknown): CheckResult {
   if (error instanceof ProjectPrettierFailureError) {
     return projectFailureResult(
       error,
-      "Fix the project Prettier configuration or plugin, then retry.",
+      error.failure.syntaxErrorLine === undefined
+        ? "Fix the project Prettier configuration or plugin, then retry."
+        : SYNTAX_ERROR_REMEDIATION,
     );
   }
+  if (error instanceof CheckIncompleteError) return comparisonIncomplete(error);
   if (error instanceof ProjectFormattingSourceLimitError) {
     return incompleteResult({
       checkId: "formatting",
@@ -163,7 +171,9 @@ async function openProject(
       durationMs: 0,
       code: "PROJECT_PRETTIER_TRUST_REQUIRED",
       message:
-        "Using this project's Prettier requires explicit trust for this repository.",
+        projectRoot === "."
+          ? "Using this project's Prettier requires explicit trust for this repository."
+          : `Using Prettier for ${projectRoot} requires explicit trust. Each package in the repository needs its own.`,
       remediation:
         "Run zedbee init with project formatting, or pass --trust prettier for this invocation.",
     });
