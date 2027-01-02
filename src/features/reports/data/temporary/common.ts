@@ -17,7 +17,7 @@ export interface ReportMaintenanceDiagnostics {
   readonly effectiveMaxAgeMs: number;
   removedExpired: number;
   alreadyMissing: number;
-  state: "unavailable" | "new" | "loaded" | "migrated" | "recovered";
+  state: "unavailable" | "new" | "loaded" | "recovered";
   write: "not-requested" | "written" | "failed" | "capacity-refused";
 }
 

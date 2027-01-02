@@ -238,6 +238,8 @@ export const LIMITS = limits({
     socketPathBytes: 103,
     startupMs: 30 * SECOND,
     handshakeMs: 10 * SECOND,
+    /** How long a connected command may take to confirm a step. */
+    acknowledgementMs: 10 * SECOND,
     pollMs: 25,
     frameBytes: 16 * MIB,
     handshakeFrameBytes: 4 * KIB,
@@ -265,6 +267,9 @@ export const LIMITS = limits({
     detailBytes: 17_000,
     temporaryFileMs: MINUTE,
     workerMs: 5 * SECOND,
+    /** How long a command waits while another one saves its events. */
+    busyMs: 50,
+    busyRetryMs: 2,
   },
   updates: {
     refreshMs: DAY,

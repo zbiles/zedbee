@@ -1,5 +1,4 @@
 import { constants } from "node:fs";
-import { dirname } from "node:path";
 
 type ImportOriginal = <T>() => Promise<T>;
 
@@ -9,20 +8,16 @@ export const uuidControl = { values: [] as string[] };
 /** Failures a test injects into report file operations, keyed by path. */
 export const filesystemControl = {
   lstatFailures: new Map<string, string>(),
-  openFailures: new Map<string, string>(),
   unlinkFailures: new Map<string, string>(),
   disappearBeforeUnlink: new Set<string>(),
-  syncFailuresAfterUnlink: new Set<string>(),
   rejectNumericDirectoryOpen: false,
 };
 
 export function resetStoreMocks(): void {
   uuidControl.values.length = 0;
   filesystemControl.lstatFailures.clear();
-  filesystemControl.openFailures.clear();
   filesystemControl.unlinkFailures.clear();
   filesystemControl.disappearBeforeUnlink.clear();
-  filesystemControl.syncFailuresAfterUnlink.clear();
   filesystemControl.rejectNumericDirectoryOpen = false;
 }
 
@@ -41,7 +36,6 @@ export async function mockStoreFilesystem(importOriginal: ImportOriginal) {
   return {
     ...original,
     async open(...args: Parameters<typeof original.open>) {
-      const key = String(args[0]);
       if (
         filesystemControl.rejectNumericDirectoryOpen &&
         typeof args[1] === "number" &&
@@ -49,14 +43,6 @@ export async function mockStoreFilesystem(importOriginal: ImportOriginal) {
       ) {
         throw Object.assign(new Error("Injected Windows directory failure"), {
           code: "EPERM",
-        });
-      }
-      const code =
-        args[1] === "r" ? filesystemControl.openFailures.get(key) : undefined;
-      if (code !== undefined) {
-        filesystemControl.openFailures.delete(key);
-        throw Object.assign(new Error(`Injected open failure: ${code}`), {
-          code,
         });
       }
       return original.open(...args);
@@ -69,9 +55,6 @@ export async function mockStoreFilesystem(importOriginal: ImportOriginal) {
       if (code)
         throw Object.assign(new Error("Injected unlink failure"), { code });
       await original.unlink(path);
-      if (filesystemControl.syncFailuresAfterUnlink.delete(String(path))) {
-        filesystemControl.openFailures.set(dirname(String(path)), "EACCES");
-      }
     },
     async lstat(
       path: Parameters<typeof original.lstat>[0],
