@@ -2,14 +2,14 @@ import { describe, expect, it } from "vitest";
 import type {
   CheckAdapter,
   ObservationCheckAdapter,
-} from "../../../../../src/core/checks/contract/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
 import {
   dispatchChecks,
   prepareCheckDispatch,
   executePreparedCheckDispatch,
-} from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
+} from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
 import {
   createConfig,
   createContext,

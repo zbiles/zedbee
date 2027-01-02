@@ -1,4 +1,4 @@
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
 
 export const events: ScanEvent[] = [
   { type: "check-queued", checkId: "formatting", target: ".", timestamp: 1 },

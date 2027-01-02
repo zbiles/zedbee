@@ -1,22 +1,22 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { createLintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { planManagedEslintFixes } from "../../../../src/features/managed-eslint/domain/fix-provider.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { createLintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { planManagedEslintFixes } from "#src/features/managed-eslint/domain/fix-provider.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
-import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
-import { composeExactFixes } from "../../../../src/features/fix/domain/exact-edits.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { captureAnalysisSources } from "#src/features/check-workers/data/capture-sources.js";
+import { withAnalysisSourceCapture } from "#src/core/files/source-capture.js";
+import { composeExactFixes } from "#src/features/fix/domain/exact-edits.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "workspace", relativeRoot: "." };
 

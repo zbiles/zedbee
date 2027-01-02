@@ -1,12 +1,12 @@
-import { withoutByteOrderMark } from "../../../../shared/utf8.js";
+import { withoutByteOrderMark } from "#src/shared/utf8.js";
 import type * as ts from "typescript";
 import { dirname, relative, resolve, sep } from "node:path";
 import {
   isContainedPath,
   normalizeRepositoryPath,
   relativeRepositoryPath,
-} from "../../../../shared/repository-path.js";
-import type { CapturedDependencies } from "../../cache/captured-dependencies.js";
+} from "#src/shared/repository-path.js";
+import type { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
 import type { LinkedFolders } from "../linked-folders.js";
 import type { WorkspaceDirectoryAlias } from "../dependency-resolution-path.js";
 

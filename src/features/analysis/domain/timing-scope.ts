@@ -1,6 +1,6 @@
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import { extname } from "node:path";
-import type { ChangedFile } from "../../../core/git/change-set.js";
+import type { ChangedFile } from "#src/core/git/change-set.js";
 
 export function stagedLineCounts(
   output: string,

@@ -2,12 +2,12 @@ import { realpath } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { dirname, extname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { representableConfig } from "./native-config-settings.js";
 import type {
   ImportableNativeConfig,
   ProjectPrettierRequest,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 import { WorkerConfigError, type WorkerProject } from "./worker-project.js";
 
 type ImportConfigRequest = Extract<

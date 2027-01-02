@@ -1,7 +1,7 @@
 import {
   defineCommand,
   type CommandGroup,
-} from "../../../shared/command/command-definition.js";
+} from "#src/shared/command/command-definition.js";
 
 export const pythonCommands: CommandGroup = {
   name: "python",

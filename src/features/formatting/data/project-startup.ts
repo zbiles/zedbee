@@ -1,9 +1,9 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ChildProcess } from "node:child_process";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
-import type { ProjectProcessOwner } from "../../../core/checks/processes/process-owner.js";
+import type { ProjectProcessOwner } from "#src/core/checks/processes/process-owner.js";
 import { pendingFailure } from "./project-requests.js";
-import type { ProjectPrettierInstallation } from "../../../core/checks/contract/project-prettier.js";
+import type { ProjectPrettierInstallation } from "#src/core/checks/contract/project-prettier.js";
 import type { ProjectWorkspace } from "./project-workspace.js";
 
 export interface ProjectWorkerStartup {

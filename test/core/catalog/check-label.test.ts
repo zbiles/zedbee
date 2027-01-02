@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkLabel } from "../../../src/core/catalog/check-label.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
 
 describe("checkLabel", () => {
   it("returns the label for a known check", () => {

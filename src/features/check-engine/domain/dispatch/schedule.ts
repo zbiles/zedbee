@@ -1,8 +1,8 @@
-import { defined } from "../../../../shared/defined.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { CheckResult } from "../../../../core/findings/types.js";
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import type { CheckExecutionResult } from "../../../../core/checks/contract/adapter.js";
+import { defined } from "#src/shared/defined.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
 import type { CollectObservations } from "./observation-collector.js";
 import type { DispatchContext } from "./context.js";
 import { executionResult } from "./execution-result.js";
@@ -11,7 +11,7 @@ import type { ScanEvent } from "./events.js";
 import {
   incompleteResult,
   type IncompleteResultInput,
-} from "../../../../core/checks/results/incomplete-result.js";
+} from "#src/core/checks/results/incomplete-result.js";
 
 /** Shared inputs and accumulated work for one dispatch preparation. */
 export interface DispatchSchedule {

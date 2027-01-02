@@ -1,10 +1,10 @@
-import { TEMPORARY_FOLDERS } from "../../shared/temporary-folders.js";
-import { isMissingPathError } from "../../shared/path-errors.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { copyFile, lstat, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { LIMITS } from "../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { batchesWithinBytes } from "./byte-batches.js";
 import type { ChangeSet } from "./change-set.js";
 import type { GitClient } from "./client.js";

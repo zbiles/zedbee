@@ -1,5 +1,5 @@
 import type { CheckId } from "../catalog/check-ids.js";
-import { pathMatcher } from "../../shared/path-matcher.js";
+import { pathMatcher } from "#src/shared/path-matcher.js";
 import { mergeRuleSettings } from "./freeze-rule-settings.js";
 import type {
   ResolvedCheckPolicies,

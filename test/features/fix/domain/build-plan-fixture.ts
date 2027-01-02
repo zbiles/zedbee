@@ -2,16 +2,16 @@ import { mkdir, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect } from "vitest";
-import type { CheckExecutionResult } from "../../../../src/core/checks/contract/adapter.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { CheckResult } from "../../../../src/core/findings/types.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import type { BuildFixPlanDependencies } from "../../../../src/features/fix/domain/build-plan.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { BuildFixPlanDependencies } from "#src/features/fix/domain/build-plan.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const directories = removedAfterEach();
 

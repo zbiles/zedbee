@@ -1,7 +1,7 @@
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../project/types.js";
+} from "#src/core/project/types.js";
 import {
   ConfigurationDiscovery,
   type CompilerConfigurationInputs,

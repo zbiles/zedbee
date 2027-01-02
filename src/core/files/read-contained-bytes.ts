@@ -1,5 +1,5 @@
 import type { FileHandle } from "node:fs/promises";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   type ContainedFileReadHooks,
   ContainedFileSizeError,

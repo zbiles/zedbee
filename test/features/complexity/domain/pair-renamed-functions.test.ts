@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Observation } from "../../../../src/core/findings/types.js";
-import { pairRenamedFunctions } from "../../../../src/features/complexity/domain/pair-renamed-functions.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { pairRenamedFunctions } from "#src/features/complexity/domain/pair-renamed-functions.js";
 
 const FILE = "src/value.ts";
 const BODY = [1, 2, 3, 4, 5, 6].map(

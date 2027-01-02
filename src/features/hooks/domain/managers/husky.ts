@@ -1,5 +1,5 @@
-import { escapeRegExp } from "../../../../shared/escape-regexp.js";
-import { HOOK_PATHS } from "../../contract/hook-paths.js";
+import { escapeRegExp } from "#src/shared/escape-regexp.js";
+import { HOOK_PATHS } from "#src/features/hooks/contract/hook-paths.js";
 import type { ManagedHookUpdateReason } from "../notice-messages.js";
 
 import {
@@ -7,7 +7,7 @@ import {
   generatedHookLine,
   installedHookPreflight,
 } from "../installed-command.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 import { placeScan, scanInsertionIndex } from "./scan-placement.js";
 
 const SCAN_FAILURE_GUARD = " || exit $?";

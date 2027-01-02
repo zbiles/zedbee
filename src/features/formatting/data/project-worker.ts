@@ -4,7 +4,7 @@ import type {
   ProjectPrettierFailure,
   ProjectPrettierReply,
   ProjectPrettierRequest,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 import {
   syntaxErrorLine,
   syntaxErrorMessage,

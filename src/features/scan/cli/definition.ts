@@ -1,13 +1,13 @@
-import type { RequestedOutputFormat } from "../../../shared/command/output-format.js";
+import type { RequestedOutputFormat } from "#src/shared/command/output-format.js";
 import type {
   TelemetryCommandContext,
   TelemetrySummary,
-} from "../../telemetry/index.js";
+} from "#src/features/telemetry/index.js";
 import { Option } from "commander";
-import { isGitObjectId } from "../../../core/git/comparison/base-ref.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { defined } from "../../../shared/defined.js";
-import { defineCommand } from "../../../shared/command/command-definition.js";
+import { isGitObjectId } from "#src/core/git/comparison/base-ref.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { defined } from "#src/shared/defined.js";
+import { defineCommand } from "#src/shared/command/command-definition.js";
 import {
   animationsFlag,
   colorFlag,
@@ -20,7 +20,7 @@ import {
   type ColorOptions,
   type ConfigOptions,
   type TrustOptions,
-} from "../../../shared/command/flags.js";
+} from "#src/shared/command/flags.js";
 
 interface ScanOptions
   extends

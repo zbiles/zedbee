@@ -1,7 +1,7 @@
-import { defined } from "../../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { dirname, resolve } from "node:path";
 import type * as ts from "typescript";
-import { isContainedPath } from "../../../../shared/repository-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import {
   repositoryPath,
   type SnapshotProgramState,

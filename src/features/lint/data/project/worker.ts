@@ -1,16 +1,16 @@
-import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
-import { comparedMessage } from "../../../../core/findings/attribution/compared-message.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { comparedMessage } from "#src/core/findings/attribution/compared-message.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
 import { writeSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { projectEslintMessageText } from "../../contract/project/protocol.js";
+import { projectEslintMessageText } from "#src/features/lint/contract/project/protocol.js";
 import type {
   ProjectEslintDiagnostic,
   ProjectEslintFailureCode,
   ProjectEslintRequest,
-} from "../../contract/project/types.js";
+} from "#src/features/lint/contract/project/types.js";
 
 type ProjectESLint = InstanceType<typeof import("eslint").ESLint>;
 

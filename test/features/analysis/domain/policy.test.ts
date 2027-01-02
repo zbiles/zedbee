@@ -1,14 +1,14 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
-import type { CheckExecutionResult } from "../../../../src/core/checks/contract/adapter.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
 import type {
   Attribution,
   CheckResult,
   Finding,
-} from "../../../../src/core/findings/types.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
+} from "#src/core/findings/types.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
 
 function config(
   severity: "off" | "warn" | "error" = "error",

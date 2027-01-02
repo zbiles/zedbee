@@ -1,19 +1,19 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   Environment,
   type EnvironmentVariables,
-} from "../../../shared/settings/environment.js";
-import { UserDirectories } from "../../../shared/settings/directories.js";
-import { launchBackgroundNode } from "../../../core/platform/background-node.js";
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
-import { discoverWorkspaces } from "../../../core/project/workspaces.js";
-import { owningWorkspace } from "../../../core/project/workspace-owner.js";
-import { projectInstallManager } from "../../../core/project/install-manager.js";
-import { terminalText } from "../../../shared/text/style.js";
+} from "#src/shared/settings/environment.js";
+import { UserDirectories } from "#src/shared/settings/directories.js";
+import { launchBackgroundNode } from "#src/core/platform/background-node.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
+import { discoverWorkspaces } from "#src/core/project/workspaces.js";
+import { owningWorkspace } from "#src/core/project/workspace-owner.js";
+import { projectInstallManager } from "#src/core/project/install-manager.js";
+import { terminalText } from "#src/shared/text/style.js";
 import { isUpdateCacheFresh, readUpdateCache } from "../data/cache.js";
 import { updateFromMetadata, type UpdateNotice } from "../contract/metadata.js";
 

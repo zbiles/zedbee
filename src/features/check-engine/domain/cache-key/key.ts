@@ -1,19 +1,19 @@
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { ScanMode } from "../../../../core/catalog/scan-mode.js";
-import { isGitObjectId } from "../../../../core/git/comparison/base-ref.js";
-import type { ChangeSet } from "../../../../core/git/change-set.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
-import { stableDigest } from "../../data/stable-digest.js";
-import type { DependencyInputManifest } from "../../../../core/checks/contract/dependency-manifest.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { ScanMode } from "#src/core/catalog/scan-mode.js";
+import { isGitObjectId } from "#src/core/git/comparison/base-ref.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { stableDigest } from "#src/features/check-engine/data/stable-digest.js";
+import type { DependencyInputManifest } from "#src/core/checks/contract/dependency-manifest.js";
 import {
   type SnapshotCacheIdentity,
   type SnapshotIdentityPair,
   fileProbeMatches,
   snapshotIdentity,
-} from "../../data/snapshot-identity.js";
-import { settleSnapshotWork } from "../../../../core/git/snapshot/work.js";
-import { ZEDBEE_VERSION } from "../../../../shared/package-version.js";
+} from "#src/features/check-engine/data/snapshot-identity.js";
+import { settleSnapshotWork } from "#src/core/git/snapshot/work.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
 
 interface ObservationCacheKeyInput {
   readonly checkId: string;

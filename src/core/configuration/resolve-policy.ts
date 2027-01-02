@@ -1,4 +1,4 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { validateAccessibilitySettings } from "./checks/accessibility.js";
 import { validateManagedRuleConfiguration } from "./checks/eslint-rules.js";
 import type { CheckId } from "../catalog/check-ids.js";

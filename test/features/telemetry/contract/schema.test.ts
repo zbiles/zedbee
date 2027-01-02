@@ -3,10 +3,10 @@ import { randomUUID } from "node:crypto";
 import {
   telemetryEventSchema,
   TELEMETRY_CHECK_IDS,
-} from "../../../../src/features/telemetry/contract/schema.js";
-import { telemetryContext } from "../../../../src/features/telemetry/domain/policy.js";
-import { Environment } from "../../../../src/shared/settings/environment.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
+} from "#src/features/telemetry/contract/schema.js";
+import { telemetryContext } from "#src/features/telemetry/domain/policy.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 export function event(overrides: Record<string, unknown> = {}) {
   return {

@@ -1,13 +1,13 @@
-import type { Writable } from "../../../helpers/writable.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+import type { Writable } from "#test/helpers/writable.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 
 export const target: CheckTarget = {
   id: ".",

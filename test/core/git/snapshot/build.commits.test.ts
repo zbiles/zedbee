@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   chmod,
   mkdtemp,
@@ -13,20 +13,20 @@ import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   consumeGitBatchBlobOutput,
   type GitBlobVisitor,
-} from "../../../../src/core/git/snapshot/batch-object-stream.js";
-import { GitCommandError } from "../../../../src/core/git/errors.js";
-import { buildCommitSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { countSnapshotFileLines } from "../../../../src/core/git/snapshot/count-lines.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
+} from "#src/core/git/snapshot/batch-object-stream.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import { buildCommitSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { countSnapshotFileLines } from "#src/core/git/snapshot/count-lines.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
 import {
   resetSnapshotFilesystem,
   snapshotRootFailure,
 } from "./filesystem-mock.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { pathExists, TEST_BLOB, treeRecord } from "./build-fixture.js";
 
 vi.mock("node:fs/promises", async (importOriginal) =>

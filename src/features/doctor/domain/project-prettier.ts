@@ -1,14 +1,14 @@
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import {
   formattingRequirements,
   openProjectFormatter,
   resolveProjectPrettierInstallation,
   readProjectPrettierTrust,
   requireProjectPrettierTrust,
-} from "../../formatting/index.js";
-import { createFilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { inspectProjectPrettierDiscovery } from "../../formatting/index.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
+} from "#src/features/formatting/index.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { inspectProjectPrettierDiscovery } from "#src/features/formatting/index.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
 import {
   readStagedSelection,
   type StagedCopy,

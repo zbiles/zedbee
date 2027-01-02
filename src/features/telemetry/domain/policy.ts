@@ -1,7 +1,7 @@
 import type {
   CiProvider,
   Environment,
-} from "../../../shared/settings/environment.js";
+} from "#src/shared/settings/environment.js";
 
 export interface TelemetryContext {
   readonly environment: "ci" | "ci_not_detected";

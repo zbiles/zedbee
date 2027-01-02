@@ -1,8 +1,8 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import type { RunScanOptions } from "../../../../src/features/scan/domain/run-scan-options.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import type { RunScanOptions } from "#src/features/scan/domain/run-scan-options.js";
 import { fixture } from "./merge-scan-fixture.js";
 
 async function failureCode(

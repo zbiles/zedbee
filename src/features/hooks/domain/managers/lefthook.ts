@@ -1,11 +1,11 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
 import { isSeq, parseDocument, type Document } from "yaml";
-import { isRecord } from "../../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import {
   DEFAULT_LEFTHOOK_FILE,
   LEFTHOOK_OTHER_FILES,
-} from "../../contract/hook-paths.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+} from "#src/features/hooks/contract/hook-paths.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
   replaceManagedZedbeeCommand,

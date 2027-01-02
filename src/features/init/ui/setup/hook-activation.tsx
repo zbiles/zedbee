@@ -1,6 +1,6 @@
 import { Box } from "ink";
-import type { InitProposal } from "../../contract/types.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 
 interface HookActivationProps {
   readonly proposal: InitProposal;

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { collectStructuralSecurityObservations } from "../../../../src/features/structural-security/domain/collect-observations.js";
+import { collectStructuralSecurityObservations } from "#src/features/structural-security/domain/collect-observations.js";
 
 const found = (file: string, source: string) =>
   collectStructuralSecurityObservations(file, source).map(

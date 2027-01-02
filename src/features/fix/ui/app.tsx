@@ -6,15 +6,15 @@ import type { FixPlan } from "../contract/types.js";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
-} from "../../../shared/ui/branded-command-frame.js";
-import { useFocusReveal } from "../../../shared/ui/use-focus-reveal.js";
-import { useTerminalMouse } from "../../../shared/ui/use-terminal-mouse.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { useFocusReveal } from "#src/shared/ui/use-focus-reveal.js";
+import { useTerminalMouse } from "#src/shared/ui/use-terminal-mouse.js";
 import {
   useTerminalSize,
   type TerminalSize,
-} from "../../../shared/ui/use-terminal-size.js";
-import { useViewportScroll } from "../../../shared/ui/use-viewport-scroll.js";
-import { TerminalViewport } from "../../../shared/ui/viewport.js";
+} from "#src/shared/ui/use-terminal-size.js";
+import { useViewportScroll } from "#src/shared/ui/use-viewport-scroll.js";
+import { TerminalViewport } from "#src/shared/ui/viewport.js";
 import type { FixPromptOptions } from "../state/prompt-options.js";
 import { CheckStatusPanel } from "./check-status-panel.js";
 import { FixActions } from "./fix-actions.js";

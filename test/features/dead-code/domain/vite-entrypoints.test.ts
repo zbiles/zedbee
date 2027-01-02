@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createManagedKnipConfig } from "../../../../src/features/dead-code/domain/managed-config.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createManagedKnipConfig } from "#src/features/dead-code/domain/managed-config.js";
 
 it.each(["main.ts", "start.tsx", "boot.js", "custom.mjs"])(
   "roots HTML module %s while leaving unrelated sources ordinary",

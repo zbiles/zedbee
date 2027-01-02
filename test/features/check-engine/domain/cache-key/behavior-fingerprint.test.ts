@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createEffectiveBehaviorFingerprint } from "../../../../../src/features/check-engine/domain/cache-key/behavior-fingerprint.js";
-import type { ObservationCache } from "../../../../../src/core/checks/cache/store.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import type { CheckId } from "../../../../../src/core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../../../src/core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../../../src/core/git/change-set.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+import { createEffectiveBehaviorFingerprint } from "#src/features/check-engine/domain/cache-key/behavior-fingerprint.js";
+import type { ObservationCache } from "#src/core/checks/cache/store.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import {
   contextFor,
   adapterFor,
   unchanged,
   changed,
-} from "../../../../core/checks/cache/key-fixture.js";
+} from "#test/core/checks/cache/key-fixture.js";
 
 // Count real filesystem work without replacing reads or registry validation.
 vi.mock("node:fs", async (importOriginal) => {
@@ -37,19 +37,16 @@ vi.mock("node:crypto", async (importOriginal) => {
   };
 });
 
-vi.mock(
-  "../../../../../src/core/configuration/file-policy.js",
-  async (importOriginal) => {
-    const actual =
-      await importOriginal<
-        typeof import("../../../../../src/core/configuration/file-policy.js")
-      >();
-    return {
-      ...actual,
-      createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
-    };
-  },
-);
+vi.mock("#src/core/configuration/file-policy.js", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("#src/core/configuration/file-policy.js")
+    >();
+  return {
+    ...actual,
+    createFilePolicyResolver: vi.fn(actual.createFilePolicyResolver),
+  };
+});
 
 beforeEach(() => vi.clearAllMocks());
 

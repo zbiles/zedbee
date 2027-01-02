@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
-import type { PolicyDecision } from "../../analysis/index.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { freezeResult } from "../../../shared/freeze-result.js";
+import { defined } from "#src/shared/defined.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import { sanitizeAnalyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
+import type { PolicyDecision } from "#src/features/analysis/index.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { freezeResult } from "#src/shared/freeze-result.js";
 import type {
   FixPlan,
   FixPlanCheck,

@@ -1,11 +1,8 @@
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
-import { terminalCellWidth } from "../../../../../src/shared/text/cells.js";
-import type { ScanReport } from "../../../../../src/features/reports/contract/scan-report.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../helpers/scan-report.js";
+import { terminalCellWidth } from "#src/shared/text/cells.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 import { presentation, dashboard, expectOrder } from "./dashboard-fixture.js";
 
 function expectBlankRowAfterPanelHeading(

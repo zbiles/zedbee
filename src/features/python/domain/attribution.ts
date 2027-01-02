@@ -1,7 +1,7 @@
-import { compareObservationSets } from "../../../core/findings/attribution/compare.js";
-import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
-import type { Finding, Observation } from "../../../core/findings/types.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
+import type { Finding, Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 /** A problem on one line pairs exactly with the same line's earlier problem. */
 function isOnOneLine({ location }: Observation): boolean {

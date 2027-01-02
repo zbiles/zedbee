@@ -1,7 +1,7 @@
-import { joinSnapshotReaders } from "../../../../src/core/git/snapshot/work.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
 import { describe, expect, it } from "vitest";
-import { settleSnapshotWork } from "../../../../src/core/git/snapshot/work.js";
-import { deferred } from "../../../helpers/deferred.js";
+import { settleSnapshotWork } from "#src/core/git/snapshot/work.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 describe("snapshot construction work", () => {
   it("starts both sides and preserves a real failure while waiting for its aborted peer to close", async () => {

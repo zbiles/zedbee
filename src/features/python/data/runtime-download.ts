@@ -1,5 +1,5 @@
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import pins from "./pins.json" with { type: "json" };
 import { verifyRuntimeAsset, type RuntimeTarget } from "./runtime-assets.js";
 

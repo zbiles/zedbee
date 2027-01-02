@@ -4,8 +4,8 @@ import {
   isTelemetryCheckId,
   type ScanPerformanceTelemetry,
 } from "../contract/schema.js";
-import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanPerformanceSummary } from "#src/core/performance/scan-performance.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 type ChangedFileBucket = ScanPerformanceTelemetry["changed_file_count_bucket"];
 type IncompleteReason = ScanPerformanceTelemetry["incomplete_reasons"][number];
 function incompleteReasonKey(

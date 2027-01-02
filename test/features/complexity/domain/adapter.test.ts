@@ -1,24 +1,24 @@
-import { identitiesOf } from "../../../helpers/changed-identities.js";
-import { syntaxIdentity } from "../../../helpers/source-identity.js";
+import { identitiesOf } from "#test/helpers/changed-identities.js";
+import { syntaxIdentity } from "#test/helpers/source-identity.js";
 import { describe, expect, it } from "vitest";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { collectComplexityObservations } from "../../../helpers/complexity-observations.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { collectComplexityObservations } from "#test/helpers/complexity-observations.js";
 
-import { complexityAdapters } from "../../../../src/features/complexity/domain/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import { complexityAdapters } from "#src/features/complexity/domain/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import {
   createInspectionFixture,
   createInspectionFixtures,
-} from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { collectChangedEntities } from "../../../../src/core/findings/attribution/entities.js";
-import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
+} from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { collectChangedEntities } from "#src/core/findings/attribution/entities.js";
+import { attributeMetricDelta } from "#src/features/check-engine/domain/results/metrics.js";
 import { target, complexityContext } from "./adapter-fixture.js";
 
 function perFileLimitChanges(): ChangeSet {

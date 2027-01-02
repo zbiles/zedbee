@@ -1,25 +1,25 @@
-import { defined } from "../../../shared/defined.js";
-import type { ProjectPrettierInstallation } from "../../../core/checks/contract/project-prettier.js";
+import { defined } from "#src/shared/defined.js";
+import type { ProjectPrettierInstallation } from "#src/core/checks/contract/project-prettier.js";
 import {
   type ProjectPrettierPermit,
   requireProjectPrettierTrust,
 } from "../data/project-trust.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import { SYNTAX_ERROR_REMEDIATION } from "../contract/syntax-error.js";
 import {
   attributeFormatting,
   comparisonIncomplete,
 } from "./formatting-findings.js";
-import { canonicalPath } from "../../../core/platform/canonical-path.js";
+import { canonicalPath } from "#src/core/platform/canonical-path.js";
 import type {
   CheckResult,
   Finding,
   FormattingProvenance,
-} from "../../../core/findings/types.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
+} from "#src/core/findings/types.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { incompleteResult } from "#src/core/checks/results/incomplete-result.js";
 import {
   sourceForFile,
   ProjectFormattingSourceLimitError,

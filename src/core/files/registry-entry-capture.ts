@@ -1,14 +1,14 @@
 import { type FileIdentity, fileIdentity } from "./file-identity.js";
-import { isFileNotFound } from "../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import { lstat, readdir, realpath } from "node:fs/promises";
 import { isAbsolute, posix, resolve } from "node:path";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../shared/repository-path.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+} from "#src/shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { unsafePath } from "./unsafe-path.js";
 import type { SnapshotRegistryEntry } from "./snapshot-registry.js";
 import { RepositoryInspectionError } from "./inspection-error.js";

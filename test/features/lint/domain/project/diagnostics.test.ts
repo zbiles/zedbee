@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { convertProjectEslintDiagnostic } from "../../../../../src/features/lint/domain/project/diagnostics.js";
+import { convertProjectEslintDiagnostic } from "#src/features/lint/domain/project/diagnostics.js";
 const diagnostic = {
   file: "src/app.tsx",
   ruleId: "private/valid-rule",

@@ -1,8 +1,8 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
 import { target, changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {

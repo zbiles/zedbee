@@ -4,11 +4,11 @@ import {
   type EditorProperties,
   type EditorSection,
 } from "./editorconfig-syntax.js";
-import type { ImportedFormattingOverride } from "../../../../core/checks/contract/project-prettier.js";
+import type { ImportedFormattingOverride } from "#src/core/checks/contract/project-prettier.js";
 import {
   DEFAULT_FORMATTING_SETTINGS,
   type FormattingSettings,
-} from "../../../../core/configuration/checks/formatting.js";
+} from "#src/core/configuration/checks/formatting.js";
 
 const SETTING_FOR_PROPERTY: Record<string, keyof FormattingSettings> = {
   indent_size: "tabWidth",

@@ -1,13 +1,13 @@
 import {
   Environment,
   type EnvironmentVariables,
-} from "../../../shared/settings/environment.js";
-import { UserDirectories } from "../../../shared/settings/directories.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
+} from "#src/shared/settings/environment.js";
+import { UserDirectories } from "#src/shared/settings/directories.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
 import { installProjectDependency } from "../data/install-project.js";
-import { TelemetryStore } from "../../telemetry/index.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
+import { TelemetryStore } from "#src/features/telemetry/index.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import type { InitCommandDependencies } from "./run.js";
 
 function telemetryStore(env: EnvironmentVariables): TelemetryStore {

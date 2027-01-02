@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { isGitObjectId } from "../comparison/base-ref.js";
 import { GitCommandError, INVALID_BATCH_RESPONSE } from "../errors.js";
 

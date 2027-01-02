@@ -1,9 +1,9 @@
 import {
   family,
   payload,
-} from "../../../core/findings/attribution/source-identity.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { similarity } from "../../../shared/line-similarity.js";
+} from "#src/core/findings/attribution/source-identity.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { similarity } from "#src/shared/line-similarity.js";
 import { functionLines } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 import { unchangedLineMap } from "./unchanged-lines.js";

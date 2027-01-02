@@ -1,10 +1,10 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { chmod, lstat, unlink } from "node:fs/promises";
 import { type Server, type Socket, createServer } from "node:net";
 import { join } from "node:path";
-import { AnalyzerCapacityError } from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { AnalyzerCapacityError } from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { ResultAssembler } from "../contract/large-result.js";
 import {
   ByteBudget,
@@ -208,9 +208,9 @@ export async function listenPrivate(
   });
   try {
     if (process.platform === "win32")
-      (
-        await import("../../../core/platform/windows/pipe.js")
-      ).restrictWindowsPipe(endpoint);
+      (await import("#src/core/platform/windows/pipe.js")).restrictWindowsPipe(
+        endpoint,
+      );
     else {
       await chmod(endpoint, 0o600);
       const stat = await lstat(endpoint);

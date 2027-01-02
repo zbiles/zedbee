@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
-import { exactFilePreview } from "../../../../src/shared/file-change.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
+import { exactFilePreview } from "#src/shared/file-change.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 function inspection(
   environments: RepositoryInspection["workspaces"][number]["environments"],

@@ -5,9 +5,9 @@ import { join } from "node:path";
 import {
   callerContext,
   detectRepositoryTools,
-} from "../../../../src/features/telemetry/data/ai-context.js";
-import { Environment } from "../../../../src/shared/settings/environment.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+} from "#src/features/telemetry/data/ai-context.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

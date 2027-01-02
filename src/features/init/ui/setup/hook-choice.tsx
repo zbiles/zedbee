@@ -3,19 +3,19 @@ import { Box, Text } from "ink";
 import type {
   InitHookChoice,
   ResolvedHookChoice,
-} from "../../../hooks/index.js";
-import { focusMarker, yesNoChoice } from "../../../../shared/ui/choice-row.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+} from "#src/features/hooks/index.js";
+import { focusMarker, yesNoChoice } from "#src/shared/ui/choice-row.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import {
   HOOK_OWNER_FOCUS_INDEX,
   INSTALL_HOOK_FOCUS_INDEX,
   WORKTREE_HOOK_FOCUS_INDEX,
-} from "../../state/focus.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+} from "#src/features/init/state/focus.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 import {
   canChooseOwner,
   fixedMethodText,
-} from "../../state/setup/hook-method.js";
+} from "#src/features/init/state/setup/hook-method.js";
 
 const HOOK_METHODS: Readonly<Record<ResolvedHookChoice, string>> = {
   none: "None",

@@ -1,19 +1,19 @@
 import {
   type FileIdentity,
   fileIdentity,
-} from "../../../core/files/file-identity.js";
+} from "#src/core/files/file-identity.js";
 import { randomUUID } from "node:crypto";
 import { type BigIntStats, constants } from "node:fs";
 import { type FileHandle, lstat, open, rename, unlink } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
-import { openWithoutFollowing } from "../../../core/files/open-contained-file.js";
-import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { openWithoutFollowing } from "#src/core/files/open-contained-file.js";
+import { readBoundedBytes } from "#src/core/files/read-contained-bytes.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   isContainedPath,
   normalizeRepositoryRelativePath,
-} from "../../../shared/repository-path.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+} from "#src/shared/repository-path.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 
 interface TargetState {
   readonly path: string;

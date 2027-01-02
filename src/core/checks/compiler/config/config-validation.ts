@@ -1,5 +1,5 @@
 import type { ConfigProblem } from "./config-problem.js";
-import { isRecord } from "../../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { containedRelativeRequest } from "./config-requests.js";
 
 /** What is wrong with a file's contents, before it is known which file. */

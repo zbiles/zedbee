@@ -1,16 +1,16 @@
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { dependencyArchitectureAdapter } from "#src/features/dependency-architecture/domain/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import {
   type createInspectionFixture,
   createInspectionFixtures,
-} from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+} from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 
 export const target: CheckTarget = {
   id: ".",

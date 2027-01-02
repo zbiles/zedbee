@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
-import { parseTemporaryReportMaxAge } from "../../../core/configuration/report-age.js";
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
-import { localScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
+import { defined } from "#src/shared/defined.js";
+import { parseTemporaryReportMaxAge } from "#src/core/configuration/report-age.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { localScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
 import { coldScanReference } from "../state/cold-scan-reference.js";
 import type { RunScanOptions } from "../domain/run-scan-options.js";
-import { TELEMETRY_CHECK_IDS } from "../../telemetry/index.js";
+import { TELEMETRY_CHECK_IDS } from "#src/features/telemetry/index.js";
 import type { PreparedScanRun } from "./run.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 
 type ScanObserver<
   Name extends "onPerformanceSummary" | "onConfigurationSummary" | "onEvent",

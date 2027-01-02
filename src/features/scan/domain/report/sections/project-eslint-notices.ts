@@ -1,4 +1,4 @@
-import type { ScanReport } from "../../../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 export function projectEslintNotices(
   report: Pick<ScanReport, "checks">,
 ): readonly string[] {

@@ -1,8 +1,8 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { dirname, join, relative, resolve } from "node:path";
 import type * as ts from "typescript";
-import type { DiagnosticMessagePolicy } from "../../configuration/resolved-config.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import type { DiagnosticMessagePolicy } from "#src/core/configuration/resolved-config.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
 import {
   installationReady,

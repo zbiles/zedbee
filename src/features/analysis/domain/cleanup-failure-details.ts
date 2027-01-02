@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import { validateReportableSnapshotPath } from "../../../core/git/snapshot/path.js";
+import { defined } from "#src/shared/defined.js";
+import { validateReportableSnapshotPath } from "#src/core/git/snapshot/path.js";
 import {
   type AnalysisSessionCleanupError,
   SNAPSHOT_CLEANUP_MESSAGE,
-} from "../../../core/git/snapshot/cleanup-failure.js";
-import { opaqueTemporaryReportPath } from "../../reports/index.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
+import { opaqueTemporaryReportPath } from "#src/features/reports/index.js";
 
 export interface CleanupFailureDetails {
   readonly code: "SNAPSHOT_CLEANUP_FAILED";

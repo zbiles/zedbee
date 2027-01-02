@@ -1,7 +1,7 @@
 import {
   installSwarm,
   writeInstalledCli,
-} from "../../../helpers/installed-swarm.js";
+} from "#test/helpers/installed-swarm.js";
 import {
   chmod,
   cp,
@@ -16,20 +16,20 @@ import { join } from "node:path";
 import { execa } from "execa";
 import { parse as parseYaml } from "yaml";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { resolveHookCommand } from "../../../../src/features/hooks/domain/command.js";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import type { DetectedHookIntegration } from "../../../../src/features/hooks/domain/integrations/integration.js";
-import { installTrackedHooks } from "../../../../src/features/init/domain/tracked-hooks.js";
-import { hasZedbeeScanCommand } from "../../../../src/features/hooks/domain/managers/husky.js";
-import { generatedHookLine } from "../../../../src/features/hooks/domain/installed-command.js";
-import { updateRawGitHook } from "../../../../src/features/hooks/domain/managers/raw-git.js";
-import { initFileChange } from "../../../../src/shared/file-change.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import type { InitProposal } from "../../../../src/features/init/contract/types.js";
+import { resolveHookCommand } from "#src/features/hooks/domain/command.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import type { DetectedHookIntegration } from "#src/features/hooks/domain/integrations/integration.js";
+import { installTrackedHooks } from "#src/features/init/domain/tracked-hooks.js";
+import { hasZedbeeScanCommand } from "#src/features/hooks/domain/managers/husky.js";
+import { generatedHookLine } from "#src/features/hooks/domain/installed-command.js";
+import { updateRawGitHook } from "#src/features/hooks/domain/managers/raw-git.js";
+import { initFileChange } from "#src/shared/file-change.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
 import {
   createGitRepository,
   type TestGitRepository,
-} from "../../../helpers/git-repository.js";
+} from "#test/helpers/git-repository.js";
 
 async function installation(repository: TestGitRepository) {
   await repository.write(

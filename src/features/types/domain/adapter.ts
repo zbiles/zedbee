@@ -1,24 +1,24 @@
 import * as ts from "typescript";
-import { defined } from "../../../shared/defined.js";
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { verifyComparisonInputs } from "../../../core/checks/cache/comparison-inputs.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { collectRenamedBaselines } from "../../../core/checks/results/renamed-baselines.js";
-import { compilerInputRelevance } from "../../../core/checks/compiler/inputs.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
+import { defined } from "#src/shared/defined.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { verifyComparisonInputs } from "#src/core/checks/cache/comparison-inputs.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { collectRenamedBaselines } from "#src/core/checks/results/renamed-baselines.js";
+import { compilerInputRelevance } from "#src/core/checks/compiler/inputs.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
 import type {
   CheckObservationSet,
   ObservationCheckAdapter,
   CheckRunContext,
   InspectionContext,
-} from "../../../core/checks/contract/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
 import { selectAffectedScope } from "./affected-scope.js";
-import { createSnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
-import { pairLocationObservations } from "../../../core/findings/attribution/pair-locations.js";
+import { createSnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { pairLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 
 import { collectSide } from "./collect-side.js";
 

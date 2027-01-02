@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
 
 const ruleId = "react-hooks/set-state-in-effect";
 const engine = createManagedEslint({

@@ -4,8 +4,8 @@ import {
   CONFIGURABLE_RULE_CHECK_IDS,
   isConfigurableRuleCheckId,
   managedSettingKeys,
-} from "../../../src/core/configuration/settings-registry.js";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+} from "#src/core/configuration/settings-registry.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 
 describe("managed settings registry", () => {
   it("registers only the approved seven checks", () => {

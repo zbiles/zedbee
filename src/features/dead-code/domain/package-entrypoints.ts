@@ -1,13 +1,13 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { posix } from "node:path";
-import { readJsonData } from "../../../core/files/read-json.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { URL_SCHEME } from "../../../core/checks/project/import-specifier.js";
-import { publishedSource } from "../../../core/checks/project/built-source.js";
-import { packageExportTargets } from "../../../core/checks/project/package-export-targets.js";
+import { readJsonData } from "#src/core/files/read-json.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { URL_SCHEME } from "#src/core/checks/project/import-specifier.js";
+import { publishedSource } from "#src/core/checks/project/built-source.js";
+import { packageExportTargets } from "#src/core/checks/project/package-export-targets.js";
 
 function manifestRecord(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) {

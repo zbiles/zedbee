@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { withJscpdReport } from "../../../../src/features/duplication/data/run-jscpd.js";
+import { withJscpdReport } from "#src/features/duplication/data/run-jscpd.js";
 
 const IMPORTS = `import {
   a, b, c, d, e, f,

@@ -1,16 +1,16 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import pLimit from "p-limit";
 import type {
   CheckResult,
   Finding,
   SourceExcerpt,
-} from "../../../core/findings/types.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { readContainedLines } from "../../../core/files/contained-lines.js";
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { sanitizeSourceLine } from "../../../shared/source-line.js";
+} from "#src/core/findings/types.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedLines } from "#src/core/files/contained-lines.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { sanitizeSourceLine } from "#src/shared/source-line.js";
 import { copyCheck, copyFinding } from "./copy-check-result.js";
 import { SecretLines } from "./secret-ranges.js";
 

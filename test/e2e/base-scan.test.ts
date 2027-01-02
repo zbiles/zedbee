@@ -2,7 +2,7 @@ import { access, chmod, realpath, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
-import { runScan } from "../../src/features/scan/domain/run-scan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 import {
   strictConfig,
   weakConfig,

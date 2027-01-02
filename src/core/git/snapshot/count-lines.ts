@@ -1,7 +1,7 @@
 import { constants } from "node:fs";
 import { type FileHandle, lstat, open } from "node:fs/promises";
 import { StringDecoder } from "node:string_decoder";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { assertNotAborted } from "../errors.js";
 import {
   containedPath,

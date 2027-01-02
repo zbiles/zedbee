@@ -1,7 +1,7 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { realpathSync, statSync } from "node:fs";
 import { basename, isAbsolute, posix, resolve } from "node:path";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 function portableRelative(from: string, to: string): string {
   return relativeRepositoryPath(from, to);

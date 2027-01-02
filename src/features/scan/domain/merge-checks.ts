@@ -1,12 +1,9 @@
-import { isGitObjectId } from "../../../core/git/comparison/base-ref.js";
-import {
-  type LineRange,
-  intersectRanges,
-} from "../../../core/git/change-set.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import type { CheckResult, Finding } from "../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { ScanReport } from "../../reports/index.js";
+import { isGitObjectId } from "#src/core/git/comparison/base-ref.js";
+import { type LineRange, intersectRanges } from "#src/core/git/change-set.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 
 /** Leaves out the message, which can quote a value from one parent. */
 function findingKey(finding: Finding): string {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import { resolveTargetPolicy } from "../../../src/core/configuration/target-policy.js";
-import type { RepositoryInspection } from "../../../src/core/project/types.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { resolveTargetPolicy } from "#src/core/configuration/target-policy.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 const inspection: RepositoryInspection = {
   snapshotRoot: "/tmp/target",

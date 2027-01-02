@@ -17,8 +17,8 @@ import { promises } from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 
@@ -102,8 +102,7 @@ describe("private service state ownership", () => {
       });
     let restoreNative: () => void;
     if (process.platform === "win32") {
-      const native =
-        await import("../../../../src/core/platform/windows/pipe.js");
+      const native = await import("#src/core/platform/windows/pipe.js");
       const originalLease = native.openWindowsStateLease;
       const spy = vi
         .spyOn(native, "openWindowsStateLease")

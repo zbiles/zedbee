@@ -4,8 +4,8 @@ import {
   type AnalyzerExecutor,
   createLocalAnalyzerExecutor,
   withAnalyzerExecutionSession,
-} from "../../check-workers/index.js";
-import { retainCleanupFailure } from "../../../core/git/snapshot/cleanup-failure.js";
+} from "#src/features/check-workers/index.js";
+import { retainCleanupFailure } from "#src/core/git/snapshot/cleanup-failure.js";
 import type {
   ApplyContext,
   ApplyFixPlanDependencies,

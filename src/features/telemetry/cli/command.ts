@@ -1,14 +1,14 @@
-import { jsonDocument } from "../../../shared/json-document.js";
-import type { OutputFormat } from "../../../shared/command/flags.js";
+import { jsonDocument } from "#src/shared/json-document.js";
+import type { OutputFormat } from "#src/shared/command/flags.js";
 import { TelemetryStore } from "../data/state.js";
 import { TelemetryDetailsStore } from "../data/details-store.js";
 import { telemetryContext } from "../domain/policy.js";
-import { UserDirectories } from "../../../shared/settings/directories.js";
+import { UserDirectories } from "#src/shared/settings/directories.js";
 import {
   Environment,
   type EnvironmentVariables,
-} from "../../../shared/settings/environment.js";
-import type { CommandOutput } from "../../../shared/command/command-io.js";
+} from "#src/shared/settings/environment.js";
+import type { CommandOutput } from "#src/shared/command/command-io.js";
 
 export function executeTelemetryCommand(
   operation: "status" | "enable" | "disable",

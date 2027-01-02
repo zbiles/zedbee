@@ -1,5 +1,5 @@
 import { expect, it, onTestFinished } from "vitest";
-import { Invocation } from "../../src/app/invocation.js";
+import { Invocation } from "#src/app/invocation.js";
 
 function listen() {
   const before = new Set(process.listeners("SIGHUP"));

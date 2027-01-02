@@ -1,20 +1,20 @@
 import {
   opaqueTemporaryReportPath,
   SNAPSHOT_CLEANUP_WARNING,
-} from "../../reports/index.js";
-import { cleanupFailureDetails } from "../../analysis/index.js";
+} from "#src/features/reports/index.js";
+import { cleanupFailureDetails } from "#src/features/analysis/index.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
-} from "../../../core/git/repository-root.js";
+} from "#src/core/git/repository-root.js";
 import { FixPlanFailedError } from "../contract/plan-failure.js";
 import { renderFixJson, renderPlanFailure } from "../domain/presentation.js";
 import { FixApplyCleanupError } from "../contract/apply-errors.js";
 import { FixApplyInterruptedError } from "../contract/apply-errors.js";
-import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 import { type FixRun, summarize } from "./run.js";
 import { formatFor, resultText } from "./output.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 function cleanupDiagnosis(
   error: unknown,

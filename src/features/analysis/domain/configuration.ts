@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { GitClient } from "../../../core/git/client.js";
+import { defined } from "#src/shared/defined.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { GitClient } from "#src/core/git/client.js";
 import {
   bootstrapGitPolicy,
   resolveGitResourcePolicy,
-} from "../../../core/git/resource-policy.js";
+} from "#src/core/git/resource-policy.js";
 import { sanitizeScanSourceIdentity } from "../contract/source-identity.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
 import type { AnalysisSessionOptions } from "./session.js";

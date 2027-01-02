@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { familiarSyntax } from "../../../../src/features/python/domain/familiar-syntax.js";
+import { familiarSyntax } from "#src/features/python/domain/familiar-syntax.js";
 
 it.each([
   ["x = 360./n", "x = 360 /n"],

@@ -1,10 +1,10 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import {
   type FileIdentity,
   fileIdentity,
   hasIdentity,
-} from "../../../core/files/file-identity.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
+} from "#src/core/files/file-identity.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import {
   MANAGED_CONFIG_NAME,
   ManagedConfigError,
@@ -14,8 +14,8 @@ import {
 } from "./private-temporary-directory.js";
 import { join } from "node:path";
 import { lstat, open, readdir, realpath, rm } from "node:fs/promises";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { readBoundedBytes } from "#src/core/files/read-contained-bytes.js";
 
 const MANAGED_ARTIFACT_NAME = /^[a-z0-9][a-z0-9._-]*$/u;
 

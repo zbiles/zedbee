@@ -1,16 +1,16 @@
 import { expect, it } from "vitest";
-import { captureSelectedIndexComparison } from "../../../../src/core/git/comparison/selected.js";
-import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
+import { captureSelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { changeSetFromMap } from "#src/core/git/change-set.js";
 import {
   INSTALLATION_MESSAGE,
   INSTALLATION_REMEDIATION,
-} from "../../../../src/core/checks/results/installation-diagnostic.js";
-import type { CheckResult } from "../../../../src/core/findings/types.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
-import { runMergeScan } from "../../../../src/features/scan/domain/merge-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { createReport } from "../../../helpers/scan-report.js";
+} from "#src/core/checks/results/installation-diagnostic.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "#src/features/analysis/domain/dependencies.js";
+import { runMergeScan } from "#src/features/scan/domain/merge-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 const advisory: CheckResult = {
   checkId: "types",

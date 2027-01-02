@@ -1,6 +1,6 @@
 import { stripVTControlCharacters } from "node:util";
-import type { InitProposal } from "../../../../src/features/init/contract/types.js";
-import type { InitFileChange } from "../../../../src/shared/file-change.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
 
 export const proposal: InitProposal = {
   repositoryRoot: "/repo",

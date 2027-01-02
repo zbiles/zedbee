@@ -1,17 +1,14 @@
-import { defined } from "../../../../../shared/defined.js";
-import { jsonDocument } from "../../../../../shared/json-document.js";
+import { defined } from "#src/shared/defined.js";
+import { jsonDocument } from "#src/shared/json-document.js";
 import { reportForComparisonRepairs } from "../comparison-repair.js";
-import { compareFindings } from "../../../../../core/findings/summarize.js";
-import type {
-  CheckResult,
-  Finding,
-} from "../../../../../core/findings/types.js";
-import type { ScanReport } from "../../../../reports/index.js";
-import { validateReportDisplayStrings } from "../../../../../core/checks/results/sanitize-result.js";
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import { sanitizeScanSourceIdentity } from "../../../../analysis/index.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { validateReportDisplayStrings } from "#src/core/checks/results/sanitize-result.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { sanitizeScanSourceIdentity } from "#src/features/analysis/index.js";
 import { fixCommandArguments } from "../fix-command.js";
-import { hookUpdateNotice } from "../../../../hooks/index.js";
+import { hookUpdateNotice } from "#src/features/hooks/index.js";
 import { checkErrorDetailFields } from "../sections/check-error-fields.js";
 import { sourceIdentityFields } from "../sections/source-identity-fields.js";
 import { serializeNetworkDisclosures } from "../sections/network-disclosure-fields.js";

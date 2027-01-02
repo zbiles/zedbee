@@ -1,11 +1,11 @@
 import { access, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import { target, changes, context } from "./adapter-fixture.js";
 
 async function stagedFindings(runContext: CheckRunContext) {

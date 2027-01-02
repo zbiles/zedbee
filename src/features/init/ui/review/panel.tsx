@@ -1,18 +1,18 @@
 import { Box, Text } from "ink";
-import type { InitProposal } from "../../contract/types.js";
-import type { InitFileChange } from "../../../../shared/file-change.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../../shared/ui/branded-command-frame.js";
-import { KeyHints } from "../../../../shared/ui/key-hints.js";
-import { PanelItems } from "../../../../shared/ui/panel-items.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { KeyHints } from "#src/shared/ui/key-hints.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { InitActionButton } from "../action-button.js";
 import {
   initFileDescription,
   isHuskyRuntimeFile,
-} from "../../state/review/file-description.js";
+} from "#src/features/init/state/review/file-description.js";
 import { ReviewSummary } from "./summary.js";
 
 function PlannedFile({

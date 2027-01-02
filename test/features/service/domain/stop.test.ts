@@ -5,13 +5,13 @@ import { tmpdir } from "node:os";
 import {
   LeaseRemovalDeferredError,
   ServiceState,
-} from "../../../../src/features/service/data/state.js";
-import { startServiceServer } from "../../../../src/features/service/domain/server.js";
-import { stopService } from "../../../../src/features/service/domain/client.js";
-import { connectService } from "../../../../src/features/service/data/connect-service.js";
-import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
+} from "#src/features/service/data/state.js";
+import { startServiceServer } from "#src/features/service/domain/server.js";
+import { stopService } from "#src/features/service/domain/client.js";
+import { connectService } from "#src/features/service/data/connect-service.js";
+import { executorForConnection } from "#src/features/service/domain/client-executor.js";
 import { connect, Server } from "node:net";
-import { serviceEndpoint } from "../../../../src/features/service/data/transport.js";
+import { serviceEndpoint } from "#src/features/service/data/transport.js";
 
 it.each([true, false])(
   "defers only classified unlink failure during client loss (classified: %s)",

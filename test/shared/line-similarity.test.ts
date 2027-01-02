@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { countLines, pairByLines } from "../../src/shared/line-similarity.js";
+import { countLines, pairByLines } from "#src/shared/line-similarity.js";
 
 const BODY = ["one()", "two()", "three()", "four()", "five()"];
 

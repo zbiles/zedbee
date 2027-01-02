@@ -1,14 +1,14 @@
 import { posix } from "node:path";
-import { isRecord } from "../../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../project/types.js";
+} from "#src/core/project/types.js";
 import {
   owningWorkspace,
   workspaceContainsFile,
-} from "../../../project/workspace-owner.js";
-import { packageName } from "../../project/package-name.js";
+} from "#src/core/project/workspace-owner.js";
+import { packageName } from "#src/core/checks/project/package-name.js";
 import { compilerConfigurationInputsForInspection } from "../config/configuration-paths.js";
 import { ConfigurationInputReader } from "../config/configuration-input-reader.js";
 import type { InstalledPackages } from "./installed-packages.js";

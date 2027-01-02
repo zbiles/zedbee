@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
-import { createOsvClient } from "../../../../../src/features/vulnerabilities/domain/osv/client.js";
-import { osvQueryKey } from "../../../../../src/features/vulnerabilities/domain/osv/package-query.js";
-import { osvRetryDelay } from "../../../../../src/features/vulnerabilities/domain/osv/transport.js";
+import { createOsvClient } from "#src/features/vulnerabilities/domain/osv/client.js";
+import { osvQueryKey } from "#src/features/vulnerabilities/domain/osv/package-query.js";
+import { osvRetryDelay } from "#src/features/vulnerabilities/domain/osv/transport.js";
 import {
   OsvAnalysisError,
   OsvUnavailableError,
-} from "../../../../../src/features/vulnerabilities/domain/osv/errors.js";
+} from "#src/features/vulnerabilities/domain/osv/errors.js";
 
 interface RequestRecord {
   readonly url: string;

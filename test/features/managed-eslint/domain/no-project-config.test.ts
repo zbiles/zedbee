@@ -1,10 +1,10 @@
-import { validatedBatchResults } from "../../../../src/features/managed-eslint/domain/batch-results.js";
+import { validatedBatchResults } from "#src/features/managed-eslint/domain/batch-results.js";
 import { access, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, onTestFinished, test } from "vitest";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 describe("createManagedEslint", () => {
   test("does not discover or execute project ESLint configuration", async () => {

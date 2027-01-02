@@ -1,6 +1,6 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import { parse, type ParseError } from "jsonc-parser";
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import type {
   CreateInitProposalOptions,
   InitFormattingChoice,

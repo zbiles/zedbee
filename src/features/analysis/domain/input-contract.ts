@@ -1,9 +1,9 @@
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
-} from "../../../core/project/source-paths.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import { isSupportedPrettierPath } from "../../../core/checks/applicability/formatting-paths.js";
+} from "#src/core/project/source-paths.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { isSupportedPrettierPath } from "#src/core/checks/applicability/formatting-paths.js";
 
 export type ArtifactKind = "text" | "binary" | "git-lfs-pointer" | "submodule";
 

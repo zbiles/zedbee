@@ -1,10 +1,10 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import type { Finding } from "../../../core/findings/types.js";
+import type { Finding } from "#src/core/findings/types.js";
 import { findingTool } from "../domain/report/sections/check-label.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 
 const DETAIL_INDENT = 3;
 

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createManagedKnipConfig } from "../../../../src/features/dead-code/domain/managed-config.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createManagedKnipConfig } from "#src/features/dead-code/domain/managed-config.js";
 
 async function rootConfig(
   files: readonly (readonly [path: string, source: string])[],

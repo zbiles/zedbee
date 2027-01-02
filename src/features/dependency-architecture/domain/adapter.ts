@@ -1,29 +1,29 @@
 import {
   recordNewNamedMessages,
   type NamedMessageListener,
-} from "../../../core/checks/results/diagnostic-capture.js";
-import { SOURCE_PATH } from "../../../core/project/source-paths.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import { currentPaths } from "../../../core/findings/attribution/current-path.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/checks/results/diagnostic-capture.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { currentPaths } from "#src/core/findings/attribution/current-path.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { collectOldSide } from "../../../core/checks/results/old-side.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
-import { prepareSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
-import { loadSnapshotProgramInput } from "../../../core/checks/compiler/config/config.js";
+} from "#src/core/checks/contract/adapter.js";
+import { collectOldSide } from "#src/core/checks/results/old-side.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { projectInputsMayHaveChanged } from "#src/core/checks/applicability/project-inputs.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { analyzeSide } from "#src/core/checks/compiler/analyze-side.js";
+import { prepareSnapshotAliases } from "#src/core/checks/compiler/prepare-aliases.js";
+import { loadSnapshotProgramInput } from "#src/core/checks/compiler/config/config.js";
 import { validateContainedRegistry, validateSpecifier } from "./containment.js";
 import {
   workspaceDeclarations,

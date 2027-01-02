@@ -1,5 +1,5 @@
-import { defined } from "../../../../../shared/defined.js";
-import type { CheckError } from "../../../../../core/findings/types.js";
+import { defined } from "#src/shared/defined.js";
+import type { CheckError } from "#src/core/findings/types.js";
 
 export function checkErrorDetailFields(
   error: CheckError,

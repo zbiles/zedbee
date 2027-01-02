@@ -2,18 +2,18 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { collectChangedEntities } from "../../../../src/core/findings/attribution/entities.js";
+import { collectChangedEntities } from "#src/core/findings/attribution/entities.js";
 import {
   ObservationCacheStore,
   sanitizeCacheableObservationSet,
-} from "../../../../src/core/checks/cache/store.js";
-import { parseKnipReport } from "../../../../src/features/dead-code/domain/parse-report.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { renderSarif } from "../../../../src/features/scan/domain/report/formats/sarif.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/core/checks/cache/store.js";
+import { parseKnipReport } from "#src/features/dead-code/domain/parse-report.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const token = `ghp_${"A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8"}`;
 

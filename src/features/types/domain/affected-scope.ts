@@ -1,21 +1,21 @@
 import {
   leavesFolder,
   normalizeRepositoryPath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { relative } from "node:path";
 import * as ts from "typescript";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { classifyCompilerChanges } from "../../../core/checks/compiler/change-inputs.js";
-import { hasTypeScriptInputs } from "../../../core/checks/compiler/inputs.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { hasTypeScriptInputs } from "#src/core/checks/compiler/inputs.js";
 import {
   programRealPath,
   programResolvedDependencies,
-} from "../../../core/checks/compiler/host/compiler-host.js";
-import { compilerNodeIdentity } from "../../../core/checks/compiler/host/compiler-host-state.js";
-import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
+} from "#src/core/checks/compiler/host/compiler-host.js";
+import { compilerNodeIdentity } from "#src/core/checks/compiler/host/compiler-host-state.js";
+import type { SnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
 import { keepsSameImports } from "./same-imports.js";
-import type { ScopeReason } from "../../../core/catalog/scope-reason.js";
+import type { ScopeReason } from "#src/core/catalog/scope-reason.js";
 
 function changesGlobalScope(source: ts.SourceFile): boolean {
   if (!ts.isExternalModule(source)) return true;

@@ -1,7 +1,7 @@
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { freezeResult } from "../../../shared/freeze-result.js";
+import { sanitizeAnalyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { freezeResult } from "#src/shared/freeze-result.js";
 import type { FileCandidates } from "./file-candidates.js";
 import type {
   FixIssue,

@@ -1,19 +1,19 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import type { GitBlobVisitor } from "../../../../src/core/git/snapshot/batch-object-stream.js";
+import { GitClient } from "#src/core/git/client.js";
+import type { GitBlobVisitor } from "#src/core/git/snapshot/batch-object-stream.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPairOptimized,
-} from "../../../../src/core/git/snapshot/build.js";
-import { buildSnapshotPairSerial as buildSnapshotPair } from "../../../helpers/serial-snapshot-build.js";
+} from "#src/core/git/snapshot/build.js";
+import { buildSnapshotPairSerial as buildSnapshotPair } from "#test/helpers/serial-snapshot-build.js";
 
 import {
   resetSnapshotFilesystem,
   snapshotRootFailure,
 } from "./filesystem-mock.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { pathExists, unbornTryRun, debugRecord } from "./build-fixture.js";
 
 vi.mock("node:fs/promises", async (importOriginal) =>

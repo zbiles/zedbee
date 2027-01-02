@@ -1,14 +1,14 @@
-import type { CheckResult } from "../../../../src/core/findings/types.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { GitClient } from "../../../../src/core/git/client.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { runScan as runScanProduct } from "../../../../src/features/scan/domain/run-scan.js";
-import type { RunScanDependencies } from "../../../../src/features/scan/domain/run-scan-options.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { GitClient } from "#src/core/git/client.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { runScan as runScanProduct } from "#src/features/scan/domain/run-scan.js";
+import type { RunScanDependencies } from "#src/features/scan/domain/run-scan-options.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
 
 // These reporting/preparation fixtures inject synthetic snapshot paths. Their
 // execution boundary deliberately skips source capture; real source epochs and

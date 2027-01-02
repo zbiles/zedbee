@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { DOMElement } from "ink";
-import type { InitProposal } from "../../contract/types.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
 
 /** What every section of the setup panel needs to draw its rows. */
 export interface SetupSectionProps {

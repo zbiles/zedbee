@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { execa } from "execa";
 import { resolve } from "node:path";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const debt = `export function debt(a) {
   if (a) { if (a > 1) return <p>It's debt</p>; }

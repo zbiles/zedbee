@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../src/core/git/read-change-set.js";
-import { readPartlyStagedPaths } from "../../../src/core/git/partial-staging.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { readPartlyStagedPaths } from "#src/core/git/partial-staging.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 it("detects staged paths changed in the worktree, including restored deletions and unusual names", async () => {
   const repo = await createGitRepository();
@@ -61,7 +61,7 @@ it("ignores mtime-only changes against a captured index without writing it", asy
   const { utimes, readFile } = await import("node:fs/promises");
   const { join } = await import("node:path");
   const { captureSelectedIndexComparison } =
-    await import("../../../src/core/git/comparison/selected.js");
+    await import("#src/core/git/comparison/selected.js");
   const repo = await createGitRepository();
   await repo.write("same.ts", "old\n");
   await repo.write("changed.ts", "old\n");

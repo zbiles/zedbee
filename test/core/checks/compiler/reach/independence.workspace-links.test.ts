@@ -1,9 +1,9 @@
 import { expect, it } from "vitest";
-import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { changeSetOf } from "../../../../helpers/change-set.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
+import { isIndependentOfChanges } from "#src/core/checks/compiler/reach/independence.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 /** Whether `app`, which imports `@org/lib`, is independent of the change. */
 async function appIsIndependentOf(changed: string) {

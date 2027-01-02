@@ -1,8 +1,11 @@
 import { Box, Text } from "ink";
-import { hookUpdateNotice, HOOK_UPDATE_TITLE } from "../../../hooks/index.js";
-import type { ScanReport } from "../../../reports/index.js";
-import { BrandedCommandPanel } from "../../../../shared/ui/branded-command-frame.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+import {
+  hookUpdateNotice,
+  HOOK_UPDATE_TITLE,
+} from "#src/features/hooks/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { BrandedCommandPanel } from "#src/shared/ui/branded-command-frame.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 
 const INIT_COMMAND = "zedbee init";
 

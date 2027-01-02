@@ -1,8 +1,8 @@
 import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
-import type { AnalyzerExecutionSession } from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import type { AnalyzerExecutionSession } from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import type { StateLease } from "../data/state.js";
 import type { ServiceConnection } from "../data/transport.js";

@@ -1,11 +1,11 @@
-import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "#src/shared/line-starts.js";
 import { extname } from "node:path";
 import * as ts from "typescript";
 import { analysisKey, analysisStore } from "../analysis-reuse.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type { ChangedEntity } from "../types.js";
-import type { LineRange } from "../../git/change-set.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import type { LineRange } from "#src/core/git/change-set.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import {
   entityDeclaration,
   structuralOwner,

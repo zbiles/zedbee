@@ -1,13 +1,13 @@
-import { defined } from "../../../shared/defined.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   parseTree,
   type Node as JsonNode,
   type ParseError,
 } from "jsonc-parser";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import { inventoryError, LockfileInventoryError } from "./errors.js";
-import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "#src/shared/line-starts.js";
 import {
   finalizeDependencyRecords,
   validateDependencyRecordCount,

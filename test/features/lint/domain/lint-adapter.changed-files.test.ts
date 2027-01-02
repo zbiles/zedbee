@@ -1,7 +1,7 @@
-import { projectLintScopeIsNarrow } from "../../../../src/core/checks/applicability/project-eslint-scope.js";
+import { projectLintScopeIsNarrow } from "#src/core/checks/applicability/project-eslint-scope.js";
 import { describe, expect, it } from "vitest";
-import { createLintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
+import { createLintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {

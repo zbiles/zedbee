@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
-import type { ProfileId } from "../../../core/configuration/profile-ids.js";
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type { InitSelection } from "../domain/selection-policy.js";
 import type {
   EvaluatedExecutableImports,
@@ -11,7 +11,7 @@ import type {
   InitProposal,
   InitWorkflowChoice,
 } from "../contract/types.js";
-import type { InitHookChoice } from "../../hooks/index.js";
+import type { InitHookChoice } from "#src/features/hooks/index.js";
 
 function useEslintChoices(proposal: InitProposal) {
   const [eslintEngine, setEslintEngine] = useState<

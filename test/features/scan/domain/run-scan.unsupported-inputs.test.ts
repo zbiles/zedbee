@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { inspectUnsupportedEntries } from "../../../../src/features/analysis/domain/unsupported-inputs.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { inspectUnsupportedEntries } from "#src/features/analysis/domain/unsupported-inputs.js";
 import {
   runScan,
   config,

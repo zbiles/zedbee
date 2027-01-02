@@ -3,7 +3,7 @@ import {
   wouldStopHooksElsewhere,
   type DetectedHookIntegration,
   type InitHookChoice,
-} from "../../hooks/index.js";
+} from "#src/features/hooks/index.js";
 
 interface HookChoiceRequest {
   readonly repositoryRoot: string;

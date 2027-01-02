@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
+import { DEPENDENCY_RULE_NAMES } from "#src/features/dependency-architecture/domain/rules.js";
 import { edgeContext, stagedFindings } from "./adapter-fixture.js";
 
 const { missingDependency, productionToDev, unresolved } =

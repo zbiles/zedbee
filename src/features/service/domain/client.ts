@@ -1,7 +1,7 @@
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import { acquireServiceClient } from "./acquire-client.js";
 import type { ServiceClient } from "../data/client-connection.js";
 import { executorForConnection } from "./client-executor.js";

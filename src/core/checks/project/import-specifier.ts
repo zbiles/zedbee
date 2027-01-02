@@ -1,4 +1,4 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
 import { posix } from "node:path";
 
 export const WINDOWS_PATH = /^[A-Za-z]:[/\\]/u;

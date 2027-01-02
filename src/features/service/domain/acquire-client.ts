@@ -1,6 +1,6 @@
-import { analyzerWorkerCount } from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { analyzerWorkerCount } from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ServiceClient } from "../data/client-connection.js";
 import { startCandidate } from "../data/client-startup.js";
 import { assertEndpointFits } from "../data/transport.js";

@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { createGitRepository } from "../helpers/git-repository.js";
-import { runScan } from "../../src/features/scan/domain/run-scan.js";
-import { LIMITS } from "../../src/shared/settings/limits.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 it("reports only staged deletions after failed staging without touching untracked content", async () => {
   const repo = await createGitRepository();
@@ -63,9 +63,9 @@ it("retains known counts when analysis cannot finish", async () => {
 
 it("does not claim all checks were disabled when selected targets are excluded", async () => {
   const repo = await createGitRepository();
-  const { CHECK_IDS } = await import("../../src/core/catalog/check-ids.js");
+  const { CHECK_IDS } = await import("#src/core/catalog/check-ids.js");
   const { allowedScanDetail } =
-    await import("../../src/features/scan/domain/report/sections/check-coverage.js");
+    await import("#src/features/scan/domain/report/sections/check-coverage.js");
   await repo.write(
     ".zedbeerc.jsonc",
     JSON.stringify({

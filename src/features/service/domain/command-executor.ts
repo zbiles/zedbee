@@ -2,8 +2,8 @@ import {
   type AnalyzerExecutor,
   analyzerWorkerCount,
   createLocalAnalyzerExecutor,
-} from "../../check-workers/index.js";
-import { AnalysisSessionCleanupError } from "../../../core/git/snapshot/cleanup-failure.js";
+} from "#src/features/check-workers/index.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 import { ServicePathTooLongError } from "../contract/path-too-long.js";
 import { acquireServiceExecutor } from "./client.js";
 

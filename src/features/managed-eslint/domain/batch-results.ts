@@ -1,4 +1,4 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 
 export class InvalidEslintBatch extends Error {
   constructor() {

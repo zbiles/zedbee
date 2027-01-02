@@ -1,5 +1,5 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
-import { ifPresent } from "../../../shared/path-errors.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
+import { ifPresent } from "#src/shared/path-errors.js";
 import { mkdtemp, readFile, rm, utimes, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";

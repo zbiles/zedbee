@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildReportCallouts } from "../../../../../../src/features/scan/domain/report/sections/callouts.js";
-import type { TerminalPresentation } from "../../../../../../src/features/scan/domain/report/presentation.js";
+import { buildReportCallouts } from "#src/features/scan/domain/report/sections/callouts.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
 
 function presentation(
   overrides: Partial<TerminalPresentation> = {},

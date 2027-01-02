@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
-import * as engineIdentity from "../../../../../src/core/checks/contract/engine-identity.js";
+import * as engineIdentity from "#src/core/checks/contract/engine-identity.js";
 import type {
   CheckRunContext,
   ObservationCheckAdapter,
-} from "../../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
+} from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import {
   createConfig,
   createContext,

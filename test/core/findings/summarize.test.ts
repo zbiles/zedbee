@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { summarizeChecks } from "../../../src/core/findings/summarize.js";
-import type { CheckResult } from "../../../src/core/findings/types.js";
+import { summarizeChecks } from "#src/core/findings/summarize.js";
+import type { CheckResult } from "#src/core/findings/types.js";
 
 describe("summarizeChecks", () => {
   it("sorts Unicode findings by code unit without consulting the host locale", () => {

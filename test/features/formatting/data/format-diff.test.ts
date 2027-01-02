@@ -3,11 +3,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   formattingChanges,
   insertionRange,
-} from "../../../../src/features/formatting/data/format-diff.js";
-import {
-  mergeLineRanges,
-  type LineRange,
-} from "../../../../src/core/git/change-set.js";
+} from "#src/features/formatting/data/format-diff.js";
+import { mergeLineRanges, type LineRange } from "#src/core/git/change-set.js";
 
 vi.mock("diff", { spy: true });
 

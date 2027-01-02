@@ -12,10 +12,10 @@ import { expect, it } from "vitest";
 import {
   acquireLock,
   releaseLock,
-} from "../../../../../src/features/reports/data/temporary/lock.js";
-import { LIMITS } from "../../../../../src/shared/settings/limits.js";
+} from "#src/features/reports/data/temporary/lock.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { fixture, repositoryDirectory } from "./store-fixture.js";
-import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
+import { createTemporaryReportStore } from "#src/features/reports/data/temporary/store.js";
 
 it("returns only fresh timing history for the same scope", async () => {
   const root = await mkdtemp(join(tmpdir(), "zedbee-timing-test-"));

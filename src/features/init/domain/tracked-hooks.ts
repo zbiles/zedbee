@@ -5,9 +5,9 @@ import {
   trackedRuntimePolicy,
   validateLocalHookMigration,
   wouldStopHooksElsewhere,
-} from "../../hooks/index.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { Environment } from "../../../shared/settings/environment.js";
+} from "#src/features/hooks/index.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import { Environment } from "#src/shared/settings/environment.js";
 import { isGitCheckout } from "../data/git-checkout.js";
 import type { InitProposal } from "../contract/types.js";
 
@@ -30,7 +30,7 @@ export {
   huskyLineEndingChange,
   validateLocalHookMigration,
   TRACKED_INSTALL_SCRIPT,
-} from "../../hooks/index.js";
+} from "#src/features/hooks/index.js";
 
 /** A refusal whose fixed message is safe to show the user. */
 class TrackedHookActivationError extends Error {}

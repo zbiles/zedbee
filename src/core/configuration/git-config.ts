@@ -1,4 +1,4 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { GitClient } from "../git/client.js";
 import { basename, join } from "node:path";
 import {
@@ -16,7 +16,7 @@ import {
   missingExplicitGitConfig,
   unreadableGitConfig,
 } from "./git-config-errors.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   indexedEntries,
   type IndexEntry,

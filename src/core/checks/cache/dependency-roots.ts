@@ -1,14 +1,14 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { isMissingPathError } from "../../../shared/path-errors.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { realpathSync, statSync } from "node:fs";
 import { basename, dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { isContainedPath as contained } from "../../../shared/repository-path.js";
+import { isContainedPath as contained } from "#src/shared/repository-path.js";
 import {
   dependencyPathParts,
   isInstalledDependencyPath,
 } from "./dependency-inputs.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import {
   canonical,
   hasDependencyEntry,

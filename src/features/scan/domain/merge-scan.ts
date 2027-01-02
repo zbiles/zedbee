@@ -1,16 +1,16 @@
-import { resultForProgress } from "../../../core/checks/results/progress-result.js";
-import { summarizeChecks } from "../../../core/findings/summarize.js";
-import type { CheckResult } from "../../../core/findings/types.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
+import { resultForProgress } from "#src/core/checks/results/progress-result.js";
+import { summarizeChecks } from "#src/core/findings/summarize.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import {
   MergeComparisonError,
   resolveMergeComparison,
 } from "../data/comparison/merge.js";
-import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { bootstrapGitPolicy } from "../../../core/git/resource-policy.js";
-import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import type { SelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { bootstrapGitPolicy } from "#src/core/git/resource-policy.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { mergeChecks } from "./merge-checks.js";
 import {
   announceParent,
@@ -20,9 +20,9 @@ import {
   snapshotCleanupFailed,
 } from "./merge-parent-scan.js";
 import { MergeScanRun } from "./merge-scan-run.js";
-import { scanOutcome } from "../../analysis/index.js";
-import { announceScanPhase } from "../../analysis/index.js";
-import type { ScanReport } from "../../reports/index.js";
+import { scanOutcome } from "#src/features/analysis/index.js";
+import { announceScanPhase } from "#src/features/analysis/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,

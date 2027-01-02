@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Observation } from "../../../../src/core/findings/types.js";
-import { pairUnnamedFunctions } from "../../../../src/features/complexity/domain/pair-unnamed-functions.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { pairUnnamedFunctions } from "#src/features/complexity/domain/pair-unnamed-functions.js";
 
 const FILE = "src/@2/routes.ts";
 

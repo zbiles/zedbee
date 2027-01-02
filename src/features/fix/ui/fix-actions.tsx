@@ -1,7 +1,7 @@
 import type { RefObject } from "react";
 import { Box, Text, type DOMElement } from "ink";
-import { ActionButton } from "../../../shared/ui/action-button.js";
-import { KeyHints } from "../../../shared/ui/key-hints.js";
+import { ActionButton } from "#src/shared/ui/action-button.js";
+import { KeyHints } from "#src/shared/ui/key-hints.js";
 
 export function FixActions({
   hasApplicableFixes,

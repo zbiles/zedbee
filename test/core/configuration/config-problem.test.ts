@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { ConfigError } from "../../../src/core/configuration/config-error.js";
-import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 import {
   isRepositoryOnlyKey,
   managedPolicyKeys,
-} from "../../../src/core/configuration/settings-registry.js";
-import { parseConfigSource } from "../../../src/core/configuration/parse-config.js";
+} from "#src/core/configuration/settings-registry.js";
+import { parseConfigSource } from "#src/core/configuration/parse-config.js";
 
 function problemWith(settings: string): string {
   const source = `{\n  "schemaVersion": 2,\n  ${settings}\n}\n`;

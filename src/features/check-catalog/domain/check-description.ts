@@ -1,12 +1,12 @@
-import { defined } from "../../../shared/defined.js";
-import { PYTHON_TARGET_ID, PYTHON_CHECKS } from "../../python/index.js";
-import { executionClassFor } from "../../../core/checks/applicability/inspect-check.js";
+import { defined } from "#src/shared/defined.js";
+import { PYTHON_TARGET_ID, PYTHON_CHECKS } from "#src/features/python/index.js";
+import { executionClassFor } from "#src/core/checks/applicability/inspect-check.js";
 import {
   FIXABLE_CHECK_IDS,
   isExactFixCheck,
-} from "../../../core/catalog/fixable-checks.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+} from "#src/core/catalog/fixable-checks.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import { describeConfiguration } from "./configuration-description.js";
 import {
   type SelectedAnalyzers,

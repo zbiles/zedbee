@@ -1,11 +1,11 @@
 import { changedCompilerPaths } from "../compiler/paths.js";
 import { posix } from "node:path";
-import { MANAGED_SOURCE_PATH } from "../../project/source-paths.js";
-import type { SnapshotRegistry } from "../../files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import type { InspectionContext } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { ResolvedCheckPolicy } from "../../configuration/resolved-config.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
 import { isChangedSourceLintScope } from "./lint-scope.js";
 import { SUPPORTED_ESLINT_CONFIG_FILE_NAMES } from "./eslint-config-files.js";
 import { ConfigImportWalk } from "./eslint-config-imports.js";

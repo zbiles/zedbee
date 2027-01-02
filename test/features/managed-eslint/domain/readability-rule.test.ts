@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   scoreReadabilityComplexities,
   scoreReadabilityComplexity,
-} from "../../../../src/features/managed-eslint/domain/readability-rule.js";
+} from "#src/features/managed-eslint/domain/readability-rule.js";
 
 describe("scoreReadabilityComplexity", () => {
   it.each([

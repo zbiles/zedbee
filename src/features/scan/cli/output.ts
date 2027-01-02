@@ -3,15 +3,15 @@ import {
   opaqueTemporaryReportPath,
   type ReportMaintenanceWarning,
   type ScanReport,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import { renderSarif } from "../domain/report/formats/sarif.js";
 import { renderText } from "../domain/report/formats/text.js";
 import { renderJson } from "../domain/report/formats/json.js";
 import type { TerminalPresentation } from "../domain/report/presentation.js";
-import { terminalColorEnabled } from "../../../shared/text/style.js";
+import { terminalColorEnabled } from "#src/shared/text/style.js";
 import { compactRebaseLine } from "./rebase-output.js";
 import { closeSession, type PreparedScanRun } from "./run.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 function renderMaintenanceWarnings(
   warnings: readonly ReportMaintenanceWarning[],

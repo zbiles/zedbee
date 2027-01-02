@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { realpath } from "node:fs/promises";
-import { CHECK_METADATA } from "../../../../src/core/checks/contract/metadata.js";
-import { createManagedAdapters } from "../../../../src/features/check-engine/domain/descriptors.js";
-import { loadAnalyzerAdapter } from "../../../../src/features/check-workers/data/registry.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ChangedFile } from "../../../../src/core/git/change-set.js";
-import type { WorkspaceInspection } from "../../../../src/core/project/types.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { CHECK_METADATA } from "#src/core/checks/contract/metadata.js";
+import { createManagedAdapters } from "#src/features/check-engine/domain/descriptors.js";
+import { loadAnalyzerAdapter } from "#src/features/check-workers/data/registry.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ChangedFile } from "#src/core/git/change-set.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { context } from "./descriptor-context-fixture.js";
 
 describe("default managed execution descriptors", () => {

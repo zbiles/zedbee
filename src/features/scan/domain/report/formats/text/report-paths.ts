@@ -1,9 +1,9 @@
-import { REPORT_PATH_PREFIX } from "../../../../../reports/index.js";
+import { REPORT_PATH_PREFIX } from "#src/features/reports/index.js";
 import {
   chunkTerminalCells,
   terminalCellWidth,
-} from "../../../../../../shared/text/cells.js";
-import { opaqueTemporaryReportPath } from "../../../../../reports/index.js";
+} from "#src/shared/text/cells.js";
+import { opaqueTemporaryReportPath } from "#src/features/reports/index.js";
 
 export function opaquePathLines(
   label: "Path" | "Full report",

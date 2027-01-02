@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { Finding } from "../../../../src/core/findings/types.js";
-import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
-import { renderFixPlanJson } from "../../../../src/features/fix/domain/public-plan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { buildFixPlan } from "#src/features/fix/domain/build-plan.js";
+import { renderFixPlanJson } from "#src/features/fix/domain/public-plan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   config,
   completed,

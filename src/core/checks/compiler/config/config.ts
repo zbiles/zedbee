@@ -1,14 +1,14 @@
-import { defined } from "../../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import {
   canonicalWorkspaceConfig,
   referencedConfigPath,
 } from "./config-candidates.js";
-import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { posix, relative, resolve } from "node:path";
 import type * as ts from "typescript";
-import { hasIgnoredDirectorySegment } from "../../../files/ignored-directories.js";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import { workspaceContainsFile } from "../../../project/workspace-owner.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { workspaceContainsFile } from "#src/core/project/workspace-owner.js";
 import type { SnapshotProgramInput } from "../host/compiler-host.js";
 import { strings } from "../reach/mentions.js";
 import { record, SnapshotConfigurationError } from "./config-validation.js";

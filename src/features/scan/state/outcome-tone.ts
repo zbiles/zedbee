@@ -1,5 +1,5 @@
-import type { ThemeTone } from "../../../shared/ui/theme.js";
-import type { ScanReport } from "../../reports/index.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 
 export function outcomeTone(report: ScanReport): ThemeTone {
   return OUTCOME_TONES[report.outcome];

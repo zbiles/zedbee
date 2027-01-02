@@ -1,4 +1,4 @@
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 export function isUnsafeJsonKey(key: string): boolean {
   return key === "__proto__" || key === "prototype" || key === "constructor";

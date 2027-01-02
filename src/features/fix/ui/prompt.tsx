@@ -1,6 +1,6 @@
 import type { FixPlan } from "../contract/types.js";
-import { runAlternateScreenPrompt } from "../../../shared/ui/alternate-screen-prompt.js";
-import { alternateScreenRenderOptions } from "../../../shared/ui/alternate-screen-render.js";
+import { runAlternateScreenPrompt } from "#src/shared/ui/alternate-screen-prompt.js";
+import { alternateScreenRenderOptions } from "#src/shared/ui/alternate-screen-render.js";
 import type { FixPromptOptions } from "../state/prompt-options.js";
 import { FixApp } from "./app.js";
 

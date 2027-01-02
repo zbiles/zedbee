@@ -1,5 +1,5 @@
 import { realpath } from "node:fs/promises";
-import { GitClient } from "../../../core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import { HOOK_PATHS } from "../contract/hook-paths.js";
 import { SCAN_HOOK_NAMES } from "../contract/scan-hook-names.js";
 import { exists, hasHookExecutePermission, hookFileAt } from "./hook-files.js";

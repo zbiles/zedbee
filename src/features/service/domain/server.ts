@@ -5,9 +5,9 @@ import {
   type AnalyzerExecutionSession,
   type AnalyzerExecutor,
   createLocalAnalyzerExecutor,
-} from "../../check-workers/index.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/features/check-workers/index.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { ByteBudget } from "../contract/protocol.js";
 import type {
   ServiceConnectionHost,

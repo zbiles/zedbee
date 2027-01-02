@@ -1,8 +1,8 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import { lstat, open, readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
 
 /**

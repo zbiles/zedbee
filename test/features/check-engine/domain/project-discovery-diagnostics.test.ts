@@ -1,23 +1,23 @@
 import { describe, expect, it } from "vitest";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
 import { onTestFinished } from "vitest";
 import { join } from "node:path";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../../src/features/check-engine/domain/descriptors.js";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { DEFAULT_CHECK_ADAPTERS } from "#src/features/check-engine/domain/descriptors.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const sourceChecks: readonly CheckId[] = [
   "lint",

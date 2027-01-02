@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { presentFixResult } from "../../../../src/features/fix/domain/result-presentation.js";
-import type {
-  FixPlan,
-  FixResult,
-} from "../../../../src/features/fix/contract/types.js";
+import { presentFixResult } from "#src/features/fix/domain/result-presentation.js";
+import type { FixPlan, FixResult } from "#src/features/fix/contract/types.js";
 
 const plan: FixPlan = {
   target: "index",

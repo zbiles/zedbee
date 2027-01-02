@@ -1,6 +1,6 @@
 import type { CheckRunContext } from "../contract/adapter.js";
-import type { CheckTarget } from "../../catalog/check-target.js";
-import type { SnapshotLocationObservations } from "../../findings/attribution/pair-locations.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { SnapshotLocationObservations } from "#src/core/findings/attribution/pair-locations.js";
 import { workspaceSourceFiles } from "../project/changed-file-paths.js";
 
 /** A renamed file keeps its baseline even when its owning workspace changes. */

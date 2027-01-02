@@ -2,8 +2,8 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { beforeAll, describe, expect, it } from "vitest";
-import { installDependency } from "../../../../src/features/init/data/install-dependency.mjs";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { installDependency } from "#src/features/init/data/install-dependency.mjs";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const PACKAGE_SPEC = "zedbee@0.0.1";
 

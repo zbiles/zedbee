@@ -1,8 +1,8 @@
-import { GitClient } from "../../../../src/core/git/client.js";
-import { canonicalTrustRoot } from "../../../../src/core/git/common-directory.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
+import { GitClient } from "#src/core/git/client.js";
+import { canonicalTrustRoot } from "#src/core/git/common-directory.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
 import { rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
@@ -16,11 +16,11 @@ import {
   restoreProjectPrettierTrust,
   revokeProjectPrettierTrust,
   type ProjectPrettierPermit,
-} from "../../../../src/features/formatting/data/project-trust.js";
+} from "#src/features/formatting/data/project-trust.js";
 import {
   copyGitRepository,
   createGitRepository,
-} from "../../../helpers/git-repository.js";
+} from "#test/helpers/git-repository.js";
 
 describe("project Prettier trust", () => {
   it("mints a permit for explicit invocation consent", async () => {

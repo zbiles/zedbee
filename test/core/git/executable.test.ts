@@ -2,9 +2,9 @@ import { chmod, mkdir, mkdtemp, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { resolveGitCommand } from "../../../src/core/git/executable.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
-import { removedAfterEach } from "../../helpers/removed-after-each.js";
+import { resolveGitCommand } from "#src/core/git/executable.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const folders = removedAfterEach();
 

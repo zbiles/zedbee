@@ -1,7 +1,7 @@
 import path from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createSnapshotProgram } from "../../../../../src/core/checks/compiler/host/compiler-host.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
 
 const captured = vi.hoisted(() => ({
   host: undefined as ts.CompilerHost | undefined,

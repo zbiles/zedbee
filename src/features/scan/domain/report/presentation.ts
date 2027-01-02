@@ -1,20 +1,20 @@
 import type {
   ReportingSurface as OutputFormat,
   RequestedOutputFormat,
-} from "../../../../shared/command/output-format.js";
-import { defined } from "../../../../shared/defined.js";
+} from "#src/shared/command/output-format.js";
+import { defined } from "#src/shared/defined.js";
 import { comparePreviewFindings } from "./sections/finding-priority.js";
-import { compareFindings } from "../../../../core/findings/summarize.js";
-import type { Finding } from "../../../../core/findings/types.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
+import type { Finding } from "#src/core/findings/types.js";
 import { renderJson } from "./formats/json.js";
-import type { ScanReport } from "../../../reports/index.js";
-import { parseTemporaryReportMaxAge } from "../../../../core/configuration/report-age.js";
-import { validateTemporaryReportPath } from "../../../reports/index.js";
-import type { ReportMaintenanceWarning } from "../../../reports/index.js";
-import type { ReportMaintenanceDiagnostics } from "../../../reports/index.js";
-import type { TemporaryReportRequest } from "../../../reports/index.js";
-import type { TemporaryReportResult } from "../../../reports/index.js";
-import type { TemporaryReportStore } from "../../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { parseTemporaryReportMaxAge } from "#src/core/configuration/report-age.js";
+import { validateTemporaryReportPath } from "#src/features/reports/index.js";
+import type { ReportMaintenanceWarning } from "#src/features/reports/index.js";
+import type { ReportMaintenanceDiagnostics } from "#src/features/reports/index.js";
+import type { TemporaryReportRequest } from "#src/features/reports/index.js";
+import type { TemporaryReportResult } from "#src/features/reports/index.js";
+import type { TemporaryReportStore } from "#src/features/reports/index.js";
 
 type TerminalReportStatus = "available" | "unavailable" | "not-requested";
 

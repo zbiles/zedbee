@@ -1,13 +1,13 @@
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { ContainedFileSizeError } from "../../../core/files/open-contained-file.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { InvalidUtf8Error } from "../../../shared/utf8.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { ContainedFileSizeError } from "#src/core/files/open-contained-file.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { InvalidUtf8Error } from "#src/shared/utf8.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import type { PythonCheckId } from "./adapters.js";
 import { engineCheck } from "./analysis-side.js";
 import {

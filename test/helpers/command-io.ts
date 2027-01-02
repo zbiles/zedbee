@@ -1,4 +1,4 @@
-import type { CommandIO } from "../../src/shared/command/command-io.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 export interface CapturedCommandIO extends CommandIO {
   readonly stdout: string[];

@@ -1,13 +1,16 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../../core/git/snapshot/cleanup-failure.js";
-import type { DispatchOptions, ScanEvent } from "../../check-engine/index.js";
-import { summarizeChecks } from "../../../core/findings/summarize.js";
-import type { SelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { phaseFailure } from "../../analysis/index.js";
-import { withAnalysisSession } from "../../analysis/index.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
+import type {
+  DispatchOptions,
+  ScanEvent,
+} from "#src/features/check-engine/index.js";
+import { summarizeChecks } from "#src/core/findings/summarize.js";
+import type { SelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { phaseFailure } from "#src/features/analysis/index.js";
+import { withAnalysisSession } from "#src/features/analysis/index.js";
 import {
   type ScanReportContext,
   createIncompleteReport,
@@ -16,7 +19,10 @@ import {
   withFailures,
   withUnreportableCleanupFailure,
 } from "./incomplete-report.js";
-import type { NetworkDisclosure, ScanReport } from "../../reports/index.js";
+import type {
+  NetworkDisclosure,
+  ScanReport,
+} from "#src/features/reports/index.js";
 import type {
   RunScanDependencies,
   RunScanOptions,
@@ -26,7 +32,7 @@ import type {
   AnalysisSession,
   AnalysisSessionOutcome,
   AnalysisSessionState,
-} from "../../analysis/index.js";
+} from "#src/features/analysis/index.js";
 import { enrichSourceExcerpts, omitSourceExcerpts } from "./source-excerpts.js";
 
 interface ComparisonScanInput {

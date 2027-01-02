@@ -1,9 +1,9 @@
-import { isInFolder } from "../../../shared/repository-path.js";
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { isInFolder } from "#src/shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { join, posix, resolve } from "node:path";
 import type { cruise } from "dependency-cruiser";
-import { normalizedAliasSpecifier } from "../../../core/checks/compiler/aliases.js";
-import type { PreparedSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
+import { normalizedAliasSpecifier } from "#src/core/checks/compiler/aliases.js";
+import type { PreparedSnapshotAliases } from "#src/core/checks/compiler/prepare-aliases.js";
 
 /** Most specific workspace root first; the repository root "." last. */
 function compareScopeRoots(left: string, right: string): number {

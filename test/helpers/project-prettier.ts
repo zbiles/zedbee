@@ -8,16 +8,16 @@ import {
 } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { GitClient } from "../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   buildCommitSnapshotPair,
   buildSnapshotPair,
-} from "../../src/core/git/snapshot/build.js";
-import type { SnapshotPair } from "../../src/core/git/snapshot/pair.js";
-import { openProjectFormatter } from "../../src/features/formatting/data/project-engine.js";
-import { resolveProjectPrettierInstallation } from "../../src/features/formatting/data/project-installation.js";
-import type { ProjectFormatterSession } from "../../src/features/formatting/data/project-session.js";
-import { requireProjectPrettierTrust } from "../../src/features/formatting/data/project-trust.js";
+} from "#src/core/git/snapshot/build.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { openProjectFormatter } from "#src/features/formatting/data/project-engine.js";
+import { resolveProjectPrettierInstallation } from "#src/features/formatting/data/project-installation.js";
+import type { ProjectFormatterSession } from "#src/features/formatting/data/project-session.js";
+import { requireProjectPrettierTrust } from "#src/features/formatting/data/project-trust.js";
 import {
   createGitRepository,
   type TestGitRepository,

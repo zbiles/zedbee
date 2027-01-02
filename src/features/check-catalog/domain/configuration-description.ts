@@ -1,17 +1,17 @@
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import { immutableConfigurationSnapshot } from "../../../core/configuration/immutable-configuration.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { immutableConfigurationSnapshot } from "#src/core/configuration/immutable-configuration.js";
 import type {
   ResolvedCheckPolicy,
   ResolvedCheckPolicyPatch,
   ResolvedConfig,
-} from "../../../core/configuration/resolved-config.js";
-import type { SettingOrigin } from "../../../core/configuration/settings-definition.js";
+} from "#src/core/configuration/resolved-config.js";
+import type { SettingOrigin } from "#src/core/configuration/settings-definition.js";
 import {
   managedPolicyScalarKeys,
   managedSettingKeys,
   isConfigurableRuleCheckId,
-} from "../../../core/configuration/settings-registry.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/configuration/settings-registry.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type { EffectiveSettingDescription } from "../contract/description.js";
 import type { CheckConfigurationDescription } from "../contract/description.js";
 

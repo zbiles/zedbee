@@ -1,19 +1,19 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
 import { isBuiltin } from "node:module";
 import { join, posix } from "node:path";
-import { readJsonData } from "../../../core/files/read-json.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { readJsonData } from "#src/core/files/read-json.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { isRecord } from "#src/shared/is-record.js";
 import {
   namesNoRepositoryFile,
   URL_SCHEME,
   WINDOWS_PATH,
-} from "../../../core/checks/project/import-specifier.js";
-import { requireContainedImport } from "../../../core/checks/project/require-contained-import.js";
-import { sourceModuleSpecifiers } from "../../../core/checks/compiler/module-specifiers.js";
-import type { CommentImports } from "../../../core/checks/compiler/module-specifiers.js";
+} from "#src/core/checks/project/import-specifier.js";
+import { requireContainedImport } from "#src/core/checks/project/require-contained-import.js";
+import { sourceModuleSpecifiers } from "#src/core/checks/compiler/module-specifiers.js";
+import type { CommentImports } from "#src/core/checks/compiler/module-specifiers.js";
 import {
   conditionValues,
   selectMapping,

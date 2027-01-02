@@ -1,12 +1,12 @@
-import { checkDefinition } from "../../../../core/catalog/check-definitions.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import { Box } from "ink";
-import { CHECK_IDS } from "../../../../core/catalog/check-ids.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import { ChoiceRow } from "../../../../shared/ui/choice-row.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { firstCheckFocusIndex } from "../../state/focus.js";
-import { controlledByProjectEslint } from "../../state/project-eslint-checks.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { ChoiceRow } from "#src/shared/ui/choice-row.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { firstCheckFocusIndex } from "#src/features/init/state/focus.js";
+import { controlledByProjectEslint } from "#src/features/init/state/project-eslint-checks.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 
 export function CheckChoices({
   proposal,

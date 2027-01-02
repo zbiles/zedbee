@@ -2,10 +2,10 @@ import { mkdir, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
-import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
-import { createSnapshotProgram } from "../../../../src/core/checks/compiler/host/compiler-host.js";
-import { installedTypeNames } from "../../../../src/core/checks/compiler/installed-type-names.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
+import { installedTypeNames } from "#src/core/checks/compiler/installed-type-names.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 /** A repository whose `@types/environment` is linked the way pnpm does it. */
 async function pnpmRepository() {

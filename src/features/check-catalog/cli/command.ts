@@ -1,14 +1,17 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { jsonDocument } from "../../../shared/json-document.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { deliverDashboard, useStaticDashboard } from "../../reports/index.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { jsonDocument } from "#src/shared/json-document.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import {
+  deliverDashboard,
+  useStaticDashboard,
+} from "#src/features/reports/index.js";
 import type { CheckDescription } from "../contract/description.js";
-import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
-import { unstagedConfigPath } from "../../../core/configuration/unstaged-config.js";
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import { GitClient } from "../../../core/git/client.js";
-import { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
-import { terminalColorEnabled } from "../../../shared/text/style.js";
+import { loadConfigFromIndex } from "#src/core/configuration/git-config.js";
+import { unstagedConfigPath } from "#src/core/configuration/unstaged-config.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { GitClient } from "#src/core/git/client.js";
+import { captureSelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { terminalColorEnabled } from "#src/shared/text/style.js";
 import { inspectConfiguredChecks } from "../domain/inspection.js";
 import { reportChecksFailure } from "./failure.js";
 import {
@@ -26,10 +29,10 @@ import {
   noteUnmatchedPatterns,
   noteUnstagedSettings,
 } from "./settings-notes.js";
-import { missingRuntimeNotice } from "../../python/index.js";
+import { missingRuntimeNotice } from "#src/features/python/index.js";
 import { renderText } from "./text.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 async function listStagedPaths(git: GitClient): Promise<readonly string[]> {
   const { stdout } = await git.run(["ls-files", "-z"], {

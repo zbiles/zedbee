@@ -1,4 +1,4 @@
-import type { ChangeSet } from "../../git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 import { renamedPaths } from "./renamed-paths.js";
 
 /** A file's name on the new side, given its name on one of the sides. */

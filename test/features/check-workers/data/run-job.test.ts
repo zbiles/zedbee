@@ -1,3 +1,4 @@
+import { SOURCE_NODE_OPTIONS } from "#src/core/platform/source-node-options.js";
 import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -6,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { describe, expect, it } from "vitest";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 // Test the shipped process boundary without development-loader teardown changing
 // deliberate worker exit codes on Windows Node 24.
 import { runAnalyzerJob } from "../../../../dist/features/check-workers/data/run-job.js";
@@ -223,13 +224,7 @@ describe("managed analyzer runner", () => {
       );
       const parent = spawn(
         process.execPath,
-        [
-          "--import",
-          import.meta.resolve("tsx"),
-          parentEntry,
-          workerEntry,
-          path,
-        ],
+        [...SOURCE_NODE_OPTIONS, parentEntry, workerEntry, path],
         { stdio: "ignore", detached: process.platform !== "win32" },
       );
       let pids: { workerPid: number; childPid: number } | undefined;

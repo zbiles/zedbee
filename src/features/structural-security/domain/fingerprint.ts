@@ -1,5 +1,5 @@
-import type { SourceLocation } from "../../../core/findings/types.js";
-import { normalizeSourceLocation } from "../../../core/findings/attribution/fingerprint.js";
+import type { SourceLocation } from "#src/core/findings/types.js";
+import { normalizeSourceLocation } from "#src/core/findings/attribution/fingerprint.js";
 
 export function structuralSecurityIdentity(
   rule: string,

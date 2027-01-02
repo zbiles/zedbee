@@ -1,12 +1,12 @@
 import { chmod, symlink } from "node:fs/promises";
 import { join } from "node:path";
-import { classifyCompilerChanges } from "../../../../src/core/checks/compiler/change-inputs.js";
-import { compilerInputRelevance } from "../../../../src/core/checks/compiler/inputs.js";
+import { classifyCompilerChanges } from "#src/core/checks/compiler/change-inputs.js";
+import { compilerInputRelevance } from "#src/core/checks/compiler/inputs.js";
 import { expect, it } from "vitest";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import type { ChangedFile } from "../../../../src/core/git/change-set.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import type { ChangedFile } from "#src/core/git/change-set.js";
 import { fixtureContext } from "./compiler-context-fixture.js";
 
 it.each(["yaml", "yml"])(

@@ -1,6 +1,9 @@
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { initFileChange } from "../../../../shared/file-change.js";
-import { existingSimpleGitHooksFile, hookFile } from "../../data/hook-files.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { initFileChange } from "#src/shared/file-change.js";
+import {
+  existingSimpleGitHooksFile,
+  hookFile,
+} from "#src/features/hooks/data/hook-files.js";
 import { mentionsZedbeeScan } from "../managers/lefthook.js";
 import { commandsToAdd } from "./commands-to-add.js";
 import {

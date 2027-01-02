@@ -1,5 +1,5 @@
-import { HOUR, MINUTE, SECOND } from "../../shared/settings/units.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { HOUR, MINUTE, SECOND } from "#src/shared/settings/units.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 export interface GitResourcePolicy {
   readonly warnAfterMs: number | undefined;

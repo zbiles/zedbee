@@ -1,22 +1,19 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { mkdir, symlink, writeFile } from "node:fs/promises";
 import { describe, expect, it, vi } from "vitest";
 import type { SecretLintCoreResult } from "@secretlint/types";
-import { compareObservationSets } from "../../../../src/core/findings/attribution/compare.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { createSecretsAdapter } from "../../../../src/features/secrets/domain/adapter.js";
-import { SECRET_LINT_CONFIG } from "../../../../src/core/checks/results/secret-lint-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type {
-  ChangeSet,
-  ChangedFile,
-} from "../../../../src/core/git/change-set.js";
-import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { withAnalysisSourceCapture } from "../../../../src/core/files/source-capture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import * as readJson from "../../../../src/core/files/read-contained-file.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { createSecretsAdapter } from "#src/features/secrets/domain/adapter.js";
+import { SECRET_LINT_CONFIG } from "#src/core/checks/results/secret-lint-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
+import { captureAnalysisSources } from "#src/features/check-workers/data/capture-sources.js";
+import { withAnalysisSourceCapture } from "#src/core/files/source-capture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import * as readJson from "#src/core/files/read-contained-file.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 async function context(
   files: readonly ChangedFile[],

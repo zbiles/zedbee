@@ -1,7 +1,7 @@
 import { parseManifest, setManifestText } from "../manifest.js";
-import { HookInstallationError } from "../../contract/installation-error.js";
-import { isRecord } from "../../../../shared/is-record.js";
-import type { ScanHookName } from "../../contract/scan-hook-names.js";
+import { HookInstallationError } from "#src/features/hooks/contract/installation-error.js";
+import { isRecord } from "#src/shared/is-record.js";
+import type { ScanHookName } from "#src/features/hooks/contract/scan-hook-names.js";
 import {
   hasZedbeeScanCommand,
   updateHuskyHook,

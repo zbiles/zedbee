@@ -1,8 +1,8 @@
 import type * as ts from "typescript";
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import type { SnapshotSide } from "../../configuration/file-policy.js";
-import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import type { CheckRunContext } from "../contract/adapter.js";
 import { contextSnapshot } from "../project/snapshot-side.js";
 import { programRealPath } from "./host/compiler-host.js";

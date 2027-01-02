@@ -1,4 +1,4 @@
-import { sha256Hex } from "../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import pins from "./pins.json" with { type: "json" };
 
 export type RuntimeTarget = (typeof pins.targets)[number];

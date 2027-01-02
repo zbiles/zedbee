@@ -1,9 +1,6 @@
-import { HEADINGS } from "../../../../../reports/index.js";
-import {
-  terminalText,
-  type TerminalTextTone,
-} from "../../../../../../shared/text/style.js";
-import { FINDING_TOOLS } from "../../sections/check-label.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import { terminalText, type TerminalTextTone } from "#src/shared/text/style.js";
+import { FINDING_TOOLS } from "#src/features/scan/domain/report/sections/check-label.js";
 
 const PRIMARY_TEXT_HEADINGS: ReadonlySet<string> = new Set(
   Object.values(HEADINGS),

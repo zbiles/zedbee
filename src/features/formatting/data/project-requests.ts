@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { ChildProcess, Serializable } from "node:child_process";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
 import { parseProjectReply } from "../contract/project-protocol.js";
 import type {
   ProjectPrettierFailure,
   ProjectPrettierReply,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 
 interface PendingRequest {
   readonly expectedOperation: "classify" | "format" | "importConfig";

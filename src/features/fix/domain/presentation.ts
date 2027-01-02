@@ -1,18 +1,15 @@
-import type { CleanupFailureDetails } from "../../analysis/index.js";
-import { defined } from "../../../shared/defined.js";
-import { jsonDocument } from "../../../shared/json-document.js";
-import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
+import type { CleanupFailureDetails } from "#src/features/analysis/index.js";
+import { defined } from "#src/shared/defined.js";
+import { jsonDocument } from "#src/shared/json-document.js";
+import { sanitizeAnalyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { FIXABLE_CHECK_IDS } from "#src/core/catalog/fixable-checks.js";
 import {
   opaqueTemporaryReportPath,
   type ReportMaintenanceWarning,
-} from "../../reports/index.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { displayProse } from "../../../shared/display-text.js";
-import {
-  type TerminalTextTone,
-  terminalText,
-} from "../../../shared/text/style.js";
+} from "#src/features/reports/index.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { displayProse } from "#src/shared/display-text.js";
+import { type TerminalTextTone, terminalText } from "#src/shared/text/style.js";
 import { projectPublicFixPlan } from "./public-plan.js";
 
 import { presentFixResult } from "./result-presentation.js";
@@ -22,7 +19,7 @@ import type {
   FixResult,
   PreparedFixPlan,
 } from "../contract/types.js";
-import { countLabel } from "../../../shared/count-label.js";
+import { countLabel } from "#src/shared/count-label.js";
 
 function safeText(value: unknown, field: string): string {
   try {

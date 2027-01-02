@@ -1,10 +1,10 @@
 import { access, readFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
-import { GitCommandError } from "../../../src/core/git/errors.js";
-import { buildCommitSnapshotPair } from "../../../src/core/git/snapshot/build.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { GitCommandError } from "#src/core/git/errors.js";
+import { buildCommitSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const writes = vi.hoisted(() => ({
   before: undefined as (() => Promise<void>) | undefined,

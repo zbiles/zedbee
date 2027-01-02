@@ -2,15 +2,15 @@ import { chmod, lstat, readFile, symlink, unlink } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { describe, expect, it } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../../../src/features/init/domain/tracked-hooks.js";
-import { createInitProposal } from "../../../../src/features/init/domain/proposal.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/init/domain/tracked-hooks.js";
+import { createInitProposal } from "#src/features/init/domain/proposal.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 describe("tracked hook installation", () => {
   it.each([
@@ -282,7 +282,7 @@ it("reports partially tracked runtime and maintains fully tracked stock dispatch
     ".husky/pre-merge-commit",
   ]);
   const { TRACKED_HOOK_NAMES } =
-    await import("../../../../src/features/hooks/domain/install.js");
+    await import("#src/features/hooks/domain/install.js");
   expect(
     (
       await repo.git([

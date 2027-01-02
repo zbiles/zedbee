@@ -1,13 +1,13 @@
 import { access } from "node:fs/promises";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { CheckAdapter } from "../../../../src/core/checks/contract/adapter.js";
-import { ServiceUnavailableError } from "../../../../src/core/platform/service-unavailable.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { withAnalysisSession } from "../../../../src/features/analysis/domain/analysis-session.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults } from "../../../../src/features/analysis/domain/dependencies.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
+import type { CheckAdapter } from "#src/core/checks/contract/adapter.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { withAnalysisSession } from "#src/features/analysis/domain/analysis-session.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES as defaults } from "#src/features/analysis/domain/dependencies.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/data/executor-types.js";
 import {
   repositoryFixture,
   consumers,

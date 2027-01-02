@@ -1,8 +1,8 @@
-import { isFileNotFound } from "../../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { randomUUID } from "node:crypto";
 import { link, lstat, open, unlink } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { validateTemporaryReportPath } from "../report-path.js";
 import {
   errorCode,

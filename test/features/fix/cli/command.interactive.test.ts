@@ -1,6 +1,6 @@
-import { fixPlanFile, fixPlanItem } from "../../../helpers/fix-plan.js";
+import { fixPlanFile, fixPlanItem } from "#test/helpers/fix-plan.js";
 import { describe, expect, it, vi } from "vitest";
-import { executeFixCommand } from "../../../../src/features/fix/cli/command.js";
+import { executeFixCommand } from "#src/features/fix/cli/command.js";
 import {
   plan,
   io,

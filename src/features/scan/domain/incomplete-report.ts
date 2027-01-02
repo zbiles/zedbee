@@ -1,23 +1,23 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type {
   ChangeSummary,
   NetworkDisclosure,
   ScanPresentationPolicy,
   ScanReport,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import {
   sanitizeScanSourceIdentity,
   type ScanSourceIdentity,
-} from "../../analysis/index.js";
-import { sanitizeCheckResult } from "../../../core/checks/results/sanitize-result.js";
-import { summarizeChecks } from "../../../core/findings/summarize.js";
-import type { CheckResult } from "../../../core/findings/types.js";
-import type { ValidatedSnapshotPath } from "../../../core/git/snapshot/path.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
+} from "#src/features/analysis/index.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import { summarizeChecks } from "#src/core/findings/summarize.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ValidatedSnapshotPath } from "#src/core/git/snapshot/path.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
 import {
   type ScanFailureInput,
   SNAPSHOT_CLEANUP_MESSAGE,
-} from "../../../core/git/snapshot/cleanup-failure.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
 
 export interface ScanReportContext {
   readonly repositoryRoot: string;

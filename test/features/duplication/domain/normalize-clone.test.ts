@@ -7,11 +7,11 @@ import {
   cloneObservations,
   normalizeClone,
   parseJscpdReport,
-} from "../../../../src/features/duplication/domain/normalize-clone.js";
+} from "#src/features/duplication/domain/normalize-clone.js";
 import type {
   JscpdClone,
   NormalizedCloneFragment,
-} from "../../../../src/features/duplication/contract/types.js";
+} from "#src/features/duplication/contract/types.js";
 
 function rawClone(overrides: Partial<JscpdClone> = {}): JscpdClone {
   return {

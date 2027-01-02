@@ -1,11 +1,11 @@
-import { defined } from "../../../../shared/defined.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { FilePolicyResolver } from "../../../../core/configuration/file-policy.js";
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import type { CheckResult } from "../../../../core/findings/types.js";
-import type { CheckExecutionResult } from "../../../../core/checks/contract/adapter.js";
-import type { CheckFixCandidate } from "../../../../core/checks/contract/fix-candidate.js";
-import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
+import { defined } from "#src/shared/defined.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
 
 /** Wraps a result with the policy that later decides whether it blocks. */
 export function executionResult(

@@ -1,9 +1,9 @@
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import { captureSnapshotRegistry } from "../../../files/capture-snapshot-registry.js";
-import { readContainedFile } from "../../../files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
-import { joinSnapshotReaders } from "../../../git/snapshot/work.js";
-import type { InspectionContext } from "../../contract/adapter.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import type { InspectionContext } from "#src/core/checks/contract/adapter.js";
 import { mayDeclareGlobals } from "./mentions.js";
 
 const IMPORT = /\b(?:from|import|require)\s*\(?\s*(["'`][^"'`\r\n]*)/gu;

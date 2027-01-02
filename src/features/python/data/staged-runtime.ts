@@ -1,10 +1,10 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import pins from "./pins.json" with { type: "json" };
-import { readRegularFile } from "../../../shared/read-regular-file.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
 import {
   ruffBinaryName,
   verifyRuntimeAsset,

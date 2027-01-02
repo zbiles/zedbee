@@ -1,6 +1,6 @@
-import { defined } from "../../../shared/defined.js";
-import { withAnalyzerExecutionSession } from "../../check-workers/index.js";
-import type { ScanPhase } from "../../check-engine/index.js";
+import { defined } from "#src/shared/defined.js";
+import { withAnalyzerExecutionSession } from "#src/features/check-workers/index.js";
+import type { ScanPhase } from "#src/features/check-engine/index.js";
 import type { ActiveScanPhase } from "./analysis-failure.js";
 import { announceScanPhase } from "./progress.js";
 import { failedCompletion, releaseSessionResources } from "./cleanup.js";

@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { normalizeOsvInventory } from "../../../../src/features/vulnerabilities/domain/normalize.js";
-import { parseNpmLockfile } from "../../../../src/core/project/lockfiles/parse-npm.js";
-import type { DependencyRecord } from "../../../../src/core/project/lockfiles/types.js";
-import { osvQueryKey } from "../../../../src/features/vulnerabilities/domain/osv/package-query.js";
-import type { OsvAdvisory } from "../../../../src/features/vulnerabilities/contract/osv/types.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { normalizeOsvInventory } from "#src/features/vulnerabilities/domain/normalize.js";
+import { parseNpmLockfile } from "#src/core/project/lockfiles/parse-npm.js";
+import type { DependencyRecord } from "#src/core/project/lockfiles/types.js";
+import { osvQueryKey } from "#src/features/vulnerabilities/domain/osv/package-query.js";
+import type { OsvAdvisory } from "#src/features/vulnerabilities/contract/osv/types.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 const advisory: OsvAdvisory = {
   id: "GHSA-test",

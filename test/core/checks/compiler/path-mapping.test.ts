@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { installedAliases } from "../../../../src/core/checks/compiler/path-mapping.js";
+import { installedAliases } from "#src/core/checks/compiler/path-mapping.js";
 
 it("names the installed packages that aliases lead to", () => {
   expect(

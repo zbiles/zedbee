@@ -1,7 +1,7 @@
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { loadConfig } from "../../../src/core/configuration/load-config.js";
+import { loadConfig } from "#src/core/configuration/load-config.js";
 import { createRepositoryRoot } from "./load-config-fixture.js";
 
 describe("loadConfig", () => {

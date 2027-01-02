@@ -1,7 +1,7 @@
 import { type ChildProcessByStdio, spawn } from "node:child_process";
 import { Readable, type Writable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { GitDeadline } from "./deadline.js";
 import { GitCommandError, assertSuccessfulExit } from "./errors.js";
 import {

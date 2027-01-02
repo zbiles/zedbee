@@ -6,7 +6,7 @@ import {
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, dirname, isAbsolute } from "node:path";
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 
 declare const validatedSnapshotPath: unique symbol;
 export type ValidatedSnapshotPath = string & {

@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import type { ObservationCheckAdapter } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { reactAccessibilityAdapter } from "../../../../src/features/react/domain/accessibility-adapter.js";
-import { reactCorrectnessAdapter } from "../../../../src/features/react/domain/correctness-adapter.js";
+import type { ObservationCheckAdapter } from "#src/core/checks/contract/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { reactAccessibilityAdapter } from "#src/features/react/domain/accessibility-adapter.js";
+import { reactCorrectnessAdapter } from "#src/features/react/domain/correctness-adapter.js";
 import { reactContext } from "./correctness-adapter-fixture.js";
 
 interface Edit {

@@ -1,8 +1,34 @@
 import { readFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { expect, it } from "vitest";
+
+const SOURCE_ROOT = fileURLToPath(new URL("../../../../src", import.meta.url));
+
+/** Modules a file loads as it starts: not types, and not dynamic imports. */
+function startupModules(path: string, text: string): string[] {
+  const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
+  return source.statements.flatMap((statement) => {
+    const loads =
+      (ts.isImportDeclaration(statement) &&
+        !statement.importClause?.isTypeOnly) ||
+      (ts.isExportDeclaration(statement) && !statement.isTypeOnly);
+    return loads &&
+      statement.moduleSpecifier !== undefined &&
+      ts.isStringLiteral(statement.moduleSpecifier)
+      ? [statement.moduleSpecifier.text]
+      : [];
+  });
+}
+
+/** The source file an import names, or `undefined` for a package. */
+function sourceFile(path: string, specifier: string): string | undefined {
+  const module = specifier.replace(/\.js$/u, ".ts");
+  if (module.startsWith("#src/"))
+    return join(SOURCE_ROOT, module.slice("#src/".length));
+  return module.startsWith(".") ? resolve(dirname(path), module) : undefined;
+}
 
 it("default descriptors and worker infrastructure have no eager engine imports", async () => {
   const seen = new Set<string>();
@@ -10,33 +36,13 @@ it("default descriptors and worker infrastructure have no eager engine imports",
   async function visit(path: string): Promise<void> {
     if (seen.has(path)) return;
     seen.add(path);
-    const text = await readFile(path, "utf8");
-    const source = ts.createSourceFile(
+    for (const specifier of startupModules(
       path,
-      text,
-      ts.ScriptTarget.Latest,
-      true,
-    );
-    for (const statement of source.statements) {
-      if (
-        !ts.isImportDeclaration(statement) &&
-        !ts.isExportDeclaration(statement)
-      )
-        continue;
-      if (
-        ts.isImportDeclaration(statement) &&
-        statement.importClause?.isTypeOnly
-      )
-        continue;
-      if (ts.isExportDeclaration(statement) && statement.isTypeOnly) continue;
-      const specifier = statement.moduleSpecifier;
-      if (!specifier || !ts.isStringLiteral(specifier)) continue;
-      if (specifier.text.startsWith("."))
-        await visit(
-          resolve(dirname(path), specifier.text.replace(/\.js$/u, ".ts")),
-        );
-      else if (!specifier.text.startsWith("node:"))
-        external.add(specifier.text);
+      await readFile(path, "utf8"),
+    )) {
+      const file = sourceFile(path, specifier);
+      if (file !== undefined) await visit(file);
+      else if (!specifier.startsWith("node:")) external.add(specifier);
     }
   }
   await visit(

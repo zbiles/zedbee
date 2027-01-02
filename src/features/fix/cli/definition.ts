@@ -1,14 +1,14 @@
 import type {
   TelemetryCommandContext,
   TelemetrySummary,
-} from "../../telemetry/index.js";
+} from "#src/features/telemetry/index.js";
 import { Argument } from "commander";
 import {
   FIXABLE_CHECK_IDS,
   type FixableCheckId,
-} from "../../../core/catalog/fixable-checks.js";
-import { defined } from "../../../shared/defined.js";
-import { defineCommand } from "../../../shared/command/command-definition.js";
+} from "#src/core/catalog/fixable-checks.js";
+import { defined } from "#src/shared/defined.js";
+import { defineCommand } from "#src/shared/command/command-definition.js";
 import {
   animationsFlag,
   colorFlag,
@@ -23,7 +23,7 @@ import {
   type ConfigOptions,
   type FormatOptions,
   type TrustOptions,
-} from "../../../shared/command/flags.js";
+} from "#src/shared/command/flags.js";
 
 interface FixOptions
   extends

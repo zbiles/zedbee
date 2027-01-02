@@ -1,4 +1,4 @@
-import { displayProse } from "../../shared/display-text.js";
+import { displayProse } from "#src/shared/display-text.js";
 export interface AgentGuidance {
   readonly opening: string;
   readonly nextStep: string;

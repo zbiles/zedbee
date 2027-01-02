@@ -1,34 +1,31 @@
 import { access } from "node:fs/promises";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { SnapshotPair } from "../../../../src/core/git/snapshot/pair.js";
-import { diagnoseSetup } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { diagnoseSetup } from "#src/features/doctor/domain/diagnostics.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const copies = vi.hoisted(() => ({
   made: [] as SnapshotPair[],
   refuseRemoval: false,
 }));
 
-vi.mock(
-  import("../../../../src/core/git/snapshot/build.js"),
-  async (original) => {
-    const actual = await original();
-    return {
-      ...actual,
-      buildSnapshotPair: async (...request) => {
-        const pair = await actual.buildSnapshotPair(...request);
-        copies.made.push(pair);
-        return {
-          ...pair,
-          cleanup: async () => {
-            await pair.cleanup();
-            if (copies.refuseRemoval) throw new Error("still in use");
-          },
-        };
-      },
-    };
-  },
-);
+vi.mock(import("#src/core/git/snapshot/build.js"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    buildSnapshotPair: async (...request) => {
+      const pair = await actual.buildSnapshotPair(...request);
+      copies.made.push(pair);
+      return {
+        ...pair,
+        cleanup: async () => {
+          await pair.cleanup();
+          if (copies.refuseRemoval) throw new Error("still in use");
+        },
+      };
+    },
+  };
+});
 
 const offline = {
   acquireServiceExecutor: async () => {

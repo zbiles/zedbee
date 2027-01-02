@@ -1,14 +1,14 @@
-import { canonicalTrustRoot } from "../../../core/git/common-directory.js";
+import { canonicalTrustRoot } from "#src/core/git/common-directory.js";
 import { realpath } from "node:fs/promises";
 import { posix, resolve } from "node:path";
-import { GitClient } from "../../../core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   GRANTED,
   grantDigest,
   readLocalGrant,
   removeLocalGrant,
   writeLocalGrant,
-} from "../../../core/checks/processes/local-grants.js";
+} from "#src/core/checks/processes/local-grants.js";
 
 /**
  * Brand for the permit type. It prevents accidentally passing an arbitrary

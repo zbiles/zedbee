@@ -3,7 +3,7 @@ import { deriveInitChoices, useInitForm, useSelectedProposal } from "./form.js";
 import { handleInitInput } from "./input.js";
 import { useExecutableEvaluation, useInitReview } from "./review-state.js";
 import { useInitScroll } from "./scroll.js";
-import type { TerminalSize } from "../../../shared/ui/use-terminal-size.js";
+import type { TerminalSize } from "#src/shared/ui/use-terminal-size.js";
 import type { InitSelection } from "../domain/selection-policy.js";
 import type {
   InitProposal,

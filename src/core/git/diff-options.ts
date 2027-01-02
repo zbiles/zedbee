@@ -1,4 +1,4 @@
-import { defined } from "../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { GitClient } from "./client.js";
 
 /** The two commits a base comparison is made between. */

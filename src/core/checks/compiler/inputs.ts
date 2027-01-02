@@ -1,5 +1,5 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { SOURCE_PATH } from "../../project/source-paths.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { SOURCE_PATH } from "#src/core/project/source-paths.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
 import {
   TYPESCRIPT_SOURCE,
@@ -10,13 +10,13 @@ import {
   changedCompilerPaths,
 } from "./paths.js";
 import { compilerPolicyInputPaths } from "./change-inputs.js";
-import { recordChangeCategory } from "../../performance/scan-performance.js";
+import { recordChangeCategory } from "#src/core/performance/scan-performance.js";
 import { isIndependentOfChanges } from "./reach/independence.js";
 import { posix } from "node:path";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../project/types.js";
+} from "#src/core/project/types.js";
 import type { InspectionContext } from "../contract/adapter.js";
 import { compilerConfigurationInputsForInspection } from "./config/configuration-paths.js";
 

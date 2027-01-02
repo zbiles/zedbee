@@ -6,7 +6,7 @@ import {
   encodeFrame,
   proof,
   verifyProof,
-} from "../../../../src/features/service/contract/protocol.js";
+} from "#src/features/service/contract/protocol.js";
 
 describe("private service framing and authentication", () => {
   it("waits for payload space while leaving room for control traffic", async () => {

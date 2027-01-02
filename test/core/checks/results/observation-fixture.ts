@@ -1,14 +1,14 @@
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { collectMetricEntitySpans } from "../../../../src/core/findings/attribution/entities.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ResolvedCheckPolicy } from "../../../../src/core/configuration/resolved-config.js";
-import type { Observation } from "../../../../src/core/findings/types.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import type { Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 export async function fixturePair() {
   const baseline = await createInspectionFixture();

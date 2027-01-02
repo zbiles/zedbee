@@ -1,5 +1,5 @@
-import { readRegularFile } from "../../../shared/read-regular-file.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { readRegularFile } from "#src/shared/read-regular-file.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   isProjectPrettierVersionAccepted,
   manifestPrettierDeclaration,
@@ -15,14 +15,14 @@ import semver from "semver";
 import {
   ContainedFileSizeError,
   openWithoutFollowing,
-} from "../../../core/files/open-contained-file.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
-import { readBoundedBytes } from "../../../core/files/read-contained-bytes.js";
+} from "#src/core/files/open-contained-file.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import { readBoundedBytes } from "#src/core/files/read-contained-bytes.js";
 import { ProjectPrettierFailureError } from "../contract/project-error.js";
 import type {
   ProjectPrettierFailure,
   ProjectPrettierInstallation,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 
 function reportedProjectRoot(projectRoot: string): string {
   return projectRoot === "" ? "." : projectRoot;

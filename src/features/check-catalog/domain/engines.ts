@@ -1,14 +1,14 @@
-import { pythonPins } from "../../python/index.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
+import { pythonPins } from "#src/features/python/index.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
 import type {
   ChecksDescriptionContext,
   FormattingEngines,
   EffectiveEngines,
 } from "./contract.js";
 import { describeManagedEngine } from "./catalog.js";
-import { inspectProjectPrettierDiscovery } from "../../formatting/index.js";
-import { PYTHON_TARGET_ID } from "../../python/index.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+import { inspectProjectPrettierDiscovery } from "#src/features/formatting/index.js";
+import { PYTHON_TARGET_ID } from "#src/features/python/index.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type { CheckDescription } from "../contract/description.js";
 import type { ChecksCommandDependencies } from "./contract.js";
 import type { SelectedCheckApplicability } from "./inspection.js";

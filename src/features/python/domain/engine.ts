@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import { recordRuffReport } from "./ruff-diagnostics.js";
 import {

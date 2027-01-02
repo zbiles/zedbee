@@ -1,9 +1,9 @@
 import { join } from "node:path";
 import { cruise, type ICruiseResult } from "dependency-cruiser";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import type { PreparedSnapshotAliases } from "../../../core/checks/compiler/prepare-aliases.js";
-import type { loadSnapshotProgramInput } from "../../../core/checks/compiler/config/config.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import type { PreparedSnapshotAliases } from "#src/core/checks/compiler/prepare-aliases.js";
+import type { loadSnapshotProgramInput } from "#src/core/checks/compiler/config/config.js";
 import { capturedAliasPlugin } from "./alias-plugin.js";
 import { validateContainedGraph } from "./containment.js";
 import { createManagedDependencyRules } from "./rules.js";

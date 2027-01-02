@@ -1,5 +1,5 @@
-import { normalizeRepositoryRelativePath } from "../../shared/repository-path.js";
-import { displayLabel } from "../../shared/display-text.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { displayLabel } from "#src/shared/display-text.js";
 
 export function sanitizeCheckTarget(
   target: CheckTarget,

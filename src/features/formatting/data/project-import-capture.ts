@@ -1,5 +1,5 @@
-import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import { constants, type Stats } from "node:fs";
 import {
@@ -13,8 +13,8 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { dirname, join, relative } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { isContainedPath } from "../../../shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 
 export interface ImportCaptureProvenance {
   readonly version: 1;

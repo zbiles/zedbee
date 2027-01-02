@@ -1,6 +1,6 @@
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 
 export function context(): CheckRunContext {
   const config = resolveConfig({

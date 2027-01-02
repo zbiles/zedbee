@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 
 it("resolves and attributes immutable repository-only exact entries", () => {
   const file = configFileSchema.parse({
@@ -52,7 +52,7 @@ it("rejects entry points in file overrides", () => {
 it("publishes matching exact-path constraints in the generated editor schema", async () => {
   const { Ajv } = await import("ajv");
   const { generateConfigJsonSchema } =
-    await import("../../../src/core/configuration/json-schema.js");
+    await import("#src/core/configuration/json-schema.js");
   const validate = new Ajv({ strict: false }).compile(
     generateConfigJsonSchema(),
   );

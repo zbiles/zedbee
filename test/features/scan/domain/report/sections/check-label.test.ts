@@ -1,10 +1,7 @@
 import { expect, it } from "vitest";
-import { findingTool } from "../../../../../../src/features/scan/domain/report/sections/check-label.js";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { findingTool } from "#src/features/scan/domain/report/sections/check-label.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 it.each([
   ["formatting", "ruff-format", "src/a.py", "Ruff"],

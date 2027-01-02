@@ -1,20 +1,20 @@
-import { defined } from "../../../shared/defined.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
   sanitizeAnalyzerDiagnostic,
-} from "../../../core/checks/failures/analyzer-diagnostics.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
 import {
   ANALYZER_FAILURE_CATEGORIES,
   type AnalyzerDiagnostic,
   type AnalyzerFailureCategory,
-} from "../../../core/findings/analyzer-diagnostic.js";
+} from "#src/core/findings/analyzer-diagnostic.js";
 import {
   CheckIncompleteError,
   type CheckIncompleteErrorOptions,
-} from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/failures/incomplete-error.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import {
   validateAnalyzerResult,

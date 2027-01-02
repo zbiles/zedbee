@@ -1,9 +1,9 @@
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import { cp, mkdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { packageRoot, terminal, dependencies } from "./command-fixture.js";
 
 describe("executeInitCommand", () => {

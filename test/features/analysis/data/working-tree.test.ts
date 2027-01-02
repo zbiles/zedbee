@@ -2,13 +2,13 @@ import { chmod, mkdir, readFile, readdir, rm, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
 import {
   captureWorkingTreeComparison,
   WorkingTreeCaptureError,
-} from "../../../../src/features/analysis/data/working-tree.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/analysis/data/working-tree.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 afterEach(() => vi.unstubAllEnvs());
 

@@ -1,7 +1,7 @@
 import type { Key } from "ink";
-import { PROFILE_IDS } from "../../../core/configuration/profile-ids.js";
-import { CHECK_IDS } from "../../../core/catalog/check-ids.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+import { PROFILE_IDS } from "#src/core/configuration/profile-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import {
   firstCheckFocusIndex,
   formattingFocusIndex,

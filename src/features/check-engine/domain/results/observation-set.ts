@@ -1,15 +1,15 @@
-import type { Observation } from "../../../../core/findings/types.js";
+import type { Observation } from "#src/core/findings/types.js";
 import {
   fingerprintSnapshot,
   normalizeObservation,
-} from "../../../../core/findings/attribution/fingerprint.js";
-import type { CheckObservationSet } from "../../../../core/checks/contract/adapter.js";
+} from "#src/core/findings/attribution/fingerprint.js";
+import type { CheckObservationSet } from "#src/core/checks/contract/adapter.js";
 import {
   type CheckTarget,
   sameCheckTarget,
   sanitizeCheckTarget,
-} from "../../../../core/catalog/check-target.js";
-import { requireObject } from "../../../../shared/is-record.js";
+} from "#src/core/catalog/check-target.js";
+import { requireObject } from "#src/shared/is-record.js";
 
 /** Both sides of a collected observation set, normalized and checked. */
 export interface SnapshotSet {

@@ -1,9 +1,9 @@
-import type { FileIdentity } from "../../../core/files/file-identity.js";
-import { defined } from "../../../shared/defined.js";
-import { AnalyzerJobError } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import type { FormatFileFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
+import type { FileIdentity } from "#src/core/files/file-identity.js";
+import { defined } from "#src/shared/defined.js";
+import { AnalyzerJobError } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import type { FormatFileFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { decodeLosslessUtf8 } from "#src/shared/utf8.js";
 import type { ApplyContext } from "./apply-context.js";
 import {
   FixPlanIgnoredError,

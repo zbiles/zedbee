@@ -1,7 +1,7 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import type { ChildProcess, Serializable } from "node:child_process";
 import { existsSync } from "node:fs";
-import type { AnalyzerFailureCategory } from "../../../core/findings/analyzer-diagnostic.js";
+import type { AnalyzerFailureCategory } from "#src/core/findings/analyzer-diagnostic.js";
 import {
   decodeWorkerResponse,
   deliverJobTiming,
@@ -12,7 +12,7 @@ import {
 } from "./envelope.js";
 import { stoppedJobFailure, stopWorkerTree } from "./stopped-worker.js";
 import { spawnSupervisor, startMessage } from "./supervisor-process.js";
-import type { WindowsJob } from "../../../core/checks/processes/windows-job.js";
+import type { WindowsJob } from "#src/core/checks/processes/windows-job.js";
 import {
   workerStaysUsable,
   type WorkerJob,
@@ -132,7 +132,7 @@ export class SupervisedWorkerSlot {
       ? this.ownership.nameWindowsJob()
       : undefined;
     this.windowsJob = (
-      await import("../../../core/checks/processes/windows-job.js")
+      await import("#src/core/checks/processes/windows-job.js")
     ).createWindowsJob(jobName);
   }
 

@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { CheckError } from "../../findings/types.js";
-import type { ValidatedSnapshotPath } from "../../git/snapshot/path.js";
-import { isGitObjectId } from "../../git/comparison/base-ref.js";
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
+import { defined } from "#src/shared/defined.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckError } from "#src/core/findings/types.js";
+import type { ValidatedSnapshotPath } from "#src/core/git/snapshot/path.js";
+import { isGitObjectId } from "#src/core/git/comparison/base-ref.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
 import { sanitizeAnalyzerDiagnostic } from "../failures/analyzer-diagnostics.js";
 import { sanitizeStructuralParseFailures } from "../failures/structural-parse-failures.js";
 

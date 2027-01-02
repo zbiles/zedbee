@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { normalizeOsvInventory } from "../../../../src/features/vulnerabilities/domain/normalize.js";
-import { osvQueryKey } from "../../../../src/features/vulnerabilities/domain/osv/package-query.js";
-import type { OsvAdvisory } from "../../../../src/features/vulnerabilities/contract/osv/types.js";
+import { normalizeOsvInventory } from "#src/features/vulnerabilities/domain/normalize.js";
+import { osvQueryKey } from "#src/features/vulnerabilities/domain/osv/package-query.js";
+import type { OsvAdvisory } from "#src/features/vulnerabilities/contract/osv/types.js";
 
 const dependency = {
   name: "lodash",

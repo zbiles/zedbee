@@ -1,21 +1,18 @@
-import type { Writable } from "../../../helpers/writable.js";
+import type { Writable } from "#test/helpers/writable.js";
 import { mkdir, writeFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
-import { secretsAdapter } from "../../../../src/features/secrets/domain/adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type {
-  ChangeSet,
-  ChangedFile,
-} from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
-import { enrichSourceExcerpts } from "../../../../src/features/scan/domain/source-excerpts.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { createReport } from "../../../helpers/scan-report.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import { secretsAdapter } from "#src/features/secrets/domain/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { enrichSourceExcerpts } from "#src/features/scan/domain/source-excerpts.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { createReport } from "#test/helpers/scan-report.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 async function context(file: ChangedFile): Promise<Writable<CheckRunContext>> {
   const { baseline, staged: target, live } = await createInspectionFixtures();
@@ -149,7 +146,7 @@ describe("Secretlint leak boundary", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
     const ink = render(
       React.createElement(FindingsList, {
         findings: reportedCheck!.findings,

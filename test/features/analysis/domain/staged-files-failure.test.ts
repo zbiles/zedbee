@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { SettingsConflictError } from "../../../../src/core/configuration/settings-conflict.js";
-import { stagedFilesFailure } from "../../../../src/features/analysis/domain/staged-files-failure.js";
+import { SettingsConflictError } from "#src/core/configuration/settings-conflict.js";
+import { stagedFilesFailure } from "#src/features/analysis/domain/staged-files-failure.js";
 
 it("repeats what is wrong with the settings", () => {
   expect(stagedFilesFailure(new SettingsConflictError("Pick one."))).toEqual({

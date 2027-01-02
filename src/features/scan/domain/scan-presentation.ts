@@ -1,10 +1,10 @@
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
 import { summarizeConfiguration } from "./configuration-summary.js";
 import {
   PRECONFIGURATION_PRESENTATION_POLICY,
   type ScanPresentationPolicy,
   type ScanReport,
-} from "../../reports/index.js";
+} from "#src/features/reports/index.js";
 import {
   shouldIncludeSourceExcerpts,
   shouldPersistSourceExcerpts,

@@ -1,10 +1,10 @@
-import { PARSING_ERROR_RULE } from "../../../../core/findings/rule-names.js";
-import { defined } from "../../../../shared/defined.js";
-import { sha256Hex } from "../../../../shared/sha256.js";
-import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import type { Observation } from "../../../../core/findings/types.js";
-import { DISPLAY_TEXT_LIMITS } from "../../../../shared/display-text.js";
-import type { ProjectEslintDiagnostic } from "../../contract/project/types.js";
+import { PARSING_ERROR_RULE } from "#src/core/findings/rule-names.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { DISPLAY_TEXT_LIMITS } from "#src/shared/display-text.js";
+import type { ProjectEslintDiagnostic } from "#src/features/lint/contract/project/types.js";
 
 type ProjectDiagnostic = ProjectEslintDiagnostic;
 

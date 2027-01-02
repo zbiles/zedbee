@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createPythonAdapters } from "../../../../src/features/python/domain/adapters.js";
+import { createPythonAdapters } from "#src/features/python/domain/adapters.js";
 
 it("registers each supported Python check with a distinct shared-dispatch target", async () => {
   const adapters = createPythonAdapters(async () => {

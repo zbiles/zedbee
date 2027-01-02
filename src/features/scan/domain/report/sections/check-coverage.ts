@@ -1,23 +1,20 @@
-import { HEADINGS } from "../../../../reports/index.js";
-import { gatesCommit } from "../../../../../core/catalog/scan-mode.js";
-import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
-import { displayRepositoryPath } from "../../../../../shared/display-text.js";
-import { SCOPE_REASONS } from "../../../../../core/catalog/scope-reason.js";
-import type {
-  CheckResult,
-  Finding,
-} from "../../../../../core/findings/types.js";
-import { validateReportDisplayStrings } from "../../../../../core/checks/results/sanitize-result.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import { gatesCommit } from "#src/core/catalog/scan-mode.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { displayRepositoryPath } from "#src/shared/display-text.js";
+import { SCOPE_REASONS } from "#src/core/catalog/scope-reason.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import { validateReportDisplayStrings } from "#src/core/checks/results/sanitize-result.js";
 import {
   chunkTerminalCells,
   wrapTerminalWords,
-} from "../../../../../shared/text/cells.js";
+} from "#src/shared/text/cells.js";
 import { comparePreviewFindings } from "./finding-priority.js";
 import { checkName } from "./check-label.js";
-import { checkLabel } from "../../../../../core/catalog/check-label.js";
-import type { ScanReport } from "../../../../reports/index.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import { changedScopeLabel, emptyChangesCopy } from "./source-identity.js";
-import { countLabel, countNoun } from "../../../../../shared/count-label.js";
+import { countLabel, countNoun } from "#src/shared/count-label.js";
 
 export function checkCoverage(
   report: ScanReport,

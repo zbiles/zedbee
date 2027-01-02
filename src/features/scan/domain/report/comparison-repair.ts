@@ -1,7 +1,7 @@
-import { gatesCommit } from "../../../../core/catalog/scan-mode.js";
-import type { Finding } from "../../../../core/findings/types.js";
-import type { ScanReport } from "../../../reports/index.js";
-import type { ScanMode } from "../../../../core/catalog/scan-mode.js";
+import { gatesCommit } from "#src/core/catalog/scan-mode.js";
+import type { Finding } from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import type { ScanMode } from "#src/core/catalog/scan-mode.js";
 
 /** Managed fix commands read the index, so only a staged scan can offer them. */
 export function repairFindingForMode(

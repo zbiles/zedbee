@@ -1,7 +1,7 @@
 import type {
   AnalyzerExecutionSession,
   AnalyzerExecutor,
-} from "../../check-workers/index.js";
+} from "#src/features/check-workers/index.js";
 import type { ByteBudget } from "../contract/protocol.js";
 import type { ServiceState } from "../data/state.js";
 import type { ServiceStatus } from "./status-reply.js";

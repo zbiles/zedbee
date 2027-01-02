@@ -2,11 +2,11 @@ import { mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
-import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+import { createPythonAnalysis } from "#src/features/python/domain/session.js";
+import { changeSetFromMap } from "#src/core/git/change-set.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 
-vi.mock("../../../../src/features/python/domain/engine.js", () => ({
+vi.mock("#src/features/python/domain/engine.js", () => ({
   analyzePythonSnapshot: vi.fn(
     async (input: { files: { path: string; text: string }[] }) => ({
       files: input.files.map((file) => ({
@@ -78,7 +78,7 @@ it("analyzes staged snapshot text and reports a new Python finding", async () =>
 
 it("does not request baseline formatting when staged code fixes invalid syntax", async () => {
   const { analyzePythonSnapshot } =
-    await import("../../../../src/features/python/domain/engine.js");
+    await import("#src/features/python/domain/engine.js");
   vi.mocked(analyzePythonSnapshot).mockClear();
   const root = await mkdtemp(join(tmpdir(), "python-format-test-"));
   try {
@@ -131,7 +131,7 @@ it("does not request baseline formatting when staged code fixes invalid syntax",
 
 it("blocks crossing the complexity limit even when worsening is disabled", async () => {
   const { analyzePythonSnapshot } =
-    await import("../../../../src/features/python/domain/engine.js");
+    await import("#src/features/python/domain/engine.js");
   vi.mocked(analyzePythonSnapshot).mockImplementation(async (input) => ({
     files: input.files.map((file) => ({
       path: file.path,
@@ -201,7 +201,7 @@ it("blocks crossing the complexity limit even when worsening is disabled", async
 
 it("applies per-file check exclusions independently in the shared batch", async () => {
   const { analyzePythonSnapshot } =
-    await import("../../../../src/features/python/domain/engine.js");
+    await import("#src/features/python/domain/engine.js");
   vi.mocked(analyzePythonSnapshot).mockImplementation(async (input) => ({
     files: input.files.map((file) => ({ path: file.path, diagnostics: [] })),
   }));

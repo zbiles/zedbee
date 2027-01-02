@@ -1,5 +1,5 @@
-import { defined } from "../../../../../shared/defined.js";
-import type { ScanSourceIdentity } from "../../../../analysis/index.js";
+import { defined } from "#src/shared/defined.js";
+import type { ScanSourceIdentity } from "#src/features/analysis/index.js";
 
 export function sourceIdentityFields(
   source: ScanSourceIdentity,

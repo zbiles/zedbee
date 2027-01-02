@@ -1,4 +1,4 @@
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
 
 /** The staged code could not be analyzed. Each reason is safe to show. */
 export class FixPlanFailedError extends Error {

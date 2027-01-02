@@ -1,5 +1,5 @@
 import { HookInstallationError } from "../contract/installation-error.js";
-import { folderLabel } from "../../../shared/repository-path.js";
+import { folderLabel } from "#src/shared/repository-path.js";
 import {
   firstInstallation,
   installationCandidates,

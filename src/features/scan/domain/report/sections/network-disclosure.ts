@@ -1,4 +1,4 @@
-import type { ScanReport } from "../../../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 
 /**
  * Render the network disclosure sentence for a single disclosure, without any

@@ -1,6 +1,6 @@
 import { ESLint } from "eslint";
 import { expect, it } from "vitest";
-import { managedConfig } from "../../../src/features/managed-eslint/index.js";
+import { managedConfig } from "#src/features/managed-eslint/index.js";
 
 const eslint = new ESLint({
   overrideConfigFile: true,

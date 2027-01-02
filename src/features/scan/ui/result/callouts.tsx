@@ -1,7 +1,7 @@
-import { HEADINGS } from "../../../reports/index.js";
-import type { ReportCalloutLine } from "../../domain/report/sections/callouts.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import type { ReportCalloutLine } from "#src/features/scan/domain/report/sections/callouts.js";
 import { Box } from "ink";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 
 const CALLOUT_HEADINGS: ReadonlySet<string> = new Set([
   "AGENT GUIDANCE",

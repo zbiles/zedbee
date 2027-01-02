@@ -1,5 +1,5 @@
 import * as ts from "typescript";
-import { canonicalText } from "../../../shared/canonical-text.js";
+import { canonicalText } from "#src/shared/canonical-text.js";
 import type { ChangedEntity } from "../types.js";
 import { sourceEntityName } from "./source-identity.js";
 

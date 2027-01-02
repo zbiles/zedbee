@@ -1,8 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { executeServiceCommand } from "../../../../src/features/service/cli/command.js";
-import * as client from "../../../../src/features/service/domain/client.js";
+import { executeServiceCommand } from "#src/features/service/cli/command.js";
+import * as client from "#src/features/service/domain/client.js";
 
-vi.mock("../../../../src/features/service/domain/client.js", () => ({
+vi.mock("#src/features/service/domain/client.js", () => ({
   serviceStatus: vi.fn(),
   stopService: vi.fn(),
 }));

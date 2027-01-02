@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   consumeGitBatchBlobOutput,
   type GitBlobStream,
-} from "../../../../src/core/git/snapshot/batch-object-stream.js";
+} from "#src/core/git/snapshot/batch-object-stream.js";
 
 const OID_A = "0123456789012345678901234567890123456789";
 const OID_B = "abcdefabcdefabcdefabcdefabcdefabcdefabcd";

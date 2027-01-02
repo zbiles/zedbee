@@ -3,7 +3,7 @@ import { join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 const SOURCE_ROOT = fileURLToPath(new URL("../../../src", import.meta.url));
 

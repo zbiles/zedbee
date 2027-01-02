@@ -12,12 +12,12 @@ import {
 import {
   acquireLock,
   releaseLock,
-} from "../../../../../src/features/reports/data/temporary/lock.js";
+} from "#src/features/reports/data/temporary/lock.js";
 import { basename, dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
-import { rollbackReport } from "../../../../../src/features/reports/data/temporary/report-files.js";
+import { createTemporaryReportStore } from "#src/features/reports/data/temporary/store.js";
+import { rollbackReport } from "#src/features/reports/data/temporary/report-files.js";
 import { filesystemControl, resetStoreMocks } from "./store-mocks.js";
 import { fixture, storedState } from "./store-fixture.js";
 

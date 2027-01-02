@@ -6,7 +6,7 @@ import {
   parse,
   parseTree,
 } from "jsonc-parser";
-import { isRecord } from "../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { CONFIG_VERSION } from "./config-version.js";
 
 /** What version 1 called each setting, innermost names first. */

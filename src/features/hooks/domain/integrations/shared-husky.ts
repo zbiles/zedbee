@@ -5,7 +5,7 @@ import {
   managedUpdateReason,
 } from "../managers/husky.js";
 import { readHuskyHook } from "../managers/husky-state.js";
-import { SCAN_HOOK_NAMES } from "../../contract/scan-hook-names.js";
+import { SCAN_HOOK_NAMES } from "#src/features/hooks/contract/scan-hook-names.js";
 import type { DetectedHookIntegration, HookCommands } from "./integration.js";
 
 async function sharedHooksCurrent(

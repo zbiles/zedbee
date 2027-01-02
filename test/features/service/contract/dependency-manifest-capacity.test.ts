@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { expect, it } from "vitest";
-import { sanitizeDependencyInputManifest } from "../../../../src/core/checks/cache/dependency-inputs.js";
+import { sanitizeDependencyInputManifest } from "#src/core/checks/cache/dependency-inputs.js";
 import {
   ByteBudget,
   encodeFrame,
-} from "../../../../src/features/service/contract/protocol.js";
-import { ResultAssembler } from "../../../../src/features/service/contract/large-result.js";
+} from "#src/features/service/contract/protocol.js";
+import { ResultAssembler } from "#src/features/service/contract/large-result.js";
 
 it("rejects JSON-expanded dependency paths before they can exceed the bounded result transport", () => {
   const prefix = Array.from({ length: 22 }, () => "\u0001".repeat(100)).join(

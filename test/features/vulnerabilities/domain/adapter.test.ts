@@ -1,20 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
-import { createVulnerabilitiesAdapter } from "../../../../src/features/vulnerabilities/domain/adapter.js";
-import type { DependencyRecord } from "../../../../src/core/project/lockfiles/types.js";
-import { LockfileInventoryError } from "../../../../src/core/project/lockfiles/errors.js";
-import { OsvUnavailableError } from "../../../../src/features/vulnerabilities/domain/osv/errors.js";
-import { osvQueryKey } from "../../../../src/features/vulnerabilities/domain/osv/package-query.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { createVulnerabilitiesAdapter } from "#src/features/vulnerabilities/domain/adapter.js";
+import type { DependencyRecord } from "#src/core/project/lockfiles/types.js";
+import { LockfileInventoryError } from "#src/core/project/lockfiles/errors.js";
+import { OsvUnavailableError } from "#src/features/vulnerabilities/domain/osv/errors.js";
+import { osvQueryKey } from "#src/features/vulnerabilities/domain/osv/package-query.js";
 import type {
   OsvAdvisory,
   OsvPackageQuery,
-} from "../../../../src/features/vulnerabilities/contract/osv/types.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#src/features/vulnerabilities/contract/osv/types.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 function dependency(
   name: string,

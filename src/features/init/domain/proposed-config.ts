@@ -1,10 +1,10 @@
 import { parse } from "jsonc-parser";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import {
   initFileChange,
   type InitFileChange,
-} from "../../../shared/file-change.js";
+} from "#src/shared/file-change.js";
 import { configContents, type ConfigSelection } from "./config-contents.js";
 import { configureInitEslint } from "./eslint-setup.js";
 import { applyFormattingScope } from "./formatting-overrides.js";

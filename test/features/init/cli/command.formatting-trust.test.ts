@@ -4,11 +4,11 @@ import {
   projectPrettierTrustKey,
   requireProjectPrettierTrust,
   persistProjectPrettierTrust,
-} from "../../../../src/features/formatting/data/project-trust.js";
+} from "#src/features/formatting/data/project-trust.js";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { terminal, dependencies } from "./command-fixture.js";
 
 describe("executeInitCommand", () => {

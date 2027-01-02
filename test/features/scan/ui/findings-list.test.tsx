@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { createFinding } from "../../../helpers/scan-report.js";
-import { stripAnsi } from "../../../helpers/terminal-frame.js";
-import { forceColorInEachTest } from "../../../helpers/force-color.js";
+import { createFinding } from "#test/helpers/scan-report.js";
+import { stripAnsi } from "#test/helpers/terminal-frame.js";
+import { forceColorInEachTest } from "#test/helpers/force-color.js";
 
 forceColorInEachTest();
 
@@ -32,7 +32,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
 
     const frame = render(
       React.createElement(FindingsList, {
@@ -71,7 +71,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
 
     const frame = render(
       React.createElement(FindingsList, {
@@ -109,7 +109,7 @@ describe("FindingsList", () => {
       const React = await import("react");
       const { render } = await import("ink-testing-library");
       const { FindingsList } =
-        await import("../../../../src/features/scan/ui/findings-list.js");
+        await import("#src/features/scan/ui/findings-list.js");
       const frame = render(
         React.createElement(FindingsList, {
           findings: [
@@ -146,7 +146,7 @@ describe("FindingsList", () => {
       const React = await import("react");
       const { render } = await import("ink-testing-library");
       const { FindingsList } =
-        await import("../../../../src/features/scan/ui/findings-list.js");
+        await import("#src/features/scan/ui/findings-list.js");
       const frame = render(
         React.createElement(FindingsList, {
           findings: [wideFinding()],
@@ -169,7 +169,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
     const frame = render(
       React.createElement(FindingsList, {
         findings: [
@@ -205,7 +205,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
     const frame = render(
       React.createElement(FindingsList, {
         findings: [
@@ -234,7 +234,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
     const frame = render(
       React.createElement(FindingsList, {
         findings: [
@@ -266,7 +266,7 @@ describe("FindingsList", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FindingsList } =
-      await import("../../../../src/features/scan/ui/findings-list.js");
+      await import("#src/features/scan/ui/findings-list.js");
     const { remediation: _remediation, ...finding } = wideFinding();
     const frame = render(
       React.createElement(FindingsList, {

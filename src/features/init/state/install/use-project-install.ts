@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useApp } from "ink";
-import type { ProjectInstallTarget } from "../../data/install-project.js";
+import type { ProjectInstallTarget } from "#src/features/init/data/install-project.js";
 import { terminalErrorText } from "../error-text.js";
 
 export interface ProjectInstallOptions {

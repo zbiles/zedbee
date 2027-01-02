@@ -1,13 +1,13 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { realpath, stat } from "node:fs/promises";
-import { MANAGED_SOURCE_PATH } from "../../../core/project/source-paths.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
 import { isAbsolute, resolve } from "node:path";
 import {
   hasEmptyOrDotSegment,
   isContainedPath,
-} from "../../../shared/repository-path.js";
-import { capturedSourceInput } from "../../../core/files/source-capture.js";
+} from "#src/shared/repository-path.js";
+import { capturedSourceInput } from "#src/core/files/source-capture.js";
 
 const windowsDrivePath = /^[A-Za-z]:/u;
 

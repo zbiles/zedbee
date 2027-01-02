@@ -1,9 +1,6 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import {
-  PixelClock,
-  pixelTextRows,
-} from "../../../../src/shared/ui/pixels/clock.js";
+import { PixelClock, pixelTextRows } from "#src/shared/ui/pixels/clock.js";
 
 describe("PixelClock", () => {
   it("renders multi-digit summary counts at the full three-row height", () => {

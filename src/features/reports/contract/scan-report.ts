@@ -1,13 +1,13 @@
 import {
   EMPTY_AGENT_GUIDANCE,
   type AgentGuidance,
-} from "../../../core/configuration/agent-guidance.js";
-import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
+} from "#src/core/configuration/agent-guidance.js";
+import type { LocalScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
 import type { ChangeSummary } from "./change-summary.js";
-import type { CheckResult, RunSummary } from "../../../core/findings/types.js";
-import type { ScanMode } from "../../../core/catalog/scan-mode.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { HookUpdateNotice } from "../../hooks/index.js";
+import type { CheckResult, RunSummary } from "#src/core/findings/types.js";
+import type { ScanMode } from "#src/core/catalog/scan-mode.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { HookUpdateNotice } from "#src/features/hooks/index.js";
 
 export interface NetworkDisclosure {
   readonly checkId: string;

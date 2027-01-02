@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
-import { convertTypescriptDiagnostic } from "../../../../src/features/types/domain/convert-diagnostic.js";
+import { convertTypescriptDiagnostic } from "#src/features/types/domain/convert-diagnostic.js";
 
 function locatedDiagnostic(root: string, message: string): ts.Diagnostic {
   return {

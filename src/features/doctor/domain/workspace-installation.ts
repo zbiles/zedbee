@@ -1,7 +1,7 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { resolve } from "node:path";
-import { isContainedPath } from "../../../shared/repository-path.js";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { InstallationProbe } from "../data/installation-probe.js";
 
 interface InstallationGap {

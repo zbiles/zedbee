@@ -10,23 +10,20 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   addCommitLineRanges,
   addStagedLineRanges,
   addWholeFileLineRanges,
-} from "../../../src/core/git/line-ranges.js";
+} from "#src/core/git/line-ranges.js";
 import {
   discoverStagedChangeSet,
   discoverCommitChangeSet,
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../../src/core/git/read-change-set.js";
-import {
-  type ChangeSet,
-  mergeLineRanges,
-} from "../../../src/core/git/change-set.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+} from "#src/core/git/read-change-set.js";
+import { type ChangeSet, mergeLineRanges } from "#src/core/git/change-set.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 describe("readStagedChangeSet", () => {
   it("maps target additions to inclusive line ranges", async () => {

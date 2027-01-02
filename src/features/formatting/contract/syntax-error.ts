@@ -1,4 +1,4 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 
 /** The line of a syntax error that Prettier reports, if it is one. */
 export function syntaxErrorLine(error: unknown): number | undefined {

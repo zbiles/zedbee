@@ -1,9 +1,9 @@
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { OutcomeStrip } from "../../../../src/features/scan/ui/outcome-strip.js";
-import { createFinding, createReport } from "../../../helpers/scan-report.js";
+import { OutcomeStrip } from "#src/features/scan/ui/outcome-strip.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
-import { maxLineWidth } from "../../../helpers/terminal-frame.js";
+import { maxLineWidth } from "#test/helpers/terminal-frame.js";
 
 function collapsedWhitespace(frame: string): string {
   return frame.replaceAll(/\s+/gu, " ");

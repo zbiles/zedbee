@@ -1,8 +1,8 @@
 import semver from "semver";
-import { isRecord } from "../../../shared/is-record.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { inventoryError } from "./errors.js";
 import type { DependencyInventory, DependencyRecord } from "./types.js";
 

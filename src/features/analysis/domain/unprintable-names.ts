@@ -2,10 +2,10 @@ import {
   type ChangeSet,
   type ChangedFile,
   changeSetFromFiles,
-} from "../../../core/git/change-set.js";
-import type { ScanFailureInput } from "../../../core/git/snapshot/cleanup-failure.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { UNSAFE_PATH_CHARACTER } from "../../../shared/repository-path.js";
+} from "#src/core/git/change-set.js";
+import type { ScanFailureInput } from "#src/core/git/snapshot/cleanup-failure.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { UNSAFE_PATH_CHARACTER } from "#src/shared/repository-path.js";
 import { unsupportedNameFailure } from "./unsupported-inputs.js";
 
 const isUnprintable = (path: string) => UNSAFE_PATH_CHARACTER.test(path);

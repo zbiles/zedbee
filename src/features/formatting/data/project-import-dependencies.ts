@@ -1,5 +1,5 @@
-import { isRecord } from "../../../shared/is-record.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import {

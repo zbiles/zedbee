@@ -1,4 +1,4 @@
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import type { JobIdentity } from "./envelope.js";
 import type { AnalyzerJobOptions } from "./job-options.js";
 import type { WorkerOwnershipHooks } from "./ownership-hooks.js";

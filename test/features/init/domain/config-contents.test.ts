@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   configContents,
   type ConfigSelection,
-} from "../../../../src/features/init/domain/config-contents.js";
+} from "#src/features/init/domain/config-contents.js";
 
 const KEEP_EVERYTHING: ConfigSelection = {
   profile: "recommended",

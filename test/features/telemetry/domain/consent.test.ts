@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { TelemetryEvent } from "../../../../src/features/telemetry/contract/schema.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
+import type { TelemetryEvent } from "#src/features/telemetry/contract/schema.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { startTelemetry } from "#src/features/telemetry/domain/client.js";
 
 const roots: string[] = [];
 

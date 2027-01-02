@@ -1,20 +1,17 @@
-import { HEADINGS } from "../../../../../reports/index.js";
-import { REPORT_PATH_PREFIX } from "../../../../../reports/index.js";
-import { defined } from "../../../../../../shared/defined.js";
-import type {
-  Finding,
-  ManagedAutomaticFix,
-} from "../../../../../../core/findings/types.js";
-import type { ScanReport } from "../../../../../reports/index.js";
-import { wrapPrefixedTerminalWords as wrapWords } from "../../../../../../shared/text/cells.js";
-import type { TerminalPresentation } from "../../presentation.js";
-import { validateTemporaryReportPath } from "../../../../../reports/index.js";
-import type { ReportCalloutLine } from "../../sections/callouts.js";
+import { HEADINGS } from "#src/features/reports/index.js";
+import { REPORT_PATH_PREFIX } from "#src/features/reports/index.js";
+import { defined } from "#src/shared/defined.js";
+import type { Finding, ManagedAutomaticFix } from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { wrapPrefixedTerminalWords as wrapWords } from "#src/shared/text/cells.js";
+import type { TerminalPresentation } from "#src/features/scan/domain/report/presentation.js";
+import { validateTemporaryReportPath } from "#src/features/reports/index.js";
+import type { ReportCalloutLine } from "#src/features/scan/domain/report/sections/callouts.js";
 import {
   managedFixGuidanceLines,
   nextStepsLines,
-} from "../../sections/next-steps.js";
-import type { ScanResultSections } from "../../sections/result-sections.js";
+} from "#src/features/scan/domain/report/sections/next-steps.js";
+import type { ScanResultSections } from "#src/features/scan/domain/report/sections/result-sections.js";
 import { opaquePathLines } from "./report-paths.js";
 
 export function calloutLines(

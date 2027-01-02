@@ -1,5 +1,5 @@
-import { sha256Hex } from "../../shared/sha256.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 export interface AnalysisReuseSession {

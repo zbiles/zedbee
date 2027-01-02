@@ -1,8 +1,8 @@
 import { Box } from "ink";
-import type { CheckResult } from "../../../core/findings/types.js";
-import type { ScanReport } from "../../reports/index.js";
+import type { CheckResult } from "#src/core/findings/types.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import { presentIncompleteChecks } from "../domain/report/sections/incomplete-checks.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { IncompleteCheckEntry } from "./incomplete-check-entry.js";
 
 export function IncompleteList({

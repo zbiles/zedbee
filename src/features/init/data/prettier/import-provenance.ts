@@ -1,12 +1,12 @@
-import { sha256Hex } from "../../../../shared/sha256.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import { realpath } from "node:fs/promises";
 import {
   readBoundedImportFile,
   createProjectWorkspace,
-} from "../../../formatting/index.js";
+} from "#src/features/formatting/index.js";
 import { join } from "node:path";
-import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import type { ExecutableEvaluatedConfig } from "../../contract/types.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import type { ExecutableEvaluatedConfig } from "#src/features/init/contract/types.js";
 
 const STALE =
   "The project Prettier configuration changed after the preview; run zedbee init again.";

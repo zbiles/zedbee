@@ -1,16 +1,16 @@
-import { defined } from "../../../shared/defined.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { typescriptDiagnosticMessage } from "../../../core/checks/failures/typescript-message.js";
+import { defined } from "#src/shared/defined.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { typescriptDiagnosticMessage } from "#src/core/checks/failures/typescript-message.js";
 
-import { recordDiagnosticDetail } from "../../../core/checks/results/diagnostic-capture.js";
+import { recordDiagnosticDetail } from "#src/core/checks/results/diagnostic-capture.js";
 import { resolve } from "node:path";
 import * as ts from "typescript";
 import type {
   Observation,
   Severity,
   SourceLocation,
-} from "../../../core/findings/types.js";
-import { pathBelowRoot } from "../../../shared/repository-path.js";
+} from "#src/core/findings/types.js";
+import { pathBelowRoot } from "#src/shared/repository-path.js";
 
 function repositoryPath(
   snapshotRoot: string,

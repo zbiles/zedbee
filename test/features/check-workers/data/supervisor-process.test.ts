@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 import { parse } from "node:path";
 import { expect, it, onTestFinished, vi } from "vitest";
-import { spawnSupervisor } from "../../../../src/features/check-workers/data/supervisor-process.js";
+import { spawnSupervisor } from "#src/features/check-workers/data/supervisor-process.js";
 
 vi.mock("node:child_process", { spy: true });
 

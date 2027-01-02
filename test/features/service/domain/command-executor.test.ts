@@ -1,25 +1,22 @@
-import { ServicePathTooLongError } from "../../../../src/features/service/contract/path-too-long.js";
+import { ServicePathTooLongError } from "#src/features/service/contract/path-too-long.js";
 import { afterEach, expect, it, vi } from "vitest";
-import { createCommandExecutor } from "../../../../src/features/service/domain/command-executor.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { main } from "../../../../src/cli.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
-import { withAnalysisSession } from "../../../../src/features/analysis/domain/analysis-session.js";
-import { deferred } from "../../../helpers/deferred.js";
+import { createCommandExecutor } from "#src/features/service/domain/command-executor.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { main } from "#src/cli.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "#src/features/analysis/domain/dependencies.js";
+import { withAnalysisSession } from "#src/features/analysis/domain/analysis-session.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 
-vi.mock(
-  "../../../../src/features/service/domain/client.js",
-  async (original) => ({
-    ...(await original<
-      typeof import("../../../../src/features/service/domain/client.js")
-    >()),
-    acquireServiceExecutor: acquire,
-  }),
-);
+vi.mock("#src/features/service/domain/client.js", async (original) => ({
+  ...(await original<
+    typeof import("#src/features/service/domain/client.js")
+  >()),
+  acquireServiceExecutor: acquire,
+}));
 
 afterEach(() => {
   vi.restoreAllMocks();

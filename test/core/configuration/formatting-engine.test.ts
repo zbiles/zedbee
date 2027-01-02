@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { resolveConfig } from "../../../src/core/configuration/profiles.js";
-import { configFileSchema } from "../../../src/core/configuration/schema.js";
-import { managedPolicyScalarKeys } from "../../../src/core/configuration/settings-registry.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import { managedPolicyScalarKeys } from "#src/core/configuration/settings-registry.js";
 import {
   restoreCheckContext,
   serializeCheckContext,
-} from "../../../src/core/checks/contract/serialized-context.js";
-import type { CheckRunContext } from "../../../src/core/checks/contract/adapter.js";
-import type { ChangeSet } from "../../../src/core/git/change-set.js";
-import type { SnapshotPair } from "../../../src/core/git/snapshot/pair.js";
-import type { RepositoryInspection } from "../../../src/core/project/types.js";
-import { testFilePolicyResolver } from "../../helpers/file-policy.js";
+} from "#src/core/checks/contract/serialized-context.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 function emptyInspection(snapshotRoot: string): RepositoryInspection {
   return {

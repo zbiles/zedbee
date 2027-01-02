@@ -1,6 +1,6 @@
 import { posix } from "node:path";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import { workspaceContainsFile } from "../../../project/workspace-owner.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { workspaceContainsFile } from "#src/core/project/workspace-owner.js";
 
 /**
  * The config that decides a workspace's settings: one from a folder above, or

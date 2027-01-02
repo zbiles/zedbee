@@ -1,7 +1,7 @@
-import type { SourceExcerptPolicy } from "../../../../core/configuration/resolved-config.js";
+import type { SourceExcerptPolicy } from "#src/core/configuration/resolved-config.js";
 
 export type SourceExcerptOverride = "include" | "exclude";
-import type { ReportingSurface } from "../../../../shared/command/output-format.js";
+import type { ReportingSurface } from "#src/shared/command/output-format.js";
 
 export function shouldIncludeSourceExcerpts(
   policy: SourceExcerptPolicy,

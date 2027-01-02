@@ -1,4 +1,4 @@
-import { lineAt, lineStarts } from "../../../shared/line-starts.js";
+import { lineAt, lineStarts } from "#src/shared/line-starts.js";
 
 /** Converts source offsets to one-based lines and code-point columns. */
 export class SourceLines {

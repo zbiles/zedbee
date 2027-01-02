@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { chunks, settleBatch } from "./batches.js";
 import { OsvAnalysisError } from "./errors.js";
 import { normalizeAdvisory } from "./normalize-advisory.js";
@@ -15,7 +15,7 @@ import type {
   OsvAdvisory,
   OsvClient,
   OsvPackageQuery,
-} from "../../contract/osv/types.js";
+} from "#src/features/vulnerabilities/contract/osv/types.js";
 
 const OSV_ORIGIN = "https://api.osv.dev";
 const QUERY_BATCH_URL = `${OSV_ORIGIN}/v1/querybatch`;

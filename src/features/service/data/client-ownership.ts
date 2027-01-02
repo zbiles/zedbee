@@ -1,10 +1,10 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { throwFirstRejection } from "../contract/protocol.js";
-import { SHA256_HEX } from "../../../shared/sha256.js";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import type { ServiceState, StateLease } from "./state.js";
-import { stopProcessGroup } from "../../../core/checks/processes/process-group.js";
+import { stopProcessGroup } from "#src/core/checks/processes/process-group.js";
 
 /** Independent OS witnesses, never socket closure, authorize source cleanup. */
 export class ClientOwnership {
@@ -120,7 +120,7 @@ export class ClientOwnership {
       witness.jobName === `Local\\zedbee-${witness.id}`
     ) {
       const owned = (
-        await import("../../../core/platform/windows/pipe.js")
+        await import("#src/core/platform/windows/pipe.js")
       ).openWindowsJobWitness(witness.jobName);
       this.trees.set(witness.id, { sessionId: id, ...owned });
     } else if (

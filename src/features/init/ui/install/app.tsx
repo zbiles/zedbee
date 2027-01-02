@@ -3,18 +3,18 @@ import { Box, render, useInput } from "ink";
 import {
   BrandedCommandFrame,
   brandedCommandContentWidth,
-} from "../../../../shared/ui/branded-command-frame.js";
-import { alternateScreenRenderOptions } from "../../../../shared/ui/alternate-screen-render.js";
-import { PlainWordmark } from "../../../../shared/ui/pixels/wordmark.js";
-import { isCancellationInput } from "../../../../shared/ui/prompt-input.js";
-import { useTerminalSize } from "../../../../shared/ui/use-terminal-size.js";
-import { TerminalViewport } from "../../../../shared/ui/viewport.js";
-import type { InitPromptOptions } from "../../state/prompt-options.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { alternateScreenRenderOptions } from "#src/shared/ui/alternate-screen-render.js";
+import { PlainWordmark } from "#src/shared/ui/pixels/wordmark.js";
+import { isCancellationInput } from "#src/shared/ui/prompt-input.js";
+import { useTerminalSize } from "#src/shared/ui/use-terminal-size.js";
+import { TerminalViewport } from "#src/shared/ui/viewport.js";
+import type { InitPromptOptions } from "#src/features/init/state/prompt-options.js";
 import { ProjectPanel } from "./project-panel.js";
 import {
   useProjectInstall,
   type ProjectInstallOptions,
-} from "../../state/install/use-project-install.js";
+} from "#src/features/init/state/install/use-project-install.js";
 
 const PAGE_ROWS = 10;
 const BRANDED_FRAME_ROWS = 36;

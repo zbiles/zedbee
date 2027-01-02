@@ -1,17 +1,17 @@
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
-import type { ConfigFile } from "../../../../src/core/configuration/schema.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { prettierAdapter } from "../../../../src/features/formatting/domain/adapter.js";
-import { inspectManagedCheck } from "../../../../src/core/checks/applicability/inspect-check.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import type { RepositoryInspection } from "../../../../src/core/project/types.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import * as formatDiff from "#src/features/formatting/data/format-diff.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { ConfigFile } from "#src/core/configuration/schema.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { prettierAdapter } from "#src/features/formatting/domain/adapter.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   formattingConfig as config,
   runFormattingCheck as runAdapter,
-} from "../../../helpers/formatting-check.js";
+} from "#test/helpers/formatting-check.js";
 
 function changeSet(files: ChangeSet["files"]): ChangeSet {
   return {

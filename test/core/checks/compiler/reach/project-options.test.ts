@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   configuredPaths,
   readProjectOptions,
-} from "../../../../../src/core/checks/compiler/reach/project-options.js";
+} from "#src/core/checks/compiler/reach/project-options.js";
 
 const options = (configs: Record<string, Record<string, unknown>>) =>
   readProjectOptions(

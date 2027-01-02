@@ -1,4 +1,4 @@
-import { SCAN_PHASE_LABELS } from "../../domain/report/sections/scan-phase-labels.js";
+import { SCAN_PHASE_LABELS } from "#src/features/scan/domain/report/sections/scan-phase-labels.js";
 import type { LiveClock } from "./check-status.js";
 import type { ScanProgress } from "./progress.js";
 

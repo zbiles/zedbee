@@ -1,9 +1,9 @@
 import {
   checkDefinition,
   SOURCE_BEARING_MESSAGES,
-} from "../../../../core/catalog/check-definitions.js";
-import type { CheckObservationSet } from "../../../../core/checks/contract/adapter.js";
-import type { Observation } from "../../../../core/findings/types.js";
+} from "#src/core/catalog/check-definitions.js";
+import type { CheckObservationSet } from "#src/core/checks/contract/adapter.js";
+import type { Observation } from "#src/core/findings/types.js";
 
 /** Engines that write their own messages; Swarm writes the others itself. */
 const PROSE_ENGINES = new Set<string | undefined>(["typescript", "eslint"]);
@@ -26,14 +26,14 @@ export function createDiagnosticMessageSanitizer() {
     if (message === undefined) {
       if (checkDefinition(observation.check)?.engine === "typescript") {
         const { typescriptDiagnosticMessage } =
-          await import("../../../../core/checks/failures/typescript-message.js");
+          await import("#src/core/checks/failures/typescript-message.js");
         const code = /^typescript\/TS(\d+)$/u.exec(observation.rule)?.[1];
         message = typescriptDiagnosticMessage(
           code === undefined ? -1 : Number(code),
         );
       } else {
         const { eslintDiagnosticMessage } =
-          await import("../../../managed-eslint/index.js");
+          await import("#src/features/managed-eslint/index.js");
         message = eslintDiagnosticMessage(
           observation.rule,
           observation.check,

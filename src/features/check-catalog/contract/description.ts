@@ -1,5 +1,5 @@
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { ExecutionClass } from "../../../core/checks/contract/adapter.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ExecutionClass } from "#src/core/checks/contract/adapter.js";
 
 export interface CheckApplicabilityDescription {
   readonly applicable: boolean;

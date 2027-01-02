@@ -1,4 +1,4 @@
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
 
 export type LockfileInventoryErrorCode =
   | "LOCKFILE_INVALID"

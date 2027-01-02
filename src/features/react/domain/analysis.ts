@@ -1,18 +1,18 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { ESLint } from "eslint";
-import type { CheckTarget } from "../../../core/catalog/check-target.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import { compareObservations } from "../../../core/findings/observation-order.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { MANAGED_SOURCE_PATH } from "../../../core/project/source-paths.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { compareObservations } from "#src/core/findings/observation-order.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+} from "#src/core/project/types.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import {
   validatedBatchResults,
   convertEslintMessage,
@@ -20,9 +20,9 @@ import {
   type ManagedEslintMode,
   type ReactCorrectnessConfigFactory,
   type ManagedEslintFactory,
-} from "../../managed-eslint/index.js";
-import { contextSnapshot } from "../../../core/checks/project/snapshot-side.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/features/managed-eslint/index.js";
+import { contextSnapshot } from "#src/core/checks/project/snapshot-side.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   groupAnalysisFailure,
   REACT_CHECK_LABEL,

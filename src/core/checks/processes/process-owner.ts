@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { stopProcessGroup } from "./process-group.js";
 import type { WindowsJob } from "./windows-job.js";
 

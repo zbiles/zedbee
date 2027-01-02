@@ -8,7 +8,7 @@ afterEach(() => {
   } else {
     process.env.FORCE_COLOR = originalForceColor;
   }
-  vi.doUnmock("../../../../src/shared/ui/pixels/bee.js");
+  vi.doUnmock("#src/shared/ui/pixels/bee.js");
   vi.resetModules();
 });
 
@@ -19,7 +19,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { PixelWordmark, pixelWordmarkHeight } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+      await import("#src/shared/ui/pixels/wordmark.js");
     const frame = render(
       React.createElement(PixelWordmark, { color: false, compact: true }),
     ).lastFrame()!;
@@ -42,7 +42,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { PixelWordmark, pixelWordmarkHeight } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+      await import("#src/shared/ui/pixels/wordmark.js");
     const lines = render(React.createElement(PixelWordmark, { color: false }))
       .lastFrame()!
       .split("\n");
@@ -74,8 +74,7 @@ describe("PixelWordmark", () => {
     vi.resetModules();
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { PixelWordmark } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+    const { PixelWordmark } = await import("#src/shared/ui/pixels/wordmark.js");
 
     const frame = render(
       React.createElement(PixelWordmark, { color: true }),
@@ -86,31 +85,25 @@ describe("PixelWordmark", () => {
   });
 
   it("keeps both compact shared-header bees top-aligned when their reported height changes", async () => {
-    vi.doMock(
-      "../../../../src/shared/ui/pixels/bee.js",
-      async (importOriginal) => {
-        const actual =
-          await importOriginal<
-            typeof import("../../../../src/shared/ui/pixels/bee.js")
-          >();
-        return {
-          ...actual,
-          pixelBeeHeight: (compact: boolean) =>
-            actual.pixelBeeHeight(compact) - (compact ? 1 : 0),
-        };
-      },
-    );
+    vi.doMock("#src/shared/ui/pixels/bee.js", async (importOriginal) => {
+      const actual =
+        await importOriginal<typeof import("#src/shared/ui/pixels/bee.js")>();
+      return {
+        ...actual,
+        pixelBeeHeight: (compact: boolean) =>
+          actual.pixelBeeHeight(compact) - (compact ? 1 : 0),
+      };
+    });
     const React = await import("react");
     const { Text } = await import("ink");
     const { render } = await import("ink-testing-library");
     const { BrandedCommandFrame } =
-      await import("../../../../src/shared/ui/branded-command-frame.js");
+      await import("#src/shared/ui/branded-command-frame.js");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
-    const { pixelBeeWidth } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
+    const { pixelBeeWidth } = await import("#src/shared/ui/pixels/bee.js");
     const { pixelWordmarkWidth } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+      await import("#src/shared/ui/pixels/wordmark.js");
     const renderedBeeOffset = (frame: string): number => {
       const lines = frame.split("\n");
       const wordmarkTop = lines.findIndex((line) => line.includes("▀▀▀▀█"));
@@ -152,13 +145,12 @@ describe("PixelWordmark", () => {
     const { Text } = await import("ink");
     const { render } = await import("ink-testing-library");
     const { BrandedCommandFrame } =
-      await import("../../../../src/shared/ui/branded-command-frame.js");
+      await import("#src/shared/ui/branded-command-frame.js");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
-    const { pixelBeeWidth } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
+    const { pixelBeeWidth } = await import("#src/shared/ui/pixels/bee.js");
     const { pixelWordmarkWidth } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+      await import("#src/shared/ui/pixels/wordmark.js");
     const renderedBeeOffset = (frame: string): number => {
       const lines = frame.split("\n");
       const wordmarkTop = lines.findIndex((line) => line.includes("▀▀▀▀█"));
@@ -206,7 +198,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -233,8 +225,8 @@ describe("PixelWordmark", () => {
     vi.resetModules();
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { ScanApp } = await import("../../../../src/features/scan/ui/app.js");
-    const { createReport } = await import("../../../helpers/scan-report.js");
+    const { ScanApp } = await import("#src/features/scan/ui/app.js");
+    const { createReport } = await import("#test/helpers/scan-report.js");
     const frame = render(
       React.createElement(ScanApp, {
         events: [],
@@ -255,7 +247,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [
@@ -303,7 +295,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [],
@@ -329,8 +321,7 @@ describe("PixelWordmark", () => {
     vi.resetModules();
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { PixelWordmark } =
-      await import("../../../../src/shared/ui/pixels/wordmark.js");
+    const { PixelWordmark } = await import("#src/shared/ui/pixels/wordmark.js");
 
     const frame = render(
       React.createElement(PixelWordmark, { color: true }),
@@ -346,7 +337,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -370,7 +361,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
 
     const frame = render(
       React.createElement(LiveDashboard, {
@@ -402,7 +393,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [
@@ -470,7 +461,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
     const finding = (severity: "warning" | "error") => ({
       id: `finding-${severity}`,
       check: "lint",
@@ -551,7 +542,7 @@ describe("PixelWordmark", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { LiveDashboard } =
-      await import("../../../../src/features/scan/ui/live/dashboard.js");
+      await import("#src/features/scan/ui/live/dashboard.js");
     const frame = render(
       React.createElement(LiveDashboard, {
         events: [

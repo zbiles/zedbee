@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { Observation } from "../../../../../src/core/findings/types.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import type { ObservationCheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { evaluatePolicy } from "../../../../../src/features/analysis/domain/policy.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
-import { collectMetricEntitySpans } from "../../../../../src/core/findings/attribution/entities.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ObservationCheckAdapter } from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
 import {
   createConfig,
   createContext,

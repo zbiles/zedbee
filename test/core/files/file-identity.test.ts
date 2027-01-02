@@ -1,8 +1,5 @@
 import { expect, it } from "vitest";
-import {
-  fileIdentity,
-  hasIdentity,
-} from "../../../src/core/files/file-identity.js";
+import { fileIdentity, hasIdentity } from "#src/core/files/file-identity.js";
 
 it("recognizes the same file, and nothing else", () => {
   const original = fileIdentity({ dev: 1n, ino: 2n });

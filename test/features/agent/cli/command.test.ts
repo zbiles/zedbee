@@ -1,8 +1,8 @@
 import { access, mkdir, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { executeAgentCommand } from "../../../../src/features/agent/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeAgentCommand } from "#src/features/agent/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function run(cwd: string, install?: "codex" | "claude", yes = false) {
   const stdout: string[] = [],

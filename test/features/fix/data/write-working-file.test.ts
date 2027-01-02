@@ -14,7 +14,7 @@ import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { writeWorkingFile } from "../../../../src/features/fix/data/write-working-file.js";
+import { writeWorkingFile } from "#src/features/fix/data/write-working-file.js";
 
 const roots: string[] = [];
 afterEach(async () => {

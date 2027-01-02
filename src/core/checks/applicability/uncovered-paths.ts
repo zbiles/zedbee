@@ -1,15 +1,15 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import type { CheckId } from "../../catalog/check-ids.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import {
   IGNORED_DIRECTORY_SET,
   TOOL_DIRECTORY_SET,
-} from "../../files/ignored-directories.js";
+} from "#src/core/files/ignored-directories.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
-} from "../../project/source-paths.js";
-import { workspaceContainsFile } from "../../project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/project/source-paths.js";
+import { workspaceContainsFile } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { workspaceComparisonFilePolicy } from "../contract/workspace-comparison.js";
 import type {
   CheckApplicability,

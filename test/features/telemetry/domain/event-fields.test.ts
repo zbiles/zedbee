@@ -2,10 +2,10 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
-import { finishedOutcome } from "../../../../src/features/telemetry/domain/event-fields.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { startTelemetry } from "#src/features/telemetry/domain/client.js";
+import { finishedOutcome } from "#src/features/telemetry/domain/event-fields.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

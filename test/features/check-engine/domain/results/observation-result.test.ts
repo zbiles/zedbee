@@ -1,23 +1,23 @@
 import { describe, expect, it, vi } from "vitest";
 import * as fsPromises from "node:fs/promises";
 import { join } from "node:path";
-import { collectMetricEntitySpans } from "../../../../../src/core/findings/attribution/entities.js";
-import { observationCheckResult } from "../../../../../src/features/check-engine/domain/results/observation-result.js";
-import type { Observation } from "../../../../../src/core/findings/types.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
+import type { Observation } from "#src/core/findings/types.js";
 import {
   context,
   located,
   metric,
-} from "../../../../core/checks/results/observation-fixture.js";
+} from "#test/core/checks/results/observation-fixture.js";
 
 const metricWork = vi.hoisted(() => ({ entityIdentityReads: 0 }));
 
 vi.mock(
-  "../../../../../src/core/findings/attribution/entities.js",
+  "#src/core/findings/attribution/entities.js",
   async (importOriginal) => {
     const actual =
       await importOriginal<
-        typeof import("../../../../../src/core/findings/attribution/entities.js")
+        typeof import("#src/core/findings/attribution/entities.js")
       >();
     return {
       ...actual,

@@ -2,10 +2,10 @@ import {
   type AnalyzerExecutionSession,
   AnalyzerCapacityError,
   type AnalyzerRequest,
-} from "../../check-workers/index.js";
-import { hasOnlyFields } from "../../../shared/is-record.js";
+} from "#src/features/check-workers/index.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { randomBytes } from "node:crypto";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
 import {
   exchange,
   type ServerConnectionState,

@@ -2,12 +2,12 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { startServiceServer } from "../../../../src/features/service/domain/server.js";
-import { connectService } from "../../../../src/features/service/data/connect-service.js";
-import { executorForConnection } from "../../../../src/features/service/domain/client-executor.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { startServiceServer } from "#src/features/service/domain/server.js";
+import { connectService } from "#src/features/service/data/connect-service.js";
+import { executorForConnection } from "#src/features/service/domain/client-executor.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 
 const request = {
   version: 1,
@@ -44,14 +44,12 @@ it("retains the client witness after failed native cleanup and waits for indepen
     await stop();
   };
   if (process.platform === "win32") {
-    const native =
-      await import("../../../../src/core/checks/processes/windows-job.js");
+    const native = await import("#src/core/checks/processes/windows-job.js");
     const fail = vi
       .spyOn(native, "stopWindowsJob")
       .mockRejectedValueOnce(new Error("Injected native cleanup failure"));
     restores.push(() => fail.mockRestore());
-    const witnesses =
-      await import("../../../../src/core/platform/windows/pipe.js");
+    const witnesses = await import("#src/core/platform/windows/pipe.js");
     const original = witnesses.openWindowsJobWitness;
     const open = vi
       .spyOn(witnesses, "openWindowsJobWitness")
@@ -61,8 +59,7 @@ it("retains the client witness after failed native cleanup and waits for indepen
       });
     restores.push(() => open.mockRestore());
   } else {
-    const native =
-      await import("../../../../src/core/checks/processes/process-group.js");
+    const native = await import("#src/core/checks/processes/process-group.js");
     const original = native.stopProcessGroup;
     let failed = false;
     const stop = vi

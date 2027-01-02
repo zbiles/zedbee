@@ -1,11 +1,11 @@
 import { onTestFinished } from "vitest";
-import { resolveConfig } from "../../src/core/configuration/profiles.js";
-import type { ResolvedConfig } from "../../src/core/configuration/resolved-config.js";
-import { GitClient } from "../../src/core/git/client.js";
-import { readStagedChangeSet } from "../../src/core/git/read-change-set.js";
-import { buildSnapshotPair } from "../../src/core/git/snapshot/build.js";
-import { inspectRepository } from "../../src/core/project/inspect-repository.js";
-import { prettierAdapter } from "../../src/features/formatting/domain/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { GitClient } from "#src/core/git/client.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { prettierAdapter } from "#src/features/formatting/domain/adapter.js";
 import { testFilePolicyResolver } from "./file-policy.js";
 import type { createGitRepository } from "./git-repository.js";
 

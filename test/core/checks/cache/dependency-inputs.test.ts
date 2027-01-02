@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { dispatchChecks } from "../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { DEFAULT_CHECK_ADAPTERS } from "../../../../src/features/check-engine/domain/descriptors.js";
-import { ObservationCacheStore } from "../../../../src/core/checks/cache/store.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { createInspectionFixture } from "../../project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { DEFAULT_CHECK_ADAPTERS } from "#src/features/check-engine/domain/descriptors.js";
+import { ObservationCacheStore } from "#src/core/checks/cache/store.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import { readdir, readFile, rm, stat, unlink, utimes } from "node:fs/promises";
 import { join } from "node:path";
 

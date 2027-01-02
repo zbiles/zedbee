@@ -2,7 +2,7 @@ import { lstat } from "node:fs/promises";
 import { join, posix } from "node:path";
 import type { InspectionContext } from "../contract/adapter.js";
 import { memoizeCompilerDecision } from "./decision-cache.js";
-import type { ChangeSet } from "../../git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 export const TYPESCRIPT_SOURCE = /\.(?:ts|tsx|mts|cts)$/iu;
 

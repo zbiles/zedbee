@@ -1,24 +1,24 @@
-import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
-import { isCheckId } from "../../../../core/catalog/check-ids.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
+import type { ResolvedCheckPolicy } from "#src/core/configuration/resolved-config.js";
+import { isCheckId } from "#src/core/catalog/check-ids.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
 import type {
   CheckAdapter,
   CheckApplicability,
   InspectionContext,
-} from "../../../../core/checks/contract/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
 import { inspectionContext, type DispatchContext } from "./context.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   sanitizeCheckTarget,
   type CheckTarget,
-} from "../../../../core/catalog/check-target.js";
+} from "#src/core/catalog/check-target.js";
 import { settleIncomplete, type DispatchSchedule } from "./schedule.js";
 import {
   CheckIncompleteError,
   incompleteErrorDetails,
-} from "../../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/failures/incomplete-error.js";
 import { resolveInspectionPolicy } from "./policy-scheduling.js";
-import { projectWorkspaceComparison } from "../../../../core/checks/contract/workspace-comparison.js";
+import { projectWorkspaceComparison } from "#src/core/checks/contract/workspace-comparison.js";
 
 /** An enabled adapter together with what its inspection established. */
 export interface InspectedAdapter {

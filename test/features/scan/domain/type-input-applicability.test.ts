@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const compilerOptions = {
   strict: true,
@@ -155,7 +155,7 @@ describe("relevant TypeScript project inputs", () => {
 
 it("still checks an edited workspace with a declared missing dependency", async () => {
   const { createSeparateCompilerWorkspaces } =
-    await import("../../../helpers/separate-compiler-workspaces.js");
+    await import("#test/helpers/separate-compiler-workspaces.js");
   const repo = await createSeparateCompilerWorkspaces();
   await repo.write(
     "extension/src/index.ts",
@@ -183,7 +183,7 @@ it("still checks an edited workspace with a declared missing dependency", async 
 
 it("explains the changed configuration when managed checks cannot compare a missing installation", async () => {
   const { createSeparateCompilerWorkspaces } =
-    await import("../../../helpers/separate-compiler-workspaces.js");
+    await import("#test/helpers/separate-compiler-workspaces.js");
   const repo = await createSeparateCompilerWorkspaces();
   await repo.write(
     "extension/tsconfig.json",
@@ -234,7 +234,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
   await repo.git(["add", "tsconfig.json"]);
   const entries = new Map<
     string,
-    import("../../../../src/core/checks/contract/adapter.js").CheckObservationSet
+    import("#src/core/checks/contract/adapter.js").CheckObservationSet
   >();
   let hits = 0;
   const cache = {
@@ -245,7 +245,7 @@ it("restores staged broadening paths on a real observation cache hit", async () 
     },
     set: async (
       key: string,
-      entry: import("../../../../src/core/checks/contract/adapter.js").CheckObservationSet,
+      entry: import("#src/core/checks/contract/adapter.js").CheckObservationSet,
     ) => {
       entries.set(key, entry);
     },

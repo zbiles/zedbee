@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { scan } from "./merge-scan-fixture.js";
 
 /** Both branches change `value.js`; `merged` is staged as the resolution. */

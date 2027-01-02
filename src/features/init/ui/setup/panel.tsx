@@ -1,14 +1,14 @@
 import { Box, Text } from "ink";
-import type { InitProposal } from "../../contract/types.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../../shared/ui/branded-command-frame.js";
-import { KeyHints } from "../../../../shared/ui/key-hints.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { KeyHints } from "#src/shared/ui/key-hints.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { InitActionButton } from "../action-button.js";
-import { reviewFocusIndex } from "../../state/focus.js";
-import type { InitChoices, InitForm } from "../../state/form.js";
+import { reviewFocusIndex } from "#src/features/init/state/focus.js";
+import type { InitChoices, InitForm } from "#src/features/init/state/form.js";
 import { CheckChoices } from "./check-choices.js";
 import { EslintChoice } from "./eslint-choice.js";
 import { FormattingChoice } from "./formatting-choice.js";
@@ -17,7 +17,7 @@ import { HookActivation } from "./hook-activation.js";
 import { HookChoice } from "./hook-choice.js";
 import { NetworkDisclosures } from "./network-disclosures.js";
 import { ProfileChoice } from "./profile-choice.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 import { TelemetryChoice } from "./telemetry-choice.js";
 import { VulnerabilityOutageChoice } from "./vulnerability-outage-choice.js";
 import { WorkflowChoice } from "./workflow-choice.js";

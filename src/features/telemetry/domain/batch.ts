@@ -1,4 +1,4 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { TelemetryEvent } from "../contract/schema.js";
 const EMPTY_BATCH_BYTES = Buffer.byteLength(JSON.stringify({ events: [] }));
 export function telemetryBatches(

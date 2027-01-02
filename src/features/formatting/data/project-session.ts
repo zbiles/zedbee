@@ -1,10 +1,10 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { ProjectRequests } from "./project-requests.js";
 import type {
   ProjectFormatSupport,
   ProjectFormatResult,
   ImportableNativeConfig,
-} from "../../../core/checks/contract/project-prettier.js";
+} from "#src/core/checks/contract/project-prettier.js";
 
 export interface ProjectFormatterSession {
   classify(file: string): Promise<ProjectFormatSupport>;

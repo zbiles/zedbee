@@ -1,6 +1,6 @@
-import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
-import type { CheckFixCandidate } from "../../../core/checks/contract/fix-candidate.js";
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import type { CheckFixCandidate } from "#src/core/checks/contract/fix-candidate.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
 
 export interface FixPlanItem {
   readonly checkId: FixableCheckId;

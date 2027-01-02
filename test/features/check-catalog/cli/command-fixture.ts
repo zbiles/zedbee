@@ -1,11 +1,11 @@
-import type { ChecksCommandDependencies } from "../../../../src/features/check-catalog/domain/contract.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
+import type { ChecksCommandDependencies } from "#src/features/check-catalog/domain/contract.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import {
   captureCommandIO,
   type CapturedCommandIO,
-} from "../../../helpers/command-io.js";
+} from "#test/helpers/command-io.js";
 
 export function terminal(): CapturedCommandIO {
   return captureCommandIO();

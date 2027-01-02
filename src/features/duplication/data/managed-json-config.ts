@@ -1,10 +1,10 @@
-import { TEMPORARY_FOLDERS } from "../../../shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import {
   type FileIdentity,
   fileIdentity,
   hasIdentity,
-} from "../../../core/files/file-identity.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
+} from "#src/core/files/file-identity.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import type { BigIntStats } from "node:fs";
 import {
   MANAGED_CONFIG_NAME,

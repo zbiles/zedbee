@@ -1,16 +1,16 @@
-import type { ImportCaptureProvenance } from "../../formatting/index.js";
-import type { ProfileId } from "../../../core/configuration/profile-ids.js";
+import type { ImportCaptureProvenance } from "#src/features/formatting/index.js";
+import type { ProfileId } from "#src/core/configuration/profile-ids.js";
 import type {
   ResolvedHookChoice,
   InitHookChoice,
   InitHookActivation,
-} from "../../hooks/index.js";
-import type { InitFileChange } from "../../../shared/file-change.js";
-import type { CheckId } from "../../../core/catalog/check-ids.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { FormattingSettings } from "../../../core/configuration/checks/formatting.js";
-import type { ImportedFormattingOverride } from "../../../core/checks/contract/project-prettier.js";
-import type { Environment } from "../../../core/project/types.js";
+} from "#src/features/hooks/index.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { FormattingSettings } from "#src/core/configuration/checks/formatting.js";
+import type { ImportedFormattingOverride } from "#src/core/checks/contract/project-prettier.js";
+import type { Environment } from "#src/core/project/types.js";
 
 export type InitWorkflowChoice = "github" | "none";
 

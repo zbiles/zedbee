@@ -1,4 +1,4 @@
-import { UNSAFE_PATH_CHARACTER } from "../../shared/repository-path.js";
+import { UNSAFE_PATH_CHARACTER } from "#src/shared/repository-path.js";
 
 /** Managed JavaScript and TypeScript analyzers select lowercase source extensions. */
 export const MANAGED_SOURCE_PATH = /\.(?:js|jsx|mjs|cjs|ts|tsx|mts|cts)$/u;

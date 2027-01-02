@@ -1,11 +1,11 @@
 import { renderToString } from "ink";
 import { render } from "ink-testing-library";
 import { describe, expect, it } from "vitest";
-import { LiveDashboard } from "../../../../../src/features/scan/ui/live/dashboard.js";
-import { pixelBeeWidth } from "../../../../../src/shared/ui/pixels/bee.js";
-import { pixelWordmarkWidth } from "../../../../../src/shared/ui/pixels/wordmark.js";
+import { LiveDashboard } from "#src/features/scan/ui/live/dashboard.js";
+import { pixelBeeWidth } from "#src/shared/ui/pixels/bee.js";
+import { pixelWordmarkWidth } from "#src/shared/ui/pixels/wordmark.js";
 import { events } from "./dashboard-fixture.js";
-import { maxLineWidth } from "../../../../helpers/terminal-frame.js";
+import { maxLineWidth } from "#test/helpers/terminal-frame.js";
 
 describe("LiveDashboard", () => {
   it.each([20, 40, 60, 96, 120, 160])(

@@ -1,10 +1,10 @@
-import { ConfigError } from "../../../core/configuration/config-error.js";
-import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
+import { RepositoryInspectionError } from "#src/core/files/inspection-error.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
-} from "../../../core/git/repository-root.js";
-import { HookInstallationError } from "../../hooks/index.js";
+} from "#src/core/git/repository-root.js";
+import { HookInstallationError } from "#src/features/hooks/index.js";
 import { InitRefusalError } from "../contract/refusal.js";
 
 const FILE_PROBLEMS: Readonly<Record<string, string>> = {

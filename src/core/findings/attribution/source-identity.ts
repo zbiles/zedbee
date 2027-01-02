@@ -1,5 +1,5 @@
-import { checkDefinition } from "../../catalog/check-definitions.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import type { Observation, ObservationEntity } from "../types.js";
 
 /** Hash parsed names before they can become attribution or persisted metadata. */

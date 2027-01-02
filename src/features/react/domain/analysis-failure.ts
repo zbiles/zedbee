@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { defined } from "#src/shared/defined.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 
 export type ReactCheckId = "reactCorrectness" | "reactAccessibility";
 

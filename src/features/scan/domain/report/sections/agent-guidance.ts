@@ -1,10 +1,10 @@
-import type { ScanReport } from "../../../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import {
   type AgentGuidance,
   RECOMMENDED_AGENT_GUIDANCE,
-} from "../../../../../core/configuration/agent-guidance.js";
+} from "#src/core/configuration/agent-guidance.js";
 import { changedScopeLabel } from "./source-identity.js";
-import { hookUpdateNotice } from "../../../../hooks/index.js";
+import { hookUpdateNotice } from "#src/features/hooks/index.js";
 
 export function resolveAgentNextStep(
   report: ScanReport,

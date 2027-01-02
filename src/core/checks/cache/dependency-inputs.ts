@@ -1,5 +1,5 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { isRecord } from "#src/shared/is-record.js";
 
 import type {
   DependencyInputManifest,

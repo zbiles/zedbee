@@ -1,4 +1,4 @@
-import { LOCKFILE_MANAGERS } from "../../project/package-manager.js";
+import { LOCKFILE_MANAGERS } from "#src/core/project/package-manager.js";
 import { basename, extname } from "node:path";
 
 // Package managers own these generated files; other checks still inspect them.

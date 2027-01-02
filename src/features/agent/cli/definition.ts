@@ -2,9 +2,9 @@ import { Argument } from "commander";
 import {
   defineCommand,
   type CommandGroup,
-} from "../../../shared/command/command-definition.js";
-import type { CommandContext } from "../../../shared/command/command-context.js";
-import { yesFlag } from "../../../shared/command/flags.js";
+} from "#src/shared/command/command-definition.js";
+import type { CommandContext } from "#src/shared/command/command-context.js";
+import { yesFlag } from "#src/shared/command/flags.js";
 import type { AgentCommandOptions } from "./command.js";
 import type { SkillAgent } from "../data/skill-installation.js";
 

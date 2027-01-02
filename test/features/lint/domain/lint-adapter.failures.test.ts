@@ -1,7 +1,7 @@
 import {
   cleanEslintResults,
   failingEslintResults,
-} from "../../../helpers/eslint-results.js";
+} from "#test/helpers/eslint-results.js";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ESLint } from "eslint";
@@ -9,19 +9,19 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
-import { ManagedEslintFailure } from "../../../../src/core/checks/failures/eslint-failure.js";
-import { serializeCheckContext } from "../../../../src/core/checks/contract/serialized-context.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { sanitizeCheckResult } from "../../../../src/core/checks/results/sanitize-result.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { createReport } from "../../../helpers/scan-report.js";
-import type { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
+} from "#src/core/findings/analysis-reuse.js";
+import { ManagedEslintFailure } from "#src/core/checks/failures/eslint-failure.js";
+import { serializeCheckContext } from "#src/core/checks/contract/serialized-context.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { createReport } from "#test/helpers/scan-report.js";
+import type { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   createLintAdapter,
   lintAdapter,
-} from "../../../../src/features/lint/domain/lint-adapter.js";
-import { createManagedEslint } from "../../../../src/features/managed-eslint/domain/load-engine.js";
+} from "#src/features/lint/domain/lint-adapter.js";
+import { createManagedEslint } from "#src/features/managed-eslint/domain/load-engine.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {

@@ -3,9 +3,9 @@ import {
   PROJECT_ESLINT_DISCLOSURE,
   PROJECT_ESLINT_EXECUTION_DISCLOSURE,
   PROJECT_ESLINT_MESSAGES_DISCLOSURE,
-} from "../../domain/eslint-setup.js";
-import type { InitProposal } from "../../contract/types.js";
-import { choiceMark } from "../../../../shared/ui/choice-row.js";
+} from "#src/features/init/domain/eslint-setup.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
+import { choiceMark } from "#src/shared/ui/choice-row.js";
 
 function EslintConflicts({
   conflicts,

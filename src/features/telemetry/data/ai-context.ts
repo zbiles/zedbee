@@ -1,8 +1,8 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative, resolve, sep } from "node:path";
-import { isContainedPath as contained } from "../../../shared/repository-path.js";
-import type { Environment } from "../../../shared/settings/environment.js";
+import { isContainedPath as contained } from "#src/shared/repository-path.js";
+import type { Environment } from "#src/shared/settings/environment.js";
 import { callerAiToolFields, type ScanDetails } from "../contract/schema.js";
 
 export type CallerContext = Pick<

@@ -1,9 +1,9 @@
 import pLimit from "p-limit";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import { addWholeFileLineRanges } from "../../../core/git/line-ranges.js";
-import { countSnapshotFileLines } from "../../../core/git/snapshot/count-lines.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { joinSnapshotReaders } from "../../../core/git/snapshot/work.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { addWholeFileLineRanges } from "#src/core/git/line-ranges.js";
+import { countSnapshotFileLines } from "#src/core/git/snapshot/count-lines.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
 import type { PreparedSource } from "./session.js";
 

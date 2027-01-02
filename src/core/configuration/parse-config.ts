@@ -1,4 +1,4 @@
-import { withoutByteOrderMark } from "../../shared/utf8.js";
+import { withoutByteOrderMark } from "#src/shared/utf8.js";
 import { parse, type ParseError, printParseErrorCode } from "jsonc-parser";
 import { basename } from "node:path";
 import { ConfigError } from "./config-error.js";

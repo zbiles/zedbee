@@ -1,4 +1,4 @@
-import { isMissingPathError } from "../../../shared/path-errors.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { lstatSync, realpathSync } from "node:fs";
 
 export function hasDependencyEntry(path: string): boolean {

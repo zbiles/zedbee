@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { analyzerRequestRetentionBytes } from "../../../../src/features/check-workers/data/envelope.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
+import { analyzerRequestRetentionBytes } from "#src/features/check-workers/data/envelope.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
 
 describe("request admission data boundary", () => {
   it("still accepts an ordinary plain-data formatting request", async () => {

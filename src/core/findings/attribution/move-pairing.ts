@@ -1,7 +1,4 @@
-import {
-  similarity,
-  type LineCounts,
-} from "../../../shared/line-similarity.js";
+import { similarity, type LineCounts } from "#src/shared/line-similarity.js";
 import type { Entity, SourceMoveEntity } from "./move-entities.js";
 import { family, payload } from "./source-identity.js";
 

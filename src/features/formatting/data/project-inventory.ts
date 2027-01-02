@@ -1,9 +1,9 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { isGeneratedLockfile } from "../../../core/checks/applicability/formatting-paths.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isGeneratedLockfile } from "#src/core/checks/applicability/formatting-paths.js";
 
 interface ProjectFormattingInventory {
   readonly files: readonly string[];

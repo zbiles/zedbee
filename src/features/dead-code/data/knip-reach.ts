@@ -1,6 +1,6 @@
 import { posix } from "node:path";
-import { hasIgnoredDirectorySegment } from "../../../core/files/ignored-directories.js";
-import { pinnedKnipModuleUrl } from "../../../core/checks/contract/managed-knip.js";
+import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
+import { pinnedKnipModuleUrl } from "#src/core/checks/contract/managed-knip.js";
 import { VIRTUAL_ROOT } from "./virtual-snapshot.js";
 
 type AnalyzeFile = (...file: unknown[]) => readonly string[] | undefined;

@@ -9,10 +9,10 @@ import {
 import { join, resolve } from "node:path";
 import { execa } from "execa";
 import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { captureSelectedIndexComparison } from "../../../../src/core/git/comparison/selected.js";
-import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import { captureSelectedIndexComparison } from "#src/core/git/comparison/selected.js";
+import { readStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const faults = vi.hoisted(() => ({
   removeBeforeRead: "",

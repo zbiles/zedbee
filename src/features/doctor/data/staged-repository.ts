@@ -1,11 +1,11 @@
-import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
-import { GitClient } from "../../../core/git/client.js";
-import { discoverStagedChangeSet } from "../../../core/git/read-change-set.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
-import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
-import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+import { loadConfigFromIndex } from "#src/core/configuration/git-config.js";
+import { GitClient } from "#src/core/git/client.js";
+import { discoverStagedChangeSet } from "#src/core/git/read-change-set.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 /** Rejects unless Git runs and `cwd` is inside a repository. */
 export async function requireGitRepository(cwd: string): Promise<void> {

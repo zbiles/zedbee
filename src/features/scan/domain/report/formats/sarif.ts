@@ -1,21 +1,21 @@
-import { defined } from "../../../../../shared/defined.js";
-import { JSON_VERSION } from "../../../../../shared/json-document.js";
+import { defined } from "#src/shared/defined.js";
+import { JSON_VERSION } from "#src/shared/json-document.js";
 import { reportForComparisonRepairs } from "../comparison-repair.js";
-import { validateReportDisplayStrings } from "../../../../../core/checks/results/sanitize-result.js";
+import { validateReportDisplayStrings } from "#src/core/checks/results/sanitize-result.js";
 import { fixCommandArguments } from "../fix-command.js";
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import { ZEDBEE_VERSION } from "../../../../../shared/package-version.js";
-import { compareFindings } from "../../../../../core/findings/summarize.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
 import type {
   CheckError,
   CheckResult,
   Finding,
   SourceLocation,
-} from "../../../../../core/findings/types.js";
-import { checkLabel } from "../../../../../core/catalog/check-label.js";
-import type { ScanReport } from "../../../../reports/index.js";
-import { sanitizeScanSourceIdentity } from "../../../../analysis/index.js";
-import { hookUpdateNotice } from "../../../../hooks/index.js";
+} from "#src/core/findings/types.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import { sanitizeScanSourceIdentity } from "#src/features/analysis/index.js";
+import { hookUpdateNotice } from "#src/features/hooks/index.js";
 import { checkErrorDetailFields } from "../sections/check-error-fields.js";
 import { sourceIdentityFields } from "../sections/source-identity-fields.js";
 import { serializeNetworkDisclosures } from "../sections/network-disclosure-fields.js";

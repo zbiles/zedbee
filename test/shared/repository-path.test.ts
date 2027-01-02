@@ -6,7 +6,7 @@ import {
   leavesFolder,
   pathBelowRoot,
   relativeRepositoryPath,
-} from "../../src/shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 
 const ROOT = join("/", "work", "project");
 

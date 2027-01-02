@@ -1,9 +1,9 @@
 import { Box } from "ink";
-import type { ScanEvent } from "../../check-engine/index.js";
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import type { TerminalPresentation } from "../domain/report/presentation.js";
 import { repairFindingForMode } from "../domain/report/comparison-repair.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { OutcomeStrip } from "./outcome-strip.js";
 import { ReportNotices } from "./report-notices.js";
 import { networkDisclosureLine } from "../state/network-disclosure-line.js";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parser } from "@lezer/python";
-import { scorePythonReadability as scoreWithParser } from "../../../../src/features/python/domain/readability.js";
+import { scorePythonReadability as scoreWithParser } from "#src/features/python/domain/readability.js";
 
 const scorePythonReadability = (source: string) =>
   scoreWithParser(source, parser);

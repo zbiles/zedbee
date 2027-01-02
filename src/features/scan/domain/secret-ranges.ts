@@ -1,6 +1,6 @@
-import { checkDefinition } from "../../../core/catalog/check-definitions.js";
-import type { CheckResult, Finding } from "../../../core/findings/types.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 interface SecretRange {
   readonly startLine: number;

@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { dependencyArchitectureAdapter } from "../../../../src/features/dependency-architecture/domain/adapter.js";
-import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
+import { dependencyArchitectureAdapter } from "#src/features/dependency-architecture/domain/adapter.js";
+import { DEPENDENCY_RULE_NAMES } from "#src/features/dependency-architecture/domain/rules.js";
 import { edgeContext, stagedFindings } from "./adapter-fixture.js";
 
 const { circular, productionToDev, unresolved } = DEPENDENCY_RULE_NAMES;

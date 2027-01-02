@@ -1,7 +1,7 @@
-import { CONFIG_FILENAME } from "../../../../core/configuration/selection-path.js";
-import { GITHUB_WORKFLOW_PATH } from "../../data/github-workflow.js";
-import { HOOK_PATHS, LEFTHOOK_YAML_FILES } from "../../../hooks/index.js";
-import type { InitFileChange } from "../../../../shared/file-change.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
+import { GITHUB_WORKFLOW_PATH } from "#src/features/init/data/github-workflow.js";
+import { HOOK_PATHS, LEFTHOOK_YAML_FILES } from "#src/features/hooks/index.js";
+import type { InitFileChange } from "#src/shared/file-change.js";
 
 const LEFTHOOK_DESCRIPTION =
   "the Lefthook configuration so Zedbee runs before commits and automatic merge commits.";

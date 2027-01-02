@@ -1,6 +1,6 @@
-import { isFileNotFound } from "../../../shared/path-errors.js";
-import { sha256Hex } from "../../../shared/sha256.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
+import { sha256Hex } from "#src/shared/sha256.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import {
   type Stats,
   closeSync,
@@ -13,8 +13,8 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { openSynchronousKernelFileLease } from "../../../core/platform/kernel-lease.js";
-import { openWindowsStateLease } from "../../../core/platform/windows/pipe.js";
+import { openSynchronousKernelFileLease } from "#src/core/platform/kernel-lease.js";
+import { openWindowsStateLease } from "#src/core/platform/windows/pipe.js";
 import {
   hasPrivateOwnership,
   writePrivateFileAtomically,

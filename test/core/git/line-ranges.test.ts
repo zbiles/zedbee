@@ -1,14 +1,14 @@
 import { expect, it } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
+import { GitClient } from "#src/core/git/client.js";
 import {
   addCommitLineRanges,
   addStagedLineRanges,
-} from "../../../src/core/git/line-ranges.js";
+} from "#src/core/git/line-ranges.js";
 import {
   discoverCommitChangeSet,
   discoverStagedChangeSet,
-} from "../../../src/core/git/read-change-set.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+} from "#src/core/git/read-change-set.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const LINES = Array.from({ length: 40 }, (_, i) => `const value${i} = ${i};\n`);
 

@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { upgradeConfigSource } from "../../../core/configuration/upgrade-config.js";
+import { defined } from "#src/shared/defined.js";
+import { upgradeConfigSource } from "#src/core/configuration/upgrade-config.js";
 import { parse } from "jsonc-parser";
 import { isDeepStrictEqual } from "node:util";
 import {
@@ -10,18 +10,18 @@ import {
   ImportCaptureError,
   ProjectWorkspaceLayoutError,
   ProjectPrettierFailureError,
-} from "../../formatting/index.js";
+} from "#src/features/formatting/index.js";
 import { ExecutableImportStaleError } from "../data/prettier/import-provenance.js";
 import { ProjectPrettierTrustRequiredError } from "./prettier/formatter-setup.js";
 import { knownFailureReason } from "./failure-reason.js";
-import { HookInstallationError } from "../../hooks/index.js";
-import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
-import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
+import { HookInstallationError } from "#src/features/hooks/index.js";
+import { metadataSizeFailure } from "#src/core/files/metadata-limit.js";
+import { RepositoryInspectionError } from "#src/core/files/inspection-error.js";
 import { GithubWorkflowSetupError } from "../data/github-workflow.js";
 import { SettingsCopyError } from "../contract/refusal.js";
 import { InitRollbackError } from "./init-transaction.js";
-import { sanitizeSourceLine } from "../../../shared/source-line.js";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
+import { sanitizeSourceLine } from "#src/shared/source-line.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
 import type { InitProposal } from "../contract/types.js";
 
 export function publicProposal(proposal: InitProposal) {

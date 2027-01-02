@@ -9,12 +9,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createCommandExecutor } from "../../../src/features/service/index.js";
-import { runScan } from "../../../src/features/scan/domain/run-scan.js";
+import { createCommandExecutor } from "#src/features/service/index.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 import {
   createGitRepository,
   type TestGitRepository,
-} from "../../helpers/git-repository.js";
+} from "#test/helpers/git-repository.js";
 
 let repository: TestGitRepository;
 let temporary: string;

@@ -1,20 +1,20 @@
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import type { AnalyzerExecutor } from "../../../../src/features/check-workers/data/executor-types.js";
-import * as analyzerRunner from "../../../../src/features/check-workers/data/run-job.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/data/executor-types.js";
+import * as analyzerRunner from "#src/features/check-workers/data/run-job.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../src/core/checks/failures/analyzer-diagnostics.js";
-import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
-import { writeWorkingFile } from "../../../../src/features/fix/data/write-working-file.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
-import { AnalysisSessionCleanupError } from "../../../../src/core/git/snapshot/cleanup-failure.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { applyFixPlan } from "#src/features/fix/domain/apply-plan.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
+import { writeWorkingFile } from "#src/features/fix/data/write-working-file.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 import { digest, prepared } from "./apply-plan-fixture.js";
 
 describe("applyFixPlan", () => {

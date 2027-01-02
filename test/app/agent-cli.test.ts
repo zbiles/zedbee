@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runCli } from "../../src/cli.js";
+import { runCli } from "#src/cli.js";
 
 describe("agent workflow options", () => {
   it.each(["codex", "claude"] as const)(

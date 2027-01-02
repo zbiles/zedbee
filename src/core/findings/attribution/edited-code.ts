@@ -1,4 +1,4 @@
-import { lineRuns, type LineRun } from "../../../shared/line-runs.js";
+import { lineRuns, type LineRun } from "#src/shared/line-runs.js";
 
 /** A word or a single mark, such as `value` or `(`. */
 interface Token {

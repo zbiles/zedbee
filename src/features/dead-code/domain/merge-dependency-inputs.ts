@@ -1,6 +1,6 @@
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { sanitizeDependencyInputManifest } from "../../../core/checks/cache/dependency-inputs.js";
-import type { DependencyInputManifest } from "../../../core/checks/contract/dependency-manifest.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { sanitizeDependencyInputManifest } from "#src/core/checks/cache/dependency-inputs.js";
+import type { DependencyInputManifest } from "#src/core/checks/contract/dependency-manifest.js";
 
 /** One manifest for both sides; undefined when a side is uncached or they disagree. */
 export function mergeDependencyInputs(

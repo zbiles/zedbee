@@ -1,30 +1,30 @@
-import type { CheckAdapter } from "../../../core/checks/contract/adapter.js";
+import type { CheckAdapter } from "#src/core/checks/contract/adapter.js";
 import {
   DEFAULT_CHECK_ADAPTERS,
   type dispatchChecks,
-} from "../../check-engine/index.js";
-import { loadConfigFromCommit } from "../../../core/configuration/git-config.js";
-import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
-import { GitClient } from "../../../core/git/client.js";
+} from "#src/features/check-engine/index.js";
+import { loadConfigFromCommit } from "#src/core/configuration/git-config.js";
+import { loadConfigFromIndex } from "#src/core/configuration/git-config.js";
+import { GitClient } from "#src/core/git/client.js";
 import { resolveBaseComparison } from "../data/base.js";
-import { captureSelectedIndexComparison } from "../../../core/git/comparison/selected.js";
+import { captureSelectedIndexComparison } from "#src/core/git/comparison/selected.js";
 import {
   addCommitLineRanges,
   addStagedLineRanges,
-} from "../../../core/git/line-ranges.js";
+} from "#src/core/git/line-ranges.js";
 import {
   discoverCommitChangeSet,
   discoverStagedChangeSet,
   readCommitChangeSet,
   readStagedChangeSet,
-} from "../../../core/git/read-change-set.js";
+} from "#src/core/git/read-change-set.js";
 import {
   buildCommitSnapshotPair,
   buildMergeBaselineSnapshot,
   buildSnapshotPair,
-} from "../../../core/git/snapshot/build.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+} from "#src/core/git/snapshot/build.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 
 export interface AnalysisSessionDependencies {
   captureIndexComparison?: typeof captureSelectedIndexComparison;

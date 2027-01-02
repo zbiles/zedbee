@@ -1,10 +1,10 @@
-import { defined } from "../../../../shared/defined.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
+import { defined } from "#src/shared/defined.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { chunks, settleBatch } from "./batches.js";
 import { OsvAnalysisError } from "./errors.js";
 import { batchResponseSchema, type ParsedBatchResponse } from "./schemas.js";
 import type { OsvRequest } from "./transport.js";
-import type { OsvPackageQuery } from "../../contract/osv/types.js";
+import type { OsvPackageQuery } from "#src/features/vulnerabilities/contract/osv/types.js";
 
 type QueryResult = ParsedBatchResponse["results"][number];
 

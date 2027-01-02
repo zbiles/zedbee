@@ -1,4 +1,4 @@
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 export interface LineRange {
   start: number;

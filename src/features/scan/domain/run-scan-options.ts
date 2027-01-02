@@ -1,22 +1,25 @@
-import type { ReportingSurface } from "../../../shared/command/output-format.js";
+import type { ReportingSurface } from "#src/shared/command/output-format.js";
 import {
   type ObservationCache,
   ObservationCacheStore,
-} from "../../../core/checks/cache/store.js";
-import type { CheckExecutionResult } from "../../../core/checks/contract/adapter.js";
-import type { AnalyzerExecutor } from "../../check-workers/index.js";
-import type { ScanEvent } from "../../check-engine/index.js";
-import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
+} from "#src/core/checks/cache/store.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import type { AnalyzerExecutor } from "#src/features/check-workers/index.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
 import type { ConfigurationSummary } from "./configuration-summary.js";
-import { captureWorkingTreeComparison } from "../../analysis/index.js";
-import type { ScanPerformanceSummary } from "../../../core/performance/scan-performance.js";
-import { UserDirectories } from "../../../shared/settings/directories.js";
-import { type PolicyDecision, evaluatePolicy } from "../../analysis/index.js";
+import { captureWorkingTreeComparison } from "#src/features/analysis/index.js";
+import type { ScanPerformanceSummary } from "#src/core/performance/scan-performance.js";
+import { UserDirectories } from "#src/shared/settings/directories.js";
+import {
+  type PolicyDecision,
+  evaluatePolicy,
+} from "#src/features/analysis/index.js";
 import type { SourceExcerptOverride } from "./report/reporting-options.js";
 import {
   type AnalysisSessionDependencies,
   DEFAULT_ANALYSIS_SESSION_DEPENDENCIES,
-} from "../../analysis/index.js";
+} from "#src/features/analysis/index.js";
 
 export interface RunScanDependencies extends AnalysisSessionDependencies {
   evaluate(

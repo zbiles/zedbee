@@ -1,31 +1,31 @@
 import {
   checkDefinition,
   usesCompiler,
-} from "../../../../core/catalog/check-definitions.js";
-import { defined } from "../../../../shared/defined.js";
-import { sanitizeScopeReason } from "../../../../core/catalog/scope-reason.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import { compareObservationSets } from "../../../../core/findings/attribution/compare.js";
-import type { SourceMoveMap } from "../../../../core/findings/attribution/source-moves.js";
-import { sanitizeCoverageEvidence } from "../../../../core/findings/coverage-evidence.js";
-import { compareFindings } from "../../../../core/findings/summarize.js";
+} from "#src/core/catalog/check-definitions.js";
+import { defined } from "#src/shared/defined.js";
+import { sanitizeScopeReason } from "#src/core/catalog/scope-reason.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import { compareObservationSets } from "#src/core/findings/attribution/compare.js";
+import type { SourceMoveMap } from "#src/core/findings/attribution/source-moves.js";
+import { sanitizeCoverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
 import type {
   ChangedEntity,
   CheckResult,
   Finding,
-} from "../../../../core/findings/types.js";
+} from "#src/core/findings/types.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
-} from "../../../../core/checks/contract/adapter.js";
-import { sanitizeComparisonContext } from "../../../../core/checks/contract/comparison-context.js";
+} from "#src/core/checks/contract/adapter.js";
+import { sanitizeComparisonContext } from "#src/core/checks/contract/comparison-context.js";
 import {
   pairByLocation,
   pairMovableRules,
   pairMovedMetrics,
 } from "./baseline-pairing.js";
 import { changedEntities } from "./changed-entities.js";
-import { CheckIncompleteError } from "../../../../core/checks/failures/incomplete-error.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import { metricFindings } from "./metric-findings.js";
 import { captureObservationSources } from "./observation-paths.js";
 import {
@@ -33,8 +33,8 @@ import {
   snapshotSet,
   type SnapshotSet,
 } from "./observation-set.js";
-import { sanitizeEslintAnalysis } from "../../../../core/checks/results/sanitize-eslint-analysis.js";
-import { sourceMoves } from "../../../../core/checks/results/source-moves.js";
+import { sanitizeEslintAnalysis } from "#src/core/checks/results/sanitize-eslint-analysis.js";
+import { sourceMoves } from "#src/core/checks/results/source-moves.js";
 
 type ComparisonContext = ReturnType<typeof sanitizeComparisonContext>;
 

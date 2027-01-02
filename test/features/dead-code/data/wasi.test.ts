@@ -3,7 +3,7 @@ import { readFile, realpath } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 describe("captured WASI resolver path namespace", () => {
   it.each([false, true])(
@@ -97,7 +97,10 @@ describe("captured WASI resolver path namespace", () => {
 
   it("rejects an unreviewed helper version before executing it", async () => {
     const fixture = await createInspectionFixture();
-    await fixture.writeJson("package.json", { type: "module" });
+    await fixture.writeJson("package.json", {
+      type: "module",
+      imports: { "#src/*": "./*" },
+    });
     for (const file of ["features/dead-code/data/wasi.js", "shared/sha256.js"])
       await fixture.write(
         file,

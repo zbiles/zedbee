@@ -1,10 +1,10 @@
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
-import { GitClient, type GitOutput } from "../../../../src/core/git/client.js";
+import { GitClient, type GitOutput } from "#src/core/git/client.js";
 import {
   BaseComparisonError,
   resolveBaseComparison,
-} from "../../../../src/features/analysis/data/base.js";
+} from "#src/features/analysis/data/base.js";
 
 const SHA_BASE_TIP = "1111111111111111111111111111111111111111";
 const SHA_TARGET = "2222222222222222222222222222222222222222";

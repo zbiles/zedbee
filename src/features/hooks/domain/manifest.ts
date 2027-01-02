@@ -4,7 +4,7 @@ import {
   parseTree,
   type Node,
 } from "jsonc-parser";
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { HookInstallationError } from "../contract/installation-error.js";
 
 /** package.json as an object, or a refusal that names the file. */

@@ -1,4 +1,4 @@
-import { isMissingPathError } from "../../../shared/path-errors.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { dirname, join } from "node:path";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sourceModuleSpecifiers } from "../../../../src/core/checks/compiler/module-specifiers.js";
+import { sourceModuleSpecifiers } from "#src/core/checks/compiler/module-specifiers.js";
 
 describe("the imports found in a source file", () => {
   it.each(["app.js", "app.jsx", "app.tsx", "APP.JS"])(

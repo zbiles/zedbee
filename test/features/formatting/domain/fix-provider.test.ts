@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
-import { planPrettierFixes } from "../../../../src/features/formatting/domain/fix-provider.js";
-import { formatWorkingSource } from "../../../../src/features/fix/domain/format-working-source.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { Finding } from "../../../../src/core/findings/types.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { changeSetOf } from "../../../helpers/change-set.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import { planPrettierFixes } from "#src/features/formatting/domain/fix-provider.js";
+import { formatWorkingSource } from "#src/features/fix/domain/format-working-source.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { changeSetOf } from "#test/helpers/change-set.js";
 
 const target: CheckTarget = { id: ".", kind: "repository", relativeRoot: "." };
 

@@ -2,9 +2,9 @@ import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { inspectRepository } from "../../../src/core/project/inspect-repository.js";
-import { matchesWorkspacePattern } from "../../../src/core/project/workspace-patterns.js";
-import { parsePackageManifest } from "../../../src/core/project/package-manifest.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { matchesWorkspacePattern } from "#src/core/project/workspace-patterns.js";
+import { parsePackageManifest } from "#src/core/project/package-manifest.js";
 import { createInspectionFixture } from "./fixture.js";
 
 it("does not reuse a compiled pattern after the caller mutates its array", () => {

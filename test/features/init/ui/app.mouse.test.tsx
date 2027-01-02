@@ -1,11 +1,11 @@
-import { waitForAssertion } from "../../../helpers/wait-for-assertion.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 import { PassThrough } from "node:stream";
 import { stripVTControlCharacters } from "node:util";
 import { render } from "ink-testing-library";
 import { describe, expect, it, vi } from "vitest";
 import { render as renderInk } from "ink";
-import { InitApp } from "../../../../src/features/init/ui/app.js";
-import { alternateScreenRenderOptions as initRenderOptions } from "../../../../src/shared/ui/alternate-screen-render.js";
+import { InitApp } from "#src/features/init/ui/app.js";
+import { alternateScreenRenderOptions as initRenderOptions } from "#src/shared/ui/alternate-screen-render.js";
 import { proposal, DEFAULT_TEST_ROWS } from "./app-fixture.js";
 
 const ENABLE_MOUSE = "\u001b[?1000h\u001b[?1006h";
@@ -227,8 +227,7 @@ describe("runInitPrompt mouse fallback", () => {
     });
 
     try {
-      const { runInitPrompt } =
-        await import("../../../../src/features/init/ui/prompt.js");
+      const { runInitPrompt } = await import("#src/features/init/ui/prompt.js");
       await expect(
         runInitPrompt(
           proposal,

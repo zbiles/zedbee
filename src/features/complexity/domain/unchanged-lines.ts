@@ -1,4 +1,4 @@
-import { lineRuns } from "../../../shared/line-runs.js";
+import { lineRuns } from "#src/shared/line-runs.js";
 
 /** How far an unchanged span of baseline lines moved, or undefined if edited. */
 export type LineDelta = (

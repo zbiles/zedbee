@@ -5,10 +5,10 @@ import {
   parseTree,
 } from "jsonc-parser";
 import type { z } from "zod";
-import { displayRepositoryPath } from "../../shared/display-text.js";
+import { displayRepositoryPath } from "#src/shared/display-text.js";
 import { CHECK_IDS, isCheckId } from "../catalog/check-ids.js";
 import { configFileSchema } from "./schema.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   isRepositoryOnlyKey,
   managedPolicyKeys,

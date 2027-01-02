@@ -1,4 +1,4 @@
-import { normalizeRepositoryPath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { sep } from "node:path";
 import { incompletePythonAnalysis } from "../contract/analysis-error.js";
 import { ruleMessage } from "./rule-messages.js";

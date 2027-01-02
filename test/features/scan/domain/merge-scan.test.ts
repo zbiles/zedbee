@@ -1,11 +1,11 @@
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
 import { lstat } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "../../../../src/features/analysis/domain/dependencies.js";
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { DEFAULT_ANALYSIS_SESSION_DEPENDENCIES } from "#src/features/analysis/domain/dependencies.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { fixture, scan } from "./merge-scan-fixture.js";
 
 describe("staged merge comparison", () => {
@@ -248,7 +248,7 @@ it("fails clearly when the merge hook cannot identify incoming parents", async (
 
 it("skips proven independent compiler targets across both mixed merge parents", async () => {
   const { createSeparateCompilerWorkspaces } =
-    await import("../../../helpers/separate-compiler-workspaces.js");
+    await import("#test/helpers/separate-compiler-workspaces.js");
   const repo = await createSeparateCompilerWorkspaces({
     "web/src/style.css": "body { margin: 1px; }\n",
     "web/src/data.json": '{"value":1}\n',
@@ -300,7 +300,7 @@ it("skips proven independent compiler targets across both mixed merge parents", 
 
 it("keeps an unchanged workspace that imports changed cross-workspace JSON", async () => {
   const { createSeparateCompilerWorkspaces } =
-    await import("../../../helpers/separate-compiler-workspaces.js");
+    await import("#test/helpers/separate-compiler-workspaces.js");
   const repo = await createSeparateCompilerWorkspaces({
     "web/src/data.json": '{"value":"before"}\n',
     "extension/src/index.ts":
@@ -346,7 +346,7 @@ it("keeps an unchanged workspace that imports changed cross-workspace JSON", asy
 
 it("finds the same compiler error from a conflict resolution with narrowed and broad plans", async () => {
   const { createSeparateCompilerWorkspaces } =
-    await import("../../../helpers/separate-compiler-workspaces.js");
+    await import("#test/helpers/separate-compiler-workspaces.js");
   const repo = await createSeparateCompilerWorkspaces({
     "web/src/index.ts": 'export const value: string = "base";\n',
   });

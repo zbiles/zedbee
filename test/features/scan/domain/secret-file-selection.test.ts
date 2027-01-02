@@ -1,9 +1,9 @@
 import { rm, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const DIGITS = "0123456789abcdefghijklmnopqrstuvwxyz";
 /** Built at run time, so this file never holds something token-shaped. */

@@ -4,20 +4,20 @@ import { fileURLToPath } from "node:url";
 import { createElement } from "react";
 import { renderToString } from "ink";
 import { expect, it } from "vitest";
-import { createReport } from "../../../helpers/scan-report.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { HOOK_UPDATE_NOTICE } from "../../../../src/features/hooks/domain/notice-messages.js";
-import { HUSKY_ACTIVATION_NOTICE } from "../../../../src/features/hooks/domain/notice-messages.js";
-import { renderText } from "../../../../src/features/scan/domain/report/formats/text.js";
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
-import { renderSarif } from "../../../../src/features/scan/domain/report/formats/sarif.js";
-import { terminalCellWidth } from "../../../../src/shared/text/cells.js";
-import { ScanResultDashboard } from "../../../../src/features/scan/ui/result/dashboard.js";
-import { defaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { resolveHookCommand } from "../../../../src/features/hooks/domain/command.js";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { RECOMMENDED_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
+import { createReport } from "#test/helpers/scan-report.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { HOOK_UPDATE_NOTICE } from "#src/features/hooks/domain/notice-messages.js";
+import { HUSKY_ACTIVATION_NOTICE } from "#src/features/hooks/domain/notice-messages.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { terminalCellWidth } from "#src/shared/text/cells.js";
+import { ScanResultDashboard } from "#src/features/scan/ui/result/dashboard.js";
+import { defaultDiagnosticProbe } from "#src/features/doctor/domain/diagnostics.js";
+import { GitClient } from "#src/core/git/client.js";
+import { resolveHookCommand } from "#src/features/hooks/domain/command.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { RECOMMENDED_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
 
 const presentation = {
   automatic: true,

@@ -1,17 +1,17 @@
-import { countLabel } from "../../../shared/count-label.js";
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
+import { countLabel } from "#src/shared/count-label.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
 import type {
   CheckRunContext,
   AttributedCheckAdapter,
   CheckApplicability,
   InspectionContext,
-} from "../../../core/checks/contract/adapter.js";
+} from "#src/core/checks/contract/adapter.js";
 import type {
   CheckResult,
   Finding,
   FormattingProvenance,
-} from "../../../core/findings/types.js";
+} from "#src/core/findings/types.js";
 import { planPrettierFixes } from "./fix-provider.js";
 import {
   candidateFiles,

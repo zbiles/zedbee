@@ -1,5 +1,5 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { countNoun } from "../../../shared/count-label.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { countNoun } from "#src/shared/count-label.js";
 import type {
   CheckConfigurationDescription,
   EffectiveSettingDescription,

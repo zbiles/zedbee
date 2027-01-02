@@ -2,13 +2,10 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { sanitizeCheckResult } from "../../../../../../src/core/checks/results/sanitize-result.js";
-import { validateReportableSnapshotPath } from "../../../../../../src/core/git/snapshot/path.js";
-import { renderText } from "../../../../../../src/features/scan/domain/report/formats/text.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { sanitizeCheckResult } from "#src/core/checks/results/sanitize-result.js";
+import { validateReportableSnapshotPath } from "#src/core/git/snapshot/path.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 describe("renderText", () => {
   it("keeps explicit text complete and free of automatic callouts", () => {

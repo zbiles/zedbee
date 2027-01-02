@@ -1,5 +1,5 @@
-import { fixPlanFile } from "../../../helpers/fix-plan.js";
-import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
+import { fixPlanFile } from "#test/helpers/fix-plan.js";
+import { buildFixPlan } from "#src/features/fix/domain/build-plan.js";
 import { createHash } from "node:crypto";
 import fs from "node:fs/promises";
 import { syncBuiltinESMExports } from "node:module";
@@ -7,20 +7,20 @@ import { cp, mkdir, readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../../src/core/git/client.js";
-import { buildSnapshotPair } from "../../../../src/core/git/snapshot/build.js";
-import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { snapshotIdentity } from "../../../../src/features/formatting/data/project-snapshot-identity.js";
-import { resolveProjectPrettierInstallation } from "../../../../src/features/formatting/data/project-installation.js";
+import { GitClient } from "#src/core/git/client.js";
+import { buildSnapshotPair } from "#src/core/git/snapshot/build.js";
+import { applyFixPlan } from "#src/features/fix/domain/apply-plan.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { snapshotIdentity } from "#src/features/formatting/data/project-snapshot-identity.js";
+import { resolveProjectPrettierInstallation } from "#src/features/formatting/data/project-installation.js";
 import {
   persistProjectPrettierTrust,
   revokeProjectPrettierTrust,
-} from "../../../../src/features/formatting/data/project-trust.js";
-import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { writeWorkingFile } from "../../../../src/features/fix/data/write-working-file.js";
-import { AnalysisSessionCleanupError } from "../../../../src/core/git/snapshot/cleanup-failure.js";
+} from "#src/features/formatting/data/project-trust.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { writeWorkingFile } from "#src/features/fix/data/write-working-file.js";
+import { AnalysisSessionCleanupError } from "#src/core/git/snapshot/cleanup-failure.js";
 
 const repositoryPackageRoot = fileURLToPath(
   new URL("../../../../", import.meta.url),

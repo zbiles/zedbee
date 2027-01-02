@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { renderText } from "../../../../../src/features/scan/domain/report/formats/text.js";
-import { createReport } from "../../../../helpers/scan-report.js";
+import { renderText } from "#src/features/scan/domain/report/formats/text.js";
+import { createReport } from "#test/helpers/scan-report.js";
 it("explains skips in the default text display", () => {
   const report = createReport({
     checks: [
@@ -21,7 +21,7 @@ it.each([40, 80, 120])(
   "adapts saved generated guidance in automatic text at %i columns",
   async (width) => {
     const { RECOMMENDED_AGENT_GUIDANCE } =
-      await import("../../../../../src/core/configuration/agent-guidance.js");
+      await import("#src/core/configuration/agent-guidance.js");
     const report = createReport();
     const withGuidance = {
       ...report,
@@ -92,7 +92,7 @@ it("escapes C1 controls and bidi controls in partly staged paths", () => {
 });
 it("includes selected partly staged paths as optional JSON metadata", async () => {
   const { renderJson } =
-    await import("../../../../../src/features/scan/domain/report/formats/json.js");
+    await import("#src/features/scan/domain/report/formats/json.js");
   const report = createReport({ partlyStagedPaths: ["odd\nname.ts"] });
   expect(JSON.parse(renderJson(report)).partlyStagedPaths).toEqual([
     "odd\nname.ts",

@@ -1,17 +1,17 @@
 import type { ESLint } from "eslint";
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { observationCheckResult } from "../../../../src/features/check-engine/domain/results/observation-result.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { observationCheckResult } from "#src/features/check-engine/domain/results/observation-result.js";
 import {
   createLintAdapter,
   lintAdapter,
-} from "../../../../src/features/lint/domain/lint-adapter.js";
+} from "#src/features/lint/domain/lint-adapter.js";
 import {
   createManagedEslint,
   type ManagedEslintOptions,
-} from "../../../../src/features/managed-eslint/domain/load-engine.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+} from "#src/features/managed-eslint/domain/load-engine.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 import { changes, pair, context } from "./lint-adapter-fixture.js";
 
 describe("lintAdapter", () => {

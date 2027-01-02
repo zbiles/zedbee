@@ -2,10 +2,10 @@ import { spawnSync } from "node:child_process";
 import { chmod, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { installedHookCommand } from "../../../../src/features/hooks/domain/installed-command.js";
-import { updateHuskyHook } from "../../../../src/features/hooks/domain/managers/husky.js";
-import { exitBeforeScan } from "../../../../src/features/hooks/domain/managers/scan-placement.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { installedHookCommand } from "#src/features/hooks/domain/installed-command.js";
+import { updateHuskyHook } from "#src/features/hooks/domain/managers/husky.js";
+import { exitBeforeScan } from "#src/features/hooks/domain/managers/scan-placement.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const command = installedHookCommand("./node_modules/zedbee/dist/cli.js");
 

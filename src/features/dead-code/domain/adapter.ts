@@ -1,38 +1,38 @@
 import {
   recordNewNamedMessages,
   type NamedMessageListener,
-} from "../../../core/checks/results/diagnostic-capture.js";
-import { defined } from "../../../shared/defined.js";
+} from "#src/core/checks/results/diagnostic-capture.js";
+import { defined } from "#src/shared/defined.js";
 import { join } from "node:path";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import { currentPaths } from "../../../core/findings/attribution/current-path.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { captureImportableRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { exportCurrentAnalysisSourceCapture } from "../../../core/files/source-transport.js";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
-import type { DependencyCaptureContext } from "../../../core/checks/cache/dependency-roots.js";
-import type { DependencyInputManifest } from "../../../core/checks/contract/dependency-manifest.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import { currentPaths } from "#src/core/findings/attribution/current-path.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { exportCurrentAnalysisSourceCapture } from "#src/core/files/source-transport.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import type { DependencyCaptureContext } from "#src/core/checks/cache/dependency-roots.js";
+import type { DependencyInputManifest } from "#src/core/checks/contract/dependency-manifest.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { analyzeSide } from "../../../core/checks/compiler/analyze-side.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { projectInputsMayHaveChanged } from "../../../core/checks/applicability/project-inputs.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/contract/adapter.js";
+import { analyzeSide } from "#src/core/checks/compiler/analyze-side.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { projectInputsMayHaveChanged } from "#src/core/checks/applicability/project-inputs.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   loadSnapshotAliases,
   type SnapshotAliases,
-} from "../../../core/checks/compiler/aliases.js";
+} from "#src/core/checks/compiler/aliases.js";
 import { INERT_TSCONFIG } from "../data/captured-filesystem.js";
-import { collectOldSide } from "../../../core/checks/results/old-side.js";
-import { snapshotEntryPoints } from "../../../core/checks/project/entry-configuration.js";
+import { collectOldSide } from "#src/core/checks/results/old-side.js";
+import { snapshotEntryPoints } from "#src/core/checks/project/entry-configuration.js";
 import { runCapturedKnip } from "../data/executor.js";
 import {
   KnipImportValidator,

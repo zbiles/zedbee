@@ -2,9 +2,9 @@ import { realpath } from "node:fs/promises";
 import { join } from "node:path";
 import * as ts from "typescript";
 import { expect, it } from "vitest";
-import { filterCapturedCompilerFiles } from "../../../../src/core/checks/compiler/captured-directory.js";
-import { LinkedFolders } from "../../../../src/core/checks/compiler/linked-folders.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { filterCapturedCompilerFiles } from "#src/core/checks/compiler/captured-directory.js";
+import { LinkedFolders } from "#src/core/checks/compiler/linked-folders.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const FILES = [
   "config/main.ts",

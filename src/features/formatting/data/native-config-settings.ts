@@ -1,12 +1,12 @@
-import { isRecord } from "../../../shared/is-record.js";
-import { defined } from "../../../shared/defined.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { defined } from "#src/shared/defined.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../../core/configuration/checks/formatting.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+} from "#src/core/configuration/checks/formatting.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { isPatternList } from "../contract/project-protocol.js";
-import type { ImportableNativeConfig } from "../../../core/checks/contract/project-prettier.js";
+import type { ImportableNativeConfig } from "#src/core/checks/contract/project-prettier.js";
 
 /** Trims an import reply so the parent's protocol limits always accept it. */
 export function boundedImport(

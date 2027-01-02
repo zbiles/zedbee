@@ -1,7 +1,7 @@
 import { statSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import * as ts from "typescript";
-import { isContainedPath } from "../../../../shared/repository-path.js";
+import { isContainedPath } from "#src/shared/repository-path.js";
 import {
   compilerNodeIdentity,
   isSnapshotPath,

@@ -1,18 +1,18 @@
-import { TEMPORARY_FOLDERS } from "../../../../src/shared/temporary-folders.js";
+import { TEMPORARY_FOLDERS } from "#src/shared/temporary-folders.js";
 import { chmod, mkdtemp, realpath, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
-import { GitClient } from "../../../../src/core/git/client.js";
-import * as changeSetModule from "../../../../src/core/git/read-change-set.js";
-import { SnapshotError } from "../../../../src/core/git/snapshot/path.js";
-import { SnapshotConstructionCleanupError } from "../../../../src/core/git/snapshot/construction-error.js";
-import * as snapshotModule from "../../../../src/core/git/snapshot/build.js";
-import { validateSnapshotPath } from "../../../../src/core/git/snapshot/path.js";
-import * as inspectionModule from "../../../../src/core/project/inspect-repository.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { GitClient } from "#src/core/git/client.js";
+import * as changeSetModule from "#src/core/git/read-change-set.js";
+import { SnapshotError } from "#src/core/git/snapshot/path.js";
+import { SnapshotConstructionCleanupError } from "#src/core/git/snapshot/construction-error.js";
+import * as snapshotModule from "#src/core/git/snapshot/build.js";
+import { validateSnapshotPath } from "#src/core/git/snapshot/path.js";
+import * as inspectionModule from "#src/core/project/inspect-repository.js";
 import { terminal } from "./command-fixture.js";
 
 describe("executeChecksCommand", () => {

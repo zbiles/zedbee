@@ -1,12 +1,12 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { CheckExecutionResult } from "../../../../src/core/checks/contract/adapter.js";
-import { buildFixPlan } from "../../../../src/features/fix/domain/build-plan.js";
-import { renderFixPlanJson } from "../../../../src/features/fix/domain/public-plan.js";
-import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import type { CheckExecutionResult } from "#src/core/checks/contract/adapter.js";
+import { buildFixPlan } from "#src/features/fix/domain/build-plan.js";
+import { renderFixPlanJson } from "#src/features/fix/domain/public-plan.js";
+import { applyFixPlan } from "#src/features/fix/domain/apply-plan.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import {
   config,
   completed,

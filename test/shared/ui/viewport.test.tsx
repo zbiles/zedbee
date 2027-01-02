@@ -1,4 +1,4 @@
-import { waitForAssertion } from "../../helpers/wait-for-assertion.js";
+import { waitForAssertion } from "#test/helpers/wait-for-assertion.js";
 import { createRef } from "react";
 import { Box, measureElement, Text, type DOMElement } from "ink";
 import { cleanup, render } from "ink-testing-library";
@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   TerminalViewport,
   type TerminalViewportMetrics,
-} from "../../../src/shared/ui/viewport.js";
+} from "#src/shared/ui/viewport.js";
 
 const width = 20;
 const tenLines = [

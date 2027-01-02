@@ -1,14 +1,14 @@
 import { chmod, mkdir, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { applyInitProposal } from "../../../../src/features/init/domain/apply-proposal.js";
-import { renderInitFailure } from "../../../../src/features/init/domain/presentation.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { applyInitProposal } from "#src/features/init/domain/apply-proposal.js";
+import { renderInitFailure } from "#src/features/init/domain/presentation.js";
 import {
   activateTrackedHooks,
   installTrackedHooks,
-} from "../../../../src/features/init/domain/tracked-hooks.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/init/domain/tracked-hooks.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 afterEach(() => vi.unstubAllEnvs());
 

@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
-import { LIMITS } from "../../../src/shared/settings/limits.js";
-import { localScanDiagnostics } from "../../../src/core/performance/local-scan-diagnostics.js";
-import { ScanPerformanceRecorder } from "../../../src/core/performance/scan-performance.js";
-import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
-import { renderJson } from "../../../src/features/scan/domain/report/formats/json.js";
-import { runScan } from "../../../src/features/scan/domain/run-scan.js";
-import { createReport } from "../../helpers/scan-report.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
-import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { localScanDiagnostics } from "#src/core/performance/local-scan-diagnostics.js";
+import { ScanPerformanceRecorder } from "#src/core/performance/scan-performance.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import { createReport } from "#test/helpers/scan-report.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
 
 it("keeps elapsed, queue and worker time apart", () => {
   const recorder = new ScanPerformanceRecorder();

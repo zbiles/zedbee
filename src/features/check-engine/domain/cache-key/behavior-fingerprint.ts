@@ -1,10 +1,10 @@
-import { normalizeRepositoryRelativePath } from "../../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
-import type { CheckId } from "../../../../core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../../core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../../core/git/change-set.js";
-import { createFilePolicyResolver } from "../../../../core/configuration/file-policy.js";
-import { baselineRenameMap } from "../../../../core/git/comparison/baseline-renames.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { baselineRenameMap } from "#src/core/git/comparison/baseline-renames.js";
 
 function targetPolicyPaths(
   paths: readonly string[],

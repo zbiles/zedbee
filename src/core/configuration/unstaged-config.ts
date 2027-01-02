@@ -1,6 +1,6 @@
 import { join } from "node:path";
-import { isMissingPathError } from "../../shared/path-errors.js";
-import { LIMITS } from "../../shared/settings/limits.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { GitClient } from "../git/client.js";
 import { readWorkingTreeConfig } from "./load-config.js";
 import { CONFIG_FILENAME, repositoryConfigPath } from "./selection-path.js";

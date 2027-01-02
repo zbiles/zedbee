@@ -1,9 +1,9 @@
 import { relative } from "node:path";
-import type { SnapshotRegistry } from "../../../files/snapshot-registry.js";
-import { LIMITS } from "../../../../shared/settings/limits.js";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import { isRecord } from "../../../../shared/is-record.js";
-import { normalizeRepositoryPath } from "../../../../shared/repository-path.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import { configCandidates } from "./config-candidates.js";
 import {
   configExtensions,

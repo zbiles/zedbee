@@ -1,11 +1,11 @@
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { runCli } from "../../../../src/cli.js";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { normalizeTerminalWidth } from "../../../../src/shared/text/terminal-width.js";
-import { selectOutputFormat } from "../../../../src/shared/command/output-format.js";
-import { INTERRUPT_EXIT_CODES } from "../../../../src/shared/command/output-format.js";
-import { createReport } from "../../../helpers/scan-report.js";
+import { runCli } from "#src/cli.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { normalizeTerminalWidth } from "#src/shared/text/terminal-width.js";
+import { selectOutputFormat } from "#src/shared/command/output-format.js";
+import { INTERRUPT_EXIT_CODES } from "#src/shared/command/output-format.js";
+import { createReport } from "#test/helpers/scan-report.js";
 import { io, dependencies, reportWithFindings } from "./command-fixture.js";
 
 describe("selectOutputFormat", () => {

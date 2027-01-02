@@ -1,16 +1,16 @@
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
 import {
   isToolConfig,
   TEST_FILE_PATTERN,
   TEST_FOLDER_PATTERN,
-} from "../../../core/checks/project/source-roles.js";
+} from "#src/core/checks/project/source-roles.js";
 import {
   declaresVite,
   VITE_CONFIGS,
-} from "../../../core/checks/project/vite-inputs.js";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
-import { isRecord } from "../../../shared/is-record.js";
+} from "#src/core/checks/project/vite-inputs.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { relativeToWorkspace } from "./package-entrypoints.js";
 
 const TEST_FILE = new RegExp(TEST_FILE_PATTERN, "u");

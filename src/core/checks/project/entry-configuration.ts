@@ -1,14 +1,14 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { parse, type ParseError } from "jsonc-parser";
-import { configFileSchema } from "../../configuration/schema.js";
-import type { ResolvedConfig } from "../../configuration/resolved-config.js";
+import { configFileSchema } from "#src/core/configuration/schema.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
 import {
   CONFIG_FILENAME,
   repositoryConfigPath,
-} from "../../configuration/selection-path.js";
-import { readContainedFile } from "../../files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
-import type { RepositoryInspection } from "../../project/types.js";
+} from "#src/core/configuration/selection-path.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import { CheckIncompleteError } from "../failures/incomplete-error.js";
 
 export function deadCodePolicyPath(

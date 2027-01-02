@@ -3,7 +3,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import {
   isContainedPath,
   normalizeRepositoryPath,
-} from "../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { unsafePath } from "./unsafe-path.js";
 import {
   type CaptureState,

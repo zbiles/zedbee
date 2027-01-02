@@ -1,7 +1,7 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { createRequire } from "node:module";
-import type { ComparisonContext } from "../../findings/comparison-context.js";
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
+import type { ComparisonContext } from "#src/core/findings/comparison-context.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
 
 const typescriptVersion: string = createRequire(import.meta.url)(
   "typescript/package.json",

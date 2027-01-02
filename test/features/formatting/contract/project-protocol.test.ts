@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   parseProjectReply,
   parseProjectRequest,
-} from "../../../../src/features/formatting/contract/project-protocol.js";
+} from "#src/features/formatting/contract/project-protocol.js";
 
 describe("project Prettier protocol", () => {
   it("accepts a bounded format request", () => {

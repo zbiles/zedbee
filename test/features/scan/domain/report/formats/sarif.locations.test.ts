@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import * as ts from "typescript";
-import { convertTypescriptDiagnostic } from "../../../../../../src/features/types/domain/convert-diagnostic.js";
-import type { SourceExcerpt } from "../../../../../../src/core/findings/types.js";
-import { renderSarif } from "../../../../../../src/features/scan/domain/report/formats/sarif.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../../helpers/scan-report.js";
+import { convertTypescriptDiagnostic } from "#src/features/types/domain/convert-diagnostic.js";
+import type { SourceExcerpt } from "#src/core/findings/types.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 describe("renderSarif", () => {
   it("declares UTF-16 columns and preserves analyzer positions after a surrogate pair", () => {

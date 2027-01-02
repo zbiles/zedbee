@@ -14,7 +14,7 @@ import { trackedRuntimeEntries } from "../data/git-hook-state.js";
 import {
   initFileChange,
   type InitFileChange,
-} from "../../../shared/file-change.js";
+} from "#src/shared/file-change.js";
 import { generatedHookLine } from "./installed-command.js";
 import { resolveRawGitHookPath } from "../data/managers/raw-hook-path.js";
 

@@ -1,7 +1,7 @@
 import type { Linter } from "eslint";
 import { describe, expect, it } from "vitest";
-import { normalizeObservation } from "../../../../src/core/findings/attribution/fingerprint.js";
-import { convertEslintMessage } from "../../../../src/features/managed-eslint/domain/convert-message.js";
+import { normalizeObservation } from "#src/core/findings/attribution/fingerprint.js";
+import { convertEslintMessage } from "#src/features/managed-eslint/domain/convert-message.js";
 
 describe("convertEslintMessage", () => {
   it("normalizes a fatal parser diagnostic without retaining analyzer payloads or snapshot paths", () => {

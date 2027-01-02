@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { lstat, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
+import { ServiceState } from "#src/features/service/data/state.js";
 import { removeServiceFixture } from "./fixture-cleanup.js";
 
 it("retains an unavailable fixture until its existing kernel ownership is independently free", async () => {

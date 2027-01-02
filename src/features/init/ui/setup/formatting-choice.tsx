@@ -1,16 +1,16 @@
 import type { ReactNode } from "react";
 import { Box } from "ink";
-import type { InitFormattingChoice } from "../../contract/types.js";
-import { choiceMark, focusMarker } from "../../../../shared/ui/choice-row.js";
-import type { ThemeTone } from "../../../../shared/ui/theme.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { formattingFocusIndex } from "../../state/focus.js";
-import { offeredFormattingChoices } from "../../state/formatting-options.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+import type { InitFormattingChoice } from "#src/features/init/contract/types.js";
+import { choiceMark, focusMarker } from "#src/shared/ui/choice-row.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { formattingFocusIndex } from "#src/features/init/state/focus.js";
+import { offeredFormattingChoices } from "#src/features/init/state/formatting-options.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 import {
   detectionLines,
   type FormattingDetection,
-} from "../../state/setup/formatting-detection.js";
+} from "#src/features/init/state/setup/formatting-detection.js";
 
 const FORMATTING_LABELS: Readonly<Record<InitFormattingChoice, string>> = {
   copy: "Copy my settings — one-time import into Zedbee's Prettier.",

@@ -1,4 +1,4 @@
-import { renderJson } from "../../../../src/features/scan/domain/report/formats/json.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
 import * as fsPromises from "node:fs/promises";
 import {
   mkdir,
@@ -15,9 +15,9 @@ import type {
   CheckResult,
   Finding,
   SourceLocation,
-} from "../../../../src/core/findings/types.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../../../src/core/configuration/agent-guidance.js";
-import { createReport } from "../../../helpers/scan-report.js";
+} from "#src/core/findings/types.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 const readBoundary = vi.hoisted(() => ({
   containedFileReads: [] as string[],
@@ -36,57 +36,49 @@ vi.mock("node:fs/promises", async (importOriginal) => {
   };
 });
 
-vi.mock(
-  "../../../../src/core/files/contained-lines.js",
-  async (importOriginal) => {
-    const original =
-      await importOriginal<
-        typeof import("../../../../src/core/files/contained-lines.js")
-      >();
-    return {
-      ...original,
-      async readContainedLines(
-        ...args: Parameters<typeof original.readContainedLines>
-      ) {
-        readBoundary.activeLineReads += 1;
-        readBoundary.maximumLineReads = Math.max(
-          readBoundary.maximumLineReads,
-          readBoundary.activeLineReads,
-        );
-        try {
-          return await original.readContainedLines(...args);
-        } finally {
-          readBoundary.activeLineReads -= 1;
-        }
-      },
-    };
-  },
-);
+vi.mock("#src/core/files/contained-lines.js", async (importOriginal) => {
+  const original =
+    await importOriginal<typeof import("#src/core/files/contained-lines.js")>();
+  return {
+    ...original,
+    async readContainedLines(
+      ...args: Parameters<typeof original.readContainedLines>
+    ) {
+      readBoundary.activeLineReads += 1;
+      readBoundary.maximumLineReads = Math.max(
+        readBoundary.maximumLineReads,
+        readBoundary.activeLineReads,
+      );
+      try {
+        return await original.readContainedLines(...args);
+      } finally {
+        readBoundary.activeLineReads -= 1;
+      }
+    },
+  };
+});
 
-vi.mock(
-  "../../../../src/core/files/read-contained-file.js",
-  async (importOriginal) => {
-    const original =
-      await importOriginal<
-        typeof import("../../../../src/core/files/read-contained-file.js")
-      >();
-    return {
-      ...original,
-      async readContainedFile(
-        ...args: Parameters<typeof original.readContainedFile>
-      ) {
-        readBoundary.containedFileReads.push(args[1]);
-        if (readBoundary.forbidWholeFileReads) {
-          throw new Error("whole-file source excerpt reads are forbidden");
-        }
-        return original.readContainedFile(...args);
-      },
-    };
-  },
-);
+vi.mock("#src/core/files/read-contained-file.js", async (importOriginal) => {
+  const original =
+    await importOriginal<
+      typeof import("#src/core/files/read-contained-file.js")
+    >();
+  return {
+    ...original,
+    async readContainedFile(
+      ...args: Parameters<typeof original.readContainedFile>
+    ) {
+      readBoundary.containedFileReads.push(args[1]);
+      if (readBoundary.forbidWholeFileReads) {
+        throw new Error("whole-file source excerpt reads are forbidden");
+      }
+      return original.readContainedFile(...args);
+    },
+  };
+});
 
-import { shouldIncludeSourceExcerpts } from "../../../../src/features/scan/domain/report/reporting-options.js";
-import { enrichSourceExcerpts } from "../../../../src/features/scan/domain/source-excerpts.js";
+import { shouldIncludeSourceExcerpts } from "#src/features/scan/domain/report/reporting-options.js";
+import { enrichSourceExcerpts } from "#src/features/scan/domain/source-excerpts.js";
 
 function finding(
   overrides: Omit<Partial<Finding>, "location"> & {

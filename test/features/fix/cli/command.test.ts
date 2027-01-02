@@ -1,12 +1,12 @@
-import { fixPlanItem } from "../../../helpers/fix-plan.js";
+import { fixPlanItem } from "#test/helpers/fix-plan.js";
 import { describe, expect, it, vi } from "vitest";
 import { execa } from "execa";
 import {
   executeFixCommand,
   parseFixCheck,
-} from "../../../../src/features/fix/cli/command.js";
-import type { PreparedFixPlan } from "../../../../src/features/fix/contract/types.js";
-import { FIXABLE_CHECK_IDS } from "../../../../src/core/catalog/fixable-checks.js";
+} from "#src/features/fix/cli/command.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
+import { FIXABLE_CHECK_IDS } from "#src/core/catalog/fixable-checks.js";
 import {
   plan,
   io,

@@ -1,15 +1,15 @@
 import { InitRefusalError } from "../contract/refusal.js";
-import { isFileNotFound } from "../../../shared/path-errors.js";
+import { isFileNotFound } from "#src/shared/path-errors.js";
 import { lstat } from "node:fs/promises";
 import { join } from "node:path";
-import { readWorkingTreeConfig } from "../../../core/configuration/load-config.js";
-import { CONFIG_FILENAME } from "../../../core/configuration/selection-path.js";
+import { readWorkingTreeConfig } from "#src/core/configuration/load-config.js";
+import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";
 import {
   resolveLocalSchemaReference,
   detectHookIntegration,
   type DetectedHookIntegration,
-} from "../../hooks/index.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
+} from "#src/features/hooks/index.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import {
   type GithubWorkflowPreparation,
   prepareGithubWorkflow,

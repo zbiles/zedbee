@@ -1,18 +1,18 @@
-import type { InstallManager } from "../../../core/project/install-manager.js";
-import { namedPackageManager } from "../../../core/project/package-manager.js";
-import { defined } from "../../../shared/defined.js";
+import type { InstallManager } from "#src/core/project/install-manager.js";
+import { namedPackageManager } from "#src/core/project/package-manager.js";
+import { defined } from "#src/shared/defined.js";
 import { posix } from "node:path";
-import { LOCKFILE_MANAGERS } from "../../../core/project/package-manager.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
-import { parsePackageManifest } from "../../../core/project/package-manifest.js";
-import { matchesWorkspacePattern } from "../../../core/project/workspace-patterns.js";
-import { readPnpmWorkspacePatterns } from "../../../core/project/pnpm-workspace.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
-import { folderLabel } from "../../../shared/repository-path.js";
-import { isRecord } from "../../../shared/is-record.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { LOCKFILE_MANAGERS } from "#src/core/project/package-manager.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
+import { parsePackageManifest } from "#src/core/project/package-manifest.js";
+import { matchesWorkspacePattern } from "#src/core/project/workspace-patterns.js";
+import { readPnpmWorkspacePatterns } from "#src/core/project/pnpm-workspace.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
+import { folderLabel } from "#src/shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 const BUN = "oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6";
 

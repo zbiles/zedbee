@@ -1,32 +1,32 @@
-import { analyzableLockfiles } from "../../../core/project/lockfiles/select-lockfiles.js";
+import { analyzableLockfiles } from "#src/core/project/lockfiles/select-lockfiles.js";
 import {
   joinSnapshotReaders,
   settleSnapshotWork,
-} from "../../../core/git/snapshot/work.js";
+} from "#src/core/git/snapshot/work.js";
 import {
   inspectManagedCheck,
   hasDependencyStateDelta,
-} from "../../../core/checks/applicability/inspect-check.js";
+} from "#src/core/checks/applicability/inspect-check.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import type { RepositoryInspection } from "../../../core/project/types.js";
-import { parseLockfileInventory } from "../../../core/project/lockfiles/parse-lockfile.js";
+} from "#src/core/checks/contract/adapter.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
+import { parseLockfileInventory } from "#src/core/project/lockfiles/parse-lockfile.js";
 import {
   LockfileInventoryError,
   type LockfileInventoryErrorCode,
-} from "../../../core/project/lockfiles/errors.js";
-import type { DependencyInventory } from "../../../core/project/lockfiles/types.js";
+} from "#src/core/project/lockfiles/errors.js";
+import type { DependencyInventory } from "#src/core/project/lockfiles/types.js";
 import { normalizeOsvInventory } from "./normalize.js";
 import { createOsvClient } from "./osv/client.js";
 import { osvQueryKey } from "./osv/package-query.js";
 import { OsvAnalysisError, OsvUnavailableError } from "./osv/errors.js";
 import type { OsvClient, OsvPackageQuery } from "../contract/osv/types.js";
-import type { ResolvedCheckPolicies } from "../../../core/configuration/resolved-config.js";
+import type { ResolvedCheckPolicies } from "#src/core/configuration/resolved-config.js";
 
 interface VulnerabilitiesAdapterDependencies {
   readonly parseInventory: typeof parseLockfileInventory;

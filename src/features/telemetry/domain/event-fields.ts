@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
+import { ZEDBEE_VERSION } from "#src/shared/package-version.js";
 import type {
   CallerContext,
   RepositoryToolContext,

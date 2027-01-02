@@ -18,7 +18,7 @@ import {
   writeInitOutput,
   reportInitSummary,
 } from "./outcome.js";
-import type { CommandIO } from "../../../shared/command/command-io.js";
+import type { CommandIO } from "#src/shared/command/command-io.js";
 
 export async function executeInitCommand(
   options: InitCommandOptions,

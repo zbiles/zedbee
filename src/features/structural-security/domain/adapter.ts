@@ -1,33 +1,33 @@
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
 import type {
   Observation,
   StructuralParseFailure,
-} from "../../../core/findings/types.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { readContainedFile } from "../../../core/files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
+} from "#src/core/findings/types.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
   capturedSourceInput,
   capturedSourceRegistry,
   hasAnalysisSourceCapture,
-} from "../../../core/files/source-capture.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
+} from "#src/core/files/source-capture.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
-import { selectManagedSources } from "../../../core/checks/project/managed-source-selection.js";
-import { checkedVersion } from "../../../core/checks/project/checked-version.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
+} from "#src/core/checks/contract/adapter.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { selectManagedSources } from "#src/core/checks/project/managed-source-selection.js";
+import { checkedVersion } from "#src/core/checks/project/checked-version.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
 import { collectStructuralSecurityObservations } from "./collect-observations.js";
-import { structuralParseReason } from "../../../core/checks/failures/structural-parse-failures.js";
+import { structuralParseReason } from "#src/core/checks/failures/structural-parse-failures.js";
 import { StructuralParseError } from "./parser.js";
 
 interface FailureCollection {

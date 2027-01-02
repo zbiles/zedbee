@@ -1,7 +1,7 @@
 import {
   canonicalDisplayText,
   DISPLAY_TEXT_LIMITS,
-} from "../../../shared/display-text.js";
+} from "#src/shared/display-text.js";
 
 export function validateTemporaryReportPath(value: unknown): string {
   return canonicalDisplayText(

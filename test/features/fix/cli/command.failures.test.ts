@@ -2,9 +2,9 @@ import { mkdtemp, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
-import { executeFixCommand } from "../../../../src/features/fix/cli/command.js";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeFixCommand } from "#src/features/fix/cli/command.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { io } from "./command-fixture.js";
 
 afterEach(() => vi.unstubAllEnvs());

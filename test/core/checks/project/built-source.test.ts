@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import {
   publishedSource,
   publishedSources,
-} from "../../../../src/core/checks/project/built-source.js";
+} from "#src/core/checks/project/built-source.js";
 
 it.each([
   ["src/index.ts", "src/index.ts"],

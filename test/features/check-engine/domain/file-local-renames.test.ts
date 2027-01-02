@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { complexityAdapters } from "../../../../src/features/complexity/domain/adapter.js";
-import { structuralSecurityAdapter } from "../../../../src/features/structural-security/domain/adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type { CheckId } from "../../../../src/core/catalog/check-ids.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { complexityAdapters } from "#src/features/complexity/domain/adapter.js";
+import { structuralSecurityAdapter } from "#src/features/structural-security/domain/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const existing =
   "export function existing(input: string) { if (input) return eval(input); return 0; }\n";

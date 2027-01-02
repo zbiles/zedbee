@@ -1,7 +1,7 @@
 import { posix, relative } from "node:path";
-import { compareCodeUnits } from "../../shared/compare.js";
-import { isRecord } from "../../shared/is-record.js";
-import { normalizeRepositoryPath } from "../../shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { isRecord } from "#src/shared/is-record.js";
+import { normalizeRepositoryPath } from "#src/shared/repository-path.js";
 import {
   type PackageManifest,
   invalidData,

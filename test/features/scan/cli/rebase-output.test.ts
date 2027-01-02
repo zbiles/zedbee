@@ -3,9 +3,9 @@ import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, it, expect } from "vitest";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import type { ScanCommandOptions } from "../../../../src/features/scan/cli/run.js";
-import { createFinding, createReport } from "../../../helpers/scan-report.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import type { ScanCommandOptions } from "#src/features/scan/cli/run.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 describe("automatic rebase hook output", () => {
   it("keeps clean rebase output short, while preserving findings and explicit formats", async () => {

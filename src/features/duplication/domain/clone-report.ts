@@ -1,11 +1,11 @@
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import type { ResolvedDuplicationPolicy } from "../../../core/configuration/resolved-config.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { ResolvedDuplicationPolicy } from "#src/core/configuration/resolved-config.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import { createFallbackTokenHashes } from "./fallback-token-hashes.js";
-import { duplicationInputPaths } from "../../../core/checks/applicability/duplication-paths.js";
+import { duplicationInputPaths } from "#src/core/checks/applicability/duplication-paths.js";
 import {
   missingCloneFragmentLocations,
   parseJscpdReport,

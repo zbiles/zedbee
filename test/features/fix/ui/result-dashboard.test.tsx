@@ -1,10 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it, vi } from "vitest";
-import type {
-  FixPlan,
-  FixResult,
-} from "../../../../src/features/fix/contract/types.js";
-import { forceColorInEachTest } from "../../../helpers/force-color.js";
+import type { FixPlan, FixResult } from "#src/features/fix/contract/types.js";
+import { forceColorInEachTest } from "#test/helpers/force-color.js";
 
 const plan: FixPlan = {
   target: "index",
@@ -58,7 +55,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../../src/features/fix/ui/result-dashboard.js");
+      await import("#src/features/fix/ui/result-dashboard.js");
     const frame = render(
       React.createElement(FixResultDashboard, {
         plan,
@@ -92,7 +89,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../../src/features/fix/ui/result-dashboard.js");
+      await import("#src/features/fix/ui/result-dashboard.js");
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);
@@ -145,7 +142,7 @@ describe("FixResultDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { FixResultDashboard } =
-      await import("../../../../src/features/fix/ui/result-dashboard.js");
+      await import("#src/features/fix/ui/result-dashboard.js");
     const frame = render(
       React.createElement(FixResultDashboard, {
         plan,

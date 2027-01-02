@@ -1,24 +1,24 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { describe, expect, it } from "vitest";
-import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { createLocalAnalyzerExecutor } from "#src/features/check-workers/data/executor.js";
 import { mkdtemp, writeFile, rm, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { tmpdir } from "node:os";
 import {
   capturedSourceInput,
   withAnalysisSourceCapture,
-} from "../../../../src/core/files/source-capture.js";
-import { captureAnalysisSources } from "../../../../src/features/check-workers/data/capture-sources.js";
-import { exportAnalysisSourceCapture } from "../../../../src/core/files/source-transport.js";
-import { importAnalysisSourceCapture } from "../../../../src/core/files/source-transport.js";
-import { readContainedFile } from "../../../../src/core/files/read-contained-file.js";
-import { captureSnapshotRegistry } from "../../../../src/core/files/capture-snapshot-registry.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
-import { serializeCheckContext } from "../../../../src/core/checks/contract/serialized-context.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+} from "#src/core/files/source-capture.js";
+import { captureAnalysisSources } from "#src/features/check-workers/data/capture-sources.js";
+import { exportAnalysisSourceCapture } from "#src/core/files/source-transport.js";
+import { importAnalysisSourceCapture } from "#src/core/files/source-transport.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
+import { serializeCheckContext } from "#src/core/checks/contract/serialized-context.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import { workerEntry, request } from "./executor-request-fixture.js";
 
 describe("reusable analyzer executor", () => {

@@ -1,15 +1,18 @@
-import type { WorkspaceInspection } from "../../project/types.js";
-import { checkDefinition } from "../../catalog/check-definitions.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 import { posix } from "node:path";
-import { changeSetFromMap, type ChangedFile } from "../../git/change-set.js";
-import { createFilePolicyResolver } from "../../configuration/file-policy.js";
+import {
+  changeSetFromMap,
+  type ChangedFile,
+} from "#src/core/git/change-set.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
 import type { InspectionContext } from "./adapter.js";
-import type { RepositoryInspection } from "../../project/types.js";
+import type { RepositoryInspection } from "#src/core/project/types.js";
 import {
   workspaceContainsFile,
   physicalWorkspaceRoot,
   physicalWorkspaceOrder,
-} from "../../project/workspace-owner.js";
+} from "#src/core/project/workspace-owner.js";
 
 const ownerIndexes = new WeakMap<
   RepositoryInspection,

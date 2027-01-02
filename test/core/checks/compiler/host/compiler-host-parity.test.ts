@@ -1,8 +1,8 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import ts from "typescript";
-import { createInspectionFixture } from "../../../project/fixture.js";
-import { createSnapshotProgram } from "../../../../../src/core/checks/compiler/host/compiler-host.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
 
 const options: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
@@ -351,7 +351,7 @@ describe("snapshot compiler parity with native TypeScript", () => {
 
 it("reuses repeated package resolutions within a program", async () => {
   const { CapturedDependencies } =
-    await import("../../../../../src/core/checks/cache/captured-dependencies.js");
+    await import("#src/core/checks/cache/captured-dependencies.js");
   const { vi } = await import("vitest");
   const fixture = await createInspectionFixture();
   await fixture.write(

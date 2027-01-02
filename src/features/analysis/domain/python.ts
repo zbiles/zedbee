@@ -1,8 +1,8 @@
-import type { CheckAdapter } from "../../../core/checks/contract/adapter.js";
+import type { CheckAdapter } from "#src/core/checks/contract/adapter.js";
 import {
   DEFAULT_CHECK_ADAPTERS,
   type PreparedCheckDispatch,
-} from "../../check-engine/index.js";
+} from "#src/features/check-engine/index.js";
 import {
   countUncheckedPythonFiles,
   PYTHON_TARGET_ID,
@@ -10,8 +10,8 @@ import {
   discoverPythonInstallation,
   pythonChangedPaths,
   createPythonAnalysis,
-} from "../../python/index.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/features/python/index.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import type { SessionDispatchContext } from "./dispatch-context.js";
 import type { SessionRun } from "./session-run.js";
 

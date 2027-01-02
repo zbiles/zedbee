@@ -8,7 +8,7 @@ import {
   statSync,
   type Stats,
 } from "node:fs";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import type { CaptureFailures } from "./capture-failure.js";
 import { canonical } from "./path-presence.js";
 

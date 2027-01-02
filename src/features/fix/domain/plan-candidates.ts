@@ -1,5 +1,5 @@
-import { defined } from "../../../shared/defined.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+import { defined } from "#src/shared/defined.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { offeredOnWorkingText } from "./working-text-check.js";
 import {
   createExactEditMapping,
@@ -11,8 +11,8 @@ import type {
   ExactFileFixCandidate,
   ExactFixEdit,
   FormatFileFixCandidate,
-} from "../../../core/checks/contract/fix-candidate.js";
-import type { FixableCheckId } from "../../../core/catalog/fixable-checks.js";
+} from "#src/core/checks/contract/fix-candidate.js";
+import type { FixableCheckId } from "#src/core/catalog/fixable-checks.js";
 
 interface FixPlanItemDraft {
   readonly checkId: FixableCheckId;

@@ -3,10 +3,10 @@ import { Text } from "ink";
 import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
-} from "../../../shared/ui/branded-command-frame.js";
-import { useTerminalMouse } from "../../../shared/ui/use-terminal-mouse.js";
-import { useTerminalSize } from "../../../shared/ui/use-terminal-size.js";
-import { TerminalViewport } from "../../../shared/ui/viewport.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { useTerminalMouse } from "#src/shared/ui/use-terminal-mouse.js";
+import { useTerminalSize } from "#src/shared/ui/use-terminal-size.js";
+import { TerminalViewport } from "#src/shared/ui/viewport.js";
 import type { InitOperationState } from "../state/operation.js";
 import { ReviewPanel } from "./review/panel.js";
 import { useInitScroll } from "../state/scroll.js";

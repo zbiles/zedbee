@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { CheckDescription } from "../../../../src/features/check-catalog/contract/description.js";
-import { forceColorInEachTest } from "../../../helpers/force-color.js";
+import type { CheckDescription } from "#src/features/check-catalog/contract/description.js";
+import { forceColorInEachTest } from "#test/helpers/force-color.js";
 
 forceColorInEachTest();
 
@@ -164,7 +164,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../../src/features/check-catalog/ui/dashboard.js");
+      await import("#src/features/check-catalog/ui/dashboard.js");
     const frame = render(
       React.createElement(ChecksDashboard, {
         width: 100,
@@ -235,7 +235,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../../src/features/check-catalog/ui/dashboard.js");
+      await import("#src/features/check-catalog/ui/dashboard.js");
     const frame = render(
       React.createElement(ChecksDashboard, {
         width: 40,
@@ -279,7 +279,7 @@ describe("ChecksDashboard", () => {
 
     try {
       const { runInkChecks } =
-        await import("../../../../src/features/check-catalog/ui/dashboard.js");
+        await import("#src/features/check-catalog/ui/dashboard.js");
       await runInkChecks(checks, { width: 100, color: true });
     } finally {
       stdout.mockRestore();
@@ -322,7 +322,7 @@ describe("ChecksDashboard", () => {
 
     try {
       const { runInkChecks } =
-        await import("../../../../src/features/check-catalog/ui/dashboard.js");
+        await import("#src/features/check-catalog/ui/dashboard.js");
       await runInkChecks(hostileChecks, { width: 70, color: false });
     } finally {
       stdout.mockRestore();
@@ -354,7 +354,7 @@ describe("ChecksDashboard", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { ChecksDashboard } =
-      await import("../../../../src/features/check-catalog/ui/dashboard.js");
+      await import("#src/features/check-catalog/ui/dashboard.js");
     const consoleError = vi
       .spyOn(console, "error")
       .mockImplementation(() => undefined);

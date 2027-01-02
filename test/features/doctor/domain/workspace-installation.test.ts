@@ -1,10 +1,10 @@
 import { lstat, mkdir, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import { inspectWorkspaceInstallations } from "../../../../src/features/doctor/domain/workspace-installation.js";
-import { createDefaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { executeDoctorCommand } from "../../../../src/features/doctor/cli/command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { inspectWorkspaceInstallations } from "#src/features/doctor/domain/workspace-installation.js";
+import { createDefaultDiagnosticProbe } from "#src/features/doctor/domain/diagnostics.js";
+import { executeDoctorCommand } from "#src/features/doctor/cli/command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function diagnose(root: string) {
   return createDefaultDiagnosticProbe()("workspace-inspection", {
@@ -325,7 +325,7 @@ describe("doctor workspace installation readiness", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { DoctorDashboard } =
-      await import("../../../../src/features/doctor/ui/dashboard.js");
+      await import("#src/features/doctor/ui/dashboard.js");
     const dashboard = render(
       React.createElement(DoctorDashboard, {
         width: 100,

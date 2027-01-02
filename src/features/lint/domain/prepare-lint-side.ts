@@ -1,22 +1,22 @@
-import { contextSnapshot } from "../../../core/checks/project/snapshot-side.js";
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
-import type { CheckTarget } from "../../../core/catalog/check-target.js";
-import type { SnapshotSide } from "../../../core/configuration/file-policy.js";
-import type { AnalyzerOperation } from "../../../core/findings/analyzer-diagnostic.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
+import { contextSnapshot } from "#src/core/checks/project/snapshot-side.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { SnapshotSide } from "#src/core/configuration/file-policy.js";
+import type { AnalyzerOperation } from "#src/core/findings/analyzer-diagnostic.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
 import {
   MANAGED_SOURCE_PATH,
   MANAGED_TYPESCRIPT_PATH,
-} from "../../../core/project/source-paths.js";
-import { findWorkspace } from "../../../core/project/workspace-owner.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { analyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
-import type { SnapshotProjectCoverage } from "../../../core/checks/compiler/project-coverage.js";
+} from "#src/core/project/source-paths.js";
+import { findWorkspace } from "#src/core/project/workspace-owner.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { analyzerDiagnostic } from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { SnapshotProjectCoverage } from "#src/core/checks/compiler/project-coverage.js";
 import type { PreparedLintSide } from "./lint-batches.js";
 import { snapshotLabel } from "./lint-failure.js";
-import { groupFilesByRules } from "../../managed-eslint/index.js";
+import { groupFilesByRules } from "#src/features/managed-eslint/index.js";
 
 export interface LintSideRequest {
   readonly context: CheckRunContext;

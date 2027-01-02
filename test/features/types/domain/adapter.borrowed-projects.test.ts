@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { lintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
+import { lintAdapter } from "#src/features/lint/domain/lint-adapter.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
 import { changes, context, fixtures } from "./adapter-fixture.js";
 
 const SHARED = "shared/index.ts";

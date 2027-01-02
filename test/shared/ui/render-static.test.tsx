@@ -5,7 +5,7 @@ const renderMock = vi.hoisted(() => vi.fn());
 
 vi.mock("ink", () => ({ render: renderMock }));
 
-import { renderStaticInk } from "../../../src/shared/ui/render-static.js";
+import { renderStaticInk } from "#src/shared/ui/render-static.js";
 
 function destination(
   callbackError: Error | null = null,

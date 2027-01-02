@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { compareCloneOccurrences } from "../../../../src/features/duplication/domain/clone-comparison.js";
+import { compareCloneOccurrences } from "#src/features/duplication/domain/clone-comparison.js";
 import type {
   DuplicationSourceIndex,
   SourceToken,
-} from "../../../../src/features/duplication/domain/source-tokens.js";
-import type { NormalizedDuplicationReport } from "../../../../src/features/duplication/contract/types.js";
-import type { ChangeSet } from "../../../../src/core/git/change-set.js";
+} from "#src/features/duplication/domain/source-tokens.js";
+import type { NormalizedDuplicationReport } from "#src/features/duplication/contract/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 
 const changes: ChangeSet = {
   files: new Map(),

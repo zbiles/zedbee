@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
-import type { WorkspaceInspection } from "../../../project/types.js";
-import { CapturedDependencies } from "../../cache/captured-dependencies.js";
-import { packageName } from "../../project/package-name.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { packageName } from "#src/core/checks/project/package-name.js";
 
 /** Whether checking the workspace would need a package that is not installed. */
 export function mayNeedInstallation(

@@ -2,15 +2,15 @@ import { mkdtemp, mkdir, writeFile, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, onTestFinished } from "vitest";
-import { sourceMoves } from "../../../../src/core/checks/results/source-moves.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createFilePolicyResolver } from "../../../../src/core/configuration/file-policy.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
+import { sourceMoves } from "#src/core/checks/results/source-moves.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createFilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import {
   createAnalysisReuseSession,
   withAnalysisReuseSession,
-} from "../../../../src/core/findings/analysis-reuse.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
+} from "#src/core/findings/analysis-reuse.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 
 const debt = "export function debt(a) { if (a) return a; return 0; }";
 
@@ -147,7 +147,7 @@ it("reports an explicit conservative fallback for an oversized changed source", 
 it("does no optional source capture when cross-file provenance is impossible", async () => {
   const run = await context();
   const { countContainedSourceReads, restoreAnalysisProbes } =
-    await import("../../../helpers/analysis-probes.js");
+    await import("#test/helpers/analysis-probes.js");
   onTestFinished(restoreAnalysisProbes);
   const reads = countContainedSourceReads("/old.js");
   const result = await sourceMoves(

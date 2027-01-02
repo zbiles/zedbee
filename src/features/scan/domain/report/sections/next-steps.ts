@@ -1,8 +1,8 @@
-import type { ScanReport } from "../../../../reports/index.js";
-import type { ManagedAutomaticFix } from "../../../../../core/findings/types.js";
-import { compareCodeUnits } from "../../../../../shared/compare.js";
-import { formatTemporaryReportMaxAge } from "../../../../../core/configuration/report-age.js";
-import { opaqueTemporaryReportPath } from "../../../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
+import type { ManagedAutomaticFix } from "#src/core/findings/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { formatTemporaryReportMaxAge } from "#src/core/configuration/report-age.js";
+import { opaqueTemporaryReportPath } from "#src/features/reports/index.js";
 import { fixCommandText } from "../fix-command.js";
 
 interface NextStepsInput {

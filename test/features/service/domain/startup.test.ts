@@ -2,8 +2,8 @@ import { expect, it, vi } from "vitest";
 import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
-import { deferred } from "../../../helpers/deferred.js";
+import { ServiceState } from "#src/features/service/data/state.js";
+import { deferred } from "#test/helpers/deferred.js";
 
 it.each(["disconnect", "SIGTERM", "rejected-setup"])(
   "retains startup ownership through pending endpoint cleanup on %s",
@@ -18,7 +18,7 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
     let actual:
       | Awaited<
           ReturnType<
-            typeof import("../../../../src/features/service/domain/server.js").startServiceServer
+            typeof import("#src/features/service/domain/server.js").startServiceServer
           >
         >
       | undefined;
@@ -52,13 +52,13 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
       configurable: true,
       value: true,
     });
-    vi.doMock("../../../../src/features/service/data/identity.js", () => ({
+    vi.doMock("#src/features/service/data/identity.js", () => ({
       serviceIdentity: async () => ({ content: "a".repeat(64) }),
     }));
-    vi.doMock("../../../../src/features/service/domain/server.js", async () => {
+    vi.doMock("#src/features/service/domain/server.js", async () => {
       const original = await vi.importActual<
-        typeof import("../../../../src/features/service/domain/server.js")
-      >("../../../../src/features/service/domain/server.js");
+        typeof import("#src/features/service/domain/server.js")
+      >("#src/features/service/domain/server.js");
       return {
         ...original,
         startServiceServer: async (
@@ -86,7 +86,7 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
     });
     try {
       vi.resetModules();
-      await import("../../../../src/features/service/entry.js");
+      await import("#src/features/service/entry.js");
       handlers.get("message")!({
         directory: state.directory,
         identity: "a".repeat(64),
@@ -118,8 +118,8 @@ it.each(["disconnect", "SIGTERM", "rejected-setup"])(
       if (connected) Object.defineProperty(process, "connected", connected);
       else Reflect.deleteProperty(process, "connected");
       process.exitCode = exitCode;
-      vi.doUnmock("../../../../src/features/service/data/identity.js");
-      vi.doUnmock("../../../../src/features/service/domain/server.js");
+      vi.doUnmock("#src/features/service/data/identity.js");
+      vi.doUnmock("#src/features/service/domain/server.js");
       vi.resetModules();
       await rm(root, { recursive: true, force: true });
     }

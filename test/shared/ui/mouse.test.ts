@@ -3,7 +3,7 @@ import {
   disableTerminalMouse,
   enableTerminalMouse,
   terminalMouseSequences,
-} from "../../../src/shared/ui/mouse.js";
+} from "#src/shared/ui/mouse.js";
 
 describe("terminal mouse lifecycle", () => {
   it("enables basic and SGR mouse reporting and returns idempotent cleanup", () => {

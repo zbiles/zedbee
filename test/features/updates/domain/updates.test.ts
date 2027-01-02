@@ -1,4 +1,4 @@
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -7,18 +7,18 @@ import { describe, expect, it } from "vitest";
 import {
   updateFromMetadata,
   fetchLatestMetadata,
-} from "../../../../src/features/updates/contract/metadata.js";
+} from "#src/features/updates/contract/metadata.js";
 import {
   readUpdateCache,
   writeUpdateCache,
-} from "../../../../src/features/updates/data/cache.js";
+} from "#src/features/updates/data/cache.js";
 import {
   getUpdateNotice,
   renderUpdateNotice,
   updateCommand,
-} from "../../../../src/features/updates/domain/notification.js";
-import { refreshUpdateCache } from "../../../../src/features/updates/worker.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+} from "#src/features/updates/domain/notification.js";
+import { refreshUpdateCache } from "#src/features/updates/worker.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 const now = 1_788_000_000_000;

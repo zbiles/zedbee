@@ -1,9 +1,9 @@
 import { readFile, readdir, rename, unlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
-import { applyFixPlan } from "../../../../src/features/fix/domain/apply-plan.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { applyFixPlan } from "#src/features/fix/domain/apply-plan.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 import { prepared } from "./apply-plan-fixture.js";
 
 const SOURCE = "const x=1";

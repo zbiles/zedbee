@@ -1,6 +1,6 @@
-import type { Observation } from "../../../core/findings/types.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import { analyzerIdentity } from "../../../core/findings/attribution/source-identity.js";
+import type { Observation } from "#src/core/findings/types.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import { analyzerIdentity } from "#src/core/findings/attribution/source-identity.js";
 import type { ISSUE_TYPES } from "../contract/knip-config.js";
 
 /** Problems with an export, which Knip looks for only in files in use. */

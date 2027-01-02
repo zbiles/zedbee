@@ -1,5 +1,5 @@
 import type { CheckResult, Finding, RunSummary } from "./types.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 
 function compareOptionalNumbers(
   left: number | undefined,

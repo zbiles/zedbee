@@ -1,19 +1,19 @@
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { runCli } from "../../../../src/cli.js";
-import { executeScanCommand } from "../../../../src/features/scan/cli/command.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
+import { runCli } from "#src/cli.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { startTelemetry } from "#src/features/telemetry/domain/client.js";
 import {
   telemetryBatchSchema,
   type TelemetryEvent,
-} from "../../../../src/features/telemetry/contract/schema.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
+} from "#src/features/telemetry/contract/schema.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
 import {
   sendTelemetry,
   TELEMETRY_ENDPOINT,
-} from "../../../../src/features/telemetry/domain/transport.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/telemetry/domain/transport.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 const cases = (["json", "sarif"] as const).flatMap((format) =>
   [false, true].flatMap((blocked) =>

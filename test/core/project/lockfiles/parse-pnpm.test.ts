@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { parsePnpmLockfile } from "../../../../src/core/project/lockfiles/parse-pnpm.js";
+import { parsePnpmLockfile } from "#src/core/project/lockfiles/parse-pnpm.js";
 
 const root = fileURLToPath(
   new URL("../../../fixtures/lockfiles/pnpm/", import.meta.url),

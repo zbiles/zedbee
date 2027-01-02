@@ -1,4 +1,4 @@
-import { isInFolder } from "../../shared/repository-path.js";
+import { isInFolder } from "#src/shared/repository-path.js";
 import { checkDefinition, checksWhere } from "../catalog/check-definitions.js";
 import type {
   RepositoryInspection,

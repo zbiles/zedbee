@@ -5,7 +5,7 @@ import { describe, expect, it, onTestFinished } from "vitest";
 import {
   createManagedEslint,
   type ManagedEslintMode,
-} from "../../../src/features/managed-eslint/index.js";
+} from "#src/features/managed-eslint/index.js";
 
 async function reported(mode: ManagedEslintMode, source: string) {
   const cwd = await realpath(await mkdtemp(join(tmpdir(), "other-rules-")));

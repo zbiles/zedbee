@@ -1,12 +1,9 @@
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import type {
-  ChangeSet,
-  ChangedFile,
-} from "../../../../src/core/git/change-set.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixtures } from "../../../core/project/fixture.js";
-import { testFilePolicyResolver } from "../../../helpers/file-policy.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { ChangeSet, ChangedFile } from "#src/core/git/change-set.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixtures } from "#test/core/project/fixture.js";
+import { testFilePolicyResolver } from "#test/helpers/file-policy.js";
 
 export async function reactContext(
   environment: "react" | "ink",

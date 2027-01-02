@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import type { EnvironmentVariables } from "../../shared/settings/environment.js";
+import type { EnvironmentVariables } from "#src/shared/settings/environment.js";
 import { lastingProcessOptions } from "./lasting-process.js";
 import { fileURLToPath } from "node:url";
 

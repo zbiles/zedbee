@@ -83,6 +83,21 @@ const SOURCE_FILES = readdirSync(SOURCE_ROOT, { recursive: true })
   .map((entry) => join(SOURCE_ROOT, String(entry)))
   .filter((path) => /\.(?:[cm]?ts|tsx|[cm]?js)$/u.test(path));
 
+/** Where an import points, or `undefined` for a package. */
+function importTarget(path: string, specifier: string): string | undefined {
+  if (specifier.startsWith("#src/"))
+    return join(SOURCE_ROOT, specifier.slice("#src/".length));
+  return specifier.startsWith(".")
+    ? resolve(dirname(path), specifier)
+    : undefined;
+}
+
+function importTargets(path: string, text: string): string[] {
+  return importedSpecifiers(path, text)
+    .map((specifier) => importTarget(path, specifier))
+    .filter((target) => target !== undefined);
+}
+
 /** Every module specifier in a file: static, re-exported, type and dynamic. */
 function importedSpecifiers(path: string, text: string): string[] {
   const specifiers: string[] = [];
@@ -116,9 +131,7 @@ function layerOf(path: string): string {
 function wrongWayImports(path: string, text: string): string[] {
   const from = layerOf(path);
   const fromRank = RANKS.get(from) ?? -1;
-  return importedSpecifiers(path, text)
-    .filter((specifier) => specifier.startsWith("."))
-    .map((specifier) => resolve(dirname(path), specifier))
+  return importTargets(path, text)
     .filter((target) => !relative(SOURCE_ROOT, target).startsWith(".."))
     .filter((target) => (RANKS.get(layerOf(target)) ?? Infinity) > fromRank)
     .map(
@@ -167,17 +180,14 @@ function boundaryProblem(from: string, to: string): string | undefined {
 }
 
 function boundaryProblems(path: string, text: string): string[] {
-  return importedSpecifiers(path, text)
-    .filter((specifier) => specifier.startsWith("."))
-    .map((specifier) => resolve(dirname(path), specifier))
-    .flatMap((target) => {
-      const problem = boundaryProblem(path, target);
-      return problem === undefined
-        ? []
-        : [
-            `${relative(SOURCE_ROOT, path)} ${problem}: ${relative(SOURCE_ROOT, target)}`,
-          ];
-    });
+  return importTargets(path, text).flatMap((target) => {
+    const problem = boundaryProblem(path, target);
+    return problem === undefined
+      ? []
+      : [
+          `${relative(SOURCE_ROOT, path)} ${problem}: ${relative(SOURCE_ROOT, target)}`,
+        ];
+  });
 }
 
 /** Packages that draw the terminal screens. */
@@ -222,7 +232,8 @@ describe("feature boundaries", () => {
   });
 
   it.each([
-    ["features/fix/cli/a.ts", "../../scan/domain/b.js", "front door"],
+    ["features/fix/cli/a.ts", "#src/features/scan/domain/b.js", "front door"],
+    ["features/fix/domain/a.ts", "#src/features/fix/ui/b.js", "reaches up"],
     ["features/fix/domain/a.ts", "../ui/b.js", "reaches up"],
     ["features/fix/domain/a.ts", "../index.js", "its own front door"],
     ["app/a.ts", "../features/fix/domain/b.js", "front door"],
@@ -233,7 +244,7 @@ describe("feature boundaries", () => {
   });
 
   it.each([
-    ["features/fix/cli/a.ts", "../../scan/index.js"],
+    ["features/fix/cli/a.ts", "#src/features/scan/index.js"],
     ["features/fix/ui/a.ts", "../domain/b.js"],
     ["app/a.ts", "../features/fix/cli/definition.js"],
   ])("allow %s importing %s", (path, specifier) => {
@@ -292,9 +303,9 @@ function frontDoorNames(): { offered: string[]; used: Set<string> } {
     const visit = (node: ts.Node): void => {
       const [specifier, names] = takenNames(node);
       if (specifier !== undefined && ts.isStringLiteralLike(specifier)) {
-        const target = resolve(dirname(path), specifier.text);
-        for (const name of names)
-          used.add(`${target.replace(/\.js$/u, ".ts")}: ${name}`);
+        const target = importTarget(path, specifier.text);
+        for (const name of target === undefined ? [] : names)
+          used.add(`${target!.replace(/\.js$/u, ".ts")}: ${name}`);
       }
       if (
         isFrontDoor &&
@@ -347,6 +358,7 @@ describe("source folder layers", () => {
 
   it.each([
     ["static", 'import { a } from "../checks/a.js";'],
+    ["aliased", 'import { a } from "#src/core/checks/a.js";'],
     ["type-only", 'import type { A } from "../checks/a.js";'],
     ["re-export", 'export * from "../checks/a.js";'],
     ["inline type", 'type A = import("../checks/a.js").A;'],
@@ -370,9 +382,8 @@ describe("source folder layers", () => {
 
 /** The source file a relative specifier names, if it is inside `src`. */
 function importedFile(path: string, specifier: string): string | undefined {
-  if (!specifier.startsWith(".") || specifier.endsWith(".json"))
-    return undefined;
-  const target = resolve(dirname(path), specifier);
+  const target = importTarget(path, specifier);
+  if (target === undefined || specifier.endsWith(".json")) return undefined;
   if (relative(SOURCE_ROOT, target).startsWith("..")) return undefined;
   const found = [
     target,

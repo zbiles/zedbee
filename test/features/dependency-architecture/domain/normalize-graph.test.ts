@@ -3,10 +3,10 @@ import type { ICruiseResult, IViolation } from "dependency-cruiser";
 import {
   canonicalCycle,
   normalizeDependencyViolations,
-} from "../../../../src/features/dependency-architecture/domain/normalize-graph.js";
-import type { DependencyDeclarations } from "../../../../src/features/dependency-architecture/domain/declaration-rules.js";
-import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+} from "#src/features/dependency-architecture/domain/normalize-graph.js";
+import type { DependencyDeclarations } from "#src/features/dependency-architecture/domain/declaration-rules.js";
+import { DEPENDENCY_RULE_NAMES } from "#src/features/dependency-architecture/domain/rules.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 
 function result(violations: readonly IViolation[]): ICruiseResult {
   return {

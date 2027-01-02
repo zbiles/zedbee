@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { executeChecksCommand } from "../../../../src/features/check-catalog/cli/command.js";
-import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import type { ResolvedConfig } from "../../../../src/core/configuration/resolved-config.js";
-import { ConfigError } from "../../../../src/core/configuration/config-error.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import type { ResolvedConfig } from "#src/core/configuration/resolved-config.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
 import {
   REPOSITORY_NOT_FOUND,
   RepositoryNotFoundError,
-} from "../../../../src/core/git/repository-root.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
+} from "#src/core/git/repository-root.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
 import {
   terminal,
   dependencies,
@@ -15,7 +15,7 @@ import {
   configuredDependencies,
   configWithMutableLintRule,
 } from "./command-fixture.js";
-import { stripAnsi } from "../../../helpers/terminal-frame.js";
+import { stripAnsi } from "#test/helpers/terminal-frame.js";
 
 function configWithOverrides(
   overrides: ResolvedConfig["overrides"],

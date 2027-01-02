@@ -4,11 +4,11 @@ import {
   brandedCommandContentWidth,
   BrandedCommandFrame,
   BrandedCommandPanel,
-} from "../../../shared/ui/branded-command-frame.js";
-import { PanelItems } from "../../../shared/ui/panel-items.js";
-import { StatusRow } from "../../../shared/ui/status-row.js";
-import type { ThemeTone } from "../../../shared/ui/theme.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+} from "#src/shared/ui/branded-command-frame.js";
+import { PanelItems } from "#src/shared/ui/panel-items.js";
+import { StatusRow } from "#src/shared/ui/status-row.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 
 function statusDisplay(status: Diagnostic["status"]): {
   readonly icon: string;

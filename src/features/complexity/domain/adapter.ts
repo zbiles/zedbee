@@ -1,20 +1,20 @@
 import { ANALYSIS_FAILED } from "./metric-observations.js";
-import { coverageEvidence } from "../../../core/findings/coverage-evidence.js";
+import { coverageEvidence } from "#src/core/findings/coverage-evidence.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
   InspectionContext,
   ObservationCheckAdapter,
-} from "../../../core/checks/contract/adapter.js";
-import type { Observation } from "../../../core/findings/types.js";
-import { needsOldSide } from "../../../core/checks/results/needs-old-side.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { selectedChangedPaths } from "../../../core/checks/project/changed-file-paths.js";
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { Observation } from "#src/core/findings/types.js";
+import { needsOldSide } from "#src/core/checks/results/needs-old-side.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import { selectedChangedPaths } from "#src/core/checks/project/changed-file-paths.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 import {
   sourceMoves,
   workspaceOwns,
-} from "../../../core/checks/results/source-moves.js";
+} from "#src/core/checks/results/source-moves.js";
 import {
   pairClassMetricObservations,
   type ComplexitySnapshot,

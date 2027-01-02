@@ -1,7 +1,7 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { describe, expect, it } from "vitest";
-import { sanitizeKnipReply } from "../../../../src/features/dead-code/data/executor.js";
-import {} from "../../../../src/core/checks/cache/dependency-inputs.js";
+import { sanitizeKnipReply } from "#src/features/dead-code/data/executor.js";
+import {} from "#src/core/checks/cache/dependency-inputs.js";
 
 describe("fixed Knip worker protocol", () => {
   it.each([

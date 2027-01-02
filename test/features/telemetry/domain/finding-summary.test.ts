@@ -1,22 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import type {
-  Finding,
-  CheckResult,
-} from "../../../../src/core/findings/types.js";
+import type { Finding, CheckResult } from "#src/core/findings/types.js";
 import {
   summarizeFindings,
   fitScanDetails,
-} from "../../../../src/features/telemetry/domain/finding-summary.js";
+} from "#src/features/telemetry/domain/finding-summary.js";
 import {
   allowedFindingRule,
   findingLabel,
-} from "../../../../src/features/telemetry/contract/finding-rules.js";
+} from "#src/features/telemetry/contract/finding-rules.js";
 import {
   scanDetailsSchema,
   telemetryEventSchema,
   telemetryV1EventSchema,
-} from "../../../../src/features/telemetry/contract/schema.js";
+} from "#src/features/telemetry/contract/schema.js";
 
 const context = {
   ai_detection_version: 1 as const,

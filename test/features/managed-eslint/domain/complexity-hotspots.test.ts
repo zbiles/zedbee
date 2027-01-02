@@ -1,12 +1,12 @@
 import { Linter } from "eslint";
 import { expect, it } from "vitest";
-import { cyclomaticHotspotRule } from "../../../../src/features/managed-eslint/domain/cyclomatic-hotspot-rule.js";
+import { cyclomaticHotspotRule } from "#src/features/managed-eslint/domain/cyclomatic-hotspot-rule.js";
 import {
   parseComplexityMetric,
   parseCyclomaticHotspot,
   parseReadabilityHotspot,
-} from "../../../../src/features/managed-eslint/domain/metric-message.js";
-import { readabilityComplexityRule } from "../../../../src/features/managed-eslint/domain/readability-rule.js";
+} from "#src/features/managed-eslint/domain/metric-message.js";
+import { readabilityComplexityRule } from "#src/features/managed-eslint/domain/readability-rule.js";
 
 function messages(lines: readonly string[]): Linter.LintMessage[] {
   return new Linter({ configType: "flat" }).verify(lines.join("\n"), [

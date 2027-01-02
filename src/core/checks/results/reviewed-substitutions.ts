@@ -1,5 +1,5 @@
-import { SOURCE_PLACEHOLDER } from "../../findings/diagnostic-redaction.js";
-import { escapeRegExp } from "../../../shared/escape-regexp.js";
+import { SOURCE_PLACEHOLDER } from "#src/core/findings/diagnostic-redaction.js";
+import { escapeRegExp } from "#src/shared/escape-regexp.js";
 
 /** Stands for text or a long number left out of a type. */
 export const HIDDEN_VALUE = "…";

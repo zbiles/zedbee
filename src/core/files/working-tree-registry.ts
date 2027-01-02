@@ -1,13 +1,13 @@
-import { isMissingPathError } from "../../shared/path-errors.js";
+import { isMissingPathError } from "#src/shared/path-errors.js";
 import { lstat, realpath } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { GitClient } from "../git/client.js";
-import { LIMITS } from "../../shared/settings/limits.js";
-import { compareCodeUnits } from "../../shared/compare.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   isContainedPath,
   normalizeRepositoryPath,
-} from "../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { captureSnapshotRegistry } from "./capture-snapshot-registry.js";
 import { hasIgnoredDirectorySegment } from "./ignored-directories.js";
 import { unsafePath } from "./unsafe-path.js";

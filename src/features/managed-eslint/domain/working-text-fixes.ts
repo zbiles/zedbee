@@ -1,13 +1,13 @@
-import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
 import type {
   ExactFileFixCandidate,
   TextReplacement,
-} from "../../../core/checks/contract/fix-candidate.js";
-import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
-import { withReplacedSources } from "../../../core/files/source-capture.js";
-import type { Finding } from "../../../core/findings/types.js";
-import { sha256Hex } from "../../../shared/sha256.js";
+} from "#src/core/checks/contract/fix-candidate.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { withReplacedSources } from "#src/core/files/source-capture.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { sha256Hex } from "#src/shared/sha256.js";
 import { changedWorkingSources } from "../data/working-sources.js";
 import {
   offeredFixes,

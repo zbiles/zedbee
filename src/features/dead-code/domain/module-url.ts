@@ -1,7 +1,7 @@
 import { posix } from "node:path";
-import type { WorkspaceInspection } from "../../../core/project/types.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { unsupportedEntrypoint } from "./entrypoint-error.js";
-import { workspacePrefix } from "../../../core/checks/project/vite-inputs.js";
+import { workspacePrefix } from "#src/core/checks/project/vite-inputs.js";
 
 /**
  * The repository path a module script URL names. Undefined when it is remote,

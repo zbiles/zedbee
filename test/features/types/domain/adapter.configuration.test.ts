@@ -1,7 +1,7 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { typescriptAdapter } from "../../../../src/features/types/domain/adapter.js";
+import { typescriptAdapter } from "#src/features/types/domain/adapter.js";
 import { fixtures, changes, context } from "./adapter-fixture.js";
 
 describe("TypeScript observation adapter", () => {

@@ -2,7 +2,7 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
-import { installationIdentity } from "../../../../src/features/service/data/identity.js";
+import { installationIdentity } from "#src/features/service/data/identity.js";
 
 it("keeps the reason an installation could not be read", async () => {
   const root = await realpath(

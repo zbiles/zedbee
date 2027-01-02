@@ -1,4 +1,4 @@
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 
 type SecretContentErrorCode = "SECRET_FILE_TOO_LARGE" | "SECRET_FILE_UNSAFE";
 

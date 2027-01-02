@@ -1,11 +1,11 @@
 import {
   checkProgressStatus,
   type ScanEvent,
-} from "../../../check-engine/index.js";
+} from "#src/features/check-engine/index.js";
 import { coldScanReference } from "../cold-scan-reference.js";
-import { SCAN_PHASE_LABELS } from "../../domain/report/sections/scan-phase-labels.js";
-import { countLabel, countNoun } from "../../../../shared/count-label.js";
-import type { ThemeTone } from "../../../../shared/ui/theme.js";
+import { SCAN_PHASE_LABELS } from "#src/features/scan/domain/report/sections/scan-phase-labels.js";
+import { countLabel, countNoun } from "#src/shared/count-label.js";
+import type { ThemeTone } from "#src/shared/ui/theme.js";
 import { stateLabel, statusTone } from "./check-status.js";
 
 const VISIBLE_ENTRIES = 6;

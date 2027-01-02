@@ -1,6 +1,9 @@
-import { defined } from "../../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type { ParsedAdvisoryResponse } from "./schemas.js";
-import type { OsvAdvisory, OsvRangeEvent } from "../../contract/osv/types.js";
+import type {
+  OsvAdvisory,
+  OsvRangeEvent,
+} from "#src/features/vulnerabilities/contract/osv/types.js";
 
 export function normalizeAdvisory(parsed: ParsedAdvisoryResponse): OsvAdvisory {
   return Object.freeze({

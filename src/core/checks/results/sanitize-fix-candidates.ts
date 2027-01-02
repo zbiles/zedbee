@@ -1,15 +1,15 @@
-import { isRecord } from "../../../shared/is-record.js";
+import { isRecord } from "#src/shared/is-record.js";
 import {
   isExactFixCheck,
   isFormatFixCheck,
-} from "../../catalog/fixable-checks.js";
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
-import { displayLabel } from "../../../shared/display-text.js";
+} from "#src/core/catalog/fixable-checks.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
+import { displayLabel } from "#src/shared/display-text.js";
 import {
   formattingSettingsSchema,
   type FormattingSettings,
-} from "../../configuration/checks/formatting.js";
+} from "#src/core/configuration/checks/formatting.js";
 import type { FormattingFixSelection } from "../contract/project-prettier.js";
 import type {
   CheckFixCandidate,

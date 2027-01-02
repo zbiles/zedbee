@@ -1,4 +1,4 @@
-import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
 
 /** Stops analysis when entries cannot be inferred without running project code. */
 export function unsupportedEntrypoint(path: string, reason: string): never {

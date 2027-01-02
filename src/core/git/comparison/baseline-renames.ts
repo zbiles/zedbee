@@ -1,4 +1,4 @@
-import { normalizeRepositoryRelativePath } from "../../../shared/repository-path.js";
+import { normalizeRepositoryRelativePath } from "#src/shared/repository-path.js";
 import type { ChangeSet } from "../change-set.js";
 
 export function baselineRenameMap(

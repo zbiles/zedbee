@@ -1,8 +1,8 @@
 import { expect, it } from "vitest";
-import { pairSourceMoveLocations } from "../../../../../src/features/check-engine/domain/results/pair-source-moves.js";
-import { collectMetricEntitySpans } from "../../../../../src/core/findings/attribution/entities.js";
-import { buildSourceMoveMap } from "../../../../../src/core/findings/attribution/source-moves.js";
-import type { Observation } from "../../../../../src/core/findings/types.js";
+import { pairSourceMoveLocations } from "#src/features/check-engine/domain/results/pair-source-moves.js";
+import { collectMetricEntitySpans } from "#src/core/findings/attribution/entities.js";
+import { buildSourceMoveMap } from "#src/core/findings/attribution/source-moves.js";
+import type { Observation } from "#src/core/findings/types.js";
 
 it("leaves problems in code that did not move to be paired by place", () => {
   const observation: Observation = {

@@ -3,8 +3,8 @@ import { readFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
-import { runRuff } from "../../../../src/features/python/data/ruff-process.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { runRuff } from "#src/features/python/data/ruff-process.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 /** Long enough for a busy computer; nothing waits this long when it works. */

@@ -1,22 +1,22 @@
-import { leavesFolder } from "../../../shared/repository-path.js";
-import { isRecord } from "../../../shared/is-record.js";
+import { leavesFolder } from "#src/shared/repository-path.js";
+import { isRecord } from "#src/shared/is-record.js";
 import { join, posix } from "node:path";
-import { readJsonData } from "../../../core/files/read-json.js";
-import type { SnapshotRegistry } from "../../../core/files/snapshot-registry.js";
+import { readJsonData } from "#src/core/files/read-json.js";
+import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
 import type {
   RepositoryInspection,
   WorkspaceInspection,
-} from "../../../core/project/types.js";
-import { compareCodeUnits } from "../../../shared/compare.js";
+} from "#src/core/project/types.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import {
   URL_SCHEME,
   WINDOWS_PATH,
-} from "../../../core/checks/project/import-specifier.js";
+} from "#src/core/checks/project/import-specifier.js";
 import {
   publishedSource,
   publishedSources,
-} from "../../../core/checks/project/built-source.js";
-import { packageExportTargetsForConditions } from "../../../core/checks/project/package-export-targets.js";
+} from "#src/core/checks/project/built-source.js";
+import { packageExportTargetsForConditions } from "#src/core/checks/project/package-export-targets.js";
 
 function entrypointRecord(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) {

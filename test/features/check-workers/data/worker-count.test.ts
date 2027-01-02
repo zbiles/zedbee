@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { analyzerWorkerCount } from "../../../../src/features/check-workers/data/worker-count.js";
+import { analyzerWorkerCount } from "#src/features/check-workers/data/worker-count.js";
 
 const GIB = 1024 ** 3;
 

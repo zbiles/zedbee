@@ -9,10 +9,10 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { telemetryEventSchema } from "../../../../src/features/telemetry/contract/schema.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { telemetryEventSchema } from "#src/features/telemetry/contract/schema.js";
 import { randomUUID } from "node:crypto";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

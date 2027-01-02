@@ -1,11 +1,11 @@
-import { previewPrettierSettingsImport } from "../../../../../src/features/init/domain/prettier/import.js";
-import { GitClient } from "../../../../../src/core/git/client.js";
+import { previewPrettierSettingsImport } from "#src/features/init/domain/prettier/import.js";
+import { GitClient } from "#src/core/git/client.js";
 import { cp, mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FORMATTING_SETTINGS } from "../../../../../src/core/configuration/checks/formatting.js";
-import { createInspectionFixture } from "../../../../core/project/fixture.js";
-import { markerExists } from "../../../../helpers/marker-exists.js";
+import { DEFAULT_FORMATTING_SETTINGS } from "#src/core/configuration/checks/formatting.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { markerExists } from "#test/helpers/marker-exists.js";
 
 describe("previewPrettierSettingsImport", () => {
   it("imports only live repository settings and ignore rules despite ignored checkout symlinks", async () => {

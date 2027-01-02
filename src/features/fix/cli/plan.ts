@@ -1,12 +1,12 @@
-import { defined } from "../../../shared/defined.js";
-import { FIXABLE_CHECK_IDS } from "../../../core/catalog/fixable-checks.js";
-import { validConfigPath } from "../../../core/configuration/selection-path.js";
+import { defined } from "#src/shared/defined.js";
+import { FIXABLE_CHECK_IDS } from "#src/core/catalog/fixable-checks.js";
+import { validConfigPath } from "#src/core/configuration/selection-path.js";
 import { FixApplyInterruptedError } from "../contract/apply-errors.js";
 import { maintainPlan } from "../domain/plan-store.js";
 import type { PreparedFixPlan, FixResult } from "../contract/types.js";
-import { Environment } from "../../../shared/settings/environment.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { timeCommandStage } from "../../reports/index.js";
+import { Environment } from "#src/shared/settings/environment.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { timeCommandStage } from "#src/features/reports/index.js";
 import { formatFor } from "./output.js";
 import {
   type FixRun,

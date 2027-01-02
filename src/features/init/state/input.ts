@@ -5,7 +5,7 @@ import { reviewFocusIndex } from "./focus.js";
 import {
   isInterruptInput,
   viewportScrollDelta,
-} from "../../../shared/ui/prompt-input.js";
+} from "#src/shared/ui/prompt-input.js";
 
 /** Wheel and page keys scroll either screen. Returns whether input was used. */
 function handleScrollInput(

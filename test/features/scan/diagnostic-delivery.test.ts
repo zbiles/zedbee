@@ -1,20 +1,20 @@
-import { fixPlanItem } from "../../helpers/fix-plan.js";
+import { fixPlanItem } from "#test/helpers/fix-plan.js";
 import { describe, expect, it } from "vitest";
-import { executeScanCommand } from "../../../src/features/scan/cli/command.js";
-import type { ScanCommandDependencies } from "../../../src/features/scan/cli/run.js";
-import { executeFixCommand } from "../../../src/features/fix/cli/command.js";
-import type { FixCommandDependencies } from "../../../src/features/fix/cli/run.js";
-import { renderJson } from "../../../src/features/scan/domain/report/formats/json.js";
-import { renderSarif } from "../../../src/features/scan/domain/report/formats/sarif.js";
-import { FixPlanCleanupError } from "../../../src/features/fix/domain/build-plan.js";
-import { renderFixPlanJson } from "../../../src/features/fix/domain/public-plan.js";
+import { executeScanCommand } from "#src/features/scan/cli/command.js";
+import type { ScanCommandDependencies } from "#src/features/scan/cli/run.js";
+import { executeFixCommand } from "#src/features/fix/cli/command.js";
+import type { FixCommandDependencies } from "#src/features/fix/cli/run.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { renderSarif } from "#src/features/scan/domain/report/formats/sarif.js";
+import { FixPlanCleanupError } from "#src/features/fix/domain/build-plan.js";
+import { renderFixPlanJson } from "#src/features/fix/domain/public-plan.js";
 import {
   AnalysisSessionCleanupError,
   retainCleanupFailure,
-} from "../../../src/core/git/snapshot/cleanup-failure.js";
-import type { AnalyzerDiagnostic } from "../../../src/core/findings/analyzer-diagnostic.js";
-import type { PreparedFixPlan } from "../../../src/features/fix/contract/types.js";
-import { createReport } from "../../helpers/scan-report.js";
+} from "#src/core/git/snapshot/cleanup-failure.js";
+import type { AnalyzerDiagnostic } from "#src/core/findings/analyzer-diagnostic.js";
+import type { PreparedFixPlan } from "#src/features/fix/contract/types.js";
+import { createReport } from "#test/helpers/scan-report.js";
 
 const diagnostic: AnalyzerDiagnostic = {
   checkId: "lint",
@@ -545,9 +545,8 @@ it("includes fix maintenance observations while dropping unreviewed fields", asy
 it("delivers safe scan timings to diagnostics stderr without changing the canonical outcome", async () => {
   const io = terminal();
   const { ScanPerformanceRecorder } =
-    await import("../../../src/core/performance/scan-performance.js");
-  const { ZEDBEE_VERSION } =
-    await import("../../../src/shared/package-version.js");
+    await import("#src/core/performance/scan-performance.js");
+  const { ZEDBEE_VERSION } = await import("#src/shared/package-version.js");
   const recorder = new ScanPerformanceRecorder();
   recorder.record({ checkId: "types", kind: "elapsed", durationMs: 150 });
   recorder.record({ checkId: "types", kind: "queue", durationMs: 100 });

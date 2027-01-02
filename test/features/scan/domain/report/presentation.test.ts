@@ -1,25 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
-import { compareFindings } from "../../../../../src/core/findings/summarize.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../../src/core/catalog/supported-eslint-version.js";
-import { omitSourceExcerpts } from "../../../../../src/features/scan/domain/source-excerpts.js";
-import type {
-  Finding,
-  CheckResult,
-} from "../../../../../src/core/findings/types.js";
+import { compareFindings } from "#src/core/findings/summarize.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
+import { omitSourceExcerpts } from "#src/features/scan/domain/source-excerpts.js";
+import type { Finding, CheckResult } from "#src/core/findings/types.js";
 import {
   prepareTerminalPresentation,
   type PreparePresentationOptions,
-} from "../../../../../src/features/scan/domain/report/presentation.js";
-import type { TemporaryReportRequest } from "../../../../../src/features/reports/data/temporary/common.js";
-import type { TemporaryReportResult } from "../../../../../src/features/reports/data/temporary/common.js";
-import type { TemporaryReportStore } from "../../../../../src/features/reports/data/temporary/common.js";
-import { renderJson } from "../../../../../src/features/scan/domain/report/formats/json.js";
-import { EMPTY_AGENT_GUIDANCE } from "../../../../../src/core/configuration/agent-guidance.js";
-import type { ScanReport } from "../../../../../src/features/reports/contract/scan-report.js";
-import {
-  createFinding,
-  createReport,
-} from "../../../../helpers/scan-report.js";
+} from "#src/features/scan/domain/report/presentation.js";
+import type { TemporaryReportRequest } from "#src/features/reports/data/temporary/common.js";
+import type { TemporaryReportResult } from "#src/features/reports/data/temporary/common.js";
+import type { TemporaryReportStore } from "#src/features/reports/data/temporary/common.js";
+import { renderJson } from "#src/features/scan/domain/report/formats/json.js";
+import { EMPTY_AGENT_GUIDANCE } from "#src/core/configuration/agent-guidance.js";
+import type { ScanReport } from "#src/features/reports/contract/scan-report.js";
+import { createFinding, createReport } from "#test/helpers/scan-report.js";
 
 function findings(count: number, withSource = false): Finding[] {
   return Array.from({ length: count }, (_, index) =>
@@ -590,7 +584,7 @@ it.each([29, 300])(
       renderJson(report),
     );
     const { renderText } =
-      await import("../../../../../src/features/scan/domain/report/formats/text.js");
+      await import("#src/features/scan/domain/report/formats/text.js");
     const text = renderText(report, { width: 120, color: false, presentation });
     expect(text).toContain(
       `${count - 23} more blocking findings: lint / @typescript-eslint/no-unsafe-call`,

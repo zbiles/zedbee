@@ -1,24 +1,24 @@
-import { relativeRepositoryPath } from "../../../shared/repository-path.js";
+import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import type { Diagnostic } from "../contract/diagnostic-types.js";
 import {
   escapeLabelControls,
   workspaceLabel,
 } from "./workspace-installation.js";
-import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../core/catalog/supported-eslint-version.js";
+import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
 import {
   findProjectEslintConfig,
   hasProjectEslintTrust,
   createProjectEslintInstallationResolver,
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
-} from "../../lint/index.js";
-import { loadConfig } from "../../../core/configuration/load-config.js";
+} from "#src/features/lint/index.js";
+import { loadConfig } from "#src/core/configuration/load-config.js";
 import {
   assertProjectEslintConfiguration,
   resolveWorkspaceLintPolicy,
-} from "../../../core/configuration/project-eslint.js";
-import { inspectRepository } from "../../../core/project/inspect-repository.js";
-import { captureWorkingTreeRegistry } from "../../../core/files/working-tree-registry.js";
+} from "#src/core/configuration/project-eslint.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
 
 interface ProjectEslintWorkspaceReport {
   readonly description: string;

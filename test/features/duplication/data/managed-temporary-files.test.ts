@@ -16,9 +16,9 @@ import { fileURLToPath } from "node:url";
 import { cruise } from "dependency-cruiser";
 import { execa } from "execa";
 import { describe, expect, onTestFinished, test } from "vitest";
-import { createManagedOutputDirectory } from "../../../../src/features/duplication/data/managed-output-directory.js";
-import { writeManagedJsonConfig } from "../../../../src/features/duplication/data/managed-json-config.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createManagedOutputDirectory } from "#src/features/duplication/data/managed-output-directory.js";
+import { writeManagedJsonConfig } from "#src/features/duplication/data/managed-json-config.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 function isContainedBy(parent: string, child: string): boolean {
   const pathFromParent = relative(parent, child);

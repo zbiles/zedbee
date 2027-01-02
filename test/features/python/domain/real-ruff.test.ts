@@ -4,17 +4,17 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { execa } from "execa";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
-import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
-import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
-import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
-import type { PythonCheckId } from "../../../../src/features/python/domain/adapters.js";
-import { ruleMessage } from "../../../../src/features/python/domain/rule-messages.js";
+import * as formatDiff from "#src/features/formatting/data/format-diff.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import type { CheckRunContext } from "#src/core/checks/contract/adapter.js";
+import { changeSetFromMap } from "#src/core/git/change-set.js";
+import type { PythonCheckId } from "#src/features/python/domain/adapters.js";
+import { ruleMessage } from "#src/features/python/domain/rule-messages.js";
 import {
   lintDefaults,
   securityDefaults,
-} from "../../../../src/features/python/domain/ruff-rules.js";
-import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
+} from "#src/features/python/domain/ruff-rules.js";
+import { createPythonAnalysis } from "#src/features/python/domain/session.js";
 
 const parser = fileURLToPath(
   new URL(

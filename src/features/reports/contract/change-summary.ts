@@ -1,4 +1,4 @@
-import type { ChangeSet } from "../../../core/git/change-set.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
 export type ChangeSummary = Readonly<{
   added: number;
   modified: number;

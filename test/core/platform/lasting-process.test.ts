@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withoutRelativePreloads } from "../../../src/core/platform/lasting-process.js";
+import { withoutRelativePreloads } from "#src/core/platform/lasting-process.js";
 
 describe("withoutRelativePreloads", () => {
   it.each([

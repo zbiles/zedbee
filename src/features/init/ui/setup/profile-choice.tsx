@@ -2,11 +2,11 @@ import { Box } from "ink";
 import {
   PROFILE_IDS,
   type ProfileId,
-} from "../../../../core/configuration/profile-ids.js";
-import { focusMarker } from "../../../../shared/ui/choice-row.js";
-import { TonedText } from "../../../../shared/ui/toned-text.js";
-import { PROFILE_FOCUS_INDEX } from "../../state/focus.js";
-import type { SetupSectionProps } from "../../state/setup/section-props.js";
+} from "#src/core/configuration/profile-ids.js";
+import { focusMarker } from "#src/shared/ui/choice-row.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
+import { PROFILE_FOCUS_INDEX } from "#src/features/init/state/focus.js";
+import type { SetupSectionProps } from "#src/features/init/state/setup/section-props.js";
 
 const PROFILE_EXPLANATIONS = {
   fast: "Fast local checks for tight feedback loops.",

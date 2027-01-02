@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { ConfigError } from "../../../src/core/configuration/config-error.js";
-import { parseConfigSource } from "../../../src/core/configuration/parse-config.js";
-import { upgradeConfigSource } from "../../../src/core/configuration/upgrade-config.js";
+import { ConfigError } from "#src/core/configuration/config-error.js";
+import { parseConfigSource } from "#src/core/configuration/parse-config.js";
+import { upgradeConfigSource } from "#src/core/configuration/upgrade-config.js";
 
 const outdated = `{
   // Our settings

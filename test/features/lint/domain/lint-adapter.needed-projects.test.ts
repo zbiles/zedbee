@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { createSnapshotProgram } from "../../../../src/core/checks/compiler/host/compiler-host.js";
-import { createLintAdapter } from "../../../../src/features/lint/domain/lint-adapter.js";
+import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
+import { createLintAdapter } from "#src/features/lint/domain/lint-adapter.js";
 import { changes, context, pair } from "./lint-adapter-fixture.js";
 
-vi.mock("../../../../src/core/checks/compiler/host/compiler-host.js", {
+vi.mock("#src/core/checks/compiler/host/compiler-host.js", {
   spy: true,
 });
 

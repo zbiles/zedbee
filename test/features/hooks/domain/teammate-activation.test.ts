@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import { detectHookIntegration } from "../../../../src/features/hooks/domain/detect.js";
-import { installedHookCommand } from "../../../../src/features/hooks/domain/installed-command.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { detectHookIntegration } from "#src/features/hooks/domain/detect.js";
+import { installedHookCommand } from "#src/features/hooks/domain/installed-command.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function sharedSetup(cliPath: string) {
   const repo = await createGitRepository();

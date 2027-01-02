@@ -1,5 +1,5 @@
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { ScanEvent } from "../../check-engine/index.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
 import { TextProgress } from "../state/live/text-progress.js";
 
 /** Text output is also used by hooks whose stdout and stderr are captured. */

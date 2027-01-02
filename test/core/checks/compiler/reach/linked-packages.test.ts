@@ -1,10 +1,10 @@
 import { mkdir, symlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { expect, it } from "vitest";
-import { isIndependentOfChanges } from "../../../../../src/core/checks/compiler/reach/independence.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../project/fixture.js";
+import { isIndependentOfChanges } from "#src/core/checks/compiler/reach/independence.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 const CHANGED = "packages/core";
 

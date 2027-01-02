@@ -6,7 +6,7 @@ const spawn = vi.hoisted(() => vi.fn(() => ({ on: vi.fn(), unref: vi.fn() })));
 vi.mock("node:child_process", () => ({ spawn }));
 
 const { launchBackgroundNode } =
-  await import("../../../src/core/platform/background-node.js");
+  await import("#src/core/platform/background-node.js");
 
 describe("launchBackgroundNode", () => {
   it("starts where neither the caller nor a reinstall can remove its folder", () => {

@@ -1,15 +1,15 @@
-import { MANAGED_SOURCE_PATH } from "../../../../core/project/source-paths.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
+import { MANAGED_SOURCE_PATH } from "#src/core/project/source-paths.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
 import {
   assertInstalledPackagesUnchanged,
   forgetInstalledPackages,
-} from "../../../../core/checks/compiler/reach/installed-packages.js";
+} from "#src/core/checks/compiler/reach/installed-packages.js";
 import pLimit from "p-limit";
 import type {
   CheckAdapter,
   CheckExecutionResult,
-} from "../../../../core/checks/contract/adapter.js";
-import { compareCodeUnits } from "../../../../shared/compare.js";
+} from "#src/core/checks/contract/adapter.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import { adapterBaseContext, type DispatchContext } from "./context.js";
 import { createDispatchObservationCollector } from "./observation-collector.js";
 import { settleInspectionCoverage } from "./coverage.js";

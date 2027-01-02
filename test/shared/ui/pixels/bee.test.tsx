@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { forceColorInEachTest } from "../../../helpers/force-color.js";
+import { forceColorInEachTest } from "#test/helpers/force-color.js";
 
 forceColorInEachTest();
 
@@ -7,8 +7,7 @@ describe("PixelBee", () => {
   it("renders the compact bee as six proportional half-block rows", async () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { PixelBee } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+    const { PixelBee } = await import("#src/shared/ui/pixels/bee.js");
     const frame = render(
       React.createElement(PixelBee, { compact: true, color: false }),
     ).lastFrame()!;
@@ -28,8 +27,7 @@ describe("PixelBee", () => {
   it("keeps full-size bee geometry unchanged", async () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { PixelBee } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+    const { PixelBee } = await import("#src/shared/ui/pixels/bee.js");
     const lines = render(React.createElement(PixelBee, { color: false }))
       .lastFrame()!
       .split("\n");
@@ -41,8 +39,7 @@ describe("PixelBee", () => {
   it("compacts mirrored motion trails to the stinger half-row", async () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
-    const { PixelBee } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+    const { PixelBee } = await import("#src/shared/ui/pixels/bee.js");
     const frame = render(
       React.createElement(PixelBee, {
         compact: true,
@@ -61,7 +58,7 @@ describe("PixelBee", () => {
     const React = await import("react");
     const { render } = await import("ink-testing-library");
     const { PixelBee, pixelBeeHeight } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+      await import("#src/shared/ui/pixels/bee.js");
     expect(pixelBeeHeight(true)).toBe(6);
     expect(pixelBeeHeight(false)).toBe(11);
     const normal = render(
@@ -102,7 +99,7 @@ describe("PixelBee", () => {
     const React = await import("react");
     const { render: renderWithColor } = await import("ink-testing-library");
     const { PixelBee: ColoredPixelBee } =
-      await import("../../../../src/shared/ui/pixels/bee.js");
+      await import("#src/shared/ui/pixels/bee.js");
     const frame = renderWithColor(
       React.createElement(ColoredPixelBee, { compact: true, color: true }),
     ).lastFrame()!;

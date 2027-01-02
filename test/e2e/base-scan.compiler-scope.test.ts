@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runScan } from "../../src/features/scan/domain/run-scan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
 
 describe("committed range compiler scope with JSON data", () => {
   it("skips independent missing installations for mixed source and data changes", async () => {

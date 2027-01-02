@@ -1,4 +1,4 @@
-import type { InitProposal } from "../../contract/types.js";
+import type { InitProposal } from "#src/features/init/contract/types.js";
 
 export function scopeText({
   formattingScope,

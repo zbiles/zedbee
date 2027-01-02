@@ -2,8 +2,8 @@ import { expect, it } from "vitest";
 import { existsSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { executeTelemetryCommand } from "../../../../src/features/telemetry/cli/command.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { executeTelemetryCommand } from "#src/features/telemetry/cli/command.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

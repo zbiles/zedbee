@@ -1,6 +1,6 @@
-import { LIMITS } from "../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { describe, expect, it } from "vitest";
-import { resolveGitResourcePolicy } from "../../../src/core/git/resource-policy.js";
+import { resolveGitResourcePolicy } from "#src/core/git/resource-policy.js";
 
 describe("resolveGitResourcePolicy", () => {
   it("says that a bare number needs a unit", () => {

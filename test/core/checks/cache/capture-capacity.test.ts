@@ -1,11 +1,11 @@
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { expect, it } from "vitest";
 import { join } from "node:path";
 import { writeFile } from "node:fs/promises";
-import { CapturedDependencies } from "../../../../src/core/checks/cache/captured-dependencies.js";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
 
-import { verifyComparisonInputs } from "../../../../src/core/checks/cache/comparison-inputs.js";
-import { createInspectionFixture } from "../../project/fixture.js";
+import { verifyComparisonInputs } from "#src/core/checks/cache/comparison-inputs.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
 
 it("keeps a complete validated dependency witness beyond twenty thousand probes", async () => {
   const fixture = await createInspectionFixture();

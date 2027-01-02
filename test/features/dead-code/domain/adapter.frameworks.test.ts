@@ -1,11 +1,11 @@
 import { access, mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { deadCodeAdapter } from "../../../../src/features/dead-code/domain/adapter.js";
-import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
-import { inspectRepository } from "../../../../src/core/project/inspect-repository.js";
-import { createInspectionFixture } from "../../../core/project/fixture.js";
-import { validateDependencyInputs } from "../../../../src/core/checks/cache/captured-dependencies.js";
+import { deadCodeAdapter } from "#src/features/dead-code/domain/adapter.js";
+import { resolveConfig } from "#src/core/configuration/profiles.js";
+import { inspectRepository } from "#src/core/project/inspect-repository.js";
+import { createInspectionFixture } from "#test/core/project/fixture.js";
+import { validateDependencyInputs } from "#src/core/checks/cache/captured-dependencies.js";
 import { knipName, context } from "./adapter-fixture.js";
 
 describe("captured Next framework entries", () => {

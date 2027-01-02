@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { identitiesOf } from "../../../../helpers/changed-identities.js";
-import { attributeMetricDelta } from "../../../../../src/features/check-engine/domain/results/metrics.js";
-import { fingerprintObservation } from "../../../../../src/core/findings/attribution/fingerprint.js";
-import type {
-  ChangedEntity,
-  Observation,
-} from "../../../../../src/core/findings/types.js";
+import { identitiesOf } from "#test/helpers/changed-identities.js";
+import { attributeMetricDelta } from "#src/features/check-engine/domain/results/metrics.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
+import type { ChangedEntity, Observation } from "#src/core/findings/types.js";
 
 const entity: ChangedEntity = {
   kind: "function",

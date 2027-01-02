@@ -3,7 +3,7 @@ import type { FixPlan } from "../contract/types.js";
 import {
   BrandedCommandPanel,
   BrandedCommandPanelRule,
-} from "../../../shared/ui/branded-command-frame.js";
+} from "#src/shared/ui/branded-command-frame.js";
 import { FileSummaries } from "./file-summaries.js";
 import { PlanSummary } from "./plan-summary.js";
 

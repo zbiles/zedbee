@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, onTestFinished } from "vitest";
-import { executeChecksCommand } from "../../../src/features/check-catalog/cli/command.js";
-import * as installation from "../../../src/features/python/data/installation.js";
-import { createGitRepository } from "../../helpers/git-repository.js";
+import { executeChecksCommand } from "#src/features/check-catalog/cli/command.js";
+import * as installation from "#src/features/python/data/installation.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 async function fixture(mixed = false) {
   const repo = await createGitRepository();

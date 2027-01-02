@@ -10,10 +10,10 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
-import type { GitClient } from "../../../../src/core/git/client.js";
-import type { GitBlobVisitor } from "../../../../src/core/git/snapshot/batch-object-stream.js";
-import type { SnapshotEntry } from "../../../../src/core/git/snapshot/entries.js";
-import { materializeEntries } from "../../../../src/core/git/snapshot/materialize.js";
+import type { GitClient } from "#src/core/git/client.js";
+import type { GitBlobVisitor } from "#src/core/git/snapshot/batch-object-stream.js";
+import type { SnapshotEntry } from "#src/core/git/snapshot/entries.js";
+import { materializeEntries } from "#src/core/git/snapshot/materialize.js";
 
 const OBJECT_ID = "a".repeat(40);
 

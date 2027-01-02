@@ -4,8 +4,8 @@ import { createRequire, registerHooks } from "node:module";
 import { dirname, posix } from "node:path";
 import { pathToFileURL } from "node:url";
 import type * as OxcParser from "oxc-parser";
-import type { CapturedDependencies } from "../../../core/checks/cache/captured-dependencies.js";
-import { managedKnipEntry } from "../../../core/checks/contract/managed-knip.js";
+import type { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
+import { managedKnipEntry } from "#src/core/checks/contract/managed-knip.js";
 import { createPackageMetadataReader } from "./package-metadata.js";
 
 const globals = globalThis as unknown as Record<string, unknown>;

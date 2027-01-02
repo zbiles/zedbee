@@ -1,21 +1,21 @@
-import { defined } from "../../../shared/defined.js";
+import { defined } from "#src/shared/defined.js";
 import type {
   CheckResult,
   Finding,
   IncompleteDisposition,
-} from "../../findings/types.js";
+} from "#src/core/findings/types.js";
 import {
   type ValidatedSnapshotPath,
   validateReportableSnapshotPath,
-} from "../../git/snapshot/path.js";
-import { displayLabel, displayProse } from "../../../shared/display-text.js";
+} from "#src/core/git/snapshot/path.js";
+import { displayLabel, displayProse } from "#src/shared/display-text.js";
 import {
   incompleteComparisonContext,
   sanitizeComparisonContext,
 } from "../contract/comparison-context.js";
-import { sanitizeCoverageEvidence } from "../../findings/coverage-evidence.js";
+import { sanitizeCoverageEvidence } from "#src/core/findings/coverage-evidence.js";
 import { sanitizeEslintAnalysis } from "./sanitize-eslint-analysis.js";
-import { sanitizeScopeReason } from "../../catalog/scope-reason.js";
+import { sanitizeScopeReason } from "#src/core/catalog/scope-reason.js";
 import { sanitizeFinding } from "./sanitize-finding.js";
 import { sanitizeError } from "./sanitize-error.js";
 import {

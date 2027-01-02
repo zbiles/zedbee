@@ -1,7 +1,7 @@
-import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import type { PathExclusion } from "../../../core/configuration/resolved-config.js";
-import type { ChangeSet } from "../../../core/git/change-set.js";
-import type { GitClient } from "../../../core/git/client.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import type { PathExclusion } from "#src/core/configuration/resolved-config.js";
+import type { ChangeSet } from "#src/core/git/change-set.js";
+import type { GitClient } from "#src/core/git/client.js";
 import type { AnalysisSessionDependencies } from "./dependencies.js";
 import type { BaseComparison, SessionRun } from "./session-run.js";
 

@@ -1,8 +1,8 @@
 import { access } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createDefaultDiagnosticProbe } from "../../../../src/features/doctor/domain/diagnostics.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { createDefaultDiagnosticProbe } from "#src/features/doctor/domain/diagnostics.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 describe("doctor project ESLint", () => {
   it("reports managed defaults as static JSX checks", async () => {
@@ -49,7 +49,7 @@ it.each(["parent", "child", "unsupported"] as const)(
   "selects the %s flat configuration consistently across probes and execution",
   async (kind) => {
     const { findProjectEslintConfig } =
-      await import("../../../../src/features/lint/data/project/config-file.js");
+      await import("#src/features/lint/data/project/config-file.js");
     const repo = await createGitRepository();
     await repo.write("app/.eslintrc.json", "{}");
     if (kind !== "unsupported")
@@ -72,8 +72,7 @@ it.each(["parent", "child", "unsupported"] as const)(
 
 it("shares a repository installation inspection between required workspaces", async () => {
   const { vi } = await import("vitest");
-  const registry =
-    await import("../../../../src/core/files/capture-snapshot-registry.js");
+  const registry = await import("#src/core/files/capture-snapshot-registry.js");
   const capture = vi.spyOn(registry, "captureSnapshotRegistry");
   try {
     const repo = await createGitRepository();

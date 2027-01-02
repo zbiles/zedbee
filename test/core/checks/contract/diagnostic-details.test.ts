@@ -1,13 +1,13 @@
 import { expect, it } from "vitest";
 import ts from "typescript";
-import { captureDiagnosticDetails } from "../../../../src/core/checks/results/diagnostic-capture.js";
+import { captureDiagnosticDetails } from "#src/core/checks/results/diagnostic-capture.js";
 import {
   retainDiagnosticDetails,
   applyDiagnosticDetails,
   withDiagnosticDetailSession,
-} from "../../../../src/core/checks/results/diagnostic-session.js";
-import { convertTypescriptDiagnostic } from "../../../../src/features/types/domain/convert-diagnostic.js";
-import { fingerprintObservation } from "../../../../src/core/findings/attribution/fingerprint.js";
+} from "#src/core/checks/results/diagnostic-session.js";
+import { convertTypescriptDiagnostic } from "#src/features/types/domain/convert-diagnostic.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
 
 it("restores module and member names only in contextual final reports", async () => {
   await withDiagnosticDetailSession(async () => {
@@ -84,7 +84,7 @@ it("does not reuse details across scan sessions", async () => {
 
 it("retains warm-cache eligibility for clean results and messages without names", async () => {
   const { needsContextualDiagnosticDetails } =
-    await import("../../../../src/core/checks/results/diagnostic-session.js");
+    await import("#src/core/checks/results/diagnostic-session.js");
   const set = {
     checkId: "types",
     target: { id: ".", kind: "workspace" as const, relativeRoot: "." },
@@ -121,7 +121,7 @@ it("retains warm-cache eligibility for clean results and messages without names"
 
 it("rejects malformed and unbounded private detail envelopes", async () => {
   const { sanitizeDiagnosticDetails } =
-    await import("../../../../src/core/checks/contract/diagnostic-details.js");
+    await import("#src/core/checks/contract/diagnostic-details.js");
   expect(() =>
     sanitizeDiagnosticDetails(Array.from({ length: 257 }, () => ({}))),
   ).toThrow();
@@ -152,9 +152,9 @@ it.each([
   "restores reviewed %s vocabulary and requests fresh context on cache hits",
   async (rule, original) => {
     const { recordDiagnosticDetail } =
-      await import("../../../../src/core/checks/results/diagnostic-capture.js");
+      await import("#src/core/checks/results/diagnostic-capture.js");
     const { needsContextualDiagnosticDetails } =
-      await import("../../../../src/core/checks/results/diagnostic-session.js");
+      await import("#src/core/checks/results/diagnostic-session.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: rule.startsWith("typescript/") ? "types" : "reactCorrectness",
@@ -193,7 +193,7 @@ it.each([
 it("keeps a 4096-character cut valid when it lands on a space", async () => {
   await withDiagnosticDetailSession(async () => {
     const { recordDiagnosticDetail } =
-      await import("../../../../src/core/checks/results/diagnostic-capture.js");
+      await import("#src/core/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const prefix = "Cannot find name '";
     const original = `${prefix}${"a".repeat(4095 - prefix.length)} b'.`;
@@ -227,9 +227,9 @@ it("keeps a 4096-character cut valid when it lands on a space", async () => {
 
 it("retains a useful source-free fallback when an unsupported diagnostic is reused", async () => {
   const { retainDiagnosticDetails } =
-    await import("../../../../src/core/checks/results/diagnostic-session.js");
+    await import("#src/core/checks/results/diagnostic-session.js");
   const { fingerprintObservation } =
-    await import("../../../../src/core/findings/attribution/fingerprint.js");
+    await import("#src/core/findings/attribution/fingerprint.js");
   const observation = {
     check: "reactCorrectness",
     rule: "react-hooks/set-state-in-effect",
@@ -272,7 +272,7 @@ it.each([
   "reviews prop validation names without exposing secrets",
   async (name, source, redacted) => {
     const { recordDiagnosticDetail } =
-      await import("../../../../src/core/checks/results/diagnostic-capture.js");
+      await import("#src/core/checks/results/diagnostic-capture.js");
     const root = "/tmp/diagnostic-test";
     const observation = {
       check: "reactCorrectness",
@@ -310,7 +310,7 @@ it.each([
 
 it("only skips contextual reruns when every supported target is explicitly paired", async () => {
   const { needsContextualDiagnosticDetails } =
-    await import("../../../../src/core/checks/results/diagnostic-session.js");
+    await import("#src/core/checks/results/diagnostic-session.js");
   const item = {
     check: "types",
     rule: "typescript/TS2305",

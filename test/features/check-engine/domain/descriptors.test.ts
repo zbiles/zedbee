@@ -1,13 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
-import { CHECK_METADATA } from "../../../../src/core/checks/contract/metadata.js";
-import { createManagedAdapters } from "../../../../src/features/check-engine/domain/descriptors.js";
+import { CHECK_METADATA } from "#src/core/checks/contract/metadata.js";
+import { createManagedAdapters } from "#src/features/check-engine/domain/descriptors.js";
 import {
   serializeCheckContext,
   restoreCheckContext,
-} from "../../../../src/core/checks/contract/serialized-context.js";
-import { runAnalyzerJob } from "../../../../src/features/check-workers/data/run-job.js";
-import { context } from "../../check-workers/data/descriptor-context-fixture.js";
+} from "#src/core/checks/contract/serialized-context.js";
+import { runAnalyzerJob } from "#src/features/check-workers/data/run-job.js";
+import { context } from "#test/features/check-workers/data/descriptor-context-fixture.js";
 
 describe("default managed execution descriptors", () => {
   it.each(Object.keys(CHECK_METADATA))(

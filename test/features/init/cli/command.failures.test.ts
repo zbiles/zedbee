@@ -2,9 +2,9 @@ import { mkdtemp, readdir, realpath, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { executeInitCommand } from "../../../../src/features/init/cli/command.js";
-import { resolveGitRepositoryRoot } from "../../../../src/core/git/repository-root.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+import { executeInitCommand } from "#src/features/init/cli/command.js";
+import { resolveGitRepositoryRoot } from "#src/core/git/repository-root.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 import { dependencies, terminal } from "./command-fixture.js";
 
 async function failure(

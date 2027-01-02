@@ -1,11 +1,11 @@
-import { hasOnlyFields } from "../../../shared/is-record.js";
+import { hasOnlyFields } from "#src/shared/is-record.js";
 import { randomBytes } from "node:crypto";
 import { type Socket, connect } from "node:net";
-import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
+import { ServiceUnavailableError } from "#src/core/platform/service-unavailable.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
 import { ServiceClient } from "./client-connection.js";
 import { ByteBudget, proof, verifyProof } from "../contract/protocol.js";
-import { SHA256_HEX } from "../../../shared/sha256.js";
+import { SHA256_HEX } from "#src/shared/sha256.js";
 import type { ServiceRecord, ServiceState } from "./state.js";
 import { ServiceConnection, serviceEndpoint } from "./transport.js";
 

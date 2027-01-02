@@ -1,14 +1,14 @@
 import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
-} from "../../../../core/configuration/resolved-config.js";
-import type { FilePolicyResolver } from "../../../../core/configuration/file-policy.js";
+} from "#src/core/configuration/resolved-config.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
 import type {
   InspectionContext,
   CheckRunContext,
-} from "../../../../core/checks/contract/adapter.js";
-import type { CheckTarget } from "../../../../core/catalog/check-target.js";
-import type { SnapshotPair } from "../../../../core/git/snapshot/pair.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { CheckTarget } from "#src/core/catalog/check-target.js";
+import type { SnapshotPair } from "#src/core/git/snapshot/pair.js";
 
 export type DispatchContext = InspectionContext &
   Pick<CheckRunContext, "snapshots" | "signal"> & {

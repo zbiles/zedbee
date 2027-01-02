@@ -1,5 +1,5 @@
-import type { FilePolicyResolver } from "../../../core/configuration/file-policy.js";
-import { countNoun } from "../../../shared/count-label.js";
+import type { FilePolicyResolver } from "#src/core/configuration/file-policy.js";
+import { countNoun } from "#src/shared/count-label.js";
 import { PYTHON_CHECKS } from "./adapters.js";
 import { pythonAnalyzes } from "./selection.js";
 

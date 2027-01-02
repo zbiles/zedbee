@@ -1,6 +1,6 @@
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import type { TerminalPresentation } from "../domain/report/presentation.js";
-import type { ScanEvent } from "../../check-engine/index.js";
+import type { ScanEvent } from "#src/features/check-engine/index.js";
 
 export interface InkRenderOptions {
   requestedFormat: "auto" | "ink";

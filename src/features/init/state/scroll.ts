@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useFocusReveal } from "../../../shared/ui/use-focus-reveal.js";
-import type { TerminalSize } from "../../../shared/ui/use-terminal-size.js";
-import { useViewportScroll } from "../../../shared/ui/use-viewport-scroll.js";
+import { useFocusReveal } from "#src/shared/ui/use-focus-reveal.js";
+import type { TerminalSize } from "#src/shared/ui/use-terminal-size.js";
+import { useViewportScroll } from "#src/shared/ui/use-viewport-scroll.js";
 import type { InitPhase } from "./review-state.js";
 
 interface InitScrollPosition extends TerminalSize {

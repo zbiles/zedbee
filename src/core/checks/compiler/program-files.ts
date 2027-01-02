@@ -1,31 +1,31 @@
 import {
   leavesFolder,
   normalizeRepositoryPath,
-} from "../../../shared/repository-path.js";
+} from "#src/shared/repository-path.js";
 import { posix, resolve, relative } from "node:path";
 import { addNextEnvironments } from "./next-environment.js";
 import { findLinkedFolders, type LinkedFolders } from "./linked-folders.js";
 import { equalMetadata, metadataFor } from "./snapshot-metadata.js";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import type { WorkspaceInspection } from "../../project/types.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import {
   capturedSourceRegistry,
   capturedSourceInput,
   capturedSourcePaths,
-} from "../../files/source-capture.js";
+} from "#src/core/files/source-capture.js";
 import type {
   SnapshotRegistry,
   SnapshotRegistryEntry,
-} from "../../files/snapshot-registry.js";
+} from "#src/core/files/snapshot-registry.js";
 import {
   hasIgnoredDirectorySegment,
   TOOL_DIRECTORY_SET,
-} from "../../files/ignored-directories.js";
-import { captureImportableRegistry } from "../../files/capture-snapshot-registry.js";
-import { canonicalizeSnapshotRoot } from "../../files/snapshot-root.js";
-import { readContainedFile } from "../../files/read-contained-file.js";
-import { joinSnapshotReaders } from "../../git/snapshot/work.js";
-import { analysisStore } from "../../findings/analysis-reuse.js";
+} from "#src/core/files/ignored-directories.js";
+import { captureImportableRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
+import { joinSnapshotReaders } from "#src/core/git/snapshot/work.js";
+import { analysisStore } from "#src/core/findings/analysis-reuse.js";
 import type * as ts from "typescript";
 
 const preparedInputs = Symbol("validated snapshot compiler inputs");

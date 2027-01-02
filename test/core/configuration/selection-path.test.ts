@@ -1,6 +1,6 @@
 import { posix, win32 } from "node:path";
 import { describe, expect, it } from "vitest";
-import { validConfigPath } from "../../../src/core/configuration/selection-path.js";
+import { validConfigPath } from "#src/core/configuration/selection-path.js";
 
 describe("selected config containment", () => {
   it("rejects Windows parent traversal, external absolute and cross-drive paths", () => {

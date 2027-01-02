@@ -1,8 +1,8 @@
 import { realpath, rename } from "node:fs/promises";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { GitClient } from "../../../src/core/git/client.js";
-import { captureWorkingTreeRegistry } from "../../../src/core/files/working-tree-registry.js";
+import { GitClient } from "#src/core/git/client.js";
+import { captureWorkingTreeRegistry } from "#src/core/files/working-tree-registry.js";
 import { createInspectionFixture } from "../project/fixture.js";
 
 function filePaths(

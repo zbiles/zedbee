@@ -6,7 +6,7 @@ vi.mock("node:fs/promises", async (original) => {
 import * as fs from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
-import { ServiceState } from "../../../../src/features/service/data/state.js";
+import { ServiceState } from "#src/features/service/data/state.js";
 
 it.each([
   ["EPERM", "unlink", "target", true, "win32"],

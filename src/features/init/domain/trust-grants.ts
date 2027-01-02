@@ -2,12 +2,12 @@ import {
   hasProjectEslintTrust,
   persistProjectEslintTrust,
   revokeProjectEslintCapability,
-} from "../../lint/index.js";
+} from "#src/features/lint/index.js";
 import {
   persistProjectPrettierTrust,
   restoreProjectPrettierTrust,
   revokeProjectPrettierTrust,
-} from "../../formatting/index.js";
+} from "#src/features/formatting/index.js";
 import { unsafeTarget } from "../data/change-targets.js";
 import { ProjectEslintSetupError } from "./eslint-setup.js";
 import type { InitTransaction } from "./init-transaction.js";

@@ -9,12 +9,12 @@ import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { beforeEach, afterEach, expect, it, vi } from "vitest";
-import { TelemetryDetailsStore } from "../../../../src/features/telemetry/data/details-store.js";
-import { TelemetryStore } from "../../../../src/features/telemetry/data/state.js";
-import { startTelemetry } from "../../../../src/features/telemetry/domain/client.js";
-import { drainTelemetry } from "../../../../src/features/telemetry/worker.js";
-import { LIMITS } from "../../../../src/shared/settings/limits.js";
-import { removedAfterEach } from "../../../helpers/removed-after-each.js";
+import { TelemetryDetailsStore } from "#src/features/telemetry/data/details-store.js";
+import { TelemetryStore } from "#src/features/telemetry/data/state.js";
+import { startTelemetry } from "#src/features/telemetry/domain/client.js";
+import { drainTelemetry } from "#src/features/telemetry/worker.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { removedAfterEach } from "#test/helpers/removed-after-each.js";
 
 const roots = removedAfterEach();
 

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import type { ObservationCheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
-import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
-import { evaluatePolicy } from "../../../../../src/features/analysis/domain/policy.js";
-import { CheckIncompleteError } from "../../../../../src/core/checks/failures/incomplete-error.js";
-import { executeDispatchTarget } from "../../../../../src/features/check-engine/domain/dispatch/target.js";
+import type { ObservationCheckAdapter } from "#src/core/checks/contract/adapter.js";
+import { dispatchChecks } from "#src/features/check-engine/domain/dispatch/dispatcher.js";
+import type { ScanEvent } from "#src/features/check-engine/domain/dispatch/events.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
+import { CheckIncompleteError } from "#src/core/checks/failures/incomplete-error.js";
+import { executeDispatchTarget } from "#src/features/check-engine/domain/dispatch/target.js";
 import {
   AnalyzerJobError,
   analyzerDiagnostic,
-} from "../../../../../src/core/checks/failures/analyzer-diagnostics.js";
-import { AnalyzerCapacityError } from "../../../../../src/features/check-workers/index.js";
+} from "#src/core/checks/failures/analyzer-diagnostics.js";
+import { AnalyzerCapacityError } from "#src/features/check-workers/index.js";
 import {
   createConfig,
   createContext,

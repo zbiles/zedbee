@@ -1,11 +1,11 @@
-import { evaluatePolicy } from "../../../../src/features/analysis/domain/policy.js";
+import { evaluatePolicy } from "#src/features/analysis/domain/policy.js";
 import {
   buildFixPlan,
   type BuildFixPlanDependencies,
-} from "../../../../src/features/fix/domain/build-plan.js";
-import { runScan } from "../../../../src/features/scan/domain/run-scan.js";
-import type { AnalysisSessionDependencies } from "../../../../src/features/analysis/domain/dependencies.js";
-import { createGitRepository } from "../../../helpers/git-repository.js";
+} from "#src/features/fix/domain/build-plan.js";
+import { runScan } from "#src/features/scan/domain/run-scan.js";
+import type { AnalysisSessionDependencies } from "#src/features/analysis/domain/dependencies.js";
+import { createGitRepository } from "#test/helpers/git-repository.js";
 
 export const configuration = {
   schemaVersion: 2,

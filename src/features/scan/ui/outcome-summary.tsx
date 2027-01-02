@@ -1,5 +1,5 @@
 import { Text } from "ink";
-import type { ScanReport } from "../../reports/index.js";
+import type { ScanReport } from "#src/features/reports/index.js";
 import {
   broadScopeSummaries,
   rangeCoverageSummaries,
@@ -10,7 +10,7 @@ import {
   scanSourceIdentityLine,
   selectedChangesLine,
 } from "../domain/report/sections/source-identity.js";
-import { TonedText } from "../../../shared/ui/toned-text.js";
+import { TonedText } from "#src/shared/ui/toned-text.js";
 import { outcomeTone } from "../state/outcome-tone.js";
 
 /** The outcome, what was scanned, the counts and what they leave out. */

@@ -20,12 +20,22 @@ const TEST_FILES = ["core", "features", "shared"].flatMap((group) =>
 /** Check names and default settings, which tests use without testing them. */
 const BACKGROUND = /^core\/(?:catalog|configuration)(?:\/|$)/u;
 
+/** Where an import points, or `undefined` for a package. */
+function importTarget(path: string, specifier: string): string | undefined {
+  const [, root, rest] = /^#(src|test)\/(.+)$/u.exec(specifier) ?? [];
+  if (rest !== undefined)
+    return join(root === "src" ? SOURCE_ROOT : TEST_ROOT, rest);
+  return specifier.startsWith(".")
+    ? resolve(dirname(path), specifier)
+    : undefined;
+}
+
 /** The project files a test imports, apart from background ones. */
 function testedFiles(path: string): string[] {
   const { importedFiles } = ts.preProcessFile(readFileSync(path, "utf8"));
   const files = importedFiles
-    .filter(({ fileName }) => fileName.startsWith("."))
-    .map(({ fileName }) => resolve(dirname(path), fileName))
+    .map(({ fileName }) => importTarget(path, fileName))
+    .filter((target) => target !== undefined)
     .filter(
       (target) =>
         BACKGROUND.test(folderUnder(TEST_ROOT, path)) ||

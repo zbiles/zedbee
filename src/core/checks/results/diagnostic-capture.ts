@@ -1,19 +1,19 @@
-import { defined } from "../../../shared/defined.js";
-import { SOURCE_BEARING_MESSAGES } from "../../catalog/check-definitions.js";
-import type { Observation } from "../../findings/types.js";
+import { defined } from "#src/shared/defined.js";
+import { SOURCE_BEARING_MESSAGES } from "#src/core/catalog/check-definitions.js";
+import type { Observation } from "#src/core/findings/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import { resolve } from "node:path";
-import { LIMITS } from "../../../shared/settings/limits.js";
-import { fingerprintObservation } from "../../findings/attribution/fingerprint.js";
+import { LIMITS } from "#src/shared/settings/limits.js";
+import { fingerprintObservation } from "#src/core/findings/attribution/fingerprint.js";
 import type {
   CheckObservationSet,
   CheckRunContext,
 } from "../contract/adapter.js";
 import type { DiagnosticDetail } from "../contract/diagnostic-details.js";
-import { capturedSourceRegistry } from "../../files/source-capture.js";
-import { captureSnapshotRegistry } from "../../files/capture-snapshot-registry.js";
-import { readContainedFile } from "../../files/read-contained-file.js";
+import { capturedSourceRegistry } from "#src/core/files/source-capture.js";
+import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
+import { readContainedFile } from "#src/core/files/read-contained-file.js";
 import { namedSubjectKey } from "./diagnostic-templates.js";
 import {
   type PendingDetail,

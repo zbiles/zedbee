@@ -1,4 +1,4 @@
-import { compareCodeUnits } from "../../shared/compare.js";
+import { compareCodeUnits } from "#src/shared/compare.js";
 import type { Observation } from "./types.js";
 
 /** Stable report order: by identity, then by message for equal identities. */

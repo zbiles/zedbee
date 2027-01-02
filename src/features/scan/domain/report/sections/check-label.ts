@@ -1,10 +1,7 @@
-import { checkLabel } from "../../../../../core/catalog/check-label.js";
-import type {
-  CheckResult,
-  Finding,
-} from "../../../../../core/findings/types.js";
-import { CHECK_IDS } from "../../../../../core/catalog/check-ids.js";
-import { checkDefinition } from "../../../../../core/catalog/check-definitions.js";
+import { checkLabel } from "#src/core/catalog/check-label.js";
+import type { CheckResult, Finding } from "#src/core/findings/types.js";
+import { CHECK_IDS } from "#src/core/catalog/check-ids.js";
+import { checkDefinition } from "#src/core/catalog/check-definitions.js";
 
 /** Checks whose Python files go to another tool than their other files. */
 const PYTHON_TOOLS: Readonly<Record<string, string>> = {

@@ -1,15 +1,18 @@
-import type { CheckId } from "../../../core/catalog/check-ids.js";
+import type { CheckId } from "#src/core/catalog/check-ids.js";
 import type {
   ObservationCheckAdapter,
   AttributedCheckAdapter,
   CheckRunContext,
   InspectionContext,
-} from "../../../core/checks/contract/adapter.js";
-import type { Finding } from "../../../core/findings/types.js";
-import { CHECK_METADATA } from "../../../core/checks/contract/metadata.js";
-import { inspectManagedCheck } from "../../../core/checks/applicability/inspect-check.js";
-import { runAnalyzerJob, FIX_CHECKS } from "../../check-workers/index.js";
-import { serializeCheckContext } from "../../../core/checks/contract/serialized-context.js";
+} from "#src/core/checks/contract/adapter.js";
+import type { Finding } from "#src/core/findings/types.js";
+import { CHECK_METADATA } from "#src/core/checks/contract/metadata.js";
+import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
+import {
+  runAnalyzerJob,
+  FIX_CHECKS,
+} from "#src/features/check-workers/index.js";
+import { serializeCheckContext } from "#src/core/checks/contract/serialized-context.js";
 
 /** The shipped default adapters are always proxies. Direct adapters are narrow
  * engine harnesses and injected dependencies, never a fallback for failed IPC. */
