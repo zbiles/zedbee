@@ -29,6 +29,7 @@ let sessionId: string | undefined;
 let reuse: AnalysisReuseSession | undefined;
 let capture: AnalysisSourceCapture | undefined;
 let busy = false;
+let cancelled = false;
 let retention = { retire: false };
 const loaded = new Set<LoadedEngine>();
 process.on("disconnect", () => controller?.abort());
@@ -39,7 +40,9 @@ process.on("message", (message: unknown) => {
 
 async function receive(message: unknown): Promise<void> {
   if (hasOnlyFields(message, ["type"]) && message.type === "cancel") {
+    cancelled = true;
     controller?.abort();
+    if (!busy) process.exit(0);
     return;
   }
   if (
@@ -136,6 +139,8 @@ async function executeAndReply(message: Record<string, unknown>) {
   const response = capture
     ? await withAnalysisSourceCapture(capture, run)
     : await run();
+  // The check has cleaned up after itself, and nobody reads its result now.
+  if (cancelled) process.exit(0);
   await sendWorkerReply({
     ...identity,
     type: "result",

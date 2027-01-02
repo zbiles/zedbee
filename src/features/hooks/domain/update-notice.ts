@@ -42,6 +42,14 @@ function recordOrEmpty(value: unknown): Record<string, unknown> {
   return isRecord(value) ? value : {};
 }
 
+function manifestOrEmpty(source: string): Record<string, unknown> {
+  try {
+    return recordOrEmpty(JSON.parse(source));
+  } catch {
+    return {};
+  }
+}
+
 function managerCommands(source: string, yaml: boolean): readonly string[] {
   try {
     const document = yaml ? parseDocument(source, { strict: true }) : undefined;
@@ -238,8 +246,7 @@ async function inspectManagedHooks({
 }): Promise<HuskyAdvice> {
   const manifest = await readHookData(join(root, "package.json"));
   const choice = await detectHookChoice(root, {
-    manifest:
-      manifest === undefined ? undefined : recordOrEmpty(JSON.parse(manifest)),
+    manifest: manifest === undefined ? undefined : manifestOrEmpty(manifest),
   });
   if (choice === "none") return {};
   if (

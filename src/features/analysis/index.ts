@@ -25,3 +25,4 @@ export type {
   AnalysisSessionOutcome,
   AnalysisSessionState,
 } from "./domain/session.js";
+export { stagedFilesFailure } from "./domain/staged-files-failure.js";

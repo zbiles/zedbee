@@ -156,13 +156,15 @@ describe("observationCheckResult", () => {
       isEmpty: false,
       containsAddedLine: () => true,
     };
-    const runContext = await context(
-      "cyclomaticComplexity",
-      target,
-      config.checks.cyclomaticComplexity,
-      changeSet,
-    );
-    runContext.config = config;
+    const runContext = {
+      ...(await context(
+        "cyclomaticComplexity",
+        target,
+        config.checks.cyclomaticComplexity,
+        changeSet,
+      )),
+      config,
+    };
     const policyForFile = createFilePolicyResolver(config, changeSet);
     const result = await observationCheckResult(
       "cyclomaticComplexity",

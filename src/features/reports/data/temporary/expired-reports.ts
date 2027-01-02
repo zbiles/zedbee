@@ -2,12 +2,13 @@ import { isFileNotFound } from "../../../../shared/path-errors.js";
 import { lstat, unlink } from "node:fs/promises";
 import { errorCode, warning, type MaintenanceRun } from "./common.js";
 import type { ReportLifecycleState } from "./lifecycle-state.js";
-import { syncDirectoryOrWarn, trackedReportPath } from "./report-files.js";
+import { trackedReportPath } from "./report-files.js";
 
+/** Whether the report is gone, so that it needs no more tracking. */
 async function removeExpiredReport(
   { repositoryDirectory, warnings, diagnostics }: MaintenanceRun,
   report: ReportLifecycleState["reports"][number],
-): Promise<"removed" | "retained" | "dropped"> {
+): Promise<boolean> {
   const path = trackedReportPath(repositoryDirectory, report.fileName);
   if (path === undefined) {
     warnings.push(
@@ -16,7 +17,7 @@ async function removeExpiredReport(
         "An invalid lifecycle entry was ignored and no file was removed.",
       ),
     );
-    return "dropped";
+    return true;
   }
   let metadata;
   try {
@@ -24,7 +25,7 @@ async function removeExpiredReport(
   } catch (error) {
     if (isFileNotFound(error)) {
       if (diagnostics) diagnostics.alreadyMissing++;
-      return "dropped";
+      return true;
     }
     warnings.push(
       warning(
@@ -32,7 +33,7 @@ async function removeExpiredReport(
         `A tracked report could not be validated and was left untouched (${errorCode(error)}).`,
       ),
     );
-    return "retained";
+    return false;
   }
   if (!metadata.isFile() || metadata.isSymbolicLink()) {
     warnings.push(
@@ -41,16 +42,16 @@ async function removeExpiredReport(
         "A tracked report was not a regular file and was left untouched.",
       ),
     );
-    return "retained";
+    return false;
   }
   try {
     await unlink(path);
     if (diagnostics) diagnostics.removedExpired++;
-    return "removed";
+    return true;
   } catch (error) {
     if (isFileNotFound(error)) {
       if (diagnostics) diagnostics.alreadyMissing++;
-      return "dropped";
+      return true;
     }
     warnings.push(
       warning(
@@ -59,7 +60,7 @@ async function removeExpiredReport(
         path,
       ),
     );
-    return "retained";
+    return false;
   }
 }
 
@@ -69,22 +70,12 @@ export async function removeExpiredReports(
   maxAgeMs: number,
 ): Promise<ReportLifecycleState["reports"]> {
   const retained: ReportLifecycleState["reports"][number][] = [];
-  let removedAny = false;
   for (const report of reports) {
     if (run.nowMs - report.createdAtMs < maxAgeMs) {
       retained.push(report);
       continue;
     }
-    const outcome = await removeExpiredReport(run, report);
-    if (outcome === "retained") retained.push(report);
-    else if (outcome === "removed") removedAny = true;
-  }
-  if (removedAny) {
-    await syncDirectoryOrWarn(
-      run.repositoryDirectory,
-      "A removed report's directory",
-      run.warnings,
-    );
+    if (!(await removeExpiredReport(run, report))) retained.push(report);
   }
   return retained;
 }
