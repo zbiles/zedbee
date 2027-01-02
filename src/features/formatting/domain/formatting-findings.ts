@@ -1,5 +1,8 @@
+import { defined } from "../../../shared/defined.js";
+import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
+import { incompleteResult } from "../../../core/checks/results/incomplete-result.js";
 import { managedAutomaticFixFor } from "../../../core/findings/attribution/fingerprint.js";
-import type { Finding } from "../../../core/findings/types.js";
+import type { CheckResult, Finding } from "../../../core/findings/types.js";
 import {
   intersectRanges,
   mergeLineRanges,
@@ -155,6 +158,34 @@ async function stagedInsertions(
  * it is the ones on staged lines.
  */
 export async function attributeFormatting(
+  context: CheckRunContext,
+  input: FormattedFile,
+): Promise<Finding[]> {
+  try {
+    return await findingsFor(context, input);
+  } catch (error) {
+    if (!(error instanceof CheckIncompleteError)) throw error;
+    throw new CheckIncompleteError({
+      code: error.code,
+      message: `The formatting comparison for ${input.file} exceeded its time limit.`,
+      path: input.file,
+      remediation: error.remediation,
+    });
+  }
+}
+
+export function comparisonIncomplete(error: CheckIncompleteError): CheckResult {
+  return incompleteResult({
+    checkId: "formatting",
+    durationMs: 0,
+    code: error.code,
+    message: error.message,
+    ...defined({ path: error.path }),
+    remediation: error.remediation,
+  });
+}
+
+async function findingsFor(
   context: CheckRunContext,
   input: FormattedFile,
 ): Promise<Finding[]> {

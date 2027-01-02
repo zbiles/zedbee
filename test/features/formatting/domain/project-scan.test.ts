@@ -2,7 +2,9 @@ import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { cp, mkdir, symlink, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
+import * as formatDiff from "../../../../src/features/formatting/data/format-diff.js";
+import { CheckIncompleteError } from "../../../../src/core/checks/failures/incomplete-error.js";
 import { GitClient } from "../../../../src/core/git/client.js";
 import { readStagedChangeSet } from "../../../../src/core/git/read-change-set.js";
 import type { ChangeSet } from "../../../../src/core/git/change-set.js";
@@ -222,6 +224,61 @@ describe("project Prettier scan integration", () => {
     expect(missingResult.status).toBe("incomplete");
     expect(missingResult).toMatchObject({
       error: { code: "PROJECT_PRETTIER_PLUGIN_MISSING" },
+    });
+  });
+
+  it("names the line of a syntax error, even beside the word plugins", async () => {
+    const repository = await scanFixture();
+    await repository.write(
+      "value.ts",
+      "export default {\n  plugins: [react(],\n};\n",
+    );
+    await repository.git(["add", "--", "value.ts"]);
+
+    expect(
+      await runScan(repository, {
+        config: projectConfig(),
+        invocationTrust: true,
+      }),
+    ).toMatchObject({
+      status: "incomplete",
+      error: {
+        code: "PROJECT_PRETTIER_WORKER_FAILED",
+        message:
+          "value.ts has a syntax error on line 2, so Prettier could not format it.",
+        path: "value.ts",
+      },
+    });
+  });
+
+  it("names the file when comparing it takes too long", async () => {
+    const repository = await scanFixture();
+    await repository.write("value.ts", 'export const value = "no";\n');
+    await repository.git(["add", "--", "value.ts"]);
+    const compare = vi
+      .spyOn(formatDiff, "formattingChanges")
+      .mockRejectedValueOnce(
+        new CheckIncompleteError({
+          code: "FORMATTING_DIFF_TIMEOUT",
+          message: "The formatting comparison exceeded its time limit.",
+          remediation: "Format the file.",
+        }),
+      );
+    onTestFinished(() => compare.mockRestore());
+
+    expect(
+      await runScan(repository, {
+        config: projectConfig(),
+        invocationTrust: true,
+      }),
+    ).toMatchObject({
+      status: "incomplete",
+      error: {
+        code: "FORMATTING_DIFF_TIMEOUT",
+        message:
+          "The formatting comparison for value.ts exceeded its time limit.",
+        path: "value.ts",
+      },
     });
   });
 
