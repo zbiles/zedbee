@@ -113,12 +113,41 @@ it("reports ignored-all coverage as skipped", async () => {
   });
 });
 
-it("marks a fatal parser result incomplete", async () => {
+it("blocks a syntax error where it is", async () => {
+  const repo = await fixture();
+  await repo.write("app.js", "export const value = 1;\nexport const = ;\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("blocked");
+  expect(report.summary.findings).toMatchObject([
+    {
+      rule: "eslint/parsing-error",
+      message: "The source could not be parsed.",
+      location: { file: "app.js", startLine: 2 },
+    },
+  ]);
+});
+
+it("accepts the repair of a syntax error that leaves a warning", async () => {
   const repo = await fixture();
   await repo.write("app.js", "export const = ;\n");
+  await repo.commitAll("broken");
+  await repo.write("app.js", "missing();\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(report.summary.warnings).toBe(1);
+});
+
+it("stays incomplete when the parser cannot use the configuration", async () => {
+  const repo = await fixture(
+    "export default [{languageOptions:{parser:{parse(){throw new Error('PRIVATE setup');}}}}];",
+  );
+  await repo.write("app.js", "export const value = 2;\n");
   await repo.git(["add", "app.js"]);
   const report = await scan(repo);
   expect(report.outcome).toBe("incomplete");
+  expect(JSON.stringify(report)).not.toContain("PRIVATE");
 });
 
 it("does not run the last commit's broken configuration for clean code", async () => {

@@ -592,7 +592,8 @@ dependencies. Swarm does not automatically install dependencies. Legacy
 file formats are outside this initial boundary. Captured files over 32 MiB or a mirror that cannot reproduce every captured input make project analysis incomplete rather than silently omitting data. Next.js, Jest, and import-plugin
 combinations have not yet been certified by the compatibility fixtures. Plugin
 results use ESLint's standard interface; unsupported execution or a plugin crash
-is incomplete analysis, with no silent managed fallback. Project-rule automatic
+is incomplete analysis, with no silent managed fallback. A syntax error is
+reported as `eslint/parsing-error` where it is. Project-rule automatic
 fixes are not enabled.
 
 Project mode analyzes captured source and local configuration imports. Both

@@ -36,7 +36,8 @@ function parseReply(
     throw new ProjectEslintFailureError(reply.code as ProjectEslintFailureCode);
   if (reply.ok !== true) throw new Error("Invalid reply");
   const parsed = parseProjectEslintResult(reply.result, files);
-  if (parsed.diagnostics.some((d) => d.fatal))
+  // A syntax error has a line. Without one, the parser itself failed.
+  if (parsed.diagnostics.some((d) => d.fatal && d.line === undefined))
     throw new ProjectEslintFailureError("PROJECT_ESLINT_CONFIG_INVALID");
   // Defend privacy again after parsing, including against worker/plugin protocol tampering.
   return {

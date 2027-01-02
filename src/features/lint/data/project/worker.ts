@@ -79,6 +79,7 @@ function diagnosticFor(
     file,
     ruleId: message.ruleId,
     severity: message.severity,
+    ...(message.fatal ? { fatal: true } : {}),
     ...comparedMessage(message.message, `${message.severity}\0`),
     message: projectEslintMessageText(message.message, fullMessages),
     ...(message.line ? { line: message.line } : {}),
@@ -100,7 +101,6 @@ async function lintDiagnostics(
   const diagnostics: ProjectEslintDiagnostic[] = [];
   for (const result of results)
     for (const message of result.messages) {
-      if (message.fatal) throw new Error("Incomplete parsing");
       const file = relativeRepositoryPath(raw.treeRoot, result.filePath);
       diagnostics.push(diagnosticFor(file, message, raw.fullMessages));
     }

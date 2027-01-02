@@ -502,12 +502,20 @@ it("rejects nested dependency shadows outside declared workspaces", async () => 
   });
 });
 
-it("does not turn fatal parse failures into completed diagnostics", async () => {
+it("reports a syntax error where it is, without its source", async () => {
   const f = await fixture();
   await f.put(f.snapshotRoot, "value.js", "export const = ;");
-  await expect(runProjectEslint(f.input)).rejects.toMatchObject({
-    code: "PROJECT_ESLINT_CONFIG_INVALID",
-  });
+  const { diagnostics } = await runProjectEslint(f.input);
+  expect(diagnostics).toEqual([
+    expect.objectContaining({
+      file: "value.js",
+      ruleId: null,
+      severity: 2,
+      fatal: true,
+      line: 1,
+      message: "The project's ESLint reported a diagnostic.",
+    }),
+  ]);
 });
 
 it("retains source-free comparison identity while messages are redacted", async () => {

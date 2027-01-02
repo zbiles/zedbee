@@ -40,7 +40,9 @@ export function convertProjectEslintDiagnostic(
         .replace(/(?:[A-Za-z]:[\\/]|\/)[^\s'"`<>]+/gu, "<path>")
         .slice(0, DISPLAY_TEXT_LIMITS.prose)
         .replace(/[\uD800-\uDBFF]$/u, "")
-    : "Project ESLint reported a diagnostic.";
+    : input.fatal
+      ? "The source could not be parsed."
+      : "Project ESLint reported a diagnostic.";
   return {
     check: "lint",
     rule,
