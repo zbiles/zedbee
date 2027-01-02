@@ -472,7 +472,7 @@ it("accepts a valid reply larger than a pipe buffer", async () => {
 
 it("bounds oversized diagnostic responses", async () => {
   const f = await fixture(
-    "const large={meta:{schema:[]},create(c){return {Program(n){c.report({node:n,message:'x'.repeat(2000000)})}}}};export default [{plugins:{local:{rules:{large}}},rules:{'local/large':'error'}}];",
+    "const large={meta:{schema:[]},create(c){return {Program(n){c.report({node:n,message:'x'.repeat(20000000)})}}}};export default [{plugins:{local:{rules:{large}}},rules:{'local/large':'error'}}];",
   );
   const permit = await requireProjectEslintTrust(f.checkoutRoot, ".", true, {
     sourceMessages: true,
@@ -516,6 +516,21 @@ it("reports a syntax error where it is, without its source", async () => {
       message: "The project's ESLint reported a diagnostic.",
     }),
   ]);
+});
+
+it("accepts a project with very many old problems", async () => {
+  const f = await fixture();
+  await f.put(f.snapshotRoot, "value.js", "missing();\n".repeat(20_000));
+  const { diagnostics } = await runProjectEslint(f.input);
+  expect(diagnostics).toHaveLength(20_000);
+});
+
+it("says when there are too many problems", async () => {
+  const f = await fixture();
+  await f.put(f.snapshotRoot, "value.js", "missing();\n".repeat(50_001));
+  await expect(runProjectEslint(f.input)).rejects.toMatchObject({
+    code: "PROJECT_ESLINT_OUTPUT_LIMIT",
+  });
 });
 
 it("retains source-free comparison identity while messages are redacted", async () => {

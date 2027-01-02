@@ -143,9 +143,9 @@ export const LIMITS = limits({
   },
   projectEslint: {
     runMs: 30 * SECOND,
-    messageBytes: MIB,
+    messageBytes: 16 * MIB,
     files: 20_000,
-    diagnostics: 10_000,
+    diagnostics: 50_000,
     entryBytes: 16 * MIB,
   },
   python: {
