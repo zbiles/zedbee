@@ -76,11 +76,9 @@ describe("compiler configuration metadata boundaries", () => {
 // Relevance must remain conservative when metadata discovery cannot establish
 // the selected input closure, without following escaped paths.
 describe("compiler metadata completeness", () => {
-  it("records missing contained config candidates and keeps path-only compatibility", async () => {
-    const {
-      createCompilerConfigurationInputResolver,
-      createCompilerConfigurationResolver,
-    } = await import("#src/core/checks/compiler/config/configuration-paths.js");
+  it("records missing contained config candidates", async () => {
+    const { createCompilerConfigurationInputResolver } =
+      await import("#src/core/checks/compiler/config/configuration-paths.js");
     const fixture = await createInspectionFixture();
     await fixture.writeJson("package.json", { name: "synthetic" });
     await fixture.writeJson("tsconfig.json", {
@@ -103,20 +101,6 @@ describe("compiler metadata completeness", () => {
         "directory/tsconfig.json",
       ]),
     );
-    expect([
-      ...(await createCompilerConfigurationResolver(inspection.snapshotRoot)(
-        workspace,
-      )),
-    ]).toEqual(
-      expect.arrayContaining(["tsconfig.json", "directory/tsconfig.json"]),
-    );
-    expect(
-      (
-        await createCompilerConfigurationResolver(inspection.snapshotRoot)(
-          workspace,
-        )
-      ).has("missing.md"),
-    ).toBe(false);
   });
 
   it("shares a decision across stable selected inspections and changed-path identities", async () => {

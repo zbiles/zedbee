@@ -8,6 +8,7 @@ import {
   createSnapshotProgram,
   type SnapshotProgramInput,
 } from "#src/core/checks/compiler/host/compiler-host.js";
+import { loadedPaths } from "./loaded-files.js";
 
 function project(files: Record<string, string>): SnapshotProgramInput {
   return {
@@ -49,7 +50,9 @@ describe("snapshot-aware TypeScript compiler host", () => {
     expect(
       result.program.getSemanticDiagnostics().map((item) => item.code),
     ).toEqual([2322]);
-    expect(result.localReads).toContain("web/lib/value.ts");
+    expect(loadedPaths(result)).toContain(
+      path.join(snapshotRoot, "web/lib/value.ts"),
+    );
   });
 
   it.each(["automatic", "explicit"])(
@@ -92,7 +95,7 @@ describe("snapshot-aware TypeScript compiler host", () => {
       expect(
         result.program.getSemanticDiagnostics().map((item) => item.code),
       ).toEqual([2322]);
-      expect(result.packageReads).toContain(
+      expect(loadedPaths(result)).toContain(
         path.join(fixture.root, "web/node_modules/example/index.d.ts"),
       );
     },
@@ -135,7 +138,6 @@ describe("snapshot-aware TypeScript compiler host", () => {
         .getSemanticDiagnostics()
         .some((diagnostic) => diagnostic.code === 2322),
     ).toBe(true);
-    expect(result.localReads).toContain("src/value.ts");
   });
 
   it("forces noEmit and never writes generated output", () => {
@@ -153,7 +155,6 @@ describe("snapshot-aware TypeScript compiler host", () => {
       composite: false,
     });
     result.program.emit();
-    expect(result.writes).toEqual([]);
     expect(fs.existsSync(outputDirectory)).toBe(false);
   });
 
@@ -170,7 +171,7 @@ describe("snapshot-aware TypeScript compiler host", () => {
 
     expect(result.program.getSemanticDiagnostics()).toEqual([]);
     expect(
-      result.packageReads.some((file) => file.includes("node_modules")),
+      loadedPaths(result).some((file) => file.includes("node_modules")),
     ).toBe(true);
   });
 });

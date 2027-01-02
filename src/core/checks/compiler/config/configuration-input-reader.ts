@@ -6,8 +6,8 @@ import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-regist
 import { hasIgnoredDirectorySegment } from "#src/core/files/ignored-directories.js";
 import { LIMITS } from "#src/shared/settings/limits.js";
 
-/** Reads requested config paths once each. A bounded reader stops acquiring
- * input, and reports itself exhausted, when a proof limit is reached. */
+/** Reads requested config paths once each. It stops acquiring input, and
+ * reports itself exhausted, when a proof limit is reached. */
 export class ConfigurationInputReader {
   private readonly files = new Map<
     string,
@@ -20,7 +20,6 @@ export class ConfigurationInputReader {
 
   constructor(
     readonly snapshotRoot: string,
-    readonly bounded: boolean,
     readonly signal?: AbortSignal,
   ) {}
 
@@ -34,7 +33,7 @@ export class ConfigurationInputReader {
     this.signal?.throwIfAborted();
     let pending = this.files.get(path);
     if (pending === undefined) {
-      if (this.bounded && this.files.size >= this.allowedLookups) {
+      if (this.files.size >= this.allowedLookups) {
         this.exhausted = true;
         return Promise.resolve(undefined);
       }
@@ -80,17 +79,12 @@ export class ConfigurationInputReader {
     try {
       const registry = await this.file(path);
       if (registry === undefined) return undefined;
-      const text = await readContainedFile(
-        registry,
-        path,
-        this.bounded ? { maxBytes: LIMITS.compilerScope.configBytes } : {},
-      );
+      const text = await readContainedFile(registry, path, {
+        maxBytes: LIMITS.compilerScope.configBytes,
+      });
       this.signal?.throwIfAborted();
       this.retainedBytes += text.length * 2;
-      if (
-        this.bounded &&
-        this.retainedBytes > LIMITS.compilerScope.totalConfigBytes
-      ) {
+      if (this.retainedBytes > LIMITS.compilerScope.totalConfigBytes) {
         this.exhausted = true;
         return undefined;
       }
@@ -103,8 +97,7 @@ export class ConfigurationInputReader {
   }
 
   private unavailable(error: unknown): undefined {
-    if (this.bounded && error instanceof ContainedFileSizeError)
-      this.exhausted = true;
+    if (error instanceof ContainedFileSizeError) this.exhausted = true;
     this.signal?.throwIfAborted();
     return undefined;
   }

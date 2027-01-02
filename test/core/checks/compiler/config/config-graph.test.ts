@@ -1,19 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { loadSnapshotProgramInput } from "#src/core/checks/compiler/config/config.js";
 import { SnapshotConfigurationError } from "#src/core/checks/compiler/config/config-validation.js";
-import { createCompilerConfigurationResolver } from "#src/core/checks/compiler/config/configuration-paths.js";
+import { createCompilerConfigurationInputResolver } from "#src/core/checks/compiler/config/configuration-paths.js";
 import { projectInputsMayHaveChanged } from "#src/core/checks/applicability/project-inputs.js";
 import { inspectManagedCheck } from "#src/core/checks/applicability/inspect-check.js";
 import { resolveConfig } from "#src/core/configuration/profiles.js";
+import type { WorkspaceInspection } from "#src/core/project/types.js";
 import { inspectRepository } from "#src/core/project/inspect-repository.js";
 import { createInspectionFixture } from "#test/core/project/fixture.js";
 
-const compilerConfigurationPaths = (
+const compilerConfigurationPaths = async (
   snapshotRoot: string,
-  workspace: Parameters<
-    ReturnType<typeof createCompilerConfigurationResolver>
-  >[0],
-) => createCompilerConfigurationResolver(snapshotRoot)(workspace);
+  workspace: WorkspaceInspection,
+) =>
+  (await createCompilerConfigurationInputResolver(snapshotRoot)(workspace))
+    .paths;
 
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
@@ -83,11 +84,14 @@ describe("graph analyzer configuration applicability", () => {
         })),
       ].sort(),
     ).toEqual([
+      "config/base",
       "config/base.json",
       "config/deep.json",
       "nested/config.json",
       "shared/tsconfig.json",
+      "web/missing",
       "web/missing-root.json",
+      "web/missing.json",
       "web/tsconfig.json",
     ]);
   });
@@ -131,6 +135,9 @@ describe("graph analyzer configuration applicability", () => {
       "config/alias.json",
       "config/base.json",
       "config/deep.json",
+      // Watched in case they become usable; what they extend is never read.
+      "external.json",
+      "ignored.json",
       "web/tsconfig.json",
     ]);
   });

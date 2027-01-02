@@ -26,9 +26,6 @@ export interface SnapshotProgramState {
   readonly linkedFolders: LinkedFolders;
   /** Directory keys of every captured file and its ancestors. */
   readonly snapshotDirectories: ReadonlySet<string>;
-  readonly localReads: Set<string>;
-  readonly packageReads: Set<string>;
-  readonly writes: string[];
   /** Resolved imports, by compiler node identity. */
   readonly edges: Map<string, Set<string>>;
 }

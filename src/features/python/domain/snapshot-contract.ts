@@ -3,8 +3,6 @@ export type PythonCheck =
 
 interface PythonFilePolicy {
   readonly checks?: readonly PythonCheck[];
-  readonly lintRules?: readonly string[];
-  readonly securityRules?: readonly string[];
   readonly complexityThreshold?: number;
   readonly readabilityThreshold?: number;
 }

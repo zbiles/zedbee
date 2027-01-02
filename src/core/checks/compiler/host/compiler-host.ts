@@ -8,7 +8,6 @@ import {
   captureSnapshotFiles,
   dependencyFileAllowed,
   indexSnapshotDirectories,
-  repositoryPath,
   type SnapshotProgramState,
 } from "./compiler-host-state.js";
 import { sharedParser } from "./parsed-files.js";
@@ -56,9 +55,6 @@ export interface SnapshotProgramInput {
 interface SnapshotProgram {
   readonly program: ts.Program;
   readonly programs: readonly ts.Program[];
-  readonly localReads: readonly string[];
-  readonly packageReads: readonly string[];
-  readonly writes: readonly string[];
 }
 
 /**
@@ -83,19 +79,14 @@ function programDirectory(
   );
 }
 
-/** Reads a file for a program, and records that the program used it. */
+/** Reads a file a program may use. */
 function readProgramFile(
   state: SnapshotProgramState,
   path: string,
 ): string | undefined {
   const local = state.files.get(path);
-  if (local !== undefined) {
-    const relativePath = repositoryPath(state.snapshotRoot, path);
-    if (relativePath !== undefined) state.localReads.add(relativePath);
-    return local;
-  }
+  if (local !== undefined) return local;
   if (!dependencyFileAllowed(state, path)) return undefined;
-  state.packageReads.add(path);
   return state.dependencies.readFile(path);
 }
 
@@ -162,9 +153,8 @@ function createHost(
         ...listInstalledFiles(state, root, query),
       ];
     },
-    writeFile(path) {
-      state.writes.push(path);
-    },
+    // Analysis never emits, and nothing may write if a program tries to.
+    writeFile() {},
   };
   return Object.assign(
     host,
@@ -281,9 +271,6 @@ export function createSnapshotProgram(
       repositoryRoot,
     ),
     snapshotDirectories,
-    localReads: new Set(),
-    packageReads: new Set(),
-    writes: [],
     edges: new Map(),
   };
   const rootNames = [
@@ -320,8 +307,5 @@ export function createSnapshotProgram(
   return {
     program,
     programs: Object.freeze(programs),
-    localReads: Object.freeze([...state.localReads].sort()),
-    packageReads: Object.freeze([...state.packageReads].sort()),
-    writes: Object.freeze(state.writes),
   };
 }

@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { join } from "node:path";
 import ts from "typescript";
+import { CapturedDependencies } from "#src/core/checks/cache/captured-dependencies.js";
 import { createSnapshotProgram } from "#src/core/checks/compiler/host/compiler-host.js";
 import { createInspectionFixture } from "#test/core/project/fixture.js";
 
@@ -87,7 +88,8 @@ describe("imports that name no repository file", () => {
       join(repositoryRoot, "value"),
       join(root, "snapshots/outside"),
     ];
-    const { program, packageReads } = createSnapshotProgram({
+    const readFile = vi.spyOn(CapturedDependencies.prototype, "readFile");
+    const { program } = createSnapshotProgram({
       repositoryRoot,
       snapshotRoot,
       files: {
@@ -102,6 +104,7 @@ describe("imports that name no repository file", () => {
     expect(program.getSourceFiles().map(({ fileName }) => fileName)).toEqual([
       join(snapshotRoot, "value.ts"),
     ]);
-    expect(packageReads).toEqual([]);
+    expect(readFile).not.toHaveBeenCalled();
+    readFile.mockRestore();
   });
 });
