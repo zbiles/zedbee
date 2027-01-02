@@ -8,7 +8,7 @@ import type { CheckId } from "../../../core/catalog/check-ids.js";
 
 const PYTHON_SOURCE = /\.pyi?$/u;
 
-/** Formatting judges only the new text, so it never reads the baseline. */
+/** Formatting reads the earlier version itself, only when it finds a problem. */
 export function comparesBaseline(checkId: CheckId): boolean {
   return checkId !== "formatting";
 }

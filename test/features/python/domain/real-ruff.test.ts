@@ -349,6 +349,29 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     expect(await findings("formatting", { before, after, added })).toEqual([]);
   });
 
+  it("blames the format on a change that only deletes lines", async () => {
+    const before = "def f():\n    return 1\n\n\ndef g():\n    return 2\n";
+    const after = "def f():\n    return 1\n\ndef g():\n    return 2\n";
+    expect(await findings("formatting", { before, after, added: [] })).toEqual([
+      "new ruff-format 4",
+    ]);
+    expect(
+      await findings("formatting", {
+        before: `x='a'\n\n\n${before}`,
+        after: `x='a'\n\n\n${after}`,
+        added: [],
+      }),
+    ).toEqual([]);
+  });
+
+  it("does not blame an edited line for blank lines missing above it", async () => {
+    const before = "x = 1\ndef f():\n    return x\n";
+    const after = "x = 1\ndef g():\n    return x\n";
+    expect(await findings("formatting", { before, after, added: [2] })).toEqual(
+      [],
+    );
+  });
+
   it("names the file whose formats take too long to compare", async () => {
     const after = Array.from(
       { length: 30_000 },

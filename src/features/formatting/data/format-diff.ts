@@ -188,22 +188,6 @@ export function insertionRange(
   return { start: line, end: line };
 }
 
-/** Every source line the formatter would change. */
-export async function formattingTransformationRanges(
-  source: string,
-  formatted: string,
-  options: ComparisonOptions = {},
-): Promise<LineRange[]> {
-  const changes = await formattingChanges(source, formatted, options);
-  const sourceLines = Math.max(1, splitLines(source).length);
-  return mergeLineRanges([
-    ...changes.rewritten,
-    ...changes.insertions.map((insertion) =>
-      insertionRange(insertion, sourceLines),
-    ),
-  ]);
-}
-
 export async function formattingChanges(
   source: string,
   formatted: string,

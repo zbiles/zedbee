@@ -18,7 +18,7 @@ import { createPythonBatch } from "./batch.js";
 import { capturePythonSources } from "./capture-sources.js";
 import { pythonComplexityFindings } from "./complexity-findings.js";
 import { analyzePythonSnapshot } from "./engine.js";
-import { pythonFormatFindings } from "./format-findings.js";
+import { pythonFormatFindings, type FormatPython } from "./format-findings.js";
 import type { PythonInstallation } from "../data/staged-runtime.js";
 import { pythonRuleFindings } from "./rule-findings.js";
 import { isSyntaxCheck, type PythonFileResult } from "./snapshot-contract.js";
@@ -44,6 +44,22 @@ async function analyzeSide(
     signal: context.signal,
   });
   return { result, files };
+}
+
+/** Formats text that is in neither captured side, such as an older version. */
+function pythonFormatter(
+  installation: AvailableInstallation,
+  signal: AbortSignal,
+): FormatPython {
+  return async (path, text) => {
+    const { files } = await analyzePythonSnapshot({
+      executable: installation.executable,
+      parserPath: installation.parser,
+      files: [{ path, text, policy: { checks: ["formatting"] } }],
+      signal,
+    });
+    return files[0]?.formattedText;
+  };
 }
 
 function unparsedFiles(
@@ -120,10 +136,11 @@ async function collectFindings(
   id: PythonCheckId,
   context: CheckRunContext,
   sides: PythonSides,
+  format: FormatPython,
 ): Promise<Finding[]> {
   switch (id) {
     case "formatting":
-      return pythonFormatFindings(context, sides.target);
+      return pythonFormatFindings(context, sides.target, format);
     case "lint":
     case "structuralSecurity":
       return pythonRuleFindings(id, context, sides);
@@ -165,7 +182,12 @@ export function createPythonAnalysis(installation: AvailableInstallation) {
     );
     const sides = await batch();
     requireParsedTarget(id, sides.target);
-    const findings = await collectFindings(id, context, sides);
+    const findings = await collectFindings(
+      id,
+      context,
+      sides,
+      pythonFormatter(installation, context.signal),
+    );
     requireParsedBaseline(id, context, sides.baseline, findings);
     return {
       checkId: id,
