@@ -49,11 +49,8 @@ async function destination(
       if (isFileNotFound(error)) return "available";
       throw error;
     }
-    if (
-      state.isSymbolicLink() ||
-      (index === 2 ? !state.isFile() : !state.isDirectory())
-    )
-      return "unsafe";
+    // A link is neither a file nor a folder here, so it is refused too.
+    if (index === 2 ? !state.isFile() : !state.isDirectory()) return "unsafe";
     if (index === 2) return "existing";
   }
   return "available";
