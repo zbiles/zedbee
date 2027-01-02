@@ -1,7 +1,14 @@
 import { pathBelowRoot } from "#src/shared/repository-path.js";
 import { isRecord } from "#src/shared/is-record.js";
-import { lstat, mkdir, readFile, realpath, symlink } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import {
+  lstat,
+  mkdir,
+  readdir,
+  readFile,
+  realpath,
+  symlink,
+} from "node:fs/promises";
+import { dirname, join, posix, resolve } from "node:path";
 import { canonicalizeSnapshotRoot } from "#src/core/files/snapshot-root.js";
 import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
 import {
@@ -21,6 +28,8 @@ export interface DependencyLinkInput {
   /** One-time setup import: freeze dependency bytes rather than link live packages. */
   readonly captureImportSources?: boolean;
   readonly importConfigPaths?: readonly string[];
+  /** Also link installed `@types` packages, which TypeScript loads undeclared. */
+  readonly typePackages?: boolean;
 }
 
 interface DependencyLink {
@@ -61,12 +70,34 @@ class DependencyLinkPlanner {
       throw new ProjectWorkspaceLayoutError(
         "The project declares an unsupported dependency name; one-time import is unavailable.",
       );
+    if (this.input.typePackages === true)
+      for (const name of await this.installedTypes(workspace)) names.add(name);
     for (const context of this.lookupDirectories(workspace))
       for (const name of names) {
         const installed = await this.addNearest(context, name);
         if (installed !== undefined && bringsPlugins(name))
           await this.addPackagesBroughtBy(installed, context, names);
       }
+  }
+
+  /** The `@types` packages in every `node_modules` a workspace can see. */
+  private async installedTypes({
+    relativeRoot,
+  }: DiscoveredWorkspace): Promise<string[]> {
+    const names: string[] = [];
+    let folder = relativeRoot;
+    for (;;) {
+      const types = join(
+        this.roots.repository,
+        folder,
+        "node_modules",
+        "@types",
+      );
+      for (const name of await readdir(types).catch(() => []))
+        if (!name.startsWith(".")) names.push(`@types/${name}`);
+      if (folder === ".") return names;
+      folder = posix.dirname(folder);
+    }
   }
 
   private async addPackagesBroughtBy(

@@ -147,6 +147,7 @@ export async function createProjectEslintWorkspace(
         repositoryRoot: input.checkoutRoot,
         snapshotRoot: input.snapshotRoot,
         projectRoot: input.projectRoot,
+        typePackages: true,
       },
       input.signal,
     );
