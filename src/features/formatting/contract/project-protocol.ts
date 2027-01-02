@@ -229,22 +229,26 @@ function parseFormatResult(value: unknown): ProjectFormatResult {
   throw new TypeError("Invalid project format result");
 }
 
+const FAILURE_FIELDS: ReadonlySet<string> = new Set([
+  "code",
+  "message",
+  "projectRoot",
+  "file",
+  "syntaxErrorLine",
+]);
+
 function parseFailure(value: unknown): ProjectPrettierFailure {
   if (
     !isRecord(value) ||
-    !exactKeys(
-      value,
-      value.file === undefined
-        ? ["code", "message", "projectRoot"]
-        : ["code", "message", "projectRoot", "file"],
-    ) ||
+    Object.keys(value).some((key) => !FAILURE_FIELDS.has(key)) ||
     typeof value.code !== "string" ||
     !KNOWN_FAILURE_CODES.has(value.code) ||
     typeof value.message !== "string" ||
     value.message.length === 0 ||
     value.message.length > LIMITS.projectPrettier.failureMessageLength ||
     typeof value.projectRoot !== "string" ||
-    (value.file !== undefined && typeof value.file !== "string")
+    (value.file !== undefined && typeof value.file !== "string") ||
+    (value.syntaxErrorLine !== undefined && !validId(value.syntaxErrorLine))
   ) {
     throw new TypeError("Invalid project formatter failure");
   }
@@ -252,7 +256,7 @@ function parseFailure(value: unknown): ProjectPrettierFailure {
     code: value.code as ProjectPrettierFailure["code"],
     message: value.message,
     projectRoot: value.projectRoot,
-    ...defined({ file: value.file }),
+    ...defined({ file: value.file, syntaxErrorLine: value.syntaxErrorLine }),
   };
 }
 

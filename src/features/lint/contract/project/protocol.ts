@@ -142,7 +142,7 @@ export function parseProjectEslintResult(
   const ignoredFiles: unknown[] = value.ignoredFiles;
   assertCoverage(checkedFiles, ignoredFiles, requestedFiles);
   if (diagnostics.length > LIMITS.projectEslint.diagnostics)
-    throw protocolInvalid();
+    throw new ProjectEslintFailureError("PROJECT_ESLINT_OUTPUT_LIMIT");
   const checked = new Set<unknown>(checkedFiles);
   return {
     version: SUPPORTED_PROJECT_ESLINT_VERSION,

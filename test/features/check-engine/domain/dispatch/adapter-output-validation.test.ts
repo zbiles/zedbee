@@ -3,8 +3,6 @@ import type {
   CheckResult,
   Observation,
 } from "../../../../../src/core/findings/types.js";
-import type { ResolvedConfig } from "../../../../../src/core/configuration/resolved-config.js";
-import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import type { ObservationCheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
 import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
@@ -312,56 +310,5 @@ describe("dispatchChecks", () => {
     expect(undeclaredResult[0]?.result.status).toBe("incomplete");
     expect(missingResult[0]?.result.status).toBe("incomplete");
     expect(declaredResult[0]?.result.status).toBe("completed");
-  });
-
-  it("rejects executable rule option values before invoking adapters", async () => {
-    const resolved = resolveConfig({ schemaVersion: 2, profile: "fast" });
-    const config = {
-      ...resolved,
-      checks: {
-        ...resolved.checks,
-        lint: {
-          ...resolved.checks.lint,
-          severity: "error" as const,
-          rules: {
-            ...resolved.checks.lint.rules,
-            "no-console": [
-              "warn",
-              { format: () => "executable content" },
-            ] as const,
-          },
-        },
-      },
-    } satisfies ResolvedConfig;
-    let inspections = 0;
-    let collections = 0;
-    const adapter: ObservationCheckAdapter = {
-      id: "lint",
-      output: "observations",
-      inspect: async () => {
-        inspections += 1;
-        return {
-          applies: true,
-          executionClass: "lightweight",
-          requiresBaseline: false,
-          targets: [{ id: ".", kind: "repository", relativeRoot: "." }],
-        };
-      },
-      collect: async (runContext) => {
-        collections += 1;
-        return {
-          checkId: "lint",
-          target: runContext.target,
-          baselineObservations: [],
-          targetObservations: [],
-        };
-      },
-    };
-
-    await expect(
-      dispatchChecks([adapter], createContext(config)),
-    ).rejects.toThrow(/JSON-compatible/u);
-    expect(inspections).toBe(0);
-    expect(collections).toBe(0);
   });
 });

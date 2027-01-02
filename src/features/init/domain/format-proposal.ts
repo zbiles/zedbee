@@ -59,8 +59,7 @@ async function formatManifest(
   if (policy.engine !== "managed" || policy.severity === "off") return contents;
   return format(contents, {
     ...prettierOptions(policy.settings),
-    // The formatting check reads it as plain JSON too; Prettier would not.
-    parser: "json",
+    filepath: "package.json",
   });
 }
 

@@ -163,7 +163,7 @@ describe("checks command snapshot error reporting", () => {
     await repository.write("package.json", '{"name":"fixture"}\n');
     await repository.commitAll("fixture");
     const read = vi
-      .spyOn(changeSetModule, "readStagedChangeSet")
+      .spyOn(changeSetModule, "discoverStagedChangeSet")
       .mockRejectedValueOnce(new Error("Read failed"));
     const build = vi
       .spyOn(snapshotModule, "buildSnapshotPair")
@@ -200,7 +200,9 @@ describe("checks command snapshot error reporting", () => {
       io,
     );
     expect(result.exitCode).toBe(2);
-    expect(io.stderr.join("")).toContain("SNAPSHOT_CONSTRUCTION_FAILED");
+    expect(io.stderr.join("")).toContain(
+      "Zedbee could not construct the staged snapshots.",
+    );
     expect(io.stderr.join("")).not.toContain("cleanup");
   });
 

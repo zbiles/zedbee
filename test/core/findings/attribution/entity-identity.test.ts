@@ -1,3 +1,4 @@
+import { identitiesOf } from "../../../helpers/changed-identities.js";
 import { attributeMetricDelta } from "../../../../src/features/check-engine/domain/results/metrics.js";
 import { assertSourceSafeEntityObservation } from "../../../../src/core/findings/attribution/source-identity.js";
 import {
@@ -354,7 +355,7 @@ it("uses the same unique identity in metric and changed-entity views", () => {
   };
   expect(() => assertSourceSafeEntityObservation(observation)).not.toThrow();
   expect(
-    attributeMetricDelta(undefined, observation, changed, {
+    attributeMetricDelta(undefined, observation, identitiesOf(changed), {
       limit: 10,
       blockWorsening: true,
     }).attribution.staged,

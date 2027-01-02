@@ -1,3 +1,4 @@
+import type { Writable } from "../../../helpers/writable.js";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import type { CheckTarget } from "../../../../src/core/catalog/check-target.js";
 import { resolveConfig } from "../../../../src/core/configuration/profiles.js";
@@ -26,7 +27,7 @@ function changes(): ChangeSet {
 
 export async function complexityContext(
   checkId: CheckId,
-): Promise<CheckRunContext> {
+): Promise<Writable<CheckRunContext>> {
   const { baseline, staged, live } = await createInspectionFixtures();
   for (const fixture of [baseline, staged, live]) {
     await fixture.writeJson("package.json", { name: "fixture", private: true });

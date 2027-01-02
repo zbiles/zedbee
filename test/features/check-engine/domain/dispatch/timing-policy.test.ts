@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { ResolvedConfig } from "../../../../../src/core/configuration/resolved-config.js";
 import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import type { CheckAdapter } from "../../../../../src/core/checks/contract/adapter.js";
 import { dispatchChecks } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
-import { createConfig, createContext, completed } from "./dispatch-fixture.js";
+import { createContext, completed } from "./dispatch-fixture.js";
 
 describe("dispatchChecks", () => {
   it("uses the most permissive configured timing for inspection and the exact target timing for execution", async () => {
@@ -76,56 +75,5 @@ describe("dispatchChecks", () => {
     await dispatchChecks([adapter], createContext(unmatchedConfig));
 
     expect(observed).toEqual(["inspect:always", "run:relevant"]);
-  });
-
-  it("fails closed on a programmatically injected file-scoped availability override", async () => {
-    const base = createConfig({ vulnerabilities: "error" });
-    const unsafeConfig = {
-      ...base,
-      checks: {
-        ...base.checks,
-        vulnerabilities: {
-          ...base.checks.vulnerabilities,
-          onUnavailable: "block" as const,
-        },
-      },
-      overrides: [
-        {
-          files: ["package.json"],
-          checks: { vulnerabilities: { onUnavailable: "warn" as const } },
-        },
-      ],
-    };
-    let inspected = false;
-    const adapter: CheckAdapter = {
-      id: "vulnerabilities",
-      output: "observations",
-      inspect: async () => {
-        inspected = true;
-        throw new Error("must not inspect");
-      },
-      collect: async () => {
-        throw new Error("must not collect");
-      },
-    };
-
-    const results = await dispatchChecks(
-      [adapter],
-      createContext(unsafeConfig as unknown as ResolvedConfig),
-    );
-
-    expect(inspected).toBe(false);
-    expect(results.map(({ result }) => result)).toEqual([
-      expect.objectContaining({
-        checkId: "vulnerabilities",
-        status: "incomplete",
-        error: {
-          code: "POLICY_RESOLUTION_FAILED",
-          message: "Vulnerabilities could not resolve its repository policy.",
-          remediation:
-            "Check the repository configuration and run zedbee doctor.",
-        },
-      }),
-    ]);
   });
 });

@@ -63,12 +63,7 @@ function recordPerformanceSummary(
   run: PreparedScanRun,
   summary: ScanObserver<"onPerformanceSummary">,
 ): void {
-  run.scanDiagnostics = localScanDiagnostics({
-    schemaVersion: 1,
-    scope: "scan-run",
-    swarmVersion: ZEDBEE_VERSION,
-    performance: summary,
-  });
+  run.scanDiagnostics = localScanDiagnostics(summary);
   run.options.telemetryObserver?.performanceSummary?.(summary);
 }
 

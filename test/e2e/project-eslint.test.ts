@@ -113,12 +113,41 @@ it("reports ignored-all coverage as skipped", async () => {
   });
 });
 
-it("marks a fatal parser result incomplete", async () => {
+it("blocks a syntax error where it is", async () => {
+  const repo = await fixture();
+  await repo.write("app.js", "export const value = 1;\nexport const = ;\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("blocked");
+  expect(report.summary.findings).toMatchObject([
+    {
+      rule: "eslint/parsing-error",
+      message: "The source could not be parsed.",
+      location: { file: "app.js", startLine: 2 },
+    },
+  ]);
+});
+
+it("accepts the repair of a syntax error that leaves a warning", async () => {
   const repo = await fixture();
   await repo.write("app.js", "export const = ;\n");
+  await repo.commitAll("broken");
+  await repo.write("app.js", "missing();\n");
+  await repo.git(["add", "app.js"]);
+  const report = await scan(repo);
+  expect(report.outcome, JSON.stringify(report.checks)).toBe("pass");
+  expect(report.summary.warnings).toBe(1);
+});
+
+it("stays incomplete when the parser cannot use the configuration", async () => {
+  const repo = await fixture(
+    "export default [{languageOptions:{parser:{parse(){throw new Error('PRIVATE setup');}}}}];",
+  );
+  await repo.write("app.js", "export const value = 2;\n");
   await repo.git(["add", "app.js"]);
   const report = await scan(repo);
   expect(report.outcome).toBe("incomplete");
+  expect(JSON.stringify(report)).not.toContain("PRIVATE");
 });
 
 it("does not run the last commit's broken configuration for clean code", async () => {
@@ -130,6 +159,23 @@ it("does not run the last commit's broken configuration for clean code", async (
   expect(
     report.checks.find((c) => c.checkId === "lint")?.eslintAnalysis,
   ).toMatchObject({ baseline: "compared" });
+});
+
+it("accepts a configuration change beside very many old problems", async () => {
+  const repo = await fixture();
+  await repo.write("old.js", "missing();\n".repeat(8_000));
+  await repo.commitAll("old problems");
+  await repo.write(
+    "eslint.config.mjs",
+    "export default [{rules:{'no-undef':'warn','no-var':'error'}}];",
+  );
+  await repo.git(["add", "eslint.config.mjs"]);
+  const report = await scan(repo);
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.error,
+  ).toBeUndefined();
+  expect(report.outcome).toBe("pass");
+  expect(report.summary.warnings).toBe(0);
 });
 
 it("introduces a new flat configuration without requiring it in HEAD", async () => {

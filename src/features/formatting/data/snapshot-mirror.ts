@@ -17,6 +17,7 @@ import { ProjectWorkspaceLayoutError } from "../contract/workspace-layout-error.
 /** Copies a snapshot's own files and contained links into a new tree. */
 class SnapshotMirror {
   private readonly copiedFiles = new Set<string>();
+  private readonly copiedDirectories = new Set<string>();
   private readonly links = new Map<string, string>();
 
   constructor(
@@ -58,13 +59,22 @@ class SnapshotMirror {
     await mkdir(dirname(destination), { recursive: true });
     await writeFile(destination, await readFile(absolute), { mode: 0o600 });
     this.copiedFiles.add(absolute);
+    for (
+      let directory = dirname(absolute);
+      isContainedPath(this.snapshotRoot, directory) &&
+      !this.copiedDirectories.has(directory);
+      directory = dirname(directory)
+    )
+      this.copiedDirectories.add(directory);
   }
 
   /**
    * Resolves only names from the snapshot inventory. Never follows a link into
    * the live checkout, installed dependencies, or another filesystem tree.
    */
-  private linkedFile(path: string): string | undefined {
+  private linkTarget(
+    path: string,
+  ): { readonly path: string; readonly type: "file" | "dir" } | undefined {
     let target = path;
     const seen = new Set<string>();
     while (this.links.has(target) && !seen.has(target)) {
@@ -74,27 +84,30 @@ class SnapshotMirror {
       target = resolve(dirname(target), linkTarget);
       if (!isContainedPath(this.snapshotRoot, target)) break;
     }
-    return this.copiedFiles.has(target) ? target : undefined;
+    if (this.copiedFiles.has(target)) return { path: target, type: "file" };
+    if (this.copiedDirectories.has(target))
+      return { path: target, type: "dir" };
+    return undefined;
   }
 
   private async copyLink(path: string): Promise<void> {
-    const target = this.linkedFile(path);
+    const target = this.linkTarget(path);
     if (target === undefined) {
       throw new ProjectWorkspaceLayoutError(
-        "A snapshot symlink cannot be reproduced as a contained file link; project formatting is incomplete.",
+        `The link ${pathBelowRoot(this.snapshotRoot, path)} does not lead to a file or folder in the repository, so project formatting is incomplete.`,
       );
     }
-    const destination = join(this.treeRoot, relative(this.snapshotRoot, path));
-    const mirroredTarget = join(
-      this.treeRoot,
-      relative(this.snapshotRoot, target),
-    );
+    const destination = this.mirrored(path);
     await mkdir(dirname(destination), { recursive: true });
     await symlink(
-      relative(dirname(destination), mirroredTarget),
+      relative(dirname(destination), this.mirrored(target.path)) || ".",
       destination,
-      "file",
+      target.type,
     );
+  }
+
+  private mirrored(path: string): string {
+    return join(this.treeRoot, relative(this.snapshotRoot, path));
   }
 }
 

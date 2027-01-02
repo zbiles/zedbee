@@ -58,10 +58,10 @@ describe("managed check cache metadata", () => {
     )("cyclomaticComplexity");
 
     expect(identity).toBe(
-      "eslint@101.2.3+typescript-eslint@102.3.4+typescript@103.4.5+complexity-v11-python-with-blocks",
+      "eslint@101.2.3+typescript-eslint@102.3.4+typescript@103.4.5+complexity-v12-repeated-names",
     );
     expect(observationCacheEngineIdentity("cyclomaticComplexity")).toMatch(
-      /^eslint@\d+\.\d+\.\d+[^+]*\+typescript-eslint@\d+\.\d+\.\d+[^+]*\+typescript@\d+\.\d+\.\d+[^+]*\+complexity-v11-python-with-blocks$/u,
+      /^eslint@\d+\.\d+\.\d+[^+]*\+typescript-eslint@\d+\.\d+\.\d+[^+]*\+typescript@\d+\.\d+\.\d+[^+]*\+complexity-v12-repeated-names$/u,
     );
   });
 

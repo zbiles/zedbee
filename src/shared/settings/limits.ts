@@ -71,7 +71,11 @@ export const LIMITS = limits({
   },
   /** Analysis kept in memory and shared between checks in one scan. */
   analysisReuse: { retainedBytes: 384 * MIB },
-  analyzerJobs: { requestBytes: 64 * MIB, requestFields: 100_000 },
+  /**
+   * Memory that waiting requests may hold, by a deliberately high estimate. Four
+   * checks of a commit that changes 10,000 files come to roughly 100 MiB.
+   */
+  analyzerJobs: { requestBytes: 256 * MIB },
   diagnosticDetails: {
     /** Files named in the message about one import cycle. */
     cycleFiles: 8,
@@ -143,9 +147,9 @@ export const LIMITS = limits({
   },
   projectEslint: {
     runMs: 30 * SECOND,
-    messageBytes: MIB,
+    messageBytes: 16 * MIB,
     files: 20_000,
-    diagnostics: 10_000,
+    diagnostics: 50_000,
     entryBytes: 16 * MIB,
   },
   python: {
@@ -234,6 +238,8 @@ export const LIMITS = limits({
     socketPathBytes: 103,
     startupMs: 30 * SECOND,
     handshakeMs: 10 * SECOND,
+    /** How long a connected command may take to confirm a step. */
+    acknowledgementMs: 10 * SECOND,
     pollMs: 25,
     frameBytes: 16 * MIB,
     handshakeFrameBytes: 4 * KIB,
@@ -261,6 +267,9 @@ export const LIMITS = limits({
     detailBytes: 17_000,
     temporaryFileMs: MINUTE,
     workerMs: 5 * SECOND,
+    /** How long a command waits while another one saves its events. */
+    busyMs: 50,
+    busyRetryMs: 2,
   },
   updates: {
     refreshMs: DAY,
