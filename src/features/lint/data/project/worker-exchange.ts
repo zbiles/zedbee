@@ -20,6 +20,12 @@ const WORKER_FAILURE_CODES: ReadonlySet<unknown> =
     "PROJECT_ESLINT_VERSION_UNSUPPORTED",
   ]);
 
+/** Linting takes longer with more files, so only a stuck run reaches this. */
+function timeLimit(files: number): number {
+  const { baseRunMs, fileRunMs, maxRunMs } = LIMITS.projectEslint;
+  return Math.min(baseRunMs + files * fileRunMs, maxRunMs);
+}
+
 /** Turns the worker's one framed reply into a result, or throws its failure. */
 function parseReply(
   text: string,
@@ -77,7 +83,7 @@ export class WorkerExchange {
     const { child, signal } = input;
     this.timer = setTimeout(
       () => this.fail("PROJECT_ESLINT_TIMEOUT"),
-      LIMITS.projectEslint.runMs,
+      timeLimit(input.request.files.length),
     );
     signal.addEventListener("abort", this.abort, { once: true });
     child.on("error", () => this.fail("PROJECT_ESLINT_WORKER_FAILED"));

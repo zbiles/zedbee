@@ -612,7 +612,9 @@ a temporary HOME/TMPDIR, and Windows system paths where needed.
 A project plugin can inspect files beyond the source file it reports on, so
 project mode runs its configured JS/TS scope for every nonempty repository
 change, including Markdown and deletion-only changes. It does not use persistent
-result caching. This can take longer than managed mode. An all-ignored scope is
+result caching. This can take longer than managed mode. A run that takes far
+longer than expected is stopped and reported as incomplete: the limit is 30
+seconds plus a quarter of a second per file, up to 10 minutes. An all-ignored scope is
 reported as skipped, rather than a successful lint run. JSON check results expose
 `eslintAnalysis` with the installed version, checked/ignored/excluded counts, baseline
 comparison state, and effective message policy.
