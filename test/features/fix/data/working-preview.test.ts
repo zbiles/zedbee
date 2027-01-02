@@ -1,6 +1,7 @@
 import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { createHash } from "node:crypto";
 import {
+  chmod,
   copyFile,
   lstat,
   readFile,
@@ -334,5 +335,44 @@ describe("working-file preview capture", () => {
     });
     expect(live.files.get("a.ts")?.hasUnstagedChanges).toBe(false);
     await expect(lstat(marker)).rejects.toMatchObject({ code: "ENOENT" });
+  });
+
+  it("tells which files differ from the index, by content or by mode", async () => {
+    const repo = await createGitRepository();
+    for (const file of ["mode.ts", "same.ts", "twin-edited.ts", "twin.ts"])
+      await repo.write(file, "same\n");
+    await repo.git(["add", "--all"]);
+    await repo.write("twin-edited.ts", "other\n");
+    await chmod(join(repo.root, "mode.ts"), 0o755);
+    const { files } = await workingFilePreviews(
+      repo.root,
+      ["mode.ts", "same.ts", "twin-edited.ts", "twin.ts"].map(candidate),
+      { git: new GitClient(repo.root), signal: signal() },
+    );
+    const changed = [...files.values()]
+      .filter((file) => file.hasUnstagedChanges)
+      .map(({ path }) => path);
+    expect(changed).toEqual(
+      process.platform === "win32"
+        ? ["twin-edited.ts"]
+        : ["mode.ts", "twin-edited.ts"],
+    );
+  });
+
+  it("refuses a file with a merge conflict", async () => {
+    const git = new GitClient("/unused", {
+      runCommand: () =>
+        Promise.resolve({
+          stdout: `100644 ${"a".repeat(40)} 2\ta.ts\0`,
+          stderr: "",
+          exitCode: 0,
+        }),
+    });
+    const previews = new Map([
+      ["a.ts", { path: "a.ts", content: "", sha256: "", mode: 0o644 }],
+    ]);
+    await expect(changedWorkingFiles(git, previews, signal())).rejects.toThrow(
+      "selected-index file state",
+    );
   });
 });
