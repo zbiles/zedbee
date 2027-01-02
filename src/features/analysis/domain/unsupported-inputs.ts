@@ -140,7 +140,13 @@ export function unsupportedEntryFailures(
   const { changedPaths, policyForFile, mode, checkIds } = scan;
   return Object.freeze(
     planUnsupportedInputs(entries, changedPaths, policyForFile, checkIds).map(
-      (decision) => failureForDecision(decision, mode),
+      (decision) => {
+        const failure = failureForDecision(decision, mode);
+        return {
+          ...failure,
+          remediation: `${failure.remediation} To leave it out on purpose, add it to "exclusions" in .zedbeerc.jsonc for: ${decision.affectedChecks.join(", ")}.`,
+        };
+      },
     ),
   );
 }
