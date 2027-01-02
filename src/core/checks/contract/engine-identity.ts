@@ -45,7 +45,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   cyclomaticComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
-    revision: "complexity-v11-python-with-blocks",
+    revision: "complexity-v12-repeated-names",
   }),
   readabilityComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
@@ -62,7 +62,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   dependencyArchitecture: Object.freeze({
     packages: Object.freeze(["dependency-cruiser", "typescript"]),
-    revision: "zedbee-rules-v4-installed-aliases",
+    revision: "zedbee-rules-v5-declared-packages",
   }),
   reactCorrectness: Object.freeze({
     packages: Object.freeze([

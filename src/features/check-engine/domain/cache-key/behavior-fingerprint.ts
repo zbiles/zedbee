@@ -5,23 +5,19 @@ import type { ResolvedConfig } from "../../../../core/configuration/resolved-con
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import { createFilePolicyResolver } from "../../../../core/configuration/file-policy.js";
 import { baselineRenameMap } from "../../../../core/git/comparison/baseline-renames.js";
-import { snapshotManagedPolicy } from "../../../../core/configuration/settings-registry.js";
-import { immutableConfigurationSnapshot } from "../../../../core/configuration/immutable-configuration.js";
 
 function targetPolicyPaths(
   paths: readonly string[],
   renames: ReadonlyMap<string, string>,
 ): readonly string[] {
-  return Object.freeze(
-    [
-      ...new Set(
-        paths.map((path) => {
-          const normalized = normalizeRepositoryRelativePath(path);
-          return renames.get(normalized) ?? normalized;
-        }),
-      ),
-    ].sort(compareCodeUnits),
-  );
+  return [
+    ...new Set(
+      paths.map((path) => {
+        const normalized = normalizeRepositoryRelativePath(path);
+        return renames.get(normalized) ?? normalized;
+      }),
+    ),
+  ].sort(compareCodeUnits);
 }
 
 type EffectiveBehaviorFingerprint = Readonly<{
@@ -39,24 +35,11 @@ export function createEffectiveBehaviorFingerprint(
 ) => EffectiveBehaviorFingerprint {
   const policyForFile = createFilePolicyResolver(config, changeSet);
   const renames = baselineRenameMap(changeSet);
-  return (checkId, paths) => {
-    const files = Object.freeze(
-      targetPolicyPaths(paths, renames).map((path) =>
-        Object.freeze({
-          path,
-          policy: snapshotManagedPolicy(
-            checkId,
-            policyForFile(checkId, path, "target"),
-          ),
-        }),
-      ),
-    );
-    return immutableConfigurationSnapshot({
-      repository: {
-        profile: config.profile,
-        policy: snapshotManagedPolicy(checkId, config.checks[checkId]),
-      },
-      files,
-    });
-  };
+  return (checkId, paths) => ({
+    repository: { profile: config.profile, policy: config.checks[checkId] },
+    files: targetPolicyPaths(paths, renames).map((path) => ({
+      path,
+      policy: policyForFile(checkId, path, "target"),
+    })),
+  });
 }

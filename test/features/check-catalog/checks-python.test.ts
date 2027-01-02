@@ -19,7 +19,7 @@ async function fixture(mixed = false) {
   return repo;
 }
 
-async function checks(root: string) {
+async function checks(root: string, stderr: string[] = []) {
   const stdout: string[] = [];
   const result = await executeChecksCommand(
     { cwd: root, format: "json", color: false },
@@ -29,7 +29,7 @@ async function checks(root: string) {
       width: 80,
       env: {},
       writeStdout: (text) => stdout.push(text),
-      writeStderr: () => {},
+      writeStderr: (text) => stderr.push(text),
     },
   );
   expect(result.exitCode).toBe(0);
@@ -101,15 +101,19 @@ describe("checks JSON Python applicability", () => {
       reason: expect.stringContaining("Reinstall zedbee-python"),
     });
   });
-  it("does not mark Python applicable when the companion is absent", async () => {
+  it("says Python files are skipped when the runtime is not installed", async () => {
     const repo = await fixture();
     const spy = vi
       .spyOn(installation, "discoverPythonInstallation")
       .mockResolvedValue({ status: "absent" });
     onTestFinished(() => spy.mockRestore());
-    const result = await checks(repo.root);
+    const stderr: string[] = [];
+    const result = await checks(repo.root, stderr);
     expect(result.checks.find((c) => c.id === "lint")?.targets).not.toContain(
       "Python (managed)",
+    );
+    expect(stderr.join("")).toBe(
+      "Python checks skipped for 1 changed Python file (runtime not installed). From the repo root: npx --no-install zedbee python install\n",
     );
   });
 });

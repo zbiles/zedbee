@@ -1,6 +1,6 @@
 import type { Observation } from "../../../../core/findings/types.js";
 import {
-  fingerprintObservation,
+  fingerprintSnapshot,
   normalizeObservation,
 } from "../../../../core/findings/attribution/fingerprint.js";
 import type { CheckObservationSet } from "../../../../core/checks/contract/adapter.js";
@@ -71,7 +71,7 @@ export function assertUniqueMetricFingerprints(
   const fingerprints = new Set<string>();
   for (const observation of input) {
     if (observation.metric === undefined) continue;
-    const fingerprint = fingerprintObservation(observation);
+    const fingerprint = fingerprintSnapshot(observation);
     if (fingerprints.has(fingerprint)) {
       throw new TypeError(`Duplicate ${side} metric observation fingerprint`);
     }

@@ -140,7 +140,7 @@ function safeReportMaintenance(value: unknown): object | undefined {
       (n) =>
         Number.isSafeInteger(n) && (n as number) >= 0 && (n as number) <= 10000,
     ) ||
-    !["unavailable", "new", "loaded", "migrated", "recovered"].includes(
+    !["unavailable", "new", "loaded", "recovered"].includes(
       v.state as string,
     ) ||
     !["not-requested", "written", "failed", "capacity-refused"].includes(
