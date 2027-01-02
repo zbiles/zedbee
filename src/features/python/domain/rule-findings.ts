@@ -49,8 +49,9 @@ function analyzedBefore(
   const parsed = new Set(
     baseline.result.files
       .filter(
-        ({ path, invalidSyntax }) =>
-          invalidSyntax !== true && isEnabled(context, id, path, "baseline"),
+        ({ path, invalidSyntaxLine }) =>
+          invalidSyntaxLine === undefined &&
+          isEnabled(context, id, path, "baseline"),
       )
       .map(({ path }) => path),
   );

@@ -113,7 +113,7 @@ export async function acquireServiceClient(options: {
   const record = await state.read();
   const pendingIdentity = serviceIdentity(options.directory);
   const concurrency = options.concurrency ?? analyzerWorkerCount();
-  // Discovery absence allows independent source-free hashes to overlap. Existing
+  // Discovery absence allows the two independent descriptions to overlap. Existing
   // discovery still requires the caller's complete identity before connecting.
   const candidate = record
     ? undefined
