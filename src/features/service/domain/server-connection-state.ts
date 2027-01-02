@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 import type { AnalyzerExecutionSession } from "../../check-workers/index.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
+import { LIMITS } from "../../../shared/settings/limits.js";
 import type { ServiceConnectionHost } from "./server-connection-host.js";
 import type { StateLease } from "../data/state.js";
 import type { ServiceConnection } from "../data/transport.js";
@@ -31,6 +32,11 @@ export interface ServerConnectionState {
   opening: number;
 }
 
+/**
+ * Asks the client to confirm a step. A client that cannot answer in time, such
+ * as a scan paused with Ctrl-Z, is disconnected: until it answers, the worker it
+ * holds is lost to every other repository.
+ */
 export async function exchange(
   connection: ServerConnectionState,
   type: string,
@@ -43,14 +49,19 @@ export async function exchange(
   const acknowledged = new Promise<void>((resolve, reject) =>
     exchanges.set(eventId, { resolve, reject }),
   );
+  const deadline = setTimeout(() => {
+    peer.destroy();
+    exchanges.get(eventId)?.reject(new ServiceUnavailableError());
+  }, LIMITS.service.acknowledgementMs);
   try {
-    await peer.send({ type, eventId, ...fields });
-    await acknowledged;
+    // A client that reads nothing can also keep the send from finishing.
+    await Promise.all([peer.send({ type, eventId, ...fields }), acknowledged]);
   } catch (error) {
     exchanges.get(eventId)?.reject(new ServiceUnavailableError());
     await acknowledged.catch(() => {});
     throw error;
   } finally {
+    clearTimeout(deadline);
     exchanges.delete(eventId);
   }
 }

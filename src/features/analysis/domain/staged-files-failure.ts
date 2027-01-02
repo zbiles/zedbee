@@ -1,4 +1,5 @@
 import { ConfigError } from "../../../core/configuration/config-error.js";
+import { SettingsConflictError } from "../../../core/configuration/settings-conflict.js";
 import { RepositoryInspectionError } from "../../../core/files/inspection-error.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import { GitCommandError } from "../../../core/git/errors.js";
@@ -23,6 +24,12 @@ function failedPhase(error: unknown): ActiveScanPhase | undefined {
 export function stagedFilesFailure(
   error: unknown,
 ): ScanFailureInput | undefined {
+  if (error instanceof SettingsConflictError)
+    return {
+      code: "CONFIG_INVALID",
+      message: `Some settings cannot be used. ${error.message}`,
+      remediation: "Correct .zedbeerc.jsonc, stage it, and try again.",
+    };
   const phase = failedPhase(error);
   return phase === undefined ? undefined : phaseFailure(error, phase, "index");
 }

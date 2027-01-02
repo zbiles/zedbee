@@ -8,6 +8,7 @@ import {
   prepareCheckDispatch,
   executePreparedCheckDispatch,
 } from "../../../../../src/features/check-engine/domain/dispatch/dispatcher.js";
+import { resolveConfig } from "../../../../../src/core/configuration/profiles.js";
 import type { ScanEvent } from "../../../../../src/features/check-engine/domain/dispatch/events.js";
 import {
   createConfig,
@@ -76,6 +77,32 @@ describe("dispatchChecks", () => {
           remediation: "Check the target configuration and run zedbee doctor.",
         },
       }),
+    ]);
+  });
+
+  it("says which settings a check cannot use together", async () => {
+    const config = resolveConfig({
+      schemaVersion: 2,
+      overrides: [
+        { files: ["**"], checks: { lint: { engine: "project" } } },
+        { files: ["src/generated/**"], checks: { lint: "off" } },
+      ],
+    });
+    const results = await dispatchChecks(
+      [
+        createAdapter("lint", "project-analysis", undefined, [
+          { id: ".", kind: "repository", relativeRoot: "." },
+        ]),
+      ],
+      createContext(config),
+    );
+    expect(results.map(({ result }) => result.error)).toEqual([
+      {
+        code: "TARGET_POLICY_FAILED",
+        message:
+          'Lint has settings that cannot be used. Project ESLint checks a whole workspace, so lint cannot be off for it or for some of its files. Remove the setting that turns lint off there, or select engine "managed".',
+        remediation: "Correct .zedbeerc.jsonc, stage it, and try again.",
+      },
     ]);
   });
 

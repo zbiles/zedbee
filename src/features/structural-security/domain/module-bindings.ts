@@ -90,7 +90,9 @@ export function importedCalls(
   methods: ReadonlySet<string>,
 ): readonly SgNode[] {
   const bindings = moduleBindings(context, modules);
-  return context.nodes.filter((node) =>
-    isModuleCallee(context, callCallee(node), bindings, methods),
-  );
+  return context
+    .ofKind("call_expression")
+    .filter((node) =>
+      isModuleCallee(context, callCallee(node), bindings, methods),
+    );
 }
