@@ -18,7 +18,7 @@ it.each<[ProjectEslintFailureCode, string]>([
   ["PROJECT_ESLINT_VERSION_UNSUPPORTED", "eslint@9.39.5"],
   ["PROJECT_ESLINT_CONFIG_UNSUPPORTED", "eslint.config.js"],
   ["PROJECT_ESLINT_CONFIG_INVALID", "npx eslint ."],
-  ["PROJECT_ESLINT_TIMEOUT", "30 seconds"],
+  ["PROJECT_ESLINT_TIMEOUT", "npx eslint . --stats"],
   ["PROJECT_ESLINT_WORKER_FAILED", "zedbee doctor"],
 ])("says what to do about %s", (code, expected) => {
   expect(advice(new ProjectEslintFailureError(code))).toContain(expected);

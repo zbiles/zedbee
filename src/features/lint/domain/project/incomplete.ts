@@ -4,7 +4,6 @@ import {
   ProjectEslintFailureError,
   type ProjectEslintFailureCode,
 } from "#src/features/lint/contract/project/types.js";
-import { LIMITS } from "#src/shared/settings/limits.js";
 
 const GENERAL_ADVICE =
   "Run zedbee doctor to check the configuration, installation and permission of project ESLint.";
@@ -24,7 +23,8 @@ const ADVICE: Partial<Record<ProjectEslintFailureCode, string>> = {
     "Use an eslint.config.js, .mjs or .cjs file without processors, and stage it.",
   PROJECT_ESLINT_CONFIG_INVALID:
     "Run npx eslint . to see the error. If it works there, the configuration may load a file that is not in Git, or a package that package.json does not declare.",
-  PROJECT_ESLINT_TIMEOUT: `Swarm stops project ESLint after ${LIMITS.projectEslint.runMs / 1000} seconds. Run npx eslint . --stats to find slow rules, and ignore generated files in the configuration.`,
+  PROJECT_ESLINT_TIMEOUT:
+    "Project ESLint took far longer than expected for this many files. Run npx eslint . --stats to find slow rules, and ignore generated files in the configuration.",
 };
 
 /**

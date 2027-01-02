@@ -146,7 +146,10 @@ export const LIMITS = limits({
     failureMessageLength: 4_096,
   },
   projectEslint: {
-    runMs: 30 * SECOND,
+    /** A run gets the first time, plus some per file, up to the maximum. */
+    baseRunMs: 30 * SECOND,
+    fileRunMs: 250,
+    maxRunMs: 10 * MINUTE,
     messageBytes: 16 * MIB,
     files: 20_000,
     diagnostics: 50_000,
