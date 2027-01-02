@@ -4,6 +4,7 @@ import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import type { ScopeReason } from "../../../../core/catalog/scope-reason.js";
 import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
+import type { AnalyzerDiagnostic } from "../../../../core/findings/analyzer-diagnostic.js";
 import type { CheckResult } from "../../../../core/findings/types.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
 import type {
@@ -223,18 +224,38 @@ class TargetExecution {
     return this.incomplete({
       code: "ADAPTER_EXECUTION_FAILED",
       ...defined({ diagnostic }),
-      ...(diagnostic?.category === "cancellation"
-        ? {
-            message: `${this.label} was stopped before it finished with ${this.describeTarget()}.`,
-            remediation:
-              "Retry. This happens when the background service is stopped during a scan, for example by zedbee service stop.",
-          }
-        : {
-            message: `${this.label} could not analyze ${this.describeTarget()}.`,
-            remediation:
-              "Check the analyzer installation and selected input, then retry.",
-          }),
+      ...this.failureAdvice(diagnostic),
     });
+  }
+
+  private failureAdvice(
+    diagnostic: AnalyzerDiagnostic | undefined,
+  ): Pick<IncompleteResultInput, "message" | "remediation"> {
+    const target = this.describeTarget();
+    switch (diagnostic?.category) {
+      case "cancellation":
+        return {
+          message: `${this.label} was stopped before it finished with ${target}.`,
+          remediation:
+            "Retry. This happens when the background service is stopped during a scan, for example by zedbee service stop.",
+        };
+      case "abnormal-exit": {
+        const { signal, exitCode } = diagnostic;
+        const reason =
+          signal ?? (exitCode === undefined ? undefined : `exit ${exitCode}`);
+        return {
+          message: `${this.label} stopped unexpectedly while checking ${target}${reason === undefined ? "" : ` (${reason})`}.`,
+          remediation:
+            "Retry. If it keeps happening, the computer may be running out of memory: close other programs first, or run zedbee doctor.",
+        };
+      }
+      default:
+        return {
+          message: `${this.label} could not analyze ${target}.`,
+          remediation:
+            "Check the analyzer installation and selected input, then retry.",
+        };
+    }
   }
 
   /** Explains which staged input made a comparison need an installation. */

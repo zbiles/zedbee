@@ -118,9 +118,10 @@ describe("observation result preparation failures", () => {
     );
     expect(execution.result.error).toEqual({
       code: "ADAPTER_EXECUTION_FAILED",
-      message: "TypeScript could not analyze the repository root.",
+      message:
+        "TypeScript stopped unexpectedly while checking the repository root (SIGTERM).",
       remediation:
-        "Check the analyzer installation and selected input, then retry.",
+        "Retry. If it keeps happening, the computer may be running out of memory: close other programs first, or run zedbee doctor.",
       diagnostic,
     });
   });
