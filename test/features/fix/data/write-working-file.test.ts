@@ -94,6 +94,39 @@ describe("writeWorkingFile", () => {
     ).toEqual([]);
   });
 
+  it.skipIf(process.platform === "win32")(
+    "preserves modes that new files do not get here",
+    async () => {
+      const root = await fixture();
+      const path = join(root, "src", "value.ts");
+      await chmod(path, 0o666);
+      await writeWorkingFile({
+        repositoryRoot: root,
+        file: "src/value.ts",
+        source: "new\n",
+      });
+      expect((await lstat(path)).mode & 0o777).toBe(0o666);
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "refuses a file whose mode changed while it was written",
+    async () => {
+      const root = await fixture();
+      const path = join(root, "src", "value.ts");
+      await expect(
+        writeWorkingFile({
+          repositoryRoot: root,
+          file: "src/value.ts",
+          source: "new\n",
+          dependencies: { syncTemporary: () => chmod(path, 0o600) },
+        }),
+      ).rejects.toThrow("changed working file");
+      expect(await readFile(path, "utf8")).toBe("old\n");
+      expect((await lstat(path)).mode & 0o777).toBe(0o600);
+    },
+  );
+
   it("keeps the original file if cancellation arrives during temporary sync", async () => {
     const root = await fixture();
     const controller = new AbortController();
