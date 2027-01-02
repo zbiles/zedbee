@@ -9,7 +9,8 @@ export interface LoadedBinding {
 }
 
 export interface RuleContext {
-  readonly nodes: readonly SgNode[];
+  /** Every node of these kinds, in source order. */
+  ofKind(...kinds: readonly string[]): readonly SgNode[];
   text(node: SgNode): string;
   text(node: SgNode | undefined): string | undefined;
   /** The text of each `import` statement. */
@@ -24,5 +25,7 @@ export interface ContextualStructuralRule {
   readonly id: string;
   readonly message: string;
   readonly remediation: string;
+  /** Text that every match has in its file. Without it, the rule is skipped. */
+  readonly needs: readonly string[];
   matches(context: RuleContext): readonly SgNode[];
 }

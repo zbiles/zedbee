@@ -65,14 +65,14 @@ function insertionKey(
 }
 
 /** Recognizes missing lines that were already missing before this change. */
-async function oldInsertions(
+function oldInsertions(
   context: CheckRunContext,
   previous: PreviousVersion | undefined,
-): Promise<ReadonlySet<string>> {
+): ReadonlySet<string> {
   if (previous === undefined) return new Set();
   const { source, formatted } = previous;
   const lines = splitLines(source);
-  const { insertions } = await formattingChanges(source, formatted, {
+  const { insertions } = formattingChanges(source, formatted, {
     signal: context.signal,
   });
   return new Set(
@@ -84,12 +84,12 @@ async function oldInsertions(
 }
 
 /** The insertions next to a staged line that were not already needed. */
-async function stagedInsertions(
+function stagedInsertions(
   context: CheckRunContext,
   { file, source }: FormattedVersion,
   insertions: readonly FormattingInsertion[],
   previous: PreviousVersion | undefined,
-): Promise<readonly FormattingInsertion[]> {
+): readonly FormattingInsertion[] {
   const isStaged = (line: number) =>
     context.changeSet.containsAddedLine(file, line);
   const touched = insertions.filter(
@@ -97,7 +97,7 @@ async function stagedInsertions(
   );
   if (touched.length === 0) return touched;
   const lines = splitLines(source);
-  const old = await oldInsertions(context, previous);
+  const old = oldInsertions(context, previous);
   return touched.filter((insertion) => {
     const { after } = insertion;
     if (isStaged(after) && isStaged(after + 1)) return true;
@@ -117,7 +117,7 @@ export async function formattingProblems(
 ): Promise<FormattingProblems> {
   const { file, source, formatted } = input;
   if (source === formatted) return { onStagedLines: [], elsewhere: [] };
-  const { rewritten, insertions } = await formattingChanges(source, formatted, {
+  const { rewritten, insertions } = formattingChanges(source, formatted, {
     signal: context.signal,
   });
   const staged = context.changeSet.files.get(file)?.addedRanges ?? [];
@@ -127,9 +127,7 @@ export async function formattingProblems(
   const previous = await previousVersion(context, input);
   const onStagedLines = mergeLineRanges([
     ...intersectRanges(rewritten, staged),
-    ...(await stagedInsertions(context, input, insertions, previous)).map(
-      reportedOn,
-    ),
+    ...stagedInsertions(context, input, insertions, previous).map(reportedOn),
   ]);
   if (previous === undefined || previous.source !== previous.formatted)
     return { onStagedLines, elsewhere: [] };

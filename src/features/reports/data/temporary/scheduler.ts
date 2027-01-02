@@ -181,7 +181,6 @@ async function register(scheduler: string, entry: Entry): Promise<boolean> {
   const handle = await open(temporary, "wx", 0o600);
   try {
     await handle.writeFile(JSON.stringify(entry));
-    await handle.sync();
     await handle.close();
     const start = randomInt(LIMITS.reports.scheduleSlots);
     for (let i = 0; i < LIMITS.reports.registrationProbes; i++) {

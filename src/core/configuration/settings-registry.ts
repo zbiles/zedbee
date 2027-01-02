@@ -70,6 +70,19 @@ const POLICY_KEYS = Object.freeze({
   vulnerabilities: ["onUnavailable", "severity", "when"],
 } as const satisfies Readonly<Record<CheckId, readonly string[]>>);
 
+/** Names that apply to the whole repository, so an override cannot use them. */
+const REPOSITORY_ONLY_KEYS: Readonly<
+  Partial<Record<CheckId, readonly string[]>>
+> = Object.freeze({
+  duplication: ["settings", "threshold"],
+  deadCode: ["entryPoints"],
+  vulnerabilities: ["onUnavailable"],
+});
+
+export function isRepositoryOnlyKey(checkId: CheckId, key: string): boolean {
+  return REPOSITORY_ONLY_KEYS[checkId]?.includes(key) === true;
+}
+
 /** Every name a check accepts in the settings file. */
 export function managedPolicyKeys(checkId: CheckId): readonly string[] {
   return POLICY_KEYS[checkId];

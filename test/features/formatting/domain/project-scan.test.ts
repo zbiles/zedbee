@@ -257,13 +257,13 @@ describe("project Prettier scan integration", () => {
     await repository.git(["add", "--", "value.ts"]);
     const compare = vi
       .spyOn(formatDiff, "formattingChanges")
-      .mockRejectedValueOnce(
-        new CheckIncompleteError({
+      .mockImplementationOnce(() => {
+        throw new CheckIncompleteError({
           code: "FORMATTING_DIFF_TIMEOUT",
           message: "The formatting comparison exceeded its time limit.",
           remediation: "Format the file.",
-        }),
-      );
+        });
+      });
     onTestFinished(() => compare.mockRestore());
 
     expect(
