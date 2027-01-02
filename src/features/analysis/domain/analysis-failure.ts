@@ -9,7 +9,10 @@ import { WorkingTreeCaptureError } from "../data/working-tree.js";
 import { GitResourcePolicyError } from "../../../core/git/resource-policy.js";
 import { GitCommandError } from "../../../core/git/errors.js";
 import { ServiceUnavailableError } from "../../../core/platform/service-unavailable.js";
-import { SnapshotError } from "../../../core/git/snapshot/path.js";
+import {
+  SnapshotError,
+  SnapshotNameClashError,
+} from "../../../core/git/snapshot/path.js";
 import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
 import {
   type InspectionFailureReason,
@@ -269,6 +272,15 @@ function snapshotPhaseFailure(
   error: SnapshotError,
   mode: ScanMode,
 ): ScanFailureInput {
+  if (error instanceof SnapshotNameClashError) {
+    return {
+      ...sourcePhaseFailure("snapshot-construction", mode),
+      path: error.path,
+      message: `Git tracks both ${error.otherPath} and ${error.path}. Their names differ only by letter case, and this computer's disk cannot hold both.`,
+      remediation:
+        "Rename or remove one of them in Git, then scan again. The commit that fixes this needs git commit --no-verify, because the commit before it still has both.",
+    };
+  }
   if (error.code === "UNRESOLVED_INDEX" && mode !== "base") {
     return {
       code: error.code,
