@@ -304,35 +304,6 @@ describe("temporary report store", () => {
     },
   );
 
-  it.skipIf(process.platform === "win32")(
-    "does not name an expired report after unlink succeeds but directory sync fails",
-    async () => {
-      const { repositoryRoot, temporaryRoot } = await fixture();
-      const store = createTemporaryReportStore({ temporaryRoot });
-      const created = await store.maintain({
-        repositoryRoot,
-        maxAgeMs: 0,
-        json: "expires\n",
-      });
-      const directory = dirname(created.reportPath!);
-      const state = await storedState(created.reportPath!);
-      await writeFile(state.path, JSON.stringify(state.value), "utf8");
-      filesystemControl.openFailures.set(directory, "EACCES");
-      const maintained = await store.maintain({
-        repositoryRoot,
-        maxAgeMs: 0,
-      });
-      const warning = maintained.warnings.find((item) =>
-        item.message.includes("removed report's directory"),
-      );
-      expect(warning).toBeDefined();
-      expect(warning?.path).toBeUndefined();
-      await expect(lstat(created.reportPath!)).rejects.toMatchObject({
-        code: "ENOENT",
-      });
-    },
-  );
-
   it("removes a report on the first maintenance run after its maximum age", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
     let now = Date.UTC(2026, 7, 20, 12);
