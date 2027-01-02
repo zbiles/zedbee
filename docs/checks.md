@@ -587,7 +587,9 @@ explains conflicts instead of silently discarding them.
 The initial supported environment is installed **ESLint 9.39.5**, JavaScript flat
 configuration (`eslint.config.js`, `.mjs`, or `.cjs`), ordinary local node_modules,
 and an npm package-lock v2 or v3 matching the selected target's direct installed
-dependencies. Swarm does not automatically install dependencies. Legacy
+dependencies. Each project is compared with the lockfile npm used for it, so a
+project can be in a subfolder, and a separate project elsewhere in the repository
+does not need to be installed. Swarm does not automatically install dependencies. Legacy
 `.eslintrc`, processors, TypeScript configuration modules, Yarn PnP, and extra
 file formats are outside this initial boundary. Captured files over 32 MiB or a mirror that cannot reproduce every captured input make project analysis incomplete rather than silently omitting data. Next.js, Jest, and import-plugin
 combinations have not yet been certified by the compatibility fixtures. Plugin

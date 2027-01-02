@@ -9,7 +9,7 @@ import {
   normalizeRepositoryRelativePath,
 } from "#src/shared/repository-path.js";
 import { ESLINT_CONFIG_FILE_NAMES } from "#src/core/checks/applicability/eslint-config-files.js";
-import { readBoundedJsonObject } from "./installation.js";
+import { readBoundedJsonObject } from "./manifest.js";
 import { loadEarlierConfig } from "#src/core/configuration/load-config.js";
 import { resolveConfig } from "#src/core/configuration/profiles.js";
 import { CONFIG_FILENAME } from "#src/core/configuration/selection-path.js";

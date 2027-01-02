@@ -1,11 +1,9 @@
-import { isRecord } from "#src/shared/is-record.js";
 import { isInFolder } from "#src/shared/repository-path.js";
 import { relativeRepositoryPath } from "#src/shared/repository-path.js";
 import { LIMITS } from "#src/shared/settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "#src/core/catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
 import { dirname, join, posix, resolve } from "node:path";
-import { readRegularFile } from "#src/shared/read-regular-file.js";
 import { isContainedPath } from "#src/shared/repository-path.js";
 import type { SnapshotRegistry } from "#src/core/files/snapshot-registry.js";
 import { captureSnapshotRegistry } from "#src/core/files/capture-snapshot-registry.js";
@@ -17,16 +15,8 @@ import {
   ProjectEslintFailureError,
   type ProjectEslintInstallation,
 } from "#src/features/lint/contract/project/types.js";
-
-export async function readBoundedJsonObject(
-  path: string,
-  maxBytes = LIMITS.files.manifestBytes,
-): Promise<Record<string, unknown>> {
-  const bytes = await readRegularFile(path, maxBytes);
-  const value: unknown = JSON.parse(bytes.toString("utf8"));
-  if (!isRecord(value)) throw new Error("Invalid manifest");
-  return value as Record<string, unknown>;
-}
+import { Lockfiles, type Lockfile } from "./lockfiles.js";
+import { readBoundedJsonObject } from "./manifest.js";
 
 interface InstalledPackage {
   readonly manifest: Record<string, unknown>;
@@ -75,24 +65,8 @@ async function installed(
   return undefined;
 }
 
-type LockedPackages = Record<string, Record<string, unknown>>;
-
 type InstalledDeclaration =
   DiscoveredWorkspace["manifest"]["dependencyDeclarations"][number];
-
-async function readLockedPackages(snapshot: string): Promise<LockedPackages> {
-  const lock = await readBoundedJsonObject(
-    join(snapshot, "package-lock.json"),
-    LIMITS.projectEslint.entryBytes,
-  );
-  if (
-    ![2, 3].includes(lock.lockfileVersion as number) ||
-    typeof lock.packages !== "object" ||
-    lock.packages === null
-  )
-    throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_INCONSISTENT");
-  return lock.packages as LockedPackages;
-}
 
 // The mirror reproduces workspace-level/hoisted installations. A nearer
 // undeclared node_modules in an imported config directory could otherwise
@@ -130,20 +104,6 @@ async function assertNoShadowInstallations(
   }
 }
 
-/** The lockfile's entry for a package, from the workspace up to the root. */
-function lockedEntry(
-  packages: LockedPackages,
-  workspaceRoot: string,
-  name: string,
-): Record<string, unknown> | undefined {
-  let context = workspaceRoot;
-  for (;;) {
-    const entry = packages[posix.join(context, "node_modules", name)];
-    if (entry !== undefined || context === ".") return entry;
-    context = posix.dirname(context);
-  }
-}
-
 /** npm leaves out optional packages for other systems, and some peers. */
 function mayBeMissing(
   locked: Record<string, unknown> | undefined,
@@ -173,87 +133,141 @@ function matchesLockfile(
  * with what the manifest declares, and with what is installed.
  */
 async function assertDeclarationInstalled(
-  root: string,
-  packages: LockedPackages,
+  checkoutRoot: string,
+  lockfile: Lockfile,
   { relativeRoot }: DiscoveredWorkspace,
   declaration: InstalledDeclaration,
 ): Promise<void> {
   const { name, section, specifier } = declaration;
-  const lockedManifest = packages[relativeRoot === "." ? "" : relativeRoot];
-  const declared = lockedManifest?.[section] as
+  const root = join(checkoutRoot, lockfile.folder);
+  const declared = lockfile.entry(relativeRoot)?.[section] as
     Record<string, unknown> | undefined;
-  const actual = await installed(root, relativeRoot, name);
+  const actual = await installed(
+    root,
+    posix.relative(lockfile.folder, relativeRoot),
+    name,
+  );
   if (
     actual === undefined &&
-    !mayBeMissing(lockedEntry(packages, relativeRoot, name), declaration)
+    !mayBeMissing(lockfile.packageFor(relativeRoot, name), declaration)
   )
     throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
   if (
     declared?.[name] !== specifier ||
     (actual !== undefined &&
-      !matchesLockfile(root, packages[actual.link], actual))
+      !matchesLockfile(root, lockfile.packages[actual.link], actual))
   )
     throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_INCONSISTENT");
 }
 
-async function inspectInstallation(checkoutRoot: string, snapshotRoot: string) {
-  const root = await realpath(checkoutRoot),
-    snapshot = await realpath(snapshotRoot);
-  const packages = await readLockedPackages(snapshot);
-  const registry = await captureSnapshotRegistry(snapshot);
-  const workspaces = await discoverWorkspaces(registry);
-  await assertNoShadowInstallations(
-    root,
-    registry,
-    new Set(workspaces.map((workspace) => workspace.relativeRoot)),
-  );
-  const engineDeclarationRoots = new Set<string>();
-  for (const workspace of workspaces) {
-    for (const declaration of workspace.manifest.dependencyDeclarations) {
-      await assertDeclarationInstalled(root, packages, workspace, declaration);
-      if (declaration.name === "eslint")
-        engineDeclarationRoots.add(workspace.relativeRoot);
-    }
+/** Checks the npm installations of one checkout against their lockfiles. */
+class InstallationInspector {
+  private readonly checked = new Map<Lockfile, Promise<void>>();
+
+  private constructor(
+    private readonly root: string,
+    private readonly workspaces: readonly DiscoveredWorkspace[],
+    private readonly lockfiles: Lockfiles,
+  ) {}
+
+  static async open(
+    checkoutRoot: string,
+    snapshotRoot: string,
+  ): Promise<InstallationInspector> {
+    const root = await realpath(checkoutRoot);
+    const snapshot = await realpath(snapshotRoot);
+    const registry = await captureSnapshotRegistry(snapshot);
+    const workspaces = await discoverWorkspaces(registry);
+    await assertNoShadowInstallations(
+      root,
+      registry,
+      new Set(workspaces.map((workspace) => workspace.relativeRoot)),
+    );
+    return new InstallationInspector(
+      root,
+      workspaces,
+      new Lockfiles(snapshot, registry),
+    );
   }
-  return { root, packages, engineDeclarationRoots };
+
+  async engineFor(projectRoot: string): Promise<ProjectEslintInstallation> {
+    const engine = await installed(this.root, projectRoot, "eslint");
+    const declared = this.workspaces.some(
+      ({ relativeRoot, manifest }) =>
+        isInFolder(relativeRoot, projectRoot) &&
+        manifest.dependencyDeclarations.some(({ name }) => name === "eslint"),
+    );
+    if (engine === undefined || !declared)
+      throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
+    const lockfile = await this.assertInstalled(
+      posix.join(engine.link, "../.."),
+    );
+    await this.assertInstalled(projectRoot);
+    if (engine.manifest.version !== SUPPORTED_PROJECT_ESLINT_VERSION)
+      throw new ProjectEslintFailureError("PROJECT_ESLINT_VERSION_UNSUPPORTED");
+    if (lockfile.entry(engine.link)?.version !== engine.manifest.version)
+      throw new ProjectEslintFailureError(
+        "PROJECT_ESLINT_INSTALL_INCONSISTENT",
+      );
+    const entry = await realpath(join(engine.packageRoot, "lib/api.js"));
+    if (
+      !isContainedPath(engine.packageRoot, entry) ||
+      !(await lstat(entry)).isFile()
+    )
+      throw new ProjectEslintFailureError(
+        "PROJECT_ESLINT_INSTALL_INCONSISTENT",
+      );
+    return { entry, version: SUPPORTED_PROJECT_ESLINT_VERSION };
+  }
+
+  /** Checks a folder, and everything else npm installed along with it. */
+  private async assertInstalled(folder: string): Promise<Lockfile> {
+    const lockfile = await this.lockfiles.governing(folder);
+    let checked = this.checked.get(lockfile);
+    if (checked === undefined) {
+      checked = this.assertMatches(
+        lockfile,
+        ({ relativeRoot }) =>
+          isInFolder(lockfile.folder, relativeRoot) &&
+          lockfile.entry(relativeRoot) !== undefined,
+      );
+      this.checked.set(lockfile, checked);
+    }
+    await checked;
+    if (lockfile.entry(folder) === undefined)
+      await this.assertMatches(
+        lockfile,
+        ({ relativeRoot }) => relativeRoot === folder,
+      );
+    return lockfile;
+  }
+
+  private async assertMatches(
+    lockfile: Lockfile,
+    includes: (workspace: DiscoveredWorkspace) => boolean,
+  ): Promise<void> {
+    for (const workspace of this.workspaces.filter(includes))
+      for (const declaration of workspace.manifest.dependencyDeclarations)
+        await assertDeclarationInstalled(
+          this.root,
+          lockfile,
+          workspace,
+          declaration,
+        );
+  }
 }
 
 export function createProjectEslintInstallationResolver(
   checkoutRoot: string,
   snapshotRoot: string,
 ): (projectRoot: string) => Promise<ProjectEslintInstallation> {
-  // Shared only within this invocation. Recheck the selected engine for
-  // each project, even when every other installation input is identical.
-  let inspection: ReturnType<typeof inspectInstallation> | undefined;
+  // Shared only within this invocation. Each project still has its own
+  // installation checked, since lockfiles and engines can differ.
+  let inspector: Promise<InstallationInspector> | undefined;
   return async (projectRoot) => {
     try {
-      inspection ??= inspectInstallation(checkoutRoot, snapshotRoot);
-      const { root, packages, engineDeclarationRoots } = await inspection;
-      const engineDeclared = [...engineDeclarationRoots].some((declaredRoot) =>
-        isInFolder(declaredRoot, projectRoot),
-      );
-      if (!engineDeclared)
-        throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
-      const engine = await installed(root, projectRoot, "eslint");
-      if (engine === undefined)
-        throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
-      if (engine.manifest.version !== SUPPORTED_PROJECT_ESLINT_VERSION)
-        throw new ProjectEslintFailureError(
-          "PROJECT_ESLINT_VERSION_UNSUPPORTED",
-        );
-      if (packages[engine.link]?.version !== engine.manifest.version)
-        throw new ProjectEslintFailureError(
-          "PROJECT_ESLINT_INSTALL_INCONSISTENT",
-        );
-      const entry = await realpath(join(engine.packageRoot, "lib/api.js"));
-      if (
-        !isContainedPath(engine.packageRoot, entry) ||
-        !(await lstat(entry)).isFile()
-      )
-        throw new ProjectEslintFailureError(
-          "PROJECT_ESLINT_INSTALL_INCONSISTENT",
-        );
-      return { entry, version: SUPPORTED_PROJECT_ESLINT_VERSION };
+      inspector ??= InstallationInspector.open(checkoutRoot, snapshotRoot);
+      return await (await inspector).engineFor(projectRoot);
     } catch (error) {
       if (error instanceof ProjectEslintFailureError) throw error;
       throw new ProjectEslintFailureError(

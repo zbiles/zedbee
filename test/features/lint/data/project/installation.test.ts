@@ -7,7 +7,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, posix } from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { resolveProjectEslintInstallation } from "#src/features/lint/data/project/installation.js";
 
@@ -21,6 +21,10 @@ interface Project {
   /** Other package.json files: tracked ones, and ones npm installed. */
   readonly tracked?: Record<string, Record<string, unknown>>;
   readonly installed?: Record<string, Record<string, unknown>>;
+  /** Where the project with ESLint is, when it is not the whole repository. */
+  readonly folder?: string;
+  /** The workspace to lint, when it is not that project itself. */
+  readonly projectRoot?: string;
   /** Links in node_modules, by path, and the folders they point to. */
   readonly links?: Record<string, string>;
 }
@@ -34,9 +38,10 @@ async function resolveIn(project: Project) {
     await writeFile(join(base, path), JSON.stringify(value));
   };
   const manifest = { devDependencies: ESLINT, ...project.manifest };
+  const { folder = "." } = project;
   const tracked = {
-    "package.json": manifest,
-    "package-lock.json": {
+    [posix.join(folder, "package.json")]: manifest,
+    [posix.join(folder, "package-lock.json")]: {
       lockfileVersion: 3,
       packages: {
         "": manifest,
@@ -50,8 +55,10 @@ async function resolveIn(project: Project) {
     for (const [path, value] of Object.entries(tracked))
       await put(base, path, value);
   const installed = {
-    "node_modules/eslint/package.json": { version: "9.39.5" },
-    "node_modules/eslint/lib/api.js": "",
+    [posix.join(folder, "node_modules/eslint/package.json")]: {
+      version: "9.39.5",
+    },
+    [posix.join(folder, "node_modules/eslint/lib/api.js")]: "",
     ...project.installed,
   };
   for (const [path, value] of Object.entries(installed))
@@ -60,7 +67,11 @@ async function resolveIn(project: Project) {
     await mkdir(dirname(join(checkout, path)), { recursive: true });
     await symlink(join(checkout, target), join(checkout, path));
   }
-  return resolveProjectEslintInstallation(checkout, ".", snapshot);
+  return resolveProjectEslintInstallation(
+    checkout,
+    project.projectRoot ?? folder,
+    snapshot,
+  );
 }
 
 const accepted = { version: "9.39.5" };
@@ -154,5 +165,126 @@ describe("an npm installation that does not match its lockfile", () => {
         locked: { "node_modules/b": { version: "1.2.0" } },
       }),
     ).rejects.toMatchObject(missing);
+  });
+});
+
+/** A package with its own lockfile, as `npm install` inside it would leave. */
+const docs = (installedVersion?: string): Partial<Project> => {
+  const manifest = { name: "docs", dependencies: { b: "^1.0.0" } };
+  return {
+    tracked: {
+      "docs/package.json": manifest,
+      "docs/package-lock.json": {
+        lockfileVersion: 3,
+        packages: { "": manifest, "node_modules/b": { version: "1.2.0" } },
+      },
+    },
+    ...(installedVersion === undefined
+      ? {}
+      : {
+          installed: {
+            "docs/node_modules/b/package.json": { version: installedVersion },
+          },
+        }),
+  };
+};
+
+describe("a repository with more than one npm installation", () => {
+  it("may have its only project in a subfolder", async () => {
+    await expect(
+      resolveIn({
+        folder: "web",
+        manifest: { workspaces: ["packages/*"], dependencies: { b: "*" } },
+        locked: {
+          "node_modules/b": { resolved: "packages/b", link: true },
+          "packages/b": { name: "b" },
+        },
+        tracked: { "web/packages/b/package.json": { name: "b" } },
+        links: { "web/node_modules/b": "web/packages/b" },
+      }),
+    ).resolves.toMatchObject(accepted);
+  });
+
+  it.each([
+    ["is not installed", undefined],
+    ["does not match its lockfile", "1.1.0"],
+  ])("ignores another project that %s", async (_state, version) => {
+    await expect(
+      resolveIn({ manifest: {}, ...docs(version) }),
+    ).resolves.toMatchObject(accepted);
+  });
+
+  it("ignores a package that npm never installed and a broken lockfile", async () => {
+    await expect(
+      resolveIn({
+        manifest: {},
+        tracked: {
+          "templates/app/package.json": { dependencies: { b: "^1.0.0" } },
+          "templates/app/package-lock.json": {},
+        },
+      }),
+    ).resolves.toMatchObject(accepted);
+  });
+
+  it("uses the repository's ESLint for a project with its own lockfile", async () => {
+    const project = { manifest: {}, projectRoot: "docs" };
+    await expect(
+      resolveIn({ ...project, ...docs("1.2.0") }),
+    ).resolves.toMatchObject(accepted);
+    await expect(
+      resolveIn({ ...project, ...docs("1.1.0") }),
+    ).rejects.toMatchObject(inconsistent);
+    await expect(resolveIn({ ...project, ...docs() })).rejects.toMatchObject(
+      missing,
+    );
+  });
+
+  it("checks the installation its ESLint comes from", async () => {
+    await expect(
+      resolveIn({
+        ...docs("1.2.0"),
+        manifest: { dependencies: { c: "^1.0.0" } },
+        locked: { "node_modules/c": { version: "1.2.0" } },
+        projectRoot: "docs",
+      }),
+    ).rejects.toMatchObject(missing);
+  });
+
+  it("ignores a lockfile left behind inside a workspace", async () => {
+    await expect(
+      resolveIn({
+        ...workspaces,
+        projectRoot: "packages/b",
+        tracked: {
+          ...workspaces.tracked,
+          "packages/b/package-lock.json": {
+            lockfileVersion: 3,
+            packages: { "": { dependencies: { old: "1.0.0" } } },
+          },
+        },
+        links: { "node_modules/b": "packages/b" },
+      }),
+    ).resolves.toMatchObject(accepted);
+  });
+
+  it("notices a workspace added without installing it", async () => {
+    await expect(
+      resolveIn({
+        manifest: { workspaces: ["packages/*"] },
+        projectRoot: "packages/b",
+        tracked: {
+          "packages/b/package.json": { dependencies: { c: "^1.0.0" } },
+        },
+      }),
+    ).rejects.toMatchObject(missing);
+  });
+
+  it("needs a lockfile", async () => {
+    await expect(
+      resolveIn({
+        manifest: {},
+        tracked: { "package-lock.json": [] as never },
+      }),
+    ).rejects.toMatchObject(inconsistent);
   });
 });
