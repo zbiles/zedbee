@@ -1,5 +1,5 @@
 import type { Observation } from "../../../core/findings/types.js";
-import { mostlySame } from "../../../shared/line-similarity.js";
+import { pairByLines } from "../../../shared/line-similarity.js";
 import { functionLines } from "./function-lines.js";
 import type { ComplexitySnapshot } from "./pair-class-metrics.js";
 
@@ -24,22 +24,18 @@ export function pairRenamedFunctions(
   const gone = paired.filter(({ identity }) => !after.has(identity));
   const linesBefore = functionLines(baseline);
   const linesAfter = functionLines(target);
-  const matches = appeared.map((next) => ({
-    next,
-    old: gone.filter(
-      (old) =>
-        old.entity?.file === next.entity?.file &&
-        old.entity?.kind === next.entity?.kind &&
-        mostlySame(linesBefore(old), linesAfter(next)),
-    ),
-  }));
-  const renamed = new Map<Observation, Observation>();
-  for (const { next, old } of matches) {
-    const [only] = old;
-    const claims = matches.filter((match) => match.old.includes(only!)).length;
-    if (only !== undefined && old.length === 1 && claims === 1)
-      renamed.set(only, next);
-  }
+  const pairs = pairByLines(
+    appeared.map((next) => ({ next, lines: () => linesAfter(next) })),
+    gone.map((old) => ({ old, lines: () => linesBefore(old) })),
+    ({ next }, { old }) =>
+      old.entity?.file === next.entity?.file &&
+      old.entity?.kind === next.entity?.kind
+        ? "most"
+        : "never",
+  );
+  const renamed = new Map(
+    [...pairs].map(([{ next }, { old }]) => [old, next] as const),
+  );
   return paired.map((observation) => {
     const next = renamed.get(observation);
     if (next?.entity === undefined) return observation;

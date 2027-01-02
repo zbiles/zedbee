@@ -49,7 +49,7 @@ const ENGINE_IDENTITY_METADATA = Object.freeze({
   }),
   readabilityComplexity: Object.freeze({
     packages: Object.freeze(["eslint", "typescript-eslint", "typescript"]),
-    revision: "zedbee-readability-v11-python-with-blocks",
+    revision: "zedbee-readability-v12-python-generators",
   }),
   structuralSecurity: Object.freeze({
     packages: Object.freeze(["@ast-grep/napi", "typescript"]),

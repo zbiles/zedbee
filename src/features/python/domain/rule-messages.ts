@@ -1,0 +1,82 @@
+import type { PythonDiagnostic } from "./snapshot-contract.js";
+
+/** What each selected rule reports, without any name from the source. */
+const MESSAGES: Readonly<Record<string, string>> = {
+  E401: "One line imports several modules.",
+  E402: "An import appears after other statements.",
+  E701: "A statement follows a colon on the same line.",
+  E702: "Two statements share a line.",
+  E703: "A statement ends with an unneeded semicolon.",
+  E711: "A comparison to None uses == or != instead of `is` or `is not`.",
+  E712: "A comparison to True or False uses == or !=. Test the value itself.",
+  E713: "A membership test uses `not x in y`. Write `x not in y`.",
+  E714: "An identity test uses `not x is y`. Write `x is not y`.",
+  E721: "A type comparison uses == or !=. Use `is` or isinstance().",
+  E722: "A bare except catches all exceptions.",
+  E731: "A lambda is assigned to a name. Use def.",
+  E741: "A variable is named l, O or I, which look like digits.",
+  E742: "A class is named l, O or I, which look like digits.",
+  E743: "A function is named l, O or I, which look like digits.",
+  E902: "The file could not be read.",
+  E999: "Python syntax is invalid.",
+  "invalid-syntax": "Python syntax is invalid.",
+  F401: "An imported name is unused.",
+  F402: "A loop variable replaces an import.",
+  F403: "A star import hides which names are defined.",
+  F404: "A __future__ import is not at the top of the file.",
+  F405: "A name may be undefined, or come from a star import.",
+  F406: "A star import is not at the top level of the module.",
+  F407: "A __future__ feature does not exist.",
+  F501: "A % format string is invalid.",
+  F502: "A % format string needs a mapping.",
+  F503: "A % format string needs a tuple, not a mapping.",
+  F504: "A % format string does not use all its named values.",
+  F505: "A % format string uses a name that has no value.",
+  F506: "A % format string mixes named and positional values.",
+  F507: "A % format string and its values differ in number.",
+  F508: "A % format string uses * with a mapping.",
+  F509: "A % format string uses an unknown format character.",
+  F521: "A str.format string is invalid.",
+  F522: "A str.format call has named arguments it does not use.",
+  F523: "A str.format call has positional arguments it does not use.",
+  F524: "A str.format string uses an argument that is missing.",
+  F525: "A str.format string mixes {} with numbered fields.",
+  F541: "An f-string has no placeholders.",
+  F601: "A dictionary repeats a key with a different value.",
+  F602: "A dictionary repeats a variable key with a different value.",
+  F621: "An assignment unpacks too many names.",
+  F622: "An assignment has two starred names.",
+  F631: "An assert tests a tuple, which is always true.",
+  F632: "A comparison to a literal uses `is`. Use == or !=.",
+  F633: "print is used with >>, which Python 3 does not support.",
+  F634: "An if tests a tuple, which is always true.",
+  F701: "A break is outside a loop.",
+  F702: "A continue is outside a loop.",
+  F704: "A yield or await is outside a function.",
+  F706: "A return is outside a function.",
+  F707: "A bare except is not the last handler.",
+  F722: "A quoted type annotation has invalid syntax.",
+  F811: "A name is defined again before its first definition is used.",
+  F821: "A name is undefined.",
+  F822: "__all__ lists a name that is undefined.",
+  F823: "A local variable is used before it is assigned.",
+  F841: "A local variable is assigned but never used.",
+  F842: "A local variable is annotated but never used.",
+  F901: "NotImplemented is raised. Raise NotImplementedError instead.",
+  S102: "Dynamic execution can run untrusted code.",
+  S307: "Dynamic evaluation can run untrusted code.",
+  S501: "TLS certificate verification is disabled.",
+  S506: "Unsafe YAML loading can execute code.",
+};
+
+export function ruleMessage(
+  code: string,
+  check: PythonDiagnostic["check"],
+): string {
+  return (
+    MESSAGES[code] ??
+    (check === "security"
+      ? "Python structural security rule reported a finding."
+      : "Python lint rule reported a finding.")
+  );
+}

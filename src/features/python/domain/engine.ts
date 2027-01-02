@@ -18,6 +18,8 @@ import {
 import { validatePythonSnapshot } from "./snapshot-validation.js";
 import { loadPythonParser, recordSyntaxMetrics } from "./syntax-metrics.js";
 
+const NEWEST_PYTHON = "py314";
+
 /** The private copy of one snapshot, and the results gathered for it. */
 interface Workspace {
   readonly root: string;
@@ -66,6 +68,9 @@ async function checkFiles(
     "--output-format",
     "json",
     "--ignore-noqa",
+    // Ruff assumes an old version, and calls names from newer ones undefined.
+    "--target-version",
+    NEWEST_PYTHON,
     "--config",
     "lint.mccabe.max-complexity=0",
     "--select",
