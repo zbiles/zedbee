@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { Lang, parse, type SgNode, type SgRoot } from "@ast-grep/napi";
+import { Lang, parse, type SgNode } from "@ast-grep/napi";
 import * as ts from "typescript";
 import { familiarSource } from "./familiar-source.js";
 import { safeExpectedToken } from "../../../core/checks/failures/structural-parse-failures.js";
@@ -17,34 +17,27 @@ export class StructuralParseError extends Error {
   }
 }
 
-export function structuralNodes(root: SgRoot): readonly SgNode[] {
-  const found: SgNode[] = [];
-  const visit = (node: SgNode): void => {
-    found.push(node);
-    for (const child of node.children()) visit(child);
-  };
-  visit(root.root());
-  return found;
-}
+/** What the parser reports for code it cannot read, or had to complete. */
+const BROKEN = { rule: { any: [{ kind: "ERROR" }, { regex: "^$" }] } };
 
-function errorIndex(nodes: readonly SgNode[]): number | undefined {
-  const error = nodes.find((node, index) => {
-    if (node.kind() === "ERROR") return true;
-    if (index === 0) return false;
-    const { start, end } = node.range();
-    return start.index === end.index;
-  });
-  return error?.range().start.index;
+function errorIndex(root: SgNode): number | undefined {
+  return root
+    .findAll(BROKEN)
+    .find(
+      // An empty file is not broken.
+      (node) => node.kind() === "ERROR" || node.parent() !== null,
+    )
+    ?.range().start.index;
 }
 
 export function parseStructuralSource(
   language: Lang,
   file: string,
   source: string,
-): { nodes: readonly SgNode[]; normalized: boolean } {
-  const nodes = structuralNodes(parse(language, source));
-  const error = errorIndex(nodes);
-  if (error === undefined) return { nodes, normalized: false };
+): { root: SgNode; normalized: boolean } {
+  const root = parse(language, source).root();
+  const error = errorIndex(root);
+  if (error === undefined) return { root, normalized: false };
 
   const parsed = ts.createSourceFile(
     file,
@@ -66,9 +59,9 @@ export function parseStructuralSource(
   if (syntaxError === undefined) {
     const compatible = familiarSource(parsed);
     if (compatible !== source) {
-      const retried = structuralNodes(parse(language, compatible));
+      const retried = parse(language, compatible).root();
       if (errorIndex(retried) === undefined)
-        return { nodes: retried, normalized: true };
+        return { root: retried, normalized: true };
     }
   }
   const expectedToken =

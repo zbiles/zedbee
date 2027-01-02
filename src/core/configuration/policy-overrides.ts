@@ -1,6 +1,6 @@
 import type { CheckId } from "../catalog/check-ids.js";
 import { pathMatcher } from "../../shared/path-matcher.js";
-import { freezeRuleSettings } from "./freeze-rule-settings.js";
+import { mergeRuleSettings } from "./freeze-rule-settings.js";
 import type {
   ResolvedCheckPolicies,
   ResolvedCheckPolicy,
@@ -42,7 +42,7 @@ export function mergePolicyPatch(
     });
   }
   if ("rules" in policy && patch.rules !== undefined) {
-    merged.rules = freezeRuleSettings({ ...policy.rules, ...patch.rules });
+    merged.rules = mergeRuleSettings(policy.rules, patch.rules);
   }
   return Object.freeze(merged) as unknown as Readonly<ResolvedCheckPolicy>;
 }

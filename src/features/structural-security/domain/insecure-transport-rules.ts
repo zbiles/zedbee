@@ -16,15 +16,18 @@ import {
 
 export const tlsDisabled: ContextualStructuralRule = {
   id: "tls-verification-disabled",
+  needs: ["rejectUnauthorized"],
   message: "TLS certificate verification is explicitly disabled.",
   remediation:
     "Remove rejectUnauthorized: false and use a trusted CA configuration.",
   matches: (context) =>
-    context.nodes.filter(
-      (node) =>
-        propertyName(context, node) === "rejectUnauthorized" &&
-        propertyValue(node)?.kind() === "false",
-    ),
+    context
+      .ofKind("pair")
+      .filter(
+        (node) =>
+          propertyName(context, node) === "rejectUnauthorized" &&
+          propertyValue(node)?.kind() === "false",
+      ),
 };
 
 const CREDENTIAL_PROPERTY =
@@ -88,6 +91,7 @@ function callHasInsecureUrl(context: RuleContext, node: SgNode): boolean {
 
 export const insecureCredentialRequest: ContextualStructuralRule = {
   id: "credential-over-insecure-http",
+  needs: ["http://"],
   message: "Credentials are attached to a request using an insecure HTTP URL.",
   remediation:
     "Use HTTPS and keep credentials out of URLs and plaintext transports.",
@@ -99,12 +103,8 @@ export const insecureCredentialRequest: ContextualStructuralRule = {
       "https",
       "node:https",
     ]);
-    return context.nodes.filter((node) => {
-      if (
-        node.kind() !== "object" ||
-        !isRequestOptions(context, node, bindings)
-      )
-        return false;
+    return context.ofKind("object").filter((node) => {
+      if (!isRequestOptions(context, node, bindings)) return false;
       const descendants = [node, ...node.findAll({ rule: { kind: "pair" } })];
       const insecureUrl =
         descendants.some((candidate) => {

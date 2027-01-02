@@ -1,6 +1,6 @@
 import { LIMITS } from "../../../shared/settings/limits.js";
 import { Environment } from "../../../shared/settings/environment.js";
-import { metadataSizeFailure } from "../../../core/files/metadata-limit.js";
+import { stagedFilesFailure } from "../../analysis/index.js";
 import { loadConfig } from "../../../core/configuration/load-config.js";
 import { ConfigError } from "../../../core/configuration/config-error.js";
 import type {
@@ -104,17 +104,21 @@ function explainedFailure(
           message: `The staged settings cannot be used. ${error.message}`,
           remediation: `Stage a corrected ${basename(error.configPath)} and run zedbee doctor again.`,
         };
-  const sizeFailure = metadataSizeFailure(error);
-  return sizeFailure === undefined
-    ? failure(id)
+  const cause = stagedFilesFailure(error);
+  if (cause === undefined) return failure(id);
+  const message =
+    cause.path === undefined
+      ? cause.message
+      : `${cause.message} Path: ${cause.path}.`;
+  const reported = earlier.find(
+    (diagnostic) => diagnostic.message === escapeLabelControls(message),
+  );
+  return reported === undefined
+    ? { id, status: "fail", message, remediation: cause.remediation }
     : {
         id,
         status: "fail",
-        message:
-          sizeFailure.path === undefined
-            ? sizeFailure.message
-            : `${sizeFailure.message} Path: ${sizeFailure.path}.`,
-        remediation: sizeFailure.remediation,
+        message: `Not checked: ${reported.id} has to pass first.`,
       };
 }
 
