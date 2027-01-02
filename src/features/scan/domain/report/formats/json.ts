@@ -1,7 +1,6 @@
 import { defined } from "../../../../../shared/defined.js";
 import { jsonDocument } from "../../../../../shared/json-document.js";
 import { reportForComparisonRepairs } from "../comparison-repair.js";
-import { localScanDiagnostics } from "../../../../../core/performance/local-scan-diagnostics.js";
 import { compareFindings } from "../../../../../core/findings/summarize.js";
 import type {
   CheckResult,
@@ -131,11 +130,10 @@ export function renderJson(
   report = reportForComparisonRepairs(report);
   const sanitized = validateReportDisplayStrings(report);
   const source = sanitizeScanSourceIdentity(report);
-  const diagnostics = localScanDiagnostics(report.diagnostics);
   const hookUpdate = hookUpdateNotice(report);
   return jsonDocument("scan", report.exitCode, {
     outcome: report.outcome,
-    ...defined({ diagnostics, hookUpdate }),
+    ...defined({ diagnostics: report.diagnostics, hookUpdate }),
     repositoryRoot: ".",
     ...sourceIdentityFields(source),
     changedFileCount: report.changedFileCount,

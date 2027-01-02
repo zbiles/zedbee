@@ -1,5 +1,5 @@
 import { defined } from "../../../shared/defined.js";
-import { localScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
+import type { LocalScanDiagnostics } from "../../../core/performance/local-scan-diagnostics.js";
 import { sanitizeAnalyzerDiagnostic } from "../../../core/checks/failures/analyzer-diagnostics.js";
 import type { AnalyzerDiagnostic } from "../../../core/findings/analyzer-diagnostic.js";
 import { managedCheckMetadata } from "../../../core/checks/contract/metadata.js";
@@ -80,7 +80,7 @@ export function writeCommandDiagnostics(
   io: { writeStderr(value: string): void },
   options: {
     readonly command: "scan" | "fix";
-    readonly scanDiagnostics?: unknown;
+    readonly scanDiagnostics?: LocalScanDiagnostics | undefined;
     readonly durationMs: number;
     readonly stages: DiagnosticTimings;
     readonly entries: readonly DiagnosticEntry[];
@@ -98,12 +98,11 @@ export function writeCommandDiagnostics(
           : [],
       ),
     );
-    const scan = localScanDiagnostics(options.scanDiagnostics);
     const reportMaintenance = safeReportMaintenance(options.reportMaintenance);
     io.writeStderr(
       `ZEDBEE DIAGNOSTICS\n${JSON.stringify({
         command: options.command,
-        ...defined({ scan }),
+        ...defined({ scan: options.scanDiagnostics }),
         runtime: {
           node: process.versions.node,
           platform: process.platform,

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { sanitizeLocalScanDiagnostics } from "../../../src/core/performance/local-scan-diagnostics.js";
+import { LIMITS } from "../../../src/shared/settings/limits.js";
+import { localScanDiagnostics } from "../../../src/core/performance/local-scan-diagnostics.js";
 import { ScanPerformanceRecorder } from "../../../src/core/performance/scan-performance.js";
 import { ZEDBEE_VERSION } from "../../../src/shared/package-version.js";
 import { renderJson } from "../../../src/features/scan/domain/report/formats/json.js";
@@ -8,106 +9,56 @@ import { createReport } from "../../helpers/scan-report.js";
 import { createGitRepository } from "../../helpers/git-repository.js";
 import { CHECK_IDS } from "../../../src/core/catalog/check-ids.js";
 
-function sample() {
+it("keeps elapsed, queue and worker time apart", () => {
   const recorder = new ScanPerformanceRecorder();
   recorder.record({ checkId: "types", kind: "elapsed", durationMs: 150 });
   recorder.record({ checkId: "types", kind: "queue", durationMs: 100 });
   recorder.record({ checkId: "types", kind: "worker", durationMs: 20 });
-  return {
-    schemaVersion: 1 as const,
-    scope: "scan-run" as const,
-    swarmVersion: ZEDBEE_VERSION,
-    performance: recorder.snapshot(),
-  };
-}
-
-it("preserves separately measured elapsed, queue and worker wall time", () => {
-  const value = sanitizeLocalScanDiagnostics(sample());
-  expect(value.performance.checks[0]).toMatchObject({
-    elapsed_sum_ms: 150,
-    queue_sum_ms: 100,
-    worker_sum_ms: 20,
-  });
-  expect(Object.isFrozen(value)).toBe(true);
-  expect(Object.isFrozen(value.performance.checks)).toBe(true);
-  expect(
-    JSON.parse(renderJson(createReport({ diagnostics: value }))),
-  ).toHaveProperty("diagnostics", value);
+  const diagnostics = localScanDiagnostics(recorder.snapshot());
+  expect(diagnostics.performance.checks).toMatchObject([
+    {
+      check_id: "types",
+      elapsed_sum_ms: 150,
+      queue_sum_ms: 100,
+      worker_sum_ms: 20,
+    },
+  ]);
+  expect(JSON.parse(renderJson(createReport({ diagnostics })))).toHaveProperty(
+    "diagnostics",
+    diagnostics,
+  );
   expect(JSON.parse(renderJson(createReport()))).not.toHaveProperty(
     "diagnostics",
   );
 });
 
-it.each([
-  (v: ReturnType<typeof sample>) => ({ ...v, source: "private-marker" }),
-  (v: ReturnType<typeof sample>) => ({ ...v, scope: "full-command" }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    swarmVersion: "/private-marker",
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: { ...v.performance, target: "private-marker" },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: {
-      ...v.performance,
-      checks: [{ ...v.performance.checks[0], check_id: "private-marker" }],
-    },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: {
-      ...v.performance,
-      checks: [{ ...v.performance.checks[0], queue_sum_ms: Infinity }],
-    },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: {
-      ...v.performance,
-      checks: [{ ...v.performance.checks[0], cache_hits: 1_000_001 }],
-    },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: { ...v.performance, workerCount: 3 },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: { ...v.performance, phases: { "/private-marker": 1 } },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: { ...v.performance, overhead: { service: 604_800_001 } },
-  }),
-  (v: ReturnType<typeof sample>) => ({
-    ...v,
-    performance: {
-      ...v.performance,
-      checks: [...v.performance.checks, ...v.performance.checks],
-    },
-  }),
-])("rejects malformed or source-bearing local metadata", (change) => {
-  const invalid = change(sample());
-  expect(() => sanitizeLocalScanDiagnostics(invalid)).toThrow();
-  const exported = renderJson(createReport({ diagnostics: invalid as never }));
-  expect(exported).not.toContain("private-marker");
-  expect(JSON.parse(exported)).not.toHaveProperty("diagnostics");
+it("records only names and times that it knows", () => {
+  const recorder = new ScanPerformanceRecorder();
+  recorder.phase("/private-marker", 1);
+  recorder.record({
+    checkId: "private-marker",
+    kind: "elapsed",
+    durationMs: 1,
+  });
+  recorder.record({ checkId: "types", kind: "queue", durationMs: Infinity });
+  expect(recorder.snapshot()).toEqual({
+    checks: [],
+    partial: true,
+    executionMode: "none",
+    phases: {},
+    overhead: {},
+  });
 });
 
-it("preserves absent measurements and partial status without inventing zero execution", () => {
+it("limits what it adds up", () => {
   const recorder = new ScanPerformanceRecorder();
-  recorder.markPartial();
-  const value = sanitizeLocalScanDiagnostics({
-    ...sample(),
-    performance: recorder.snapshot(),
-  });
-  expect(value.performance.partial).toBe(true);
-  expect(value.performance.executionMode).toBe("none");
-  expect(value.performance.checks).toEqual([]);
-  expect(value.performance).not.toHaveProperty("workerCount");
+  const most = LIMITS.telemetry.durationMs;
+  for (const kind of ["elapsed", "service"] as const)
+    for (let round = 0; round < 2; round += 1)
+      recorder.record({ checkId: "types", kind, durationMs: most });
+  const { checks, overhead } = recorder.snapshot();
+  expect(checks[0]?.elapsed_sum_ms).toBe(most);
+  expect(overhead).toEqual({ service: most });
 });
 
 it.each(["contextual", "source-free"] as const)(
