@@ -53,7 +53,9 @@ export class SkillInstallation {
     if (existing === undefined) return "missing";
     if (existing.isSymbolicLink() || !existing.isFile())
       throw new Error("Unsafe skill file");
-    return (await readFile(this.destination, "utf8")) === this.contents
+    // Git can check the file out with Windows line endings.
+    const installed = await readFile(this.destination, "utf8");
+    return installed.replaceAll("\r\n", "\n") === this.contents
       ? "current"
       : "different";
   }
