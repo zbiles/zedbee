@@ -73,6 +73,22 @@ describe("formattingChanges", () => {
     expect(compare).not.toHaveBeenCalled();
   });
 
+  it("finds the one kept line and the one split line of a large restyled file", async () => {
+    const block = (at: number) => `if (a${at}) {\n\tb('${at}')\n}\n\n`;
+    const source =
+      Array.from({ length: 20_000 }, (_, at) => block(at)).join("") +
+      "kept();\ncall(one, two)\n";
+    const formatted = source
+      .replaceAll(/\t(.*)'(.*)'\)/gu, '  $1"$2");')
+      .replace("call(one, two)", "call(\n  one,\n  two,\n);");
+
+    const ranges = await changedRanges(source, formatted);
+
+    expect(ranges).toHaveLength(20_001);
+    expect(ranges[0]).toEqual({ start: 2, end: 2 });
+    expect(ranges.at(-1)).toEqual({ start: 80_002, end: 80_002 });
+  });
+
   it("does not report lines at the end that the formatter keeps", async () => {
     const added = "\n\ndef g(a, b):\n    return b\n";
     expect(
