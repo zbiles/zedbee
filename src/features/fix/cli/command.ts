@@ -61,11 +61,6 @@ async function runFix(run: FixRun): Promise<0 | 1 | 2> {
   if (prepared === undefined) return 2;
   const review = await reviewFixPlan(run, prepared);
   const { exitCode } = prepared.publicPlan;
-  if (exitCode === 2) {
-    await finishWithoutApplying(run, review, 2);
-    return 2;
-  }
-
   const applicableFixesAvailable = hasApplicableFixes(prepared.publicPlan);
   const unappliedExitCode = applicableFixesAvailable ? 0 : exitCode;
   if (!options.yes) {
