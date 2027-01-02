@@ -34,6 +34,14 @@ function booleanOperator(node: SyntaxNode): string | undefined {
   return op;
 }
 
+/** `any(x for x in y)` has no node of its own inside the call's brackets. */
+function isComprehensionClause(node: SyntaxNode, child: SyntaxNode): boolean {
+  return (
+    (child.name === "for" || child.name === "if") &&
+    (node.name === "ArgList" || node.name.endsWith("ComprehensionExpression"))
+  );
+}
+
 /** How deeply a child nests, given its parent's own and `try` branch depth. */
 function childDepth(
   node: SyntaxNode,
@@ -72,7 +80,11 @@ class ReadabilityScorer {
   readonly #identities: FunctionIdentities;
   readonly #lines: SourceLines;
 
-  constructor(private readonly source: string) {
+  constructor(
+    private readonly source: string,
+    /** The same length as `source`, with no comment between statements. */
+    private readonly parsed: string,
+  ) {
     this.#identities = new FunctionIdentities(source);
     this.#lines = new SourceLines(source);
   }
@@ -89,7 +101,9 @@ class ReadabilityScorer {
       if (decisions.has(node.name)) this.#add(frame, node.from, 1 + depth);
       const op = booleanOperator(node);
       if (op && op !== around.operator) this.#add(frame, node.from, 1);
-      this.#visitChildren(node, { ...around, operator: op });
+      // The parser reads `not a or b` as `not (a or b)`, without the brackets.
+      const operator = node.name === "UnaryExpression" ? around.operator : op;
+      this.#visitChildren(node, { ...around, operator });
     }
   }
 
@@ -105,13 +119,14 @@ class ReadabilityScorer {
       node,
       scope,
     );
+    const code = this.parsed.slice(node.from, node.to);
     const frame: Frame = {
       identity,
       name,
       definitionLine: this.#lines.lineAt(definitionPos),
       definitionColumn: this.#lines.columnAt(definitionPos),
       startLine: this.#lines.lineAt(node.from),
-      endLine: this.#lines.lineAt(Math.max(node.from, node.to - 1)),
+      endLine: this.#lines.lineAt(node.from + code.trimEnd().length - 1),
       score: 0,
       hotspotLine: 0,
       hotspotCost: 0,
@@ -124,10 +139,9 @@ class ReadabilityScorer {
   #visitChildren(node: SyntaxNode, around: Surroundings): void {
     const { frame, depth } = around;
     let branchDepth = depth;
-    let comprehensionDepth = depth;
+    let clauseDepth = depth;
     const isIf = node.name === "IfStatement";
     const isTry = node.name === "TryStatement";
-    const isComprehension = node.name.endsWith("ComprehensionExpression");
     for (let child = node.firstChild; child; child = child.nextSibling) {
       if (isIf && child.name === "elif")
         this.#add(frame, child.from, 1 + depth);
@@ -137,10 +151,8 @@ class ReadabilityScorer {
       }
       if (isTry && (child.name === "else" || child.name === "finally"))
         branchDepth = depth;
-      if (isComprehension && (child.name === "for" || child.name === "if")) {
-        this.#add(frame, child.from, 1 + comprehensionDepth);
-        comprehensionDepth++;
-      }
+      if (isComprehensionClause(node, child))
+        this.#add(frame, child.from, 1 + clauseDepth++);
       const nested = childDepth(node, child, depth, branchDepth);
       this.visit(child, { ...around, depth: nested });
     }
@@ -198,11 +210,13 @@ export async function scorePythonReadability(
   source: string,
   parser: LRParser,
 ): Promise<PythonMetric[]> {
-  const text = familiarSyntax(source);
-  const tree = parser.parse(text);
+  // Ruff does not count a byte order mark as a column either.
+  const text = source.replace(/^\uFEFF/u, "");
+  const parsed = familiarSyntax(text);
+  const tree = parser.parse(parsed);
   if (!keepsStructure(tree))
     throw new Error("Python source could not be parsed.");
-  const scorer = new ReadabilityScorer(text);
+  const scorer = new ReadabilityScorer(text, parsed);
   scorer.visit(tree.topNode);
   return scorer.metrics;
 }

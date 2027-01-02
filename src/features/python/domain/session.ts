@@ -21,6 +21,7 @@ import { analyzePythonSnapshot } from "./engine.js";
 import { pythonFormatFindings } from "./format-findings.js";
 import type { PythonInstallation } from "../data/staged-runtime.js";
 import { pythonRuleFindings } from "./rule-findings.js";
+import { isSyntaxCheck, type PythonFileResult } from "./snapshot-contract.js";
 
 type AvailableInstallation = Extract<
   PythonInstallation,
@@ -45,21 +46,41 @@ async function analyzeSide(
   return { result, files };
 }
 
-function unparsedPaths(id: PythonCheckId, side: PythonSide): readonly string[] {
-  return side.result.files
-    .filter((file) => file.incompleteChecks?.includes(engineCheck[id]))
-    .map((file) => file.path);
+function unparsedFiles(
+  id: PythonCheckId,
+  side: PythonSide,
+): readonly PythonFileResult[] {
+  return side.result.files.filter((file) =>
+    file.incompleteChecks?.includes(engineCheck[id]),
+  );
+}
+
+/** Ruff accepts the file, but the parser that scores functions does not. */
+function isOnlyUnscored(id: PythonCheckId, file: PythonFileResult): boolean {
+  return isSyntaxCheck(engineCheck[id]) && file.invalidSyntaxLine === undefined;
+}
+
+function unparsedReason(id: PythonCheckId, file: PythonFileResult) {
+  if (isOnlyUnscored(id, file))
+    return {
+      message:
+        "This file is valid Python, but it uses syntax that Zedbee cannot score yet.",
+      remediation: `Nothing is wrong with the file. Exclude it from ${id}, then scan again.`,
+    };
+  const line = file.invalidSyntaxLine;
+  return {
+    message: `This file has invalid Python syntax${line === undefined ? "" : ` on line ${line}`}.`,
+    remediation: "Fix the syntax, then scan again.",
+  };
 }
 
 function requireParsedTarget(id: PythonCheckId, target: PythonSide): void {
-  const [path] = unparsedPaths(id, target);
-  if (path !== undefined)
+  const [file] = unparsedFiles(id, target);
+  if (file !== undefined)
     throw new CheckIncompleteError({
       code: "PYTHON_PARSE_INCOMPLETE",
-      message: "Python analysis could not parse a selected file.",
-      path,
-      remediation:
-        "Fix the syntax, then scan again. If Python accepts the file, exclude it from this check.",
+      path: file.path,
+      ...unparsedReason(id, file),
     });
 }
 
@@ -74,19 +95,25 @@ function requireParsedBaseline(
   findings: readonly Finding[],
 ): void {
   if (!comparesBaseline(id)) return;
-  const unparsed = new Set(unparsedPaths(id, baseline));
-  const blamed = findings.find(({ attribution, location }) => {
-    if (!attribution.staged || location === undefined) return false;
-    const previousPath = changeSet.files.get(location.file)?.previousPath;
-    return unparsed.has(previousPath ?? location.file);
-  });
-  if (blamed !== undefined)
+  const unparsed = new Map(
+    unparsedFiles(id, baseline).map((file) => [file.path, file]),
+  );
+  const earlier = ({ file }: { readonly file: string }) =>
+    unparsed.get(changeSet.files.get(file)?.previousPath ?? file);
+  for (const { attribution, location } of findings) {
+    if (!attribution.staged || location === undefined) continue;
+    const file = earlier(location);
+    if (file === undefined) continue;
+    const reason = isOnlyUnscored(id, file)
+      ? "uses syntax that Zedbee cannot score yet"
+      : "has invalid syntax";
     throw new CheckIncompleteError({
       code: "PYTHON_PARSE_INCOMPLETE",
-      message: `This file has a problem on line ${blamed.location?.startLine}, but its earlier version has invalid syntax, so the problem may not be new.`,
-      path: blamed.location!.file,
+      message: `This file has a problem on line ${location.startLine}, but its earlier version ${reason}, so the problem may not be new.`,
+      path: location.file,
       remediation: "Fix that problem or exclude the file, then scan again.",
     });
+  }
 }
 
 async function collectFindings(

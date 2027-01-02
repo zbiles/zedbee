@@ -8,7 +8,7 @@ import { startServiceServer } from "./domain/server.js";
 // This installed entry accepts only a private, source-free parent IPC startup.
 // The caller may detach only after the kernel lock and restricted endpoint exist.
 if (!process.connected) process.exit(1);
-// Hash only this fixed installation while the parent independently hashes it.
+// Describe only this fixed installation while the parent does so independently.
 // Observe failure immediately, and retain ownership even before startup IPC.
 const pendingIdentity = serviceIdentity();
 void pendingIdentity.catch(() => {});

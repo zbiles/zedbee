@@ -1,54 +1,34 @@
 import { sha256Hex } from "../../../shared/sha256.js";
 import { checkLabel } from "../../../core/catalog/check-label.js";
 import type { Finding } from "../../../core/findings/types.js";
-import type { ChangedFile } from "../../../core/git/change-set.js";
 import type { CheckRunContext } from "../../../core/checks/contract/adapter.js";
+import type { LineRange } from "../../../core/git/change-set.js";
+import { engineCheck, type PythonSides } from "./analysis-side.js";
 import {
-  engineCheck,
-  type PythonSide,
-  type PythonSides,
-} from "./analysis-side.js";
-import type { PythonCheck, PythonDiagnostic } from "./snapshot-contract.js";
+  measuredFunctions,
+  pairWithEarlier,
+  type MeasuredFunction,
+} from "./pair-functions.js";
 
 type ComplexityCheckId = "cyclomaticComplexity" | "readabilityComplexity";
 
-type MetricDiagnostic = PythonDiagnostic &
-  Required<Pick<PythonDiagnostic, "metric" | "entity">>;
-
-interface MeasuredFunction {
-  readonly path: string;
-  readonly diagnostic: MetricDiagnostic;
-  readonly previous: PythonDiagnostic | undefined;
-  readonly changed: ChangedFile | undefined;
-}
-
-function indexFunctions(
-  side: PythonSide,
-  check: PythonCheck,
-): Map<string, PythonDiagnostic> {
-  const index = new Map<string, PythonDiagnostic>();
-  for (const file of side.result.files)
-    for (const d of file.diagnostics)
-      if (d.check === check && d.entity)
-        index.set(`${file.path}\0${d.entity.identity}`, d);
-  return index;
-}
-
 /** Whether the staged change pushed this function over, or further over. */
 function isStagedRegression(
-  { diagnostic, previous, changed }: MeasuredFunction,
+  { diagnostic }: MeasuredFunction,
+  previous: MeasuredFunction | undefined,
+  addedRanges: readonly LineRange[],
   policy: { readonly max: number; readonly blockWorsening: boolean },
 ): boolean {
   const { entity, metric } = diagnostic;
-  const overlaps =
-    changed?.addedRanges.some(
-      (range) => range.start <= entity.endLine && range.end >= entity.startLine,
-    ) ?? false;
+  const earlier = previous?.diagnostic.metric;
+  const overlaps = addedRanges.some(
+    (range) => range.start <= entity.endLine && range.end >= entity.startLine,
+  );
   return (
     overlaps &&
-    (previous?.metric === undefined ||
-      previous.metric <= policy.max ||
-      (policy.blockWorsening && metric > previous.metric))
+    (earlier === undefined ||
+      earlier <= policy.max ||
+      (policy.blockWorsening && metric > earlier))
   );
 }
 
@@ -88,24 +68,27 @@ export function pythonComplexityFindings(
   { baseline, target }: PythonSides,
 ): Finding[] {
   const check = engineCheck[id];
-  const old = indexFunctions(baseline, check);
-  const findings: Finding[] = [];
-  for (const { path, diagnostics } of target.result.files)
-    for (const d of diagnostics) {
-      if (d.check !== check || d.metric === undefined || !d.entity) continue;
-      const policy = context.policyForFile(id, path, "target");
-      if (policy.severity === "off" || d.metric <= policy.max) continue;
-      const changed = context.changeSet.files.get(path);
-      const measured: MeasuredFunction = {
-        path,
-        diagnostic: d as MetricDiagnostic,
-        previous: old.get(
-          `${changed?.previousPath ?? path}\0${d.entity.identity}`,
-        ),
-        changed,
-      };
-      const staged = isStagedRegression(measured, policy);
-      findings.push(complexityFinding(id, measured, policy.max, staged));
-    }
-  return findings;
+  const { changeSet } = context;
+  const policyFor = ({ path }: MeasuredFunction) =>
+    context.policyForFile(id, path, "target");
+  const isOverLimit = (measured: MeasuredFunction) => {
+    const { severity, max } = policyFor(measured);
+    return severity !== "off" && measured.diagnostic.metric > max;
+  };
+  const current = measuredFunctions(target, check, changeSet);
+  const previous = pairWithEarlier(
+    measuredFunctions(baseline, check),
+    current,
+    isOverLimit,
+  );
+  return current.filter(isOverLimit).map((measured) => {
+    const policy = policyFor(measured);
+    const staged = isStagedRegression(
+      measured,
+      previous.get(measured),
+      changeSet.files.get(measured.path)?.addedRanges ?? [],
+      policy,
+    );
+    return complexityFinding(id, measured, policy.max, staged);
+  });
 }
