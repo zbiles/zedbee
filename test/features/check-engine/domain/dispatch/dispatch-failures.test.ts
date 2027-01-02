@@ -140,6 +140,21 @@ describe("observation result preparation failures", () => {
     expect(execution?.result.error?.remediation).toContain("smaller commits");
   });
 
+  it("blames a lost connection, not memory, when no process ended", async () => {
+    const { execution } = await prepareFailure(
+      new AnalyzerJobError({
+        checkId: "types",
+        operation: "collect",
+        category: "abnormal-exit",
+        engine: { name: "typescript", version: "1.2.3" },
+      }),
+    );
+    expect(execution.result.error?.message).toBe(
+      "TypeScript lost its connection to the background service while checking the repository root.",
+    );
+    expect(execution.result.error?.remediation).toContain("Scan again");
+  });
+
   it("says a check was stopped, not that its installation is broken", async () => {
     const { execution } = await prepareFailure(
       new AnalyzerJobError({

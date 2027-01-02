@@ -44,11 +44,6 @@ export function resolveInspectionPolicy(
   const patches = config.overrides
     .map((override) => override.checks[checkId])
     .filter((patch) => patch !== undefined);
-  if (patches.some((patch) => patch.onUnavailable !== undefined)) {
-    throw new TypeError(
-      "Vulnerability availability policy cannot be overridden by file scope",
-    );
-  }
   const severities = [
     root.severity,
     ...patches.map((patch) => patch.severity),

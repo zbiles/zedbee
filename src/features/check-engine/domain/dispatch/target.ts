@@ -241,10 +241,15 @@ class TargetExecution {
         };
       case "abnormal-exit": {
         const { signal, exitCode } = diagnostic;
-        const reason =
-          signal ?? (exitCode === undefined ? undefined : `exit ${exitCode}`);
+        // Every process that ends reports one of these.
+        if (signal === undefined && exitCode === undefined)
+          return {
+            message: `${this.label} lost its connection to the background service while checking ${target}.`,
+            remediation:
+              "Scan again. This happens when a scan is paused for a while, so that it does not hold up other repositories.",
+          };
         return {
-          message: `${this.label} stopped unexpectedly while checking ${target}${reason === undefined ? "" : ` (${reason})`}.`,
+          message: `${this.label} stopped unexpectedly while checking ${target} (${signal ?? `exit ${exitCode}`}).`,
           remediation:
             "Retry. If it keeps happening, the computer may be running out of memory: close other programs first, or run zedbee doctor.",
         };

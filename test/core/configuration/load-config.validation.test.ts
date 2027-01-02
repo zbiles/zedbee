@@ -16,7 +16,7 @@ describe("loadConfig", () => {
     );
     await expect(loadConfig(root)).rejects.toMatchObject({
       code: "CONFIG_INVALID",
-      message: expect.stringMatching(/Project ESLint.*lint is off/u),
+      message: expect.stringMatching(/Project ESLint.*lint cannot be off/u),
     });
   });
 
