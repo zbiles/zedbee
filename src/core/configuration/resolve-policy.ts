@@ -12,7 +12,7 @@ import {
   type FormattingSettings,
   formattingSettingsSchema,
 } from "./checks/formatting.js";
-import { freezeRuleSettings } from "./freeze-rule-settings.js";
+import { mergeRuleSettings } from "./freeze-rule-settings.js";
 import type {
   ResolvedCheckPolicyPatch,
   CheckSeverity,
@@ -23,7 +23,6 @@ import type {
 import type { ConfigFile } from "./schema.js";
 import type { CheckId } from "../catalog/check-ids.js";
 import type { CheckPolicyInput } from "./schema/checks.js";
-import type { EslintRuleConfiguration } from "./settings-definition.js";
 import { isConfigurableRuleCheckId } from "./settings-registry.js";
 
 function isRuleCheckId(checkId: CheckId): checkId is RuleCheckId {
@@ -97,12 +96,6 @@ export function policyPatch(
   return Object.freeze(patch) as ResolvedCheckPolicyPatch;
 }
 
-function freezeRules(
-  rules: Readonly<Record<string, EslintRuleConfiguration>>,
-): Readonly<Record<string, EslintRuleConfiguration>> {
-  return freezeRuleSettings(rules);
-}
-
 function freezeFormattingSettings(
   settings: Readonly<FormattingSettings>,
 ): Readonly<FormattingSettings> {
@@ -164,7 +157,7 @@ export function resolvePolicy(
           ...basePolicy.settings,
           ...patch.settings,
         }),
-        rules: freezeRules({ ...basePolicy.rules, ...patch.rules }),
+        rules: mergeRuleSettings(basePolicy.rules, patch.rules),
       });
     }
     case "lint":
@@ -173,7 +166,7 @@ export function resolvePolicy(
       return Object.freeze({
         ...basePolicy,
         ...patch,
-        rules: freezeRules({ ...basePolicy.rules, ...patch.rules }),
+        rules: mergeRuleSettings(basePolicy.rules, patch.rules),
       });
     }
     default:

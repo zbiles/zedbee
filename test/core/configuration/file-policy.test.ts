@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createFilePolicyResolver } from "../../../src/core/configuration/file-policy.js";
 import { resolveConfig } from "../../../src/core/configuration/profiles.js";
 import { configFileSchema } from "../../../src/core/configuration/schema.js";
+import type { EslintRuleConfiguration } from "../../../src/core/configuration/settings-definition.js";
 import type { ChangeSet } from "../../../src/core/git/change-set.js";
 
 function changeSet(files: ChangeSet["files"] = new Map()): ChangeSet {
@@ -166,6 +167,32 @@ describe("createFilePolicyResolver", () => {
       config.checks.lint,
     );
   });
+
+  it.each<[string, EslintRuleConfiguration, EslintRuleConfiguration]>([
+    ["a severity", "warn", ["warn", 500]],
+    ["a severity in a list", ["warn"], ["warn", 500]],
+    ["new options", ["warn", 900], ["warn", 900]],
+  ])(
+    "keeps a rule's options unless an override replaces them: %s",
+    (_what, setting, expected) => {
+      const config = resolveConfig({
+        schemaVersion: 2,
+        checks: { lint: { rules: { "max-lines": ["error", 500] } } },
+        overrides: [
+          {
+            files: ["test/**"],
+            checks: { lint: { rules: { "max-lines": setting as "warn" } } },
+          },
+        ],
+      });
+      const resolve = createFilePolicyResolver(config, changeSet());
+      const maxLines = (path: string) =>
+        resolve("lint", path, "target").rules["max-lines"];
+
+      expect(maxLines("test/app.ts")).toEqual(expected);
+      expect(maxLines("src/app.ts")).toEqual(["error", 500]);
+    },
+  );
 
   it("suppresses matching paths when pathExclusions are configured", () => {
     const config = resolveConfig({
