@@ -7,6 +7,7 @@ import {
   createProjectProcessOwner,
   type ProjectProcessOwner,
 } from "#src/core/checks/processes/process-owner.js";
+import { withCleanupBeforeExit } from "#src/core/checks/processes/analyzer-worker.js";
 import {
   forkWorkerBootstrap,
   siblingModulePath,
@@ -159,22 +160,25 @@ export async function runProjectEslint(
     projectRoot,
   );
   assertNotCancelled(input.signal);
-  const { workspace, configFile } = await createProjectEslintWorkspace({
-    ...input,
-    checkoutRoot,
-    projectRoot,
-  });
-  return runOwnedWorker(
-    workspace,
-    {
-      type: "run",
-      treeRoot: workspace.treeRoot,
+  // The copy of the repository is deleted even when the scan is stopped.
+  return withCleanupBeforeExit(async () => {
+    const { workspace, configFile } = await createProjectEslintWorkspace({
+      ...input,
+      checkoutRoot,
       projectRoot,
-      configFile,
-      installation,
-      files: input.files,
-      fullMessages: input.messages === "full",
-    },
-    input.signal,
-  );
+    });
+    return runOwnedWorker(
+      workspace,
+      {
+        type: "run",
+        treeRoot: workspace.treeRoot,
+        projectRoot,
+        configFile,
+        installation,
+        files: input.files,
+        fullMessages: input.messages === "full",
+      },
+      input.signal,
+    );
+  });
 }
