@@ -1,4 +1,5 @@
-import { mkdir, symlink } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import { mkdir, readFile, symlink } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
@@ -469,3 +470,32 @@ it("widens project lint when a package self-reference resolves to a changed help
     }),
   );
 });
+
+// Windows has no signal that a process can answer.
+it.skipIf(process.platform === "win32")(
+  "deletes its copy of the repository when a scan is stopped",
+  async () => {
+    const repo = await fixture("export default [];");
+    const marker = join(repo.root, "node_modules/copy-path");
+    await repo.write(
+      "eslint.config.mjs",
+      `import { writeFileSync } from "node:fs";
+writeFileSync(${JSON.stringify(marker)}, import.meta.dirname);
+await new Promise((resolve) => setTimeout(resolve, 60_000));
+export default [];`,
+    );
+    await repo.git(["add", "."]);
+    const controller = new AbortController();
+    const stopped = runScan({
+      repositoryRoot: repo.root,
+      cache: false,
+      signal: controller.signal,
+    }).catch(() => undefined);
+    await expect.poll(() => existsSync(marker), { timeout: 20_000 }).toBe(true);
+    const copy = await readFile(marker, "utf8");
+    expect(existsSync(copy)).toBe(true);
+    controller.abort();
+    await stopped;
+    expect(existsSync(copy)).toBe(false);
+  },
+);
