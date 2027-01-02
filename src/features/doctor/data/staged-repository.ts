@@ -1,6 +1,6 @@
 import { loadConfigFromIndex } from "../../../core/configuration/git-config.js";
 import { GitClient } from "../../../core/git/client.js";
-import { readStagedChangeSet } from "../../../core/git/read-change-set.js";
+import { discoverStagedChangeSet } from "../../../core/git/read-change-set.js";
 import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
 import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
 import type { SnapshotPair } from "../../../core/git/snapshot/pair.js";
@@ -67,5 +67,5 @@ export async function readStagedSelection(
 ) {
   const git = new GitClient(root);
   const config = await loadConfigFromIndex(root, git, configPath);
-  return { config, changeSet: await readStagedChangeSet(git) };
+  return { config, changeSet: await discoverStagedChangeSet(git) };
 }

@@ -35,17 +35,27 @@ interface ProjectLoading {
   readonly operation?: AnalyzerOperation;
   /** Which documentation comments to parse; all of them by default. */
   readonly jsDocParsingMode?: ts.JSDocParsingMode;
+  /** For a check that only looks at changed files, each in one project. */
+  readonly changedFilesOnly?: boolean;
 }
+
+/** Loads a workspace's own projects, or only enough to have all these files. */
+type LoadProjects = (
+  workspace: WorkspaceInspection,
+  side: SnapshotSide,
+  stopAfter?: readonly string[],
+) => Promise<SnapshotProjectSet>;
 
 /** Loads the projects that a workspace has of its own. */
 function createProjectLoader(
   context: CheckRunContext,
   checkId: "lint" | "types",
   { dependencies, operation = "collect", jsDocParsingMode }: ProjectLoading,
-): SnapshotProjectCoverage["load"] {
+): LoadProjects {
   const loadProjects = async (
     workspace: WorkspaceInspection,
     side: SnapshotSide,
+    stopAfter?: readonly string[],
     configsFrom?: WorkspaceSnapshot,
   ): Promise<SnapshotProjectSet> => {
     const { directory, inspection } = contextSnapshot(context, side);
@@ -55,7 +65,7 @@ function createProjectLoader(
       workspace,
       dependencies,
       jsDocParsingMode,
-      ...defined({ configsFrom }),
+      ...defined({ configsFrom, stopAfter }),
     });
     if (dependencies !== undefined)
       await assertRequiredInstallation({
@@ -78,6 +88,7 @@ function createProjectLoader(
   const loadUnderStagedConfigs = async (
     workspace: WorkspaceInspection,
     error: unknown,
+    stopAfter?: readonly string[],
   ): Promise<SnapshotProjectSet> => {
     const staged = findWorkspace(
       context.targetInspection,
@@ -86,7 +97,7 @@ function createProjectLoader(
     if (!(error instanceof SnapshotConfigurationError) || staged === undefined)
       throw incomplete(error, "baseline");
     try {
-      return await loadProjects(workspace, "baseline", {
+      return await loadProjects(workspace, "baseline", stopAfter, {
         snapshotRoot: context.snapshots.targetDir,
         workspace: staged,
       });
@@ -94,23 +105,22 @@ function createProjectLoader(
       throw incomplete(stagedError, "target");
     }
   };
-  return (workspace, side) =>
-    loadProjects(workspace, side).catch((error: unknown) => {
-      if (side === "baseline") return loadUnderStagedConfigs(workspace, error);
+  return (workspace, side, stopAfter) =>
+    loadProjects(workspace, side, stopAfter).catch((error: unknown) => {
+      if (side === "baseline")
+        return loadUnderStagedConfigs(workspace, error, stopAfter);
       throw incomplete(error, side);
     });
 }
 
 /** Loads each workspace's projects once, however many callers ask for them. */
-function rememberLoads(
-  load: SnapshotProjectCoverage["load"],
-): SnapshotProjectCoverage["load"] {
+function rememberLoads(load: LoadProjects): LoadProjects {
   const loaded = new Map<string, Promise<SnapshotProjectSet>>();
-  return (workspace, side) => {
-    const key = `${side}:${workspace.relativeRoot}`;
+  return (workspace, side, stopAfter) => {
+    const key = JSON.stringify([side, workspace.relativeRoot, stopAfter]);
     let pending = loaded.get(key);
     if (pending === undefined) {
-      pending = load(workspace, side);
+      pending = load(workspace, side, stopAfter);
       loaded.set(key, pending);
     }
     return pending;
@@ -141,7 +151,8 @@ function checkedFiles(
 function createCoverageLoader(
   context: CheckRunContext,
   checkId: "lint" | "types",
-  loadOwn: SnapshotProjectCoverage["load"],
+  loadOwn: LoadProjects,
+  changedFilesOnly: boolean,
 ): SnapshotProjectCoverage["load"] {
   const hasConfig = (workspace: WorkspaceInspection) =>
     [
@@ -150,21 +161,22 @@ function createCoverageLoader(
     ].some((each) => each !== undefined && each.tsconfigPaths.length > 0);
   return async (workspace, side) => {
     const files = checkedFiles(context, checkId, workspace, side);
+    const stopAfter = changedFilesOnly ? files.changed : undefined;
     const borrowing = {
       context,
       workspace,
       side,
-      load: (other: WorkspaceInspection) => loadOwn(other, side),
+      load: (other: WorkspaceInspection) => loadOwn(other, side, stopAfter),
     };
     if (hasConfig(workspace)) {
-      const own = await loadOwn(workspace, side);
+      const own = await loadOwn(workspace, side, stopAfter);
       const uncovered = files.changed.filter((path) => !own.covered.has(path));
       return withBorrowedProjects(own, uncovered, borrowing);
     }
     const { directory } = contextSnapshot(context, side);
     const borrowed = await withBorrowedProjects(
       await noProjects(directory),
-      files.all,
+      stopAfter ?? files.all,
       borrowing,
     );
     // Loading its own projects says that there is no configuration.
@@ -188,6 +200,7 @@ export function createSnapshotProjectCoverage(
       context,
       checkId,
       rememberLoads(createProjectLoader(context, checkId, loading)),
+      loading.changedFilesOnly === true,
     ),
   );
   const changed = new Set(

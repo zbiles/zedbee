@@ -9,7 +9,6 @@ import {
   insecureCredentialRequest,
   tlsDisabled,
 } from "./insecure-transport-rules.js";
-import { structuralNodes } from "./parser.js";
 import { createRuleContext } from "./create-rule-context.js";
 import type { ContextualStructuralRule } from "./rule-context.js";
 import { weakPasswordHash } from "./weak-password-hash.js";
@@ -37,7 +36,6 @@ export const contextualRules: readonly ContextualStructuralRule[] =
 export const structuralRules: readonly StructuralRule[] = Object.freeze(
   contextualRules.map((rule) => ({
     ...rule,
-    matches: (root: SgRoot) =>
-      rule.matches(createRuleContext(structuralNodes(root))),
+    matches: (root: SgRoot) => rule.matches(createRuleContext(root.root())),
   })),
 );

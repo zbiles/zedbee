@@ -5,6 +5,10 @@ import type {
   ProjectPrettierReply,
   ProjectPrettierRequest,
 } from "../../../core/checks/contract/project-prettier.js";
+import {
+  syntaxErrorLine,
+  syntaxErrorMessage,
+} from "../contract/syntax-error.js";
 import { importConfig } from "./worker-config-import.js";
 import { WorkerFiles } from "./worker-files.js";
 import {
@@ -100,6 +104,14 @@ class ProjectWorker {
         code: "PROJECT_PRETTIER_CONFIG_INVALID",
         message:
           "The project configuration could not be evaluated from captured inputs; one-time import is unavailable.",
+      });
+    const line = syntaxErrorLine(error);
+    if (line !== undefined)
+      return this.failure(request.id, {
+        code: "PROJECT_PRETTIER_WORKER_FAILED",
+        message: syntaxErrorMessage(request.file, line),
+        file: request.file,
+        syntaxErrorLine: line,
       });
     const message = error instanceof Error ? error.message : "Formatter failed";
     const pluginMissing =

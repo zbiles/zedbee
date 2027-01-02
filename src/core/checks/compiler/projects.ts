@@ -1,3 +1,4 @@
+import { resolve } from "node:path";
 import { defined } from "../../../shared/defined.js";
 import { relativeRepositoryPath } from "../../../shared/repository-path.js";
 import type * as ts from "typescript";
@@ -38,6 +39,7 @@ export async function loadSnapshotProjectSet({
   configsFrom,
   dependencies,
   jsDocParsingMode,
+  stopAfter,
 }: {
   readonly snapshotRoot: string;
   readonly repositoryRoot: string;
@@ -46,6 +48,8 @@ export async function loadSnapshotProjectSet({
   readonly configsFrom?: WorkspaceSnapshot;
   readonly dependencies?: CapturedDependencies | undefined;
   readonly jsDocParsingMode?: ts.JSDocParsingMode | undefined;
+  /** Leaves out the projects after those that have all these files. */
+  readonly stopAfter?: readonly string[] | undefined;
 }): Promise<SnapshotProjectSet> {
   const projects =
     configsFrom === undefined
@@ -60,13 +64,21 @@ export async function loadSnapshotProjectSet({
           repositoryRoot,
         );
   const canonicalRoot = projects[0]!.input.snapshotRoot ?? snapshotRoot;
-  const programs = projects.flatMap(
-    ({ input }) =>
-      createSnapshotProgram({
+  const programs: ts.Program[] = [];
+  const inProgram = (path: string) =>
+    programs.some(
+      (program) =>
+        program.getSourceFile(resolve(canonicalRoot, path)) !== undefined,
+    );
+  for (const { input } of projects) {
+    if (programs.length > 0 && stopAfter?.every(inProgram) === true) break;
+    programs.push(
+      ...createSnapshotProgram({
         ...input,
         ...defined({ dependencies, jsDocParsingMode }),
       }).programs,
-  );
+    );
+  }
   const covered = new Set(
     programs.flatMap((program) =>
       program

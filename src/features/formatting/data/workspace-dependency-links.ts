@@ -1,5 +1,6 @@
 import { pathBelowRoot } from "../../../shared/repository-path.js";
-import { lstat, mkdir, realpath, symlink } from "node:fs/promises";
+import { isRecord } from "../../../shared/is-record.js";
+import { lstat, mkdir, readFile, realpath, symlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { canonicalizeSnapshotRoot } from "../../../core/files/snapshot-root.js";
 import { captureSnapshotRegistry } from "../../../core/files/capture-snapshot-registry.js";
@@ -32,14 +33,20 @@ interface WorkspaceRealRoot {
   readonly realRoot: string | undefined;
 }
 
+/** Canonical folders: the checkout, the selected snapshot and its mirror. */
+interface LinkRoots {
+  readonly repository: string;
+  readonly snapshot: string;
+  readonly tree: string;
+}
+
 /** Finds the installed copy of each declared dependency in the live checkout. */
 class DependencyLinkPlanner {
   readonly links = new Map<string, string>();
 
   constructor(
     private readonly input: DependencyLinkInput,
-    private readonly repositoryRoot: string,
-    private readonly treeRoot: string,
+    private readonly roots: LinkRoots,
     private readonly workspaceRealRoots: readonly WorkspaceRealRoot[],
   ) {}
 
@@ -47,26 +54,44 @@ class DependencyLinkPlanner {
     const names = new Set(
       workspace.manifest.dependencyDeclarations.map(({ name }) => name),
     );
-    for (const context of this.lookupDirectories(workspace)) {
+    if (
+      this.input.captureImportSources &&
+      ![...names].every(isImportPackageName)
+    )
+      throw new ProjectWorkspaceLayoutError(
+        "The project declares an unsupported dependency name; one-time import is unavailable.",
+      );
+    for (const context of this.lookupDirectories(workspace))
       for (const name of names) {
-        if (this.input.captureImportSources && !isImportPackageName(name))
-          throw new ProjectWorkspaceLayoutError(
-            "The project declares an unsupported dependency name; one-time import is unavailable.",
-          );
-        await this.addNearest(context, name);
+        const installed = await this.addNearest(context, name);
+        if (installed !== undefined && isForPrettier(name))
+          await this.addPackagesBroughtBy(installed, context, names);
       }
-    }
+  }
+
+  private async addPackagesBroughtBy(
+    installed: string,
+    context: string,
+    declared: ReadonlySet<string>,
+  ): Promise<void> {
+    // A one-time import copies what each package depends on by itself.
+    if (this.input.captureImportSources) return;
+    for (const name of await packagesBroughtBy(installed))
+      if (!declared.has(name)) await this.addNearest(context, name);
   }
 
   /** The workspace itself, and the folders of its configurations to import. */
   private lookupDirectories(
     workspace: DiscoveredWorkspace,
   ): ReadonlySet<string> {
-    const workspaceRoot = resolve(this.repositoryRoot, workspace.relativeRoot);
+    const workspaceRoot = resolve(
+      this.roots.repository,
+      workspace.relativeRoot,
+    );
     const directories = new Set([workspaceRoot]);
     for (const config of this.input.importConfigPaths ?? []) {
-      const origin = resolve(this.repositoryRoot, config);
-      if (!isContainedPath(this.repositoryRoot, origin))
+      const origin = resolve(this.roots.repository, config);
+      if (!isContainedPath(this.roots.repository, origin))
         throw new ProjectWorkspaceLayoutError(
           "The configuration origin is outside the repository.",
         );
@@ -77,16 +102,20 @@ class DependencyLinkPlanner {
   }
 
   /** Walks up hoisted `node_modules` levels to the first usable installation. */
-  private async addNearest(context: string, name: string): Promise<void> {
+  private async addNearest(
+    context: string,
+    name: string,
+  ): Promise<string | undefined> {
     let directory = context;
-    while (isContainedPath(this.repositoryRoot, directory)) {
-      if (await this.addInstalled(join(directory, "node_modules", name), name))
-        return;
-      if (directory === this.repositoryRoot) return;
+    while (isContainedPath(this.roots.repository, directory)) {
+      const candidate = join(directory, "node_modules", name);
+      if (await this.addInstalled(candidate, name)) return candidate;
+      if (directory === this.roots.repository) return undefined;
       const parent = dirname(directory);
-      if (parent === directory) return;
+      if (parent === directory) return undefined;
       directory = parent;
     }
+    return undefined;
   }
 
   private async addInstalled(
@@ -98,14 +127,13 @@ class DependencyLinkPlanner {
       const isLink = metadata.isSymbolicLink();
       if (!metadata.isDirectory() && !isLink) return false;
       const real = await realpath(candidate);
-      const linkPath = pathBelowRoot(this.repositoryRoot, candidate);
+      const linkPath = pathBelowRoot(this.roots.repository, candidate);
       if (linkPath === undefined) return false;
-      this.links.set(
-        linkPath,
+      const target =
         isLink && this.isLiveSource(real)
-          ? this.snapshotCopy(real, name)
-          : real,
-      );
+          ? await this.snapshotCopy(real, name)
+          : real;
+      if (target !== undefined) this.links.set(linkPath, target);
       return true;
     } catch (error) {
       if (error instanceof ProjectWorkspaceLayoutError) throw error;
@@ -114,43 +142,71 @@ class DependencyLinkPlanner {
   }
 
   private isLiveSource(real: string): boolean {
-    const path = pathBelowRoot(this.repositoryRoot, real);
+    const path = pathBelowRoot(this.roots.repository, real);
     return path !== undefined && !path.split("/").includes("node_modules");
   }
 
   /**
-   * A workspace package linked into node_modules must use the snapshot copy,
-   * never live source or untracked build output.
+   * A repository folder linked into node_modules must use the snapshot copy,
+   * never live source or untracked build output. Without a copy, only a package
+   * that formatting is likely to need stops the check; the rest stay out, and a
+   * configuration that does load one fails on its own.
    */
-  private snapshotCopy(real: string, name: string): string {
-    const owner = this.workspaceRealRoots.find(
+  private async snapshotCopy(
+    real: string,
+    name: string,
+  ): Promise<string | undefined> {
+    const workspace = this.workspaceRealRoots.find(
       (entry) => entry.realRoot === real,
     );
-    if (owner === undefined) {
-      throw new ProjectWorkspaceLayoutError(
-        `The ${name} installation resolves to live repository code outside the selected snapshot; this layout is unsupported.`,
-      );
-    }
-    return join(this.treeRoot, ...owner.relativeRoot.split("/"));
+    const path =
+      workspace?.relativeRoot ?? pathBelowRoot(this.roots.repository, real)!;
+    const inSnapshot = await lstat(join(this.roots.snapshot, path)).catch(
+      () => undefined,
+    );
+    if (inSnapshot?.isDirectory() === true)
+      return join(this.roots.tree, ...path.split("/"));
+    if (this.input.captureImportSources !== true && !isForPrettier(name))
+      return undefined;
+    throw new ProjectWorkspaceLayoutError(
+      `The ${name} installation resolves to live repository code outside the selected snapshot; this layout is unsupported.`,
+    );
   }
+}
+
+const isForPrettier = (name: string): boolean => name.includes("prettier");
+
+/**
+ * The packages a shared Prettier configuration brings along. Prettier looks for
+ * plugins it names from the project, where package managers hoist them.
+ */
+async function packagesBroughtBy(packageRoot: string): Promise<string[]> {
+  const manifest: unknown = await readFile(
+    join(packageRoot, "package.json"),
+    "utf8",
+  )
+    .then((text) => JSON.parse(text) as unknown)
+    .catch(() => undefined);
+  if (!isRecord(manifest)) return [];
+  return [manifest.dependencies, manifest.peerDependencies].flatMap((names) =>
+    isRecord(names) ? Object.keys(names) : [],
+  );
 }
 
 /**
  * Plans the installed dependency links for the mirror. Only dependency roots
  * that the selected snapshot's own manifests declare are linked — never a
  * whole live `node_modules` tree. A link that resolves into a tracked
- * workspace package is remapped to that package's snapshot copy; anything
- * else that would reintroduce live repository code fails as an unsupported
- * layout.
+ * repository folder is remapped to its snapshot copy; live repository code is
+ * never linked.
  */
 export async function planDependencyLinks(
   input: DependencyLinkInput,
   treeRoot: string,
 ): Promise<readonly DependencyLink[]> {
   const repositoryRoot = await canonicalizeSnapshotRoot(input.repositoryRoot);
-  const registry = await captureSnapshotRegistry(
-    await canonicalizeSnapshotRoot(input.snapshotRoot),
-  );
+  const snapshotRoot = await canonicalizeSnapshotRoot(input.snapshotRoot);
+  const registry = await captureSnapshotRegistry(snapshotRoot);
   const workspaces = await discoverWorkspaces(registry);
   const workspaceRealRoots = await Promise.all(
     workspaces.map(async ({ relativeRoot }) => ({
@@ -162,8 +218,7 @@ export async function planDependencyLinks(
   );
   const planner = new DependencyLinkPlanner(
     input,
-    repositoryRoot,
-    treeRoot,
+    { repository: repositoryRoot, snapshot: snapshotRoot, tree: treeRoot },
     workspaceRealRoots,
   );
   for (const workspace of workspaces) await planner.addWorkspace(workspace);
