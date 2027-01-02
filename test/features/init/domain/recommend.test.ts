@@ -61,6 +61,29 @@ describe("createInitProposal", () => {
     expect(proposal.recommendedChecks).not.toContain("reactAccessibility");
   });
 
+  it.each(["next", "remix"] as const)(
+    "recommends browser accessibility for %s",
+    (framework) => {
+      const proposal = createInitProposal(
+        inspection(["javascript", "react", framework]),
+        { repositoryRoot: "/repo", profile: "recommended", hook: "none" },
+      );
+      expect(proposal.recommendedChecks).toContain("reactAccessibility");
+    },
+  );
+
+  it.each([
+    ["one workspace", "thorough", {}],
+    ["a fast profile", "fast", { monorepo: true }],
+  ] as const)("leaves architecture out for %s", (_why, profile, project) => {
+    const proposal = createInitProposal(inspection(["javascript"], project), {
+      repositoryRoot: "/repo",
+      profile,
+      hook: "none",
+    });
+    expect(proposal.recommendedChecks).not.toContain("dependencyArchitecture");
+  });
+
   it("recommends architecture and vulnerability coverage when inspection supports them", () => {
     const proposal = createInitProposal(
       inspection(["javascript"], { monorepo: true, lockfile: true }),

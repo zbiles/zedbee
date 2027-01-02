@@ -33,6 +33,13 @@ function policy(after: string) {
   );
 }
 
+/** The parts of a written settings file that these tests read. */
+const settingsIn = (source: string) =>
+  parse(source) as {
+    readonly checks: { readonly formatting: unknown };
+    readonly exclusions?: readonly unknown[];
+  };
+
 describe("setup formatting", () => {
   const TABBED = '{\n\t"files": ["dist", "src"],\n\t"private": true\n}\n';
 
@@ -259,6 +266,64 @@ describe("setup formatting", () => {
       formattingImport: { settings: {}, overrides: [], limitations: [note] },
     });
     expect(limitations).toContain(note);
+  });
+
+  it("keeps hand-written formatting settings when formatting is turned off", () => {
+    const settings = { tabWidth: 4 };
+    const { after } = createInitProposal(inspection, {
+      ...options,
+      formatting: "off",
+      configBefore: JSON.stringify({
+        schemaVersion: 2,
+        checks: { formatting: { severity: "error", settings } },
+      }),
+    }).files[0]!;
+    expect(settingsIn(after).checks.formatting).toEqual({
+      severity: "off",
+      settings,
+    });
+  });
+
+  it("removes exclusions that an earlier settings copy added", () => {
+    const copied = createInitProposal(inspection, {
+      ...options,
+      formatting: "copy",
+      formattingImport: {
+        settings: {},
+        overrides: [],
+        limitations: [],
+        pathExclusions: [
+          {
+            syntax: "gitignore",
+            basePath: ".",
+            files: ["dist"],
+            checks: ["formatting"],
+            reason: "Copied from .prettierignore",
+            generated: "prettier-copy",
+          },
+        ],
+      },
+    }).files[0]!.after;
+    expect(settingsIn(copied).exclusions).toHaveLength(1);
+    const { after } = createInitProposal(inspection, {
+      ...options,
+      formatting: "managed",
+      configBefore: copied,
+    }).files[0]!;
+    expect(settingsIn(after).exclusions ?? []).toEqual([]);
+  });
+
+  it("uses project Prettier only in the folders that have it", () => {
+    const { after } = createInitProposal(inspection, {
+      ...options,
+      formatting: "project",
+      formattingRootProject: false,
+      formattingProjectRoots: ["web"],
+      configBefore: '{"schemaVersion":2}',
+    }).files[0]!;
+    expect(settingsIn(after).checks.formatting).toMatchObject({
+      engine: "managed",
+    });
   });
 
   it.each([
