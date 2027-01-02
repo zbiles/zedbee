@@ -71,7 +71,11 @@ export const LIMITS = limits({
   },
   /** Analysis kept in memory and shared between checks in one scan. */
   analysisReuse: { retainedBytes: 384 * MIB },
-  analyzerJobs: { requestBytes: 64 * MIB, requestFields: 100_000 },
+  /**
+   * Memory that waiting requests may hold, by a deliberately high estimate. Four
+   * checks of a commit that changes 10,000 files come to roughly 100 MiB.
+   */
+  analyzerJobs: { requestBytes: 256 * MIB },
   diagnosticDetails: {
     /** Files named in the message about one import cycle. */
     cycleFiles: 8,

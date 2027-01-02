@@ -9,6 +9,7 @@ import {
   AnalyzerJobError,
   analyzerDiagnostic,
 } from "../../../../../src/core/checks/failures/analyzer-diagnostics.js";
+import { AnalyzerCapacityError } from "../../../../../src/features/check-workers/index.js";
 import {
   createConfig,
   createContext,
@@ -122,6 +123,20 @@ describe("observation result preparation failures", () => {
         "Check the analyzer installation and selected input, then retry.",
       diagnostic,
     });
+  });
+
+  it("says a change is too large, not that an installation is broken", async () => {
+    const adapter = observationAdapter(() =>
+      Promise.reject(new AnalyzerCapacityError("request")),
+    );
+    const [execution] = await dispatchChecks(
+      [{ ...adapter, id: "types" }],
+      createContext(createConfig({ types: "error" })),
+    );
+    expect(execution?.result.error?.message).toBe(
+      "TypeScript was not run on the repository root: this change is too large to check at once.",
+    );
+    expect(execution?.result.error?.remediation).toContain("smaller commits");
   });
 
   it("says a check was stopped, not that its installation is broken", async () => {

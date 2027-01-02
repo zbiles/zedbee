@@ -28,6 +28,7 @@ import {
   incompleteResult,
   type IncompleteResultInput,
 } from "../../../../core/checks/results/incomplete-result.js";
+import { AnalyzerCapacityError } from "../../../check-workers/index.js";
 import { observationCheckResult } from "../results/observation-result.js";
 import { resultForProgress } from "../../../../core/checks/results/progress-result.js";
 import { sanitizeFixCandidates } from "../../../../core/checks/results/sanitize-fix-candidates.js";
@@ -210,6 +211,13 @@ class TargetExecution {
   private failedResult(error: unknown): CheckResult {
     if (error instanceof CheckIncompleteError)
       return this.incomplete(incompleteErrorDetails(error));
+    if (error instanceof AnalyzerCapacityError && error.scope === "request")
+      return this.incomplete({
+        code: "ADAPTER_EXECUTION_FAILED",
+        message: `${this.label} was not run on ${this.describeTarget()}: this change is too large to check at once.`,
+        remediation:
+          "Split the change into smaller commits, or exclude generated files in the Zedbee settings, then retry.",
+      });
     const diagnostic =
       error instanceof AnalyzerJobError ? error.diagnostic : undefined;
     return this.incomplete({
