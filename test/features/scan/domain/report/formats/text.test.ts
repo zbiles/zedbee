@@ -108,6 +108,7 @@ describe("renderText", () => {
         color: false,
         ...(presentation === undefined ? {} : { presentation }),
       });
+      expect(output).toContain("scan --working-tree");
       expect(output).toContain("Committed content was not checked.");
       expect(output).toContain("scan --base HEAD~1");
       expect(output).toContain("pre-stack base");

@@ -57,12 +57,14 @@ export function emptyStagedGuidance(report: ScanReport): readonly string[] {
   const path = installedCliPath(report.installedCliCommand);
   const scan =
     path === undefined
-      ? "npx --no-install zedbee scan --base HEAD~1"
-      : `node ${shellQuotePath(path)} scan --base HEAD~1`;
+      ? "npx --no-install zedbee scan"
+      : `node ${shellQuotePath(path)} scan`;
   return [
+    "To check edits you have not staged:",
+    `${scan} --working-tree`,
     "Committed content was not checked.",
     "After an amend, scan the last commit (if it has a parent) from the repository root:",
-    scan,
+    `${scan} --base HEAD~1`,
     "For a rewritten series, use --base with the pre-stack base to scan the whole range.",
   ];
 }

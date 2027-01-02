@@ -43,8 +43,8 @@ export interface PythonDiagnostic {
 export interface PythonFileResult {
   readonly path: string;
   readonly diagnostics: PythonDiagnostic[];
-  /** Ruff could not parse the file, so its other diagnostics are partial. */
-  invalidSyntax?: boolean;
+  /** Where Ruff stopped. Its other diagnostics of the file are partial. */
+  invalidSyntaxLine?: number;
   formattedText?: string;
   incompleteChecks?: PythonCheck[];
 }

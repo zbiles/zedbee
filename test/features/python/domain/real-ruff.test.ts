@@ -2,10 +2,16 @@ import { mkdir, mkdtemp, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { execa } from "execa";
 import { describe, expect, it, onTestFinished } from "vitest";
 import type { CheckRunContext } from "../../../../src/core/checks/contract/adapter.js";
 import { changeSetFromMap } from "../../../../src/core/git/change-set.js";
 import type { PythonCheckId } from "../../../../src/features/python/domain/adapters.js";
+import { ruleMessage } from "../../../../src/features/python/domain/rule-messages.js";
+import {
+  lintDefaults,
+  securityDefaults,
+} from "../../../../src/features/python/domain/ruff-rules.js";
 import { createPythonAnalysis } from "../../../../src/features/python/domain/session.js";
 
 const parser = fileURLToPath(
@@ -16,6 +22,8 @@ const parser = fileURLToPath(
 );
 
 interface Edit {
+  /** Another changed file, where the code came from. */
+  readonly source?: { readonly before: string; readonly after: string };
   readonly before: string | Buffer;
   readonly after: string | Buffer;
   /** One-based lines of `after` that the change added. */
@@ -25,7 +33,7 @@ interface Edit {
 /** Each finding of one check on an edited file, and whether it is blamed. */
 async function findings(
   id: PythonCheckId,
-  { before, after, added }: Edit,
+  { before, after, added, source }: Edit,
   max = 1,
 ) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "python-ruff-")));
@@ -38,12 +46,24 @@ async function findings(
   await mkdir(snapshots.targetDir);
   await writeFile(join(snapshots.baselineDir, "app.py"), before);
   await writeFile(join(snapshots.targetDir, "app.py"), after);
+  if (source) {
+    await writeFile(join(snapshots.baselineDir, "source.py"), source.before);
+    await writeFile(join(snapshots.targetDir, "source.py"), source.after);
+  }
   const addedRanges = added.map((line) => ({ start: line, end: line }));
   const context = {
     snapshots,
     changeSet: changeSetFromMap(
       new Map([
         ["app.py", { path: "app.py", status: "modified", addedRanges }],
+        ...(source
+          ? ([
+              [
+                "source.py",
+                { path: "source.py", status: "modified", addedRanges: [] },
+              ],
+            ] as const)
+          : []),
       ]),
       false,
     ),
@@ -152,9 +172,196 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
       const after = "def f(a):\n    return a[*]\n";
       await expect(
         findings(id, { before: "", after, added: [2] }),
-      ).rejects.toMatchObject({ code: "PYTHON_PARSE_INCOMPLETE" });
+      ).rejects.toMatchObject({
+        code: "PYTHON_PARSE_INCOMPLETE",
+        message: "This file has invalid Python syntax on line 2.",
+      });
     },
   );
+
+  // Valid, but the parser that scores functions does not know it.
+  const unscored = 'def f(a):\n    if a:\n        print(f"{a:=}")\n';
+
+  it.each(["cyclomaticComplexity", "readabilityComplexity"] as const)(
+    "says that a file it cannot score is valid: %s",
+    async (id) => {
+      const edit = { before: "", after: unscored, added: [1, 2, 3] };
+      await expect(findings(id, edit)).rejects.toMatchObject({
+        code: "PYTHON_PARSE_INCOMPLETE",
+        message: expect.stringContaining("is valid Python") as unknown,
+        remediation: expect.stringContaining(id) as unknown,
+      });
+      expect(await findings("lint", edit)).toEqual([]);
+    },
+  );
+
+  it("does not call an earlier version it cannot score invalid", async () => {
+    const after = "def f(a):\n    if a:\n        print(a)\n";
+    await expect(
+      findings(
+        "cyclomaticComplexity",
+        { before: unscored, after, added: [3] },
+        1,
+      ),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining(
+        "earlier version uses syntax that Zedbee cannot score yet",
+      ) as unknown,
+    });
+  });
+
+  describe("keeps old complexity old", () => {
+    const body = (indent = "    ") =>
+      ["if a:", "    if b:", "        call(a)", "        call(b)", "other(a)"]
+        .map((line) => `${indent}${line}\n`)
+        .join("");
+    const method = `    def run(a, b):\n${body("        ")}`;
+    const register = (type: string, code: string) =>
+      `@f.register\ndef _(a: ${type}, b):\n${code}`;
+
+    it.each([
+      [
+        "a renamed function",
+        `def old(a, b):\n${body()}`,
+        `def new(a, b):\n${body()}`,
+        [1],
+      ],
+      [
+        "a renamed class",
+        `class Old:\n${method}`,
+        `class New:\n${method.replace("other", "changed")}`,
+        [1, 7],
+      ],
+      [
+        "a function that becomes a method",
+        `def run(a, b):\n${body()}`,
+        `class New:\n${method}`,
+        [1, 2, 3, 4, 5, 6, 7],
+      ],
+      [
+        "a new decorator role",
+        `class A:\n${method}`,
+        `class A:\n    @property\n${method.replace("other", "changed")}`,
+        [2, 8],
+      ],
+      [
+        "a namesake added above",
+        register("int", body()),
+        register("str", "    pass\n") +
+          register("int", body().replace("other", "changed")),
+        [1, 2, 3, 9],
+      ],
+      [
+        "a nested function whose parent is renamed",
+        `def old():\n${method}`,
+        `def new():\n${method.replace("other", "changed")}`,
+        [1, 7],
+      ],
+    ])("for %s", async (_name, before, after, added) => {
+      for (const id of [
+        "cyclomaticComplexity",
+        "readabilityComplexity",
+      ] as const) {
+        const found = await findings(id, { before, after, added }, 2);
+        expect(found.length).toBeGreaterThan(0);
+        expect(found.filter((line) => line.startsWith("new"))).toEqual([]);
+      }
+    });
+
+    it.each([
+      ["moved unchanged", "other", "old"],
+      ["moved and edited", "changed", "new"],
+    ])("for a function that is %s to another file", async (_name, to, age) => {
+      const moved = `def run(a, b):\n${body()}`;
+      expect(
+        await findings(
+          "cyclomaticComplexity",
+          {
+            before: "",
+            after: moved.replace("other", to),
+            added: [1, 2, 3, 4, 5, 6],
+            source: { before: `x = 1\n${moved}`, after: "x = 1\n" },
+          },
+          2,
+        ),
+      ).toEqual([`${age} C901 1`]);
+    });
+
+    it.each([
+      [
+        "a copy",
+        `def old(a, b):\n${body()}`,
+        `def old(a, b):\n${body()}def new(a, b):\n${body()}`,
+        [7, 8, 9, 10, 11, 12],
+        7,
+      ],
+      [
+        "a rename that adds a branch",
+        `def old(a, b):\n${body()}`,
+        `def new(a, b):\n${body()}    if b:\n        pass\n`,
+        [1, 7, 8],
+        1,
+      ],
+    ])("but not for %s", async (_name, before, after, added, line) => {
+      expect(
+        (
+          await findings("cyclomaticComplexity", { before, after, added }, 2)
+        ).filter((found) => found.startsWith("new")),
+      ).toEqual([`new C901 ${line}`]);
+    });
+  });
+
+  it("says what each rule it selects reports", async () => {
+    const { stdout } = await execa(process.env.ZEDBEE_TEST_RUFF!, [
+      ...["rule", "--all", "--output-format", "json"],
+    ]);
+    const rules = JSON.parse(stdout) as { code: string | null }[];
+    const selected = rules
+      .map(({ code }) => code ?? "")
+      .filter((code) =>
+        [...lintDefaults, ...securityDefaults].some(
+          (prefix) =>
+            code.startsWith(prefix) && /^(?:[ES]\d|F\d{3}$)/u.test(code),
+        ),
+      );
+    expect(selected.length).toBeGreaterThan(50);
+    expect(
+      selected.filter((code) =>
+        ruleMessage(code, "lint").includes("rule reported"),
+      ),
+    ).toEqual([]);
+  });
+
+  it("knows the names and annotations of new Python versions", async () => {
+    const after = `class A:
+    def copy(self) -> A:
+        raise ExceptionGroup("x", [PythonFinalizationError(missing)])
+`;
+    expect(
+      await findings("lint", { before: "", after, added: [1, 2, 3] }),
+    ).toEqual(["new F821 3"]);
+  });
+
+  it("does not blame new code for the old format above it", async () => {
+    const before = "import os\n\ndef f(a,b):\n    return {'k':a}\n";
+    const after = `${before}\n\ndef g(a, b):\n    return b\n`;
+    const added = [5, 6, 7, 8];
+    expect(await findings("formatting", { before, after, added })).toEqual([]);
+  });
+
+  it("names the file whose formats take too long to compare", async () => {
+    const after = Array.from(
+      { length: 30_000 },
+      (_, at) => `v${at} = '${at}'\nw${at} = ${at}\n`,
+    ).join("");
+    await expect(
+      findings("formatting", { before: "", after, added: [1] }),
+    ).rejects.toMatchObject({
+      code: "FORMATTING_DIFF_TIMEOUT",
+      path: "app.py",
+      remediation: expect.stringContaining("Ruff") as unknown,
+    });
+  });
 
   const use = "def f(x):\n    return json.loads(x)\n";
 

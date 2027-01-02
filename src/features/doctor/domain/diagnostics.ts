@@ -15,7 +15,11 @@ import { probeBackgroundService } from "./background-service.js";
 import { diagnoseProjectEslint } from "./project-eslint.js";
 import { diagnoseProjectPrettier } from "./project-prettier.js";
 import { inspectHookState } from "../../hooks/index.js";
-import { resolveGitRepositoryRoot } from "../../../core/git/repository-root.js";
+import {
+  REPOSITORY_NOT_FOUND,
+  RepositoryNotFoundError,
+  resolveGitRepositoryRoot,
+} from "../../../core/git/repository-root.js";
 import {
   requireGitRepository,
   StagedCopy,
@@ -70,6 +74,50 @@ const failure = (id: DiagnosticId): Diagnostic =>
       "Run zedbee doctor again after correcting the reported setup issue.",
   });
 
+/**
+ * Why one diagnostic could not finish, when it is safe to say. Most of them need
+ * a repository and valid settings, so one cause can stop several.
+ */
+function explainedFailure(
+  id: DiagnosticId,
+  error: unknown,
+  earlier: readonly Diagnostic[],
+): Diagnostic {
+  const isReported = (cause: DiagnosticId) =>
+    earlier.some(
+      (diagnostic) => diagnostic.id === cause && diagnostic.status === "fail",
+    );
+  if (error instanceof RepositoryNotFoundError)
+    return isReported("git")
+      ? { id, status: "fail", message: "Not checked: this needs a repository." }
+      : { id, status: "fail", message: REPOSITORY_NOT_FOUND.trim() };
+  if (error instanceof ConfigError)
+    return isReported("config")
+      ? {
+          id,
+          status: "fail",
+          message: "Not checked: this needs valid settings.",
+        }
+      : {
+          id,
+          status: "fail",
+          message: `The staged settings cannot be used. ${error.message}`,
+          remediation: `Stage a corrected ${basename(error.configPath)} and run zedbee doctor again.`,
+        };
+  const sizeFailure = metadataSizeFailure(error);
+  return sizeFailure === undefined
+    ? failure(id)
+    : {
+        id,
+        status: "fail",
+        message:
+          sizeFailure.path === undefined
+            ? sizeFailure.message
+            : `${sizeFailure.message} Path: ${sizeFailure.path}.`,
+        remediation: sizeFailure.remediation,
+      };
+}
+
 function escapedDiagnostic(diagnostic: Diagnostic): Diagnostic {
   return Object.freeze({
     ...diagnostic,
@@ -101,19 +149,8 @@ export async function runDiagnostics(
       }
     } catch (error) {
       context.signal?.throwIfAborted();
-      const sizeFailure = metadataSizeFailure(error);
       diagnostics.push(
-        sizeFailure === undefined
-          ? failure(id)
-          : escapedDiagnostic({
-              id,
-              status: "fail",
-              message:
-                sizeFailure.path === undefined
-                  ? sizeFailure.message
-                  : `${sizeFailure.message} Path: ${sizeFailure.path}.`,
-              remediation: sizeFailure.remediation,
-            }),
+        escapedDiagnostic(explainedFailure(id, error, diagnostics)),
       );
     }
   }
