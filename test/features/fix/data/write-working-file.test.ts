@@ -336,6 +336,27 @@ describe("writeWorkingFile", () => {
     },
   );
 
+  it("leaves a folder alone that replaced the one it was writing in", async () => {
+    const root = await fixture();
+    const directory = join(root, "src");
+    await expect(
+      writeWorkingFile({
+        repositoryRoot: root,
+        file: "src/value.ts",
+        source: "new\n",
+        dependencies: {
+          syncTemporary: async () => {
+            await rename(directory, join(root, "src-original"));
+            await mkdir(directory);
+            await writeFile(join(directory, "value.ts"), "old\n");
+          },
+        },
+      }),
+    ).rejects.toThrow("changed");
+    expect(await readdir(directory)).toEqual(["value.ts"]);
+    expect(await readFile(join(directory, "value.ts"), "utf8")).toBe("old\n");
+  });
+
   it("rejects a duplicate in-flight target", async () => {
     const root = await fixture();
     let release: (() => void) | undefined;
