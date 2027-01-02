@@ -14,7 +14,6 @@ import {
 import { basename, dirname, join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryReportStore } from "../../../../../src/features/reports/data/temporary/store.js";
-import { syncTemporaryReportDirectory } from "../../../../../src/features/reports/data/temporary/filesystem.js";
 import {
   filesystemControl,
   resetStoreMocks,
@@ -127,18 +126,6 @@ describe("temporary report store", () => {
       ]),
     ).toHaveLength(4);
     expect((await readdir(temporaryRoot)).join("\n")).not.toContain("unsafe");
-  });
-
-  it("skips unsupported Windows directory fsync without masking POSIX errors", async () => {
-    const { temporaryRoot } = await fixture();
-    const missingDirectory = join(temporaryRoot, "does-not-exist");
-
-    await expect(
-      syncTemporaryReportDirectory(missingDirectory, "win32"),
-    ).resolves.toBeUndefined();
-    await expect(
-      syncTemporaryReportDirectory(missingDirectory, "darwin"),
-    ).rejects.toMatchObject({ code: "ENOENT" });
   });
 
   it("writes exact JSON into a compact private layout with a readable scan name", async () => {

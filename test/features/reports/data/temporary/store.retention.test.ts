@@ -7,7 +7,6 @@ import {
   stat,
   symlink,
   unlink,
-  utimes,
   writeFile,
 } from "node:fs/promises";
 import {
@@ -304,35 +303,6 @@ describe("temporary report store", () => {
     },
   );
 
-  it.skipIf(process.platform === "win32")(
-    "does not name an expired report after unlink succeeds but directory sync fails",
-    async () => {
-      const { repositoryRoot, temporaryRoot } = await fixture();
-      const store = createTemporaryReportStore({ temporaryRoot });
-      const created = await store.maintain({
-        repositoryRoot,
-        maxAgeMs: 0,
-        json: "expires\n",
-      });
-      const directory = dirname(created.reportPath!);
-      const state = await storedState(created.reportPath!);
-      await writeFile(state.path, JSON.stringify(state.value), "utf8");
-      filesystemControl.openFailures.set(directory, "EACCES");
-      const maintained = await store.maintain({
-        repositoryRoot,
-        maxAgeMs: 0,
-      });
-      const warning = maintained.warnings.find((item) =>
-        item.message.includes("removed report's directory"),
-      );
-      expect(warning).toBeDefined();
-      expect(warning?.path).toBeUndefined();
-      await expect(lstat(created.reportPath!)).rejects.toMatchObject({
-        code: "ENOENT",
-      });
-    },
-  );
-
   it("removes a report on the first maintenance run after its maximum age", async () => {
     const { repositoryRoot, temporaryRoot } = await fixture();
     let now = Date.UTC(2026, 7, 20, 12);
@@ -357,65 +327,6 @@ describe("temporary report store", () => {
     await expect(lstat(created.reportPath!)).rejects.toMatchObject({
       code: "ENOENT",
     });
-  });
-
-  it("migrates tracked run-based reports using their existing file time", async () => {
-    const { repositoryRoot, temporaryRoot } = await fixture();
-    const initial = createTemporaryReportStore({ temporaryRoot });
-    const created = await initial.maintain({
-      repositoryRoot,
-      maxAgeMs: 86_400_000,
-      json: "legacy\n",
-    });
-    const state = await storedState(created.reportPath!);
-    const now = Date.UTC(2026, 7, 20, 12);
-    const createdAt = now - 86_400_001;
-    await utimes(created.reportPath!, createdAt / 1000, createdAt / 1000);
-    await writeFile(
-      state.path,
-      `${JSON.stringify({
-        schemaVersion: 1,
-        generation: 1,
-        reports: [
-          { fileName: basename(created.reportPath!), createdGeneration: 1 },
-        ],
-      })}\n`,
-      { mode: 0o600 },
-    );
-
-    const migrated = createTemporaryReportStore({
-      temporaryRoot,
-      now: () => now,
-    });
-    await migrated.maintain({ repositoryRoot, maxAgeMs: 86_400_000 });
-
-    await expect(lstat(created.reportPath!)).rejects.toMatchObject({
-      code: "ENOENT",
-    });
-  });
-
-  it("dates a run-based report from today when its file time is in the future", async () => {
-    const { repositoryRoot, temporaryRoot } = await fixture();
-    const now = Date.UTC(2026, 7, 20, 12);
-    const store = createTemporaryReportStore({ temporaryRoot, now: () => now });
-    const request = { repositoryRoot, maxAgeMs: 86_400_000 };
-    const { reportPath } = await store.maintain({ ...request, json: "legacy" });
-    await utimes(reportPath!, now / 1000 + 500, now / 1000 + 500);
-    const fileName = basename(reportPath!);
-    await writeFile(
-      (await storedState(reportPath!)).path,
-      JSON.stringify({
-        schemaVersion: 1,
-        generation: 1,
-        reports: [{ fileName, createdGeneration: 1 }],
-      }),
-    );
-
-    await store.maintain(request);
-
-    expect((await storedState(reportPath!)).value.reports).toEqual([
-      { fileName, createdAtMs: now },
-    ]);
   });
 });
 

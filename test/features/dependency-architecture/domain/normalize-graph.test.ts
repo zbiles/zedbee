@@ -6,6 +6,7 @@ import {
 } from "../../../../src/features/dependency-architecture/domain/normalize-graph.js";
 import type { DependencyDeclarations } from "../../../../src/features/dependency-architecture/domain/declaration-rules.js";
 import { DEPENDENCY_RULE_NAMES } from "../../../../src/features/dependency-architecture/domain/rules.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 
 function result(violations: readonly IViolation[]): ICruiseResult {
   return {
@@ -234,4 +235,48 @@ it("pairs problems by the current names of their files", () => {
       comparisonIdentity: `edge:${DEPENDENCY_RULE_NAMES.sourceToTest}:src/z.ts->test/tool.ts`,
     },
   ]);
+});
+
+/** The full messages for a cycle through these files, by file. */
+function cycleMessages(
+  files: readonly string[],
+): Readonly<Record<string, string>> {
+  const messages: Record<string, string> = {};
+  normalizeDependencyViolations(
+    result([
+      violation(DEPENDENCY_RULE_NAMES.circular, {
+        from: files[0]!,
+        cycle: files.map((name) => ({ name, dependencyTypes: ["local"] })),
+      }),
+    ]),
+    {
+      ...scope(files),
+      onNamed: ({ location }, text) => {
+        messages[location!.file] = text;
+      },
+    },
+  );
+  return messages;
+}
+
+const cycleOf = (name: string) =>
+  `Dependency cycle '${name}' introduced or enlarged.`;
+
+it("names a cycle in import order, starting at each of its files", () => {
+  expect(cycleMessages(["c.ts", "a.ts", "b.ts"])).toEqual({
+    "a.ts": cycleOf("a.ts > b.ts > c.ts > a.ts"),
+    "b.ts": cycleOf("b.ts > c.ts > a.ts > b.ts"),
+    "c.ts": cycleOf("c.ts > a.ts > b.ts > c.ts"),
+  });
+});
+
+it("shortens the name of a huge cycle", () => {
+  const { cycleFiles } = LIMITS.diagnosticDetails;
+  const files = Array.from(
+    { length: cycleFiles + 2 },
+    (_, index) => `file-${100 + index}.ts`,
+  );
+  expect(cycleMessages(files)[files[0]!]).toContain(
+    `${files[cycleFiles - 1]} > 2 more'`,
+  );
 });
