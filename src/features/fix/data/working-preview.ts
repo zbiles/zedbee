@@ -13,14 +13,8 @@ import { sha256Hex } from "../../../shared/sha256.js";
 import { decodeLosslessUtf8 } from "../../../shared/utf8.js";
 import type { WorkingFilePreview } from "../contract/types.js";
 
-export interface WorkingPreviewDependencies {
-  changedWorkingFiles?: typeof changedWorkingFiles;
-  hasUnstagedChanges?(
-    git: GitClient,
-    file: string,
-    signal: AbortSignal,
-  ): Promise<boolean>;
-}
+/** A working file as it was read, before it is compared with the index. */
+type CapturedFile = Omit<WorkingFilePreview, "hasUnstagedChanges">;
 
 function previewBudgetError(): Error {
   return new Error(
@@ -35,7 +29,7 @@ interface IndexEntry {
 
 async function selectedIndexEntries(
   git: GitClient,
-  previews: ReadonlyMap<string, WorkingFilePreview>,
+  previews: ReadonlyMap<string, CapturedFile>,
   signal: AbortSignal,
 ): Promise<ReadonlyMap<string, IndexEntry>> {
   const entries = new Map<string, IndexEntry>();
@@ -87,7 +81,7 @@ async function hashSource(
  */
 export async function changedWorkingFiles(
   git: GitClient,
-  previews: ReadonlyMap<string, WorkingFilePreview>,
+  previews: ReadonlyMap<string, CapturedFile>,
   signal: AbortSignal,
 ): Promise<ReadonlySet<string>> {
   const entries = await selectedIndexEntries(git, previews, signal);
@@ -208,11 +202,11 @@ export async function workingFilePreviews(
   {
     git,
     signal,
-    dependencies,
+    compare = changedWorkingFiles,
   }: {
     readonly git: GitClient;
     readonly signal: AbortSignal;
-    readonly dependencies: WorkingPreviewDependencies;
+    readonly compare?: typeof changedWorkingFiles | undefined;
   },
 ): Promise<WorkingPreviews> {
   const files = [
@@ -237,41 +231,29 @@ export async function workingFilePreviews(
         },
       );
       signal.throwIfAborted();
-      const preview: WorkingFilePreview = Object.freeze({
-        path: file,
-        sha256: sha256Hex(bytes),
-        content,
-        mode,
-        hasUnstagedChanges:
-          dependencies.changedWorkingFiles === undefined &&
-          dependencies.hasUnstagedChanges !== undefined
-            ? await dependencies.hasUnstagedChanges(git, file, signal)
-            : false,
-      });
-      return [[file, preview] as const];
+      return [{ path: file, sha256: sha256Hex(bytes), content, mode }];
     } catch (error) {
       if (!(error instanceof UnreadableWorkingFile)) throw error;
       unreadable.set(file, error.message);
       return [];
     }
   });
-  const previews = read.flat();
-  const captured = readonlyMap(previews);
-  const status =
-    dependencies.changedWorkingFiles ??
-    (dependencies.hasUnstagedChanges === undefined
-      ? changedWorkingFiles
-      : undefined);
-  if (status === undefined) return { files: captured, unreadable };
-  const changed = await status(git, captured, signal);
-  const compared = readonlyMap(
-    previews.map(
-      ([file, preview]) =>
-        [
-          file,
-          Object.freeze({ ...preview, hasUnstagedChanges: changed.has(file) }),
-        ] as const,
-    ),
+  const captured = read.flat();
+  const changed = await compare(
+    git,
+    new Map(captured.map((file) => [file.path, file])),
+    signal,
   );
-  return { files: compared, unreadable };
+  return {
+    files: readonlyMap(
+      captured.map((file) => [
+        file.path,
+        Object.freeze({
+          ...file,
+          hasUnstagedChanges: changed.has(file.path),
+        }),
+      ]),
+    ),
+    unreadable,
+  };
 }
