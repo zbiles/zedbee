@@ -152,15 +152,20 @@ describe("runScan", () => {
     expect(indexFailure).toMatchObject({
       message:
         "Zedbee cannot analyze this staged binary file with the enabled checks.",
-      remediation:
+      remediation: expect.stringContaining(
         "Stage valid text at this path or remove it from the staged change, then rerun the scan.",
+      ) as string,
     });
     expect(baseFailure).toMatchObject({
       message:
         "Zedbee cannot analyze this binary file in the committed target with the enabled checks.",
-      remediation:
+      remediation: expect.stringContaining(
         "Commit valid text at this path or remove it from the committed target, then rerun the scan.",
+      ) as string,
     });
+    expect(indexFailure?.remediation).toMatch(
+      /add it to "exclusions" in \.zedbeerc\.jsonc for: .*\blint\b/u,
+    );
     expect(`${baseFailure?.message} ${baseFailure?.remediation}`).not.toMatch(
       /staged|Git index|stage it/iu,
     );
