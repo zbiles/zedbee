@@ -21,3 +21,25 @@ it("names two files that this disk cannot hold together", () => {
   expect(failure.path).toBe("readme.md");
   expect(failure.message).toContain("both README.md and readme.md");
 });
+
+it.each([
+  ["index", "Correct .zedbeerc.jsonc, stage it, and try again."],
+  ["worktree", "Correct .zedbeerc.jsonc and try again."],
+  ["base", "Correct .zedbeerc.jsonc, commit it, and try again."],
+] as const)("says how a fix reaches the next %s scan", (mode, remediation) => {
+  const invalid = new ConfigError(
+    "CONFIG_INVALID",
+    "Invalid.",
+    "/repo/.zedbeerc.jsonc",
+  );
+  expect(phaseFailure(invalid, "configuration", mode).remediation).toBe(
+    remediation,
+  );
+});
+
+it("explains missing files in a partial clone", () => {
+  for (const phase of ["change-discovery", "snapshot-construction"] as const)
+    expect(phaseFailure(new Error(), phase, "base").remediation).toContain(
+      "In a partial clone, first run git fetch --refetch --no-filter",
+    );
+});
