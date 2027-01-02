@@ -381,7 +381,7 @@ describe("runScan", () => {
       },
       exclusions: [
         {
-          files: ["src/legacy/**", "./docs/**"],
+          files: ["src/legacy/**", "docs/**"],
           checks: ["formatting"],
           reason: "Legacy files are intentionally excluded.",
         },
