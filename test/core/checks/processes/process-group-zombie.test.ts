@@ -82,3 +82,35 @@ it.skipIf(process.platform !== "darwin")(
     }
   },
 );
+
+function acceptsSignals(group: number): boolean {
+  try {
+    process.kill(-group, 0);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Linux accepts signals until a process is reaped, which cannot happen here.
+it.skipIf(process.platform !== "darwin")(
+  "stops groups whose process is already on its way out",
+  async () => {
+    // Freeing this much memory keeps the process visible while it exits.
+    const code =
+      "const held=Array.from({length:40},()=>Buffer.alloc(8e6,1));process.send(held.length);setInterval(()=>{},1000)";
+    for (let round = 0; round < 10; round++) {
+      const child = spawn(process.execPath, ["-e", code], {
+        detached: true,
+        stdio: ["ignore", "ignore", "ignore", "ipc"],
+      });
+      await once(child, "message");
+      process.kill(-child.pid!, "SIGKILL");
+      while (acceptsSignals(child.pid!));
+      await stopProcessGroup(child.pid!);
+      expect(() => process.kill(-child.pid!, 0)).toThrow(
+        expect.objectContaining({ code: "ESRCH" }),
+      );
+    }
+  },
+);

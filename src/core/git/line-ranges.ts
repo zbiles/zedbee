@@ -76,16 +76,11 @@ function patchedFiles(
   );
 }
 
-/** Literal pathspecs for each changed text file, renames as a pair. */
-function* textTargets(
-  metadata: ChangeSet,
-  excludedPaths: ReadonlySet<string>,
-): Iterable<readonly string[]> {
-  for (const file of patchedFiles(metadata, excludedPaths)) {
-    yield [file.previousPath, file.path]
-      .filter((path): path is string => path !== undefined)
-      .map((path) => `:(literal)${path}`);
-  }
+/** Literal pathspecs for a changed text file, a rename as a pair. */
+function pathspecs(file: ChangedFile): readonly string[] {
+  return [file.previousPath, file.path]
+    .filter((path): path is string => path !== undefined)
+    .map((path) => `:(literal)${path}`);
 }
 
 function pathspecBytes(paths: readonly string[]): number {
@@ -106,16 +101,30 @@ async function collectLineRanges(
 ): Promise<ChangeSet> {
   const { metadata, excludedPaths, args, options } = request;
   const patches = new Map<string, ChangedFile>();
+  const readPatch = async (targets: readonly string[]) => {
+    const patch = await git.run([...args, "--", ...targets], options);
+    return changeSetFromPatch(patch.stdout).files;
+  };
+  const files = patchedFiles(metadata, excludedPaths);
   for (const targets of batchesWithinBytes(
-    textTargets(metadata, excludedPaths),
+    files.map(pathspecs),
     pathspecBytes,
     request.byteBudget ?? PATHSPEC_BYTE_BUDGET,
   )) {
-    const patch = await git.run([...args, "--", ...targets.flat()], options);
-    for (const [path, file] of changeSetFromPatch(patch.stdout).files) {
+    for (const [path, file] of await readPatch(targets.flat())) {
       if (patches.has(path)) return invalidPatch();
       patches.set(path, file);
     }
+  }
+  // These patches leave out deleted files, so Git can pair a rename's old file
+  // with a different new one. On its own, a file has only its recorded partner.
+  for (const file of files) {
+    const paired = patches.get(file.path);
+    if (paired === undefined || paired.previousPath === file.previousPath)
+      continue;
+    const alone = (await readPatch(pathspecs(file))).get(file.path);
+    if (alone === undefined) return invalidPatch();
+    patches.set(file.path, alone);
   }
   return applyAddedRanges(metadata, changeSetFromMap(patches), excludedPaths);
 }

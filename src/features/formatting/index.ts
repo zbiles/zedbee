@@ -2,7 +2,7 @@
 export async function loadFormattingAdapter() {
   return (await import("./domain/adapter.js")).prettierAdapter;
 }
-export { formattingTransformationRanges } from "./data/format-diff.js";
+export { formattingProblems } from "./domain/formatting-problems.js";
 export {
   ImportCaptureError,
   type ImportCaptureProvenance,

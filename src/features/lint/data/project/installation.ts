@@ -4,9 +4,8 @@ import { relativeRepositoryPath } from "../../../../shared/repository-path.js";
 import { LIMITS } from "../../../../shared/settings/limits.js";
 import { SUPPORTED_PROJECT_ESLINT_VERSION } from "../../../../core/catalog/supported-eslint-version.js";
 import { lstat, realpath } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, posix, resolve } from "node:path";
 import { readRegularFile } from "../../../../shared/read-regular-file.js";
-import semver from "semver";
 import { isContainedPath } from "../../../../shared/repository-path.js";
 import type { SnapshotRegistry } from "../../../../core/files/snapshot-registry.js";
 import { captureSnapshotRegistry } from "../../../../core/files/capture-snapshot-registry.js";
@@ -29,16 +28,18 @@ export async function readBoundedJsonObject(
   return value as Record<string, unknown>;
 }
 
+interface InstalledPackage {
+  readonly manifest: Record<string, unknown>;
+  readonly packageRoot: string;
+  readonly link: string;
+}
+
 /** Resolve only node_modules entries rooted inside this checkout; never Node's ancestor fallback. */
 async function installed(
   root: string,
   projectRoot: string,
   name: string,
-): Promise<{
-  manifest: Record<string, unknown>;
-  packageRoot: string;
-  link: string;
-}> {
+): Promise<InstalledPackage | undefined> {
   if (
     !/^(?:@[a-z0-9_.-]+\/)?[a-z0-9_.-]+$/iu.test(name) ||
     name === "." ||
@@ -71,7 +72,7 @@ async function installed(
     if (context === root) break;
     context = dirname(context);
   }
-  throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
+  return undefined;
 }
 
 type LockedPackages = Record<string, Record<string, unknown>>;
@@ -129,35 +130,68 @@ async function assertNoShadowInstallations(
   }
 }
 
+/** The lockfile's entry for a package, from the workspace up to the root. */
+function lockedEntry(
+  packages: LockedPackages,
+  workspaceRoot: string,
+  name: string,
+): Record<string, unknown> | undefined {
+  let context = workspaceRoot;
+  for (;;) {
+    const entry = packages[posix.join(context, "node_modules", name)];
+    if (entry !== undefined || context === ".") return entry;
+    context = posix.dirname(context);
+  }
+}
+
+/** npm leaves out optional packages for other systems, and some peers. */
+function mayBeMissing(
+  locked: Record<string, unknown> | undefined,
+  { section }: InstalledDeclaration,
+): boolean {
+  return locked === undefined
+    ? section === "peerDependencies"
+    : locked.optional === true;
+}
+
+function matchesLockfile(
+  root: string,
+  locked: Record<string, unknown> | undefined,
+  { manifest, packageRoot }: InstalledPackage,
+): boolean {
+  if (locked === undefined) return false;
+  return locked.link === true
+    ? typeof locked.resolved === "string" &&
+        packageRoot === resolve(root, locked.resolved)
+    : typeof manifest.version === "string" &&
+        manifest.version === locked.version;
+}
+
+/**
+ * npm already chose a version for each declaration, which overrides, tags and
+ * Git addresses can put outside of a range. So only the lockfile is compared:
+ * with what the manifest declares, and with what is installed.
+ */
 async function assertDeclarationInstalled(
   root: string,
   packages: LockedPackages,
-  workspace: DiscoveredWorkspace,
+  { relativeRoot }: DiscoveredWorkspace,
   declaration: InstalledDeclaration,
 ): Promise<void> {
-  const lockedManifest =
-    packages[workspace.relativeRoot === "." ? "" : workspace.relativeRoot];
-  const actual = await installed(
-    root,
-    workspace.relativeRoot,
-    declaration.name,
-  );
-  const raw = packages[actual.link];
-  const locked =
-    raw?.link === true && typeof raw.resolved === "string"
-      ? packages[raw.resolved]
-      : raw;
-  const declarations = lockedManifest?.[declaration.section] as
+  const { name, section, specifier } = declaration;
+  const lockedManifest = packages[relativeRoot === "." ? "" : relativeRoot];
+  const declared = lockedManifest?.[section] as
     Record<string, unknown> | undefined;
-  const range = semver.validRange(declaration.specifier);
-  const version = actual.manifest.version;
-  const workspaceRange =
-    declaration.specifier.startsWith("workspace:") && raw?.link === true;
+  const actual = await installed(root, relativeRoot, name);
   if (
-    typeof version !== "string" ||
-    locked?.version !== version ||
-    declarations?.[declaration.name] !== declaration.specifier ||
-    (range === null ? !workspaceRange : !semver.satisfies(version, range))
+    actual === undefined &&
+    !mayBeMissing(lockedEntry(packages, relativeRoot, name), declaration)
+  )
+    throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
+  if (
+    declared?.[name] !== specifier ||
+    (actual !== undefined &&
+      !matchesLockfile(root, packages[actual.link], actual))
   )
     throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_INCONSISTENT");
 }
@@ -201,6 +235,8 @@ export function createProjectEslintInstallationResolver(
       if (!engineDeclared)
         throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
       const engine = await installed(root, projectRoot, "eslint");
+      if (engine === undefined)
+        throw new ProjectEslintFailureError("PROJECT_ESLINT_INSTALL_MISSING");
       if (engine.manifest.version !== SUPPORTED_PROJECT_ESLINT_VERSION)
         throw new ProjectEslintFailureError(
           "PROJECT_ESLINT_VERSION_UNSUPPORTED",

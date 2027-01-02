@@ -18,7 +18,6 @@ import type {
   ResolvedCheckPolicy,
   ResolvedConfig,
 } from "../../../../core/configuration/resolved-config.js";
-import { snapshotManagedPolicy } from "../../../../core/configuration/settings-registry.js";
 import { resolveTargetPolicy } from "../../../../core/configuration/target-policy.js";
 import type { ChangeSet } from "../../../../core/git/change-set.js";
 import type {
@@ -45,11 +44,6 @@ export function resolveInspectionPolicy(
   const patches = config.overrides
     .map((override) => override.checks[checkId])
     .filter((patch) => patch !== undefined);
-  if (patches.some((patch) => patch.onUnavailable !== undefined)) {
-    throw new TypeError(
-      "Vulnerability availability policy cannot be overridden by file scope",
-    );
-  }
   const severities = [
     root.severity,
     ...patches.map((patch) => patch.severity),
@@ -63,7 +57,7 @@ export function resolveInspectionPolicy(
     root.when === "always" || patches.some((patch) => patch.when === "always")
       ? "always"
       : "relevant";
-  return snapshotManagedPolicy(checkId, { ...root, severity, when });
+  return { ...root, severity, when };
 }
 
 export function targetWorkspaces(

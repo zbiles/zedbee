@@ -8,7 +8,6 @@ import {
   withScanPerformance,
 } from "../../../core/performance/scan-performance.js";
 import { freezeResult } from "../../../shared/freeze-result.js";
-import { ZEDBEE_VERSION } from "../../../shared/package-version.js";
 import type { ScanReport } from "../../reports/index.js";
 import { reportForComparisonRepairs } from "./report/comparison-repair.js";
 import { ComparisonScan } from "./comparison-scan.js";
@@ -44,14 +43,8 @@ export async function runScan(options: RunScanOptions): Promise<ScanReport> {
   } finally {
     if (phase) recorder.phase(phase, performance.now() - phaseStarted);
     const summary = recorder.snapshot();
-    const diagnostics = localScanDiagnostics({
-      schemaVersion: 1,
-      scope: "scan-run",
-      swarmVersion: ZEDBEE_VERSION,
-      performance: summary,
-    });
-    if (report !== undefined && diagnostics !== undefined)
-      report = freezeResult({ ...report, diagnostics });
+    const diagnostics = localScanDiagnostics(summary);
+    if (report !== undefined) report = freezeResult({ ...report, diagnostics });
     try {
       options.onPerformanceSummary?.(summary);
     } catch {}

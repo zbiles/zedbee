@@ -161,6 +161,23 @@ it("does not run the last commit's broken configuration for clean code", async (
   ).toMatchObject({ baseline: "compared" });
 });
 
+it("accepts a configuration change beside very many old problems", async () => {
+  const repo = await fixture();
+  await repo.write("old.js", "missing();\n".repeat(8_000));
+  await repo.commitAll("old problems");
+  await repo.write(
+    "eslint.config.mjs",
+    "export default [{rules:{'no-undef':'warn','no-var':'error'}}];",
+  );
+  await repo.git(["add", "eslint.config.mjs"]);
+  const report = await scan(repo);
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.error,
+  ).toBeUndefined();
+  expect(report.outcome).toBe("pass");
+  expect(report.summary.warnings).toBe(0);
+});
+
 it("introduces a new flat configuration without requiring it in HEAD", async () => {
   const repo = await fixture();
   await repo.git(["rm", "eslint.config.mjs"]);

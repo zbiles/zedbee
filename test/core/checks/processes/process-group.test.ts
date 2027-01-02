@@ -15,13 +15,21 @@ afterEach(() => {
   inventory.mockReset();
 });
 
+/** A refusal only counts once the group had its time to end. */
+async function expectDeniedAfterGrace(denied: Error): Promise<void> {
+  vi.useFakeTimers();
+  const stopped = expect(stopProcessGroup(42)).rejects.toBe(denied);
+  await vi.advanceTimersByTimeAsync(2_020);
+  await stopped;
+}
+
 it("preserves permission denial when a live member remains in the group", async () => {
   const denied = Object.assign(new Error("kill EPERM"), { code: "EPERM" });
   vi.spyOn(process, "kill").mockImplementation(() => {
     throw denied;
   });
   inventory.mockResolvedValue({ stdout: "42 42 S\n43 42 Z\n" });
-  await expect(stopProcessGroup(42)).rejects.toBe(denied);
+  await expectDeniedAfterGrace(denied);
 });
 
 it.each(["42 42 Z\n", "99 99 S\n"])(
@@ -95,6 +103,6 @@ it.each(["unparseable inventory\n", new Error("inventory failed")])(
     if (typeof result === "string")
       inventory.mockResolvedValue({ stdout: result });
     else inventory.mockRejectedValue(result);
-    await expect(stopProcessGroup(42)).rejects.toBe(denied);
+    await expectDeniedAfterGrace(denied);
   },
 );

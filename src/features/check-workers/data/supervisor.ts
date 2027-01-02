@@ -14,6 +14,7 @@ import type { WindowsJob } from "../../../core/checks/processes/windows-job.js";
 import {
   processGroupAlive,
   processGroupHasDescendants,
+  requestGroupEnd,
   signalProcessGroup,
 } from "../../../core/checks/processes/process-group.js";
 
@@ -55,10 +56,22 @@ function groupAlive(): boolean {
   return pid !== undefined && processGroupAlive(pid);
 }
 
-function signalGroup(signal: NodeJS.Signals): void {
+function terminateGroup(): void {
   if (pid === undefined) return;
   if (!workerClosed) posixTerminationRequested = true;
-  signalProcessGroup(pid, signal);
+  requestGroupEnd(pid);
+}
+
+function killGroup(): void {
+  if (pid === undefined) return;
+  if (!workerClosed) posixTerminationRequested = true;
+  signalProcessGroup(pid, "SIGKILL");
+}
+
+function terminateWorker(): void {
+  if (workerClosed) return;
+  posixTerminationRequested = true;
+  worker?.kill("SIGTERM");
 }
 
 function complete(): void {
@@ -130,13 +143,12 @@ function stop(cancelled: boolean): void {
     else forceWindows();
     return;
   }
-  // SIGTERM on completion discards the worker and any surviving descendants;
-  // cancellation first permits managed child cleanup through AbortSignal.
-  if (!cancelled) signalGroup("SIGTERM");
-  timer = setTimeout(
-    () => signalGroup("SIGKILL"),
-    LIMITS.processes.terminationGraceMs,
-  );
+  // Completion discards the worker and any surviving descendants. Cancellation
+  // signals only the worker, even while it is too busy to read a message. One
+  // with files to remove ignores that and stops its own children first.
+  if (cancelled) terminateWorker();
+  else terminateGroup();
+  timer = setTimeout(killGroup, LIMITS.processes.terminationGraceMs);
   poll = setInterval(() => {
     if (workerClosed && !groupAlive()) complete();
   }, 20);
@@ -311,7 +323,10 @@ function workerStopped(
     exitCode === 0 ? "invalid-response" : "abnormal-exit",
     workerExit,
   );
+  const wasStopping = stopping;
   if (!stopping) stop(false);
   if (process.platform === "win32") checkWindowsStopped();
   else if (!groupAlive()) complete();
+  // A cancelled worker may leave children that it had no time to stop.
+  else if (wasStopping) terminateGroup();
 }

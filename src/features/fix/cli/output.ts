@@ -44,7 +44,7 @@ export function resultText(
 function writePlan(
   { options, io }: FixRun,
   { prepared, format, maintenance }: FixReview,
-  exitCode: 0 | 1 | 2,
+  exitCode: 0 | 1,
 ): void {
   if (format === "json") {
     io.writeStdout(renderFixJson(prepared.publicPlan, exitCode));
@@ -63,13 +63,13 @@ function writePlan(
 export async function finishWithoutApplying(
   run: FixRun,
   review: FixReview,
-  exitCode: 0 | 1 | 2,
-  note?: string,
+  exitCode: 0 | 1,
+  note: string,
 ): Promise<void> {
   const { io } = run;
   await closeExecutor(run);
   writePlan(run, review, exitCode);
-  if (note !== undefined && review.format === "text") io.writeStdout(note);
+  if (review.format === "text") io.writeStdout(note);
   io.writeStderr(renderWarnings(review.maintenance.warnings));
 }
 
