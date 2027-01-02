@@ -22,6 +22,8 @@ const parser = fileURLToPath(
 );
 
 interface Edit {
+  /** Another changed file, where the code came from. */
+  readonly source?: { readonly before: string; readonly after: string };
   readonly before: string | Buffer;
   readonly after: string | Buffer;
   /** One-based lines of `after` that the change added. */
@@ -31,7 +33,7 @@ interface Edit {
 /** Each finding of one check on an edited file, and whether it is blamed. */
 async function findings(
   id: PythonCheckId,
-  { before, after, added }: Edit,
+  { before, after, added, source }: Edit,
   max = 1,
 ) {
   const root = await realpath(await mkdtemp(join(tmpdir(), "python-ruff-")));
@@ -44,12 +46,24 @@ async function findings(
   await mkdir(snapshots.targetDir);
   await writeFile(join(snapshots.baselineDir, "app.py"), before);
   await writeFile(join(snapshots.targetDir, "app.py"), after);
+  if (source) {
+    await writeFile(join(snapshots.baselineDir, "source.py"), source.before);
+    await writeFile(join(snapshots.targetDir, "source.py"), source.after);
+  }
   const addedRanges = added.map((line) => ({ start: line, end: line }));
   const context = {
     snapshots,
     changeSet: changeSetFromMap(
       new Map([
         ["app.py", { path: "app.py", status: "modified", addedRanges }],
+        ...(source
+          ? ([
+              [
+                "source.py",
+                { path: "source.py", status: "modified", addedRanges: [] },
+              ],
+            ] as const)
+          : []),
       ]),
       false,
     ),
@@ -255,6 +269,25 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     });
 
     it.each([
+      ["moved unchanged", "other", "old"],
+      ["moved and edited", "changed", "new"],
+    ])("for a function that is %s to another file", async (_name, to, age) => {
+      const moved = `def run(a, b):\n${body()}`;
+      expect(
+        await findings(
+          "cyclomaticComplexity",
+          {
+            before: "",
+            after: moved.replace("other", to),
+            added: [1, 2, 3, 4, 5, 6],
+            source: { before: `x = 1\n${moved}`, after: "x = 1\n" },
+          },
+          2,
+        ),
+      ).toEqual([`${age} C901 1`]);
+    });
+
+    it.each([
       [
         "a copy",
         `def old(a, b):\n${body()}`,
@@ -307,6 +340,27 @@ describe.skipIf(!process.env.ZEDBEE_TEST_RUFF)("with a real Ruff", () => {
     expect(
       await findings("lint", { before: "", after, added: [1, 2, 3] }),
     ).toEqual(["new F821 3"]);
+  });
+
+  it("does not blame new code for the old format above it", async () => {
+    const before = "import os\n\ndef f(a,b):\n    return {'k':a}\n";
+    const after = `${before}\n\ndef g(a, b):\n    return b\n`;
+    const added = [5, 6, 7, 8];
+    expect(await findings("formatting", { before, after, added })).toEqual([]);
+  });
+
+  it("names the file whose formats take too long to compare", async () => {
+    const after = Array.from(
+      { length: 30_000 },
+      (_, at) => `v${at} = '${at}'\nw${at} = ${at}\n`,
+    ).join("");
+    await expect(
+      findings("formatting", { before: "", after, added: [1] }),
+    ).rejects.toMatchObject({
+      code: "FORMATTING_DIFF_TIMEOUT",
+      path: "app.py",
+      remediation: expect.stringContaining("Ruff") as unknown,
+    });
   });
 
   const use = "def f(x):\n    return json.loads(x)\n";

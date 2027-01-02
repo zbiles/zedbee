@@ -79,6 +79,27 @@ describe("pairRenamedFunctions", () => {
     ).toEqual([named("before")]);
   });
 
+  it("tells a renamed function from one nested in it", () => {
+    const nested = (name: string) => {
+      const { observations, files } = snapshot({
+        name,
+        body: [`  return function inner() {`, ...BODY, "  };"],
+      });
+      const [outer] = observations;
+      const inner: Observation = {
+        ...outer!,
+        identity: `function:${FILE}:${name}.inner`,
+        location: { file: FILE, startLine: 2, endLine: BODY.length + 3 },
+        entity: { kind: "function", name: "inner", file: FILE },
+      };
+      return { observations: [outer!, inner], files };
+    };
+    expect(oldNames(nested("before"), nested("after"))).toEqual([
+      named("after"),
+      [`function:${FILE}:after.inner`, "inner"],
+    ]);
+  });
+
   it("does not guess between two candidates", () => {
     expect(
       oldNames(

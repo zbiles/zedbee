@@ -242,13 +242,10 @@ export const LIMITS = limits({
     retainedResultBytes: 256 * MIB,
     resultChunkBytes: 256 * KIB,
     writeChunkBytes: MIB,
-    /** Hash in several threads from this many files. */
-    parallelHashingFiles: 4_096,
     installedFiles: 100_000,
     installedPackages: 2_048,
     installedDirectories: 20_000,
     installedManifestBytes: MIB,
-    installedFileBytes: 256 * MIB,
   },
   /** Bounds shared with the telemetry service's contract. */
   telemetry: {
