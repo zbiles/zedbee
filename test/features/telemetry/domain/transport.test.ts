@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { sendTelemetry } from "../../../../src/features/telemetry/domain/transport.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { telemetryEventSchema } from "../../../../src/features/telemetry/contract/schema.js";
 const event = telemetryEventSchema.parse({
   schema_version: 1,
@@ -25,6 +26,7 @@ describe("bounded telemetry transport", () => {
     [413, true],
     [422, true],
     [429, false],
+    [500, false],
     [503, false],
     [302, false],
   ])("acknowledges status %s only when terminal", async (status, want) => {
@@ -65,4 +67,33 @@ describe("bounded telemetry transport", () => {
     ).toBe(false);
     expect(calls).toBe(1);
   });
+  it("ends a request when its command is cancelled", async () => {
+    const cancellation = new AbortController();
+    const started = performance.now();
+    const result = sendTelemetry([event], cancellation.signal, waitForAbort);
+    cancellation.abort();
+    expect(await result).toBe(false);
+    expect(performance.now() - started).toBeLessThan(
+      LIMITS.telemetry.requestMs / 2,
+    );
+  });
+  it("ends a request that takes too long", async () => {
+    expect(
+      await sendTelemetry([event], new AbortController().signal, waitForAbort),
+    ).toBe(false);
+  });
+  it("never reads what the server answers", async () => {
+    const cancel = vi.fn();
+    const body = new ReadableStream({ cancel });
+    await sendTelemetry([event], new AbortController().signal, () =>
+      Promise.resolve(new Response(body, { status: 400 })),
+    );
+    expect(cancel).toHaveBeenCalled();
+  });
 });
+
+/** A server that never answers. */
+const waitForAbort: typeof fetch = (_input, init) =>
+  new Promise((_resolve, reject) =>
+    init!.signal!.addEventListener("abort", () => reject(new Error("aborted"))),
+  );

@@ -10,13 +10,11 @@ import type {
   CheckExecutionResult,
 } from "../../../../core/checks/contract/adapter.js";
 import { compareCodeUnits } from "../../../../shared/compare.js";
-import { checkLabel } from "../../../../core/catalog/check-label.js";
 import { adapterBaseContext, type DispatchContext } from "./context.js";
-import { snapshotAdapter } from "./adapter.js";
 import { createDispatchObservationCollector } from "./observation-collector.js";
 import { settleInspectionCoverage } from "./coverage.js";
 import { inspectAdapter } from "./inspection.js";
-import { settleIncomplete, type DispatchSchedule } from "./schedule.js";
+import type { DispatchSchedule } from "./schedule.js";
 import { scheduleTargets } from "./target-scheduling.js";
 import type { DispatchOptions } from "./options.js";
 
@@ -64,7 +62,7 @@ export async function dispatchChecks(
 }
 
 function createDispatchSchedule(
-  adapterSnapshots: readonly ReturnType<typeof snapshotAdapter>[],
+  adapters: readonly CheckAdapter[],
   context: DispatchContext,
   adapterContext: DispatchContext,
   options: DispatchOptions,
@@ -86,11 +84,9 @@ function createDispatchSchedule(
       options,
     ),
     pythonChecks: new Set(
-      adapterSnapshots.flatMap((snapshot) =>
-        snapshot.valid && snapshot.adapter.language === "python"
-          ? [snapshot.adapter.id]
-          : [],
-      ),
+      adapters
+        .filter(({ language }) => language === "python")
+        .map(({ id }) => id),
     ),
     hasChangedJs: [...context.changeSet.files.values()].some(
       (file) =>
@@ -104,23 +100,9 @@ function createDispatchSchedule(
 
 async function scheduleAdapter(
   schedule: DispatchSchedule,
-  snapshot: ReturnType<typeof snapshotAdapter>,
+  adapter: CheckAdapter,
 ): Promise<void> {
-  if (!snapshot.valid) {
-    settleIncomplete(
-      schedule,
-      {
-        checkId: snapshot.id,
-        code: "ADAPTER_INVALID",
-        message: `${checkLabel(snapshot.id)} has an invalid adapter definition.`,
-        remediation:
-          "Check the installed Zedbee version and run zedbee doctor.",
-      },
-      null,
-    );
-    return;
-  }
-  const inspected = await inspectAdapter(schedule, snapshot.adapter);
+  const inspected = await inspectAdapter(schedule, adapter);
   if (inspected === undefined) return;
   settleInspectionCoverage(schedule, inspected);
   const { applicability } = inspected;
@@ -137,15 +119,13 @@ export async function prepareCheckDispatch(
   // scheduling belongs to the shared executor, including its four-worker mode.
   const limit = pLimit(4);
   const adapterContext = adapterBaseContext(context);
-  const adapterSnapshots = adapters.map(snapshotAdapter);
   const schedule = createDispatchSchedule(
-    adapterSnapshots,
+    adapters,
     context,
     adapterContext,
     options,
   );
-  for (const snapshot of adapterSnapshots)
-    await scheduleAdapter(schedule, snapshot);
+  for (const adapter of adapters) await scheduleAdapter(schedule, adapter);
 
   const { jobs, scheduledTargets, settled } = schedule;
   const plan: PreparedCheckDispatch = Object.freeze({

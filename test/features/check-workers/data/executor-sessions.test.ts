@@ -1,3 +1,4 @@
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { describe, expect, it } from "vitest";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
 import { mkdtemp, writeFile, rm, realpath } from "node:fs/promises";
@@ -47,7 +48,7 @@ describe("reusable analyzer executor", () => {
       );
       await expect(executor.openSession()).rejects.toThrow(/capacity/i);
       const oversized = request("pid");
-      oversized.input.source = "x".repeat(33 * 1024 * 1024);
+      oversized.input.source = "x".repeat(LIMITS.analyzerJobs.requestBytes / 2);
       await expect(
         sessions[0]!.run(oversized, { workerEntry }),
       ).rejects.toThrow(/capacity/i);

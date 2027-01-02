@@ -47,13 +47,13 @@ function namesPassword(context: RuleContext, node: SgNode): boolean {
 
 export const weakPasswordHash: ContextualStructuralRule = {
   id: "weak-password-hash",
+  needs: ["crypto", "createHash", "update"],
   message: "MD5 and SHA-1 are unsuitable for password hashing.",
   remediation:
     "Use a password-hashing function such as scrypt, Argon2, or bcrypt with appropriate parameters.",
   matches(context) {
     const bindings = moduleBindings(context, ["crypto", "node:crypto"]);
-    return context.nodes.filter((node) => {
-      if (node.kind() !== "call_expression") return false;
+    return context.ofKind("call_expression").filter((node) => {
       const callee = callCallee(node);
       if (callee?.kind() !== "member_expression") return false;
       const parts = namedChildren(callee);

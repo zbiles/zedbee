@@ -3,6 +3,7 @@ import { compareCodeUnits } from "../../../shared/compare.js";
 import type { GitClient } from "../client.js";
 import type { SnapshotEntry } from "./entries.js";
 import type { UnsupportedIndexEntry } from "./pair.js";
+import { SnapshotError, SnapshotNameClashError } from "./path.js";
 import {
   SnapshotDestination,
   writeRegularBlob,
@@ -25,6 +26,37 @@ function classifyBlob(
     return { path: entry.path, kind: "git-lfs-pointer" };
   }
   return undefined;
+}
+
+/** The file, or a folder above it, that has another spelling elsewhere. */
+function findNameClash(
+  path: string,
+  entries: readonly SnapshotEntry[],
+): readonly [name: string, otherName: string] | undefined {
+  const parts = path.split("/");
+  for (let depth = 1; depth <= parts.length; depth++) {
+    const name = parts.slice(0, depth).join("/");
+    for (const entry of entries) {
+      const otherName = entry.path.split("/").slice(0, depth).join("/");
+      if (otherName !== name && otherName.toLowerCase() === name.toLowerCase())
+        return [name, otherName];
+    }
+  }
+  return undefined;
+}
+
+/** A disk that ignores letter case refuses the second spelling of a name. */
+function throwWriteFailure(
+  error: unknown,
+  { path }: SnapshotEntry,
+  entries: readonly SnapshotEntry[],
+): never {
+  const refused =
+    (error as NodeJS.ErrnoException).code === "EEXIST" ||
+    (error instanceof SnapshotError && error.code === "INVALID_TEMP_PATH");
+  const clash = refused ? findNameClash(path, entries) : undefined;
+  if (clash !== undefined) throw new SnapshotNameClashError(...clash);
+  throw error;
 }
 
 export async function materializeEntries(
@@ -51,7 +83,9 @@ export async function materializeEntries(
         throw new Error(INVALID_BATCH_RESPONSE);
       }
       if (entry.mode === "120000") {
-        await writeSymlinkBlob(folder, entry, blob, signal);
+        await writeSymlinkBlob(folder, entry, blob, signal).catch(
+          (error: unknown) => throwWriteFailure(error, entry, blobs),
+        );
         return;
       }
       const { prefix, containsNul } = await writeRegularBlob(
@@ -59,7 +93,7 @@ export async function materializeEntries(
         entry,
         blob,
         signal,
-      );
+      ).catch((error: unknown) => throwWriteFailure(error, entry, blobs));
       const unsupportedEntry = classifyBlob(entry, prefix, containsNul);
       if (unsupportedEntry !== undefined) unsupported.push(unsupportedEntry);
     },
