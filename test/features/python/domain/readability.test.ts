@@ -99,3 +99,77 @@ it("refuses to score when an unknown block header may hide the code below", asyn
     ),
   ).rejects.toThrow("Python source could not be parsed.");
 });
+
+it.each([40, 400])(
+  "scores a function that opens a bracketed group of %i arguments",
+  async (count) => {
+    const values = Array.from({ length: count }, (_, at) => `v${at}`);
+    const source = `def first(a):
+    with (
+        patch(${values.join(", ")}) as one,
+        patch(a),
+    ):
+        pass
+
+def second(a):
+    if a:
+        pass
+`;
+    expect(
+      (await scorePythonReadability(source)).map(
+        ({ name, score, startLine, endLine }) => [
+          name,
+          score,
+          startLine,
+          endLine,
+        ],
+      ),
+    ).toEqual([
+      ["first", 0, 1, 6],
+      ["second", 1, 8, 10],
+    ]);
+  },
+);
+
+it.each([
+  ["any([i for i in x if i])", 3],
+  ["any(i for i in x if i)", 3],
+  ["any(i for i in x)", 1],
+  ["any(i for i in x for j in i if j)", 6],
+  ["f(a, b if a else c)", 1],
+  ["f(x for x in (y for y in z))", 2],
+  ["x or y or z", 1],
+  ["not x or not y or not z", 1],
+  ["x and not y and not z", 1],
+  ["not x and y or z", 2],
+  ["not (x or y) or z", 2],
+  ["x or not (y or z)", 2],
+])("scores `%s` as %i", async (expression, score) => {
+  const [metric] = await scorePythonReadability(
+    `def f(x, y, z):\n    return ${expression}\n`,
+  );
+  expect(metric?.score).toBe(score);
+});
+
+it("reads past a page break", async () => {
+  const functions = await scorePythonReadability(
+    "def f(a):\n    return a\n\f\ndef g(a):\n    return a\n",
+  );
+  expect(functions.map(({ name, startLine }) => [name, startLine])).toEqual([
+    ["f", 1],
+    ["g", 4],
+  ]);
+});
+
+it.each(["\n", "# a 'note'\n", "\r\n\r\n"])(
+  "scores the end of a long file with %j between its lines",
+  async (between) => {
+    const source = `${`x = 1\n${between}`.repeat(3000)}def f(a):\n    if a:\n        pass\n`;
+    const [metric] = await scorePythonReadability(source);
+    expect(metric).toMatchObject({
+      name: "f",
+      score: 1,
+      startLine: source.slice(0, source.indexOf("def f")).split("\n").length,
+    });
+  },
+);

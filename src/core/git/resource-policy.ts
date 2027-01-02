@@ -49,7 +49,7 @@ function parseScanDuration(value: unknown, field: string): number {
   const match = DURATION_PATTERN.exec(value);
   if (match?.[1] === undefined || match[2] === undefined) {
     throw new GitResourcePolicyError(
-      `${field} must be a positive whole-number duration.`,
+      `${field} must be a whole number with a unit, such as 500ms, 30s, 5m or 1h.`,
     );
   }
   const milliseconds = Number(match[1]) * DURATION_MULTIPLIERS[match[2]]!;

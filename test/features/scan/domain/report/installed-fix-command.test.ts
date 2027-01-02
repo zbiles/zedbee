@@ -191,7 +191,9 @@ describe("installed CLI fix guidance", () => {
       });
       const guidance = emptyStagedGuidance(report);
       expect(guidance.join(" ")).toContain("repository root");
-      const command = guidance.find((line) => line.startsWith("node "))!;
+      const command = guidance.find((line) =>
+        /^node .* --base HEAD~1$/u.test(line),
+      )!;
       expect(
         (
           await execa("sh", ["-c", command], {
@@ -227,7 +229,7 @@ describe("installed CLI fix guidance", () => {
     );
     const command = emptyStagedGuidance(
       createReport({ changedFileCount: 0, checks: [] }),
-    ).find((line) => line.startsWith("npx "))!;
+    ).find((line) => /^npx .* --base HEAD~1$/u.test(line))!;
     const result = await execa("sh", ["-c", command], {
       cwd: repository.root,
       reject: false,

@@ -37,6 +37,16 @@ const commands = (
   telemetryCommands,
 ];
 
+/** After a mistake, the whole help text would push the error off the screen. */
+function pointToHelp(command: Command): void {
+  const names: string[] = [];
+  for (let at: Command | null = command; at !== null; at = at.parent)
+    names.unshift(at.name());
+  command.showHelpAfterError(
+    `Run ${names.join(" ")} --help to see what it accepts.`,
+  );
+}
+
 function register(
   parent: Command,
   definition: AppCommand | AppCommandGroup,
@@ -46,6 +56,7 @@ function register(
   const command = parent
     .command(definition.name)
     .description(definition.description);
+  pointToHelp(command);
   if ("commands" in definition) {
     for (const child of definition.commands)
       register(command, child, invocation, false);
@@ -71,8 +82,8 @@ export async function runCli(
     .name("zedbee")
     .version(ZEDBEE_VERSION)
     .description("Diff-aware pre-commit scanning for JavaScript and TypeScript")
-    .showHelpAfterError()
     .exitOverride();
+  pointToHelp(program);
   const invocation = new Invocation(dependencies.startTelemetry);
   for (const definition of commands(dependencies))
     register(program, definition, invocation);

@@ -5,8 +5,8 @@ import {
   type PythonSnapshotFile,
 } from "./snapshot-contract.js";
 
-const lintDefaults = ["E4", "E7", "E9", "F"];
-const securityDefaults = ["S102", "S307", "S501", "S506"];
+export const lintDefaults = ["E4", "E7", "E9", "F"];
+export const securityDefaults = ["S102", "S307", "S501", "S506"];
 
 function selectedRules(file: PythonSnapshotFile): string[] {
   const checks = selectedChecks(file);
