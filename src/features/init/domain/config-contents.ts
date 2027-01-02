@@ -1,3 +1,4 @@
+import { withoutByteOrderMark } from "../../../shared/utf8.js";
 import { InitRefusalError } from "../contract/refusal.js";
 import { checkDefinition } from "../../../core/catalog/check-definitions.js";
 import { CONFIG_VERSION } from "../../../core/configuration/config-version.js";
@@ -99,7 +100,9 @@ function newConfigContents(selection: ConfigSelection): string {
 
 function parsedConfig(before: string): Record<string, unknown> {
   const errors: ParseError[] = [];
-  const parsed: unknown = parse(before, errors, { allowTrailingComma: true });
+  const parsed: unknown = parse(withoutByteOrderMark(before), errors, {
+    allowTrailingComma: true,
+  });
   if (errors.length > 0 || !isRecord(parsed)) {
     throw new InitRefusalError(
       "Zedbee could not update .zedbeerc.jsonc, because it is not a valid JSON object.",
