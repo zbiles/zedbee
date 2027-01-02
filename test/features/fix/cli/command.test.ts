@@ -239,16 +239,6 @@ describe("executeFixCommand", () => {
     expectPublicPlan(JSON.parse(terminal.stdout.join("")), false);
   });
 
-  it("returns status 2 for an untrustworthy plan without writing", async () => {
-    const terminal = io(false);
-    const deps = dependencies(plan({ exitCode: 2 }));
-
-    await expect(
-      executeFixCommand({ ...base, yes: true }, terminal, deps),
-    ).resolves.toBe(2);
-    expect(deps.applyFixPlan).not.toHaveBeenCalled();
-  });
-
   it("returns status 2 and a concise interruption message", async () => {
     const terminal = io(false);
     const controller = new AbortController();

@@ -162,16 +162,18 @@ describe("project Prettier workspace", () => {
       join(snapshotRoot, "package.json"),
       `${JSON.stringify({
         name: "fixture",
-        devDependencies: { "live-plugin": "*" },
+        devDependencies: { "prettier-plugin-live": "*" },
       })}\n`,
     );
     await writeFile(join(repositoryRoot, "package.json"), "{}");
     // Symlink into a live directory that the snapshot does not contain.
-    await mkdir(join(repositoryRoot, "live-plugin"), { recursive: true });
+    await mkdir(join(repositoryRoot, "prettier-plugin-live"), {
+      recursive: true,
+    });
     await mkdir(join(repositoryRoot, "node_modules"), { recursive: true });
     await symlink(
-      join(repositoryRoot, "live-plugin"),
-      join(repositoryRoot, "node_modules", "live-plugin"),
+      join(repositoryRoot, "prettier-plugin-live"),
+      join(repositoryRoot, "node_modules", "prettier-plugin-live"),
       "dir",
     );
 
@@ -211,7 +213,7 @@ describe("project Prettier workspace", () => {
     ).toBe('{"singleQuote":true}');
   });
 
-  it.each(["absolute", "outside", "missing", "cycle", "directory"])(
+  it.each(["absolute", "outside", "missing", "cycle"])(
     "rejects %s snapshot links instead of silently losing configuration",
     async (kind) => {
       const { root } = await snapshotFixture();
@@ -222,9 +224,7 @@ describe("project Prettier workspace", () => {
             ? "../outside.json"
             : kind === "cycle"
               ? ".prettierrc.json"
-              : kind === "directory"
-                ? "src"
-                : "missing.json";
+              : "missing.json";
       await symlink(target, join(root, ".prettierrc.json"));
 
       await expect(
@@ -233,9 +233,109 @@ describe("project Prettier workspace", () => {
           snapshotRoot: root,
           projectRoot: ".",
         }),
-      ).rejects.toThrow(ProjectWorkspaceLayoutError);
+      ).rejects.toThrow("The link .prettierrc.json does not lead to");
     },
   );
+
+  it("preserves links to folders", async () => {
+    const { root } = await snapshotFixture();
+    await mkdir(join(root, ".claude"));
+    await symlink("../src", join(root, ".claude", "skills"));
+    const workspace = await createProjectWorkspace({
+      repositoryRoot: root,
+      snapshotRoot: root,
+      projectRoot: ".",
+    });
+    onTestFinished(() => workspace.dispose());
+
+    await writeFile(join(root, "src", "value.ts"), "changed\n");
+    expect(
+      await readFile(
+        join(workspace.treeRoot, ".claude", "skills", "value.ts"),
+        "utf8",
+      ),
+    ).toBe("export const value = 1;\n");
+  });
+
+  describe("local and shared packages", () => {
+    /** Writes the same files to the repository and, if tracked, the snapshot. */
+    async function repositoryFixture(manifest: object) {
+      const root = await mkdtemp(join(tmpdir(), "zedbee-workspace-local-"));
+      onTestFinished(() => rm(root, { recursive: true, force: true }));
+      const repositoryRoot = join(root, "live");
+      const snapshotRoot = join(root, "snapshot");
+      const write = async (base: string, path: string, value: object) => {
+        await mkdir(join(base, path), { recursive: true });
+        await writeFile(
+          join(base, path, "package.json"),
+          JSON.stringify(value),
+        );
+      };
+      for (const base of [repositoryRoot, snapshotRoot])
+        await write(base, ".", manifest);
+      await mkdir(join(repositoryRoot, "node_modules"));
+      return {
+        repositoryRoot,
+        install: (name: string, value: object = { name }) =>
+          write(repositoryRoot, join("node_modules", name), value),
+        async linkLocal(name: string, tracked: boolean) {
+          await write(repositoryRoot, `tools/${name}`, { name, live: true });
+          if (tracked)
+            await write(snapshotRoot, `tools/${name}`, { name, live: false });
+          await symlink(
+            join(repositoryRoot, "tools", name),
+            join(repositoryRoot, "node_modules", name),
+            "dir",
+          );
+        },
+        async installed(name: string): Promise<unknown> {
+          const workspace = await createProjectWorkspace({
+            repositoryRoot,
+            snapshotRoot,
+            projectRoot: ".",
+          });
+          onTestFinished(() => workspace.dispose());
+          return readFile(
+            join(workspace.treeRoot, "node_modules", name, "package.json"),
+            "utf8",
+          ).then(JSON.parse, () => undefined);
+        },
+      };
+    }
+
+    it("uses the snapshot copy of a tracked local package", async () => {
+      const fixture = await repositoryFixture({
+        dependencies: { tool: "file:./tools/tool" },
+      });
+      await fixture.linkLocal("tool", true);
+      expect(await fixture.installed("tool")).toEqual({
+        name: "tool",
+        live: false,
+      });
+    });
+
+    it("leaves out an untracked local package that is not for Prettier", async () => {
+      const fixture = await repositoryFixture({
+        dependencies: { tool: "file:./tools/tool" },
+      });
+      await fixture.linkLocal("tool", false);
+      expect(await fixture.installed("tool")).toBeUndefined();
+    });
+
+    it("links the plugins of a shared configuration, and nothing else new", async () => {
+      const fixture = await repositoryFixture({
+        devDependencies: { "@co/prettier-config": "1.0.0", other: "1.0.0" },
+      });
+      await fixture.install("@co/prettier-config", {
+        dependencies: { "plugin-a": "1.0.0" },
+      });
+      await fixture.install("other", { dependencies: { "plugin-b": "1.0.0" } });
+      await fixture.install("plugin-a");
+      await fixture.install("plugin-b");
+      expect(await fixture.installed("plugin-a")).toEqual({ name: "plugin-a" });
+      expect(await fixture.installed("plugin-b")).toBeUndefined();
+    });
+  });
 
   it("cleans only its own directory", async () => {
     const { root } = await snapshotFixture();

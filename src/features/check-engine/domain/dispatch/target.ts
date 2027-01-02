@@ -4,9 +4,11 @@ import { checkLabel } from "../../../../core/catalog/check-label.js";
 import type { CheckTarget } from "../../../../core/catalog/check-target.js";
 import type { ScopeReason } from "../../../../core/catalog/scope-reason.js";
 import type { ResolvedCheckPolicy } from "../../../../core/configuration/resolved-config.js";
+import type { AnalyzerDiagnostic } from "../../../../core/findings/analyzer-diagnostic.js";
 import type { CheckResult } from "../../../../core/findings/types.js";
 import { recordPerformance } from "../../../../core/performance/scan-performance.js";
 import type {
+  CheckAdapter,
   CheckExecutionResult,
   CheckObservationSet,
   CheckRunContext,
@@ -27,11 +29,11 @@ import {
   incompleteResult,
   type IncompleteResultInput,
 } from "../../../../core/checks/results/incomplete-result.js";
+import { AnalyzerCapacityError } from "../../../check-workers/index.js";
 import { observationCheckResult } from "../results/observation-result.js";
 import { resultForProgress } from "../../../../core/checks/results/progress-result.js";
 import { sanitizeFixCandidates } from "../../../../core/checks/results/sanitize-fix-candidates.js";
 import { sanitizeCheckResult } from "../../../../core/checks/results/sanitize-result.js";
-import type { AdapterSnapshot } from "./adapter.js";
 import { scopedContext, type DispatchContext } from "./context.js";
 import type { ScanEvent } from "./events.js";
 import { executionResult } from "./execution-result.js";
@@ -40,7 +42,7 @@ import { stagedBroadEvidence } from "./staged-broad-evidence.js";
 
 /** One check of one target, with everything needed to run and report it. */
 interface DispatchTargetJob {
-  readonly adapter: AdapterSnapshot;
+  readonly adapter: CheckAdapter;
   readonly context: DispatchContext;
   readonly target: CheckTarget;
   readonly policy: Readonly<ResolvedCheckPolicy>;
@@ -149,7 +151,7 @@ class TargetExecution {
         return this.attributeObservations(observations);
       }
       case "attributed-result":
-        return Reflect.apply(adapter.check, undefined, [runContext]);
+        return adapter.check(runContext);
     }
   }
 
@@ -210,23 +212,55 @@ class TargetExecution {
   private failedResult(error: unknown): CheckResult {
     if (error instanceof CheckIncompleteError)
       return this.incomplete(incompleteErrorDetails(error));
+    if (error instanceof AnalyzerCapacityError && error.scope === "request")
+      return this.incomplete({
+        code: "ADAPTER_EXECUTION_FAILED",
+        message: `${this.label} was not run on ${this.describeTarget()}: this change is too large to check at once.`,
+        remediation:
+          "Split the change into smaller commits, or exclude generated files in the Zedbee settings, then retry.",
+      });
     const diagnostic =
       error instanceof AnalyzerJobError ? error.diagnostic : undefined;
     return this.incomplete({
       code: "ADAPTER_EXECUTION_FAILED",
       ...defined({ diagnostic }),
-      ...(diagnostic?.category === "cancellation"
-        ? {
-            message: `${this.label} was stopped before it finished with ${this.describeTarget()}.`,
-            remediation:
-              "Retry. This happens when the background service is stopped during a scan, for example by zedbee service stop.",
-          }
-        : {
-            message: `${this.label} could not analyze ${this.describeTarget()}.`,
-            remediation:
-              "Check the analyzer installation and selected input, then retry.",
-          }),
+      ...this.failureAdvice(diagnostic),
     });
+  }
+
+  private failureAdvice(
+    diagnostic: AnalyzerDiagnostic | undefined,
+  ): Pick<IncompleteResultInput, "message" | "remediation"> {
+    const target = this.describeTarget();
+    switch (diagnostic?.category) {
+      case "cancellation":
+        return {
+          message: `${this.label} was stopped before it finished with ${target}.`,
+          remediation:
+            "Retry. This happens when the background service is stopped during a scan, for example by zedbee service stop.",
+        };
+      case "abnormal-exit": {
+        const { signal, exitCode } = diagnostic;
+        // Every process that ends reports one of these.
+        if (signal === undefined && exitCode === undefined)
+          return {
+            message: `${this.label} lost its connection to the background service while checking ${target}.`,
+            remediation:
+              "Scan again. This happens when a scan is paused for a while, so that it does not hold up other repositories.",
+          };
+        return {
+          message: `${this.label} stopped unexpectedly while checking ${target} (${signal ?? `exit ${exitCode}`}).`,
+          remediation:
+            "Retry. If it keeps happening, the computer may be running out of memory: close other programs first, or run zedbee doctor.",
+        };
+      }
+      default:
+        return {
+          message: `${this.label} could not analyze ${target}.`,
+          remediation:
+            "Check the analyzer installation and selected input, then retry.",
+        };
+    }
   }
 
   /** Explains which staged input made a comparison need an installation. */
@@ -263,10 +297,7 @@ class TargetExecution {
       return {};
     try {
       const candidates = sanitizeFixCandidates(
-        await Reflect.apply(adapter.planFixes, undefined, [
-          runContext,
-          displayed.findings,
-        ]),
+        await adapter.planFixes(runContext, displayed.findings),
         {
           checkId: adapter.id,
           findingIds: displayed.findings.map((finding) => finding.id),

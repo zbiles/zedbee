@@ -36,13 +36,18 @@ export interface CheckPerformance {
 export interface ScanPerformanceSummary {
   checks: CheckPerformance[];
   partial: boolean;
-  executionMode: (typeof SCAN_EXECUTION_MODES)[number];
-  changeCategory?: (typeof SCAN_CHANGE_CATEGORIES)[number];
-  workerCount?: (typeof SCAN_WORKER_COUNTS)[number];
+  executionMode: "local" | "service" | "none";
+  changeCategory?:
+    | "non_source"
+    | "source"
+    | "configuration_or_dependency"
+    | "mixed"
+    | "unknown";
+  workerCount?: 1 | 2 | 4;
   phases: Record<string, number>;
   overhead: Record<string, number>;
 }
-export const SCAN_PERFORMANCE_PHASES = [
+const SCAN_PERFORMANCE_PHASES = [
   "configuration",
   "baseline-resolution",
   "change-discovery",
@@ -55,27 +60,13 @@ export const SCAN_PERFORMANCE_PHASES = [
   "policy-evaluation",
   "cleanup",
 ] as const;
-export const SCAN_PERFORMANCE_OVERHEADS = [
+const SCAN_PERFORMANCE_OVERHEADS = [
   "cache_lookup",
   "cache_prepare",
   "service",
   "dispatcher",
   "result",
 ] as const;
-export const SCAN_EXECUTION_MODES = [
-  "local",
-  "service",
-  "none",
-  "unknown",
-] as const;
-export const SCAN_CHANGE_CATEGORIES = [
-  "non_source",
-  "source",
-  "configuration_or_dependency",
-  "mixed",
-  "unknown",
-] as const;
-export const SCAN_WORKER_COUNTS = [1, 2, 4] as const;
 const active = new AsyncLocalStorage<ScanPerformanceRecorder>();
 const bounded = (v: number) =>
   Math.min(LIMITS.telemetry.durationMs, Math.max(0, Math.round(v)));

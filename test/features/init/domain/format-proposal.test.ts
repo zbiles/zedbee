@@ -40,7 +40,7 @@ describe("setup formatting", () => {
     [
       "follows the managed formatter where that check covers it",
       { formatting: "managed" as const },
-      '{\n  "files": ["dist", "src"],\n  "private": true\n}\n',
+      '{\n  "files": [\n    "dist",\n    "src"\n  ],\n  "private": true\n}\n',
     ],
     [
       "keeps its own style when formatting is off",

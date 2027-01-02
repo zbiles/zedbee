@@ -216,10 +216,6 @@ describe("runScan", () => {
         "Fetch enough local history for both revisions or choose a base with shared history, then retry.",
     },
     {
-      code: "MERGE_BASE_AMBIGUOUS",
-      remediation: "Choose a base with one unambiguous merge base, then retry.",
-    },
-    {
       code: "REVISION_OUTPUT_INVALID",
       remediation:
         "Verify the local Git repository and Git executable, then retry.",

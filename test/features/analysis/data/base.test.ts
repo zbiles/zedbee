@@ -1,5 +1,6 @@
+import { createGitRepository } from "../../../helpers/git-repository.js";
 import { describe, expect, it } from "vitest";
-import type { GitClient, GitOutput } from "../../../../src/core/git/client.js";
+import { GitClient, type GitOutput } from "../../../../src/core/git/client.js";
 import {
   BaseComparisonError,
   resolveBaseComparison,
@@ -47,7 +48,7 @@ describe("resolveBaseComparison", () => {
     expect(recordedArgs).toEqual([
       ["rev-parse", "--verify", "--end-of-options", "origin/main^{commit}"],
       ["rev-parse", "--verify", "HEAD^{commit}"],
-      ["merge-base", "--all", SHA_BASE_TIP, SHA_TARGET],
+      ["merge-base", SHA_BASE_TIP, SHA_TARGET],
     ]);
   });
 
@@ -107,16 +108,33 @@ describe("resolveBaseComparison", () => {
     );
   });
 
-  it("rejects ambiguous merge bases", async () => {
-    const { git } = gitReturning([
-      output(`${SHA_BASE_TIP}\n`),
-      output(`${SHA_TARGET}\n`),
-      output(`${SHA_MERGE_BASE}\n${SHA_BASE_TIP}\n`),
-    ]);
-    await expectCode(
-      resolveBaseComparison(git, "origin/main"),
-      "MERGE_BASE_AMBIGUOUS",
-    );
+  it("compares with Git's own choice after branches merge into each other", async () => {
+    const repository = await createGitRepository();
+    const git = (...args: string[]) => repository.git(args);
+    const commit = async (file: string) => {
+      await repository.write(file, "text\n");
+      await repository.commitAll(file);
+    };
+    await commit("start.txt");
+    await git("branch", "-M", "main");
+    await git("branch", "develop");
+    await commit("main.txt");
+    await git("tag", "on-main");
+    await git("checkout", "-q", "develop");
+    await commit("develop.txt");
+    await git("tag", "on-develop");
+    await git("merge", "-q", "--no-edit", "on-main");
+    await git("checkout", "-q", "main");
+    await git("merge", "-q", "--no-edit", "on-develop");
+    await git("checkout", "-q", "develop");
+
+    const client = new GitClient(repository.root);
+    const all = await client.run(["merge-base", "--all", "main", "develop"]);
+    expect(all.stdout.trim().split("\n")).toHaveLength(2);
+    const one = await client.run(["merge-base", "main", "develop"]);
+    expect(await resolveBaseComparison(client, "main")).toMatchObject({
+      baselineCommit: one.stdout.trim(),
+    });
   });
 
   it.each([
