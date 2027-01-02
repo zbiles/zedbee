@@ -42,12 +42,12 @@ import { createPublicPlan, planChecks } from "./public-plan.js";
 import { FixPlanFailedError } from "../contract/plan-failure.js";
 import type { PreparedFixPlan } from "../contract/types.js";
 import {
-  type WorkingPreviewDependencies,
-  changedWorkingFiles,
+  type changedWorkingFiles,
   workingFilePreviews,
 } from "../data/working-preview.js";
 
-export interface BuildFixPlanDependencies extends WorkingPreviewDependencies {
+export interface BuildFixPlanDependencies {
+  changedWorkingFiles?: typeof changedWorkingFiles;
   captureIndexComparison?: AnalysisSessionDependencies["captureIndexComparison"];
   loadConfig(
     repositoryRoot: string,
@@ -110,7 +110,6 @@ const DEFAULT_DEPENDENCIES: BuildFixPlanDependencies = {
   inspectRepository,
   evaluate: evaluatePolicy,
   adapters: DEFAULT_CHECK_ADAPTERS,
-  changedWorkingFiles,
 };
 
 function selectedChecks(
@@ -230,7 +229,7 @@ async function preparePlan(
     const previews = await workingFilePreviews(repositoryRoot, candidates, {
       git,
       signal,
-      dependencies,
+      compare: dependencies.changedWorkingFiles,
     });
     workingFiles = previews.files;
     unreadable = previews.unreadable;

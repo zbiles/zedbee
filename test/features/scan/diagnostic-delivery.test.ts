@@ -97,7 +97,7 @@ function prepared(): PreparedFixPlan {
     publicPlan: {
       target: "index",
       selectedChecks: ["lint"],
-      exitCode: 2,
+      exitCode: 1,
       summary: { fixes: 0, files: 0, blocking: 0, warnings: 0, skipped: 0 },
       files: [],
       items: [],
@@ -283,7 +283,7 @@ describe("safe diagnostic delivery", () => {
           io,
           fixDependencies(),
         ),
-      ).toBe(2);
+      ).toBe(1);
       expect(
         JSON.parse(io.stdout.join("")).plan.checks[0].issues[0].diagnostic,
       ).toEqual(diagnostic);

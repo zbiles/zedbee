@@ -56,8 +56,8 @@ export interface FixPlanCheck {
 export interface FixPlan {
   readonly target: "index";
   readonly selectedChecks: readonly FixableCheckId[];
-  /** One or more incomplete selected checks produce partial status 1. */
-  readonly exitCode: 0 | 1 | 2;
+  /** 1 when a check is incomplete or a blocking finding would remain. */
+  readonly exitCode: 0 | 1;
   readonly checks: readonly FixPlanCheck[];
   readonly summary: FixPlanSummary;
   readonly files: readonly FixPlanFile[];

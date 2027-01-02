@@ -151,7 +151,7 @@ export function planDependencies(
       { id: "reactCorrectness" } as never,
       { id: "types" } as never,
     ],
-    hasUnstagedChanges: async () => false,
+    changedWorkingFiles: () => Promise.resolve(new Set()),
     ...overrides,
   };
 }
