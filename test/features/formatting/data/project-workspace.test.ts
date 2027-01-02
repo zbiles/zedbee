@@ -288,8 +288,12 @@ describe("project Prettier workspace", () => {
             "dir",
           );
         },
-        async installed(name: string): Promise<unknown> {
+        async installed(
+          name: string,
+          options: { typePackages?: boolean } = {},
+        ): Promise<unknown> {
           const workspace = await createProjectWorkspace({
+            ...options,
             repositoryRoot,
             snapshotRoot,
             projectRoot: ".",
@@ -320,6 +324,15 @@ describe("project Prettier workspace", () => {
       });
       await fixture.linkLocal("tool", false);
       expect(await fixture.installed("tool")).toBeUndefined();
+    });
+
+    it("links installed type packages only where types are needed", async () => {
+      const fixture = await repositoryFixture({});
+      await fixture.install("@types/node");
+      expect(await fixture.installed("@types/node")).toBeUndefined();
+      expect(
+        await fixture.installed("@types/node", { typePackages: true }),
+      ).toEqual({ name: "@types/node" });
     });
 
     it("links the plugins of a shared configuration, and nothing else new", async () => {

@@ -130,6 +130,33 @@ it("runs the installed type-aware TypeScript engine on captured tsconfig", async
   ]);
 });
 
+it("knows the types of an installed package that is not declared", async () => {
+  const f = await fixture(
+    "import ts from 'typescript-eslint';export default [{files:['**/*.ts'],languageOptions:{parser:ts.parser,parserOptions:{project:'./tsconfig.json',tsconfigRootDir:import.meta.dirname}},plugins:{'@typescript-eslint':ts.plugin},rules:{'@typescript-eslint/no-unsafe-call':'error'}}];",
+  );
+  await addInstalledDependency(f, "typescript-eslint");
+  await mkdir(join(f.checkoutRoot, "node_modules/@types"));
+  await symlink(
+    join(source, "node_modules/@types/node"),
+    join(f.checkoutRoot, "node_modules/@types/node"),
+  );
+  await f.put(
+    f.snapshotRoot,
+    "tsconfig.json",
+    JSON.stringify({
+      compilerOptions: { strict: true, types: ["node"], module: "nodenext" },
+      include: ["value.ts"],
+    }),
+  );
+  await f.put(
+    f.snapshotRoot,
+    "value.ts",
+    'import { readFileSync } from "node:fs";\nexport const text = readFileSync("x", "utf8").trim();\n',
+  );
+  const result = await runProjectEslint({ ...f.input, files: ["value.ts"] });
+  expect(result.diagnostics).toEqual([]);
+});
+
 it("lets a configuration import the packages ESLint brings along", async () => {
   const { input, checkoutRoot } = await fixture(
     'import js from "@eslint/js"; export default [js.configs.recommended];',
