@@ -8,12 +8,6 @@ import {
   PACKAGE_NAME,
 } from "../../shared/package-identity.mjs";
 import { reportingHook } from "./hook-report.mjs";
-import { priorReleaseIntegrity } from "./prior-releases.mjs";
-
-/** The oldest supported release also rehearses new linked worktrees. */
-const LINKED_WORKTREE_RELEASE = "0.1.0-beta.15";
-/** This release wrote the hook bodies that a later init must refresh. */
-const HOOK_REFRESH_RELEASE = "0.1.0-beta.22";
 
 export const OPENAPI_PATH = "docs/openapi.yaml";
 export const DATA_PATH = "docs/data.json";
@@ -30,7 +24,7 @@ const NPM_FLAGS = [
 
 /** Paths and commands for one consumer project; nothing is written yet. */
 export function createConsumerFixture(options) {
-  const { run, previous, archive, iteration } = options;
+  const { run, archive, iteration } = options;
   const fixture = join(iteration, "fixture");
   const web = join(fixture, "web");
   const installed = join(web, INSTALLED_PACKAGE);
@@ -58,9 +52,8 @@ export function createConsumerFixture(options) {
     cli,
     env,
     hook: join(fixture, ".husky", "pre-commit"),
-    rehearsesHookRefresh:
-      previous === HOOK_REFRESH_RELEASE && archive !== undefined,
-    rehearsesOldestRelease: previous === LINKED_WORKTREE_RELEASE,
+    /** The packed candidate also rehearses hook refreshes and worktrees. */
+    packed: archive !== undefined,
     git: (args, overrides = {}) =>
       run("git", args, { ...inFixture, label: args[0], ...overrides }).trim(),
     npm: (cwd, args) =>
@@ -101,6 +94,12 @@ function writeWorkspace(directory, name, devDependencies) {
   writeFileSync(join(directory, "value.ts"), "export const value = 1;\n");
 }
 
+/** Which settings format the release in this folder reads and writes. */
+export function settingsVersion(packageRoot) {
+  return readJson(join(packageRoot, "schema", "zedbee.schema.json")).properties
+    .schemaVersion.const;
+}
+
 function installWorkspaces(consumer) {
   const { web, e2e, extension, previous } = consumer;
   for (const [name, directory, devDependencies] of [
@@ -110,7 +109,7 @@ function installWorkspaces(consumer) {
       {
         husky: "9.1.7",
         [PACKAGE_NAME]: previous,
-        ...(consumer.rehearsesHookRefresh ? { prettier: "3.9.6" } : {}),
+        ...(consumer.packed ? { prettier: "3.9.6" } : {}),
       },
     ],
     ["extension", extension, {}],
@@ -120,38 +119,40 @@ function installWorkspaces(consumer) {
     consumer.npm(directory, ["install"]);
   }
   assert.equal(
-    readJson(join(web, "package-lock.json")).packages[INSTALLED_PACKAGE]
-      .integrity,
-    priorReleaseIntegrity(previous),
-  );
-  assert.equal(
     readJson(join(consumer.installed, "package.json")).version,
     previous,
   );
 }
 
-function writeProjectFiles({ fixture, web, hook, rehearsesHookRefresh }) {
+function writeProjectFiles({ fixture, web, hook, packed }) {
   mkdirSync(join(fixture, "docs"));
   writeJson(join(fixture, DATA_PATH), { value: 1 });
   writeFileSync(join(fixture, OPENAPI_PATH), "openapi: 3.1.0\n");
   writeFileSync(join(fixture, E2E_TEST_PATH), PASSING_E2E_TEST);
-  if (!rehearsesHookRefresh) return;
+  if (!packed) return;
   mkdirSync(join(fixture, ".husky"), { recursive: true });
   writeFileSync(hook, ": # existing project command\n");
   writeJson(join(web, ".prettierrc.json"), {});
 }
 
-function initializePreviousRelease({ cliRun, rehearsesHookRefresh }) {
+/** Releases up to beta 24 had a separate flag for this. */
+function prettierTrust(cliRun) {
+  const oldFlag = "--trust-project-prettier";
+  return cliRun(["init", "--help"]).includes(oldFlag)
+    ? [oldFlag]
+    : ["--trust", "prettier"];
+}
+
+function initializePreviousRelease({ cliRun, packed }) {
   cliRun([
     "init",
-    ...(rehearsesHookRefresh
+    ...(packed
       ? [
           "--formatting",
           "project",
           "--formatting-scope",
           "projects",
-          // The flag's name in that release.
-          "--trust-project-prettier",
+          ...prettierTrust(cliRun),
         ]
       : []),
     "--hook",
@@ -174,12 +175,13 @@ export function installFixture(consumer) {
   git(["config", "user.email", "swarm-release@example.invalid"]);
   writeFileSync(join(fixture, ".gitignore"), "node_modules/\n.husky/_/\n");
   installWorkspaces(consumer);
+  consumer.previousSettings = settingsVersion(consumer.installed);
   writeProjectFiles(consumer);
   initializePreviousRelease(consumer);
   consumer.stockHook = readFileSync(hook, "utf8");
   assert.match(
     consumer.stockHook,
-    /web\/node_modules\/zedbee\/dist\/cli\.js[^\n]*scan --hook-invocation/u,
+    /web\/node_modules\/zedbee\/dist\/(?:cli\.js|checkout\/start\.mjs)[^\n]*scan --hook-invocation/u,
   );
   // Keep the installed hook entry point and collect an assertable report.
   writeFileSync(hook, reportingHook(consumer.stockHook));

@@ -7,6 +7,7 @@ import {
   INSTALLED_PACKAGE,
   PACKAGE_NAME,
 } from "../../shared/package-identity.mjs";
+import { settingsVersion } from "./consumer-fixture.mjs";
 import { commitThroughHook } from "./hook-commit.mjs";
 import { reportingHook } from "./hook-report.mjs";
 
@@ -69,7 +70,7 @@ function installPackedCandidate(consumer) {
   assert.equal(lock.packages[INSTALLED_PACKAGE].integrity, integrity);
 }
 
-/** Settings from an earlier release must stop a commit and say what to run. */
+/** Settings in an earlier format must stop a commit and say what to run. */
 function assertInitRequired({ git }) {
   const before = git(["rev-parse", "HEAD"]);
   git(["add", "--update"]);
@@ -116,7 +117,8 @@ function changedPaths({ git }) {
 export function upgradeConsumer(consumer) {
   if (consumer.archive === undefined) linkBuiltCandidate(consumer);
   else installPackedCandidate(consumer);
-  assertInitRequired(consumer);
+  if (consumer.previousSettings !== settingsVersion(consumer.root))
+    assertInitRequired(consumer);
   rerunInit(consumer);
   commitThroughHook(consumer, changedPaths(consumer), {
     workspace: "web",

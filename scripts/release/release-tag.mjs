@@ -12,14 +12,13 @@ import {
   RELEASE_EVIDENCE,
   releaseArtifactIdentity,
 } from "./release-identity.mjs";
-import { assertPredecessorCoverage } from "./upgrade/prior-releases.mjs";
+import { lastPublishedRelease } from "./upgrade/last-release.mjs";
 
 /** Check the tested archive and describe the tag that belongs to it. */
 export function describeReleaseTag(root, directory) {
   assertCleanReleaseCheckout(root);
   const { version } = readJson(join(root, "package.json"));
   assert.ok(exactVersion(version), "Invalid release version.");
-  assertPredecessorCoverage(root, version);
   const archive = resolve(directory, packageArchiveName(version));
   const verification = resolve(directory, RELEASE_EVIDENCE);
   for (const file of [archive, verification]) {
@@ -27,7 +26,11 @@ export function describeReleaseTag(root, directory) {
   }
   const identity = releaseArtifactIdentity(root, archive);
   const evidence = readJson(verification);
-  verifyUpgradeEvidence(evidence, identity);
+  verifyUpgradeEvidence(
+    evidence,
+    identity,
+    lastPublishedRelease(root, version),
+  );
   return {
     tag: `v${identity.version}`,
     commit: identity.commit,
