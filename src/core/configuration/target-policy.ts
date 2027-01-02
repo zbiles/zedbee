@@ -155,11 +155,6 @@ export function resolveTargetPolicy(
   for (const override of config.overrides) {
     const patch = override.checks[checkId];
     if (patch === undefined) continue;
-    if (patch.onUnavailable !== undefined) {
-      throw new TypeError(
-        "Vulnerability availability policy cannot be overridden by file scope",
-      );
-    }
     if (overrideMatchesAny(override, candidates)) matched.push(patch);
   }
   for (const patch of matched) {

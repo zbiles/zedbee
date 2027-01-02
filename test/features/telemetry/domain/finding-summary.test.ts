@@ -134,6 +134,25 @@ describe("safe finding summaries", () => {
     ).toBe(300);
     expect(value.finding_breakdown_status).toBe("truncated");
   });
+  it("leaves out the least frequent findings first", () => {
+    const value = fitScanDetails({
+      ...context,
+      finding_breakdown_version: 1,
+      finding_breakdown_status: "complete",
+      finding_groups: Array.from({ length: 300 }, (_, i) => ({
+        check_id: "types" as const,
+        rule_id: `typescript/TS${1000 + i}`,
+        severity: "error" as const,
+        count: i + 1,
+      })),
+      finding_omitted_count: 0,
+      finding_unmapped_count: 0,
+      finding_counts_clipped: false,
+      completed_check_ids: ["types"],
+    });
+    const counts = value.finding_groups!.map(({ count }) => count);
+    expect(counts).toEqual(counts.map((_, index) => 300 - index));
+  });
 });
 describe("v2 wire boundary", () => {
   const base = {
