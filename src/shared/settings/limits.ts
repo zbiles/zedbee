@@ -267,6 +267,9 @@ export const LIMITS = limits({
     detailBytes: 17_000,
     temporaryFileMs: MINUTE,
     workerMs: 5 * SECOND,
+    /** How long a command waits while another one saves its events. */
+    busyMs: 50,
+    busyRetryMs: 2,
   },
   updates: {
     refreshMs: DAY,

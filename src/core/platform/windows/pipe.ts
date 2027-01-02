@@ -51,46 +51,29 @@ function loadBindings() {
     ...createJobOperations(native, security),
   };
 }
-let cached: ReturnType<typeof loadBindings> | undefined;
-function bindings() {
-  return (cached ??= loadBindings());
+type WindowsBindings = ReturnType<typeof loadBindings>;
+let cached: WindowsBindings | undefined;
+
+/** Loads the native library on the first call, so importing this costs nothing. */
+function onFirstCall<Name extends keyof WindowsBindings>(
+  name: Name,
+): WindowsBindings[Name] {
+  const call = (...args: readonly unknown[]): unknown => {
+    cached ??= loadBindings();
+    const operation = cached[name] as (...args: readonly unknown[]) => unknown;
+    return operation(...args);
+  };
+  return call as WindowsBindings[Name];
 }
-export function verifyWindowsPath(
-  ...args: Parameters<ReturnType<typeof loadBindings>["verifyWindowsPath"]>
-): ReturnType<ReturnType<typeof loadBindings>["verifyWindowsPath"]> {
-  return bindings().verifyWindowsPath(...args);
-}
-export function createWindowsDirectory(
-  ...args: Parameters<ReturnType<typeof loadBindings>["createWindowsDirectory"]>
-): ReturnType<ReturnType<typeof loadBindings>["createWindowsDirectory"]> {
-  return bindings().createWindowsDirectory(...args);
-}
-export function restrictCreatedWindowsPath(
-  ...args: Parameters<
-    ReturnType<typeof loadBindings>["restrictCreatedWindowsPath"]
-  >
-): ReturnType<ReturnType<typeof loadBindings>["restrictCreatedWindowsPath"]> {
-  return bindings().restrictCreatedWindowsPath(...args);
-}
-export function openWindowsStateLease(
-  ...args: Parameters<ReturnType<typeof loadBindings>["openWindowsStateLease"]>
-): ReturnType<ReturnType<typeof loadBindings>["openWindowsStateLease"]> {
-  return bindings().openWindowsStateLease(...args);
-}
-export function restrictWindowsPipe(
-  ...args: Parameters<ReturnType<typeof loadBindings>["restrictWindowsPipe"]>
-): ReturnType<ReturnType<typeof loadBindings>["restrictWindowsPipe"]> {
-  return bindings().restrictWindowsPipe(...args);
-}
-export function createOwnedWindowsJobHandle(
-  ...args: Parameters<
-    ReturnType<typeof loadBindings>["createOwnedWindowsJobHandle"]
-  >
-): ReturnType<ReturnType<typeof loadBindings>["createOwnedWindowsJobHandle"]> {
-  return bindings().createOwnedWindowsJobHandle(...args);
-}
-export function openWindowsJobWitness(
-  ...args: Parameters<ReturnType<typeof loadBindings>["openWindowsJobWitness"]>
-): ReturnType<ReturnType<typeof loadBindings>["openWindowsJobWitness"]> {
-  return bindings().openWindowsJobWitness(...args);
-}
+
+export const verifyWindowsPath = onFirstCall("verifyWindowsPath");
+export const createWindowsDirectory = onFirstCall("createWindowsDirectory");
+export const restrictCreatedWindowsPath = onFirstCall(
+  "restrictCreatedWindowsPath",
+);
+export const openWindowsStateLease = onFirstCall("openWindowsStateLease");
+export const restrictWindowsPipe = onFirstCall("restrictWindowsPipe");
+export const createOwnedWindowsJobHandle = onFirstCall(
+  "createOwnedWindowsJobHandle",
+);
+export const openWindowsJobWitness = onFirstCall("openWindowsJobWitness");
