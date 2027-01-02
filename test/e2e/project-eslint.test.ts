@@ -88,6 +88,23 @@ it("fails visibly without project trust", async () => {
   );
 });
 
+it("blames the earlier configuration when a commit removes a plugin", async () => {
+  const repo = await fixture(
+    "import plugin from 'removed-plugin'; export default [{plugins:{plugin},rules:{'no-undef':'warn'}}];",
+  );
+  await repo.write(
+    "eslint.config.mjs",
+    "export default [{rules:{'no-undef':'warn'}}];",
+  );
+  await repo.write("app.js", "missing();\n");
+  await repo.git(["add", "."]);
+  const report = await scan(repo);
+  expect(report.outcome).toBe("incomplete");
+  expect(
+    report.checks.find((c) => c.checkId === "lint")?.error?.message,
+  ).toContain("from before this change");
+});
+
 it("runs for Markdown changes that affect a local plugin", async () => {
   const repo = await fixture(
     "import {readFileSync} from 'node:fs'; const blocked=readFileSync(new URL('./policy.md',import.meta.url),'utf8').trim()==='blocked'; export default [{plugins:{local:{rules:{policy:{create(c){return {Program(n){if(blocked)c.report({node:n,message:'Policy violation'});}};}}}}},rules:{'local/policy':'error'}}];",
