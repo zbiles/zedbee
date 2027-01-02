@@ -145,24 +145,23 @@ function assertBlockedVerdict({ hook, git }) {
 
 /** Commit the kinds of change an upgraded project makes every day. */
 export function rehearseOrdinaryChanges(consumer) {
-  const { archive, hook, stockHook, rehearsesOldestRelease } = consumer;
-  const packedOldest = archive !== undefined && rehearsesOldestRelease;
+  const { packed, hook, stockHook } = consumer;
   withoutE2eInstallation(consumer, () => {
     writeWebValue(consumer, 2);
     commitThroughHook(consumer, ["web/value.ts"], {
       workspace: "web",
       skipped: "e2e",
     });
-    if (packedOldest) commitAddedJavaScript(consumer);
+    if (packed) commitAddedJavaScript(consumer);
     commitApiDocumentation(consumer);
   });
   scanCommittedRange(consumer);
-  if (packedOldest) {
+  if (packed) {
     scanRequiredInstallation(consumer);
     // Restore the stock previous hook before testing managed-hook migration.
     writeFileSync(hook, stockHook);
     rehearseTrackedWorktree(consumer);
   }
   commitTestChanges(consumer);
-  if (rehearsesOldestRelease) assertBlockedVerdict(consumer);
+  assertBlockedVerdict(consumer);
 }

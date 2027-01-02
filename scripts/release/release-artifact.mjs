@@ -26,7 +26,8 @@ import {
   releaseArtifactIdentity,
   releaseHead,
 } from "./release-identity.mjs";
-import { smokeConsumerUpgrades } from "./upgrade/consumer-upgrades.mjs";
+import { lastPublishedRelease } from "./upgrade/last-release.mjs";
+import { smokeConsumerUpgrade } from "./upgrade/consumer-upgrades.mjs";
 
 function assertNoExistingCandidate(root) {
   const directory = join(root, RELEASE_DIRECTORY);
@@ -60,21 +61,21 @@ function packReleaseArchive(root, manifest, scratch) {
   return { filename, archive };
 }
 
-/** Pack the checkout, then rehearse new installations and upgrades with it. */
+/** Pack the checkout, then rehearse new installations and an upgrade with it. */
 function packAndSmokeTest(root, manifest, scratch) {
   const { version } = manifest;
-  smokeConsumerUpgrades({ root, version, scratch, run: runCommand });
+  const upgradedFrom = lastPublishedRelease(root, version);
+  const upgrade = { root, version, previous: upgradedFrom, run: runCommand };
+  smokeConsumerUpgrade({ ...upgrade, scratch });
   const { filename, archive } = packReleaseArchive(root, manifest, scratch);
   smokeInstalledPackage(archive, manifest);
   const installedSmoke = join(scratch, "installed");
   mkdirSync(installedSmoke);
-  const upgradedFrom = smokeConsumerUpgrades({
-    root,
-    version,
+  smokeConsumerUpgrade({
+    ...upgrade,
     scratch: installedSmoke,
     cache: join(scratch, "consumer-npm-cache"),
     archive,
-    run: runCommand,
   });
   return { filename, archive, upgradedFrom };
 }

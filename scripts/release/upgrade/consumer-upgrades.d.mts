@@ -1,8 +1,9 @@
-export function smokeConsumerUpgrades(options: {
+export function smokeConsumerUpgrade(options: {
   root: string;
   version: string;
+  previous: string;
   scratch: string;
   archive?: string;
   cache?: string;
   run: (...args: any[]) => string;
-}): readonly string[];
+}): void;
