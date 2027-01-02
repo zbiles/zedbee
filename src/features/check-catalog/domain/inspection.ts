@@ -32,7 +32,7 @@ import {
 import type { CheckId } from "../../../core/catalog/check-ids.js";
 import type { ResolvedConfig } from "../../../core/configuration/resolved-config.js";
 import { compareCodeUnits } from "../../../shared/compare.js";
-import { readStagedChangeSet } from "../../../core/git/read-change-set.js";
+import { discoverStagedChangeSet } from "../../../core/git/read-change-set.js";
 import type { ChangeSet } from "../../../core/git/change-set.js";
 import type { GitClient } from "../../../core/git/client.js";
 import { buildSnapshotPair } from "../../../core/git/snapshot/build.js";
@@ -297,7 +297,7 @@ export async function inspectConfiguredChecks(
   config: ResolvedConfig,
   git: GitClient,
 ): Promise<SelectedCheckApplicability> {
-  const changeSet = await readStagedChangeSet(git);
+  const changeSet = await discoverStagedChangeSet(git);
   const snapshots = await buildSnapshotPair(repositoryRoot, git);
   let primaryFailure:
     | { cause: unknown; primaryFailure: ReturnType<typeof phaseFailure> }
