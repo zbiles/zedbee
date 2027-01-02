@@ -171,7 +171,9 @@ async function openProject(
       durationMs: 0,
       code: "PROJECT_PRETTIER_TRUST_REQUIRED",
       message:
-        "Using this project's Prettier requires explicit trust for this repository.",
+        projectRoot === "."
+          ? "Using this project's Prettier requires explicit trust for this repository."
+          : `Using Prettier for ${projectRoot} requires explicit trust. Each package in the repository needs its own.`,
       remediation:
         "Run zedbee init with project formatting, or pass --trust prettier for this invocation.",
     });
