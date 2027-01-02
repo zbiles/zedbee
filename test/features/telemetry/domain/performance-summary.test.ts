@@ -1,5 +1,8 @@
 import { CHECK_IDS } from "../../../../src/core/catalog/check-ids.js";
-import { TELEMETRY_CHECK_IDS } from "../../../../src/features/telemetry/contract/schema.js";
+import {
+  INCOMPLETE_CODES,
+  TELEMETRY_CHECK_IDS,
+} from "../../../../src/features/telemetry/contract/schema.js";
 import { expect, test } from "vitest";
 import { summarizeScanPerformance } from "../../../../src/features/telemetry/domain/performance-summary.js";
 import { ScanPerformanceRecorder } from "../../../../src/core/performance/scan-performance.js";
@@ -38,4 +41,56 @@ test("failed discovery reports an unknown count rather than a large workload", (
 
 test("accounts explicitly for every current local check in the external allowlist", () => {
   expect(new Set(CHECK_IDS)).toEqual(new Set(TELEMETRY_CHECK_IDS));
+});
+
+test.each([
+  [0, "0"],
+  [1, "1"],
+  [2, "2-5"],
+  [5, "2-5"],
+  [6, "6-20"],
+  [20, "6-20"],
+  [21, "21-100"],
+  [100, "21-100"],
+  [101, "101+"],
+])("puts %s changed files in the %s group", (changedFileCount, bucket) => {
+  expect(
+    summarizeScanPerformance(undefined, { changedFileCount, checks: [] })
+      .changed_file_count_bucket,
+  ).toBe(bucket);
+});
+
+test("counts why checks were incomplete, and only those", () => {
+  const check = (checkId: string, status: string, code?: string) => ({
+    checkId,
+    status,
+    ...(code ? { error: { code, message: "private" } } : {}),
+  });
+  const summary = summarizeScanPerformance(undefined, {
+    checks: [
+      check("types", "incomplete", "TYPESCRIPT_PROJECT_MISMATCH"),
+      check("types", "incomplete", "TYPESCRIPT_PROJECT_MISMATCH"),
+      check("types", "completed"),
+      check("workspace-inspection", "incomplete", "CHECK_DISPATCH_FAILED"),
+    ],
+  } as never);
+  expect(summary.performance_status).toBe("unavailable");
+  expect(summary.incomplete_reasons).toEqual([
+    { check_id: "types", code: "TYPESCRIPT_PROJECT_MISMATCH", count: 2 },
+    { check_id: "zedbee", code: "CHECK_DISPATCH_FAILED", count: 1 },
+  ]);
+  expect(summary.incomplete_reasons_omitted).toBe(0);
+});
+
+test("says how many reasons did not fit", () => {
+  const checks = TELEMETRY_CHECK_IDS.flatMap((checkId) =>
+    INCOMPLETE_CODES.slice(0, 3).map((code) => ({
+      checkId,
+      status: "incomplete",
+      error: { code, message: "private" },
+    })),
+  );
+  const summary = summarizeScanPerformance(undefined, { checks } as never);
+  expect(summary.incomplete_reasons).toHaveLength(26);
+  expect(summary.incomplete_reasons_omitted).toBe(13);
 });
