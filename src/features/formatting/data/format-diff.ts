@@ -1,5 +1,3 @@
-import { createRequire } from "node:module";
-import { Worker } from "node:worker_threads";
 import { diffArrays } from "diff";
 import {
   mergeLineRanges,
@@ -8,17 +6,6 @@ import {
 import { CheckIncompleteError } from "../../../core/checks/failures/incomplete-error.js";
 
 const comparisonTimeoutMs = 2_000;
-const diffModule = createRequire(import.meta.url).resolve("diff");
-
-// Fixed code only. File contents are passed as data, never evaluated as code.
-// Resolving the dependency here works in both source tests and the npm package.
-const comparisonWorker = `
-  const { parentPort, workerData } = require("node:worker_threads");
-  const { diffArrays } = require(workerData.diffModule);
-  parentPort.postMessage(diffArrays(workerData.before, workerData.after, {
-    timeout: workerData.timeoutMs,
-  }));
-`;
 
 interface ComparisonOptions {
   readonly signal?: AbortSignal;
@@ -90,59 +77,6 @@ interface LineRun {
   readonly count: number;
 }
 
-function compareInWorker(
-  before: readonly string[],
-  after: readonly string[],
-  deadline: number,
-  signal?: AbortSignal,
-): Promise<LineRun[]> {
-  checkBudget(deadline, signal);
-  return new Promise((resolve, reject) => {
-    const worker = new Worker(comparisonWorker, {
-      eval: true,
-      execArgv: [],
-      workerData: {
-        before,
-        after,
-        diffModule,
-        timeoutMs: Math.max(1, deadline - Date.now()),
-      },
-    });
-    let settled = false;
-    const finish = (error: unknown, runs?: LineRun[]) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", abort);
-      // Wait for termination so cancelled or timed-out work cannot keep running.
-      void worker.terminate().then(() => {
-        if (error !== undefined) reject(error);
-        else resolve(runs!);
-      }, reject);
-    };
-    const abort = () =>
-      finish(new DOMException("Formatting comparison aborted", "AbortError"));
-    const timer = setTimeout(
-      () => finish(timeoutError()),
-      Math.max(0, deadline - Date.now()),
-    );
-    worker.once("message", (runs: LineRun[] | undefined) => {
-      if (runs === undefined || Date.now() >= deadline) finish(timeoutError());
-      else finish(undefined, runs);
-    });
-    worker.once("error", (error) => finish(error));
-    worker.once("exit", () =>
-      finish(
-        new Error(
-          "Formatting comparison worker exited before returning a result",
-        ),
-      ),
-    );
-    signal?.addEventListener("abort", abort, { once: true });
-    if (signal?.aborted) abort();
-  });
-}
-
 /** Lines the formatter adds without touching the lines around them. */
 export interface FormattingInsertion {
   /** The source line above it: 0 at the start of the file. */
@@ -203,11 +137,11 @@ export function insertionRange(
   return { start: line, end: line };
 }
 
-export async function formattingChanges(
+export function formattingChanges(
   source: string,
   formatted: string,
   options: ComparisonOptions = {},
-): Promise<FormattingChanges> {
+): FormattingChanges {
   const timeoutMs = options.timeoutMs ?? comparisonTimeoutMs;
   if (!Number.isFinite(timeoutMs) || timeoutMs < 0)
     throw new TypeError("Invalid formatting comparison time limit");
@@ -228,15 +162,10 @@ export async function formattingChanges(
 
   const oldLines = before.map(contentOf);
   const newLines = after.map(contentOf);
-  // Small edits finish without starting a worker. Bound both time and edit
-  // distance here so large ambiguous rewrites cannot monopolize the main thread.
-  const immediate = diffArrays(oldLines, newLines, {
-    maxEditLength: 32,
-    timeout: Math.min(10, Math.max(1, deadline - Date.now())),
+  // Undefined when the time runs out.
+  const runs = diffArrays(oldLines, newLines, {
+    timeout: Math.max(1, deadline - Date.now()),
   });
-  checkBudget(deadline, options.signal);
-  const runs =
-    immediate ??
-    (await compareInWorker(oldLines, newLines, deadline, options.signal));
+  if (runs === undefined) throw timeoutError();
   return changesInSource(runs, middle);
 }

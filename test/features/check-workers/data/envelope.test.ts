@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { analyzerRequestRetentionBytes } from "../../../../src/features/check-workers/data/envelope.js";
 import { createLocalAnalyzerExecutor } from "../../../../src/features/check-workers/data/executor.js";
+import { LIMITS } from "../../../../src/shared/settings/limits.js";
 import { DEFAULT_FORMATTING_SETTINGS } from "../../../../src/core/configuration/checks/formatting.js";
 
 describe("request admission data boundary", () => {
@@ -98,6 +99,17 @@ describe("request admission data boundary", () => {
       expect(traps).toBe(0);
     },
   );
+
+  it("accepts four checks of a commit that edits 10,000 files in five places", () => {
+    const files = Array.from({ length: 10_000 }, (_, index) => ({
+      path: `src/features/area/components/module-${index}.ts`,
+      status: "modified",
+      addedRanges: Array.from({ length: 5 }, () => ({ start: 1, end: 2 })),
+    }));
+    expect(4 * analyzerRequestRetentionBytes({ files })).toBeLessThan(
+      LIMITS.analyzerJobs.requestBytes,
+    );
+  });
 
   it("charges ordinary detached plain data consistently", () => {
     const input = {
